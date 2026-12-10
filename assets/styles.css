@@ -1467,3 +1467,102 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .st-key-fin05c_comparison [data-testid="stAlert"] p{font-size:.875rem;line-height:1.4;}
  .st-key-fin06b2_kpis .journey-stat__value{font-size:1.3rem;}
 }
+
+/* UX138A: a vertical list of logical groups rather than a height-coupled card grid. */
+.ux136a-highlights{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;container-type:inline-size}
+.ux136a-highlights .ux136a-highlight{display:grid;grid-template-columns:minmax(170px,.65fr) minmax(0,3fr);gap:14px;border:1px solid rgba(135,150,167,.38);border-radius:10px;padding:12px 14px;min-width:0;align-items:start}
+.ux138a-highlight-title{font-size:1rem;font-weight:700;overflow-wrap:break-word}
+.ux138a-highlight-body{min-width:0;line-height:1.45}
+.ux138a-direction{display:grid;grid-template-columns:minmax(70px,.6fr) minmax(0,3fr);gap:6px 12px;align-items:center;border-top:1px solid rgba(135,150,167,.23);margin-top:7px;padding-top:6px}
+.ux138a-duration-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.ux138a-delta{grid-column:2;line-height:1.35}
+.ux138a-duration{min-width:0}
+@container (max-width:1050px){.ux136a-highlights .ux136a-highlight{grid-template-columns:minmax(0,1fr);gap:4px}.ux138a-direction{grid-template-columns:minmax(0,1fr)}.ux138a-delta{grid-column:1}}
+@container (max-width:680px){.ux138a-duration-pair{grid-template-columns:minmax(0,1fr);gap:0}}
+/* Routine cards also distribute the last row without creating an empty slot. */
+.ux137c-routine{display:flex;flex-wrap:wrap;gap:12px}
+.ux137c-routine-card{flex:1 1 280px;min-width:min(100%,280px)}
+@media(max-width:760px){.ux137c-routine-card{flex-basis:100%;min-width:0}}
+
+/* UX138A round 2: give only the comparison workspace extra horizontal room.
+   Avoid changing the global page width or other feature modules. */
+@media(min-width:1800px){
+ .block-container:has(.ux136d-summary),
+ .block-container:has(.ux137c-logistics-matrix),
+ .block-container:has(.ux137c-routine),
+ .block-container:has(.st-key-ux136bc_cost_cards){max-width:1920px}
+}
+.ux137c-routine-card{background:rgba(128,140,151,.035);border-color:rgba(128,140,151,.38);padding:16px 18px}
+.ux137c-routine-card h3{font-size:1.16rem!important;font-weight:750;color:inherit!important;margin-bottom:10px}
+.ux137c-routine-card dl>div{border-color:rgba(128,140,151,.25);padding:9px 0}
+.ux137c-routine-card dt{font-size:.82rem;font-weight:650;color:inherit}
+.ux137c-routine-card dd{font-size:.94rem;line-height:1.45;color:inherit;margin-top:3px}
+.st-key-ux138a_cost_scope{border:1px solid rgba(128,140,151,.35);border-radius:10px;padding:10px 14px}
+.st-key-ux138a_cost_scope [data-testid="stVerticalBlock"]{gap:.4rem}
+.st-key-ux138a_cost_scope [data-testid="stCaptionContainer"]{line-height:1.5}
+.st-key-ux138a_cost_scope [data-testid="stCaptionContainer"] p{margin:0}
+@media(max-width:760px){.ux137c-routine-card{padding:12px}.st-key-ux138a_cost_scope{padding:10px}}
+
+/* UX138A: the comparison shell must not inherit the legacy forced-light
+   surfaces while Streamlit is rendering light foreground text. Scope to
+   the active comparison tabs; the rest of the app retains its styling. */
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area){
+ background:transparent!important;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"]{
+ background:transparent!important;border-color:color-mix(in srgb,currentColor 18%,transparent)!important;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stExpander"]{
+ background:transparent!important;border-color:color-mix(in srgb,currentColor 22%,transparent)!important;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] .sidebar-brand strong,
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] .sidebar-brand span,
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stMain"] :is(h1,h2,h3,h4,h5,h6){
+ color:inherit!important;
+}
+/* The logistics matrix has explicitly light, opaque sticky surfaces.
+   Keep its documentary cells legible in either browser theme, including
+   the sticky destination column and semantic status labels. */
+.ux137c-logistics-matrix .ux97-table{background:#fff;color:#193e53}
+.ux137c-logistics-matrix .ux97-table tbody td{color:#193e53}
+.ux137c-logistics-matrix .ux97-table tbody td .ux97-cell-note{color:#536d7c}
+/* Respect the foreground of the current Streamlit theme, including
+   legacy sidebar labels and the always-visible comparison caveat. */
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] .stRadio [role="radiogroup"] > label p,
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] .sidebar-brand small,
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) .st-key-ux137d_comparison_caveat [data-testid="stCaptionContainer"],
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) .st-key-ux137d_comparison_caveat [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+ color:inherit!important;opacity:1!important;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] .stRadio [role="radiogroup"] > label:hover,
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] .stRadio [role="radiogroup"] > label:has(input:checked){
+ background:color-mix(in srgb,currentColor 10%,transparent);
+}
+.ux138a-highlight-body :is(.ux138a-delta,.ux138a-shared-delta){color:inherit!important}
+@media(prefers-color-scheme:dark){
+ .ux137c-logistics-matrix .ux97-table{color-scheme:dark;background:#18242d;color:#e6edf3}
+ .ux137c-logistics-matrix .ux97-table thead th{background:#263640;color:#e6edf3;border-color:#43535f}
+ .ux137c-logistics-matrix .ux97-table tbody td{background:#18242d;color:#e6edf3;border-color:#43535f}
+ .ux137c-logistics-matrix .ux97-table tbody td:first-child{background:#18242d}
+ .ux137c-logistics-matrix .ux97-table tbody tr:nth-child(even) td{background:#202c36}
+ .ux137c-logistics-matrix .ux97-table :is(.ux97-destination,.ux97-cell-time,.ux97-cell-note){color:#e6edf3!important}
+}
+
+/* The matrix uses TH scope=row, not TD, for sticky destinations.
+   Keep these surfaces opaque to preserve horizontal scroll behavior. */
+@media(prefers-color-scheme:dark){
+ [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) :is(.journey-header,[class*="st-key-ux111-selection-toolbar"]){
+  background:#202c36!important;border-color:#43535f!important;color:#e6edf3!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) .journey-header :is(.journey-header__eyebrow,.ui-page-header__description,.journey-header__save){color:#c9d9e2!important}
+ .ux137c-logistics-matrix{background:#18242d!important;color:#e6edf3!important;border-color:#43535f!important}
+ .ux137c-logistics-matrix :is(.ux97-section-title,.ux97-subtle,.ux97-footnote){color:#e6edf3!important}
+ .ux137c-logistics-matrix .ux97-table tbody th[scope="row"]{background:#18242d!important;color:#e6edf3!important;border-color:#43535f!important}
+ .ux137c-logistics-matrix .ux97-table tbody tr:nth-child(even) th[scope="row"]{background:#202c36!important}
+ .ux137c-logistics-matrix .ux97-table thead th:first-child{background:#263640!important;color:#e6edf3!important}
+ .ux137c-logistics-matrix .ux97-scroll{border-color:#43535f}
+ .ux137c-logistics-matrix .ux138a-effort[data-effort="low"]{color:#91d9af!important}
+ .ux137c-logistics-matrix .ux138a-effort[data-effort="moderate"]{color:#e6d583!important}
+ .ux137c-logistics-matrix .ux138a-effort[data-effort="high"]{color:#ffc184!important}
+ .ux137c-logistics-matrix .ux138a-effort[data-effort="consider_overnight"]{color:#ffb59e!important}
+}

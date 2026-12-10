@@ -437,7 +437,100 @@ def open_scenario(page, scenario):
         caveat=main.locator(".st-key-ux137d_comparison_caveat")
         expect(caveat).to_have_count(1)
         expect(caveat.get_by_text("Os dados mostram mínimos de ida pesquisados. Retorno, última milha, horários e custos de 2027 não confirmados.",exact=True)).to_be_visible()
-    if scenario.id=="comparison-logistics":
+    if scenario.subtab and page.evaluate("matchMedia('(prefers-color-scheme: dark)').matches"):
+        # Paired dark screenshots exposed white-on-white text that the
+        # previous overflow-only gate could not detect. Measure actual
+        # composited backgrounds for representative visible text.
+        contrast=page.evaluate("""() => {
+            const selectors=['.ux136d-name','.ux138a-highlight-title','.ux138a-direction-label',
+                '.ux138a-duration strong','.ux137c-routine-card h3','.ux137c-routine-card dd',
+                '.ux138a-delta','.ux138a-shared-delta',
+                '.journey-header h1','.journey-header .journey-header__eyebrow',
+                '.journey-header .ui-page-header__description',
+                '[class*="st-key-ux111-selection-toolbar"] button',
+                '.ux137c-logistics-matrix .ux97-section-title','.ux137c-logistics-matrix .ux97-subtle',
+                '.ux137c-logistics-matrix .ux97-footnote',
+                '.ux137c-logistics-matrix .ux97-table th[scope="row"]',
+                '.ux137c-logistics-matrix .ux138a-effort',
+                '.ux137c-logistics-matrix .ux97-table tbody td strong',
+                '.ux137c-logistics-matrix .ux97-table tbody td .ux97-cell-time',
+                '.ux137c-logistics-matrix .ux97-table tbody td .ux97-cell-note',
+                '.st-key-ux138a_cost_scope [data-testid="stCaptionContainer"] p',
+                '.st-key-ux137d_comparison_caveat [data-testid="stCaptionContainer"] p',
+                '[data-testid="stSidebar"] .stRadio [role="radiogroup"] > label p',
+                '[data-testid="stSidebar"] .sidebar-brand small',
+                '[data-testid="stSidebar"] [data-testid="stExpander"] summary p'];
+            // Normalize CSS colors (including color(srgb ...) from color-mix)
+            // to RGBA using the browser, not a regex that assumes 0–255.
+            const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+            const rgba=s=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=s;ctx.fillRect(0,0,1,1);
+                const [r,g,b,a]=ctx.getImageData(0,0,1,1).data;return [r,g,b,a/255];};
+            const blend=(front,back)=>front.slice(0,3).map((v,i)=>v*(front[3]??1)+back[i]*(1-(front[3]??1)));
+            const lum=rgb=>rgb.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4})
+                .reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+            const results=[];
+            for(const selector of selectors){
+                for(const el of [...document.querySelectorAll(selector)].filter(e=>e.getClientRects().length&&e.innerText.trim()).slice(0,4)){
+                    const ancestors=[];for(let p=el;p;p=p.parentElement)ancestors.unshift(p);
+                    let bg=[255,255,255];
+                    for(const p of ancestors){const c=rgba(getComputedStyle(p).backgroundColor);if(c&&c.length>=3)bg=blend(c,bg);}
+                    const fg=blend(rgba(getComputedStyle(el).color),bg);
+                    const l=[lum(fg),lum(bg)].sort((a,b)=>a-b);
+                    results.push({selector,text:el.innerText.slice(0,90),ratio:(l[1]+.05)/(l[0]+.05)});
+                }
+            }
+            return results;
+        }""")
+        if not contrast or any(x["ratio"]<4.5 for x in contrast):
+            raise AssertionError(f"UX138A dark contrast: {contrast}")
+    if scenario.id in {"comparison-dense-two","comparison-dense-three"}:
+        cards=main.locator(".ux136d-city")
+        expect(cards).to_have_count(scenario.base_count)
+        expect(main.locator(".ux136d-city[data-base='strasbourg']")).to_be_visible()
+        expect(main.locator(".ux136d-city[data-base='mulhouse']")).to_be_visible()
+        if scenario.base_count==3:
+            expect(main.locator(".ux136d-city[data-base='angers']")).to_be_visible()
+        for card in cards.all():
+            near=card.locator('[data-field="near"]').inner_text()
+            local=card.locator('[data-field="local"]').inner_text()
+            if int(near.split("/")[1])+int(local.split()[0])!=16:
+                raise AssertionError("Dense fixture did not reproduce the 16-destination scope")
+        # Verify actual disclosure interaction, not merely the presence of
+        # hidden HTML. The baseline keeps the old, fully visible presentation.
+        limits=main.locator(".ux138a-essential-limits")
+        expect(limits).to_be_visible()
+        expect(limits).to_contain_text("não confirmam bate-volta")
+        disclosure=main.locator(".ux138a-method-disclosure")
+        expect(disclosure).to_have_count(1)
+        expect(disclosure.locator('[data-field="financial_scope"]')).not_to_be_visible()
+        disclosure.locator("summary").click()
+        expect(disclosure.locator('[data-field="financial_scope"]')).to_be_visible()
+        expect(disclosure.locator('[data-field="housing_scope"]')).to_be_visible()
+        expect(disclosure.locator(".ux138a-method")).to_contain_text("candidatos a pernoite não são noites programadas")
+        disclosure.locator("summary").click()
+        expect(disclosure.locator('[data-field="financial_scope"]')).not_to_be_visible()
+        expect(limits).to_be_visible()
+        # A last orphan should consume the remaining row, never a half-width slot.
+        geometry=cards.evaluate_all("""els => els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width}})""")
+        width=main.locator(".ux136d-grid").bounding_box()["width"]
+        if len(geometry)==3 and width>=900 and max(g["y"] for g in geometry)-min(g["y"] for g in geometry)>4:
+            raise AssertionError(f"UX138A three cards should share a row: {geometry}")
+        if len(geometry)==3 and abs(geometry[-1]["y"]-geometry[-2]["y"])>4 and abs(geometry[-2]["y"]-geometry[0]["y"])<4:
+            if geometry[-1]["w"]<width-3:
+                raise AssertionError(f"UX138A orphan card: {geometry}")
+    if scenario.id=="comparison-dense-logistics":
+        groups=main.locator(".ux136a-highlights .ux136a-highlight")
+        expect(groups.first).to_be_visible()
+        geometry=groups.evaluate_all("""els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})""")
+        width=main.locator(".ux136a-highlights").bounding_box()["width"]
+        if any(g["w"]<width-3 for g in geometry) or any(b["y"]-(a["y"]+a["h"])>14 for a,b in zip(geometry,geometry[1:])):
+            raise AssertionError(f"UX138A uneven highlight rows: {geometry}")
+        expect(main.locator(".ux138a-direction").first).to_be_visible()
+        for row in main.locator(".ux138a-direction").all():
+            expect(row.locator(".ux138a-duration")).to_have_count(2)
+            if row.get_attribute("data-level")!="quantitative":
+                expect(row.locator(".ux138a-delta")).to_have_count(0)
+    if scenario.id in {"comparison-logistics","comparison-dense-logistics"}:
         # Confirm actual horizontal access instead of hiding overflow globally.
         region=main.locator(".ux137c-logistics-matrix .ux97-scroll")
         expect(region).to_have_count(1)
