@@ -3,9 +3,15 @@ import argparse
 import json
 from pathlib import Path
 import re
+import sys
 from playwright.sync_api import sync_playwright, expect
 from capture import server
-from global_qa.journey import choose as choose_native
+
+# This CLI is executed by path from the parent of the candidate checkout.
+# Resolve its own repository root rather than depending on the caller's cwd
+# or an externally configured PYTHONPATH. Global QA imports tools.visual_qa.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.visual_qa.global_qa.journey import choose as choose_native
 
 def run(repo, out):
     out.mkdir(parents=True, exist_ok=True)
