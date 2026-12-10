@@ -10,6 +10,7 @@ class Data54OutboundTests(TestCase):
     def test_exact_reviewed_samples(self):
         live = load_rec06()["by_pair"]
         for base, dest, minutes, waits in (
+            ("belfort", "wengen", 335, [31, 22, 36, 34]),
             ("selestat", "lauterbrunnen", 255, [22, 36]),
             ("selestat", "wengen", 300, [22, 36, 34]),
             ("saint_louis", "wengen", 250, [22, 36, 34]),
@@ -31,4 +32,4 @@ class Data54OutboundTests(TestCase):
         tagged = {k for k, v in live.items() if v.get("notes", "").startswith("DATA54:")}
         self.assertEqual(tagged, DATA54_PAIRS)
         self.assertEqual(set(live) - set(without_data54(live)), tagged)
-        self.assertEqual(len(tagged), 20)
+        self.assertEqual(len(tagged), 21)

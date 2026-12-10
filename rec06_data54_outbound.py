@@ -11,11 +11,16 @@ FEEDS = {
     "swiss": ("https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
               "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736", RUN, 16464944404),
 }
+FEEDS["sncf_batch2"] = (FEEDS["sncf"][0], FEEDS["sncf"][1], 48670845458, 16466902804)
 ARTIFACT_SHA256 = {
+    "sncf_batch2": "592b539fd6779b983ab01ca8139fef97e8bc4728532b1bd0dc2cfc5f3be9f5e8",
     "sncf": "9c326f3b58ffe92650be779342d2cf63eb4c0583d602ddcb56a708b5eeb4ab8f",
     "swiss": "d5aa637235cd6638b9a383de05b204a07fae370629b2424f6e509189afec2c62",
 }
 STOPS = {
+    ("sncf_batch2", "StopPoint:OCETrain TER-87184002"): ("Belfort-Ville", "StopArea:OCE87184002", "belfort"),
+    ("sncf_batch2", "StopPoint:OCETrain TER-87182063"): ("Mulhouse", "StopArea:OCE87182063", "mulhouse"),
+    ("sncf", "StopPoint:OCETrain TER-87182063"): ("Mulhouse", "StopArea:OCE87182063", "mulhouse"),
     ("sncf", "StopPoint:OCETrain TER-87214056"): ("Sélestat", "StopArea:OCE87214056", "selestat"),
     ("sncf", "StopPoint:OCETrain TER-87182139"): ("Saint-Louis", "StopArea:OCE87182139", "saint_louis"),
     ("sncf", "StopPoint:OCETrain TER-85000109"): ("Basel SBB", "StopArea:OCE85000109", "basel"),
@@ -47,6 +52,13 @@ def _ter(origin):
 
 
 CAPTURES = {
+    "ter830447": _capture("sncf_batch2", "TER 830447",
+        "OCESN830447F1187_F:TER:FR:Line::B8877FA9-B743-4894-9C3C-F80156E0477E::87184002:87182063:10:815:20270530",
+        "FR:Line::B8877FA9-B743-4894-9C3C-F80156E0477E:", "1187", "2",
+        ("000010", None, None, None, (("20261220", "1"),)),
+        ("StopPoint:OCETrain TER-87184002", 0, "07:36", "0", "1"),
+        ("StopPoint:OCETrain TER-87182063", 9, "08:15", "1", "0")),
+    "ter_mulhouse": _ter(("StopPoint:OCETrain TER-87182063", 3, "08:46", "0", "0")),
     "ter_selestat": _ter(("StopPoint:OCETrain TER-87214056", 1, "08:11", "0", "0")),
     "ter_saint_louis": _ter(("StopPoint:OCETrain TER-87182139", 4, "09:01", "0", "0")),
     # Normally weekday-only, but exact positive Sunday exception is retained.
@@ -66,12 +78,15 @@ CAPTURES = {
         ("ch:1:sloid:7372:0:185358", 3, "13:11", "0", "0")),
 }
 CONNECTIONS = {
+    ("ter830447", "ter_mulhouse"): ("Mulhouse", "mulhouse", 20, None),
+    ("ter_mulhouse", "ic615"): ("Basel SBB", "basel", 20, None),
     ("ter_selestat", "ic615"): ("Basel SBB", "basel", 20, None),
     ("ter_saint_louis", "ic615"): ("Basel SBB", "basel", 20, None),
     ("ic615", "r159"): ("Interlaken Ost", "interlaken_ost", 20, 5),
     ("r159", "wab361"): ("Lauterbrunnen", "lauterbrunnen", 20, None),
 }
 CHAINS = {
+    ("belfort", "wengen"): ("ter830447", "ter_mulhouse", "ic615", "r159", "wab361"),
     ("selestat", "lauterbrunnen"): ("ter_selestat", "ic615", "r159"),
     ("selestat", "wengen"): ("ter_selestat", "ic615", "r159", "wab361"),
     ("saint_louis", "wengen"): ("ter_saint_louis", "ic615", "r159", "wab361"),

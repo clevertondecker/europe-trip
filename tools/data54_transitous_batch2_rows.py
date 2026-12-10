@@ -1,6 +1,6 @@
 """DATA54: candidate-only source retention for Transitous manual batch 2.
 
-Select by public service number, preserve all matching raw rows and review
+Select SNCF public service numbers and exact Swiss trip IDs; preserve matching rows and review
 exact clocks, station identity, calendar and permissions separately.
 """
 import argparse
@@ -17,11 +17,15 @@ from tools.data50b1_post_change_scan import SOURCES, PINNED, verified_redirect
 from tools.data54_alsace_gap_scan import SPECS
 
 DAY = date(2026, 12, 20)
-# Public service numbers from user-supplied manual query, not trip IDs:
-# Transitous feed versions differ from the pinned official research archives.
+# Swiss exact IDs from manual lot 2; report missing IDs instead of inferring
+# another service. SNCF NeTEx IDs do not match GTFS, so retain by number.
 TRIPS = {
     "sncf": {"830447", "96209", "9234", "9896", "96242"},
-    "swiss": {"358", "360", "160", "162", "100", "4231", "982", "96242"},
+    "swiss": {".ojp-93-63.1.TA.154.j27", ".ojp-91-62.1.TA.62.j27",
+              ".ojp-91-3-Y.1.TA.18.j27", ".ojp-91-2N-Y.1.TA.2.j27",
+              ".ojp-93-63.1.TA.158.j27", ".ojp-91-62.1.TA.54.j27",
+              ".ojp-91-9-L.1.TA.13.j27", ".ojp-91-6-H.1.TA.42.j27",
+              ".ojp-91-ED-Y.1.TA.173.j27"},
 }
 
 
@@ -30,7 +34,7 @@ def retain(z, feed):
     mapping = hub_mapping(feed, stops, hub_specs=SPECS)
     def number(row):
         if feed == "swiss":
-            return row.get("trip_short_name")
+            return row["trip_id"]
         import re
         match = re.match(r"^OCESN([0-9]+)F", row["trip_id"])
         return match.group(1) if match else None
@@ -55,7 +59,9 @@ def retain(z, feed):
                                if r["service_id"] in services and r["date"] == DAY.strftime("%Y%m%d")],
             "frequencies": [r for r in rows(z, "frequencies.txt") if r["trip_id"] in ids],
             "transfer_rules": rules,
-            "endpoint_mapping": {s: mapping[s] for s in sorted(selected) if s in mapping}}
+            "endpoint_mapping": {s: mapping[s] for s in sorted(selected) if s in mapping},
+            "requested_identifiers": sorted(TRIPS[feed]),
+            "missing_identifiers": sorted(TRIPS[feed] - {number(r) for r in trips})}
 
 
 def main():

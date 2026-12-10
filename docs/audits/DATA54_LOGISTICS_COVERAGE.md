@@ -97,3 +97,9 @@ Run 48669142501; artifacts SNCF 16466706722 (SHA256 9c326f3b58ffe92650be779342d2
 - Saint-Louis → Wengen 09:01–13:11, 250 min, 3 trocas.
 
 Somente os três pares realmente pendentes na auditoria ampliada (artifact 16463144995) foram incluídos. Strasbourg/Mulhouse/Colmar já possuíam referências classificáveis no escopo e não foram substituídas. Validador compartilhado recebe papel outbound apenas no registro explicitamente aprovado; os registros de retorno existentes preservam o default. Não alterar a margem de 20 minutos. Admissões totais: 20, sujeitas à CI e nova auditoria.
+
+## Lote 7 — Belfort e revisão Transitous 2
+
+Admitida ida Belfort-Ville → Wengen, 07:36–13:11, 335 min, quatro trocas de 31/22/36/34 min. SNCF artifact 16466902804 SHA256 592b539fd6779b983ab01ca8139fef97e8bc4728532b1bd0dc2cfc5f3be9f5e8: TER 830447 trip com sufixo 20270530, service_id 000010, exceção positiva 20261220, route type 2, embarque Belfort-Ville seq 0, desembarque Mulhouse seq 9 permitido, sem frequências. Variante com service_id 000012 não ativa nessa data. TER 96209 usa parada Mulhouse seq 3 às 08:46 e Basel seq 5 às 09:08 (artifact 16466706722); mesma parada física para transbordo, nenhuma restrição de transferência nas linhas retidas. Demais pernas já qualificadas. Sem confirmação de mínimo geral, operação, retorno ou 2027. Total 21 admissões.
+
+Coleta Swiss lote 2 falhou por exceder limite de variantes ao buscar números genéricos; substituída por nove trip IDs exatos das respostas do Transitous (duas alternativas Wengen→Metz), mantendo reporte explícito de IDs ausentes. Nenhuma admissão automática. Retornos a Belfort continuam pendentes (alternativas multimodais ou pernoite). 

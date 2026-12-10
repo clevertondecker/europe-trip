@@ -12001,6 +12001,34 @@
       "valid_for_2027": false,
       "return_verified": false,
       "notes": "DATA54: composição documental dos feeds oficiais SNCF e suíço, linhas originais rechecadas em run 48669142501, artifacts 16466706722/16464944404. TER 96209, IC61 615, R62 159, WAB 361. Margens editoriais de 22/36/34 min. IC61 ativo por exceção de calendário; não comprova mínimo geral, operação, tarifa, retorno, conexão protegida ou validade 2027."
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "wengen",
+      "direction_scope": "base_to_destination",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 335,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "checked_at": "2026-12-10",
+      "service_date": "2026-12-20",
+      "origin_station": "Belfort-Ville",
+      "destination_station": "Wengen",
+      "composition_id": "data54-outbound-gtfs-belfort-wengen-2026-12-20",
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "07:36",
+        "arrival_local": "13:11",
+        "duration_min": 335,
+        "transfers": 4
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA54: composição documental SNCF/Swiss, TER 830447 retido no run 48670845458 artifact 16466902804; TER 96209, IC61 615, R62 159 e WAB 361 nos artifacts 16466706722/16464944404. Margens 31/22/36/34 min. Não comprova mínimo, operação, retorno, tarifa, conexão protegida ou validade 2027."
     }
   ],
   "housing": [
