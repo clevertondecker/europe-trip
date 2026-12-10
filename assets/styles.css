@@ -1501,12 +1501,16 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .ux138b-destination-card{padding:10px}
  .ux138a-duration{grid-template-columns:minmax(0,1fr) minmax(24px,1fr) 70px;gap:6px}
 }
-/* Native Streamlit gallery rows: only columns holding city cards stretch. */
-[class*="st-key-ux99_base_gallery_"] [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:has(> [data-testid="stVerticalBlock"] [class*="st-key-ux96_city_"]){align-self:stretch}
-[class*="st-key-ux99_base_gallery_"] [data-testid="stColumn"]> [data-testid="stVerticalBlock"]:has(> [class*="st-key-ux96_city_"]){height:100%}
-[class*="st-key-ux99_base_gallery_"] [data-testid="stVerticalBlock"]:has(> [class*="st-key-ux96_city_"])> [class*="st-key-ux96_city_"]{flex:1 1 auto}
+/* Native Streamlit gallery rows: stretch only the row/column/card path,
+   never nested widget columns. A flexible footer absorbs spare height. */
+[class*="st-key-ux99_base_gallery_"] [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-ux96_city_"]){align-items:stretch}
+[class*="st-key-ux99_base_gallery_"] [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-ux96_city_"])>[data-testid="stColumn"]{min-width:0;display:flex;flex-direction:column;align-self:stretch}
+[class*="st-key-ux99_base_gallery_"] [data-testid="stColumn"] :is([data-testid="stVerticalBlock"],[data-testid="stVerticalBlockBorderWrapper"],[class*="st-key-ux96_city_"]):has(.ux96-city-header){display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+[class*="st-key-ux99_base_gallery_"] [class*="st-key-ux96_city_"] [data-testid="stVerticalBlock"]>:has([class*="st-key-ux138b_card_actions_"]){margin-top:auto}
 @media(max-width:640px){
- [class*="st-key-ux99_base_gallery_"] [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:not(:has([class*="st-key-ux96_city_"])){display:none}
+ [class*="st-key-ux99_base_gallery_"] [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-ux96_city_"]){flex-direction:column}
+ [class*="st-key-ux99_base_gallery_"] [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-ux96_city_"])>[data-testid="stColumn"]{width:100%!important;flex:1 1 auto!important}
+ [class*="st-key-ux99_base_gallery_"] [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-ux96_city_"])>[data-testid="stColumn"]:not(:has([class*="st-key-ux96_city_"])){display:none}
 }
 /* Routine cards also distribute the last row without creating an empty slot. */
 .ux137c-routine{display:flex;flex-wrap:wrap;gap:12px}
