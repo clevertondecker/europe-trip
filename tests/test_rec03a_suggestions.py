@@ -510,6 +510,22 @@ class RecommendationAppTests(unittest.TestCase):
         for key,value in before.items():
             self.assertEqual(a.session_state[key],value)
 
+    def test_rec13a_discovery_group_filter_does_not_select_or_mutate(self):
+        from rec03b_handoffs import CHOICE
+        ids = ["basel","belfort","colmar","freiburg","haut_koenigsbourg","interlaken",
+               "obernai","paris","riquewihr","strasbourg","vianden"]
+        a = self.make_app([(d, "must_visit" if d == "obernai" else "interested") for d in ids], "compare")
+        self.click(a, "rec03a_confirm_subset")
+        before = {k:deepcopy(a.session_state[k]) for k in (SCOPE,"advisor_plan","ux502_interests")}
+        widget = a.selectbox(key="rec03a_discovery_group")
+        self.assertGreater(len(widget.options), 1)
+        widget.select_index(1)
+        self.run_ok(a)
+        self.assertEqual(a.number_input(key="rec03a_page").value, 1)
+        self.assertEqual(a.session_state[CHOICE] if CHOICE in a.session_state else [], [])
+        for k,v in before.items():
+            self.assertEqual(a.session_state[k], v)
+
     def test_planned_only_destination_appears_and_new_visit_requires_review(self):
         from attractions_model import load_attractions
         from itinerary_flow_model import add_undated_choices,FRANCE_STAGE

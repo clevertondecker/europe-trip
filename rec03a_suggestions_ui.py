@@ -406,7 +406,7 @@ def highlight_explanation(candidate):
     return None
 
 
-def _card(candidate, result, names, cities, official, options):
+def _card(candidate, result, names, cities, official, options, discovery_row=None):
     """Compact choice card; documentary details stay available on demand."""
     from rec03b_handoff_ui import render_card_choice
 
@@ -439,8 +439,26 @@ def _card(candidate, result, names, cities, official, options):
         else:
             qualification = candidate.get("qualification")
             if qualification:
-                st.markdown("**"+qualification["label"]+"**")
-                st.caption(qualification["reason"])
+                if discovery_row:
+                    st.markdown("**"+discovery_row["label"]+"**")
+                    st.caption(discovery_row["reason"])
+                    observed = discovery_row["observed_proximity"]
+                    if observed is not None:
+                        st.caption(f"Proximidade nos trajetos avaliados: {observed:.0%} do índice gradual.")
+                    st.caption(f'Cobertura ponderada pelas prioridades: {discovery_row["weighted_coverage"]:.0%}.')
+                    gaps = discovery_row["research_gaps"]
+                    if gaps:
+                        st.markdown(f"**Pesquisa complementar · {len(gaps)} destino(s)**")
+                        from rec13a_discovery_model import GAP_LABELS
+                        for gap in gaps:
+                            prefix = "Imperdível · " if gap["mandatory"] else ""
+                            st.caption(prefix + names.get(gap["destination_id"], gap["destination_id"])
+                                       + " · " + GAP_LABELS[gap["reason"]])
+                        if discovery_row["research_may_change_strict_qualification"]:
+                            st.caption("Completar as lacunas pode alterar a qualificação documental; cenário possível, não previsão.")
+                else:
+                    st.markdown("**"+qualification["label"]+"**")
+                    st.caption(qualification["reason"])
                 proximity = qualification.get("proximity_scope")
                 if proximity and proximity["value"] is not None:
                     st.caption(f'Índice de proximidade gradual: {proximity["value"]:.1%} do escopo. '
@@ -493,6 +511,8 @@ def _card(candidate, result, names, cities, official, options):
             reasons=candidate["reasons"]
             q=candidate.get("qualification")
             if q:
+                if discovery_row:
+                    st.caption("Qualificação documental REC10: "+q["label"]+" · "+q["reason"])
                 assessed=q["assessed"]
                 st.caption(f'Referências utilizáveis para avaliar proximidade: {assessed["numerator"]}/{assessed["denominator"]}.')
                 for field,label in (("gap_ids","Sem referência"),("disputed_ids","Referências com ressalvas críticas"),
@@ -632,7 +652,7 @@ def _clear_catalog_filters():
     state = st.session_state
     for key, default in (("rec03a_catalog_mode", _CATALOG_MODES[0]),
                          ("rec03a_country", None), ("rec03a_city", None),
-                         ("rec03a_category", "Todas"), ("rec03a_page", 1)):
+                         ("rec03a_category", "Todas"), ("rec03a_discovery_group", "all"), ("rec03a_page", 1)):
         state[key + "_shadow"] = default
         state.pop(key, None)
 
@@ -800,6 +820,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
         render_selection_toolbar(options,cities,navigation="explore")
         from rec12c_grouped_outings_ui import render_grouped_outing_preview
         render_grouped_outing_preview(result, names, selected)
+        from rec13a_discovery_model import project_discovery, GROUPS, VISIBLE_GROUPS
+        potential = project_discovery(result)
         browsing, filtered = render_catalog_filters(result["candidates"], cities)
         if browsing:
             st.markdown("#### Catálogo de cidades-base")
@@ -810,37 +832,50 @@ def render_suggestions(*,plan,discovery=None,research=None):
                     columns=st.columns(min(2,len(visible)),gap="medium")
                     for index,candidate in enumerate(visible):
                         with columns[index%len(columns)]:
-                            _card(candidate,result,names,cities,plan["base_city"],options)
+                            _card(candidate,result,names,cities,plan["base_city"],options,
+                                  potential["by_base"][candidate["base_id"]])
             else:
                 st.info("Nenhuma cidade corresponde aos filtros.")
         else:
-            sections = result["qualification_sections"]
+            sections = potential["groups"]
             st.markdown("#### Sugestões automáticas para seus destinos")
-            st.caption("Qualificação logística por cobertura, prioridades e proximidade gradual; não é uma confirmação de viagem.")
+            st.caption("Potencial observado e cobertura são dimensões distintas. Um imperdível sem pesquisa gera uma prioridade, não uma exclusão.")
             with st.expander("Como as sugestões são escolhidas?"):
                 st.write("O grupo completo exige os mesmos trajetos e destinos locais. O mínimo ponderado em comum é apenas evidência complementar; vitórias e empates parciais não qualificam uma cidade isoladamente.")
-                st.write("Recomendadas: pelo menos 80% de cobertura utilizável simples e ponderada, imperdíveis avaliados e proximidade favorável. Promissoras: pelo menos 50% e sinais favoráveis. Um imperdível distante não veta uma base; pernoite e retorno precisam de avaliação. Referências disputadas não qualificam proximidade; locais não são tempo zero.")
-                st.write("Proximidade: destinos locais e idas até 120 min contribuem integralmente; entre 120 e 180 min, a contribuição diminui linearmente até zero. A metade do potencial de proximidade é o limiar favorável. Lacunas não contribuem, e os intervalos de duração continuam reais.")
+                st.write("Recomendadas: qualificação documental REC10 e cobertura completa. Fortes candidatas: pelo menos 80% de cobertura utilizável simples e proximidade favorável nos trajetos avaliados, com lacunas. Promissoras: pelo menos 50% e sinais favoráveis. A cobertura ponderada continua visível; um imperdível pendente não veta a descoberta.")
+                st.write("Alternativas: cobertura de pelo menos 80%, ou pelo menos 50% e possibilidade teórica de atingir o limiar de proximidade ao resolver lacunas. O teto não estima tempos ausentes. Uma maioria de trajetos conhecidos acima de 3h no escopo inteiro indica baixa compatibilidade observada.")
+                st.write("Proximidade: destinos locais e idas até 120 min contribuem integralmente; entre 120 e 180 min, a contribuição diminui linearmente até zero. Lacunas não contribuem e referências disputadas não qualificam proximidade.")
                 st.caption("Não avalia preços de passagens, moradia, custo de vida ou trabalho remoto como pontuação. Consulte a ficha e Minha comparação; retorno, frequência e 2027 não estão confirmados.")
+            remaining = sum(len(sections[k]) for k in ("insufficient","low"))
+            st.caption(" · ".join(f"{len(sections[k])} {label}" for k,label in (
+                ("recommended","recomendadas"), ("strong","fortes candidatas"),
+                ("promising","promissoras"), ("alternative","alternativas")))
+                + f" · {remaining} outras no catálogo.")
+            if potential["recovered_ids"]:
+                st.caption(f'{len(potential["recovered_ids"])} cidade(s) adicionais para investigar em relação à qualificação documental anterior.')
             if not sections["recommended"]:
-                st.info("Ainda não temos evidências suficientes para recomendar uma cidade-base com confiança.")
-            groups = (("recommended","Cidades recomendadas para investigação logística"),
-                      ("promising","Cidades promissoras"))
-            remaining = sum(len(sections[k]) for k in ("insufficient","mixed","low"))
-            st.caption(f'{len(sections["recommended"])} recomendadas · {len(sections["promising"])} promissoras · {remaining} outras alternativas no catálogo.')
-            ordered = [base for group,_ in groups for base in sections[group]]
+                st.info("Ainda não temos evidências suficientes para recomendar uma cidade-base com confiança; as alternativas abaixo continuam disponíveis para pesquisa.")
+            available_groups = ["all", *[g for g in VISIBLE_GROUPS if sections[g]]]
+            _restore_filter("rec03a_discovery_group", "all", available_groups)
+            group_filter = st.selectbox("Filtrar sugestões por potencial", available_groups,
+                format_func=lambda g: "Todos os grupos" if g == "all" else f"{GROUPS[g]} ({len(sections[g])})",
+                key="rec03a_discovery_group", on_change=_catalog_filter_changed,
+                args=("rec03a_discovery_group",))
+            groups = VISIBLE_GROUPS if group_filter == "all" else (group_filter,)
+            ordered = [base for group in groups for base in sections[group]]
             visible = catalog_page(ordered) if ordered else []
-            for group,title in groups:
+            for group in groups:
                 ids = [base for base in visible if base in sections[group]]
                 if ids:
-                    st.markdown("##### "+title)
+                    st.markdown("##### "+GROUPS[group])
                     with st.container(key="ux99_base_gallery_"+group):
                         columns=st.columns(min(2,len(ids)),gap="medium")
                         for index,base in enumerate(ids):
                             with columns[index%len(columns)]:
-                                _card(by_id[base],result,names,cities,plan["base_city"],options)
+                                _card(by_id[base],result,names,cities,plan["base_city"],options,
+                                      potential["by_base"][base])
             if remaining:
-                st.caption("Pesquisa insuficiente, compatibilidade não demonstrada ou baixa compatibilidade: consulte Todas as cidades. A seleção manual permanece disponível.")
+                st.caption("Potencial indeterminado ou baixa compatibilidade observada: consulte Todas as cidades. A seleção manual permanece disponível.")
     else:
         st.markdown("#### Comparar minhas cidades")
         render_selection_toolbar(options,cities,navigation="compare")
