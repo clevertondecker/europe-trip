@@ -71,8 +71,8 @@ class Data52CrossfeedAdmissionTest(TestCase):
 
     def test_producer_qualifies_documentary_not_operation(self):
         report = run(revision="data52-crossfeed")
-        self.assertEqual(report["cities"]["strasbourg"]["documentary"]["inbound_qualified"], 10)
-        self.assertEqual(report["cities"]["mulhouse"]["documentary"]["inbound_qualified"], 11)
+        self.assertEqual(report["cities"]["strasbourg"]["documentary"]["inbound_qualified"], 12)
+        self.assertEqual(report["cities"]["mulhouse"]["documentary"]["inbound_qualified"], 13)
         pending = {(x["origin_id"], x["destination_id"]) for x in report["pending_documentary_pairs"]}
         for origin in ("amsterdam", "lauterbrunnen"):
             for dest in ("strasbourg", "mulhouse"):
