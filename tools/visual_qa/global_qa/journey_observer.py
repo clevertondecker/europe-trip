@@ -47,3 +47,28 @@ def write_checkpoint(state, output):
     temp=root/"checkpoint.tmp"
     temp.write_text(json.dumps(checkpoint(state,seq),ensure_ascii=False),encoding="utf-8")
     temp.replace(target)
+
+
+def observe_script(run, state, output, streamlit):
+    """Observe completed reruns, including explicit st.stop boundaries.
+
+    SafeSessionState can yield to a pending stop/rerun while being read.
+    Snapshot before requesting stop, then let the genuine stop execute.
+    Never intercept domain changes or suppress a Streamlit exception.
+    """
+    from unittest.mock import patch
+    original_stop=streamlit.stop
+    stopped=False
+
+    def observed_stop(*args, **kwargs):
+        nonlocal stopped
+        write_checkpoint(state,output)
+        stopped=True
+        return original_stop(*args,**kwargs)
+
+    with patch.object(streamlit,"stop",observed_stop):
+        try:
+            return run()
+        finally:
+            if not stopped:
+                write_checkpoint(state,output)

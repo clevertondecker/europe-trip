@@ -112,6 +112,35 @@ class GlobalQAContractTest(unittest.TestCase):
         with self.assertRaises(RuntimeError): checkpoint(changed,3)
 
 
+    def test_journey_observer_snapshots_before_native_stop(self):
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        import json
+        from tools.visual_qa.global_qa.fixtures import build_fixture
+        from tools.visual_qa.global_qa.journey_observer import observe_script
+        plan,wishes=build_fixture("filled")
+        state={"advisor_plan":plan,"ux502_interests":wishes}
+        class NativeStop(BaseException):
+            pass
+        def stop():
+            raise NativeStop()
+        streamlit=SimpleNamespace(stop=stop)
+        def run():
+            state["ux114_review_base"]="strasbourg"
+            state["ux34_review"]={"pending":True}
+            streamlit.stop()
+        with TemporaryDirectory() as output:
+            with self.assertRaises(NativeStop):
+                observe_script(run,state,output,streamlit)
+            snapshot=json.loads((Path(output)/"checkpoint.json").read_text())
+            self.assertEqual(snapshot["sequence"],1)
+            self.assertEqual(snapshot["review_base"],"strasbourg")
+            self.assertTrue(snapshot["review_pending"])
+            self.assertEqual(snapshot["base_city"],"mulhouse")
+            self.assertIs(streamlit.stop,stop)
+            observe_script(lambda:None,state,output,streamlit)
+            self.assertEqual(json.loads((Path(output)/"checkpoint.json").read_text())["sequence"],2)
+
     def test_readability_report_requires_real_browser_controls(self):
         manifest={"sha":"a"*40,"profile":"desktop","area":"Planejar",
                   "readability_contract":1,"expected":[],"cases":[]}

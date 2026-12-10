@@ -39,10 +39,9 @@ if os.environ["QA02_FIXTURE"]=="partial":
     import rec08_economic_comparison_ui as economy
     with patch.object(economy,"preview_stay_scenarios",side_effect=ValueError("QA02 synthetic unavailable preview")):
         runpy.run_path(str(repo / "app.py"), run_name="__main__")
+elif journey:
+    from tools.visual_qa.global_qa.journey_observer import observe_script
+    observe_script(lambda:runpy.run_path(str(repo / "app.py"),run_name="__main__"),
+                   state,os.environ["QA02_OUTPUT"],st)
 else:
-    try:
-        runpy.run_path(str(repo / "app.py"), run_name="__main__")
-    finally:
-        if journey:
-            from tools.visual_qa.global_qa.journey_observer import write_checkpoint
-            write_checkpoint(state, os.environ["QA02_OUTPUT"])
+    runpy.run_path(str(repo / "app.py"), run_name="__main__")
