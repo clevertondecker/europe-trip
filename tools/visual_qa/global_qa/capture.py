@@ -16,7 +16,7 @@ import urllib.request
 from playwright.sync_api import sync_playwright, expect
 from .scenarios import SCENARIOS, PROFILES, inventory, select_scenarios
 from .isolation import require_isolation, app_environment
-from .navigation import open_scenario, settled, close_mobile_sidebar
+from .navigation import open_scenario, settled, close_mobile_sidebar, verify_ux138b_selection
 from .diagnostics import inspect
 from .readability import inspect_readability, self_test as readability_self_test
 from .fixtures import FIXTURES
@@ -156,6 +156,8 @@ def capture(browser,url,output,scenario,profile):
                 raise RuntimeError("Scrolling stopped before reaching page bottom")
         else: raise RuntimeError("Screenshot tile limit exceeded")
         settled(page)
+        if scenario.id in {"compare-catalog","compare-suggestions","compare-dense-suggestions"}:
+            verify_ux138b_selection(page)
     except Exception as exc:
         row["errors"].append(str(exc))
         row["failure_traceback"]=traceback.format_exc()
