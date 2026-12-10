@@ -9,7 +9,10 @@ def without_data52(rows):
 DATA53_PAIRS = {("colmar", "wengen"), ("metz", "lauterbrunnen"),
                 ("colmar", "bruges_be"), ("metz", "bruges_be"),
                 ("mulhouse", "oeschinen"), ("strasbourg", "oeschinen"),
-                ("colmar", "oeschinen"), ("metz", "oeschinen")}
+                ("colmar", "oeschinen"), ("metz", "oeschinen"),
+                ("oeschinen", "mulhouse"), ("oeschinen", "colmar"),
+                ("oeschinen", "strasbourg"), ("oeschinen", "metz"),
+                ("wengen", "colmar"), ("lauterbrunnen", "metz")}
 
 
 def data52_sources(research):

@@ -119,16 +119,20 @@ def composition_id(origin, dest):
     return f"data52-gtfs-{origin}-{dest}-{DAY}"
 
 def is_reviewed_crossfeed(row):
-    return str(row.get("composition_id", "")).startswith("data52-gtfs-")
+    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-"))
 
-def validate_capture(capture, day):
+def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None):
+    feeds = FEEDS if feeds is None else feeds
+    stops = STOPS if stops is None else stops
     feed = capture["feed"]
     require((capture["source_url"], capture["feed_sha256"], capture["run_id"],
-             capture["artifact_id"]) == FEEDS[feed]
+             capture["artifact_id"]) == feeds[feed]
             and capture["service_date"] == day.isoformat()
             and capture["access_method"] == "reviewed_gtfs_rows"
             and capture["frequency_templates"] == []
-            and capture["route_type"] in ("2", "102", "106")
+            and (capture["route_type"] in ("2", "102", "106")
+                 or (capture["route_type"] == "116" and rack_trip is not None
+                     and (feed, capture["trip_id"], capture["route_id"], capture["agency_id"]) == rack_trip))
             and all(isinstance(capture[k], str) and capture[k]
                     for k in ("trip_id", "route_id", "agency_id", "service")))
     sid, start, end, weekdays, exceptions = capture["calendar"]
@@ -142,14 +146,23 @@ def validate_capture(capture, day):
     require(active)
     a, b = capture["origin"], capture["destination"]
     require(a[1] < b[1] and a[3] == "0" and b[4] == "0" and minute(a[2]) < minute(b[2]))
-    return STOPS[(feed, a[0])], STOPS[(feed, b[0])]
+    return stops[(feed, a[0])], stops[(feed, b[0])]
 
 def validate_crossfeed(row):
     """Bind a REC06 row to the exact reviewed sample; fail closed."""
+    if str(row.get("composition_id", "")).startswith("data53-gtfs-"):
+        import rec06_data53_crossfeed as registry
+        return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,
+                                  registry.composition_id, feeds=registry.FEEDS, stops=registry.STOPS,
+                                  rack_trip=registry.RACK_TRIP)
+    return _validate_registry(row, CHAINS, CAPTURES, CONNECTIONS, composition_id)
+
+
+def _validate_registry(row, chains, captures, rules, make_id, *, feeds=None, stops=None, rack_trip=None):
     try:
         key = row["base_id"], row["destination_id"]
-        ids = CHAINS[key]
-        require(row["composition_id"] == composition_id(*key)
+        ids = chains[key]
+        require(row["composition_id"] == make_id(*key)
                 and row["direction_scope"] == "destination_to_base"
                 and row["mode"] == "rail" and row["kind"] == "official_composed_rail_schedule"
                 and row["duration_kind"] == "composed_schedule_elapsed"
@@ -162,17 +175,17 @@ def validate_crossfeed(row):
         day = date.fromisoformat(DAY)
         legs = []
         for cid in ids:
-            c = CAPTURES[cid]
-            a, b = validate_capture(c, day)
+            c = captures[cid]
+            a, b = validate_capture(c, day, feeds=feeds, stops=stops, rack_trip=rack_trip)
             legs.append({"capture_id": cid, "service": c["service"], "from": a[0], "to": b[0],
                          "from_station_id": a[2], "to_station_id": b[2],
                          "departure": c["origin"][2], "arrival": c["destination"][2],
                          "source_url": c["source_url"], "access_method": c["access_method"],
                          "opened_table_date": None})
-        require(len({CAPTURES[c]["trip_id"] for c in ids}) == len(ids))
+        require(len({captures[c]["trip_id"] for c in ids}) == len(ids))
         connections = []
         for lid, rid, l, r in zip(ids, ids[1:], legs, legs[1:]):
-            station, binding, minimum, published = CONNECTIONS[(lid, rid)]
+            station, binding, minimum, published = rules[(lid, rid)]
             wait = minute(r["departure"]) - minute(l["arrival"])
             require(l["to_station_id"] == r["from_station_id"] == binding
                     and wait >= minimum >= 20 and (published is None or wait >= published))

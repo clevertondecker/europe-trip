@@ -31,7 +31,11 @@ class Data53FinalistsTest(TestCase):
             assert row["return_verified"] is False
             assert row["valid_for_2027"] is False
             assert row["notes"].startswith("DATA53:")
-            assert not rows.get(pair[::-1], {}).get("notes", "").startswith("DATA53:")
+            reverse = rows.get(pair[::-1], {})
+            if reverse.get("notes", "").startswith("DATA53:"):
+                self.assertEqual(reverse["direction_scope"], "destination_to_base")
+                self.assertEqual(reverse["kind"], "official_composed_rail_schedule")
+                self.assertNotEqual(reverse["source_url"], row["source_url"])
             if pair[1] == "oeschinen":
                 assert row["destination_station"] == "Kandersteg"
                 assert "não até o lago" in row["notes"]
