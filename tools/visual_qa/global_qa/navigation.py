@@ -437,7 +437,37 @@ def open_scenario(page, scenario):
         caveat=main.locator(".st-key-ux137d_comparison_caveat")
         expect(caveat).to_have_count(1)
         expect(caveat.get_by_text("Os dados mostram mínimos de ida pesquisados. Retorno, última milha, horários e custos de 2027 não confirmados.",exact=True)).to_be_visible()
-    if scenario.id=="comparison-logistics":
+    if scenario.id in {"comparison-dense-two","comparison-dense-three"}:
+        cards=main.locator(".ux136d-city")
+        expect(cards).to_have_count(scenario.base_count)
+        expect(main.locator(".ux136d-city[data-base='strasbourg']")).to_be_visible()
+        expect(main.locator(".ux136d-city[data-base='mulhouse']")).to_be_visible()
+        if scenario.base_count==3:
+            expect(main.locator(".ux136d-city[data-base='angers']")).to_be_visible()
+        for card in cards.all():
+            near=card.locator('[data-field="near"]').inner_text()
+            local=card.locator('[data-field="local"]').inner_text()
+            if int(near.split("/")[1])+int(local.split()[0])!=16:
+                raise AssertionError("Dense fixture did not reproduce the 16-destination scope")
+        # A last orphan should consume the remaining row, never a half-width slot.
+        geometry=cards.evaluate_all("""els => els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width}})""")
+        if len(geometry)==3 and abs(geometry[-1]["y"]-geometry[-2]["y"])>4 and abs(geometry[-2]["y"]-geometry[0]["y"])<4:
+            width=main.locator(".ux136d-grid").bounding_box()["width"]
+            if geometry[-1]["w"]<width-3:
+                raise AssertionError(f"UX138A orphan card: {geometry}")
+    if scenario.id=="comparison-dense-logistics":
+        groups=main.locator(".ux136a-highlights .ux136a-highlight")
+        expect(groups.first).to_be_visible()
+        geometry=groups.evaluate_all("""els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})""")
+        width=main.locator(".ux136a-highlights").bounding_box()["width"]
+        if any(g["w"]<width-3 for g in geometry) or any(b["y"]-(a["y"]+a["h"])>14 for a,b in zip(geometry,geometry[1:])):
+            raise AssertionError(f"UX138A uneven highlight rows: {geometry}")
+        expect(main.locator(".ux138a-direction").first).to_be_visible()
+        for row in main.locator(".ux138a-direction").all():
+            expect(row.locator(".ux138a-duration")).to_have_count(2)
+            if row.get_attribute("data-level")!="quantitative":
+                expect(row.locator(".ux138a-delta")).to_have_count(0)
+    if scenario.id in {"comparison-logistics","comparison-dense-logistics"}:
         # Confirm actual horizontal access instead of hiding overflow globally.
         region=main.locator(".ux137c-logistics-matrix .ux97-scroll")
         expect(region).to_have_count(1)

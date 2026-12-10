@@ -10,14 +10,14 @@ class GlobalQAContractTest(unittest.TestCase):
     def test_public_inventory(self):
         self.assertEqual(len(inventory(PUBLIC_TASKS)),11)
         self.assertEqual({s.subtab for s in SCENARIOS if s.subtab},{"Resumo","Logística","Custos","Rotina"})
-        self.assertEqual({s.fixture for s in SCENARIOS},{"filled","empty","partial","grouped"})
+        self.assertEqual({s.fixture for s in SCENARIOS},{"filled","empty","partial","grouped","dense"})
         with self.assertRaises(ValueError):
             inventory({"Explorar":("New",)})
 
     def test_priority_profiles(self):
         desktop=select_scenarios("desktop","all")
         self.assertEqual(desktop,list(SCENARIOS))
-        for profile,count in (("mobile",29),("ultrawide",16)):
+        for profile,count in (("mobile",32),("ultrawide",19)):
             subset=select_scenarios(profile,"all",priority_only=True)
             self.assertEqual(len(subset),count)
             self.assertEqual({s.id for s in subset},PRIORITY_SCENARIOS[profile])
@@ -43,7 +43,7 @@ class GlobalQAContractTest(unittest.TestCase):
     def test_fixtures_use_canonical_models(self):
         from tools.visual_qa.global_qa.fixtures import build_fixture
         from itinerary_flow_model import ITALY_STAGE, FRANCE_STAGE
-        for name in ("filled","partial","grouped"):
+        for name in ("filled","partial","grouped","dense"):
             plan,wishes=build_fixture(name)
             self.assertEqual({v["stage"] for v in plan["flexible_visits"]},{ITALY_STAGE,FRANCE_STAGE})
             self.assertEqual(len(plan["flexible_visits"]),4)

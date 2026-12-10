@@ -1467,3 +1467,19 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .st-key-fin05c_comparison [data-testid="stAlert"] p{font-size:.875rem;line-height:1.4;}
  .st-key-fin06b2_kpis .journey-stat__value{font-size:1.3rem;}
 }
+
+/* UX138A: a vertical list of logical groups rather than a height-coupled card grid. */
+.ux136a-highlights{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;container-type:inline-size}
+.ux136a-highlights .ux136a-highlight{display:grid;grid-template-columns:minmax(170px,.65fr) minmax(0,3fr);gap:14px;border:1px solid rgba(135,150,167,.38);border-radius:10px;padding:12px 14px;min-width:0;align-items:start}
+.ux138a-highlight-title{font-size:1rem;font-weight:700;overflow-wrap:break-word}
+.ux138a-highlight-body{min-width:0;line-height:1.45}
+.ux138a-direction{display:grid;grid-template-columns:minmax(70px,.6fr) minmax(0,3fr);gap:6px 12px;align-items:center;border-top:1px solid rgba(135,150,167,.23);margin-top:7px;padding-top:6px}
+.ux138a-duration-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.ux138a-delta{grid-column:2;line-height:1.35}
+.ux138a-duration{min-width:0}
+@container (max-width:1050px){.ux136a-highlights .ux136a-highlight{grid-template-columns:minmax(0,1fr);gap:4px}.ux138a-direction{grid-template-columns:minmax(0,1fr)}.ux138a-delta{grid-column:1}}
+@container (max-width:680px){.ux138a-duration-pair{grid-template-columns:minmax(0,1fr);gap:0}}
+/* Routine cards also distribute the last row without creating an empty slot. */
+.ux137c-routine{display:flex;flex-wrap:wrap;gap:12px}
+.ux137c-routine-card{flex:1 1 280px;min-width:min(100%,280px)}
+@media(max-width:760px){.ux137c-routine-card{flex-basis:100%;min-width:0}}

@@ -31,6 +31,9 @@ SCENARIOS = (
     Scenario("comparison-costs", "Explorar", "Comparar bases", "Comparar o custo da estadia", "Custos"),
     Scenario("comparison-routine", "Explorar", "Comparar bases", "Trabalho remoto e rotina", "Rotina"),
     Scenario("comparison-partial", "Explorar", "Comparar bases", "O que pesa na decisão","Resumo",fixture="partial"),
+    Scenario("comparison-dense-two","Explorar","Comparar bases","O que pesa na decisão","Resumo",fixture="dense"),
+    Scenario("comparison-dense-three","Explorar","Comparar bases","O que pesa na decisão","Resumo",fixture="dense",base_count=3),
+    Scenario("comparison-dense-logistics","Explorar","Comparar bases","Onde cada cidade se destaca?","Logística",fixture="dense"),
     Scenario("coverage", "Explorar", "Cobertura dos dados", "Estado da pesquisa"),
     Scenario("coverage-transport","Explorar","Cobertura dos dados","Estado da pesquisa",steps=(("segment","ux133a_area","Transporte"),)),
     Scenario("coverage-attractions","Explorar","Cobertura dos dados","Estado da pesquisa",steps=(("segment","ux133a_area","Atrações"),)),
@@ -76,12 +79,14 @@ PRIORITY_SCENARIOS = {
         "italy-fifteen","italy-housing","italy-costs","italy-review",
         "organize","organize-calendar-week","organize-groups","organize-groups-filled",
         "finance","quotes","simulations","simulations-alternative","simulations-custom",
+        "comparison-dense-two","comparison-dense-three","comparison-dense-logistics",
     }),
     "ultrawide": frozenset({
         "discover","compare-catalog","comparison-summary","comparison-five",
         "comparison-logistics","comparison-costs","coverage","map",
         "overview","destinations","italy-generated","italy-fifteen","organize-calendar-full",
         "finance","simulations-alternative","simulations-custom",
+        "comparison-dense-two","comparison-dense-three","comparison-dense-logistics",
     }),
 }
 

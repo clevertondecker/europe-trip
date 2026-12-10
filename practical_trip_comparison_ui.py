@@ -332,7 +332,7 @@ def _duration_bars(d,names,scale,*,quantitative):
         kind=safe(SHORT_SEMANTICS[semantics])
         width=min(100,100*minutes/scale)
         parts.append(
-            '<div style="display:grid;grid-template-columns:minmax(76px,1fr) minmax(42px,1.15fr) auto;'
+            '<div class="ux138a-duration" style="display:grid;grid-template-columns:minmax(76px,1fr) minmax(42px,1.15fr) auto;'
             'align-items:center;gap:6px;margin:4px 0;font-size:.82rem">'
             f'<span style="overflow-wrap:anywhere">{name}</span>'
             f'<div aria-hidden="true" style="height:8px;border-radius:4px;background:rgba(135,150,167,.14)">'
@@ -367,7 +367,7 @@ def highlights_html(cards,names,destinations):
             heading=destination_label(seed["destination_id"])
         status=("Referências por sentido" if mixed else "Referências comparáveis" if quantitative
                 else "Comparabilidade limitada · sem delta validado")
-        body=[f'<div style="font-size:.75rem;opacity:.82">{safe(status)}</div>']
+        body=[f'<div class="ux138a-status" style="font-size:.85rem">{safe(status)}</div>']
         if shared:
             group=card["shared"][0]
             body.append(f'<div style="font-size:.85rem;font-weight:600;color:#39846b;margin:5px 0">'
@@ -382,20 +382,18 @@ def highlights_html(cards,names,destinations):
                     continue
                 qualified=d["level"]=="quantitative"
                 label=ROLE[d["role"]]+(" · comparação limitada" if mixed and not qualified else "")
-                body.append(f'<div style="border-top:1px solid rgba(135,150,167,.23);margin-top:6px;padding-top:5px">'
-                            f'<small style="font-weight:600">{safe(label)}</small>'
-                            +_duration_bars(d,names,scale,quantitative=qualified))
+                body.append(f'<div class="ux138a-direction" data-destination="{safe(dest)}" data-role="{safe(d["role"])}" data-level="{safe(d["level"])}">'
+                            f'<small class="ux138a-direction-label" style="font-weight:600">{safe(label)}</small>'
+                            +'<div class="ux138a-duration-pair">'+_duration_bars(d,names,scale,quantitative=qualified)+'</div>')
                 if qualified and _claim_key(d) not in shared:
-                    body.append(f'<div style="font-size:.8rem;color:#39846b;font-weight:600">'
+                    body.append(f'<div class="ux138a-delta" style="font-size:.85rem;color:#39846b;font-weight:600">'
                                 f'{safe(names[d["favored"]])} · '
                                 f'{safe(format_minutes(abs(d["delta_minutes"])))} a menos</div>')
                 body.append("</div>")
-        content.append('<section class="ux136a-highlight" style="border:1px solid rgba(135,150,167,.38);'
-                       'border-radius:9px;padding:12px;min-width:0;align-self:start">'
-                       f'<div style="font-size:1rem;font-weight:700">{heading}</div>'
-                       +"".join(body)+"</section>")
-    return ('<div class="ux136a-highlights" style="display:grid;'
-            'grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px;align-items:start">'
+        content.append('<section class="ux136a-highlight">'
+                       f'<div class="ux138a-highlight-title">{heading}</div>'
+                       +'<div class="ux138a-highlight-body">'+"".join(body)+"</div></section>")
+    return ('<div class="ux136a-highlights">'
             +"".join(content)+'</div><p style="font-size:.75rem;opacity:.8;margin:8px 0 0">'
             '★ Imperdível · escala comum dos tempos exibidos · verde apenas para diferenças comparáveis. '
             'Referências indicativas, não horários confirmados de 2027.</p>')

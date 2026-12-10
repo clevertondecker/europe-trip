@@ -2,8 +2,10 @@
 
 No financial values, transport evidence, booking or official data are synthesized.
 """
-FIXTURES=("filled","empty","partial","grouped")
+FIXTURES=("filled","empty","partial","grouped","dense")
 WISHES=("paris","colmar","basel","strasbourg","obernai","wengen","interlaken")
+# A controlled 16-destination European scope resembling the reported screen.
+DENSE_WISHES=(*WISHES,"lauterbrunnen","freiburg","nancy","metz","lille","luxembourg","brussels","bruges","bern")
 
 def build_fixture(name):
     from trip_plan_model import new_plan, validate_plan
@@ -22,9 +24,10 @@ def build_fixture(name):
         return plan,wishes
     discovery=build_trip_discovery()
     ids={outing_destination_id(d["id"]):d["id"] for d in discovery["destinations"]}
-    for dest in WISHES:
+    for dest in DENSE_WISHES if name=="dense" else WISHES:
+        mandatory={"paris","wengen","obernai","lauterbrunnen"} if name=="dense" else {"paris","wengen"}
         wishes=set_interest(wishes,ids[outing_destination_id(dest)],
-                            "must_visit" if dest in {"paris","wengen"} else "interested",discovery)
+                            "must_visit" if dest in mandatory else "interested",discovery)
     catalog=load_attractions()
     choices=destinations(catalog)
     # Two real catalog destinations per stage; prefer recognisable city IDs

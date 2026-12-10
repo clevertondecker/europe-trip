@@ -66,6 +66,38 @@ STYLE="""<style>
 .st-key-ux136e_actions [data-testid="stCaptionContainer"]{line-height:1.35}
 .st-key-ux136e_actions [data-testid="stButton"] button{white-space:normal;text-align:center}
 .st-key-ux136e_actions [data-testid="stColumn"]{min-width:0}
+/* UX138A: equal-width, wrapping city cards, without orphan columns. */
+.ux136d-summary .ux136d-grid{display:flex;flex-wrap:wrap;gap:12px}
+.ux136d-summary .ux136d-city{flex:1 1 calc(50% - 12px);min-width:min(100%,340px);padding:16px;gap:9px}
+.ux136d-summary .ux136d-city .ux136d-muted{overflow-wrap:break-word}
+.ux136d-summary .ux136d-city .ux136d-money{overflow-wrap:normal;word-break:normal}
+.ux136d-summary .ux136d-cost-grid,.ux136d-summary .ux136e-cost-grid{gap:14px}
+.ux136d-summary .ux138a-method{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px;border-top:1px solid rgba(128,140,151,.25);padding-top:10px}
+.ux138a-method>div{min-width:0}
+.ux138a-method strong{font-size:.9rem}
+.ux136d-summary .ux138a-method .ux136d-common{font-size:.86rem;line-height:1.5;margin:4px 0 0;overflow-wrap:break-word}
+.ux136d-tradeoffs{gap:12px}
+.ux136d-tradeoffs .ux136e-panel{padding:14px 16px}
+.ux136d-tradeoffs .ux136e-secondary{align-items:stretch;gap:12px}
+.ux136d-tradeoffs .ux136e-delta{line-height:1.35;overflow-wrap:normal}
+.ux136d-tradeoffs .ux138a-pair-caution{border-left:2px solid currentColor;padding-left:9px;margin-top:8px;line-height:1.5}
+.ux138a-pair-amounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.ux138a-pair-amounts strong{display:block;font-variant-numeric:tabular-nums;overflow-wrap:normal}
+.ux138a-scope-list{margin:8px 0 0;font-size:.86rem;line-height:1.45}
+.ux138a-scope-list>div{padding:6px 0;border-top:1px solid rgba(128,140,151,.25)}
+.ux138a-scope-list dt{font-weight:650}
+.ux138a-scope-list dd{margin:3px 0 0}
+.ux136d-tradeoffs .ux136e-qualifier{line-height:1.5;margin-top:8px}
+.ux136d-tradeoffs .ux136e-work-row{border:1px solid rgba(128,140,151,.38);border-radius:12px;padding:10px 16px}
+.ux136d-pending{padding:4px 16px}
+.ux136d-pending .ux136d-line{grid-template-columns:minmax(125px,1fr) minmax(0,4fr);gap:14px;padding:12px 0;align-items:start}
+.ux138a-pending-content{line-height:1.5}
+.ux138a-pending-list{margin:4px 0;padding-left:1.15rem}
+.ux138a-pending-list li+li{margin-top:6px}
+.ux138a-pending-list li>span{display:block}
+@container (min-width:1100px){.ux136d-summary .ux136d-city{flex-basis:calc(33.333% - 12px)}}
+@container (max-width:680px){.ux136d-summary .ux136d-city{flex-basis:100%;min-width:0}.ux136d-summary .ux138a-method{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(max-width:760px){.ux136d-summary .ux136d-city{padding:12px;flex-basis:100%;min-width:0}.ux136d-tradeoffs .ux136e-panel{padding:12px}.ux136d-pending .ux136d-line{grid-template-columns:minmax(0,1fr);gap:4px}.ux136d-summary .ux138a-method{grid-template-columns:minmax(0,1fr)}}
 </style>"""
 
 
@@ -179,13 +211,16 @@ def summary_cards_html(bases,names,facts,preview,samples,origins,work,*,work_ava
     return (STYLE+'<section class="ux136d-summary"><div class="ux136d-common">'+safe(label)+
         ' · comparação das cidades selecionadas</div><div class="ux136d-grid">'+''.join(cards)+
         '</div><div class="ux136d-legend">'+legend+'</div>'+
-        _field("financial_scope",_scope_text(preview,bases),"div","ux136d-common")+
-        _field("housing_scope",axis+"Amostras de aluguel, pró-rata de 30 noites; não cotação nem preço de mercado em 2027. Não somar à cesta.","div","ux136d-common")+
-        '<div class="ux136d-common">Proximidade e referências de retorno não confirmam bate-volta; candidatos a pernoite não são noites programadas.</div></section>')
+        '<div class="ux138a-method">'+
+        '<div><strong>Despesas · escopo e limites</strong>'+
+        _field("financial_scope",_scope_text(preview,bases),"div","ux136d-common")+'</div>'+
+        '<div><strong>Moradia · amostras</strong>'+
+        _field("housing_scope",axis+"Amostras de aluguel, pró-rata de 30 noites; não cotação nem preço de mercado em 2027. Não somar à cesta.","div","ux136d-common")+'</div>'+
+        '<div><strong>Logística · limites</strong><div class="ux136d-common">Proximidade e referências de retorno não confirmam bate-volta; candidatos a pernoite não são noites programadas.</div></div></div></section>')
 
 
 def _line(label,html):
-    return '<div class="ux136d-line"><strong>'+safe(label)+'</strong><div>'+html+'</div></div>'
+    return '<div class="ux136d-line"><strong>'+safe(label)+'</strong><div class="ux138a-pending-content">'+html+'</div></div>'
 
 
 def _highlights_html(chosen,neutral,names,dests):
@@ -269,6 +304,7 @@ def pair_summary_html(pair,names,facts,preview,samples,work,chosen,neutral,dests
         housing_title="Faixas amostrais sobrepostas" if overlap else "Faixas amostrais disjuntas"
         housing=f'{left["count"]} e {right["count"]} anúncios, respectivamente ({names[a]} e {names[b]}). Não demonstram qual cidade será mais barata.'
     financial=next((p for p in (preview or {}).get("pairs",[]) if set(p["base_ids"])=={a,b}),None)
+    economy_details=""
     if financial:
         d=financial["difference_eur"]
         first,second=financial["base_ids"]
@@ -277,9 +313,10 @@ def pair_summary_html(pair,names,facts,preview,samples,work,chosen,neutral,dests
         economy="Nas rubricas equivalentes do par."
         if set(financial["shared_categories"])!=set(preview["shared_categories"]):
             amounts=financial["shared_subtotals_eur"]
-            economy+=(" Escopo do par: "+", ".join(LABELS[k] for k in financial["shared_categories"])+
-                      "; fora: "+(", ".join(LABELS[k] for k in financial["omitted_categories"]) or "nenhuma")+". "+
-                      " · ".join(names[z]+" "+eur(amounts[z],missing="Pendente") for z in (a,b))+".")
+            economy_details=('<div class="ux138a-pair-amounts">'+
+                "".join('<div><span>'+safe(names[z])+'</span><strong>'+safe(eur(amounts[z],missing="Pendente"))+'</strong></div>' for z in (a,b))+
+                '</div><dl class="ux138a-scope-list"><div><dt>Escopo do par:</dt><dd>'+safe(", ".join(LABELS[k] for k in financial["shared_categories"]))+
+                '</dd></div><div><dt>Fora do subtotal:</dt><dd>'+safe(", ".join(LABELS[k] for k in financial["omitted_categories"]) or "nenhuma")+'</dd></div></dl>')
         if financial["unmodeled_difference_can_reverse"]:
             economy+=" Despesas omitidas podem inverter a diferença."
         else:
@@ -296,7 +333,7 @@ def pair_summary_html(pair,names,facts,preview,samples,work,chosen,neutral,dests
         '<div class="ux136e-panel"><strong class="ux136e-panel-title">Moradia</strong>'+
         '<strong class="ux136e-delta">'+safe(housing_title)+'</strong><div class="ux136e-muted">'+safe(housing)+'</div></div>'+
         '<div class="ux136e-panel"><strong class="ux136e-panel-title">Economia</strong>'+
-        '<strong class="ux136e-delta">'+safe(economy_title)+'</strong><div class="ux136e-muted">'+safe(economy)+'</div></div></div>'+
+        '<strong class="ux136e-delta">'+safe(economy_title)+'</strong><div class="ux136e-muted ux138a-pair-caution">'+safe(economy)+'</div>'+economy_details+'</div></div>'+
         '<div class="ux136e-work-row"><strong>Trabalho remoto</strong><span>'+safe(routine)+'</span></div></section>')
 
 
@@ -326,11 +363,11 @@ def pending_summary_html(bases,names,facts,preview,samples):
             for base,categories in missing.items():
                 if categories:
                     groups.setdefault(tuple(categories),[]).append(names[base])
-            issues.append(_line("Despesas",safe("Completar: "+"; ".join(
-                ", ".join(cities)+" — "+", ".join(LABELS[k] for k in categories)
-                for categories,cities in groups.items())+".")))
+            issues.append(_line("Despesas",'<span>Completar rubricas pendentes:</span><ul class="ux138a-pending-list">'+
+                "".join('<li><strong>'+safe(", ".join(cities))+'</strong><span>'+safe(", ".join(LABELS[k] for k in categories))+'</span></li>'
+                        for categories,cities in groups.items())+'</ul>'))
         if preview.get("excluded_non_equivalent"):
             issues.append(_line("Comparabilidade","Verificar condições e inclusões de moradia/contas antes de comparar."))
     # General 2027 checks are not a claim that a model field is missing.
-    issues.append(_line("Confirmar em 2027","Horários e última milha; condições do imóvel, internet, dois espaços de trabalho e acesso ao coworking."))
+    issues.append(_line("Confirmar em 2027",'<ul class="ux138a-pending-list"><li>Horários e última milha</li><li>Condições do imóvel, internet, dois espaços de trabalho e acesso ao coworking</li></ul>'))
     return '<section class="ux136d-pending">'+''.join(issues)+'</section>'
