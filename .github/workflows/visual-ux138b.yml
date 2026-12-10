@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'practical_trip_comparison_ui.py'
+      - 'rec03a_suggestions_ui.py'
+      - 'tests/test_ux138a_comparison_presentation.py'
       - 'ux136d_summary_presentation.py'
       - 'assets/styles.css'
       - 'tools/visual_qa/global_qa/**'
@@ -17,11 +19,11 @@ jobs:
   paired:
     if: github.head_ref == 'ux138b-highlight-alignment'
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        profile: [desktop, mobile, ultrawide, dark]
+        profile: [desktop, notebook, mobile, ultrawide, dark]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,12 +51,25 @@ jobs:
           mkdir -p "$out/before" "$out/after"
           test "$(git rev-parse HEAD)" = "$HEAD_SHA"
           git worktree add --detach "$baseline" "$BASE_SHA"
-          # Both revisions already contain the same UX138A fixture and
-          # scenario inventory; no production or QA overlay is needed.
-          for f in tools/visual_qa/global_qa/fixtures.py tools/visual_qa/global_qa/app_entry.py tools/visual_qa/global_qa/scenarios.py; do
+          # Same fixtures and app entry, plus a QA-only scenario inventory
+          # overlay for the dense suggestions baseline. Keep legacy navigation
+          # gates on baseline and candidate gates on the candidate.
+          for f in tools/visual_qa/global_qa/fixtures.py tools/visual_qa/global_qa/app_entry.py; do
             cmp "$candidate/$f" "$baseline/$f"
           done
-          printf 'baseline_production=%s\ncandidate=%s\nprofile=%s\n' "$BASE_SHA" "$HEAD_SHA" "$PROFILE" > "$out/provenance.txt"
+          scenario_file=tools/visual_qa/global_qa/scenarios.py
+          if ! cmp -s "$candidate/$scenario_file" "$baseline/$scenario_file"; then
+            cp "$candidate/$scenario_file" "$baseline/$scenario_file"
+            git -C "$baseline" add "$scenario_file"
+            git -C "$baseline" -c user.name="Visual QA" -c user.email="visual-qa@users.noreply.github.com" commit --no-verify -m "QA-only scenario inventory overlay"
+            test "$(git -C "$baseline" diff --name-only "$BASE_SHA" HEAD)" = "$scenario_file"
+          fi
+          baseline_capture_sha="$(git -C "$baseline" rev-parse HEAD)"
+          printf 'baseline_production=%s\nbaseline_capture=%s\ncandidate_production=%s\nprofile=%s\n' "$BASE_SHA" "$baseline_capture_sha" "$HEAD_SHA" "$PROFILE" > "$out/provenance.txt"
+          for checkout in "$baseline" "$candidate"; do
+            printf '\ncheckout=%s\n' "$checkout" >> "$out/provenance.txt"
+            (cd "$checkout"; git rev-parse HEAD; sha256sum tools/visual_qa/global_qa/{scenarios,fixtures,app_entry,navigation,capture,report}.py) >> "$out/provenance.txt"
+          done
           ns="ux138b-${GITHUB_RUN_ID}"
           sudo ip netns add "$ns"
           trap 'sudo ip netns del "$ns"' EXIT
@@ -63,7 +78,7 @@ jobs:
           run_capture() {
             local checkout="$1" dest="$2" sha="$3"
             local capture_status report_status
-            (cd "$checkout"; sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.capture --repo "$checkout" --output "$dest" --profile "$PROFILE" --area Explorar --scenario comparison-logistics --scenario comparison-dense-logistics)
+            (cd "$checkout"; sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.capture --repo "$checkout" --output "$dest" --profile "$PROFILE" --area Explorar --scenario compare-catalog --scenario compare-suggestions --scenario compare-dense-suggestions --scenario comparison-logistics --scenario comparison-dense-logistics)
             capture_status=$?
             (cd "$checkout"; "$python_bin" -m tools.visual_qa.global_qa.report "$dest" --expected-sha "$sha" --expected-profile "$PROFILE" --expected-area Explorar)
             report_status=$?
@@ -71,7 +86,7 @@ jobs:
             test "$capture_status" = 0 && test "$report_status" = 0
           }
           set +e
-          run_capture "$baseline" "$out/before" "$BASE_SHA"
+          run_capture "$baseline" "$out/before" "$baseline_capture_sha"
           before_status=$?
           run_capture "$candidate" "$out/after" "$HEAD_SHA"
           after_status=$?
