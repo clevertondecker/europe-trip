@@ -82,15 +82,16 @@ jobs:
           retention-days: 14
           if-no-files-found: error
   journey:
-    # Explicit opt-in: this pilot is incomplete and does not certify a PR.
-    # Its own result remains strict (no continue-on-error).
-    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'journey'
+    # User accepted UX137F gate 6; exercise the extended journey on its PR.
+    # Manual dispatch remains available for other branches. Private durability
+    # is still explicitly out of scope of this isolated browser job.
+    if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'journey') || (github.event_name == 'pull_request' && github.head_ref == 'ux137f-budget')
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:

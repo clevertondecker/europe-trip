@@ -16,6 +16,53 @@ class FinancialComparisonTests(unittest.TestCase):
         self.plan.update(total_days=75, italy_days=15)
         self.current = current_itinerary_projection(self.data, False, self.plan)
 
+    def test_qa_b2_actual_duration_roundtrip_reset_preserves_plan(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from streamlit.testing.v1 import AppTest
+        from tests.nav_helpers import open_public
+        from tools.visual_qa.global_qa.fixtures import build_fixture
+        from financial_quote_handoff import simulation_draft
+        plan,wishes=build_fixture("filled")
+        days=plan["total_days"]-plan["italy_days"]
+        app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/"app.py"),default_timeout=120)
+        with patch("continuity_ui._private_store",return_value=None):
+            app.run()
+            app.session_state["advisor_plan"]=deepcopy(plan)
+            app.session_state["ux502_interests"]=deepcopy(wishes)
+            open_public(app,"Orçamento","Simulações")
+            before=deepcopy(app.session_state["advisor_plan"])
+            interests=deepcopy(app.session_state["ux502_interests"])
+            def clean():
+                self.assertFalse(app.exception,[e.message for e in app.exception])
+                self.assertEqual(app.session_state["advisor_plan"],before)
+                self.assertEqual(app.session_state["ux502_interests"],interests)
+            def scope(n):
+                return f'{plan["italy_days"]+n} dias · Itália {plan["italy_days"]} · base {n}'
+            def pair(n):
+                clean()
+                captions=[c.value for c in app.caption]
+                self.assertEqual(captions.count(scope(days)),2 if n==days else 1)
+                if n!=days:
+                    self.assertEqual(captions.count(scope(n)),1)
+                return next(m.value for m in app.metric if m.label=="Subtotal parcial · roteiro atual")
+            app.checkbox(key="ux127_custom_simulation").uncheck().run()
+            clean()
+            self.assertTrue(app.slider(key="unified_stay").disabled)
+            self.assertFalse(any(m.label=="Subtotal parcial · roteiro atual" for m in app.metric))
+            app.checkbox(key="ux127_custom_simulation").check().run()
+            original=pair(days)
+            app.slider(key="unified_stay").set_value(days+1).run()
+            self.assertEqual(pair(days+1),original)
+            self.assertEqual(simulation_draft(app.session_state,before)["days"],days+1)
+            app.segmented_control(key="ux64_public_task").set_value("Visão financeira").run()
+            clean()
+            app.segmented_control(key="ux64_public_task").set_value("Simulações").run()
+            self.assertEqual(pair(days+1),original)
+            app.button(key="fin06b1_reset_alternative").click().run()
+            self.assertEqual(pair(days),original)
+            self.assertEqual(simulation_draft(app.session_state,before)["days"],days)
+
     def test_identical_reports(self):
         before = deepcopy(self.current)
         view = compare_route_estimates(self.current, self.current)

@@ -9,12 +9,12 @@ READABILITY = r"""() => {
     component: el.closest('[class*="st-key-"]')?.className || el.className || el.tagName,
     box: rect(el.getBoundingClientRect()), observed});
   if (main.scrollWidth > main.clientWidth + tolerance) record('main-overflow', main, '', {width:main.clientWidth,scrollWidth:main.scrollWidth});
-  const targets = new Set(main.querySelectorAll('button, .journey-stat__value, [data-testid="stMetricValue"], [class*="st-key-ux53_row_destinations_"] strong, [class*="st-key-ux53_row_destinations_"] summary'));
+  const targets = new Set(main.querySelectorAll('button, .journey-stat__value, .ux137f-money, [data-testid="stMetricValue"], [class*="st-key-ux53_row_destinations_"] strong, [class*="st-key-ux53_row_destinations_"] summary'));
   let measured = 0;
   for (const el of targets) {
     if (!visible(el) || !el.innerText.trim()) continue;
     measured++;
-    const money = el.matches('.journey-stat__value,[data-testid="stMetricValue"]');
+    const money = el.matches('.journey-stat__value,.ux137f-money,[data-testid="stMetricValue"]');
     const button = el.matches('button');
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let node;
@@ -71,6 +71,25 @@ def self_test(browser):
         positive=inspect_readability(page)
         if positive['measured']!=3 or positive['issues']:
             raise AssertionError(f'QA-B1 positive controls failed: {positive}')
-        return {'negative':negative,'positive':positive}
+        # Component-level F01 probe: real money formatter, KPI renderer and
+        # production CSS at 390px. No changes to a real/synthetic TripPlan.
+        from decimal import Decimal
+        from pathlib import Path
+        from data_model import money_brl
+        from ux_shared_ui_presentation import kpi_cards
+        values=[money_brl(Decimal(v)) for v in ("10000000.99","-10000000.99","0")]
+        values.append("A pesquisar")
+        markup="".join(kpi_cards([{"name":label,"value":value,"hint":"Verificação de legibilidade"}
+                                  for label,value in zip(("Alto","Negativo","Zero","Ausente"),values)]))
+        css=(Path(__file__).resolve().parents[3]/"assets/styles.css").read_text(encoding="utf-8")
+        page.set_content('<meta name="viewport" content="width=device-width, initial-scale=1">'
+                         '<style>'+css+'</style><style>body{margin:0;font:16px system-ui;}'
+                         'main[data-testid="stMain"]{box-sizing:border-box;width:390px;padding:16px;overflow:auto;}'
+                         '</style><main data-testid="stMain"><div class="st-key-fin06b2_kpis">'+markup+'</div></main>')
+        rendered=page.locator(".journey-stat__value").all_inner_texts()
+        extremes=inspect_readability(page)
+        if rendered!=values or extremes["measured"]!=4 or extremes["issues"]:
+            raise AssertionError(f"F01 financial extremes: {rendered!r} != {values!r}; {extremes}")
+        return {'negative':negative,'positive':positive,'financial_extremes':extremes}
     finally:
         page.close()

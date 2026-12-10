@@ -3,7 +3,14 @@ import streamlit as st
 
 
 def remember(widget, shadow):
-    st.session_state[shadow] = st.session_state[widget]
+    state = st.session_state
+    # A callback may already be queued when another callback invalidates
+    # a scoped widget (e.g. FIN04A after a reset or duration change).
+    # Both keys are created by restore_widget; never resurrect a cleared
+    # shadow or dereference a widget removed earlier in the same event batch.
+    if widget not in state or shadow not in state:
+        return
+    state[shadow] = state[widget]
 
 
 def restore_widget(widget, shadow, default, valid=None):
@@ -25,9 +32,12 @@ def widget_state(key, default, valid):
 
 def _remember_navigation(widget, shadow, options):
     """Only valid navigation choices replace the last valid choice."""
-    value = st.session_state[widget]
+    state = st.session_state
+    if widget not in state or shadow not in state:
+        return
+    value = state[widget]
     if value in options:
-        st.session_state[shadow] = value
+        state[shadow] = value
 
 
 def navigation_widget_state(key, options):

@@ -430,22 +430,16 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         generation.caption("Ainda fora da proposta: "+", ".join(missing))
     use_wishes=generation.checkbox("Considerar imperdíveis e desejos da Minha lista",value=True,
                                    key=key+"use_wishes")
-    needs_consent=bool(applied or adopted or st.session_state.get(dirty_key))
-    if needs_consent:
-        review_suggestion=sha256(json.dumps([source_scope,editorial,wishes,plan["revision"]],
-                                           sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
-        accepted=generation.checkbox("Substituir meu rascunho atual por uma nova sugestão",
-                             key=key+"personalize_"+review_suggestion)
-    else:
-        accepted=True
+    # Reserve the native controls here, but bind consent to the final
+    # displayed/persisted draft after the timeline's canonical projection.
+    # The intermediate editorial rows can change during a duration rerun
+    # even without a new user edit, invalidating the checkbox identity.
+    generation_controls=generation.container()
     request_key=key+"generate_request"
     def request_suggestion():
         if use_wishes:
             import_wishes()
         st.session_state[request_key]=True
-    generation.button("Montar sugestão de roteiro" if not applied else "Gerar nova sugestão",
-                      key="ita05c_apply_program",type="primary",width="stretch",disabled=not accepted,
-                      on_click=request_suggestion)
     if st.session_state.pop(request_key,False):
         for widget in list(st.session_state):
             if isinstance(widget,str) and widget.startswith("ita01_editor_"+editor_key+"_"):
@@ -507,6 +501,20 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     st.session_state["ita01_drafts"]=drafts
     if st.session_state.pop("ita05c_day_structure_changed",False):
         st.rerun()
+    # Scope consent to the actual working copy, the current official
+    # revision, the wishlist and generation preference. A genuine edit
+    # still invalidates consent; a projection-only rerun does not.
+    needs_consent=bool(applied or adopted or st.session_state.get(dirty_key))
+    if needs_consent:
+        review_suggestion=sha256(json.dumps([source_scope,drafts[chosen],wishes,plan["revision"],use_wishes],
+                                           sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
+        accepted=generation_controls.checkbox("Substituir meu rascunho atual por uma nova sugestão",
+                             key=key+"personalize_"+review_suggestion)
+    else:
+        accepted=True
+    generation_controls.button("Montar sugestão de roteiro" if not applied else "Gerar nova sugestão",
+                      key="ita05c_apply_program",type="primary",width="stretch",disabled=not accepted,
+                      on_click=request_suggestion)
     partition=adoption_choices(drafts[chosen],plan.get("flexible_visits",[]),wishes,
                                applied,plan["departure_date"],adopted)
     if partition["pending"]:

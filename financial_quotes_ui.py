@@ -1,6 +1,7 @@
 """FIN05D: research and compare scoped references before using FIN02."""
 import streamlit as st
 from data_model import money_brl
+from html import escape
 from base_scenario_model import base_options, hypothetical_city_name
 from housing_finance_model import housing_finance_hypothesis
 from housing_finance_ui import LABELS, COMPONENTS
@@ -16,6 +17,22 @@ from ux_widget_state import widget_state
 
 def _name(city):
     return hypothetical_city_name(city, base_options(include_candidates=True))
+
+
+def reference_cards(table):
+    """Read-only compact reference summaries from the same comparison rows."""
+    cards=[]
+    for row in table:
+        def field(key):
+            return escape(str(row[key] if row[key] is not None else "A pesquisar"))
+        cards.append(
+            '<article class="ux137f-quote-card">'
+            f'<strong>{field("Referência")} · {field("Imóvel")}</strong>'
+            f'<div class="ux137f-quote-values"><span class="ux137f-money">Original: {field("Preço original")}</span>'
+            f'<span>Valor conhecido: <b class="ux137f-money">{field("Valor conhecido")}</b></span></div>'
+            f'<small>{field("Compatibilidade")} · {field("Escopo")}</small>'
+            f'<small>{field("Origem")} · consulta: {field("Consulta")}</small></article>')
+    return '<div class="ux137f-quote-list">'+''.join(cards)+'</div>'
 
 
 def _render_housing(data, plan, finance_live, collection):
@@ -150,15 +167,21 @@ def _render_housing(data, plan, finance_live, collection):
                "R$ 6,30/€ e R$ 7,10/CHF. Não são totais necessariamente equivalentes.")
     st.caption("Use o número da referência para cruzar preços, fontes e seleção. Referências com a mesma identidade podem "
                "corresponder ao mesmo imóvel; não são necessariamente opções independentes.")
-    st.dataframe([{k:r[k] for k in ("Referência","Imóvel","Preço original","Valor conhecido","Compatibilidade","Escopo")}
-                  for r in table], hide_index=True, width="stretch")
+    # Reserve the selected-detail location immediately below the selector;
+    # all filtered observations remain accessible without horizontal scrolling.
+    detail_slot = st.container(key="ux137f_quote_detail")
+    with st.container(key="ux137f_quote_list"):
+        st.markdown(reference_cards(table),unsafe_allow_html=True)
+    with st.expander("Tabela comparativa completa"):
+        st.dataframe([{k:r[k] for k in ("Referência","Imóvel","Preço original","Valor conhecido","Compatibilidade","Escopo")}
+                      for r in table], hide_index=True, width="stretch")
     with st.expander("Fontes e detalhes de todas as referências"):
         st.dataframe([{k:r[k] for k in ("Referência","Imóvel","Identidade","Origem","Consulta","Fonte")}
                       for r in table], hide_index=True, width="stretch")
     options = {r["id"]: r for r in visible}
     if review and review["id"] not in options:
         st.warning("Referência anterior não disponível na lista atual. Se for privada, carregue-a explicitamente.")
-    chosen = st.selectbox("Consultar uma referência", [None, *options],
+    chosen = detail_slot.selectbox("Consultar uma referência", [None, *options],
                           format_func=lambda x:"Selecione um imóvel" if x is None else
                               reference_labels[x] + " · " + options[x]["name"] + " · " + LABELS[options[x]["kind"]],
                           **widget_state("fin05d_selected"+suffix, None, lambda v:v is None or v in options))
@@ -166,9 +189,15 @@ def _render_housing(data, plan, finance_live, collection):
         return
     row = options[chosen]
     h = hypotheses.get(chosen)
-    with st.container(border=True):
+    selected=next(item for item in table if item["Referência"]==reference_labels[chosen])
+    with detail_slot.container(border=True):
         st.markdown("**" + reference_labels[chosen] + " · " + row["name"] + "**")
         st.caption(LABELS[row["kind"]] + " · consultado em " + str(row["checked_at"] or "data desconhecida"))
+        st.caption(f'Janela: {window["checkin"]} a {window["checkout"]} · {window["nights"]} noites.')
+        st.text("Preço original: "+selected["Preço original"])
+        st.caption(selected["Compatibilidade"]+" · "+selected["Escopo"])
+        if not h:
+            st.caption("Valor conhecido em reais: Não disponível.")
         if h:
             st.metric("Despesa conhecida da estadia (hipótese)", money_brl(h["known_expense_brl"]))
             st.caption("Caução fora da despesa: " + (money_brl(h["deposit_brl"]) if h["deposit_brl"] is not None else "A pesquisar"))

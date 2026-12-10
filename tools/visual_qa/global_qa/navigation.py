@@ -134,6 +134,131 @@ def wait_for_italy_editor(page, *, applied=False):
         raise AssertionError(f"Italy {'personalized' if applied else 'initial'} handoff failed: {snapshot}\n{exc}") from exc
 
 
+def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, leave_changed=True):
+    """QA-B2: actual native input, projection scope, round trip and reset.
+
+    Uses the same synthetic plan as the capture; never injects widget/session
+    values, never assumes a monetary delta merely from a changed scope.
+    """
+    from .fixtures import build_fixture
+    if plan is None:
+        plan,_=build_fixture(fixture)
+    def checkpoint(label):
+        if on_step is not None:
+            on_step(label)
+    days=plan["total_days"]-plan["italy_days"]
+    italy=plan["italy_days"]
+    main=page.get_by_test_id("stMain")
+    toggle_widget=main.locator(".st-key-ux127_custom_simulation")
+    toggle=toggle_widget.get_by_role("checkbox")
+    toggle_label=toggle_widget.locator("label").filter(has=page.get_by_role("checkbox"))
+    comparison=main.locator(".st-key-fin05c_comparison")
+    estimate=main.locator(".st-key-fin04b_primary_estimate")
+    duration=main.locator(".st-key-unified_stay").get_by_role("slider")
+    def set_mode(custom):
+        expect(toggle).to_be_visible(timeout=30_000)
+        if toggle.is_checked()!=custom:
+            # React Aria renders the input inside the visible clickable label.
+            # Interact with the same surface a user clicks; never force the input.
+            expect(toggle_label).to_have_count(1)
+            expect(toggle_label).to_be_visible()
+            toggle_label.click()
+        if custom:
+            expect(toggle).to_be_checked()
+            expect(comparison.get_by_text("Roteiro atual × alternativa",exact=True)).to_be_visible(timeout=30_000)
+            # Reparenting the native editor during mode change may leave
+            # the old disabled thumb in the DOM until the next delta. Require
+            # exactly one actual control before asserting its state.
+            expect(duration).to_have_count(1,timeout=30_000)
+            expect(duration).to_be_enabled(timeout=30_000)
+        else:
+            expect(toggle).not_to_be_checked()
+            expect(estimate.get_by_text("Roteiro atual · dois adultos · a meta não limita o cálculo.",exact=True)).to_be_visible(timeout=30_000)
+            expect(comparison.get_by_text("Roteiro atual × alternativa",exact=True)).to_have_count(0,timeout=30_000)
+            expect(duration).to_have_count(1,timeout=30_000)
+            expect(duration).to_be_disabled(timeout=30_000)
+        settled(page)
+        expect(duration).to_have_count(1)
+        if custom:
+            expect(duration).to_be_enabled()
+        else:
+            expect(duration).to_be_disabled()
+
+    def scope(expected_days):
+        return f"{italy+expected_days} dias · Itália {italy} · base {expected_days}"
+
+    def pair(alternative_days):
+        expect(comparison.get_by_text("Roteiro atual",exact=True).filter(visible=True)).to_be_visible()
+        expect(comparison.get_by_text("Alternativa simulada",exact=True).filter(visible=True)).to_be_visible()
+        expect(comparison.get_by_test_id("stMetric")).to_have_count(2,timeout=30_000)
+        current=scope(days)
+        expect(comparison.get_by_text(current,exact=True)).to_have_count(
+            2 if alternative_days==days else 1,timeout=30_000)
+        if alternative_days!=days:
+            expect(comparison.get_by_text(scope(alternative_days),exact=True)).to_have_count(1,timeout=30_000)
+        metrics=comparison.get_by_test_id("stMetricValue")
+        expect(metrics).to_have_count(2)
+        return metrics.first.inner_text()
+
+    # Explicitly enter read-only; FIN06B1 can default first entry to editing.
+    set_mode(False)
+    checkpoint("official")
+    if not changed:
+        return
+    set_mode(True)
+    initial_current=pair(days)
+    target=days+1 if days<80 else days-1
+    def alter():
+        duration.scroll_into_view_if_needed()
+        duration.press("ArrowRight" if target>days else "ArrowLeft")
+        expect(main.get_by_text(re.compile(rf"^Dias de consumo: {target} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
+        if pair(target)!=initial_current:
+            raise AssertionError("Current projection changed while editing the alternative")
+        settled(page)
+    alter()
+    checkpoint("changed")
+    # Explicit navigation away and back, same browser/session.
+    segment(page,"ux64_public_task","Visão financeira")
+    expect(main.locator(".st-key-fin05a_dashboard")).to_be_visible(timeout=30_000)
+    segment(page,"ux64_public_task","Simulações")
+    expect(toggle).to_be_checked(timeout=30_000)
+    if pair(target)!=initial_current:
+        raise AssertionError("Returning to the simulation changed current projection")
+    expect(main.get_by_text(re.compile(rf"^Dias de consumo: {target} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
+    checkpoint("returned")
+    main.locator(".st-key-fin06b1_reset_alternative").get_by_role("button").click()
+    expect(main.get_by_text(re.compile(rf"^Dias de consumo: {days} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
+    if pair(days)!=initial_current:
+        raise AssertionError("Reset changed the current projection")
+    settled(page)
+    checkpoint("reset")
+    # Standalone visual captures keep the changed alternative. The integrated
+    # journey ends with the actual reset, without another edit.
+    if leave_changed:
+        alter()
+    controls=main.locator(".st-key-ux137f_controls")
+    result=main.locator(".st-key-ux137f_result")
+    expect(controls).to_be_visible()
+    expect(result).to_be_visible()
+    c,r=controls.bounding_box(),result.bounding_box()
+    if not (c and r):
+        raise AssertionError("UX137F missing decision geometry")
+    if page.viewport_size["width"]>=1200:
+        if not (c["x"]>r["x"] and abs(r["y"]-c["y"])<40):
+            raise AssertionError("UX137F result and controls must share a desktop row, result first")
+    elif page.viewport_size["width"]<=780:
+        if not (c["y"]>=r["y"]+r["height"]-2 and abs(r["x"]-c["x"])<4 and abs(r["width"]-c["width"])<4):
+            raise AssertionError("UX137F comparison must precede controls on mobile")
+    delta=main.locator(".st-key-ux137f_delta")
+    expect(delta).to_be_visible()
+    expect(delta.get_by_text(re.compile(r"^Diferença aritmética dos subtotais parciais:"))).to_be_visible()
+    # Assert the primary financial pair and delta stay in the decision panel,
+    # while secondary provenance is below it, not in each summary card.
+    expect(result.get_by_test_id("stMetric")).to_have_count(2)
+    expect(result.get_by_text("Escopo, câmbio e fontes dos dois roteiros",exact=True)).to_have_count(0)
+    expect(main.locator(".st-key-ux137f_comparison_details").get_by_text("Escopo, câmbio e fontes dos dois roteiros",exact=True)).to_be_visible()
+
+
 def open_scenario(page, scenario):
     open_public_area(page, scenario.area)
     segment(page,"ux64_public_task",scenario.task)
@@ -179,6 +304,10 @@ def open_scenario(page, scenario):
             settled(page)
         elif kind=="slider":
             set_slider_value(page,key,label)
+        elif kind=="simulation":
+            if key not in ("official","changed"):
+                raise ValueError("Unknown QA-B2 simulation mode")
+            verify_simulation_mode(page,scenario.fixture,changed=key=="changed")
         elif kind=="tab":
             tab=page.get_by_role("tab",name=label,exact=True)
             tab.click()
@@ -242,6 +371,57 @@ def open_scenario(page, scenario):
         settled(page)
         # Recheck the exact ordered sequence after the app settles.
         expect(days).to_have_text(expected,timeout=30_000)
+    if scenario.id=="finance":
+        subtotal=main.locator(".st-key-fin06b2_total").filter(visible=True)
+        kpis=main.locator(".st-key-fin06b2_kpis").filter(visible=True)
+        expect(subtotal.get_by_test_id("stMetricValue")).to_have_count(1)
+        expect(kpis.locator(".journey-stat__value")).to_have_count(3)
+        for label in ("Despesas sem reserva","Reserva de emergência","Caução reembolsável"):
+            expect(kpis.get_by_text(label,exact=True)).to_be_visible()
+        expenses=main.locator(".st-key-fin06b2_expenses")
+        rows=expenses.locator(".fin06b2-expense")
+        expect(rows.first).to_be_visible()
+        expect(expenses.locator(".ux137f-money")).to_have_count(rows.count())
+        expect(expenses.locator(".fin06b2-meta")).to_have_count(rows.count())
+        for key in ("flight","italy","food","housing","outings"):
+            expect(expenses.locator(".st-key-fin06b1_card_"+key).get_by_role("button")).to_be_visible()
+    if scenario.id=="quotes":
+        # The heading alone could be rendered before the destination content.
+        # Require the actual housing references, not a transient dashboard DOM.
+        cards=main.locator(".ux137f-quote-list .ux137f-quote-card")
+        expect(cards.first).to_be_visible(timeout=30_000)
+        count=main.get_by_text(re.compile(r"^\d+ referências em ")).filter(visible=True)
+        expect(count).to_have_count(1)
+        expected=int(count.inner_text().split()[0])
+        expect(cards).to_have_count(expected)
+        expect(main.locator(".ux137f-quote-list .ux137f-money")).to_have_count(2*expected)
+        expect(main.locator(".st-key-ux137f_quote_detail").get_by_role("combobox")).to_be_visible()
+        settled(page)
+        expect(cards).to_have_count(expected)
+        # Verify the selected public detail using a real control and the
+        # reference's own displayed label, never an injected widget value.
+        first=cards.first
+        title=first.locator("strong").inner_text()
+        original=first.locator(".ux137f-money").first.inner_text().removeprefix("Original: ")
+        known=first.locator(".ux137f-money").last.inner_text()
+        status=first.locator("small").first.inner_text()
+        origin=first.locator("small").last.inner_text().split(" · consulta:",1)[0]
+        from .journey import choose
+        control=main.locator(".st-key-fin05d_selected").filter(visible=True)
+        choose(page,control,title+" · "+origin)
+        detail=main.locator(".st-key-ux137f_quote_detail")
+        expect(detail.get_by_text(re.compile(r"^Janela: .*noites\.$"))).to_be_visible(timeout=30_000)
+        expect(detail.get_by_text("Preço original: "+original,exact=True)).to_be_visible()
+        expect(detail.get_by_text(status,exact=True)).to_be_visible()
+        if known=="Não disponível":
+            expect(detail.get_by_text("Valor conhecido em reais: Não disponível.",exact=True)).to_be_visible()
+        else:
+            expect(detail.get_by_test_id("stMetricValue")).to_have_text(known)
+        expect(detail.get_by_role("link",name="Abrir fonte do imóvel")).to_be_visible()
+        expect(cards).to_have_count(expected)
+        # Capture the actual selected detail and the responsive inventory.
+        # This is a different view from the previous unselected screenshots.
+        settled(page)
     if scenario.id=="italy-review":
         wait_for_italy_editor(page,applied=True)
         expect(main.locator(".st-key-italy_starter_confirm").get_by_role("button")).to_be_enabled()

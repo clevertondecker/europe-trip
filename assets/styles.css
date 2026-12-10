@@ -1401,3 +1401,69 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 @media(max-width:780px){
  .st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] button :is(p,span){white-space:normal!important;text-overflow:clip!important;overflow:visible!important;overflow-wrap:break-word;}
 }
+
+/* UX137F: keep editable assumptions beside the canonical projection. */
+.st-key-ux137f_decision [data-testid="stColumn"]{min-width:0;}
+.st-key-ux137f_result [data-testid="stMetricValue"]{font-size:clamp(1.15rem,1.45vw,1.6rem);white-space:normal;overflow:visible;text-overflow:clip;font-variant-numeric:tabular-nums;}
+.st-key-ux137f_result [data-testid="stMetricValue"] :is(div,p){white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;}
+@media(max-width:1100px){
+ .st-key-ux137f_decision [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-ux137f_controls){flex-direction:column!important;flex-wrap:nowrap!important;}
+ .st-key-ux137f_decision [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-ux137f_controls) > [data-testid="stColumn"]{width:100%!important;max-width:100%!important;flex:0 0 auto!important;}
+}
+@media(max-width:780px){
+ .st-key-ux137f_result .st-key-fin05c_comparison [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;}
+ .st-key-ux137f_result .st-key-fin05c_comparison [data-testid="stColumn"]{flex:1 1 100%!important;width:100%!important;min-width:0;}
+}
+
+/* UX137F category editor: collapsed sections remain mounted in Streamlit. */
+.st-key-ux137f_controls [data-testid="stExpander"] summary{white-space:normal;overflow-wrap:normal;}
+.st-key-ux137f_controls [data-testid="stSegmentedControl"] :is([role="group"],[role="radiogroup"]){flex-wrap:wrap;}
+.st-key-ux137f_controls [data-testid="stSegmentedControl"] button{white-space:normal!important;height:auto!important;}
+
+/* UX137F second visual pass: larger decision surface on ultrawide, neutral emphasis. */
+@media(min-width:1800px){
+ .block-container:has(.st-key-ux137f_decision){max-width:1820px;}
+}
+.st-key-ux137f_result,.st-key-ux137f_controls{border-radius:16px;}
+.st-key-ux137f_result :is(.st-key-ux137f_compare_current,.st-key-ux137f_compare_alternative,.st-key-ux137f_delta) [data-testid="stVerticalBlock"]{gap:.4rem;}
+.st-key-ux137f_compare_alternative{background:color-mix(in srgb,currentColor 4%,transparent);}
+.st-key-ux137f_delta{background:color-mix(in srgb,currentColor 3%,transparent);}
+.st-key-ux137f_result [data-testid="stMetricValue"]{font-weight:700;font-size:clamp(1.25rem,1.65vw,1.85rem);}
+.st-key-ux137f_result [data-testid="stMetricLabel"] :is(p,div){white-space:normal;overflow:visible;text-overflow:clip;}
+.st-key-ux137f_result [data-testid="stCaptionContainer"] p{line-height:1.4;}
+@media(max-width:780px){
+ .st-key-ux137f_result [data-testid="stMetricValue"]{font-size:1.45rem;}
+ .st-key-ux137f_result .st-key-ux137f_delta [data-testid="stColumn"]{flex:1 1 100%!important;}
+}
+
+/* UX137F: compact header and reference list, no hidden source or monetary rounding. */
+.st-key-ux137f_sim_header h2{padding:.15rem 0;font-size:clamp(1.35rem,2vw,1.9rem);}
+.st-key-ux137f_sim_header [data-testid="stVerticalBlock"]{gap:.25rem;}
+.ux137f-quote-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:.55rem;}
+.ux137f-quote-card{min-width:0;border:1px solid rgba(110,140,155,.36);border-radius:12px;padding:.65rem .75rem;line-height:1.4;}
+.ux137f-quote-card strong{display:block;overflow-wrap:anywhere;margin-bottom:.3rem;}
+.ux137f-quote-values{display:flex;flex-direction:column;gap:.15rem;font-variant-numeric:tabular-nums;}
+.ux137f-quote-card small{display:block;margin-top:.2rem;line-height:1.35;}
+.st-key-ux137f_quote_detail [data-testid="stText"]{white-space:normal;overflow-wrap:normal;}
+
+/* UX137F dashboard: keep cash requirements near the canonical subtotal. */
+.st-key-ux137f_finance_header h2{padding:.15rem 0;font-size:clamp(1.35rem,2vw,1.9rem);}
+.st-key-ux137f_finance_header [data-testid="stVerticalBlock"]{gap:.25rem;}
+.ux137f-money{font-variant-numeric:tabular-nums;overflow-wrap:normal;word-break:normal;}
+.st-key-fin06b2_kpis .journey-stat__value{overflow-wrap:normal;word-break:normal;}
+@media(max-width:780px){
+ .st-key-fin06b2_kpis .ui-kpi-card{padding:8px 12px;min-height:0;gap:.5rem;}
+ .st-key-fin06b2_kpis .journey-stat__icon{display:none;}
+ .st-key-fin06b2_kpis .journey-stat__value{font-size:1.3rem;line-height:1.25;}
+ .st-key-fin06b2_kpis .journey-stat__content{gap:.15rem;}
+ .st-key-fin06b2_kpis [data-testid="stVerticalBlock"]{gap:.35rem;}
+ .st-key-fin06b2_total [data-testid="stMetricValue"]{font-size:clamp(1.55rem,6.5vw,2rem);overflow-wrap:normal;word-break:normal;}
+}
+
+/* UX137F final legibility pass; preserve financial caution in the decision panel. */
+.st-key-fin06b2_kpis .journey-stat__value{font-size:clamp(1.25rem,1.65vw,1.6rem);line-height:1.2;}
+@media(max-width:780px){
+ .st-key-fin05c_comparison h3{font-size:1.3rem;line-height:1.25;padding:.15rem 0;}
+ .st-key-fin05c_comparison [data-testid="stAlert"] p{font-size:.875rem;line-height:1.4;}
+ .st-key-fin06b2_kpis .journey-stat__value{font-size:1.3rem;}
+}

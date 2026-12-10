@@ -17,7 +17,7 @@ class GlobalQAContractTest(unittest.TestCase):
     def test_priority_profiles(self):
         desktop=select_scenarios("desktop","all")
         self.assertEqual(desktop,list(SCENARIOS))
-        for profile,count in (("mobile",28),("ultrawide",15)):
+        for profile,count in (("mobile",29),("ultrawide",16)):
             subset=select_scenarios(profile,"all",priority_only=True)
             self.assertEqual(len(subset),count)
             self.assertEqual({s.id for s in subset},PRIORITY_SCENARIOS[profile])
@@ -31,6 +31,14 @@ class GlobalQAContractTest(unittest.TestCase):
             select_scenarios("desktop","all",priority_only=True)
         with self.assertRaises(ValueError):
             select_scenarios("mobile","all",["unknown"],priority_only=True)
+
+    def test_financial_alternative_requires_real_hypothesis(self):
+        by_id={s.id:s for s in SCENARIOS}
+        self.assertIn(("simulation","official",""),by_id["simulations"].steps)
+        for name in ("simulations-alternative","simulations-custom"):
+            self.assertIn(("simulation","changed",""),by_id[name].steps)
+            self.assertIn(name,PRIORITY_SCENARIOS["mobile"])
+            self.assertIn(name,PRIORITY_SCENARIOS["ultrawide"])
 
     def test_fixtures_use_canonical_models(self):
         from tools.visual_qa.global_qa.fixtures import build_fixture
@@ -103,6 +111,35 @@ class GlobalQAContractTest(unittest.TestCase):
         changed["advisor_plan"]["plan_id"]="trip-private"
         with self.assertRaises(RuntimeError): checkpoint(changed,3)
 
+
+    def test_journey_observer_snapshots_before_native_stop(self):
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        import json
+        from tools.visual_qa.global_qa.fixtures import build_fixture
+        from tools.visual_qa.global_qa.journey_observer import observe_script
+        plan,wishes=build_fixture("filled")
+        state={"advisor_plan":plan,"ux502_interests":wishes}
+        class NativeStop(BaseException):
+            pass
+        def stop():
+            raise NativeStop()
+        streamlit=SimpleNamespace(stop=stop)
+        def run():
+            state["ux114_review_base"]="strasbourg"
+            state["ux34_review"]={"pending":True}
+            streamlit.stop()
+        with TemporaryDirectory() as output:
+            with self.assertRaises(NativeStop):
+                observe_script(run,state,output,streamlit)
+            snapshot=json.loads((Path(output)/"checkpoint.json").read_text())
+            self.assertEqual(snapshot["sequence"],1)
+            self.assertEqual(snapshot["review_base"],"strasbourg")
+            self.assertTrue(snapshot["review_pending"])
+            self.assertEqual(snapshot["base_city"],"mulhouse")
+            self.assertIs(streamlit.stop,stop)
+            observe_script(lambda:None,state,output,streamlit)
+            self.assertEqual(json.loads((Path(output)/"checkpoint.json").read_text())["sequence"],2)
 
     def test_readability_report_requires_real_browser_controls(self):
         manifest={"sha":"a"*40,"profile":"desktop","area":"Planejar",
