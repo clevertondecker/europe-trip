@@ -398,12 +398,18 @@ def verify_ux138b_gallery(page):
     card=galleries.first.locator('[class*="st-key-ux96_city_"]').first
     details=card.get_by_role("checkbox",name="Detalhes da pesquisa e fontes")
     was_open=details.is_checked()
-    details.set_checked(not was_open)
-    settled(page)
-    expect(details).to_be_checked(checked=not was_open)
-    details.set_checked(was_open)
-    settled(page)
-    expect(details).to_be_checked(checked=was_open)
+    toggle_gallery_checkbox(page,details,not was_open)
+    toggle_gallery_checkbox(page,details,was_open)
+
+
+def toggle_gallery_checkbox(page,checkbox,checked):
+    # React Aria renders a visually hidden input inside a visible label.
+    # Use the actual keyboard interaction, not force clicks or DOM mutation.
+    expect(checkbox).to_be_enabled()
+    if checkbox.is_checked()!=checked:
+        checkbox.press("Space")
+        settled(page)
+    expect(checkbox).to_be_checked(checked=checked)
 
 
 def verify_ux138b_selection(page):
@@ -418,12 +424,8 @@ def verify_ux138b_selection(page):
     if selection is None:
         raise AssertionError("UX138B no enabled gallery selection")
     before=selection.is_checked()
-    selection.set_checked(not before)
-    settled(page)
-    expect(selection).to_be_checked(checked=not before)
-    selection.set_checked(before)
-    settled(page)
-    expect(selection).to_be_checked(checked=before)
+    toggle_gallery_checkbox(page,selection,not before)
+    toggle_gallery_checkbox(page,selection,before)
 
 
 def open_scenario(page, scenario):
