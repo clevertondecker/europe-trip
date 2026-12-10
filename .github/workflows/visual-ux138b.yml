@@ -1,0 +1,115 @@
+name: Visual QA — UX138B paired comparison
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'practical_trip_comparison_ui.py'
+      - 'rec03a_suggestions_ui.py'
+      - 'tests/test_ux138a_comparison_presentation.py'
+      - 'ux136d_summary_presentation.py'
+      - 'assets/styles.css'
+      - 'tools/visual_qa/global_qa/**'
+      - '.github/workflows/visual-ux138b.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ux138b-paired-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  paired:
+    if: github.head_ref == 'ux138b-highlight-alignment'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, notebook, mobile, ultrawide, dark]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install identical browser and dependencies
+        run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Capture base and candidate in the same isolated runner
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          candidate="$PWD"
+          baseline="$RUNNER_TEMP/ux138b-base"
+          out="$RUNNER_TEMP/ux138b-paired"
+          mkdir -p "$out/before" "$out/after"
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          git worktree add --detach "$baseline" "$BASE_SHA"
+          # Same fixtures and app entry, plus a QA-only scenario inventory
+          # overlay for the dense suggestions baseline. Keep legacy navigation
+          # gates on baseline and candidate gates on the candidate.
+          for f in tools/visual_qa/global_qa/fixtures.py tools/visual_qa/global_qa/app_entry.py; do
+            cmp "$candidate/$f" "$baseline/$f"
+          done
+          scenario_file=tools/visual_qa/global_qa/scenarios.py
+          if ! cmp -s "$candidate/$scenario_file" "$baseline/$scenario_file"; then
+            cp "$candidate/$scenario_file" "$baseline/$scenario_file"
+            git -C "$baseline" add "$scenario_file"
+            git -C "$baseline" -c user.name="Visual QA" -c user.email="visual-qa@users.noreply.github.com" commit --no-verify -m "QA-only scenario inventory overlay"
+            test "$(git -C "$baseline" diff --name-only "$BASE_SHA" HEAD)" = "$scenario_file"
+          fi
+          baseline_capture_sha="$(git -C "$baseline" rev-parse HEAD)"
+          printf 'baseline_production=%s\nbaseline_capture=%s\ncandidate_production=%s\nprofile=%s\n' "$BASE_SHA" "$baseline_capture_sha" "$HEAD_SHA" "$PROFILE" > "$out/provenance.txt"
+          for checkout in "$baseline" "$candidate"; do
+            printf '\ncheckout=%s\n' "$checkout" >> "$out/provenance.txt"
+            (cd "$checkout"; git rev-parse HEAD; sha256sum tools/visual_qa/global_qa/{scenarios,fixtures,app_entry,navigation,capture,report}.py) >> "$out/provenance.txt"
+          done
+          ns="ux138b-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          python_bin="$(command -v python)"
+          run_capture() {
+            local checkout="$1" dest="$2" sha="$3"
+            local capture_status report_status
+            (cd "$checkout"; sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.capture --repo "$checkout" --output "$dest" --profile "$PROFILE" --area Explorar --scenario compare-catalog --scenario compare-suggestions --scenario compare-dense-suggestions --scenario comparison-logistics --scenario comparison-dense-logistics)
+            capture_status=$?
+            (cd "$checkout"; "$python_bin" -m tools.visual_qa.global_qa.report "$dest" --expected-sha "$sha" --expected-profile "$PROFILE" --expected-area Explorar)
+            report_status=$?
+            printf 'Capture %s: %s; report: %s\n' "$dest" "$capture_status" "$report_status" >> "$GITHUB_STEP_SUMMARY"
+            test "$capture_status" = 0 && test "$report_status" = 0
+          }
+          set +e
+          run_capture "$baseline" "$out/before" "$baseline_capture_sha"
+          before_status=$?
+          run_capture "$candidate" "$out/after" "$HEAD_SHA"
+          after_status=$?
+          set -e
+          test "$before_status" = 0 && test "$after_status" = 0
+          "$python_bin" - "$out" <<'PY'
+          import json, sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          before,after=(json.loads((root/key/"manifest.json").read_text()) for key in ("before","after"))
+          for key in ("profile","area","expected","browser","requested_scenarios"):
+              if before[key]!=after[key]:
+                  raise RuntimeError("Paired context differs: "+key)
+          for left,right in zip(before["cases"],after["cases"],strict=True):
+              for key in ("id","fixture","base_count","viewport","theme","navigation_steps"):
+                  if left[key]!=right[key]:
+                      raise RuntimeError("Paired case differs: "+key)
+          PY
+      - name: Preserve both revisions and provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ux138b-paired-${{ matrix.profile }}
+          path: ${{ runner.temp }}/ux138b-paired/
+          retention-days: 14
+          if-no-files-found: error

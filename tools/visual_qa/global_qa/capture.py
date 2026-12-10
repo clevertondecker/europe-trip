@@ -16,7 +16,7 @@ import urllib.request
 from playwright.sync_api import sync_playwright, expect
 from .scenarios import SCENARIOS, PROFILES, inventory, select_scenarios
 from .isolation import require_isolation, app_environment
-from .navigation import open_scenario, settled, close_mobile_sidebar
+from .navigation import open_scenario, settled, close_mobile_sidebar, verify_ux138b_selection
 from .diagnostics import inspect
 from .readability import inspect_readability, self_test as readability_self_test
 from .fixtures import FIXTURES
@@ -119,6 +119,15 @@ def capture(browser,url,output,scenario,profile):
             if clipped_styles:
                 row["errors"].append("UX137E style selector text clipped: "+str(clipped_styles))
         row["contrast"]=evaluate_contrast(page,global_scope=True)
+        # Gate only the newly corrected gallery and shared scope caveat.
+        # The legacy global audit remains diagnostic outside this scope.
+        if theme=="dark" and scenario.id in {"compare-catalog","compare-suggestions","compare-dense-suggestions"}:
+            gallery=evaluate_contrast(page,root_selector='[class*="st-key-ux99_base_gallery_"] [class*="st-key-ux96_city_"]')
+            caveat=evaluate_contrast(page,root_selector=".st-key-ux137d_comparison_caveat")
+            row["ux138b_dark_contrast"]={"gallery":gallery,"caveat":caveat}
+            for label,proof in row["ux138b_dark_contrast"].items():
+                if not proof["measured"] or proof["issues"]:
+                    row["errors"].append(f"UX138B dark contrast {label}: {proof}")
         # Do not turn the historical global diagnostic into a blanket gate.
         # These operational captions are the specific UX137D-R acceptance case.
         critical_prefixes={
@@ -156,6 +165,8 @@ def capture(browser,url,output,scenario,profile):
                 raise RuntimeError("Scrolling stopped before reaching page bottom")
         else: raise RuntimeError("Screenshot tile limit exceeded")
         settled(page)
+        if scenario.id in {"compare-catalog","compare-suggestions","compare-dense-suggestions"}:
+            verify_ux138b_selection(page)
     except Exception as exc:
         row["errors"].append(str(exc))
         row["failure_traceback"]=traceback.format_exc()

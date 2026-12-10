@@ -328,11 +328,15 @@ def highlight_cards(projection,*,limit=4):
     return cards
 
 
-def _duration_bars(d,names,scale,*,quantitative):
+def _duration_bars(d,names,scale,*,quantitative,base_order=None):
     # One shared scale for all displayed directions, including neutral cards.
     # Equal visual treatment for non-equivalent references is intentional.
     parts=[]
-    for side,semantics in (("left",d["semantics"]),("right",d["right_semantics"])):
+    sides=("left","right")
+    if base_order is not None:
+        sides=tuple(sorted(sides,key=lambda side:base_order.index(d[side])))
+    for side in sides:
+        semantics=d["semantics"] if side=="left" else d["right_semantics"]
         base=d[side]
         minutes=d[side+"_minutes"]
         favored=quantitative and base==d["favored"]
@@ -342,69 +346,100 @@ def _duration_bars(d,names,scale,*,quantitative):
         kind=safe(SHORT_SEMANTICS[semantics])
         width=min(100,100*minutes/scale)
         parts.append(
-            '<div class="ux138a-duration" style="display:grid;grid-template-columns:minmax(76px,1fr) minmax(42px,1.15fr) auto;'
-            'align-items:center;gap:6px;margin:4px 0;font-size:.82rem">'
-            f'<span style="overflow-wrap:anywhere">{name}</span>'
-            f'<div aria-hidden="true" style="height:8px;border-radius:4px;background:rgba(135,150,167,.14)">'
+            f'<div class="ux138a-duration" data-base="{safe(base)}" data-minutes="{minutes}" data-semantics="{safe(semantics)}">'
+            f'<span class="ux138b-base-name">{name}</span>'
+            f'<div class="ux138b-track" aria-hidden="true">'
             f'<div style="height:100%;width:{width:.2f}%;border-radius:4px;background:{color}"></div></div>'
-            f'<span style="text-align:right;white-space:nowrap"><strong>{amount}</strong> '
+            f'<span class="ux138b-time"><strong>{amount}</strong>'
             f'<small title="{safe(SEMANTICS[semantics])}">{kind}</small></span></div>')
     return "".join(parts)
 
 
 def highlights_html(cards,names,destinations):
-    """Accessible static cards: visible values and status, not color alone."""
+    """One destination row, with independent pair and direction identities."""
     if not cards:
         return ""
     dests={d["id"]:d for d in destinations}
     scale=max(max(d["left_minutes"],d["right_minutes"]) for card in cards for d in card["rows"])
     if scale<=0:
         raise ValueError("Duração de destaque inválida")
-    content=[]
+
+    # Keep the editorial selection unchanged. Merge only its visual occurrences
+    # by destination and unordered pair, preferring regional placement.
+    grouped={}
+    regional_destinations=set()
+    shared_claims=set()
+    headers=[]
+    base_rank={base:index for index,base in enumerate(names)}
     for card in cards:
-        quantitative=card["kind"]=="quantitative"
-        mixed=quantitative and any(d["level"]!="quantitative" for d in card["rows"])
-        seed=card["rows"][0]
-        shared={_claim_key(d) for d in card["shared"]}
-        distinct=list(dict.fromkeys(d["destination_id"] for d in card["rows"]))
-        def destination_label(dest):
-            item=dests[dest]
-            star='<span aria-label="Imperdível" title="Imperdível">★ </span>' if item["priority"]=="must_visit" else ""
-            return star+safe(destination_country_label(item["name"],item.get("country")))
-        if card["region"]:
-            heading="🇨🇭 Região de Jungfrau"
-        else:
-            heading=destination_label(seed["destination_id"])
-        status=("Referências por sentido" if mixed else "Referências comparáveis" if quantitative
-                else "Comparabilidade limitada · sem delta validado")
-        body=[f'<div class="ux138a-status" style="font-size:.85rem">{safe(status)}</div>']
-        if shared:
-            group=card["shared"][0]
-            body.append(f'<div class="ux138a-shared-delta" style="font-size:.85rem;font-weight:600;margin:5px 0">'
-                        f'{safe(ROLE[group["role"]])}: {safe(names[group["favored"]])} · '
-                        f'{safe(format_minutes(abs(group["delta_minutes"])))} a menos por destino</div>'
-                        '<small>Diferenças individuais, não somadas.</small>')
-        for dest in distinct:
+        for d in card["rows"]:
+            dest=d["destination_id"]
+            pair=tuple(sorted((d["left"],d["right"]),key=base_rank.__getitem__))
+            grouped.setdefault(dest,{}).setdefault(pair,{})[d["role"]]=d
             if card["region"]:
-                body.append(f'<div style="font-weight:600;margin-top:8px">{destination_label(dest)}</div>')
-            for d in card["rows"]:
-                if d["destination_id"]!=dest:
-                    continue
-                qualified=d["level"]=="quantitative"
-                label=ROLE[d["role"]]+(" · comparação limitada" if mixed and not qualified else "")
-                body.append(f'<div class="ux138a-direction" data-destination="{safe(dest)}" data-role="{safe(d["role"])}" data-level="{safe(d["level"])}">'
-                            f'<small class="ux138a-direction-label" style="font-weight:600">{safe(label)}</small>'
-                            +'<div class="ux138a-duration-pair">'+_duration_bars(d,names,scale,quantitative=qualified)+'</div>')
-                if qualified and _claim_key(d) not in shared:
-                    body.append(f'<div class="ux138a-delta" style="font-size:.85rem;font-weight:600">'
-                                f'{safe(names[d["favored"]])} · '
-                                f'{safe(format_minutes(abs(d["delta_minutes"])))} a menos</div>')
-                body.append("</div>")
-        content.append('<section class="ux136a-highlight">'
-                       f'<div class="ux138a-highlight-title">{heading}</div>'
-                       +'<div class="ux138a-highlight-body">'+"".join(body)+"</div></section>")
-    return ('<div class="ux136a-highlights">'
-            +"".join(content)+'</div><p style="font-size:.75rem;opacity:.8;margin:8px 0 0">'
+                regional_destinations.add(dest)
+        if card["region"] and card["shared"]:
+            shared=card["shared"]
+            shared_claims.update(_claim_key(d) for d in shared)
+            group=shared[0]
+            labels=", ".join(dests[dest]["name"] for dest in dict.fromkeys(d["destination_id"] for d in shared))
+            headers.append(
+                f'<div class="ux138a-shared-delta">{safe(ROLE[group["role"]])}: '
+                f'{safe(names[group["favored"]])} · '
+                f'{safe(format_minutes(abs(group["delta_minutes"])))} a menos por destino</div>'
+                f'<small>{safe(labels)} · {safe(names[group["favored"]])} × {safe(names[group["peer"]])}. '
+                'Diferenças individuais, não somadas.</small>')
+
+    def render_destination(dest,pairs):
+        item=dests[dest]
+        star='<span aria-label="Imperdível" title="Imperdível">★ </span>' if item["priority"]=="must_visit" else ""
+        title=star+safe(destination_country_label(item["name"],item.get("country")))
+        parts=[f'<article class="ux138b-destination-card" data-destination="{safe(dest)}">',
+               f'<div class="ux138b-destination-title">{title}</div>']
+        for pair,directions in pairs.items():
+            levels={d["level"] for d in directions.values()}
+            status=("Referências comparáveis" if levels=={"quantitative"} else
+                    "Referências por sentido" if "quantitative" in levels else
+                    "Comparabilidade limitada · sem delta validado")
+            pair_label=" × ".join(names[base] for base in pair)
+            parts.append(f'<div class="ux138b-pair" data-base-first="{safe(pair[0])}" data-base-second="{safe(pair[1])}">'
+                         f'<div class="ux138b-pair-label">{safe(pair_label)}</div>'
+                         f'<div class="ux138a-status">{safe(status)}</div>'
+                         '<div class="ux138b-directions">')
+            for role in ("outbound","inbound"):
+                d=directions.get(role)
+                level=d["level"] if d is not None else "not_displayed"
+                label=ROLE[role]+(" · comparação limitada" if d is not None and level!="quantitative" else "")
+                parts.append(f'<div class="ux138a-direction" data-destination="{safe(dest)}" data-role="{role}" data-level="{safe(level)}">'
+                             f'<small class="ux138a-direction-label">{safe(label)}</small>')
+                if d is None:
+                    parts.append('<div class="ux138b-not-displayed">Não exibido nos destaques</div>')
+                else:
+                    qualified=level=="quantitative"
+                    parts.append('<div class="ux138a-duration-pair">'+
+                                 _duration_bars(d,names,scale,quantitative=qualified,base_order=pair)+'</div>')
+                    if not qualified:
+                        parts.append('<div class="ux138b-direction-status">Comparabilidade limitada · sem delta validado</div>')
+                    elif _claim_key(d) not in shared_claims:
+                        parts.append(f'<div class="ux138a-delta">{safe(names[d["favored"]])} · '
+                                     f'{safe(format_minutes(abs(d["delta_minutes"])))} a menos</div>')
+                    else:
+                        parts.append('<div class="ux138b-direction-status">Vantagem indicada no resumo regional</div>')
+                parts.append("</div>")
+            parts.append("</div></div>")
+        return "".join(parts)+"</article>"
+
+    regional=[render_destination(dest,pairs) for dest,pairs in grouped.items() if dest in regional_destinations]
+    standalone=[render_destination(dest,pairs) for dest,pairs in grouped.items() if dest not in regional_destinations]
+    sections=[]
+    if regional:
+        sections.append('<section class="ux136a-highlight" data-region="true">'
+                        '<div class="ux138b-region-header"><div class="ux138a-highlight-title">🇨🇭 Região de Jungfrau</div>'+
+                        "".join(headers)+'</div>'+"".join(regional)+'</section>')
+    if standalone:
+        sections.append('<section class="ux136a-highlight" data-region="false">'+"".join(standalone)+'</section>')
+    return ('<div class="ux136a-highlights" data-scale-minutes="'+str(scale)+'">'
+            +"".join(sections)+'</div><p class="ux138b-legend">'
             '★ Imperdível · escala comum dos tempos exibidos · verde apenas para diferenças comparáveis. '
             'Referências indicativas, não horários confirmados de 2027.</p>')
 
