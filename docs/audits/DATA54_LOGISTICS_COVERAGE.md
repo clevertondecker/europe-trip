@@ -113,3 +113,21 @@ Run 48671292141, artifacts Swiss 16467596508 SHA256 66d12235385f1c1c8145e2e91daa
 Run 48671798171 aprovado; ZIP Swiss 16467507002 SHA256 5f8412cb1a6b6e52238ef36f16977d86edd736a5e95fc7960764978be0ea3173, SNCF 16467059881 SHA256 bec2fd5650c1bdd3aa22a311035a493aa96e7620fca4ffa14fdb26d4902eb9e2. Sete serviços Swiss ativos, nenhum ausente. WAB 360 .150 (TA+5o diário) 15:41–15:55, seq 4→6, flags 0/0. R62 162 .59 16:31–16:54, RE9 4231 .14 17:29–17:48 (TA+9y domingo), IC6 982 .139 18:22–20:00. Mesmas linhas DATA53 rechecadas. Regras direcionais Interlaken 300s, Spiez 240s, nenhuma proibição nas conexões revisadas. SNCF TER 96242 20:21–20:44, TGV 9896 21:12–23:01 Metz, 23:23 Thionville seq 12, service_id 011477 exceção positiva 20261220; variantes inativas 23:30 descartadas. Embarque/desembarque permitidos, sem frequências.
 
 Quatro pares antes pendentes (audit 48671292145), sem substituir registros: Wengen→Metz 440min; Wengen→Thionville 462min; Lauterbrunnen→Thionville 412min; Kandersteg (oeschinen)→Thionville 369min. Conexões Wengen 36/35/34/21/28 min, Lauterbrunnen 35/34/21/28, Kandersteg 38/21/28. Kandersteg não é o lago. Saídas antecipadas e chegadas tardias: amostra documental, não retorno pós-passeio confirmado nem horário 2027. Total 25 novas admissões, sujeito à CI. Retornos Belfort permanecem pendentes, alternativas ônibus/pernoite sem contrato integral revisado.
+
+## Lote 10 — primeiras nove admissões do Transitous 3
+
+Run 48673607656, SNCF artifact 16468527565 SHA256 d12a8fde8418aec7647c480881ab018b5a3754124e5000bd74664b756b5063c8, Swiss artifact 16469137371 SHA256 42cada5f0d95fefc472f33e2259408912379aa1fb8184cacab96ff3149669de9. Arquivos originais inspecionados. Todos os serviços usados ativos em 20/12/2026 (ICE 279 por exceção positiva), sem frequências, tipo ferroviário 2/102/106 ou WAB 116 exato, embarque/desembarque permitidos e estações vinculadas pelos pais. Regras Interlaken Ost 300s; sem proibição ou conexão abaixo de 20 min. Lyria 9211 sai de Mulhouse 13:05 no SNCF (13:06 no roteador), margens revisadas 21/27 min. Fonte SNCF utilizada para Lyria em vez de aceitar tipo Swiss 101 sem revisão. Não inferir mínimo ou operação.
+
+| Par | Minutos | Margens |
+|---|---:|---|
+| haguenau → lauterbrunnen | 352 | 22/21/32/35 |
+| haguenau → wengen | 397 | 22/21/32/35/34 |
+| saverne → lauterbrunnen | 365 | 28/27/32/35 |
+| saverne → wengen | 410 | 28/27/32/35/34 |
+| dijon → lauterbrunnen | 295 | 32/35 |
+| lauterbrunnen → haguenau | 382 | 35/51/37 |
+| wengen → haguenau | 432 | 36/35/51/37 |
+| lauterbrunnen → saverne | 397 | 35/51/45 |
+| wengen → saverne | 447 | 36/35/51/45 |
+
+Total 34 novas referências. Obernai→Sélestat: TER 831780 16:34–17:05, seq 6→14, service_id 002392 exceção positiva, route type 2, sem frequências, endpoints SNCF 87214288/87214056. Candidato direto confirmado no feed, não promovido até atender contrato de corroboração de retorno direto. Thionville, Alemanha e tram/Kehl seguem pendentes; nenhuma classificação automática.

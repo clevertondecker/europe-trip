@@ -119,7 +119,7 @@ def composition_id(origin, dest):
     return f"data52-gtfs-{origin}-{dest}-{DAY}"
 
 def is_reviewed_crossfeed(row):
-    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-", "data54-outbound-gtfs-", "data54-metz-gtfs-"))
+    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-", "data54-outbound-gtfs-", "data54-metz-gtfs-", "data54-lot3-gtfs-"))
 
 def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None):
     feeds = FEEDS if feeds is None else feeds
@@ -155,6 +155,12 @@ def validate_crossfeed(row):
         return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,
                                   registry.composition_id, feeds=registry.FEEDS, stops=registry.STOPS,
                                   rack_trip=registry.RACK_TRIP, role="base_to_destination")
+    if str(row.get("composition_id", "")).startswith("data54-lot3-gtfs-"):
+        import rec06_data54_lot3 as registry
+        key = row.get("base_id"), row.get("destination_id")
+        return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,
+                                  registry.composition_id, feeds=registry.FEEDS, stops=registry.STOPS,
+                                  rack_trip=registry.RACK_BY_CHAIN.get(key), role=registry.ROLES.get(key))
     if str(row.get("composition_id", "")).startswith("data54-metz-gtfs-"):
         import rec06_data54_metz_returns as registry
         return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,
