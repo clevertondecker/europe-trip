@@ -4,7 +4,7 @@ Match Swiss line and commercial service number, then check the sample calendar.
 Trip IDs from another archive are not stable identifiers across snapshots.
 """
 import argparse
-from datetime import date
+from datetime import date, datetime, timezone
 import hashlib
 import io
 import json
@@ -90,6 +90,7 @@ def main():
     args = p.parse_args()
     feed = args.feed
     raw, final = download_feed(feed, source=SOURCES[feed])
+    retrieved_at = datetime.now(timezone.utc).isoformat()
     digest = hashlib.sha256(raw).hexdigest()
     if not verified_redirect(feed, final) or digest != PINNED[feed]:
         raise ValueError("Pinned archive identity changed")
@@ -101,6 +102,7 @@ def main():
         result = retain(z, feed)
     result.update(feed=feed, source_url=SOURCES[feed][1],
                   archive_sha256=digest, download_url=stable_final_url(final),
+                  retrieved_at=retrieved_at,
                   service_date=DAY.isoformat(), promotion_count=0, valid_for_2027=False)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("DATA54 retained trips", len(result["trips"]))
