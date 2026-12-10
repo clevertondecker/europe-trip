@@ -605,6 +605,9 @@ def composed_rail_detail(row):
         return None
     evidence = _composed_rail_evidence()
     journey = validate_composed_rail(row,evidence)
+    from rec06_data52_crossfeed import is_reviewed_crossfeed
+    if is_reviewed_crossfeed(row):
+        return deepcopy(journey)
     captures = {c["id"]:c for c in evidence["captures"]}
     return {**deepcopy(journey), "legs": [
         {**deepcopy(leg), "source_url":captures[leg["capture_id"]]["source_url"],
