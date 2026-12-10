@@ -1468,42 +1468,45 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .st-key-fin06b2_kpis .journey-stat__value{font-size:1.3rem;}
 }
 
-/* UX138B: self-contained destination cards, common bar widths and
-   independent regional bands. No height-coupled multi-region card grid. */
+/* UX138B: one destination per row, with equal-width direction slots. */
 .ux136a-highlights{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;container-type:inline-size;max-width:1120px;width:100%;margin-inline:auto}
-.ux136a-highlights .ux136a-highlight{min-width:0;box-sizing:border-box}
-.ux138b-card-band{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:12px;min-width:0}
-.ux138b-card-band>:is(.ux138b-destination-card,.ux136a-highlight){flex:0 0 100%;min-width:0;box-sizing:border-box}
-.ux136a-highlights .ux136a-highlight[data-region="true"]{display:grid;gap:10px}
+.ux136a-highlights .ux136a-highlight{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;box-sizing:border-box}
 .ux138b-region-header{border-bottom:1px solid rgba(135,150,167,.35);padding:2px 0 8px;line-height:1.4}
 .ux138a-highlight-title{font-size:1rem;font-weight:700;overflow-wrap:break-word}
 .ux138b-destination-card{box-sizing:border-box;min-width:0;border:1px solid rgba(135,150,167,.38);border-radius:12px;padding:12px 14px;line-height:1.4}
 .ux138b-destination-title{font-size:1rem;font-weight:750;overflow-wrap:break-word}
+.ux138b-pair{min-width:0;margin-top:6px}
+.ux138b-pair+.ux138b-pair{border-top:1px solid rgba(135,150,167,.35);padding-top:10px;margin-top:12px}
+.ux138b-pair-label{font-size:.86rem;font-weight:650;overflow-wrap:anywhere}
 .ux138a-status{font-size:.82rem;margin-top:3px;line-height:1.35}
 .ux138a-shared-delta{font-size:.88rem;font-weight:650;margin:4px 0 0}
-.ux138a-direction{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;border-top:1px solid rgba(135,150,167,.23);margin-top:8px;padding-top:7px}
+.ux138b-directions{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;border-top:1px solid rgba(135,150,167,.23);margin-top:8px;padding-top:7px}
+.ux138a-direction{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;min-width:0}
 .ux138a-direction-label{font-size:.82rem;font-weight:650}
 .ux138a-duration-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}
 .ux138a-duration{display:grid;grid-template-columns:minmax(0,1fr) minmax(24px,1.35fr) 76px;align-items:center;gap:8px;min-width:0;font-size:.86rem}
-.ux138b-base-name{overflow-wrap:break-word}
+.ux138b-base-name{overflow-wrap:anywhere}
 .ux138b-track{height:8px;border-radius:4px;background:rgba(135,150,167,.18);min-width:0}
 .ux138b-time{display:flex;flex-direction:column;align-items:flex-end;gap:0;white-space:nowrap;line-height:1.25;font-variant-numeric:tabular-nums}
 .ux138b-time strong{font-size:.96rem}
 .ux138b-time small{font-size:.73rem}
-.ux138a-delta,.ux138b-shared-local{font-size:.86rem;font-weight:650;line-height:1.4;margin-top:2px;color:inherit}
+.ux138a-delta{font-size:.86rem;font-weight:650;line-height:1.4;margin-top:2px;color:inherit}
+.ux138b-direction-status,.ux138b-not-displayed{font-size:.82rem;line-height:1.4}
+.ux138b-not-displayed{padding:8px;border:1px dashed rgba(135,150,167,.38);border-radius:6px}
 .ux138b-legend{max-width:1120px;margin:8px auto 0;font-size:.78rem;line-height:1.45}
-@container (min-width:720px){
- .ux138b-card-band>:is(.ux138b-destination-card,.ux136a-highlight){flex-basis:calc((100% - 12px)/2)}
-}
-@media(min-width:1800px){
- .ux136a-highlights,.ux138b-legend{max-width:1440px}
- @container (min-width:1150px){
-  .ux138b-card-band>:is(.ux138b-destination-card,.ux136a-highlight){flex-basis:calc((100% - 24px)/3)}
- }
+@container (min-width:640px){
+ .ux138b-directions{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container (max-width:360px){
  .ux138b-destination-card{padding:10px}
  .ux138a-duration{grid-template-columns:minmax(0,1fr) minmax(24px,1fr) 70px;gap:6px}
+}
+/* Native Streamlit gallery rows: only columns holding city cards stretch. */
+[class*="st-key-ux99_base_gallery_"] [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:has(> [data-testid="stVerticalBlock"] [class*="st-key-ux96_city_"]){align-self:stretch}
+[class*="st-key-ux99_base_gallery_"] [data-testid="stColumn"]> [data-testid="stVerticalBlock"]:has(> [class*="st-key-ux96_city_"]){height:100%}
+[class*="st-key-ux99_base_gallery_"] [data-testid="stVerticalBlock"]:has(> [class*="st-key-ux96_city_"])> [class*="st-key-ux96_city_"]{flex:1 1 auto}
+@media(max-width:640px){
+ [class*="st-key-ux99_base_gallery_"] [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:not(:has([class*="st-key-ux96_city_"])){display:none}
 }
 /* Routine cards also distribute the last row without creating an empty slot. */
 .ux137c-routine{display:flex;flex-wrap:wrap;gap:12px}
