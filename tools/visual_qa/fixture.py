@@ -37,7 +37,7 @@ import rec09_base_fit_ui as summary
 import rec08_economic_comparison_ui as economy
 
 DESTINATIONS = ("paris", "colmar", "basel", "strasbourg", "obernai")
-if case not in {"2", "3", "5", "partial", "rail"} or sidebar not in {"expanded", "collapsed"}:
+if case not in {"2", "3", "5", "partial", "rail", "discovery"} or sidebar not in {"expanded", "collapsed"}:
     st.error("Unknown visual QA case")
     st.stop()
 
@@ -49,9 +49,46 @@ if "advisor_plan" not in s:
     wishes = empty_interests()
     # Separate fixture exercises both directions of the Jungfrau highlights
     # without replacing any of the nine original scenarios.
-    for dest in ("wengen", "interlaken") if case == "rail" else DESTINATIONS:
-        wishes = set_interest(wishes, dest, "must_visit" if case == "rail" else "interested", discovery)
+    if case == "discovery":
+        from tools.audit_rec12_recommendations import MUST, INTERESTED
+        for dest in (*MUST, *INTERESTED):
+            wishes = set_interest(wishes, dest, "must_visit" if dest in (*MUST, "vianden")
+                                  else "interested", discovery)
+    else:
+        for dest in ("wengen", "interlaken") if case == "rail" else DESTINATIONS:
+            wishes = set_interest(wishes, dest, "must_visit" if case == "rail" else "interested", discovery)
     s["ux502_interests"] = wishes
+
+if case == "discovery":
+    from hashlib import sha256
+    # Separate each browser session: a sequential desktop/mobile run must
+    # not accept the other browser's checkpoint.
+    token = st.query_params.get("qa_run", "")
+    if token not in ("1440", "390"):
+        st.error("Invalid discovery QA run")
+        st.stop()
+    render_recommendation_activity(plan=s["advisor_plan"], discovery=discovery)
+    s["_rec13a_qa_sequence"] = s.get("_rec13a_qa_sequence", 0) + 1
+    def digest(value):
+        return sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
+                                 default=str).encode()).hexdigest()
+    checkpoint = {
+        "sequence": s["_rec13a_qa_sequence"], "selection": list(s.get(CHOICE, [])),
+        "view": s.get("ux112_active_view_shadow"),
+        "group": s.get("rec03a_discovery_group_shadow"),
+        "group_widget": s.get("rec03a_discovery_group_active_widget"),
+        "destination": s.get("rec03a_discovery_destination_shadow"),
+        "page": s.get("rec03a_page_shadow"),
+        "checkbox": s.get("rec03a_pick_saint_louis"),
+        "plan_hash": digest(s["advisor_plan"]),
+        "wishes_hash": digest(s["ux502_interests"]),
+        "scope_hash": digest(s.get("rec03a_scope")),
+    }
+    path = Path(os.environ["QA_ORACLE"]) / ("discovery-" + token + ".json")
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(checkpoint, ensure_ascii=False), encoding="utf-8")
+    temp.replace(path)
+    st.stop()
 
 if s.get("rec03a_scope", {}).get("confirmed") and not s.get("_qa01_seeded"):
     s[CHOICE] = list(BASES[:case_base_count(case)])

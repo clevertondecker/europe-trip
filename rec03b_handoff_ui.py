@@ -205,8 +205,10 @@ def render_card_choice(base, options, *, show_selection_hint=True):
     state=st.session_state
     selected=selected_card_bases(state,options)
     key="rec03a_pick_"+base
-    if state.get(key)!=(base in selected):
-        state[key]=base in selected
+    # CHOICE owns the value. Reassert it even when the server-side widget
+    # value appears unchanged: a remounted React Aria control may otherwise
+    # reuse a stale frontend value after filtering or switching views.
+    state[key] = base in selected
     st.checkbox(
         "Selecionar para comparar", key=key,
         disabled=base not in selected and len(selected)>=5,
