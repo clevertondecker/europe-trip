@@ -80,10 +80,11 @@ def choose(page, control, label=None):
                 settled(page)
         expect(combo).to_have_attribute("aria-expanded","true",timeout=10_000)
         options=page.get_by_role("option").filter(visible=True)
-        option=options.first if label is None else page.get_by_role("option",name=label,exact=True).filter(visible=True)
+        option=options.first if label is None else page.get_by_role(
+            "option", name=label, exact=isinstance(label,str)).filter(visible=True)
         expect(options.first).to_be_visible(timeout=15_000)
         # Search long virtualized menus with the real editable combobox.
-        if label is not None and not option.is_visible():
+        if isinstance(label,str) and not option.is_visible():
             combo.fill(label)
         expect(option).to_be_visible(timeout=15_000)
         chosen=option.inner_text().strip()

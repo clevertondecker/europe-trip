@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 from playwright.sync_api import sync_playwright, expect
 from capture import server
+from global_qa.journey import choose as choose_native
 
 def run(repo, out):
     out.mkdir(parents=True, exist_ok=True)
@@ -28,9 +29,12 @@ def run(repo, out):
                         if errors:
                             raise RuntimeError(str(errors))
                     def choose(key, pattern):
-                        page.locator(".st-key-"+key).get_by_role("combobox").click()
-                        page.get_by_role("option", name=re.compile(pattern)).click()
+                        control = page.locator(".st-key-"+key)
+                        # React Aria's editable input is not the dropdown trigger.
+                        # Reuse the proven native interaction from global QA.
+                        chosen = choose_native(page, control, re.compile(pattern))
                         settled()
+                        expect(control.get_by_role("combobox")).to_have_value(chosen)
                     page.goto(url+"/?case=discovery&sidebar=collapsed", wait_until="domcontentloaded")
                     page.get_by_role("button", name="Confirmar destinos e analisar", exact=True).click()
                     expect(page.locator(".st-key-rec03a_discovery_group")).to_be_visible()
@@ -49,7 +53,13 @@ def run(repo, out):
                     page.screenshot(path=out/f"gallery-{width}.png", animations="disabled")
                     checkbox = card.get_by_role("checkbox", name="Selecionar para comparar")
                     expect(checkbox).not_to_be_checked()
-                    checkbox.check()
+                    # React Aria renders a visually hidden checkbox input.
+                    # Click its real visible label, then assert checked state.
+                    label = card.locator("label").filter(has=page.get_by_role(
+                        "checkbox", name="Selecionar para comparar", exact=True))
+                    expect(label).to_have_count(1)
+                    expect(label).to_be_visible()
+                    label.click()
                     settled()
                     expect(checkbox).to_be_checked()
                     choose("rec03a_discovery_destination", "^Todos os destinos$")
