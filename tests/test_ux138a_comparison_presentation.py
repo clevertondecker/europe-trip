@@ -54,7 +54,7 @@ class UX138APresentationTest(unittest.TestCase):
         self.assertIn("width:77.69%",ET.tostring(wengen,encoding="unicode"))
         missing=self.slot(root,"wengen","inbound")
         self.assertEqual(missing.get("data-level"),"not_displayed")
-        self.assertEqual("".join(missing.find('./div[@class="ux138b-not-displayed"]').itertext()),"Não exibido nos destaques")
+        self.assertEqual("".join(missing.find('./div[@class="ux138b-not-displayed"]').itertext()),"Sem informação neste card")
         self.assertIsNone(missing.find('.//div[@class="ux138a-duration"]'))
         returned=self.slot(root,"interlaken","inbound")
         self.assertEqual([r.get("data-minutes") for r in returned.findall('.//div[@class="ux138a-duration"]')],["215","159"])
