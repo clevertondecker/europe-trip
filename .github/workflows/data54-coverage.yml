@@ -5,6 +5,7 @@ on:
     paths:
       - 'tools/audit_data54_logistics.py'
       - 'data/**'
+      - 'rec06_data54_crossfeed.py'
       - '.github/workflows/data54-coverage.yml'
 permissions:
   contents: read
@@ -18,7 +19,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt
-      - run: python -m tools.audit_data54_logistics > data54-coverage.json
+      - run: python -m tools.audit_data54_logistics --fixed-bases > data54-coverage.json
+      - run: python -m tools.audit_data54_logistics --fixed-bases --expanded > data54-expanded.json
       - name: Summarize measured coverage
         run: |
           python - <<'PY'
@@ -31,5 +33,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: data54-coverage
-          path: data54-coverage.json
+          path: |
+            data54-coverage.json
+            data54-expanded.json
           if-no-files-found: error

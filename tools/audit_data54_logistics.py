@@ -19,6 +19,7 @@ from trip01_supplemental_discovery import build_exploration_discovery
 
 FINALISTS = ("strasbourg", "mulhouse", "colmar", "metz", "selestat")
 PRIORITY_GROUPS = ("recommended", "strong", "promising")
+BASELINE_BASES = ("baden_baden", "belfort", "colmar", "dijon", "haguenau", "karlsruhe", "kehl", "metz", "mulhouse", "offenburg", "saint_louis", "saverne", "selestat", "strasbourg", "thionville")
 
 
 def inventory(discovery, comparison_rows):
@@ -90,9 +91,17 @@ def inventory(discovery, comparison_rows):
             "research_queue": queue, "valid_for_2027": False}
 
 
-def run(items=None):
+def run(items=None, *, fixed_bases=False, expanded=False):
     discovery = build_exploration_discovery()
     interests, scope = public_scope(discovery) if items is None else explicit_scope(items, discovery)
+    if expanded:
+        if items is not None:
+            raise ValueError("Expanded public fixture and explicit scope are mutually exclusive")
+        priorities = dict(scope["snapshot"]["items"])
+        priorities.update({"wengen": "must_visit", "lauterbrunnen": "must_visit",
+                           "oeschinen": "interested", "bruges_be": "interested"})
+        interests, scope = explicit_scope([{"destination_id": k, "priority": v}
+                                          for k,v in sorted(priorities.items())], discovery)
     recommendation = recommend_bases(interests, scope, discovery=discovery,
         research=load_research(include_candidates=True),
         projection_options=current_projection_options())
@@ -100,6 +109,10 @@ def run(items=None):
     candidates = projected["by_base"]
     selected = sorted(set(FINALISTS).intersection(candidates) |
                       {b for group in PRIORITY_GROUPS for b in projected["groups"][group]})
+    if fixed_bases:
+        if not set(BASELINE_BASES) <= set(candidates):
+            raise ValueError("Fixed cohort no longer present")
+        selected = list(BASELINE_BASES)
     rows = []
     # Real comparison projection accepts 2–5 bases. Include one already
     # measured base for a final singleton, but never count it twice.
@@ -112,7 +125,7 @@ def run(items=None):
         result = project_selected_logistics(recommendation, recommendation["scope"],
                                              batch, recommendation["destinations"])
         rows.extend(r for r in result["rows"] if r["base_id"] not in {x["base_id"] for x in rows})
-    return {"scope": "anonymous_public_REC12" if items is None else "explicit_local",
+    return {"scope": "expanded_public_16" if expanded else ("anonymous_public_REC12" if items is None else "explicit_local"),
             "priorities": dict(scope["snapshot"]["items"]),
             "comparison_bases": selected, **inventory(projected, rows)}
 
@@ -120,9 +133,11 @@ def run(items=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scope-json", type=Path)
+    parser.add_argument("--fixed-bases", action="store_true")
+    parser.add_argument("--expanded", action="store_true")
     args = parser.parse_args()
     items = json.loads(args.scope_json.read_text(encoding="utf-8")) if args.scope_json else None
-    print(json.dumps(run(items), ensure_ascii=False, indent=2, sort_keys=True))
+    print(json.dumps(run(items, fixed_bases=args.fixed_bases, expanded=args.expanded), ensure_ascii=False, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
