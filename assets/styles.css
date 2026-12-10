@@ -1605,3 +1605,71 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .ux137c-logistics-matrix .ux138a-effort[data-effort="high"]{color:#ffc184!important}
  .ux137c-logistics-matrix .ux138a-effort[data-effort="consider_overnight"]{color:#ffb59e!important}
 }
+
+/* UX138B: confirmed base exploration (catalog/suggestions) in dark mode.
+   Keep native widgets and layout; override only legacy light surfaces. */
+@media(prefers-color-scheme:dark){
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)){
+  background:#101820!important;
+  --ui-heading:#e6edf3;
+  --ui-link:#8ed1ed;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stSidebar"]{
+  background:#18242d!important;border-color:#43535f!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stSidebar"] :is(.sidebar-brand strong,.sidebar-brand span,.sidebar-brand small){
+  color:#c9d9e2!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stSidebar"] .stRadio [role="radiogroup"]>label p{color:#e6edf3!important}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stSidebar"] .stRadio [role="radiogroup"]>label:is(:hover,:has(input:checked)){
+  background:#304553;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) :is(.journey-header,[class*="st-key-ux111-selection-toolbar"],[data-testid="stExpander"]){
+  background:#202c36!important;border-color:#43535f!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) .journey-header :is(.journey-header__eyebrow,.ui-page-header__description,.journey-header__save){
+  color:#c9d9e2!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stSegmentedControl"]{
+  background:#202c36!important;border-color:#43535f!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stSegmentedControl"] button:not([aria-checked="true"]):not([aria-pressed="true"]):not([data-state="checked"]){
+  color:#e6edf3!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stSegmentedControl"] :is(button[aria-checked="true"],button[aria-pressed="true"],[data-state="checked"]){
+  background:#284b60!important;border-color:#7299ae!important;color:#fff!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) :is([data-testid="stSelectbox"],[data-testid="stMultiSelect"]) [data-baseweb="select"]{color:#e6edf3!important}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) .st-key-ux137d_comparison_caveat [data-testid="stCaptionContainer"],
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) .st-key-ux137d_comparison_caveat [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+  color:#c9d9e2!important;opacity:1!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stBaseButton-primary"]{background:#286078!important;color:#fff!important;border-color:#719ab1!important}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stBaseButton-primary"] :is(p,span){color:inherit!important}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) :is(.ux99-scope-strip,.ux96-selection-strip){
+  background:#202c36;border-color:#43535f;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) :is(.ux99-scope-label,.ux96-selection-description,.ux96-selection-total) :is(strong,span),
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) :is(.ux96-selection-total,.ux96-selection-empty){
+  color:#c9d9e2;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux99_base_gallery_"] [class*="st-key-ux96_city_"]{
+  background:#202c36;border-color:#43535f;
+  color:#e6edf3;border-radius:12px;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] [data-testid="stVerticalBlockBorderWrapper"]:has(.ux96-city-header){
+  background:#202c36!important;border-color:#43535f;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"]:has(.ux96-city-flag--selected){
+  border-color:#73c4ac;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] .ux96-city-heading{border-color:#43535f}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] .ux96-city-heading-copy strong{color:#e6edf3}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] :is(.ux96-city-heading-copy span,.ux100-photo-credit){color:#c9d9e2}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] [data-testid="stCaptionContainer"],
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#c9d9e2;opacity:1}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] :is(.ux99-insight--pros,.ux99-insight--cons,.ux99-insight--neutral) h4{color:inherit!important}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] .ux100-photo-fallback{
+  background:#2b424d;color:#d8e6ec;
+ }
+}
