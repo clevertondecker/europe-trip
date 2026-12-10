@@ -32,4 +32,4 @@ class Data54OutboundTests(TestCase):
         tagged = {k for k, v in live.items() if v.get("notes", "").startswith("DATA54:")}
         self.assertEqual(tagged, DATA54_PAIRS)
         self.assertEqual(set(live) - set(without_data54(live)), tagged)
-        self.assertEqual(len(tagged), 36)
+        self.assertEqual(len(tagged), 37)
