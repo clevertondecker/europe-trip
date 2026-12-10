@@ -1,0 +1,31 @@
+name: DATA53 Belgian return research (advisory)
+on:
+  push:
+    branches: [data53-finalist-discovery-gaps]
+    paths:
+      - 'tools/data53_belgian_return_scan.py'
+      - '.github/workflows/data53-belgian-return-scan.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncb, sncf, luxembourg]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Collect dated direct railway segments
+        env:
+          FEED: ${{ matrix.feed }}
+        run: python -m tools.data53_belgian_return_scan --feed "$FEED" --output "data53-belgian-$FEED.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data53-belgian-${{ matrix.feed }}
+          path: data53-belgian-${{ matrix.feed }}.json
+          if-no-files-found: error

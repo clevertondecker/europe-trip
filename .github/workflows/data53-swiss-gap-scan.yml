@@ -1,0 +1,50 @@
+name: DATA53 Swiss gap research (advisory)
+on:
+  push:
+    branches: [data53-finalist-discovery-gaps]
+    paths:
+      - 'tools/data53_swiss_gap_scan.py'
+      - '.github/workflows/data53-swiss-gap-scan.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Collect directed rail segments
+        env:
+          FEED: ${{ matrix.feed }}
+        run: python -m tools.data53_swiss_gap_scan --feed "$FEED" --output "data53-segments-$FEED.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data53-segments-${{ matrix.feed }}
+          path: data53-segments-${{ matrix.feed }}.json
+          if-no-files-found: error
+  join:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: data53-segments-*
+          path: inputs
+      - run: python -m tools.data53_swiss_gap_scan --inputs inputs --output data53-returns.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data53-returns
+          path: data53-returns.json
+          if-no-files-found: error

@@ -42,16 +42,26 @@ def _direction_html(d,role):
         caveats.append("Referências divergentes")
     if d["semantics"]=="unknown":
         caveats.append("Tipo de referência não identificado")
+    if "morning_return_sample" in d["alerts"]:
+        caveats.append("Amostra de retorno pela manhã; não após um dia completo de passeio")
+    if "kandersteg_station_not_lake" in d["alerts"]:
+        caveats.append("Estação Kandersteg; não inclui acesso ao lago")
     detail=_direction_label(d)
     note=_note(" · ".join([detail,*caveats]),"⚠" if "material_context_divergence" in d["alerts"] else "ⓘ")
     # Essential semantics and material divergence stay visible on touch
     # devices; the tooltip is supplementary, not the only explanation.
     kind=SHORT_SEMANTICS[d["semantics"]]
     divergent=" · divergente" if "material_context_divergence" in d["alerts"] else ""
+    visible_caveats=[]
+    if "morning_return_sample" in d["alerts"]:
+        visible_caveats.append("Saída "+d["details"]["sample_departure"]+" · amostra matinal")
+    if "kandersteg_station_not_lake" in d["alerts"]:
+        visible_caveats.append("Até/desde a estação · não o lago")
+    caveat_html="".join(f'<small style="display:block">{safe(x)}</small>' for x in visible_caveats)
     return (f'<div style="padding:2px 0"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px">'
             f'<small>{prefix}</small><strong style="font-size:1.02rem">{safe(format_minutes(d["minutes"]))}</strong>'
             f'<small>{safe(kind+divergent)}</small>{note}</div>'
-            f'<small class="ux138a-effort" data-effort="{safe(effort)}" style="color:{COLORS[effort]}">{safe(EFFORT[effort])}</small></div>')
+            f'<small class="ux138a-effort" data-effort="{safe(effort)}" style="color:{COLORS[effort]}">{safe(EFFORT[effort])}</small>{caveat_html}</div>')
 
 
 def practical_matrix_html(projection,names,*,only_must=False,show_return=True):
@@ -505,6 +515,22 @@ def _render_multimodal_composition(detail, label_prefix, seen):
     st.caption(f'Total documental: {seconds // 60}min {seconds % 60:02d}s (exibição arredondada para cima).')
 
 
+def _render_rail_composition(detail, label_prefix, seen):
+    """Show actual reviewed sample legs, not a guaranteed booking."""
+    if not detail:
+        return
+    st.caption("Amostra ferroviária documental · conexão não garantida · sem confirmação para 2027.")
+    for index, leg in enumerate(detail["legs"]):
+        st.caption(f'{leg["departure"]} → {leg["arrival"]} · {leg["service"]} · {leg["from"]} → {leg["to"]}')
+        url=leg["source_url"]
+        if is_https_url(url) and url not in seen:
+            st.link_button(label_prefix+" · trecho "+str(index+1),url)
+            seen.add(url)
+        if index < len(detail["connections"]):
+            wait=detail["connections"][index]["wait_min"]
+            st.caption(f"Espera: {wait} min · margem editorial; conexão não garantida.")
+
+
 def _render_sources(projection,names,dest_names,*,grouped=False):
     with (st.container() if grouped else st.expander("Fontes de ida e retorno, contrastes e incerteza",expanded=False)):
         st.markdown("**Fontes de ida e retorno · DATA51C3**")
@@ -556,6 +582,7 @@ def _render_sources(projection,names,dest_names,*,grouped=False):
                     st.link_button(label_prefix+" · fonte selecionada",ref["source_url"])
                     seen.add(ref["source_url"])
                 _render_multimodal_composition(d["details"].get("multimodal_composition"), label_prefix, seen)
+                _render_rail_composition(d["details"].get("rail_composition"), label_prefix, seen)
                 for observation in d["context"]:
                     x=observation["observation"]
                     st.caption("Contexto não selecionado: "+format_minutes(x["duration_min"])+" · "+str(x.get("notes") or observation["reason"]))

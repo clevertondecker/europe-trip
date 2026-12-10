@@ -9,6 +9,7 @@ from unittest.mock import patch
 from streamlit.testing.v1 import AppTest
 
 from ux502_destination_interests_model import empty_interests, set_interest
+from rec06_base_research_model import load_rec06
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -55,8 +56,8 @@ class ComparisonPresentationAppTests(TestCase):
     def test_no_time_partial_divergent_and_local_remain_visible(self):
         wishes=set_interest(empty_interests(),"strasbourg","must_visit")
         wishes=set_interest(wishes,"colmar","interested")
-        # Oeschinensee has no station-to-attraction duration: it remains an
-        # intentionally unresearched cell after additive DATA11 coverage.
+        # Isolate the intentionally unresolved fixture from DATA53's new
+        # live station-only reference. The missing-time display is still tested.
         wishes=set_interest(wishes,"oeschinen","interested")
         def mock_evidence(base_id,destination_id,**kwargs):
             if base_id==destination_id:
@@ -77,8 +78,12 @@ class ComparisonPresentationAppTests(TestCase):
                     "source_date":"2026-11-14" if observations else None,
                     "source_dataset":"fixture" if observations else None,
                     "observations":observations}
+        overlay = load_rec06()
+        for base in ("mulhouse", "strasbourg"):
+            overlay["by_pair"].pop((base, "oeschinen"), None)
         with patch("ux503_destination_base_comparison_model.get_rail_evidence",
-                   side_effect=mock_evidence):
+                   side_effect=mock_evidence), patch(
+                       "rec06_base_research_model.load_rec06", return_value=overlay):
             app,plan=self._open(wishes)
             if app.segmented_control(key="ux135_area").value!="Logística":
                 app.segmented_control(key="ux135_area").set_value("Logística").run()

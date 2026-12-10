@@ -4,7 +4,7 @@ from unittest.mock import patch
 from data52_research_manifest import (load_manifest, validate_manifest, count_status, admitted_pairs)
 from rec06_base_research_model import (load_rec06, _validate_source_crosscheck,
     _multimodal_evidence, validate_official_multimodal)
-from tools.data52_test_cohort import data51c1_sources, without_data52
+from tools.data52_test_cohort import data51c1_sources, without_data52, data52_sources
 from tools.audit_data51a_decision_readiness import run_audit
 from tools.audit_data51c1_directed_logistics import bilateral_report, qualified
 from tools.audit_data52_finalists import run
@@ -47,7 +47,8 @@ class Data52ReviewFixes(TestCase):
                     for r in (c["outbound"], c["inbound"])}
         with patch("tools.audit_data51a_decision_readiness.load_economic_sources", side_effect=data51c1_sources):
             old = run_audit(revision="data51-checkpoint")
-        live = run_audit(revision="data52-live")
+        with patch("tools.audit_data51a_decision_readiness.load_economic_sources", side_effect=data52_sources):
+            live = run_audit(revision="data52-live")
         old_refs, new_refs = refs(old), refs(live)
         self.assertEqual(old_refs.keys(), new_refs.keys())
         self.assertEqual({k for k in old_refs if old_refs[k] != new_refs[k]}, admitted_pairs())
