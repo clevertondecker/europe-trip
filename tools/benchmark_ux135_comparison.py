@@ -319,12 +319,16 @@ def assert_ux136d_cards(markdown,names,summary,practical):
         expected={"name":names[base],"subtotal":eur(rows[base]["shared_eur"],missing="Pendente"),
             "near":f'{d["near"]}/{n}' if n else ("Somente destinos locais" if d["local"] else "Sem destinos no escopo"),
             "near_pct":f'{round(100*d["near"]/n)}%' if n else "Não se aplica",
-            "distribution":" · ".join(f"{label}: {d[k]}" for k,label,_ in DISTRIBUTION if k!="local"),
             "overnight":str(len(overnight_candidates(row))),"returns":f"{ret}/{n}" if n else "Não se aplica",
             "local":f'{d["local"]} locais',
             "mandatory":f"Imperdíveis pendentes: ida {ida} · retorno {len(mandatory_pending(row))}",
             "housing_range":housing_range_text(samples[base]),
             "sample_count":f'{samples[base]["count"]} anúncio(s) qualificado(s)'}
+        if any("ux139a-distribution" in markup for markup in markdown):
+            expected.update({"distribution_"+k:str(d[k]) for k,_,_ in DISTRIBUTION if k!="local"})
+        else:
+            # Paired visual/benchmark baselines may predate the grid.
+            expected["distribution"]=" · ".join(f"{label}: {d[k]}" for k,label,_ in DISTRIBUTION if k!="local")
         if any(card["fields"].get(k)!=v for k,v in expected.items()):
             raise RuntimeError("UX136D visible city-linked value differs for "+base)
         segments={k:f"flex:{d[k]};background:{color};min-width:0"
