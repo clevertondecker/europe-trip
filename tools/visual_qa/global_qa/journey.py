@@ -279,10 +279,24 @@ def run_path(page, output, report):
     for visit in visits:
         action("Agrupar "+visit["name"],
                lambda visit=visit:choose(page,widget(page,"ux49_field_destinations"),visit["name"]))
-    nights=widget(page,"ux49_field_nights").get_by_role("spinbutton")
     def set_nights():
+        # The multiselect keeps its menu open after the last chip; dismiss
+        # it through the real keyboard interaction before editing nights.
+        destinations=widget(page,"ux49_field_destinations").get_by_role("combobox")
+        expect(destinations).to_have_count(1)
+        if destinations.get_attribute("aria-expanded")=="true":
+            destinations.press("Escape")
+            expect(destinations).to_have_attribute("aria-expanded","false")
+        # Streamlit's current number input renders an editable input, not
+        # necessarily role=spinbutton. Scope to the exact native widget and
+        # assert a unique field with the actual old/new values.
+        nights=widget(page,"ux49_field_nights").locator("input").filter(visible=True)
+        expect(nights).to_have_count(1,timeout=30_000)
+        expect(nights).to_have_value("0")
         nights.fill("1")
         nights.press("Enter")
+        settled(page)
+        expect(nights).to_have_value("1",timeout=30_000)
     action("Um pernoite hipotético",set_nights)
     draft=wait_checkpoint(output,after=before_group["sequence"])
     same_plan(arrived,draft)
