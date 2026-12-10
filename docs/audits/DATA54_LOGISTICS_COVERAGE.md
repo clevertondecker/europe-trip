@@ -87,3 +87,13 @@ Karlsruhe/Lauterbrunnen: https://www.thetrainline.com/en/train-times/karlsruhe-t
 Piloto manual: ver DATA54_TRANSITOUS_PILOT_LOT1.md. Seis consultas, 34 itinerários; nenhum promovido diretamente por conter conexões abaixo da margem editorial. A coleta independente no sentido de método (não de origem dos dados) run 48666500838, artifact 16463954596 (SHA256 7c68b52490207b81e6cc87841c3ad6e415e980f0d0cebc7c8707cf201db91a7b), encontrou dois candidatos Sélestat → Lauterbrunnen de 255 min, sábado 06:11–10:26 e domingo 08:11–12:26. Domingo TER 96209 / IC61 615 / R62 159; conexões 22 e 36 min. Próximo passo: reter linhas oficiais exatas, verificar calendário e permissões, procurar WAB posterior sem reduzir margem, sem inferir simetria. A opção Transitous de 225 min entre estações usa conexão de 6 min em Interlaken Ost e permanece candidata.
 
 CI 48666507539: falhas nos checkpoints históricos DATA50B2/DATA51 e totais LOG01C1/C2, não nos testes específicos das sete novas composições (aprovados). Commit 81b1244 isola os 17 pares DATA54 exatos dos checkpoints antigos e mantém teste de consumidores vivos (298 referências ferroviárias recuperadas, em vez de 289). Validação pendente no HEAD corrigido. Não alterar contrato produtivo nem os valores históricos para esconder regressões.
+
+## Lote 6 — novas idas documentais conservadoras
+
+Run 48669142501; artifacts SNCF 16466706722 (SHA256 9c326f3b58ffe92650be779342d2cf63eb4c0583d602ddcb56a708b5eeb4ab8f) e Swiss 16464944404 (SHA256 d5aa637235cd6638b9a383de05b204a07fae370629b2424f6e509189afec2c62). Mesmos feeds fixados. Verificados trips, calendários/exceções, permissões e estações. TER 96209 ativo por exceção 001244 positiva; IC61 615 normalmente seg–sex, positivo em 20/12/2026; R62 159 ativo diariamente; WAB 361 .66 TA+5o ativo, a variante .49 TA+5p tem exceção negativa e foi descartada. Basel 09:08–09:30, Interlaken Ost 11:28–12:04 (regra direcional 5 min), Lauterbrunnen 12:26–13:00 (sem regra exata publicada no artefato, margem editorial 34 min). Nenhum tipo 3 nas regras retidas para essas conexões. Não confirmar operação/conexão protegida/2027.
+
+- Sélestat → Lauterbrunnen 08:11–12:26, 255 min, 2 trocas.
+- Sélestat → Wengen 08:11–13:11, 300 min, 3 trocas.
+- Saint-Louis → Wengen 09:01–13:11, 250 min, 3 trocas.
+
+Somente os três pares realmente pendentes na auditoria ampliada (artifact 16463144995) foram incluídos. Strasbourg/Mulhouse/Colmar já possuíam referências classificáveis no escopo e não foram substituídas. Validador compartilhado recebe papel outbound apenas no registro explicitamente aprovado; os registros de retorno existentes preservam o default. Não alterar a margem de 20 minutos. Admissões totais: 20, sujeitas à CI e nova auditoria.
