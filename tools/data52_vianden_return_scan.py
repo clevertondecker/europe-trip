@@ -19,6 +19,11 @@ LU_SOURCE = (
     "https://download.data.public.lu/resources/horaires-et-arrets-des-transport-publics-gtfs/20261210-082335/gtfs-20261209-20270702.zip",
     "https://data.public.lu/fr/datasets/horaires-et-arrets-des-transport-publics-gtfs/",
 )
+EUROSTAR_SOURCE = (
+    "https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/82199/82199.20261210.062222.159864.zip",
+    "https://transport.data.gouv.fr/resources/82199",
+)
+EUROSTAR_PAIRS = {("amsterdam", "brussels")}
 LU_PAIRS = {("vianden", "ettelbruck"), ("ettelbruck", "luxembourg_city")}
 FR_PAIRS = {("luxembourg_city", "metz"), ("luxembourg_city", "strasbourg"),
             ("luxembourg_city", "mulhouse"), ("metz", "strasbourg"),
@@ -26,6 +31,7 @@ FR_PAIRS = {("luxembourg_city", "metz"), ("luxembourg_city", "strasbourg"),
             ("brussels", "strasbourg"), ("brussels", "mulhouse")}
 # Candidate labels and approximate station centres; NOT an admission registry.
 LABELS = {
+    "amsterdam": ["Amsterdam Centraal", "Amsterdam Central", "Amsterdam CS"],
     "vianden": ["Vianden, Gare", "Vianden Gare"],
     "ettelbruck": ["Ettelbruck", "Ettelbruck, Gare", "Ettelbruck, Gare routière",
                    "Ettelbruck, Gare routière Quai C"],
@@ -38,6 +44,7 @@ LABELS = {
                  "Brussel-Zuid", "Bruxelles-Midi/Brussel-Zuid"],
 }
 CENTRES = {
+    "amsterdam": (52.379, 4.900, .012),
     "vianden": (49.933, 6.208, .025), "ettelbruck": (49.8472, 6.1067, .008),
     "luxembourg_city": (49.599969, 6.134240, .008),
     "metz": (49.109, 6.177, .012), "strasbourg": (48.58511, 7.733882, .012),
@@ -52,15 +59,15 @@ def is_rail(kind):
     return kind == "2" or (kind.isdigit() and 100 <= int(kind) <= 117)
 
 def scan(feed):
-    source = LU_SOURCE if feed == "luxembourg" else SOURCES["sncf"]
+    source = LU_SOURCE if feed == "luxembourg" else EUROSTAR_SOURCE if feed == "eurostar" else SOURCES["sncf"]
     raw, final = download_feed(feed, source=source)
     digest = hashlib.sha256(raw).hexdigest()
-    if feed == "luxembourg":
+    if feed in ("luxembourg", "eurostar"):
         if stable_final_url(final) != source[0]:
-            raise ValueError("Unexpected Luxembourg archive redirect")
+            raise ValueError("Unexpected fixed archive redirect")
     elif not verified_redirect("sncf", final) or digest != PINNED["sncf"]:
         raise ValueError("Unexpected SNCF archive identity")
-    scope = LU_PAIRS if feed == "luxembourg" else FR_PAIRS
+    scope = LU_PAIRS if feed == "luxembourg" else EUROSTAR_PAIRS if feed == "eurostar" else FR_PAIRS
     ids = {key for p in scope for key in p}
     report = {"feed": feed, "source_url": source[1], "archive_url": source[0],
               "download_url": stable_final_url(final), "sha256": digest,
@@ -71,7 +78,7 @@ def scan(feed):
         stops = {r["stop_id"]: r for r in rows(z, "stops.txt")}
         report["stop_discovery"] = [s for s in stops.values()
                                     if any(norm(s["stop_name"]).startswith(norm(k)) for k in
-                                           ("Vianden", "Ettelbruck", "Luxembourg, Gare", "Bruxelles-Midi", "Brussel-Zuid"))
+                                           ("Vianden", "Ettelbruck", "Luxembourg, Gare", "Bruxelles-Midi", "Brussel-Zuid", "Amsterdam"))
                                     and any(near_stop(s, *CENTRES[k]) for k in ids)]
         if len(report["stop_discovery"]) > 1000:
             raise ValueError("Stop discovery exceeds bound")
@@ -92,11 +99,11 @@ def scan(feed):
                         return
                 legs.append({"origin_id": origin, "destination_id": dest, **leg})
             _, stats = collect(z, day, scope, max_transfers=0,
-                               rail_only=(feed == "sncf"), public_only=True,
+                               rail_only=(feed != "luxembourg"), public_only=True,
                                endpoint_aliases={k: LABELS[k] for k in ids},
                                endpoint_filter=endpoint_allowed,
                                direct_observer=observe,
-                               departure_window=(12*3600, 86400))
+                               departure_window=(6*3600 if feed == "eurostar" else 12*3600, 86400))
             if len(legs) > 2000:
                 raise ValueError("Segment limit exceeded")
             trips = {l["trip_id"] for l in legs}
@@ -133,7 +140,7 @@ def scan(feed):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--feed", choices=("luxembourg", "sncf"), required=True)
+    p.add_argument("--feed", choices=("luxembourg", "sncf", "eurostar"), required=True)
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
     result = scan(args.feed)
