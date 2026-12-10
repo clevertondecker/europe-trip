@@ -1,0 +1,35 @@
+name: DATA54 logistics coverage baseline
+on:
+  push:
+    branches: [data54-logistics-coverage]
+    paths:
+      - 'tools/audit_data54_logistics.py'
+      - 'data/**'
+      - '.github/workflows/data54-coverage.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m tools.audit_data54_logistics > data54-coverage.json
+      - name: Summarize measured coverage
+        run: |
+          python - <<'PY'
+          import json
+          data = json.load(open("data54-coverage.json"))
+          for key in ("scope", "directed_pair_count", "outbound_discovery_total", "outbound_discovery_usable", "comparison_inbound_total", "comparison_inbound_classified"):
+              print(key, data[key])
+          print("comparison_bases", data["comparison_bases"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data54-coverage
+          path: data54-coverage.json
+          if-no-files-found: error
