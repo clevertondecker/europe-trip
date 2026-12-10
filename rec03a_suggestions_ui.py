@@ -441,22 +441,13 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
             if qualification:
                 if discovery_row:
                     st.markdown("**"+discovery_row["label"]+"**")
-                    st.caption(discovery_row["reason"])
                     observed = discovery_row["observed_proximity"]
                     assessed, total = discovery_row["assessed_count"], discovery_row["scope_count"]
                     st.markdown(f'**{assessed}/{total} destinos · {discovery_row["coverage"]:.0%} utilizável**')
-
                 else:
                     st.markdown("**"+qualification["label"]+"**")
-                    st.caption(qualification["reason"])
-                    proximity = qualification.get("proximity_scope")
-                    if proximity and proximity["value"] is not None:
-                        st.caption(f'Índice de proximidade gradual: {proximity["value"]:.1%} do escopo. '
-                                   "Até 2h contribui integralmente; entre 2h e 3h, gradualmente. "
-                                   "Não é percentual de destinos próximos nem de confiança.")
             else:
                 st.markdown("**"+facts["heading"]+"**")
-                st.caption(facts["summary"])
             coverage = (f'{facts["rail_count"]} de {facts["scope_count"]} com tempo ferroviário')
             if facts["local_count"]:
                 coverage += f' · {facts["local_count"]} locais'
@@ -479,7 +470,17 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
                 st.markdown("**Atenção:** "+facts["limitation"])
             if qualification and qualification["unfavorable_signal"] and qualification["category"] != "low":
                 st.caption("Sinal desfavorável: deslocamentos acima de 3h predominam nas referências utilizáveis.")
+            if not qualification:
+                st.caption(facts["summary"])
+            elif not discovery_row:
+                st.caption(qualification["reason"])
+                proximity = qualification.get("proximity_scope")
+                if proximity and proximity["value"] is not None:
+                    st.caption(f'Índice de proximidade gradual: {proximity["value"]:.1%} do escopo. '
+                               "Até 2h contribui integralmente; entre 2h e 3h, gradualmente. "
+                               "Não é percentual de destinos próximos nem de confiança.")
             if qualification and discovery_row:
+                st.caption(discovery_row["reason"])
                 if observed is not None:
                     st.caption(f"Proximidade gradual: {observed:.0%} nos {assessed} destinos avaliados (não é confiança).")
                 if discovery_row["strict_category"] == "recommended" and discovery_row["group"] != "recommended":
@@ -513,10 +514,11 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
                    if complete_nonrail_reference(candidate["evidence"].get(d, {}))]
         pending = (candidate["qualification"]["must_pending_ids"] if candidate.get("qualification")
                    else [d for d in missing if d not in nonrail])
-        render_card_choice(base,options,show_selection_hint=False)
-        # UX112: primary investigation handoffs must not be hidden behind research details.
-        from rec03b_handoff_ui import render_card_actions
-        render_card_actions(base,"card",compact=True)
+        with st.container(key="ux138b_card_actions_"+base):
+            render_card_choice(base,options,show_selection_hint=False)
+            # UX112: primary investigation handoffs must not be hidden behind research details.
+            from rec03b_handoff_ui import render_card_actions
+            render_card_actions(base,"card",compact=True)
         if st.checkbox("Detalhes da pesquisa e fontes",
                        key="rec03a_details_"+base):
             from ux105_base_city_context import render_base_context_details
