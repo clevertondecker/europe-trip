@@ -1,0 +1,22 @@
+# DATA52 — revisão dirigida de 10/12/2026
+
+HEAD anterior e4bf89e: CI completa aprovada, incluindo 4 shards, Visual QA e benchmark. Sem merge. Nesta revisão não ampliar automaticamente o escopo: inspeção dos candidatos já existentes e anúncios individuais; nenhum novo par documental admitido.
+
+## Lauterbrunnen
+Run 48395464463 artifact 16328704873 reaberto e inspecionado. Domingo 20/12: R62 168 e IC61 984, TER 96250. Identificadores exatos das três viagens e sete pontos de parada retidos para revisão direcionada nos mesmos arquivos pinados. Schilthorn publicou tabela válida 13/12/2026–11/12/2027, https://schilthorn.ch/en/Infos/cmsfiles/Fahrplan_2027_1.pdf p.1 física (revisão visual), confirma 18:01 Lauterbrunnen → 18:24 Interlaken Ost, mas não identifica número do serviço nessa tabela. A ficha anual 311 https://widgets.oev-info.ch/publikation/jahresfpl/311.pdf ainda abre edição 2026 (p.15); não usar como comprovação de 20/12. TrainConnect https://trainconnect.co/routes/interlaken-to-basel/ indica IC984 18:59–21:00 em dia útil típico a partir de 15/12; não comprova domingo. Tchou-tchou https://tchou-tchou.com/train/96250 indica 13/12, não 20/12. Não combinar datas distintas. Próxima execução da coleta existente extrai somente registros originais de calendário, horários, embarque/desembarque, agência/rota, stops e transferências dos serviços já identificados. Sem promoção automática ou novo motor. Revisar o artefato antes da admissão.
+
+## Tarifas e outros retornos
+SNCF https://www.sncf-connect.com/train/trajet/obernai/mulhouse e https://www.sncf-connect.com/train/trajet/mulhouse/obernai reabertas em 10/12: não exibem célula de preço datada, não inferir simetria. Jungfrau https://www.jungfrau.ch/en-gb/prices-and-tickets/ apresenta produtos turísticos, não tarifa normal completa. Mobiliteit https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/ informa supressão Tandel Schoul até 18/12 e desvio Diekirch; https://www.mobiliteit.lu/fr/ligne/train-10-cfl/ lista linha ferroviária Ettelbruck–Luxembourg. Sem composição completa comprovada para Vianden na data. Sem nova admissão tarifária.
+
+## Moradia
+Duas novas referências de preço mensal Strasbourg, IDs distintos do catálogo DATA26A e REC06:
+- 45991 https://www.morningcroissant.fr/appartement/appartement-au-c-ur-de-strasbourg-45991 — €900+70, 37 m², quarto separado, capacidade 4, 1–12 meses, depósito €900, limpeza €100. Água/internet incluídas na abertura atual; energia/aquecimento/parking excluídos. Referência de preço incompleto, não cotação.
+- 19210 https://www.morningcroissant.fr/appartement/2-pieces-haut-de-gamme-hypercentre-19210 — €899+100, 38m², quarto separado, capacidade 4, 1 mês a ilimitado, depósito €999, limpeza €120. Utilidades incluídas anunciadas. Avaliação negativa pública contestada pelo proprietário; manter ressalva, não recomendar como reserva. Ganho documental esperado +2 após CI, não inferir disponibilidade.
+Triagem adicional:
+- Mulhouse Studapart 58f2c836-9d4e-4d0e-af79-fb3f00b30ec6, https://www.studapart.com/fr/accommodation-Mulhouse/40m2-Entire-home-for-2-people/property/58f2c836-9d4e-4d0e-af79-fb3f00b30ec6 L149–195,269–297: €750/mês, utilidades incluídas, depósito 1200, reserva 239, 1 mês mínimo; disponibilidade ficha 01/10/2027 contradiz descrição imediata e não cobre 19/09. Não promover.
+- Studapart 9380e2d1-1d1a-48d1-aac8-372c077d2138 https://www.studapart.com/fr/logement-Mulhouse/Logement-entier-pour-2-personnes-de-50m2/property/9380e2d1-1d1a-48d1-aac8-372c077d2138 L131–162,200–208,246–284: €710/mês, depósito 300, reserva 239, utilidades/limpeza anunciadas. Descrição 2–3 meses negociáveis, 59 noites inferior a dois meses calendário; cozinha não explicitada no recorte. Lead anterior aprofundado, não nova unidade qualificada.
+- Century21 17200633817 https://www.century21.fr/trouver_logement/detail/17200633817/ L89–121: €695/mês, 42,3m², quarto, caução 1190, honorários 468,30; descrição 4º andar versus ficha térreo, prazo não publicado. Sem admissão.
+- Strasbourg 43382 €1200 62m² 2 quartos, descrição em fase de mobília versus ficha mobiliado, área 62/63: não promover.
+- 23975 €830, mínimo 3 meses, título studio versus ficha 1 quarto. Rejeitado.
+- 31087 €800, capacidade 1, mínimo 6 meses. Rejeitado.
+- 37530, 41303, 47405 já existentes; não duplicar. Não iniciar novas rodadas imobiliárias sem reconciliação da contabilidade total de tentativas. Nenhum contato ou reserva. Nenhuma alteração do roteiro ou orçamento oficial.

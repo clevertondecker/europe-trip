@@ -27,6 +27,57 @@ SELESTAT = ("87214056", "8721405", ("Sélestat", "Selestat", "Sélestat Gare"),
             "https://www.ter.sncf.com/grand-est/trajet-selestat-strasbourg")
 
 
+# Exact Sunday trip/stop pairs from reviewed run 48395464463, artifact 16328704873.
+# Retain only the rows needed for the two already-found return chains.
+REVIEW_TRIPS = {
+    "swiss": {
+        ".ojp-91-62.1.TA.39.j27": (
+            ("ch:1:sloid:7384:0:556843", 1),
+            ("ch:1:sloid:7492_gen:ch:1:sloid:7492:0:94927_pf:2A", 5)),
+        ".ojp-91-61-A.1.TA.368.j27": (
+            ("ch:1:sloid:7492:0:581416", 1),
+            ("ch:1:sloid:10:3:6", 9)),
+    },
+    "sncf": {
+        "OCESN96250F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:2239:20261220": (
+            ("StopPoint:OCETrain TER-85000109", 0),
+            ("StopPoint:OCETrain TER-87182063", 2),
+            ("StopPoint:OCETrain TER-87212027", 5)),
+    },
+}
+
+
+def retain_sunday_source(z, feed, day):
+    requested = REVIEW_TRIPS[feed]
+    trips = [r for r in rows(z, "trips.txt") if r["trip_id"] in requested]
+    endpoints = {(t, sid, seq) for t, pairs in requested.items() for sid, seq in pairs}
+    stop_times = [r for r in rows(z, "stop_times.txt") if r["trip_id"] in requested
+                  and (r["trip_id"], r["stop_id"], int(r["stop_sequence"])) in endpoints]
+    if (len(trips) != len(requested) or len(stop_times) != len(endpoints)
+            or {(r["trip_id"], r["stop_id"], int(r["stop_sequence"])) for r in stop_times} != endpoints):
+        raise ValueError("Reviewed Sunday trips/endpoints not reproduced")
+    service_ids = {r["service_id"] for r in trips}
+    route_ids = {r["route_id"] for r in trips}
+    stops = {r["stop_id"]: r for r in rows(z, "stops.txt")}
+    endpoint_ids = {sid for _, sid, _ in endpoints}
+    parent_ids = {stops[sid].get("parent_station") for sid in endpoint_ids} - {"", None}
+    mapping = hub_mapping(feed, stops, hub_specs=SPECS)
+    hub_rules = [r for r in rows(z, "transfers.txt")
+                 if mapping.get(r.get("from_stop_id")) in ("interlaken_ost", "basel")
+                 and mapping.get(r.get("from_stop_id")) == mapping.get(r.get("to_stop_id"))]
+    return {"status": "raw_source_review_only", "service_date": day.isoformat(),
+            "trips": trips, "stop_times": stop_times,
+            "routes": [r for r in rows(z, "routes.txt") if r["route_id"] in route_ids],
+            "stops": [stops[sid] for sid in sorted(endpoint_ids | parent_ids) if sid in stops],
+            "calendars": [r for r in rows(z, "calendar.txt") if r["service_id"] in service_ids],
+            "exceptions": [r for r in rows(z, "calendar_dates.txt") if r["service_id"] in service_ids
+                           and r["date"] == day.strftime("%Y%m%d")],
+            "frequency_templates": [r for r in rows(z, "frequencies.txt") if r["trip_id"] in requested],
+            "hub_transfer_rules": hub_rules,
+            "reviewed_hub_mapping": {sid: hub for sid, hub in mapping.items()
+                                     if hub in ("interlaken_ost", "basel") or sid in endpoint_ids}}
+
+
 def scan(feed):
     source = SOURCES[feed]
     raw, final = download_feed(feed, source=source)
@@ -60,6 +111,8 @@ def scan(feed):
                         departure_window=(16*3600+25*60, 20*3600))
                 sample["hk_rail_context_only"] = sorted(direct, key=lambda r: (
                     r["destination_id"], r["departure_seconds"], r["arrival_seconds"]))
+            if day == DAYS[1]:
+                sample["reviewed_source_rows"] = retain_sunday_source(z, feed, day)
             report["samples"].append(sample)
     return report
 

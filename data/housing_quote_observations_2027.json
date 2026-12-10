@@ -4246,6 +4246,112 @@
         "upload_mbps": null,
         "workspace_advertised": true
       }
+    },
+    {
+      "platform": "morningcroissant",
+      "checked_at": "2026-12-10",
+      "source_locator": "L26–40, L41–89, L90–136, L153–157, L300–302, consulta de 10/12/2026.",
+      "price_basis": "advertised_calendar_month_with_listed_charges",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 4,
+      "bedrooms": 1,
+      "min_stay_months": 1,
+      "other_fee": null,
+      "utility_scope": "partial",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "utilities": {
+        "water": true,
+        "electricity": false,
+        "heating": false,
+        "internet": true
+      },
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-10",
+      "evidence_issues": [],
+      "seasonal_surcharges": [],
+      "base_id": "strasbourg",
+      "listing_id": "45991",
+      "name": "Appartement au cœur de Strasbourg",
+      "source_url": "https://www.morningcroissant.fr/appartement/appartement-au-c-ur-de-strasbourg-45991",
+      "snapshot_age": "current individual page; previous indexed version omitted internet",
+      "size_m2": 37,
+      "max_stay_months": 12,
+      "rent_monthly": 900,
+      "charges_monthly": 70,
+      "advertised_monthly": 970,
+      "refundable_deposit": 900,
+      "cleaning_fee": 100,
+      "location": {
+        "municipality": "Strasbourg",
+        "country": "França",
+        "basis": "Ficha individual Strasbourg 67000, Petite France."
+      },
+      "notes": "Apartamento inteiro mobiliado, quarto separado, quatro pessoas, cozinha e banheiro. Na abertura de 10/12 água e internet explicitamente incluídas; captura anterior omitia internet. Energia, aquecimento e estacionamento excluídos. Pequeno escritório no quarto, não confirmar dois postos. Taxas totais e disponibilidade 2027 pendentes.",
+      "remote_work_signal": {
+        "download_mbps": null,
+        "upload_mbps": null,
+        "workspace_advertised": true
+      }
+    },
+    {
+      "platform": "morningcroissant",
+      "checked_at": "2026-12-10",
+      "source_locator": "L26–49, L50–94, L95–141, L308–331 (avaliação e resposta do anunciante).",
+      "price_basis": "advertised_calendar_month_with_listed_charges",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 4,
+      "bedrooms": 1,
+      "min_stay_months": 1,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-10",
+      "evidence_issues": [],
+      "seasonal_surcharges": [],
+      "base_id": "strasbourg",
+      "listing_id": "19210",
+      "name": "2 pièces haut de gamme hypercentre",
+      "source_url": "https://www.morningcroissant.fr/appartement/2-pieces-haut-de-gamme-hypercentre-19210",
+      "snapshot_age": "3 weeks (indexed individual page)",
+      "size_m2": 38,
+      "max_stay_months": "unlimited",
+      "rent_monthly": 899,
+      "charges_monthly": 100,
+      "advertised_monthly": 999,
+      "refundable_deposit": 999,
+      "cleaning_fee": 120,
+      "location": {
+        "municipality": "Strasbourg",
+        "country": "França",
+        "basis": "Ficha individual Strasbourg 67000, hypercentre."
+      },
+      "notes": "Unidade inteira, quarto separado, quatro pessoas, utilidades anunciadas incluídas, 1 mês a ilimitado. Uma avaliação pública negativa (maio/2026) sobre limpeza e relação com locador, contestada pelo locador; referência de preço apenas, não recomendação. Taxas totais, velocidade, dois postos e disponibilidade não demonstrados.",
+      "remote_work_signal": {
+        "download_mbps": null,
+        "upload_mbps": null,
+        "workspace_advertised": null
+      }
     }
   ]
 }
