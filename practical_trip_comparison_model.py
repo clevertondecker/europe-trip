@@ -115,6 +115,9 @@ def direction(ref, selected=None, contexts=(), limits=LIMITS):
                  "concordance": review.get("concordance"),
                  "connection_review": selected.get("connection_review"),
                  "notes": selected.get("notes")}
+        from rec06_data52_multimodal import KIND, validate_multimodal_composition
+        if selected.get("kind") == KIND and qualified(ref):
+            extra["multimodal_composition"] = validate_multimodal_composition(selected)
         if review.get("concordance") == "same_duration_shared_operator_feed":
             alerts.add("shared_feed_not_independent")
         if selected.get("connection_review"):

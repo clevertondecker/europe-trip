@@ -3635,5 +3635,67 @@
       "source_locator": "Membership Plans > Coworking Flatrate, EUR 299/month excluding VAT, 14-day cancellation notice, EUR 39 registration fee, 1 month minimum, 24/7, high-speed internet (lines 160–200); operator address and tariff on GoodSpaces.",
       "note": "Preço por assinatura individual, lugar flexível não garantido. Taxa de inscrição de EUR 39, aviso de cancelamento de 14 dias, renovação automática. Confirmar dois postos, faturamento, disponibilidade e condições de 2027."
     }
+  ],
+  "coworking_alternatives": [
+    {
+      "base_id": "strasbourg",
+      "name": "Now Coworking — Unlimited",
+      "price_eur": 199,
+      "price_basis": "per_person_month_excluding_vat",
+      "schedule": "24/7",
+      "late_work_compatible": true,
+      "internet_advertised": true,
+      "source_url": "https://now-coworking.com/coworking-strasbourg",
+      "note": "Acesso 24/7, fibra e sem compromisso anunciados. Confirmar dois postos, condições e IVA.",
+      "source_type": "provider",
+      "checked_at": "2026-12-09",
+      "verified_2027": false,
+      "two_person_remote_work_verified": false
+    },
+    {
+      "base_id": "strasbourg",
+      "name": "Quai n°10 — posto fixo",
+      "price_eur": 210,
+      "price_basis": "per_person_month_vat_not_applicable",
+      "schedule": "24/7",
+      "late_work_compatible": true,
+      "internet_advertised": true,
+      "source_url": "https://quai10.org/formules/",
+      "note": "Adesão anual adicional €10/pessoa; aviso de um mês, telefonemas ocasionais. Confirmar dois postos.",
+      "source_type": "provider",
+      "checked_at": "2026-12-09",
+      "verified_2027": false,
+      "two_person_remote_work_verified": false
+    },
+    {
+      "base_id": "strasbourg",
+      "name": "Le 204 — posto dedicado",
+      "price_eur": 200,
+      "price_basis": "per_person_month_excluding_vat",
+      "schedule": "24/7",
+      "late_work_compatible": true,
+      "internet_advertised": true,
+      "source_url": "https://www.le204.fr/coworking",
+      "note": "Acesso de residentes, fibra e cabines anunciadas; não aplicar ao passe nômade. Confirmar dois postos.",
+      "source_type": "provider",
+      "checked_at": "2026-12-09",
+      "verified_2027": false,
+      "two_person_remote_work_verified": false
+    },
+    {
+      "base_id": "mulhouse",
+      "name": "Studios 7K — La Place",
+      "price_eur": 125,
+      "price_basis": "per_person_month_excluding_vat",
+      "schedule": "Dias úteis 8h30–18h; demais horários sob consulta",
+      "late_work_compatible": false,
+      "internet_advertised": null,
+      "source_url": "https://www.studios7k.com/les-formules/",
+      "note": "Horário publicado não cobre o turno até 22–23h. Não qualificar como compatível sem confirmação.",
+      "source_type": "provider",
+      "checked_at": "2026-12-09",
+      "verified_2027": false,
+      "two_person_remote_work_verified": false
+    }
   ]
 }

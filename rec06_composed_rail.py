@@ -684,6 +684,9 @@ def _validate_capture(capture, day, checked_at):
 
 def validate_composed_rail(row, evidence):
     """Fail closed; check the actual referenced retained observations, not URLs alone."""
+    from rec06_data52_crossfeed import is_reviewed_crossfeed, validate_crossfeed
+    if is_reviewed_crossfeed(row):
+        return validate_crossfeed(row)
     try:
         require(evidence["schema_version"]==2 and evidence["scope"]=="rec06_reviewed_rail_compositions")
         require(row["mode"]=="rail" and row["kind"]==COMPOSED_KIND and row["duration_kind"]==COMPOSED_DURATION)

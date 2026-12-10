@@ -2,10 +2,15 @@
 import json
 from pathlib import Path
 from unittest import TestCase
+from unittest.mock import patch
+from copy import deepcopy
 from tools.audit_data51c1_directed_logistics import audit, ledger_state, next_round
-from tools.audit_data51a_decision_readiness import run_audit
+from tools.audit_data51a_decision_readiness import run_audit, load_economic_sources
 
 ROOT = Path(__file__).resolve().parents[1] / "docs/audits"
+
+
+from tools.data52_test_cohort import data51c1_sources
 
 
 class Data51c1Round3FTest(TestCase):
@@ -22,7 +27,8 @@ class Data51c1Round3FTest(TestCase):
         self.assertEqual(ledger["closed_rounds"], [1, 2, 3])
         self.assertEqual([len(by_round[n]) for n in (1, 2, 3)], [40, 40, 40])
         self.assertEqual(len(ledger["attempts"]), 128)
-        result = audit(run_audit(revision="data51c1-final", paris_mandatory=True), ledger)
+        with patch("tools.audit_data51a_decision_readiness.load_economic_sources", side_effect=data51c1_sources):
+            result = audit(run_audit(revision="data51c1-final", paris_mandatory=True), ledger)
         plan = result["next_round"]
         self.assertIsNone(plan["round"])
         self.assertEqual(plan["stop_reason"], "round_limit")

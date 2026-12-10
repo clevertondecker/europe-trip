@@ -124,7 +124,10 @@ def allowed(row, field):
 
 def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=None,
             station_matches=None, *, endpoint_aliases=None, public_only=False, include_metadata=False,
-            endpoint_filter=None, transfer_links=None):
+            endpoint_filter=None, transfer_links=None, departure_window=(21600, 72000)):
+    if (len(departure_window) != 2 or any(type(x) is not int for x in departure_window)
+            or not 0 <= departure_window[0] < departure_window[1] <= 86400):
+        raise ValueError("invalid departure window")
     if max_transfers not in (0, 1, 2):
         raise ValueError("unsupported transfer limit")
     stops = {r["stop_id"]:r for r in rows(z,"stops.txt")}
@@ -277,8 +280,8 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
                 ds=matches[eid]&targets
                 if not bs and not ds:
                     continue
-                # Only journeys departing in the selected service day's 06:00–20:00 window.
-                first=bool(bs and 21600 <= start[2] < 72000)
+                # Default preserves the historical 06:00–20:00 research window.
+                first=bool(bs and departure_window[0] <= start[2] < departure_window[1])
                 if not first and not ds:
                     continue
                 l=leg(t,start,end)

@@ -63,6 +63,18 @@ def select_integral_option(cell):
         return None
     extra = cell.get("rec06_reference") or {}
     from rec06_base_research_model import source_crosscheck_pending
+    from rec06_data52_multimodal import KIND, DURATION, validate_multimodal_composition
+    # A reviewed composition is an indicative integral option, never a rail
+    # minimum or a guaranteed operation. Keep the legacy gate unchanged.
+    if extra.get("kind") == KIND:
+        if (extra.get("duration_kind") != DURATION or source_crosscheck_pending(extra)
+                or time_evidence_disputed(cell)):
+            return None
+        try:
+            validate_multimodal_composition(extra)
+        except ValueError:
+            return None
+        return "rec06_nonrail", extra
     if (extra.get("mode") == "multimodal"
             and not source_crosscheck_pending(extra)
             and extra.get("kind") in ("official_bus_timetable", "secondary_complete_option", "official_dated_multimodal")

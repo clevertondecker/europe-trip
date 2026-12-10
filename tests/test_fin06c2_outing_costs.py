@@ -11,7 +11,8 @@ from tools.audit_rec12_recommendations import MUST, INTERESTED
 class OutingCostResearchTests(unittest.TestCase):
     def test_scoped_observations_and_independent_returns(self):
         fares=load_fare_references()
-        rows=fares["additional_directional_references"]
+        rows=[r for r in fares["additional_directional_references"]
+              if r["researched_at"]=="2026-12-08"]
         self.assertEqual(len(rows),23)
         by_pair={(r["origin_id"],r["destination_id"]):r for r in rows}
         self.assertEqual(by_pair["mulhouse","belfort"]["amount_minor"],600)

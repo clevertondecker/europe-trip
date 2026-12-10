@@ -137,8 +137,8 @@ def scan_status(scan):
     return "sample_read"
 
 
-def identifies_hub(feed, stop, hub):
-    french, swiss, names, _ = HUBS[hub]
+def identifies_hub(feed, stop, hub, *, hub_specs=None):
+    french, swiss, names, _ = (HUBS if hub_specs is None else hub_specs)[hub]
     if norm(stop.get("stop_name", "")) not in {norm(n) for n in names}:
         return False
     sid = stop.get("stop_id", "")
@@ -149,6 +149,11 @@ def identifies_hub(feed, stop, hub):
         return False
     original = stop.get("original_stop_id", "")
     didok = stop.get("didok", "")
+    if hub_specs is not None and hub in ("lauterbrunnen", "interlaken_ost"):
+        sloid = "ch:1:sloid:" + str(int(swiss[-4:]))
+        if (sid == sloid or sid.startswith(sloid + ":") or sid.startswith(sloid + "_gen:")
+                or original == sloid or original.startswith(sloid + ":")):
+            return True
     return (didok == swiss or original == swiss or original == french
             or bool(re.fullmatch(swiss + r"(?:P|:[0-9A-Za-z:-]+)?", sid))
             or (hub == "basel" and
@@ -156,17 +161,18 @@ def identifies_hub(feed, stop, hub):
                  or original.startswith("ch:1:sloid:10:") or original == "ch:1:sloid:10")))
 
 
-def hub_mapping(feed, stops):
+def hub_mapping(feed, stops, *, hub_specs=None):
+    specs = HUBS if hub_specs is None else hub_specs
     mapping = {}
     for sid, stop in stops.items():
         matches = []
         parent = stops.get(stop.get("parent_station"))
-        for hub, (_, _, names, _) in HUBS.items():
+        for hub, (_, _, names, _) in specs.items():
             # Child must also have a reviewed label. Parent IDs may establish
             # station identity, but an unrelated bus / peripheral stop cannot.
             if norm(stop.get("stop_name", "")) not in {norm(n) for n in names}:
                 continue
-            if identifies_hub(feed, stop, hub) or (parent and identifies_hub(feed, parent, hub)):
+            if identifies_hub(feed, stop, hub, hub_specs=hub_specs) or (parent and identifies_hub(feed, parent, hub, hub_specs=hub_specs)):
                 matches.append(hub)
         if len(matches) == 1:
             mapping[sid] = matches[0]
@@ -252,20 +258,21 @@ def quality_flags(candidate, alternative=None):
     return flags
 
 
-def scan_segments(z, feed, day, pending):
+def scan_segments(z, feed, day, pending, *, hub_specs=None, rail_targets=None, departure_window=(21600, 72000)):
+    targets_allowed = RAIL_TARGETS if rail_targets is None else rail_targets
     if feed not in NETWORKS:
         raise ValueError("unreviewed network")
     offset = offset_seconds(z, day)
     stops = {r["stop_id"]: r for r in rows(z, "stops.txt")}
-    mapping = hub_mapping(feed, stops)
+    mapping = hub_mapping(feed, stops, hub_specs=hub_specs)
     limits = transfer_requirements(z, mapping)
-    bases = {b for b, d in pending if d in RAIL_TARGETS}
-    targets = {d for _, d in pending if d in RAIL_TARGETS}
+    bases = {b for b, d in pending if d in targets_allowed}
+    targets = {d for _, d in pending if d in targets_allowed}
     hubs = set(mapping.values())
     scope = ({(b, h) for b in bases for h in hubs if b != h}
              | {(h, d) for h in hubs for d in targets if h != d}
              | {(h, k) for h in hubs for k in hubs if h != k}
-             | {(b, d) for b, d in pending if d in RAIL_TARGETS and b != d})
+             | {(b, d) for b, d in pending if d in targets_allowed and b != d})
     segments = []
     def observe(b, d, leg):
         origin = mapping.get(leg["origin_stop_id"])
@@ -274,7 +281,7 @@ def scan_segments(z, feed, day, pending):
         # additionally requires station identity on the actual leg endpoint.
         if not ((origin == b and d in targets) or (destination == d and b in bases)
                 or (origin == b and destination == d)
-                or ((b, d) in pending and d in RAIL_TARGETS)):
+                or ((b, d) in pending and d in targets_allowed)):
             return
         if len(segments) >= MAX_SEGMENTS:
             raise ValueError("segment count limit exceeded")
@@ -283,7 +290,9 @@ def scan_segments(z, feed, day, pending):
         segment["commercial_number"] = commercial_number(segment)
         segments.append(segment)
     _, stats = collect(z, day, scope, max_transfers=0, rail_only=True, direct_observer=observe,
-                       station_matches=mapping)
+                       station_matches=mapping,
+                       endpoint_aliases={} if hub_specs is not None else None,
+                       departure_window=departure_window)
     result = {"feed": feed, "service_date": day.isoformat(), "utc_offset_seconds": offset,
               "hub_stop_ids": mapping, "transfer_min_seconds": limits,
               "segments": segments, "calendar": calendar_metadata(z, day), **stats}
@@ -291,7 +300,12 @@ def scan_segments(z, feed, day, pending):
     return result
 
 
-def join_segments(scans, pending, day, max_transfers=2):
+def join_segments(scans, pending, day, max_transfers=2, *, hub_specs=None, rail_targets=None, departure_window=(21600, 72000)):
+    targets_allowed = RAIL_TARGETS if rail_targets is None else rail_targets
+    specs = HUBS if hub_specs is None else hub_specs
+    if (len(departure_window) != 2 or any(type(x) is not int for x in departure_window)
+            or not 0 <= departure_window[0] < departure_window[1] <= 86400):
+        raise ValueError("invalid departure window")
     if max_transfers not in (1, 2):
         raise ValueError("unsupported transfer limit")
     if len({s["feed"] for s in scans}) != len(scans):
@@ -302,7 +316,7 @@ def join_segments(scans, pending, day, max_transfers=2):
         raise ValueError("incompatible network timezones")
     if len(scans) < 2:
         return []
-    scope = {(b, d) for b, d in pending if d in RAIL_TARGETS}
+    scope = {(b, d) for b, d in pending if d in targets_allowed}
     by_base = defaultdict(set)
     for b, d in scope:
         by_base[b].add(d)
@@ -328,7 +342,7 @@ def join_segments(scans, pending, day, max_transfers=2):
             if (leg["base_id"] in by_base
                     and (leg["destination_id"] in by_base[leg["base_id"]]
                          or (leg["destination_hub"] and leg["destination_hub"] == leg["destination_id"]))
-                    and 21600 <= leg["departure_seconds"] < 72000):
+                    and departure_window[0] <= leg["departure_seconds"] < departure_window[1]):
                 starts.append(leg)
     index = {}
     for hub, legs in outgoing.items():
@@ -386,7 +400,7 @@ def join_segments(scans, pending, day, max_transfers=2):
             conn = {"hub": hub, "from_feed": last["feed"], "to_feed": nxt["feed"],
                     "from_stop_id": last["destination_stop_id"], "to_stop_id": nxt["origin_stop_id"],
                     "wait_seconds": wait, "minimum_seconds": minimum,
-                    "identity_source": HUBS[hub][3], "status": "hypothetical_transfer"}
+                    "identity_source": specs[hub][3], "status": "hypothetical_transfer"}
             extend([*legs, nxt], [*transfers, conn], visited | {hub})
     for first in starts:
         extend([first], [], set())

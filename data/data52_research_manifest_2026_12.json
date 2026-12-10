@@ -1,0 +1,534 @@
+{
+  "schema_version": 1,
+  "scope": "retrospective_DATA52",
+  "complete_attempt_inventory": false,
+  "admissions": [
+    {
+      "origin_id": "obernai",
+      "destination_id": "strasbourg",
+      "kind": "official_dated_rail_service",
+      "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "service_date": "2026-12-12",
+      "duration_min": 29,
+      "composition_id": null
+    },
+    {
+      "origin_id": "strasbourg",
+      "destination_id": "mulhouse",
+      "kind": "official_dated_rail_service",
+      "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "service_date": "2026-12-19",
+      "duration_min": 64,
+      "composition_id": null
+    },
+    {
+      "origin_id": "riquewihr",
+      "destination_id": "mulhouse",
+      "kind": "official_dated_multimodal",
+      "source_url": "https://transport.data.gouv.fr/resources/83634",
+      "service_date": "2026-12-20",
+      "duration_min": 68,
+      "composition_id": null
+    },
+    {
+      "origin_id": "riquewihr",
+      "destination_id": "strasbourg",
+      "kind": "official_dated_multimodal",
+      "source_url": "https://transport.data.gouv.fr/resources/83634",
+      "service_date": "2026-12-20",
+      "duration_min": 86,
+      "composition_id": null
+    },
+    {
+      "origin_id": "lauterbrunnen",
+      "destination_id": "mulhouse",
+      "kind": "official_composed_rail_schedule",
+      "source_url": "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
+      "service_date": "2026-12-20",
+      "duration_min": 222,
+      "composition_id": "data52-gtfs-lauterbrunnen-mulhouse-2026-12-20"
+    },
+    {
+      "origin_id": "lauterbrunnen",
+      "destination_id": "strasbourg",
+      "kind": "official_composed_rail_schedule",
+      "source_url": "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
+      "service_date": "2026-12-20",
+      "duration_min": 278,
+      "composition_id": "data52-gtfs-lauterbrunnen-strasbourg-2026-12-20"
+    },
+    {
+      "origin_id": "amsterdam",
+      "destination_id": "strasbourg",
+      "kind": "official_composed_rail_schedule",
+      "source_url": "https://transport.data.gouv.fr/resources/82199",
+      "service_date": "2026-12-20",
+      "duration_min": 447,
+      "composition_id": "data52-gtfs-amsterdam-strasbourg-2026-12-20"
+    },
+    {
+      "origin_id": "amsterdam",
+      "destination_id": "mulhouse",
+      "kind": "official_composed_rail_schedule",
+      "source_url": "https://transport.data.gouv.fr/resources/82199",
+      "service_date": "2026-12-20",
+      "duration_min": 544,
+      "composition_id": "data52-gtfs-amsterdam-mulhouse-2026-12-20"
+    },
+    {
+      "origin_id": "haut_koenigsbourg",
+      "destination_id": "mulhouse",
+      "kind": "official_composed_multimodal_schedule",
+      "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+      "service_date": "2026-12-20",
+      "duration_min": 99,
+      "composition_id": "data52-multimodal-haut_koenigsbourg-mulhouse-2026-12-20"
+    },
+    {
+      "origin_id": "haut_koenigsbourg",
+      "destination_id": "strasbourg",
+      "kind": "official_composed_multimodal_schedule",
+      "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+      "service_date": "2026-12-20",
+      "duration_min": 124,
+      "composition_id": "data52-multimodal-haut_koenigsbourg-strasbourg-2026-12-20"
+    },
+    {
+      "origin_id": "vianden",
+      "destination_id": "strasbourg",
+      "kind": "official_composed_multimodal_schedule",
+      "source_url": "https://data.public.lu/fr/datasets/horaires-et-arrets-des-transport-publics-gtfs/",
+      "service_date": "2026-12-20",
+      "duration_min": 336,
+      "composition_id": "data52-multimodal-vianden-strasbourg-2026-12-20"
+    },
+    {
+      "origin_id": "vianden",
+      "destination_id": "mulhouse",
+      "kind": "official_composed_multimodal_schedule",
+      "source_url": "https://data.public.lu/fr/datasets/horaires-et-arrets-des-transport-publics-gtfs/",
+      "service_date": "2026-12-20",
+      "duration_min": 428,
+      "composition_id": "data52-multimodal-vianden-mulhouse-2026-12-20"
+    }
+  ],
+  "logistics_attempts": [
+    {
+      "id": "regional-initial:obernai:strasbourg",
+      "origin_id": "obernai",
+      "destination_id": "strasbourg",
+      "strategy": "GTFS SNCF + Fluo 12/12",
+      "source": "docs/audits/DATA52_REGIONAL_SCAN_REVIEW.md",
+      "outcome": "admitted",
+      "reason": "Same dated service and endpoints; shared feed."
+    },
+    {
+      "id": "regional-initial:strasbourg:mulhouse",
+      "origin_id": "strasbourg",
+      "destination_id": "mulhouse",
+      "strategy": "GTFS fastest per feed",
+      "source": "docs/audits/DATA52_REGIONAL_SCAN_REVIEW.md",
+      "outcome": "rejected",
+      "reason": "Different services or divergent durations."
+    },
+    {
+      "id": "regional-initial:riquewihr:strasbourg",
+      "origin_id": "riquewihr",
+      "destination_id": "strasbourg",
+      "strategy": "GTFS regional rail-first search",
+      "source": "docs/audits/DATA52_REGIONAL_SCAN_REVIEW.md",
+      "outcome": "rejected",
+      "reason": "No complete bus-first chain in initial scan."
+    },
+    {
+      "id": "regional-initial:riquewihr:mulhouse",
+      "origin_id": "riquewihr",
+      "destination_id": "mulhouse",
+      "strategy": "GTFS regional rail-first search",
+      "source": "docs/audits/DATA52_REGIONAL_SCAN_REVIEW.md",
+      "outcome": "rejected",
+      "reason": "No complete bus-first chain in initial scan."
+    },
+    {
+      "id": "regional-initial:haut_koenigsbourg:strasbourg",
+      "origin_id": "haut_koenigsbourg",
+      "destination_id": "strasbourg",
+      "strategy": "GTFS regional rail-first search",
+      "source": "docs/audits/DATA52_REGIONAL_SCAN_REVIEW.md",
+      "outcome": "rejected",
+      "reason": "No complete bus-first chain in initial scan."
+    },
+    {
+      "id": "regional-initial:haut_koenigsbourg:mulhouse",
+      "origin_id": "haut_koenigsbourg",
+      "destination_id": "mulhouse",
+      "strategy": "GTFS regional rail-first search",
+      "source": "docs/audits/DATA52_REGIONAL_SCAN_REVIEW.md",
+      "outcome": "rejected",
+      "reason": "No complete bus-first chain in initial scan."
+    },
+    {
+      "id": "regional-direct:strasbourg:mulhouse",
+      "origin_id": "strasbourg",
+      "destination_id": "mulhouse",
+      "strategy": "All direct options; same service 19/12",
+      "source": "docs/DATA52_REGIONAL_SCAN_REVIEW_2.md",
+      "outcome": "admitted",
+      "reason": "Exact service 832333 across shared feeds."
+    },
+    {
+      "id": "regional-bus:riquewihr:strasbourg",
+      "origin_id": "riquewihr",
+      "destination_id": "strasbourg",
+      "strategy": "Directed bus-first transfer and retained rows",
+      "source": "docs/audits/DATA52_RIQUEWIHR_RETURN_ADMISSION.md",
+      "outcome": "admitted",
+      "reason": "20/12 line 816 and TER."
+    },
+    {
+      "id": "regional-bus:riquewihr:mulhouse",
+      "origin_id": "riquewihr",
+      "destination_id": "mulhouse",
+      "strategy": "Directed bus-first transfer and retained rows",
+      "source": "docs/audits/DATA52_RIQUEWIHR_RETURN_ADMISSION.md",
+      "outcome": "admitted",
+      "reason": "20/12 line 816 and TER."
+    },
+    {
+      "id": "swiss-initial:lauterbrunnen:strasbourg",
+      "origin_id": "lauterbrunnen",
+      "destination_id": "strasbourg",
+      "strategy": "Swiss + SNCF GTFS join",
+      "source": "docs/audits/DATA52_SWISS_RETURN_RESULTS.md",
+      "outcome": "candidate",
+      "reason": "Saturday discrepancy, Sunday requires source rows and reviewed binding."
+    },
+    {
+      "id": "swiss-initial:lauterbrunnen:mulhouse",
+      "origin_id": "lauterbrunnen",
+      "destination_id": "mulhouse",
+      "strategy": "Swiss + SNCF GTFS join",
+      "source": "docs/audits/DATA52_SWISS_RETURN_RESULTS.md",
+      "outcome": "candidate",
+      "reason": "Saturday discrepancy, Sunday requires source rows and reviewed binding."
+    },
+    {
+      "id": "swiss-final:lauterbrunnen:strasbourg",
+      "origin_id": "lauterbrunnen",
+      "destination_id": "strasbourg",
+      "strategy": "Retained Sunday source rows and crossfeed contract",
+      "source": "docs/audits/DATA52_DEC10_REVIEW.md",
+      "outcome": "admitted",
+      "reason": "Documentary composition; no guarantee."
+    },
+    {
+      "id": "swiss-final:lauterbrunnen:mulhouse",
+      "origin_id": "lauterbrunnen",
+      "destination_id": "mulhouse",
+      "strategy": "Retained Sunday source rows and crossfeed contract",
+      "source": "docs/audits/DATA52_DEC10_REVIEW.md",
+      "outcome": "admitted",
+      "reason": "Documentary composition; no guarantee."
+    },
+    {
+      "id": "international-initial:amsterdam:strasbourg",
+      "origin_id": "amsterdam",
+      "destination_id": "strasbourg",
+      "strategy": "Operator pages and contextual timetable",
+      "source": "docs/audits/DATA52_INTERNATIONAL_RETURN_RESULTS.md",
+      "outcome": "candidate",
+      "reason": "Incomplete transfer/segments; no direct admission."
+    },
+    {
+      "id": "international-initial:amsterdam:mulhouse",
+      "origin_id": "amsterdam",
+      "destination_id": "mulhouse",
+      "strategy": "Operator pages and contextual timetable",
+      "source": "docs/audits/DATA52_INTERNATIONAL_RETURN_RESULTS.md",
+      "outcome": "candidate",
+      "reason": "Incomplete transfer/segments; no direct admission."
+    },
+    {
+      "id": "international-initial:vianden:strasbourg",
+      "origin_id": "vianden",
+      "destination_id": "strasbourg",
+      "strategy": "Operator pages and contextual timetable",
+      "source": "docs/audits/DATA52_INTERNATIONAL_RETURN_RESULTS.md",
+      "outcome": "candidate",
+      "reason": "Incomplete transfer/segments; no direct admission."
+    },
+    {
+      "id": "international-initial:vianden:mulhouse",
+      "origin_id": "vianden",
+      "destination_id": "mulhouse",
+      "strategy": "Operator pages and contextual timetable",
+      "source": "docs/audits/DATA52_INTERNATIONAL_RETURN_RESULTS.md",
+      "outcome": "candidate",
+      "reason": "Incomplete transfer/segments; no direct admission."
+    },
+    {
+      "id": "international-gtfs:amsterdam:strasbourg",
+      "origin_id": "amsterdam",
+      "destination_id": "strasbourg",
+      "strategy": "Matched dated GTFS segments",
+      "source": "docs/audits/DATA52_INTERNATIONAL_RETURN_RESULTS.md",
+      "outcome": "candidate",
+      "reason": "Requires reviewed station binding and commercial caveats."
+    },
+    {
+      "id": "international-gtfs:amsterdam:mulhouse",
+      "origin_id": "amsterdam",
+      "destination_id": "mulhouse",
+      "strategy": "Matched dated GTFS segments",
+      "source": "docs/audits/DATA52_INTERNATIONAL_RETURN_RESULTS.md",
+      "outcome": "candidate",
+      "reason": "Requires reviewed station binding and commercial caveats."
+    },
+    {
+      "id": "international-gtfs:vianden:strasbourg",
+      "origin_id": "vianden",
+      "destination_id": "strasbourg",
+      "strategy": "Matched dated GTFS segments",
+      "source": "docs/audits/DATA52_INTERNATIONAL_RETURN_RESULTS.md",
+      "outcome": "candidate",
+      "reason": "Requires reviewed station binding and commercial caveats."
+    },
+    {
+      "id": "international-gtfs:vianden:mulhouse",
+      "origin_id": "vianden",
+      "destination_id": "mulhouse",
+      "strategy": "Matched dated GTFS segments",
+      "source": "docs/audits/DATA52_INTERNATIONAL_RETURN_RESULTS.md",
+      "outcome": "candidate",
+      "reason": "Requires reviewed station binding and commercial caveats."
+    },
+    {
+      "id": "eurostar-final:amsterdam:strasbourg",
+      "origin_id": "amsterdam",
+      "destination_id": "strasbourg",
+      "strategy": "Retained Eurostar/SNCF Sunday chain",
+      "source": "docs/audits/DATA52_INTERNATIONAL_RETURN_RESULTS.md",
+      "outcome": "admitted",
+      "reason": "Documentary only, separate tickets."
+    },
+    {
+      "id": "eurostar-final:amsterdam:mulhouse",
+      "origin_id": "amsterdam",
+      "destination_id": "mulhouse",
+      "strategy": "Retained Eurostar/SNCF Sunday chain",
+      "source": "docs/audits/DATA52_INTERNATIONAL_RETURN_RESULTS.md",
+      "outcome": "admitted",
+      "reason": "Documentary only, separate tickets."
+    },
+    {
+      "id": "multimodal-final:haut_koenigsbourg:strasbourg",
+      "origin_id": "haut_koenigsbourg",
+      "destination_id": "strasbourg",
+      "strategy": "Reviewed L500 / RGTR + TER composition",
+      "source": "docs/audits/DATA52_MULTIMODAL_ADMISSION_REVIEW.md",
+      "outcome": "admitted",
+      "reason": "Physical station binding and editorial waits, not published minimum."
+    },
+    {
+      "id": "multimodal-final:haut_koenigsbourg:mulhouse",
+      "origin_id": "haut_koenigsbourg",
+      "destination_id": "mulhouse",
+      "strategy": "Reviewed L500 / RGTR + TER composition",
+      "source": "docs/audits/DATA52_MULTIMODAL_ADMISSION_REVIEW.md",
+      "outcome": "admitted",
+      "reason": "Physical station binding and editorial waits, not published minimum."
+    },
+    {
+      "id": "multimodal-final:vianden:strasbourg",
+      "origin_id": "vianden",
+      "destination_id": "strasbourg",
+      "strategy": "Reviewed L500 / RGTR + TER composition",
+      "source": "docs/audits/DATA52_MULTIMODAL_ADMISSION_REVIEW.md",
+      "outcome": "admitted",
+      "reason": "Physical station binding and editorial waits, not published minimum."
+    },
+    {
+      "id": "multimodal-final:vianden:mulhouse",
+      "origin_id": "vianden",
+      "destination_id": "mulhouse",
+      "strategy": "Reviewed L500 / RGTR + TER composition",
+      "source": "docs/audits/DATA52_MULTIMODAL_ADMISSION_REVIEW.md",
+      "outcome": "admitted",
+      "reason": "Physical station binding and editorial waits, not published minimum."
+    }
+  ],
+  "direct_captures": [
+    {
+      "capture": {
+        "feed": "sncf",
+        "archive_sha256": "28bf847c768431c2c6e95df4287f307bfdaca6695df05d82769867db64c0a197",
+        "retrieved_at": "2026-12-09T19:36:30.875247+00:00",
+        "run_id": 48387879180,
+        "artifact_id": 16326769614,
+        "trip_id": "OCESN831659F1187_F:TER:FR:Line::5ed2f41e-5576-4745-96f5-3682a3f86989::87214247:87212027:10:1700:20261212",
+        "calendar_service_id": "000010",
+        "origin_stop_id": "StopPoint:OCETrain TER-87214288",
+        "destination_stop_id": "StopPoint:OCETrain TER-87212027",
+        "origin_stop_sequence": 3,
+        "destination_stop_sequence": 9,
+        "departure_seconds": 59460,
+        "arrival_seconds": 61200,
+        "route_type": "2",
+        "service_date": "2026-12-12"
+      },
+      "artifact_zip_sha256": "d46c828490ac36ab314793bf2772f459595b8d2ededc7a1d458d38611a9c2420",
+      "artifact_record": "candidates[matching pair].legs[0]",
+      "collector_checks": [
+        "active_service_after_calendar_exceptions",
+        "no_frequency_template",
+        "pickup_allowed",
+        "dropoff_allowed"
+      ],
+      "raw_calendar_and_permissions_retained": false
+    },
+    {
+      "capture": {
+        "feed": "fluo_integrated",
+        "archive_sha256": "16c45998ccf0a8f5d114101ea16b89f83a3620140c06f37de728af0cd9c0d994",
+        "retrieved_at": "2026-12-09T19:36:39.607736+00:00",
+        "run_id": 48387879180,
+        "artifact_id": 16327560031,
+        "trip_id": "SNCF:OCESN831659F13567884:2618391",
+        "calendar_service_id": "REGEN_974",
+        "origin_stop_id": "SNCF:OCETrainTER87214288",
+        "destination_stop_id": "SNCF:OCETrainTER87212027",
+        "origin_stop_sequence": 4,
+        "destination_stop_sequence": 10,
+        "departure_seconds": 59460,
+        "arrival_seconds": 61200,
+        "route_type": "2",
+        "service_date": "2026-12-12"
+      },
+      "artifact_zip_sha256": "787318e90ec4a04b658d62fb025bc0a4376d0653900d32709850024da53a0d95",
+      "artifact_record": "candidates[matching pair].legs[0]",
+      "collector_checks": [
+        "active_service_after_calendar_exceptions",
+        "no_frequency_template",
+        "pickup_allowed",
+        "dropoff_allowed"
+      ],
+      "raw_calendar_and_permissions_retained": false
+    },
+    {
+      "capture": {
+        "feed": "sncf",
+        "archive_sha256": "28bf847c768431c2c6e95df4287f307bfdaca6695df05d82769867db64c0a197",
+        "retrieved_at": "2026-12-09T19:45:56.400851+00:00",
+        "run_id": 48389724053,
+        "artifact_id": 16329175480,
+        "trip_id": "OCESN832333F1187_F:TER:FR:Line::c88ff4b8-cd50-498e-83a6-22db8b020346::87212027:87182063:7:2125:20270529",
+        "calendar_service_id": "002425",
+        "origin_stop_id": "StopPoint:OCETrain TER-87212027",
+        "destination_stop_id": "StopPoint:OCETrain TER-87182063",
+        "origin_stop_sequence": 0,
+        "destination_stop_sequence": 6,
+        "departure_seconds": 73260,
+        "arrival_seconds": 77100,
+        "route_type": "2",
+        "service_date": "2026-12-19"
+      },
+      "artifact_zip_sha256": "dbe5dfcbd1b75cdfa7f195c48b80f3a714c6ca4cbab5a43aa10ee0e5f609cc2c",
+      "artifact_record": "direct_rail_options[matching trip_id]",
+      "collector_checks": [
+        "active_service_after_calendar_exceptions",
+        "no_frequency_template",
+        "pickup_allowed",
+        "dropoff_allowed"
+      ],
+      "raw_calendar_and_permissions_retained": false
+    },
+    {
+      "capture": {
+        "feed": "fluo_integrated",
+        "archive_sha256": "16c45998ccf0a8f5d114101ea16b89f83a3620140c06f37de728af0cd9c0d994",
+        "retrieved_at": "2026-12-09T19:46:05.156051+00:00",
+        "run_id": 48389724053,
+        "artifact_id": 16329530581,
+        "trip_id": "SNCF:OCESN832333F12787392:2618359",
+        "calendar_service_id": "REGEN_446",
+        "origin_stop_id": "SNCF:OCETrainTER87212027",
+        "destination_stop_id": "SNCF:OCETrainTER87182063",
+        "origin_stop_sequence": 1,
+        "destination_stop_sequence": 7,
+        "departure_seconds": 73260,
+        "arrival_seconds": 77100,
+        "route_type": "2",
+        "service_date": "2026-12-19"
+      },
+      "artifact_zip_sha256": "f48dc174996d9323ca4ce86c51d013ba56d4bc8efc89abc749d4662f11aa185b",
+      "artifact_record": "direct_rail_options[matching trip_id]",
+      "collector_checks": [
+        "active_service_after_calendar_exceptions",
+        "no_frequency_template",
+        "pickup_allowed",
+        "dropoff_allowed"
+      ],
+      "raw_calendar_and_permissions_retained": false
+    }
+  ],
+  "riquewihr_capture": {
+    "header": {
+      "source_url": "https://transport.data.gouv.fr/resources/83634",
+      "final_url": "https://tsi.grandest2.cityway.fr/ftp/opendata/REGION_GRANDEST.gtfs.zip",
+      "service_date": "2026-12-20",
+      "retrieved_at": "2026-12-09T20:05:54.263936+00:00",
+      "raw_gtfs_sha256": "16c45998ccf0a8f5d114101ea16b89f83a3620140c06f37de728af0cd9c0d994",
+      "artifact_id": 16330002497,
+      "run_id": 48393597313,
+      "artifact_zip_sha256": "c06f3a3f63a27cc75f48020f79715c388da1376ed2a36c96fd2baebc0f71f16a"
+    },
+    "trip_ids": [
+      "CG68:1008596-1010263:2617208",
+      "SNCF:OCESN020103F12790154:2618340",
+      "SNCF:OCESN096236F13486520:2618340"
+    ]
+  },
+  "counts": {
+    "logistics_distinct_pairs": {
+      "observed": 12,
+      "limit": 40,
+      "complete": false
+    },
+    "fare_candidates": {
+      "observed": 24,
+      "limit": 60,
+      "complete": false,
+      "unit": "documented cells/candidates, including non-integrated and rejected",
+      "sources": [
+        "docs/audits/DATA52_ROUND1_ADMISSIONS.md",
+        "https://github.com/clevertondecker/europe-trip/pull/421#issuecomment-7564443239",
+        "https://github.com/clevertondecker/europe-trip/pull/421#issuecomment-7589724915",
+        "PR #421 closing description"
+      ]
+    },
+    "housing_screenings": {
+      "observed": 43,
+      "limit": 40,
+      "complete": false,
+      "unit": "broad triage, not independent qualified units",
+      "source": "docs/audits/DATA52_DEC10_REVIEW.md"
+    },
+    "coworking_providers": {
+      "observed": 13,
+      "limit": 12,
+      "complete": false,
+      "unit": "including index-only lead",
+      "source": "https://github.com/clevertondecker/europe-trip/pull/421#issuecomment-7593125804"
+    },
+    "additional_references": {
+      "observed": null,
+      "limit": 20,
+      "complete": false
+    }
+  },
+  "limitations": [
+    "Retrospective minimum, not exhaustive query log; individual raw calendar and pickup/dropoff values absent in direct artifact exports.",
+    "No new collection authorized; housing/coworking limits exceeded in conservative broad accounting.",
+    "All admissions documentary; no prices, availability or operational guarantee inferred."
+  ]
+}

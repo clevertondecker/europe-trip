@@ -8,12 +8,13 @@ import re
 import unicodedata
 from evidence_validation import is_https_url, parse_iso_date
 from rec06_composed_rail import COMPOSED_KIND, COMPOSED_DURATION, validate_composed_rail
+from rec06_data52_multimodal import KIND as COMPOSED_MULTIMODAL_KIND, validate_multimodal_composition
 from destination_identity import canonical_destination_id
 
 DATA = Path(__file__).resolve().parent / "data" / "rec06_base_research_2026_11.json"
 KINDS = {
     "rail": {"official_dated_rail", "secondary_rail_summary", "official_dated_rail_service", COMPOSED_KIND},
-    "multimodal": {"official_bus_timetable", "secondary_complete_option", "official_dated_multimodal"},
+    "multimodal": {"official_bus_timetable", "secondary_complete_option", "official_dated_multimodal", COMPOSED_MULTIMODAL_KIND},
     "noncomparable": {"secondary_route_summary"},
 }
 
@@ -87,6 +88,74 @@ def _agreement_kind(selected, other):
     return None
 
 
+def _validate_direct_gtfs_capture(item):
+    """DATA52: strict direct-service capture, not a webpage or operational proof.
+
+    Only the two reviewed SNCF/Fluo feed formats are supported. Keep raw
+    trip/stop identifiers and archive provenance; calendar membership and
+    stop times were extracted by the read-only DATA37 collector.
+    """
+    capture = item.get("gtfs_capture")
+    fields = {"feed", "archive_sha256", "retrieved_at", "run_id", "artifact_id",
+              "trip_id", "calendar_service_id", "origin_stop_id", "destination_stop_id",
+              "origin_stop_sequence", "destination_stop_sequence", "departure_seconds",
+              "arrival_seconds", "route_type", "service_date"}
+    if not isinstance(capture, dict) or set(capture) != fields:
+        raise ValueError("Incomplete direct GTFS capture")
+    from data52_research_manifest import validate_retained_direct
+    validate_retained_direct(capture)
+    feed = capture["feed"]
+    formats = {
+        "sncf": ("https://transport.data.gouv.fr/datasets/horaires-sncf",
+                 "SNCF GTFS", "operator",
+                 r"OCESN(\d+)F\d+_F:TER:FR:Line::[^:]+::.*",
+                 "StopPoint:OCETrain TER-"),
+        "fluo_integrated": ("https://transport.data.gouv.fr/resources/83634",
+                            "Fluo Grand Est GTFS", "same_operator_feed",
+                            r"SNCF:OCESN(\d+)F\d+:\d+",
+                            "SNCF:OCETrainTER"),
+    }
+    if feed not in formats:
+        raise ValueError("Unreviewed direct GTFS feed")
+    url, provider, relation, pattern, prefix = formats[feed]
+    trip = capture["trip_id"]
+    match = re.fullmatch(pattern, trip) if isinstance(trip, str) else None
+    # Exact station code bindings reviewed for this pilot, not fuzzy names.
+    station_codes = {"Obernai": "87214288", "Strasbourg": "87212027",
+                     "Mulhouse": "87182063"}
+    origin = station_codes.get(item["origin_station"])
+    destination = station_codes.get(item["destination_station"])
+    if (not origin or not destination or origin == destination
+            or capture["origin_stop_id"] != prefix + origin
+            or capture["destination_stop_id"] != prefix + destination
+            or not match or str(int(match.group(1))) != item.get("service_id")
+            or item["source_url"] != url or item["provider"] != provider
+            or item["feed_relation"] != relation or item["mode"] != "rail"
+            or item["duration_kind"] != "dated_service" or item["transfers"] != 0
+            or item["endpoint_status"] != "named_endpoints"
+            or item["average_min"] is not None or capture["route_type"] != "2"
+            or capture["service_date"] != item["service_date"]
+            or not re.fullmatch(r"[0-9a-f]{64}", str(capture["archive_sha256"]))
+            or not all(type(capture[k]) is int and capture[k] > 0
+                       for k in ("run_id", "artifact_id"))
+            or not isinstance(capture["calendar_service_id"], str)
+            or not capture["calendar_service_id"].strip()
+            or not isinstance(capture["retrieved_at"], str)
+            or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?\+00:00",
+                                capture["retrieved_at"])
+            or parse_iso_date(capture["retrieved_at"][:10]) != parse_iso_date(item["checked_at"])):
+        raise ValueError("Invalid direct GTFS provenance")
+    start, end = (capture[k] for k in ("departure_seconds", "arrival_seconds"))
+    a, b = (capture[k] for k in ("origin_stop_sequence", "destination_stop_sequence"))
+    if (type(start) is not int or type(end) is not int
+            or not 0 <= start < end < 86400 or start % 60 or end % 60
+            or type(a) is not int or type(b) is not int or not 0 <= a < b
+            or end - start != item["duration_min"] * 60
+            or any(item[k] != f"{v // 3600:02d}:{v % 3600 // 60:02d}"
+                   for k, v in (("departure_local", start), ("arrival_local", end)))):
+        raise ValueError("Direct GTFS service clocks do not match")
+
+
 def _validate_source_crosscheck(row):
     """Validate explicit source observations; do not infer concordance from URLs."""
     review = row.get("source_crosscheck")
@@ -106,11 +175,15 @@ def _validate_source_crosscheck(row):
                 or item["mode"] not in ("rail", "multimodal")
                 or item["duration_kind"] not in ("published_day_minimum", "published_route_minimum",
                                                  "dated_service", "published_option_duration")
-                or item["capture_origin"] not in ("current_page", "historical_cache")
+                or item["capture_origin"] not in ("current_page", "historical_cache", "current_gtfs")
                 or item["feed_relation"] not in ("unknown", "operator", "same_operator_feed", "independent")
                 or type(item["duration_min"]) is not int or not 1 <= item["duration_min"] <= 1440):
             raise ValueError("Invalid REC06 source observation")
         parse_iso_date(item["checked_at"])
+        if item["capture_origin"] == "current_gtfs":
+            _validate_direct_gtfs_capture(item)
+        elif "gtfs_capture" in item:
+            raise ValueError("GTFS capture requires explicit provenance")
         if item["service_date"] is not None:
             parse_iso_date(item["service_date"])
         if item["average_min"] is not None and (type(item["average_min"]) is not int
@@ -129,7 +202,7 @@ def _validate_source_crosscheck(row):
                                           "origin_station", "destination_station",
                                           "average_min", "service_date")):
         raise ValueError("REC06 crosscheck selected observation mismatch")
-    if selected["capture_origin"] != "current_page":
+    if selected["capture_origin"] not in ("current_page", "current_gtfs"):
         if review["status"] == "corroborated":
             raise ValueError("Cached observation cannot qualify REC06 crosscheck")
     matching = [x for x in observations[1:]
@@ -137,7 +210,7 @@ def _validate_source_crosscheck(row):
                 and x["source_url"] != selected["source_url"]
                 and x["mode"] == selected["mode"]
                 and x["duration_min"] == selected["duration_min"]
-                and x["capture_origin"] == "current_page"
+                and x["capture_origin"] in ("current_page", "current_gtfs")
                 and _equivalent_crosscheck_endpoints(row, selected, x)
                 and _agreement_kind(selected, x) == review.get("agreement_kind")
                 and _agreement_kind(selected, x) is not None]
@@ -212,6 +285,27 @@ def validate_official_multimodal(row, evidence):
             raise ValueError("Invalid REC06 official multimodal evidence")
 
     day = row["service_date"]
+    key = row["base_id"], row["destination_id"]
+    # DATA52: only the explicitly retained line-816 return via Colmar.
+    # Do not broaden the old rail-first contract or infer a reverse service.
+    bus_first = (row.get("direction_scope") == "destination_to_base"
+                 and key in (("riquewihr", "mulhouse"), ("riquewihr", "strasbourg")))
+    if bus_first:
+        captures = [c for c in evidence.get("reviewed_return_captures", [])
+                    if c["service_date"] == day
+                    and any((j["base_id"], j["destination_id"]) == key for j in c["journeys"])]
+        require(len(captures) == 1)
+        evidence = captures[0]
+        from data52_research_manifest import validate_retained_riquewihr
+        validate_retained_riquewihr(evidence)
+        require(evidence["source_url"] == "https://transport.data.gouv.fr/resources/83634"
+                and evidence["final_url"] == "https://tsi.grandest2.cityway.fr/ftp/opendata/REGION_GRANDEST.gtfs.zip"
+                and re.fullmatch(r"[0-9a-f]{64}", evidence["raw_gtfs_sha256"])
+                and re.fullmatch(r"[0-9a-f]{64}", evidence["artifact_zip_sha256"])
+                and type(evidence["artifact_id"]) is int and evidence["artifact_id"] > 0
+                and type(evidence["run_id"]) is int and evidence["run_id"] > 0
+                and not evidence["service_calendars"] and not evidence["frequency_templates"]
+                and row["valid_for_2027"] is False and row["return_verified"] is False)
     require(day == evidence["service_date"] and row["source_url"] == evidence["source_url"]
             and row["average_min"] is None and row["price_range_eur"] is None
             and not row.get("source_crosscheck") and row["mode"] == "multimodal")
@@ -236,12 +330,25 @@ def validate_official_multimodal(row, evidence):
         return t.hour * 3600 + t.minute * 60 + t.second
     for leg in legs:
         origin, dest = leg["origin"], leg["destination"]
-        require(leg["service_id"] in active and leg["route_type"] in ("2", "3")
+        require(leg["service_id"] in active and leg["route_type"] in (("2", "204") if bus_first else ("2", "3"))
                 and origin["pickup_type"] in ("0", "") and dest["drop_off_type"] in ("0", "")
                 and origin["stop_sequence"] < dest["stop_sequence"]
                 and seconds(origin["departure_time"]) < seconds(dest["arrival_time"])
                 and stops[origin["stop_id"]]["location_type"] == stops[dest["stop_id"]]["location_type"] == "0")
-    require(all(l["route_type"] == "2" for l in legs[:-1]) and legs[-1]["route_type"] == "3")
+    if bus_first:
+        require(len(legs) == 2
+                and (legs[0]["route_type"], legs[0]["agency_id"], legs[0]["route_id"],
+                     legs[0]["route_short_name"]) == ("204", "CG68", "CG68:1003228", "816")
+                and legs[1]["route_type"] == "2" and legs[1]["agency_id"] == "SNCF"
+                and legs[0]["origin"]["stop_id"] == "CG68:575"
+                and legs[0]["destination"]["stop_id"] == "CG68:130"
+                and legs[1]["origin"]["stop_id"] == "SNCF:OCETrainTER87182014"
+                and legs[1]["destination"]["stop_id"] == {
+                    "mulhouse": "SNCF:OCETrainTER87182063",
+                    "strasbourg": "SNCF:OCETrainTER87212027"}[key[1]]
+                and stops["CG68:130"]["parent_station"] == "ST:139982")
+    else:
+        require(all(l["route_type"] == "2" for l in legs[:-1]) and legs[-1]["route_type"] == "3")
     first, last = legs[0]["origin"], legs[-1]["destination"]
     require(stops[first["stop_id"]]["label"] == key[0] and stops[last["stop_id"]]["label"] == key[1]
             and stops[first["stop_id"]]["stop_name"] == row["origin_station"]
@@ -330,7 +437,7 @@ def _validate_explicit_return(row):
     if row["direction_scope"] != "destination_to_base" or row.get("price_range_eur") is not None:
         raise ValueError("Invalid explicit REC06 return")
     kind = row["kind"]
-    if kind in (COMPOSED_KIND, "official_dated_multimodal"):
+    if kind in (COMPOSED_KIND, "official_dated_multimodal", COMPOSED_MULTIMODAL_KIND):
         # Existing registered chain validators bind exact endpoints and calendars.
         return
     review = row.get("source_crosscheck") or {}
@@ -380,6 +487,7 @@ def validate_research(data):
                            for k in ("origin_station", "destination_station", "notes"))):
             raise ValueError("Invalid REC06 route")
         expected_kind = {COMPOSED_KIND: COMPOSED_DURATION,
+                         COMPOSED_MULTIMODAL_KIND: COMPOSED_DURATION,
                          "official_dated_rail":"published_day_minimum",
                          "official_dated_rail_service":"service_duration",
                          "secondary_rail_summary":"published_route_minimum",
@@ -395,6 +503,9 @@ def validate_research(data):
                 parse_iso_date(sample["date"])
             start, end = (time.fromisoformat(sample[k]) for k in ("departure_local","arrival_local"))
             elapsed = (end.hour*60+end.minute-start.hour*60-start.minute)%1440
+            if row["kind"] == COMPOSED_MULTIMODAL_KIND:
+                elapsed = ((end.hour*3600+end.minute*60+end.second
+                            -start.hour*3600-start.minute*60-start.second)+59)//60
             if (type(sample["duration_min"]) is not int or sample["duration_min"] != elapsed
                     or type(sample["transfers"]) is not int or sample["transfers"] < 0
                     or (row["service_date"] is not None and sample["date"] != row["service_date"])
@@ -429,6 +540,8 @@ def validate_research(data):
             validate_composed_rail(row, _composed_rail_evidence())
         if row["kind"] == "official_dated_multimodal":
             validate_official_multimodal(row, _multimodal_evidence())
+        if row["kind"] == COMPOSED_MULTIMODAL_KIND:
+            validate_multimodal_composition(row)
         _validate_quality_review(row)
         _validate_source_crosscheck(row)
         _validate_legacy_reconciliation(row)
@@ -503,6 +616,9 @@ def composed_rail_detail(row):
         return None
     evidence = _composed_rail_evidence()
     journey = validate_composed_rail(row,evidence)
+    from rec06_data52_crossfeed import is_reviewed_crossfeed
+    if is_reviewed_crossfeed(row):
+        return deepcopy(journey)
     captures = {c["id"]:c for c in evidence["captures"]}
     return {**deepcopy(journey), "legs": [
         {**deepcopy(leg), "source_url":captures[leg["capture_id"]]["source_url"],
@@ -517,6 +633,8 @@ def composed_rail_detail(row):
 
 
 def rec06_duration_label(row):
+    if row.get("kind") == COMPOSED_MULTIMODAL_KIND:
+        return "composição multimodal datada · não é mínimo · conexão não garantida"
     if row.get("kind") == COMPOSED_KIND:
         return "composição datada de horários oficiais · não é mínimo · conexão não garantida"
     connection = row.get("connection_review") or {}

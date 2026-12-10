@@ -1,0 +1,31 @@
+name: DATA52 Vianden and Brussels research (advisory)
+on:
+  push:
+    branches: [data52-strasbourg-mulhouse]
+    paths:
+      - 'tools/data52_vianden_return_scan.py'
+      - '.github/workflows/data52-vianden-return-scan.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [luxembourg, sncf, eurostar]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Extract direct candidate segments and source rows
+        env:
+          FEED: ${{ matrix.feed }}
+        run: python -m tools.data52_vianden_return_scan --feed "$FEED" --output "data52-vianden-$FEED.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data52-vianden-${{ matrix.feed }}
+          path: data52-vianden-${{ matrix.feed }}.json
+          if-no-files-found: error

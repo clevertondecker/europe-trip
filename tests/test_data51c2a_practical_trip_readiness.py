@@ -2,6 +2,8 @@
 from copy import deepcopy
 import json
 from unittest import TestCase
+from unittest.mock import patch
+from tools.data52_test_cohort import data51c1_sources, without_data52
 
 from tools.audit_data51a_decision_readiness import run_audit, encode
 from tools.audit_data51c1_directed_logistics import bilateral_report, DEFAULT_LEDGER
@@ -120,7 +122,10 @@ class PracticalEffortTests(TestCase):
     def test_live_scope_and_report(self):
         selected,contexts=read_internal_evidence()
         ledger=json.loads(DEFAULT_LEDGER.read_text(encoding="utf-8"))
-        source=run_audit(revision="data51c2a",paris_mandatory=True)
+        # This is the historical DATA51C2A checkpoint; DATA52 tests measure live deltas.
+        with patch("tools.audit_data51a_decision_readiness.load_economic_sources", side_effect=data51c1_sources):
+            source=run_audit(revision="data51c2a",paris_mandatory=True)
+        selected = without_data52(selected)
         before=encode(source)
         report=audit(source,selected=selected,contexts=contexts,ledger=ledger)
         self.assertEqual(encode(source),before)
@@ -151,7 +156,8 @@ class PracticalEffortTests(TestCase):
                     self.assertIsNone(c["total_reference"])
         self.assertFalse(source["rec12d2_gate"]["implementation_authorized"])
         self.assertEqual(report["decision"]["research_candidates"],[])
-        original=run_audit(revision="data51c2a")
+        with patch("tools.audit_data51a_decision_readiness.load_economic_sources", side_effect=data51c1_sources):
+            original=run_audit(revision="data51c2a")
         other=audit(original,selected=selected,contexts=contexts,ledger=ledger)
         self.assertEqual(other["coverage"]["total"],report["coverage"]["total"])
         self.assertEqual(report["priorities"]["paris"],"must_visit")

@@ -1134,6 +1134,21 @@
       "validity_period": "Tarifa de 2026 publicada, 24h desde início de validade",
       "notes": "GVB €10/adulto/dia; somente rede GVB, não presume cobertura NS, outros operadores ou transporte interurbano. Dois adultos €20 por janela. Sem garantia de 2027; alternativa a bilhetes avulsos e passes, não acumular.",
       "comparison_only": true
+    },
+    {
+      "id": "freiburg_rvf_duo_zone1_2027",
+      "destination_id": "freiburg",
+      "category": "local_transport",
+      "amount": 11.3,
+      "currency": "EUR",
+      "unit": "group_day",
+      "group_min": 2,
+      "group_max": 2,
+      "source_url": "https://www.rvf.de/fileadmin/user_upload/fahrtinfo/tarife/rvf_27_tarifuebersicht_web_b.pdf",
+      "verified_at": "2026-12-09",
+      "validity_period": "Tabela publicada a partir de janeiro de 2027; setembro–novembro a reconfirmar",
+      "notes": "Duo+ para 2 adultos, uma zona; tarifa padrão, alternativa digital €10,46. Não comprova zona de qualquer trajeto específico nem necessidade. Não somar ao DuAL se o transporte estiver coberto.",
+      "comparison_only": true
     }
   ]
 }
