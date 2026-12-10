@@ -1,7 +1,7 @@
 """DATA54: candidate-only source retention for Transitous manual batch 2.
 
-Select SNCF public service numbers and exact Swiss trip IDs; preserve matching rows and review
-exact clocks, station identity, calendar and permissions separately.
+Match Swiss line and commercial service number, then check the sample calendar.
+Trip IDs from another archive are not stable identifiers across snapshots.
 """
 import argparse
 from datetime import date
@@ -17,16 +17,17 @@ from tools.data50b1_post_change_scan import SOURCES, PINNED, verified_redirect
 from tools.data54_alsace_gap_scan import SPECS
 
 DAY = date(2026, 12, 20)
-# Swiss exact IDs from manual lot 2; report missing IDs instead of inferring
-# another service. SNCF NeTEx IDs do not match GTFS, so retain by number.
-TRIPS = {
-    "sncf": {"830447", "96209", "9234", "9896", "96242"},
-    "swiss": {".ojp-93-63.1.TA.154.j27", ".ojp-91-62.1.TA.62.j27",
-              ".ojp-91-3-Y.1.TA.18.j27", ".ojp-91-2N-Y.1.TA.2.j27",
-              ".ojp-93-63.1.TA.158.j27", ".ojp-91-62.1.TA.54.j27",
-              ".ojp-91-9-L.1.TA.13.j27", ".ojp-91-6-H.1.TA.42.j27",
-              ".ojp-91-ED-Y.1.TA.173.j27"},
+# Same public service and route as manual batch 2. The first retention
+# showed exact Transitous IDs pointing to different trips in our pinned feed.
+# Use both identity fields, never a bare numeric label across all operators.
+SWISS_SERVICES = {
+    ("93-63-j27-1", "358"), ("93-63-j27-1", "360"),
+    ("91-62-j27-1", "160"), ("91-62-j27-1", "162"),
+    ("91-3-Y-j27-1", "100"), ("91-9-L-j27-1", "4231"),
+    ("91-6-H-j27-1", "982"),
 }
+TRIPS = {"sncf": {"830447", "96209", "9234", "9896", "96242"},
+         "swiss": SWISS_SERVICES}
 
 
 def retain(z, feed):
@@ -34,11 +35,28 @@ def retain(z, feed):
     mapping = hub_mapping(feed, stops, hub_specs=SPECS)
     def number(row):
         if feed == "swiss":
-            return row["trip_id"]
+            return (row["route_id"], row.get("trip_short_name"))
         import re
         match = re.match(r"^OCESN([0-9]+)F", row["trip_id"])
         return match.group(1) if match else None
     trips = [r for r in rows(z, "trips.txt") if number(r) in TRIPS[feed]]
+    if feed == "swiss":
+        # Sunday calendar and explicit exceptions in the pinned archive.
+        date_key = DAY.strftime("%Y%m%d")
+        services = {r["service_id"] for r in trips}
+        active = {r["service_id"] for r in rows(z, "calendar.txt")
+                  if r["service_id"] in services and r["start_date"] <= date_key <= r["end_date"]
+                  and r["sunday"] == "1"}
+        exceptions = [r for r in rows(z, "calendar_dates.txt")
+                      if r["service_id"] in services and r["date"] == date_key]
+        for e in exceptions:
+            if e["exception_type"] == "1":
+                active.add(e["service_id"])
+            elif e["exception_type"] == "2":
+                active.discard(e["service_id"])
+            else:
+                raise ValueError("Unexpected calendar exception")
+        trips = [r for r in trips if r["service_id"] in active]
     if not trips or len(trips) > 200:
         raise ValueError("Unexpected number of matching services; narrow review")
     ids = {r["trip_id"] for r in trips}
