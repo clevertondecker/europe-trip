@@ -370,7 +370,7 @@ def highlights_html(cards,names,destinations):
         body=[f'<div class="ux138a-status" style="font-size:.85rem">{safe(status)}</div>']
         if shared:
             group=card["shared"][0]
-            body.append(f'<div style="font-size:.85rem;font-weight:600;color:#39846b;margin:5px 0">'
+            body.append(f'<div class="ux138a-shared-delta" style="font-size:.85rem;font-weight:600;margin:5px 0">'
                         f'{safe(ROLE[group["role"]])}: {safe(names[group["favored"]])} · '
                         f'{safe(format_minutes(abs(group["delta_minutes"])))} a menos por destino</div>'
                         '<small>Diferenças individuais, não somadas.</small>')
@@ -386,7 +386,7 @@ def highlights_html(cards,names,destinations):
                             f'<small class="ux138a-direction-label" style="font-weight:600">{safe(label)}</small>'
                             +'<div class="ux138a-duration-pair">'+_duration_bars(d,names,scale,quantitative=qualified)+'</div>')
                 if qualified and _claim_key(d) not in shared:
-                    body.append(f'<div class="ux138a-delta" style="font-size:.85rem;color:#39846b;font-weight:600">'
+                    body.append(f'<div class="ux138a-delta" style="font-size:.85rem;font-weight:600">'
                                 f'{safe(names[d["favored"]])} · '
                                 f'{safe(format_minutes(abs(d["delta_minutes"])))} a menos</div>')
                 body.append("</div>")

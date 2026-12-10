@@ -444,7 +444,13 @@ def open_scenario(page, scenario):
         contrast=page.evaluate("""() => {
             const selectors=['.ux136d-name','.ux138a-highlight-title','.ux138a-direction-label',
                 '.ux138a-duration strong','.ux137c-routine-card h3','.ux137c-routine-card dd',
+                '.ux138a-delta','.ux138a-shared-delta',
+                '.ux137c-logistics-matrix .ux97-table tbody td .ux97-cell-time',
+                '.ux137c-logistics-matrix .ux97-table tbody td .ux97-cell-note',
                 '.st-key-ux138a_cost_scope [data-testid="stCaptionContainer"] p',
+                '.st-key-ux137d_comparison_caveat [data-testid="stCaptionContainer"] p',
+                '[data-testid="stSidebar"] .stRadio [role="radiogroup"] > label p',
+                '[data-testid="stSidebar"] .sidebar-brand small',
                 '[data-testid="stSidebar"] [data-testid="stExpander"] summary p'];
             const rgba=s=>s.match(/[\\d.]+/g)?.map(Number);
             const blend=(front,back)=>front.slice(0,3).map((v,i)=>v*(front[3]??1)+back[i]*(1-(front[3]??1)));

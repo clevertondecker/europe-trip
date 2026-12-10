@@ -1526,7 +1526,19 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 .ux137c-logistics-matrix .ux97-table{background:#fff;color:#193e53}
 .ux137c-logistics-matrix .ux97-table tbody td{color:#193e53}
 .ux137c-logistics-matrix .ux97-table tbody td .ux97-cell-note{color:#536d7c}
-.ux138a-highlight-body .ux138a-delta{color:inherit!important}
+/* Respect the foreground of the current Streamlit theme, including
+   legacy sidebar labels and the always-visible comparison caveat. */
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] .stRadio [role="radiogroup"] > label p,
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] .sidebar-brand small,
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) .st-key-ux137d_comparison_caveat [data-testid="stCaptionContainer"],
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) .st-key-ux137d_comparison_caveat [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+ color:inherit!important;opacity:1!important;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] .stRadio [role="radiogroup"] > label:hover,
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] .stRadio [role="radiogroup"] > label:has(input:checked){
+ background:color-mix(in srgb,currentColor 10%,transparent);
+}
+.ux138a-highlight-body :is(.ux138a-delta,.ux138a-shared-delta){color:inherit!important}
 @media(prefers-color-scheme:dark){
  .ux137c-logistics-matrix .ux97-table{color-scheme:dark;background:#18242d;color:#e6edf3}
  .ux137c-logistics-matrix .ux97-table thead th{background:#263640;color:#e6edf3;border-color:#43535f}
