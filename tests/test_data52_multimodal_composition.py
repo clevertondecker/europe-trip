@@ -70,6 +70,28 @@ class Data52MultimodalCompositionTest(TestCase):
             with self.assertRaises(ValueError):
                 validate_multimodal_composition(hk)
 
+    def test_canonical_selector_accepts_only_reviewed_compositions(self):
+        from rec10_recommendation_policy import select_integral_option
+        from rail_pair_projection_model import selected_duration
+
+        row = load_rec06()["by_pair"][("vianden", "mulhouse")]
+        cell = {"category": "no_time", "rec06_reference": row}
+        self.assertEqual(select_integral_option(cell), ("rec06_nonrail", row))
+        selected = selected_duration(cell, {})
+        self.assertTrue(selected["qualified"])
+        self.assertEqual(selected["minutes"], 428)
+        self.assertEqual(selected["mode"], "multimodal")
+        self.assertEqual(selected["scope"], "integral_option_not_rail_minimum")
+        self.assertEqual(selected["comparability"], "not_comparable_as_rail_minimum")
+        for field, value in (("duration_min", 427), ("valid_for_2027", True),
+                             ("composition_id", "unreviewed"), ("duration_kind", "service_duration"),
+                             ("source_url", "https://example.com")):
+            with self.subTest(field=field):
+                bad = deepcopy(row)
+                bad[field] = value
+                self.assertIsNone(select_integral_option({**cell, "rec06_reference": bad}))
+        self.assertIsNone(select_integral_option({**cell, "status": "crosscheck_pending"}))
+
     def test_final_documentary_coverage(self):
         report = run(revision="data52-multimodal")
         self.assertEqual(report["cities"]["strasbourg"]["documentary"]["inbound_qualified"], 12)
