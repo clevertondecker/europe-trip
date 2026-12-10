@@ -24,6 +24,7 @@ SCENARIOS = (
     Scenario("compare", "Explorar", "Comparar bases", "Comparar cidades-base"),
     Scenario("compare-catalog","Explorar","Comparar bases","Catálogo de cidades-base",steps=(("confirm_scope","",""),("segment","rec03a_catalog_mode","Todas as cidades"))),
     Scenario("compare-suggestions","Explorar","Comparar bases","Sugestões automáticas para seus destinos",steps=(("confirm_scope","",""),)),
+    Scenario("compare-dense-suggestions","Explorar","Comparar bases","Sugestões automáticas para seus destinos",fixture="dense",steps=(("confirm_scope","",""),)),
     Scenario("comparison-summary", "Explorar", "Comparar bases", "O que pesa na decisão", "Resumo"),
     Scenario("comparison-three","Explorar","Comparar bases","O que pesa na decisão","Resumo",base_count=3),
     Scenario("comparison-five","Explorar","Comparar bases","O que pesa na decisão","Resumo",base_count=5),

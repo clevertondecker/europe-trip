@@ -1468,17 +1468,56 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .st-key-fin06b2_kpis .journey-stat__value{font-size:1.3rem;}
 }
 
-/* UX138A: a vertical list of logical groups rather than a height-coupled card grid. */
-.ux136a-highlights{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;container-type:inline-size}
-.ux136a-highlights .ux136a-highlight{display:grid;grid-template-columns:minmax(170px,.65fr) minmax(0,3fr);gap:14px;border:1px solid rgba(135,150,167,.38);border-radius:10px;padding:12px 14px;min-width:0;align-items:start}
+/* UX138B: one destination per row, with equal-width direction slots. */
+.ux136a-highlights{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;container-type:inline-size;max-width:1120px;width:100%;margin-inline:auto}
+.ux136a-highlights .ux136a-highlight{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;box-sizing:border-box}
+.ux138b-region-header{border-bottom:1px solid rgba(135,150,167,.35);padding:2px 0 8px;line-height:1.4}
 .ux138a-highlight-title{font-size:1rem;font-weight:700;overflow-wrap:break-word}
-.ux138a-highlight-body{min-width:0;line-height:1.45}
-.ux138a-direction{display:grid;grid-template-columns:minmax(70px,.6fr) minmax(0,3fr);gap:6px 12px;align-items:center;border-top:1px solid rgba(135,150,167,.23);margin-top:7px;padding-top:6px}
-.ux138a-duration-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
-.ux138a-delta{grid-column:2;line-height:1.35}
-.ux138a-duration{min-width:0}
-@container (max-width:1050px){.ux136a-highlights .ux136a-highlight{grid-template-columns:minmax(0,1fr);gap:4px}.ux138a-direction{grid-template-columns:minmax(0,1fr)}.ux138a-delta{grid-column:1}}
-@container (max-width:680px){.ux138a-duration-pair{grid-template-columns:minmax(0,1fr);gap:0}}
+.ux138b-destination-card{box-sizing:border-box;min-width:0;border:1px solid rgba(135,150,167,.38);border-radius:12px;padding:12px 14px;line-height:1.4}
+.ux138b-destination-title{font-size:1rem;font-weight:750;overflow-wrap:break-word}
+.ux138b-pair{min-width:0;margin-top:6px}
+.ux138b-pair+.ux138b-pair{border-top:1px solid rgba(135,150,167,.35);padding-top:10px;margin-top:12px}
+.ux138b-pair-label{font-size:.86rem;font-weight:650;overflow-wrap:anywhere}
+.ux138a-status{font-size:.82rem;margin-top:3px;line-height:1.35}
+.ux138a-shared-delta{font-size:.88rem;font-weight:650;margin:4px 0 0}
+.ux138b-directions{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;border-top:1px solid rgba(135,150,167,.23);margin-top:8px;padding-top:7px}
+.ux138a-direction{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;min-width:0}
+.ux138a-direction-label{font-size:.82rem;font-weight:650}
+.ux138a-duration-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}
+.ux138a-duration{display:grid;grid-template-columns:minmax(0,1fr) minmax(24px,1.35fr) 76px;align-items:center;gap:8px;min-width:0;font-size:.86rem}
+.ux138b-base-name{overflow-wrap:anywhere}
+.ux138b-track{height:8px;border-radius:4px;background:rgba(135,150,167,.18);min-width:0}
+.ux138b-time{display:flex;flex-direction:column;align-items:flex-end;gap:0;white-space:nowrap;line-height:1.25;font-variant-numeric:tabular-nums}
+.ux138b-time strong{font-size:.96rem}
+.ux138b-time small{font-size:.73rem}
+.ux138a-delta{font-size:.86rem;font-weight:650;line-height:1.4;margin-top:2px;color:inherit}
+.ux138b-direction-status,.ux138b-not-displayed{font-size:.82rem;line-height:1.4}
+.ux138b-not-displayed{padding:8px;border:1px dashed rgba(135,150,167,.38);border-radius:6px}
+.ux138b-legend{max-width:1120px;margin:8px auto 0;font-size:.78rem;line-height:1.45}
+@container (min-width:640px){
+ .ux138b-directions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width:360px){
+ .ux138b-destination-card{padding:10px}
+ .ux138a-duration{grid-template-columns:minmax(0,1fr) minmax(24px,1fr) 70px;gap:6px}
+}
+/* Native Streamlit gallery rows: stretch only the row/column/card path,
+   never nested widget columns. A flexible footer absorbs spare height. */
+[class*="st-key-ux99_base_gallery_"] [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-ux96_city_"]){align-items:stretch}
+[class*="st-key-ux99_base_gallery_"] [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-ux96_city_"])>[data-testid="stColumn"]{min-width:0;display:flex;flex-direction:column;align-self:stretch}
+/* Stretch every intervening Streamlit layout wrapper on the card path,
+   including stLayoutWrapper; do not stretch arbitrary card content. */
+[class*="st-key-ux99_base_gallery_"] [data-testid="stColumn"] div:has([class*="st-key-ux96_city_"]),
+[class*="st-key-ux99_base_gallery_"] [data-testid="stColumn"] [class*="st-key-ux96_city_"]{
+ display:flex;flex-direction:column;flex:1 1 auto;min-width:0;
+}
+[class*="st-key-ux99_base_gallery_"] [class*="st-key-ux96_city_"]>:has([class*="st-key-ux138b_card_actions_"]),
+[class*="st-key-ux99_base_gallery_"] [class*="st-key-ux96_city_"]>[class*="st-key-ux138b_card_actions_"]{margin-top:auto}
+@media(max-width:640px){
+ [class*="st-key-ux99_base_gallery_"] [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-ux96_city_"]){flex-direction:column}
+ [class*="st-key-ux99_base_gallery_"] [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-ux96_city_"])>[data-testid="stColumn"]{width:100%!important;flex:1 1 auto!important}
+ [class*="st-key-ux99_base_gallery_"] [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-ux96_city_"])>[data-testid="stColumn"]:not(:has([class*="st-key-ux96_city_"])){display:none}
+}
 /* Routine cards also distribute the last row without creating an empty slot. */
 .ux137c-routine{display:flex;flex-wrap:wrap;gap:12px}
 .ux137c-routine-card{flex:1 1 280px;min-width:min(100%,280px)}
@@ -1565,4 +1604,72 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .ux137c-logistics-matrix .ux138a-effort[data-effort="moderate"]{color:#e6d583!important}
  .ux137c-logistics-matrix .ux138a-effort[data-effort="high"]{color:#ffc184!important}
  .ux137c-logistics-matrix .ux138a-effort[data-effort="consider_overnight"]{color:#ffb59e!important}
+}
+
+/* UX138B: confirmed base exploration (catalog/suggestions) in dark mode.
+   Keep native widgets and layout; override only legacy light surfaces. */
+@media(prefers-color-scheme:dark){
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)){
+  background:#101820!important;
+  --ui-heading:#e6edf3;
+  --ui-link:#8ed1ed;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stSidebar"]{
+  background:#18242d!important;border-color:#43535f!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stSidebar"] :is(.sidebar-brand strong,.sidebar-brand span,.sidebar-brand small){
+  color:#c9d9e2!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stSidebar"] .stRadio [role="radiogroup"]>label p{color:#e6edf3!important}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stSidebar"] .stRadio [role="radiogroup"]>label:is(:hover,:has(input:checked)){
+  background:#304553;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) :is(.journey-header,[class*="st-key-ux111-selection-toolbar"],[data-testid="stExpander"]){
+  background:#202c36!important;border-color:#43535f!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) .journey-header :is(.journey-header__eyebrow,.ui-page-header__description,.journey-header__save){
+  color:#c9d9e2!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stSegmentedControl"]{
+  background:#202c36!important;border-color:#43535f!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stSegmentedControl"] button:not([aria-checked="true"]):not([aria-pressed="true"]):not([data-state="checked"]){
+  color:#e6edf3!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stSegmentedControl"] :is(button[aria-checked="true"],button[aria-pressed="true"],[data-state="checked"]){
+  background:#284b60!important;border-color:#7299ae!important;color:#fff!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) :is([data-testid="stSelectbox"],[data-testid="stMultiSelect"]) [data-baseweb="select"]{color:#e6edf3!important}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) .st-key-ux137d_comparison_caveat [data-testid="stCaptionContainer"],
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) .st-key-ux137d_comparison_caveat [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+  color:#c9d9e2!important;opacity:1!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stBaseButton-primary"]{background:#286078!important;color:#fff!important;border-color:#719ab1!important}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [data-testid="stBaseButton-primary"] :is(p,span){color:inherit!important}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) :is(.ux99-scope-strip,.ux96-selection-strip){
+  background:#202c36;border-color:#43535f;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) :is(.ux99-scope-label,.ux96-selection-description,.ux96-selection-total) :is(strong,span),
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) :is(.ux96-selection-total,.ux96-selection-empty){
+  color:#c9d9e2;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux99_base_gallery_"] [class*="st-key-ux96_city_"]{
+  background:#202c36;border-color:#43535f;
+  color:#e6edf3;border-radius:12px;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] [data-testid="stVerticalBlockBorderWrapper"]:has(.ux96-city-header){
+  background:#202c36!important;border-color:#43535f;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"]:has(.ux96-city-flag--selected){
+  border-color:#73c4ac;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] .ux96-city-heading{border-color:#43535f}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] .ux96-city-heading-copy strong{color:#e6edf3}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] :is(.ux96-city-heading-copy span,.ux100-photo-credit){color:#c9d9e2}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] [data-testid="stCaptionContainer"],
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#c9d9e2;opacity:1}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] :is(.ux99-insight--pros,.ux99-insight--cons,.ux99-insight--neutral) h4{color:inherit!important}
+ [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view):not(:has(.st-key-ux135_area)) [class*="st-key-ux96_city_"] .ux100-photo-fallback{
+  background:#2b424d;color:#d8e6ec;
+ }
 }
