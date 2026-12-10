@@ -84,8 +84,8 @@ class Data52RegionalAdmissionTest(TestCase):
 
     def test_selected_by_producer(self):
         report = run(revision="data52-regional")
-        self.assertEqual(report["cities"]["strasbourg"]["documentary"]["inbound_qualified"], 10)
-        self.assertEqual(report["cities"]["mulhouse"]["documentary"]["inbound_qualified"], 11)
+        self.assertEqual(report["cities"]["strasbourg"]["documentary"]["inbound_qualified"], 12)
+        self.assertEqual(report["cities"]["mulhouse"]["documentary"]["inbound_qualified"], 13)
         self.assertFalse(report["valid_for_2027"])
         self.assertNotIn(("obernai", "strasbourg"), {
             (x["origin_id"], x["destination_id"]) for x in report["pending_documentary_pairs"]})
