@@ -30,6 +30,14 @@ SCOPE = {
          ("Interlaken Ost",), "15:59"),
         ("ice100_offenburg", ("Interlaken Ost",), "16:59",
          ("Offenburg Bahnhof", "Offenburg"), "20:26"),
+        # Check the German half only, at the exact boundary times observed
+        # in the Swiss retained ICE 279 / ICE 100 samples.
+        ("ice279_offenburg_basel", ("Offenburg Bahnhof", "Offenburg"), "12:31",
+         ("Basel Bad Bf", "Basel Badischer Bahnhof", "Basel SBB"), "13:48"),
+        ("ice279_karlsruhe_basel", ("Karlsruhe Hauptbahnhof", "Karlsruhe Hbf"), "12:01",
+         ("Basel Bad Bf", "Basel Badischer Bahnhof", "Basel SBB"), "13:48"),
+        ("ice100_basel_offenburg", ("Basel Bad Bf", "Basel Badischer Bahnhof", "Basel SBB"), "19:16",
+         ("Offenburg Bahnhof", "Offenburg"), "20:26"),
     ),
     "germany_regional": (
         ("rs4_kehl", ("Kehl Bahnhof", "Kehl"), "12:54",

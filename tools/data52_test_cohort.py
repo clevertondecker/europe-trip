@@ -25,7 +25,7 @@ DATA54_PAIRS = {("annecy", "wengen"), ("belfort", "lauterbrunnen"),
                 ("wengen", "haguenau"),
                 ("lauterbrunnen", "saverne"),
                 ("wengen", "saverne"), ("thionville", "lauterbrunnen"),
-                ("thionville", "wengen"), ("obernai", "selestat")}
+                ("thionville", "wengen"), ("obernai", "selestat"), ("kehl", "lauterbrunnen"), ("kehl", "wengen")}
 
 
 def without_data54(rows):

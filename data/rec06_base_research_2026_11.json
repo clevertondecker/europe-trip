@@ -12556,6 +12556,62 @@
         "checked_at": "2026-12-10"
       },
       "notes": "DATA54: TER 831780 direto Obernai→Sélestat domingo 20/12/2026 16:34–17:05, SNCF e Fluo GTFS concordam em estações, serviço, data e horários. Calendário ativo por exceção em ambos, embarque/desembarque permitidos, sem frequências. Mesmo feed de operador, não independência. Artefatos 16468937908 e 16469077404. Não confirma operação, mínimo, tarifa ou validade 2027."
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "lauterbrunnen",
+      "direction_scope": "base_to_destination",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 362,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://mobilitydatabase.org/feeds/gtfs/mdb-1089",
+      "checked_at": "2026-12-10",
+      "service_date": "2026-12-20",
+      "origin_station": "Kehl",
+      "destination_station": "Lauterbrunnen",
+      "composition_id": "data54-lot3-gtfs-kehl-lauterbrunnen-2026-12-20",
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "12:54",
+        "arrival_local": "18:56",
+        "duration_min": 362,
+        "transfers": 4
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA54: composição documental GTFS Alemanha regional/SNCF/Swiss, RS4 (artifact 16469681027), OUIGO 7701/Lyria 9213/IC61 977/R62 185 (artifacts 16468527565/16469137371). Margens 33/32/32/35 min. Não confirma mínimo, operação, tarifa, conexão protegida, retorno pós-visita ou 2027."
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "wengen",
+      "direction_scope": "base_to_destination",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 407,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://mobilitydatabase.org/feeds/gtfs/mdb-1089",
+      "checked_at": "2026-12-10",
+      "service_date": "2026-12-20",
+      "origin_station": "Kehl",
+      "destination_station": "Wengen",
+      "composition_id": "data54-lot3-gtfs-kehl-wengen-2026-12-20",
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "12:54",
+        "arrival_local": "19:41",
+        "duration_min": 407,
+        "transfers": 5
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA54: composição documental GTFS Alemanha regional/SNCF/Swiss, RS4 (artifact 16469681027), OUIGO 7701/Lyria 9213/IC61 977/R62 185/WAB 387 (artifacts 16468527565/16469137371). Margens 33/32/32/35/34 min. Não confirma mínimo, operação, tarifa, conexão protegida, retorno pós-visita ou 2027."
     }
   ],
   "housing": [
