@@ -323,9 +323,52 @@ def highlight_cards(projection,*,limit=4):
         cards.append({"kind":"indicative","rows":related,"region":False,"shared":[]})
         consumed.update(_claim_key(x) for x in related)
         shown_destinations.add(d["destination_id"])
-    # Keep the display deliberately small; unused slots are harmless when
-    # limited contrasts overlap quantitative cards.
-    return cards
+    # Keep the editorial selection deliberately small. Supplement its display
+    # only AFTER selection; neither new pairs nor new destinations can enter.
+    return _complete_highlight_directions(cards, projection)
+
+
+def _complete_highlight_directions(cards, projection):
+    """Complete selected pair slots from the same live, classified projection.
+
+    Keep rows/shared as the editorial claims. Display rows cannot promote an
+    unqualified reference, infer a reverse direction, or change selection.
+    """
+    from practical_trip_comparison_model import comparison_level
+    cells={(row["base_id"], c["destination_id"]):c
+           for row in projection["rows"] for c in row["destinations"]}
+    claims={_claim_key(d):d for card in cards for d in card["rows"]}
+    result=[]
+    for card in cards:
+        display=[]
+        pairs=dict.fromkeys((d["destination_id"],d["left"],d["right"]) for d in card["rows"])
+        for dest,left,right in pairs:
+            for role in ("outbound","inbound"):
+                a,b=(cells[base,dest][role] for base in (left,right))
+                sides={base:direction for base,direction in ((left,a),(right,b))}
+                key=(frozenset((left,right)),dest,role)
+                existing=claims.get(key)
+                if existing is not None:
+                    display.append({**existing,"display_details":sides})
+                    continue
+                available=[d["state"]=="classified" for d in (a,b)]
+                level=comparison_level(a,b,role)
+                delta=a["minutes"]-b["minutes"] if level=="quantitative" else None
+                material=delta is not None and abs(delta)>=30
+                if level=="quantitative" and not material:
+                    level="small_difference"
+                if level is None:
+                    level="incompatible" if all(available) else "partial" if any(available) else "unavailable"
+                entry={"destination_id":dest,"left":left,"right":right,"role":role,
+                       "level":level,"left_minutes":a["minutes"] if available[0] else None,
+                       "right_minutes":b["minutes"] if available[1] else None,
+                       "semantics":a["semantics"],"right_semantics":b["semantics"],
+                       "delta_minutes":delta,"display_details":sides}
+                if material:
+                    entry["favored"],entry["peer"]=(left,right) if delta<0 else (right,left)
+                display.append(entry)
+        result.append({**card,"display_rows":display})
+    return result
 
 
 def _duration_bars(d,names,scale,*,quantitative,base_order=None):
@@ -339,6 +382,12 @@ def _duration_bars(d,names,scale,*,quantitative,base_order=None):
         semantics=d["semantics"] if side=="left" else d["right_semantics"]
         base=d[side]
         minutes=d[side+"_minutes"]
+        detail=d.get("display_details",{}).get(base,{})
+        if minutes is None:
+            label="Contexto insuficiente" if detail.get("state")=="context_insufficient" else "Sem referência pesquisada"
+            parts.append(f'<div class="ux138b-not-displayed" data-missing-base="{safe(base)}">'
+                         f'{safe(names[base])} · {safe(label)}</div>')
+            continue
         favored=quantitative and base==d["favored"]
         color="#39846b" if favored else "#8796a7"
         amount=safe(format_minutes(minutes))
@@ -352,6 +401,16 @@ def _duration_bars(d,names,scale,*,quantitative,base_order=None):
             f'<div style="height:100%;width:{width:.2f}%;border-radius:4px;background:{color}"></div></div>'
             f'<span class="ux138b-time"><strong>{amount}</strong>'
             f'<small title="{safe(SEMANTICS[semantics])}">{kind}</small></span></div>')
+        alerts=detail.get("alerts",())
+        notes=[]
+        if "morning_return_sample" in alerts:
+            notes.append("Saída "+detail["details"]["sample_departure"]+" · amostra matinal")
+        if "kandersteg_station_not_lake" in alerts:
+            notes.append("Estação Kandersteg · não o lago")
+        if "material_context_divergence" in alerts:
+            notes.append("Referências divergentes")
+        if notes:
+            parts.append(f'<small class="ux138b-direction-status">{safe(names[base]+": "+" · ".join(notes))}</small>')
     return "".join(parts)
 
 
@@ -360,7 +419,8 @@ def highlights_html(cards,names,destinations):
     if not cards:
         return ""
     dests={d["id"]:d for d in destinations}
-    scale=max(max(d["left_minutes"],d["right_minutes"]) for card in cards for d in card["rows"])
+    scale=max((d[side+"_minutes"] for card in cards for d in card.get("display_rows",card["rows"])
+               for side in ("left","right") if d[side+"_minutes"] is not None),default=0)
     if scale<=0:
         raise ValueError("Duração de destaque inválida")
 
@@ -372,7 +432,7 @@ def highlights_html(cards,names,destinations):
     headers=[]
     base_rank={base:index for index,base in enumerate(names)}
     for card in cards:
-        for d in card["rows"]:
+        for d in card.get("display_rows",card["rows"]):
             dest=d["destination_id"]
             pair=tuple(sorted((d["left"],d["right"]),key=base_rank.__getitem__))
             grouped.setdefault(dest,{}).setdefault(pair,{})[d["role"]]=d
@@ -398,8 +458,9 @@ def highlights_html(cards,names,destinations):
                f'<div class="ux138b-destination-title">{title}</div>']
         for pair,directions in pairs.items():
             levels={d["level"] for d in directions.values()}
-            status=("Referências comparáveis" if levels=={"quantitative"} else
-                    "Referências por sentido" if "quantitative" in levels else
+            comparable_levels={"quantitative","small_difference"}
+            status=("Referências comparáveis" if levels and levels<=comparable_levels else
+                    "Referências por sentido" if levels & comparable_levels else
                     "Comparabilidade limitada · sem delta validado")
             pair_label=" × ".join(names[base] for base in pair)
             parts.append(f'<div class="ux138b-pair" data-base-first="{safe(pair[0])}" data-base-second="{safe(pair[1])}">'
@@ -409,16 +470,24 @@ def highlights_html(cards,names,destinations):
             for role in ("outbound","inbound"):
                 d=directions.get(role)
                 level=d["level"] if d is not None else "not_displayed"
-                label=ROLE[role]+(" · comparação limitada" if d is not None and level!="quantitative" else "")
+                label=ROLE[role]+(" · comparação limitada" if level in
+                    ("qualitative","descriptive_only","indicative","incompatible") else "")
                 parts.append(f'<div class="ux138a-direction" data-destination="{safe(dest)}" data-role="{role}" data-level="{safe(level)}">'
                              f'<small class="ux138a-direction-label">{safe(label)}</small>')
                 if d is None:
-                    parts.append('<div class="ux138b-not-displayed">Não exibido nos destaques</div>')
+                    # Legacy/synthetic callers without a complete projection.
+                    parts.append('<div class="ux138b-not-displayed">Sem informação neste card</div>')
                 else:
                     qualified=level=="quantitative"
                     parts.append('<div class="ux138a-duration-pair">'+
                                  _duration_bars(d,names,scale,quantitative=qualified,base_order=pair)+'</div>')
-                    if not qualified:
+                    if level=="small_difference":
+                        parts.append(f'<div class="ux138b-direction-status">Diferença de {safe(format_minutes(abs(d["delta_minutes"])))} · abaixo de 30 min</div>')
+                    elif level=="partial":
+                        parts.append('<div class="ux138b-direction-status">Referência disponível para apenas uma base</div>')
+                    elif level=="unavailable":
+                        parts.append('<div class="ux138b-direction-status">Sem referência utilizável para comparar</div>')
+                    elif not qualified:
                         parts.append('<div class="ux138b-direction-status">Comparabilidade limitada · sem delta validado</div>')
                     elif _claim_key(d) not in shared_claims:
                         parts.append(f'<div class="ux138a-delta">{safe(names[d["favored"]])} · '
@@ -440,7 +509,7 @@ def highlights_html(cards,names,destinations):
         sections.append('<section class="ux136a-highlight" data-region="false">'+"".join(standalone)+'</section>')
     return ('<div class="ux136a-highlights" data-scale-minutes="'+str(scale)+'">'
             +"".join(sections)+'</div><p class="ux138b-legend">'
-            '★ Imperdível · escala comum dos tempos exibidos · verde apenas para diferenças comparáveis. '
+            '★ Imperdível · escala comum dos tempos exibidos · verde apenas para diferenças comparáveis de pelo menos 30 min. '
             'Referências indicativas, não horários confirmados de 2027.</p>')
 
 

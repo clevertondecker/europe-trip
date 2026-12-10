@@ -269,7 +269,7 @@ def verify_ux138b_highlights(page,highlights):
                 bases:[pair.dataset.baseFirst,pair.dataset.baseSecond],
                 slots:[...pair.querySelectorAll('.ux138a-direction')].map(slot=>({
                     dest:slot.dataset.destination,role:slot.dataset.role,level:slot.dataset.level,...box(slot),
-                    missing:slot.querySelector('.ux138b-not-displayed')?.innerText??null,
+                    missing:[...slot.querySelectorAll('.ux138b-not-displayed')].map(x=>({base:x.dataset.missingBase??null,text:x.innerText})),
                     delta:!!slot.querySelector('.ux138a-delta'),
                     bars:[...slot.querySelectorAll('.ux138a-duration')].map(row=>{
                         const track=row.querySelector('.ux138b-track'),fill=track.firstElementChild;
@@ -310,13 +310,20 @@ def verify_ux138b_highlights(page,highlights):
                 if slot["dest"]!=card["dest"]:
                     raise AssertionError("UX138B direction attached to the wrong destination")
                 bars=slot["bars"]
+                missing=slot["missing"]
+                # DATA UX138C must render both bases independently. Missing
+                # rows cannot carry zero/fake bars or a quantitative advantage.
                 if slot["level"]=="not_displayed":
-                    if bars or slot["delta"] or slot["missing"]!="Não exibido nos destaques":
-                        raise AssertionError(f"UX138B invalid missing direction: {slot}")
-                    continue
-                if slot["missing"] or [b["base"] for b in bars]!=list(identity):
+                    raise AssertionError(f"UX138C incomplete live direction: {slot}")
+                if sorted([b["base"] for b in bars]+[m["base"] for m in missing])!=sorted(identity):
+                    raise AssertionError(f"UX138C invalid base coverage: {slot}")
+                if [b["base"] for b in bars]!=[b for b in identity if b in {v["base"] for v in bars}]:
                     raise AssertionError(f"UX138B mixed/reordered bases: {slot}")
-                if abs(bars[0]["x"]-bars[1]["x"])>2 or abs(bars[0]["w"]-bars[1]["w"])>2 or bars[1]["y"]<=bars[0]["y"]:
+                if any(not any(label in m["text"] for label in ("Sem referência pesquisada","Contexto insuficiente")) for m in missing):
+                    raise AssertionError(f"UX138C misleading missing state: {slot}")
+                if len(bars)!={"partial":1,"unavailable":0}.get(slot["level"],2):
+                    raise AssertionError(f"UX138C wrong number of available references: {slot}")
+                if len(bars)==2 and (abs(bars[0]["x"]-bars[1]["x"])>2 or abs(bars[0]["w"]-bars[1]["w"])>2 or bars[1]["y"]<=bars[0]["y"]):
                     raise AssertionError(f"UX138B unaligned vertical bars: {bars}")
                 if slot["level"]!="quantitative" and (slot["delta"] or any(b["color"]=="rgb(57, 132, 107)" for b in bars)):
                     raise AssertionError(f"UX138B quantitative advantage on limited references: {slot}")
