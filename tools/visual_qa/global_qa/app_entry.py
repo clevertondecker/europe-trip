@@ -32,7 +32,8 @@ if not state.get("_qa02_initialized"):
 # Initial comparison selection is a fixture, not a replacement for navigation.
 # The scope must first be confirmed via the real browser button.
 if not journey and state.get("rec03a_scope", {}).get("confirmed") and not state.get("_qa02_comparison_seeded"):
-    state[CHOICE] = ["strasbourg", "mulhouse", "colmar", "lille", "metz"][:state["_qa02_base_count"]]
+    bases=["strasbourg","mulhouse","angers","lille","metz"] if os.environ["QA02_FIXTURE"]=="dense" else ["strasbourg","mulhouse","colmar","lille","metz"]
+    state[CHOICE] = bases[:state["_qa02_base_count"]]
     state["_qa02_comparison_seeded"] = True
 
 if os.environ["QA02_FIXTURE"]=="partial":

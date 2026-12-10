@@ -64,7 +64,7 @@ def validate(root, manifest, *, expected_sha=None, expected_profile=None, expect
             readability=row.get("diagnostics",{}).get("readability",{})
             if type(readability.get("measured")) is not int or readability.get("measured",0)<1 or not isinstance(readability.get("issues"),list):
                 errors.append(ident+": missing QA-B1 readability evidence")
-            elif ident=="comparison-logistics" and profile=="mobile" and any(
+            elif ident in {"comparison-logistics","comparison-dense-logistics","comparison-dense-two","comparison-dense-three"} and profile=="mobile" and any(
                     issue.get("kind")=="main-overflow" for issue in readability["issues"]):
                 errors.append(ident+": C04 global overflow regression")
         if not row.get("contrast",{}).get("measured"):
