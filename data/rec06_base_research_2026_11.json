@@ -11185,6 +11185,58 @@
         "duration_min": 229,
         "transfers": 2
       }
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "oeschinen",
+      "mode": "rail",
+      "duration_min": 197,
+      "average_min": 239,
+      "source_url": "https://www.thetrainline.com/train-times/colmar-to-kandersteg",
+      "origin_station": "Colmar",
+      "destination_station": "Kandersteg",
+      "service_date": null,
+      "kind": "secondary_rail_summary",
+      "notes": "DATA53: L133–155, 206–220; captura anterior 29/09 informa mínimo 173 e média 253; não misturar snapshots. Destino Oeschinensee / Kandersteg; referência estritamente até a estação ferroviária de Kandersteg, não até o lago. Caminhada 10–15 min ao teleférico e cerca de 30 min da estação superior ao lago, mais subida e espera; https://www.oeschinensee.ch/en/anreise/. Trechos individuais não verificados; não confirma fim de semana, retorno, tarifa, operação ou 2027.",
+      "checked_at": "2026-12-10",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "duration_kind": "published_route_minimum",
+      "service_sample": {
+        "date": "2026-12-15",
+        "departure_local": "15:24",
+        "arrival_local": "18:41",
+        "duration_min": 197,
+        "transfers": 2
+      }
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "oeschinen",
+      "mode": "rail",
+      "duration_min": 294,
+      "average_min": 423,
+      "source_url": "https://www.thetrainline.com/en/train-times/metz-to-kandersteg",
+      "origin_station": "Metz",
+      "destination_station": "Kandersteg",
+      "service_date": null,
+      "kind": "secondary_rail_summary",
+      "notes": "DATA53: L133–155, 202–216; índice mais recente informa média 416 min, não reproduzida na tabela aberta. Destino Oeschinensee / Kandersteg; referência estritamente até a estação ferroviária de Kandersteg, não até o lago. Caminhada 10–15 min ao teleférico e cerca de 30 min da estação superior ao lago, mais subida e espera; https://www.oeschinensee.ch/en/anreise/. Trechos individuais não verificados; não confirma fim de semana, retorno, tarifa, operação ou 2027.",
+      "checked_at": "2026-12-10",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "duration_kind": "published_route_minimum",
+      "service_sample": {
+        "date": "2026-10-20",
+        "departure_local": "11:10",
+        "arrival_local": "16:40",
+        "duration_min": 330,
+        "transfers": 3
+      }
     }
   ],
   "housing": [

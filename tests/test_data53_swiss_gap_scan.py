@@ -6,7 +6,7 @@ from tools.data53_swiss_gap_scan import OUTBOUND, SCOPE, SPECS, join
 
 class Data53SwissScanTest(TestCase):
     def test_exact_scope_and_station_names(self):
-        self.assertEqual(len(SCOPE), 8)
+        self.assertEqual(len(SCOPE), 12)
         self.assertEqual(SCOPE - OUTBOUND, {(b, a) for a, b in OUTBOUND})
         for key, number, label in (("kandersteg", 7475, "Kandersteg"),
                                    ("spiez", 7483, "Spiez"),

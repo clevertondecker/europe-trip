@@ -76,8 +76,8 @@ class ResearchPlanningTests(unittest.TestCase):
         # Arlon–Interlaken adds one overnight reference.
         # Liège–Interlaken adds one overnight reference.
         # Trier–Colmar replaces one ordinary core integral option.
-        # DATA53: six overnight references, not ordinary day-trip candidates.
-        self.assertEqual(counts["recovered_rail_filter"],287)
+        # DATA53: eight overnight references, not ordinary day-trip candidates.
+        self.assertEqual(counts["recovered_rail_filter"],289)
         self.assertEqual(counts["integral_not_admitted_as_rail"],78)
         self.assertGreater(counts["provisional_ordinary_rail"],0)
         self.assertLessEqual(counts["provisional_ordinary_rail"],194)

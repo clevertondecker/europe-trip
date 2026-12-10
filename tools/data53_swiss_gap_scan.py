@@ -27,7 +27,8 @@ SPECS = {**EXISTING, "colmar": HUBS["colmar"],
          "wengen": ("8507372", "8507372", ("Wengen",),
                     "https://www.jungfrau.ch/en-gb/arrival-at-station-car-parks/wengen-railway-station/")}
 OUTBOUND = {("strasbourg", "kandersteg"), ("mulhouse", "kandersteg"),
-            ("colmar", "wengen"), ("metz", "lauterbrunnen")}
+            ("colmar", "wengen"), ("metz", "lauterbrunnen"),
+            ("colmar", "kandersteg"), ("metz", "kandersteg")}
 SCOPE = OUTBOUND | {(b, a) for a, b in OUTBOUND}
 TARGETS = {b for a, b in SCOPE}
 WINDOW = (6*3600, 24*3600)

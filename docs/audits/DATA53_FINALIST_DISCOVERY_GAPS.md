@@ -67,3 +67,18 @@ Novo workflow DATA53 reusa DATA37 e feeds hash-pinados DATA50B1/DATA52, 19–20/
 
 ### Regressões adicionais constatadas no segundo run
 CI 48635670691 (fcd8661): confirmou 287 referências ferroviárias recuperadas (281+6), benchmark e Visual QA aprovados. Dois testes UX ainda tratavam Oeschinensee como ausência de tempo. Preservar caso sintético sem tempo da UX505 por fixture explicitamente congelado, não remover teste; UX124B deve agora exibir 2 de 2 e 2h30 até Kandersteg, sem afirmar chegada ao lago. Nova CI necessária. Sem merge.
+
+## Lote 4 — escopo privado identificado e coleta anterior revisada (10/12)
+
+Capturas expandidas fornecidas pelo usuário identificam as duas lacunas restantes: Colmar → oeschinen e Metz → oeschinen. Assim, oito pares de ida explícitos (quatro bases), sem inferir os demais 16 destinos.
+- Colmar: https://www.thetrainline.com/train-times/colmar-to-kandersteg L133–155,206–220, mínimo 197 min/média 239 min, terça 15/12/2026 15:24–18:41 (197 min), 2 trocas. Captura anterior do endereço en informa 173/253 min, não usada; não misturar versões.
+- Metz: https://www.thetrainline.com/en/train-times/metz-to-kandersteg L133–155,202–216, mínimo 294 min/média 423 min, terça 20/10/2026 11:10–16:40 (330 min), 3 trocas. Índice mais recente informa média 416, não reproduzida na página aberta. Preservar captura coerente.
+- Retorno Colmar: https://www.thetrainline.com/en/train-times/kandersteg-to-colmar L123–145,193–207 (captura antiga 15/09, 15:14–18:34, 200 min, 2 trocas; mínimo comercial 183 min; índice recente 196). Retorno Metz: https://www.rome2rio.com/s/Kandersteg/Metz L29–40,57–86, opção 401 min via Spiez/Basel/Mulhouse; FAQ aponta estações contraditórias. Contexto, não admissão.
+- Coleta oficial run 48636967620 concluída. ZIP data53-returns artifact 16452076664 SHA256 04b5ae06567316d7281b4f7f16f86a39129942ec698d8c3ee5092a8ed82ca513 lido. Ambos feeds sample_read. Oito candidatos, nenhum promovido:
+  - 19/12 Kandersteg 08:14 → Spiez 08:44, 09:23 → Basel 11:00, TER 96222 11:21 → Mulhouse 11:43 (209 min) / Strasbourg 12:39 (265 min).
+  - 20/12 Kandersteg 09:14 → Spiez 09:44, 10:22 → Basel 12:00, TER 96224 12:21 → Mulhouse 12:43 (209 min) / Strasbourg 13:39 (265 min).
+  - 19/12 Mulhouse 10:06 → Kandersteg 13:41 (215 min); Strasbourg 06:51 → Kandersteg 11:41 (290 min).
+  - 20/12 Mulhouse 20:16 → Kandersteg 23:34 (198 min); Strasbourg 19:21 → Kandersteg 23:34 (253 min). Não são idas úteis para visita no mesmo dia.
+  - Os demais pares não produziram candidatos no limite de duas trocas; isso não prova ausência de serviço. Retornos selecionados são matinais, não retorno pós-passeio. Revisar linhas originais de calendário, paradas e transferências antes da admissão.
+- Nova coleta amplia somente os dois pares identificados nos dois sentidos (12 pares suíços direcionais); preserva limite de duas trocas. Brugge ainda exige fonte belga e composições documentadas.
+- CI 48637125597 confirmou três shards, checks, benchmark e visual QA; único erro no teste DATA52 histórico porque Metz/Lauterbrunnen agora qualifica. Congelar a projeção DATA52 sem os oito pares DATA53. Atualizar contagens live esperadas para 289 (+8) e preservar invariantes. Cobertura das capturas pode chegar a 64/64, ainda não medida no escopo privado e sem garantia de retorno ou 2027.

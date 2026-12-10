@@ -11,6 +11,8 @@ EXPECTED = {
     ("metz", "bruges_be"): (269, 269),
     ("mulhouse", "oeschinen"): (150, 171),
     ("strasbourg", "oeschinen"): (205, 229),
+    ("colmar", "oeschinen"): (197, 197),
+    ("metz", "oeschinen"): (294, 330),
 }
 
 
