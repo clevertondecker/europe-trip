@@ -153,7 +153,7 @@ class ProfilePolishTests(unittest.TestCase):
             'render_city_profile("mulhouse")',default_timeout=120).run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(app.metric[0].value,"€ 1.350")
-        self.assertEqual(app.metric[1].value,"1 de 2")
+        self.assertEqual(app.metric[1].value,"2 de 2")  # DATA53: Kandersteg station, not lake
         self.assertEqual([e.label for e in app.expander],["Fontes e pendências da pesquisa"])
         self.assertFalse(any("Investigue por assunto" in m.value for m in app.markdown))
         self.assertTrue(any("ux124b-routes" in m.value for m in app.markdown))
@@ -168,7 +168,7 @@ class ProfilePolishTests(unittest.TestCase):
         self.assertEqual(app.segmented_control(key="ux124_routes_mulhouse").value,"Minha lista")
         self.assertTrue(app.dataframe)
         self.assertEqual(len(app.dataframe[0].value),2)
-        self.assertTrue(any("Tempo não pesquisado" in x for x in app.dataframe[0].value["Tempo de ida"]))
+        self.assertTrue(any("2h30" in x for x in app.dataframe[0].value["Tempo de ida"]))
         self.assertEqual(app.session_state["ux502_interests"],before)
 
 if __name__=="__main__":

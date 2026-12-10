@@ -64,3 +64,6 @@ Retorno Kandersteg → Strasbourg: https://www.thetrainline.com/train-times/kand
 
 ### Coleta oficial dirigida (consultiva)
 Novo workflow DATA53 reusa DATA37 e feeds hash-pinados DATA50B1/DATA52, 19–20/12, quatro pares suíços nos dois sentidos. Limite existente de duas transferências preservado; exportar pernas para revisão de trajetos mais longos. Identidade Wengen DIDOK 7372 e Bern 7000 são hipóteses vinculadas a nome exato e IDs originais; conferir na captura. Nenhuma promoção automática. O par Kandersteg no coletor é estação, não lago. Nenhum novo par admitido nesta etapa; validar artefatos antes de alterar catálogo. Workflow restrito à branch DATA53.
+
+### Regressões adicionais constatadas no segundo run
+CI 48635670691 (fcd8661): confirmou 287 referências ferroviárias recuperadas (281+6), benchmark e Visual QA aprovados. Dois testes UX ainda tratavam Oeschinensee como ausência de tempo. Preservar caso sintético sem tempo da UX505 por fixture explicitamente congelado, não remover teste; UX124B deve agora exibir 2 de 2 e 2h30 até Kandersteg, sem afirmar chegada ao lago. Nova CI necessária. Sem merge.
