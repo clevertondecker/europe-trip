@@ -129,12 +129,14 @@ class ConsultationTests(unittest.TestCase):
         # Arlon–Interlaken adds one core overnight; Obernai/Belfort supplemental.
         # Liège–Interlaken adds one core overnight; Belfort/Obernai supplemental.
         # Trier–Colmar replaces one core integral option; other two supplemental.
-        self.assertEqual(counts["rail_time"], 281)
+        # DATA53: six new core overnight references; four have no nested
+        # reference in the historical primary route matrix (Metz/Mulhouse/Strasbourg).
+        self.assertEqual(counts["rail_time"], 287)
         self.assertEqual(counts["integral"], 78)
         # DATA50B1A also qualifies Nancy–Interlaken (no legacy nested reference).
-        self.assertEqual(counts["recovered_legacy"], 44)
-        self.assertEqual(counts["guide"], 359)
-        self.assertEqual(counts["advisor"], 359)
+        self.assertEqual(counts["recovered_legacy"], 48)
+        self.assertEqual(counts["guide"], 365)
+        self.assertEqual(counts["advisor"], 365)
         self.assertEqual(audit["totals"]["comparison_projection_difference_pairs"], 0)
         self.assertEqual(counts["financial_projections_equal"],34)
         self.assertEqual(counts["guide_finance_equal"],612)

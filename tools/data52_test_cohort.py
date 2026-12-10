@@ -8,5 +8,11 @@ def without_data52(rows):
 
 def data51c1_sources(research):
     sources = deepcopy(load_economic_sources(research))
-    sources["rec06"]["by_pair"] = without_data52(sources["rec06"]["by_pair"])
+    # Keep the DATA51 historical fixture frozen, excluding only the six
+    # exact new directional DATA53 rows, not all rows for these destinations.
+    rows = without_data52(sources["rec06"]["by_pair"])
+    data53_pairs = {("colmar", "wengen"), ("metz", "lauterbrunnen"),
+                    ("colmar", "bruges_be"), ("metz", "bruges_be"),
+                    ("mulhouse", "oeschinen"), ("strasbourg", "oeschinen")}
+    sources["rec06"]["by_pair"] = {k: v for k, v in rows.items() if k not in data53_pairs}
     return sources
