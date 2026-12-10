@@ -1444,15 +1444,13 @@ elif page == "Orçamento":
         custom=st.checkbox("Editar alternativa (desmarque para consultar o roteiro atual)",key="ux127_custom_simulation",
                            on_change=_ux127_custom_changed,
                            help="Desmarque para voltar à estimativa do roteiro atual, sem alterar o plano.")
-        if custom:
-            st.button("Restaurar alternativa ao orçamento atual",key="fin06b1_reset_alternative",on_click=confirm_reset,args=(st.session_state,active_plan()))
-        # Reserve the decision row before mounting controls. Keep the
-        # canonical calculation order; placeholders are filled after it resolves.
+        # Keep result first in DOM and visual order on every viewport.
+        # Fill placeholders after resolving inputs; no second projection.
         decision=st.container(key="ux137f_decision")
         if custom:
-            controls_col,result_col=decision.columns([2,3],gap="medium")
-            controls_slot=controls_col.container(key="ux137f_controls",border=True)
+            result_col,controls_col=decision.columns([3,2],gap="medium")
             result_slot=result_col.container(key="ux137f_result",border=True)
+            controls_slot=controls_col.container(key="ux137f_controls",border=True)
         else:
             result_slot=decision.container(key="ux137f_result")
             controls_slot=decision.container(key="ux137f_controls")
@@ -1493,7 +1491,9 @@ elif page == "Orçamento":
         baseline = calculate_scenario(scenario)
         french = resolve_french_budget(scenario,live_finance)
         controls_slot.markdown("#### "+("Configurar alternativa" if custom else "Premissas do roteiro atual"))
-        controls_slot.caption("A duração e a cidade-base não alteram o roteiro salvo.")
+        if custom:
+            controls_slot.button("Restaurar alternativa ao orçamento atual",key="fin06b1_reset_alternative",
+                                 on_click=confirm_reset,args=(st.session_state,active_plan()),width="stretch")
         reference_context=st.session_state.get(FIN05D_ACTIVE)
         # Keep the native tabs and focus contract, but scope them to the
         # editor. The comparison stays visible when changing either tab.

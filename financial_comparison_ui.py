@@ -85,10 +85,10 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
     if view["coverage_differs"] or incomplete:
         st.warning("Cobertura ou escopo diferente, ou despesas ainda incompletas: não escolha pelo menor subtotal.")
     for column, label, report, projection in zip(
-            st.columns(2), ("Roteiro atual", "Alternativa simulada"),
+            st.columns(2, gap="small"), ("Roteiro atual", "Alternativa simulada"),
             (current, alternative), (view["current"], view["alternative"])):
         with column:
-            with st.container(border=True):
+            with st.container(key="ux137f_compare_"+("current" if label=="Roteiro atual" else "alternative"),border=True,gap="small"):
                 st.markdown("**" + label + "**")
                 st.markdown(hypothetical_city_name(report["base_id"], options))
                 st.caption(f'{report["italy_days"] + report["base_days"]} dias · '
@@ -96,25 +96,33 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
                 metric_label = ("Subtotal das despesas consideradas" if primary_summary and label == "Alternativa simulada"
                                 else "Subtotal parcial · " + label.lower())
                 st.metric(metric_label, money_brl(projection["total_brl"]))
-                _render_outing_context(report)
-                st.caption("Reserva incluída: " + money_brl(projection["reserve_brl"]))
-                st.caption("Caução fora do subtotal: " + brl(report["deposit_brl"], missing="A pesquisar"))
-                st.caption(str(report["reference_source"]) + " · " + str(report["reference_label"]))
+                st.caption("Reserva incluída: " + money_brl(projection["reserve_brl"]) +
+                           " · Caução fora do subtotal: " + brl(report["deposit_brl"], missing="A pesquisar"))
+                # Source, currency and selected outings remain available below;
+                # avoid repeating secondary data inside the two primary cards.
+                st.caption("Passeios: " + outing_amount_label(report))
                 if not report["italy_hypothesis_adopted"] and report["italy_days"] != report["italy_reference_days"]:
                     st.warning(f'Itália: provisão de {report["italy_reference_days"]} dias não recalculada.')
-    st.markdown("**Diferença aritmética dos subtotais parciais: " + _delta(view["partial_delta_brl"]) + "**")
-    st.caption("Alternativa menos roteiro atual. Não é economia confirmada, margem disponível ou comparação de preços finais. "
-               "Os subtotais incluem provisões e excluem despesas ainda não precificadas.")
-    left, right = st.columns(2)
-    left.markdown("**Despesas sem reserva:** " + _delta(view["expense_delta_brl"]))
-    right.markdown("**Reserva:** " + _delta(view["reserve_delta_brl"]))
-    if view["reserve_delta_brl"]:
-        st.caption("Alterar a reserva muda os recursos protegidos, não o custo das despesas.")
+    with st.container(key="ux137f_delta",border=True,gap="small"):
+        st.markdown("**Diferença aritmética dos subtotais parciais: " + _delta(view["partial_delta_brl"]) + "**")
+        st.caption("Alternativa menos roteiro atual. Não é economia confirmada, margem disponível ou comparação de preços finais. "
+                   "Os subtotais incluem provisões e excluem despesas ainda não precificadas.")
+        left, right = st.columns(2,gap="small")
+        left.markdown("**Despesas sem reserva:** " + _delta(view["expense_delta_brl"]))
+        right.markdown("**Reserva:** " + _delta(view["reserve_delta_brl"]))
+        if view["reserve_delta_brl"]:
+            st.caption("Alterar a reserva muda os recursos protegidos, não o custo das despesas.")
     if view["assumptions_differ"]:
         st.info("Premissas financeiras diferentes: confira as parcelas consideradas.")
     _render_alternative_range_and_target(alternative)
     from contextlib import nullcontext
     with details_container if details_container is not None else nullcontext():
+        with st.expander("Escopo, câmbio e fontes dos dois roteiros"):
+            for label, report in (("Roteiro atual",current),("Alternativa simulada",alternative)):
+                st.markdown("**"+label+" · "+hypothetical_city_name(report["base_id"],options)+"**")
+                st.caption(f'{len(report["destination_ids"])} destinos europeus selecionados.')
+                st.caption(f'Câmbio dos passeios: R$ {report["fx_eur"]:g}/€ · R$ {report["fx_chf"]:g}/CHF')
+                st.caption(str(report["reference_source"])+" · "+str(report["reference_label"]))
         st.markdown("#### Prioridades da alternativa simulada")
         render_financial_priorities(view["alternative"]["priorities"])
         st.button("Consultar cotações", key="fin05c_open_quotes",

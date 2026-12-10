@@ -224,11 +224,19 @@ def verify_simulation_mode(page, fixture, *, changed):
     if not (c and r):
         raise AssertionError("UX137F missing decision geometry")
     if page.viewport_size["width"]>=1200:
-        if not (r["x"]>c["x"] and abs(r["y"]-c["y"])<40):
-            raise AssertionError("UX137F controls and comparison must share a desktop row")
+        if not (c["x"]>r["x"] and abs(r["y"]-c["y"])<40):
+            raise AssertionError("UX137F result and controls must share a desktop row, result first")
     elif page.viewport_size["width"]<=780:
-        if not (r["y"]>=c["y"]+c["height"]-2 and abs(r["x"]-c["x"])<4 and abs(r["width"]-c["width"])<4):
-            raise AssertionError("UX137F controls and comparison must stack on mobile")
+        if not (c["y"]>=r["y"]+r["height"]-2 and abs(r["x"]-c["x"])<4 and abs(r["width"]-c["width"])<4):
+            raise AssertionError("UX137F comparison must precede controls on mobile")
+    delta=main.locator(".st-key-ux137f_delta")
+    expect(delta).to_be_visible()
+    expect(delta.get_by_text(re.compile(r"^Diferença aritmética dos subtotais parciais:"))).to_be_visible()
+    # Assert the primary financial pair and delta stay in the decision panel,
+    # while secondary provenance is below it, not in each summary card.
+    expect(result.get_by_test_id("stMetric")).to_have_count(2)
+    expect(result.get_by_text("Escopo, câmbio e fontes dos dois roteiros",exact=True)).to_have_count(0)
+    expect(main.locator(".st-key-ux137f_comparison_details").get_by_text("Escopo, câmbio e fontes dos dois roteiros",exact=True)).to_be_visible()
 
 
 def open_scenario(page, scenario):

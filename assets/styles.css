@@ -1419,3 +1419,19 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 .st-key-ux137f_controls [data-testid="stExpander"] summary{white-space:normal;overflow-wrap:normal;}
 .st-key-ux137f_controls [data-testid="stSegmentedControl"] :is([role="group"],[role="radiogroup"]){flex-wrap:wrap;}
 .st-key-ux137f_controls [data-testid="stSegmentedControl"] button{white-space:normal!important;height:auto!important;}
+
+/* UX137F second visual pass: larger decision surface on ultrawide, neutral emphasis. */
+@media(min-width:1800px){
+ .block-container:has(.st-key-ux137f_decision){max-width:1820px;}
+}
+.st-key-ux137f_result,.st-key-ux137f_controls{border-radius:16px;}
+.st-key-ux137f_result :is(.st-key-ux137f_compare_current,.st-key-ux137f_compare_alternative,.st-key-ux137f_delta) [data-testid="stVerticalBlock"]{gap:.4rem;}
+.st-key-ux137f_compare_alternative{background:color-mix(in srgb,currentColor 4%,transparent);}
+.st-key-ux137f_delta{background:color-mix(in srgb,currentColor 3%,transparent);}
+.st-key-ux137f_result [data-testid="stMetricValue"]{font-weight:700;font-size:clamp(1.25rem,1.65vw,1.85rem);}
+.st-key-ux137f_result [data-testid="stMetricLabel"] :is(p,div){white-space:normal;overflow:visible;text-overflow:clip;}
+.st-key-ux137f_result [data-testid="stCaptionContainer"] p{line-height:1.4;}
+@media(max-width:780px){
+ .st-key-ux137f_result [data-testid="stMetricValue"]{font-size:1.45rem;}
+ .st-key-ux137f_result .st-key-ux137f_delta [data-testid="stColumn"]{flex:1 1 100%!important;}
+}
