@@ -453,6 +453,25 @@ def _render_basket(projection,names,dest_names):
     st.caption("Cada destino representa uma visita independente. Não inclui última milha, combinações de passeios ou horários futuros.")
 
 
+def _render_multimodal_composition(detail, label_prefix, seen):
+    """Display retained legs, exact elapsed seconds and non-guaranteed waits."""
+    if not detail:
+        return
+    st.caption("Composição documental · conexão não garantida · sem confirmação para 2027.")
+    for index, leg in enumerate(detail["legs"]):
+        st.caption(f'{leg["departure"]} → {leg["arrival"]} · {leg["service"]} · '
+                   f'{leg["origin_station"]} → {leg["destination_station"]}')
+        url = leg["source_url"]
+        if is_https_url(url) and url not in seen:
+            st.link_button(label_prefix + " · trecho " + str(index + 1), url)
+            seen.add(url)
+        if index < len(detail["connections"]):
+            wait = detail["connections"][index]["wait_seconds"]
+            st.caption(f'Espera: {wait // 60}min {wait % 60:02d}s · margem editorial, não mínimo publicado.')
+    seconds = detail["duration_seconds"]
+    st.caption(f'Total documental: {seconds // 60}min {seconds % 60:02d}s (exibição arredondada para cima).')
+
+
 def _render_sources(projection,names,dest_names,*,grouped=False):
     with (st.container() if grouped else st.expander("Fontes de ida e retorno, contrastes e incerteza",expanded=False)):
         st.markdown("**Fontes de ida e retorno · DATA51C3**")
@@ -503,6 +522,7 @@ def _render_sources(projection,names,dest_names,*,grouped=False):
                 if is_https_url(ref.get("source_url")):
                     st.link_button(label_prefix+" · fonte selecionada",ref["source_url"])
                     seen.add(ref["source_url"])
+                _render_multimodal_composition(d["details"].get("multimodal_composition"), label_prefix, seen)
                 for observation in d["context"]:
                     x=observation["observation"]
                     st.caption("Contexto não selecionado: "+format_minutes(x["duration_min"])+" · "+str(x.get("notes") or observation["reason"]))

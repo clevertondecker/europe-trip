@@ -1,4 +1,6 @@
-# DATA52 — incremento inicial / baseline pendente
+# DATA52 — incremento inicial / baseline pendente (registro histórico)
+
+Estado inicial preservado. Para o fechamento medido e ressalvas atuais, consultar [PR #421](https://github.com/clevertondecker/europe-trip/pull/421) e [correções do review](DATA52_FINAL_REVIEW_FIXES.md).
 
 Main inicial c97d6e3d88002e1f091f3ca793abcffb82680a92. Nenhum PR DATA52 encontrado na busca inicial. Escopo: um draft, Strasbourg e Mulhouse, duas pessoas, 59 noites, sem alterar plano oficial. Fixture pública REC12 (13 destinos) preservada; janela sintética 19/09–17/11/2027. Não equiparar à tela privada de 15 destinos. Não confundir a janela histórica DATA51A (29/09–27/11) com a janela DATA52.
 

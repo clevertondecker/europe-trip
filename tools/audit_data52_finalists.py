@@ -15,6 +15,7 @@ from tools.audit_data51c1_directed_logistics import (
     admission_catalog, admission_path,
 )
 from tools.audit_data51c2a_practical_trip_readiness import audit
+from data52_research_manifest import load_manifest, count_status
 
 BASES = ("strasbourg", "mulhouse")
 # Anonymous synthetic stay matching the dates shown in the requested comparison.
@@ -22,11 +23,13 @@ BASES = ("strasbourg", "mulhouse")
 STAY = {"departure_date": "2027-09-19", "italy_days": 0, "total_days": 60}
 
 
-def pending_pairs(rows, ledger, catalog):
+def pending_pairs(rows, ledger, catalog, data52_attempts=()):
     """One directed research candidate per canonical pair, never an admission."""
     ledger_state(ledger)
     history = defaultdict(list)
     for attempt in ledger["attempts"]:
+        history[pair(attempt["origin_id"], attempt["destination_id"])].append(attempt)
+    for attempt in data52_attempts:
         history[pair(attempt["origin_id"], attempt["destination_id"])].append(attempt)
     pending = {}
     for row in rows:
@@ -60,6 +63,7 @@ def pending_pairs(rows, ledger, catalog):
 def run(*, revision, paris_mandatory=False):
     source = run_audit(revision=revision, paris_mandatory=paris_mandatory)
     ledger = json.loads(DEFAULT_LEDGER.read_text(encoding="utf-8"))
+    manifest = load_manifest()
     selected, contexts = read_internal_evidence()
     documentary = [r for r in bilateral_report(source) if r["base_id"] in BASES]
     practical = audit(source, selected=selected, contexts=contexts, ledger=ledger)
@@ -110,7 +114,9 @@ def run(*, revision, paris_mandatory=False):
             "stay": economic["basket"], "cities": cities,
             "common_logistics": common_baskets(practical_rows),
             "common_fares": common_fare_scope(fare["cities"]),
-            "pending_documentary_pairs": pending_pairs(documentary, ledger, admission_catalog()),
+            "pending_documentary_pairs": pending_pairs(documentary, ledger, admission_catalog(), manifest["logistics_attempts"]),
+            "research_accounting": count_status(),
+            "research_inventory_complete": manifest["complete_attempt_inventory"],
             "official_plan_modified": False, "valid_for_2027": False,
             "limitations": [
                 "Public REC12 fixture differs from the 15-destination private screenshot.",
@@ -136,7 +142,9 @@ def summary(report):
                 "coworking_late_alternatives": sum(r["late_work_compatible"] for r in c["routine"]["coworking_alternatives"]),
                 } for b,c in report["cities"].items()},
             "common_fares": report["common_fares"],
-            "pending_documentary_pairs": report["pending_documentary_pairs"]}
+            "pending_documentary_pairs": report["pending_documentary_pairs"],
+            "research_accounting": report["research_accounting"],
+            "research_inventory_complete": report["research_inventory_complete"]}
 
 
 def main():

@@ -102,6 +102,8 @@ def _validate_direct_gtfs_capture(item):
               "arrival_seconds", "route_type", "service_date"}
     if not isinstance(capture, dict) or set(capture) != fields:
         raise ValueError("Incomplete direct GTFS capture")
+    from data52_research_manifest import validate_retained_direct
+    validate_retained_direct(capture)
     feed = capture["feed"]
     formats = {
         "sncf": ("https://transport.data.gouv.fr/datasets/horaires-sncf",
@@ -294,6 +296,8 @@ def validate_official_multimodal(row, evidence):
                     and any((j["base_id"], j["destination_id"]) == key for j in c["journeys"])]
         require(len(captures) == 1)
         evidence = captures[0]
+        from data52_research_manifest import validate_retained_riquewihr
+        validate_retained_riquewihr(evidence)
         require(evidence["source_url"] == "https://transport.data.gouv.fr/resources/83634"
                 and evidence["final_url"] == "https://tsi.grandest2.cityway.fr/ftp/opendata/REGION_GRANDEST.gtfs.zip"
                 and re.fullmatch(r"[0-9a-f]{64}", evidence["raw_gtfs_sha256"])

@@ -16,20 +16,7 @@ from tools.audit_data51c1_directed_logistics import (
 )
 
 
-# Keep the completed DATA51C1 cohort fixed while DATA52 separately measures
-# the later admissions. Do not remove any historical admission.
-def data51c1_sources(research):
-    sources = deepcopy(load_economic_sources(research))
-    for key in (("obernai", "strasbourg"), ("strasbourg", "mulhouse"),
-                ("riquewihr", "mulhouse"), ("riquewihr", "strasbourg"),
-                ("lauterbrunnen", "mulhouse"), ("lauterbrunnen", "strasbourg"),
-                ("amsterdam", "mulhouse"), ("amsterdam", "strasbourg"),
-                ("haut_koenigsbourg", "mulhouse"), ("haut_koenigsbourg", "strasbourg"),
-                ("vianden", "mulhouse"), ("vianden", "strasbourg")):
-        row = sources["rec06"]["by_pair"].get(key)
-        if row and row.get("notes", "").startswith("DATA52:"):
-            del sources["rec06"]["by_pair"][key]
-    return sources
+from tools.data52_test_cohort import data51c1_sources
 
 
 class Data51c1FinalReviewTest(TestCase):

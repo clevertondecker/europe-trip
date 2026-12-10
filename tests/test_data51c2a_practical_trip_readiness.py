@@ -3,7 +3,7 @@ from copy import deepcopy
 import json
 from unittest import TestCase
 from unittest.mock import patch
-from test_data51c1_final_review import data51c1_sources
+from tools.data52_test_cohort import data51c1_sources, without_data52
 
 from tools.audit_data51a_decision_readiness import run_audit, encode
 from tools.audit_data51c1_directed_logistics import bilateral_report, DEFAULT_LEDGER
@@ -125,14 +125,7 @@ class PracticalEffortTests(TestCase):
         # This is the historical DATA51C2A checkpoint; DATA52 tests measure live deltas.
         with patch("tools.audit_data51a_decision_readiness.load_economic_sources", side_effect=data51c1_sources):
             source=run_audit(revision="data51c2a",paris_mandatory=True)
-        selected = {key: row for key, row in selected.items()
-                    if not (key in {("obernai", "strasbourg"), ("strasbourg", "mulhouse"),
-                                    ("riquewihr", "mulhouse"), ("riquewihr", "strasbourg"),
-                ("lauterbrunnen", "mulhouse"), ("lauterbrunnen", "strasbourg"),
-                ("amsterdam", "mulhouse"), ("amsterdam", "strasbourg"),
-                ("haut_koenigsbourg", "mulhouse"), ("haut_koenigsbourg", "strasbourg"),
-                ("vianden", "mulhouse"), ("vianden", "strasbourg")}
-                            and row.get("notes", "").startswith("DATA52:"))}
+        selected = without_data52(selected)
         before=encode(source)
         report=audit(source,selected=selected,contexts=contexts,ledger=ledger)
         self.assertEqual(encode(source),before)
