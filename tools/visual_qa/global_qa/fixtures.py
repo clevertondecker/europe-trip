@@ -5,7 +5,7 @@ No financial values, transport evidence, booking or official data are synthesize
 FIXTURES=("filled","empty","partial","grouped","dense")
 WISHES=("paris","colmar","basel","strasbourg","obernai","wengen","interlaken")
 # A controlled 16-destination European scope resembling the reported screen.
-DENSE_WISHES=(*WISHES,"lauterbrunnen","freiburg","nancy","metz","lille","luxembourg","brussels","bruges","bern")
+DENSE_WISHES=(*WISHES,"lauterbrunnen","freiburg","nancy","metz","lille","luxembourg","brussels","bruges","riquewihr")
 
 def build_fixture(name):
     from trip_plan_model import new_plan, validate_plan
