@@ -118,6 +118,16 @@ def direction(ref, selected=None, contexts=(), limits=LIMITS):
         from rec06_data52_multimodal import KIND, validate_multimodal_composition
         if selected.get("kind") == KIND and qualified(ref):
             extra["multimodal_composition"] = validate_multimodal_composition(selected)
+        if qualified(ref) and str(selected.get("composition_id", "")).startswith("data53-gtfs-"):
+            from rec06_base_research_model import composed_rail_detail
+            extra["rail_composition"] = composed_rail_detail(selected)
+            extra["sample_departure"] = sample["departure_local"]
+            extra["sample_arrival"] = sample["arrival_local"]
+            if sample["departure_local"] < "12:00":
+                alerts.add("morning_return_sample")
+        if (qualified(ref) and "oeschinen" in pair(ref["origin_id"], ref["destination_id"])
+                and "Kandersteg" in (selected.get("origin_station"), selected.get("destination_station"))):
+            alerts.add("kandersteg_station_not_lake")
         if review.get("concordance") == "same_duration_shared_operator_feed":
             alerts.add("shared_feed_not_independent")
         if selected.get("connection_review"):

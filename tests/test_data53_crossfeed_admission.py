@@ -83,3 +83,38 @@ class Data53CrossfeedTest(TestCase):
         with patch.dict(CAPTURES, {"ic2810": {**CAPTURES["ic2810"], "artifact_id": 16455737633}}):
             with self.assertRaises(ValueError):
                 validate_crossfeed(early)
+
+
+    def test_practical_projection_and_visible_caveats(self):
+        from practical_trip_comparison_model import direction
+        from practical_trip_comparison_ui import _direction_html, _render_rail_composition
+        rows = load_rec06()["by_pair"]
+        def project(pair):
+            row=rows[pair]
+            ref={"origin_id":pair[0], "destination_id":pair[1], "status":"indicative",
+                 "minutes":row["duration_min"], "source_url":row["source_url"],
+                 "origin_station":row["origin_station"], "destination_station":row["destination_station"],
+                 "duration_kind":row["duration_kind"], "service_date":row["service_date"],
+                 "mode":"rail", "scope":"station_named_in_route_page"}
+            return direction(ref,row)
+        early=project(("bruges_be","colmar"))
+        late=project(("bruges_be","metz"))
+        self.assertIn("morning_return_sample",early["alerts"])
+        self.assertNotIn("morning_return_sample",late["alerts"])
+        self.assertIn("11:11",_direction_html(early,"inbound"))
+        self.assertIn("amostra matinal",_direction_html(early,"inbound"))
+        self.assertNotIn("amostra matinal",_direction_html(late,"inbound"))
+        for pair, role in ((("colmar","oeschinen"),"outbound"), (("oeschinen","colmar"),"inbound")):
+            selected=project(pair)
+            self.assertIn("kandersteg_station_not_lake",selected["alerts"])
+            self.assertIn("não o lago",_direction_html(selected,role))
+        self.assertEqual(early["details"]["sample_arrival"],"18:51")
+        self.assertFalse(early["operational_return_verified"])
+        with patch("practical_trip_comparison_ui.st") as st:
+            seen={rows["bruges_be","colmar"]["source_url"]}
+            _render_rail_composition(early["details"]["rail_composition"],"Colmar",seen)
+            captions=" ".join(str(c) for c in st.caption.call_args_list)
+            self.assertIn("TGV INOUI 9874",captions)
+            self.assertIn("Espera: 69 min",captions)
+            self.assertIn("sem confirmação para 2027",captions)
+            self.assertEqual(len(seen),2)
