@@ -1502,3 +1502,36 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 .st-key-ux138a_cost_scope [data-testid="stCaptionContainer"]{line-height:1.5}
 .st-key-ux138a_cost_scope [data-testid="stCaptionContainer"] p{margin:0}
 @media(max-width:760px){.ux137c-routine-card{padding:12px}.st-key-ux138a_cost_scope{padding:10px}}
+
+/* UX138A: the comparison shell must not inherit the legacy forced-light
+   surfaces while Streamlit is rendering light foreground text. Scope to
+   the active comparison tabs; the rest of the app retains its styling. */
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area){
+ background:transparent!important;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"]{
+ background:transparent!important;border-color:color-mix(in srgb,currentColor 18%,transparent)!important;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stExpander"]{
+ background:transparent!important;border-color:color-mix(in srgb,currentColor 22%,transparent)!important;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] .sidebar-brand strong,
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] .sidebar-brand span,
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stMain"] :is(h1,h2,h3,h4,h5,h6){
+ color:inherit!important;
+}
+/* The logistics matrix has explicitly light, opaque sticky surfaces.
+   Keep its documentary cells legible in either browser theme, including
+   the sticky destination column and semantic status labels. */
+.ux137c-logistics-matrix .ux97-table{background:#fff;color:#193e53}
+.ux137c-logistics-matrix .ux97-table tbody td{color:#193e53}
+.ux137c-logistics-matrix .ux97-table tbody td .ux97-cell-note{color:#536d7c}
+.ux138a-highlight-body .ux138a-delta{color:inherit!important}
+@media(prefers-color-scheme:dark){
+ .ux137c-logistics-matrix .ux97-table{color-scheme:dark;background:#18242d;color:#e6edf3}
+ .ux137c-logistics-matrix .ux97-table thead th{background:#263640;color:#e6edf3;border-color:#43535f}
+ .ux137c-logistics-matrix .ux97-table tbody td{background:#18242d;color:#e6edf3;border-color:#43535f}
+ .ux137c-logistics-matrix .ux97-table tbody td:first-child{background:#18242d}
+ .ux137c-logistics-matrix .ux97-table tbody tr:nth-child(even) td{background:#202c36}
+ .ux137c-logistics-matrix .ux97-table :is(.ux97-destination,.ux97-cell-time,.ux97-cell-note){color:#e6edf3!important}
+}

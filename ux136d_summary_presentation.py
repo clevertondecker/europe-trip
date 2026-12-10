@@ -115,7 +115,7 @@ STYLE="""<style>
 @container (max-width:370px){.ux136d-summary .ux136e-cost-grid{grid-template-columns:minmax(0,1fr);gap:8px}}
 
 @container (max-width:680px){.ux136d-summary .ux136d-city{flex-basis:100%;min-width:0}.ux136d-summary .ux138a-method{grid-template-columns:minmax(0,1fr);gap:8px}}
-@media(max-width:760px){.ux136d-summary .ux136d-city{padding:12px;flex-basis:100%;min-width:0}.ux136d-tradeoffs .ux136e-panel{padding:12px}.ux136d-pending .ux136d-line{grid-template-columns:minmax(0,1fr);gap:4px}.ux136d-summary .ux138a-method{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.ux136d-summary .ux136d-city{padding:10px 12px;gap:5px;flex-basis:100%;min-width:0}.ux136d-summary .ux136d-kpis,.ux136d-summary .ux136e-cost-grid{gap:7px;padding-top:6px;margin-top:0}.ux136d-summary .ux136d-work{padding-top:5px}.ux136d-summary .ux136d-number{font-size:1.8rem}.ux136d-summary .ux136d-name{font-size:1.16rem}.ux136d-tradeoffs .ux136e-panel{padding:10px 12px}.ux136d-pending .ux136d-line{padding:8px 0}.ux136d-tradeoffs .ux136e-panel{padding:12px}.ux136d-pending .ux136d-line{grid-template-columns:minmax(0,1fr);gap:4px}.ux136d-summary .ux138a-method{grid-template-columns:minmax(0,1fr)}}
 </style>"""
 
 

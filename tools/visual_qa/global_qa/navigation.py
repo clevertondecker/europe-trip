@@ -437,6 +437,34 @@ def open_scenario(page, scenario):
         caveat=main.locator(".st-key-ux137d_comparison_caveat")
         expect(caveat).to_have_count(1)
         expect(caveat.get_by_text("Os dados mostram mínimos de ida pesquisados. Retorno, última milha, horários e custos de 2027 não confirmados.",exact=True)).to_be_visible()
+    if scenario.subtab and page.evaluate("matchMedia('(prefers-color-scheme: dark)').matches"):
+        # Paired dark screenshots exposed white-on-white text that the
+        # previous overflow-only gate could not detect. Measure actual
+        # composited backgrounds for representative visible text.
+        contrast=page.evaluate("""() => {
+            const selectors=['.ux136d-name','.ux138a-highlight-title','.ux138a-direction-label',
+                '.ux138a-duration strong','.ux137c-routine-card h3','.ux137c-routine-card dd',
+                '.st-key-ux138a_cost_scope [data-testid="stCaptionContainer"] p',
+                '[data-testid="stSidebar"] [data-testid="stExpander"] summary p'];
+            const rgba=s=>s.match(/[\\d.]+/g)?.map(Number);
+            const blend=(front,back)=>front.slice(0,3).map((v,i)=>v*(front[3]??1)+back[i]*(1-(front[3]??1)));
+            const lum=rgb=>rgb.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4})
+                .reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+            const results=[];
+            for(const selector of selectors){
+                for(const el of [...document.querySelectorAll(selector)].filter(e=>e.getClientRects().length&&e.innerText.trim()).slice(0,4)){
+                    const ancestors=[];for(let p=el;p;p=p.parentElement)ancestors.unshift(p);
+                    let bg=[255,255,255];
+                    for(const p of ancestors){const c=rgba(getComputedStyle(p).backgroundColor);if(c&&c.length>=3)bg=blend(c,bg);}
+                    const fg=blend(rgba(getComputedStyle(el).color),bg);
+                    const l=[lum(fg),lum(bg)].sort((a,b)=>a-b);
+                    results.push({selector,text:el.innerText.slice(0,90),ratio:(l[1]+.05)/(l[0]+.05)});
+                }
+            }
+            return results;
+        }""")
+        if not contrast or any(x["ratio"]<4.5 for x in contrast):
+            raise AssertionError(f"UX138A dark contrast: {contrast}")
     if scenario.id in {"comparison-dense-two","comparison-dense-three"}:
         cards=main.locator(".ux136d-city")
         expect(cards).to_have_count(scenario.base_count)
