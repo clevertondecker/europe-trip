@@ -361,6 +361,33 @@ def open_scenario(page, scenario):
         settled(page)
         # Recheck the exact ordered sequence after the app settles.
         expect(days).to_have_text(expected,timeout=30_000)
+    if scenario.id=="finance":
+        subtotal=main.locator(".st-key-fin06b2_total").filter(visible=True)
+        kpis=main.locator(".st-key-fin06b2_kpis").filter(visible=True)
+        expect(subtotal.get_by_test_id("stMetricValue")).to_have_count(1)
+        expect(kpis.locator(".journey-stat__value")).to_have_count(3)
+        for label in ("Despesas sem reserva","Reserva de emergência","Caução reembolsável"):
+            expect(kpis.get_by_text(label,exact=True)).to_be_visible()
+        expenses=main.locator(".st-key-fin06b2_expenses")
+        rows=expenses.locator(".fin06b2-expense")
+        expect(rows.first).to_be_visible()
+        expect(expenses.locator(".ux137f-money")).to_have_count(rows.count())
+        expect(expenses.locator(".fin06b2-meta")).to_have_count(rows.count())
+        for key in ("flight","italy","food","housing","outings"):
+            expect(expenses.locator(".st-key-fin06b1_card_"+key).get_by_role("button")).to_be_visible()
+    if scenario.id=="quotes":
+        # The heading alone could be rendered before the destination content.
+        # Require the actual housing references, not a transient dashboard DOM.
+        cards=main.locator(".ux137f-quote-list .ux137f-quote-card")
+        expect(cards.first).to_be_visible(timeout=30_000)
+        count=main.get_by_text(re.compile(r"^\d+ referências em ")).filter(visible=True)
+        expect(count).to_have_count(1)
+        expected=int(count.inner_text().split()[0])
+        expect(cards).to_have_count(expected)
+        expect(main.locator(".ux137f-quote-list .ux137f-money")).to_have_count(2*expected)
+        expect(main.locator(".st-key-ux137f_quote_detail").get_by_role("combobox")).to_be_visible()
+        settled(page)
+        expect(cards).to_have_count(expected)
     if scenario.id=="italy-review":
         wait_for_italy_editor(page,applied=True)
         expect(main.locator(".st-key-italy_starter_confirm").get_by_role("button")).to_be_enabled()

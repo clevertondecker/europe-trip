@@ -9,12 +9,12 @@ READABILITY = r"""() => {
     component: el.closest('[class*="st-key-"]')?.className || el.className || el.tagName,
     box: rect(el.getBoundingClientRect()), observed});
   if (main.scrollWidth > main.clientWidth + tolerance) record('main-overflow', main, '', {width:main.clientWidth,scrollWidth:main.scrollWidth});
-  const targets = new Set(main.querySelectorAll('button, .journey-stat__value, [data-testid="stMetricValue"], [class*="st-key-ux53_row_destinations_"] strong, [class*="st-key-ux53_row_destinations_"] summary'));
+  const targets = new Set(main.querySelectorAll('button, .journey-stat__value, .ux137f-money, [data-testid="stMetricValue"], [class*="st-key-ux53_row_destinations_"] strong, [class*="st-key-ux53_row_destinations_"] summary'));
   let measured = 0;
   for (const el of targets) {
     if (!visible(el) || !el.innerText.trim()) continue;
     measured++;
-    const money = el.matches('.journey-stat__value,[data-testid="stMetricValue"]');
+    const money = el.matches('.journey-stat__value,.ux137f-money,[data-testid="stMetricValue"]');
     const button = el.matches('button');
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let node;

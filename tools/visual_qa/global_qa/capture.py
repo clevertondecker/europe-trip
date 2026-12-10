@@ -98,6 +98,13 @@ def capture(browser,url,output,scenario,profile):
         page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
         row["diagnostics"]=inspect(page)
         row["diagnostics"]["readability"]=inspect_readability(page)
+        if scenario.id in {"finance","quotes"}:
+            critical=[issue for issue in row["diagnostics"]["readability"]["issues"]
+                      if issue.get("kind") in ("split-number","clipped-text")
+                      and any(key in issue.get("component","") for key in
+                              ("fin06b2_total","fin06b2_kpis","fin06b2_row_","ux137f_quote_list","ux137f_quote_detail"))]
+            if critical:
+                row["errors"].append("UX137F financial readability: "+str(critical))
         if scenario.id in {"simulations","simulations-alternative","simulations-custom"}:
             critical=[issue for issue in row["diagnostics"]["readability"]["issues"]
                       if issue.get("kind") in ("split-number","clipped-text")

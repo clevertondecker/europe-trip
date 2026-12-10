@@ -11,11 +11,9 @@ from financial_quote_handoff import open_financial_quotes
 
 
 def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
-    st.markdown(page_header(
-        "Visão financeira", "NOSSA EUROPA 2027 · ORÇAMENTO",
-        "Quanto custará nossa viagem? Revise as despesas e as pendências do roteiro.",
-        tag="Estimativa do roteiro", variant="compact",
-    ),unsafe_allow_html=True)
+    with st.container(key="ux137f_finance_header",gap="small"):
+        st.markdown("## Visão financeira")
+        st.caption("Estimativa do roteiro · despesas e pendências.")
     official=official_budget_for_plan(data,finance_live,plan)
     from route_budget_ui import render_route_budget
     dashboard_slot = st.container(key="fin05a_dashboard")

@@ -1445,3 +1445,17 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 .ux137f-quote-values{display:flex;flex-direction:column;gap:.15rem;font-variant-numeric:tabular-nums;}
 .ux137f-quote-card small{display:block;margin-top:.2rem;line-height:1.35;}
 .st-key-ux137f_quote_detail [data-testid="stText"]{white-space:normal;overflow-wrap:normal;}
+
+/* UX137F dashboard: keep cash requirements near the canonical subtotal. */
+.st-key-ux137f_finance_header h2{padding:.15rem 0;font-size:clamp(1.35rem,2vw,1.9rem);}
+.st-key-ux137f_finance_header [data-testid="stVerticalBlock"]{gap:.25rem;}
+.ux137f-money{font-variant-numeric:tabular-nums;overflow-wrap:normal;word-break:normal;}
+.st-key-fin06b2_kpis .journey-stat__value{overflow-wrap:normal;word-break:normal;}
+@media(max-width:780px){
+ .st-key-fin06b2_kpis .ui-kpi-card{padding:8px 12px;min-height:0;gap:.5rem;}
+ .st-key-fin06b2_kpis .journey-stat__icon{display:none;}
+ .st-key-fin06b2_kpis .journey-stat__value{font-size:1.3rem;line-height:1.25;}
+ .st-key-fin06b2_kpis .journey-stat__content{gap:.15rem;}
+ .st-key-fin06b2_kpis [data-testid="stVerticalBlock"]{gap:.35rem;}
+ .st-key-fin06b2_total [data-testid="stMetricValue"]{font-size:clamp(1.55rem,6.5vw,2rem);overflow-wrap:normal;word-break:normal;}
+}

@@ -139,7 +139,7 @@ def _row_markup(report, plan, view, group, status, reference_view):
         'style="min-width:0;padding:2px 0 4px">'
         '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap">'
         f'<strong>{html_safe(title)}</strong>'
-        '<strong style="font-variant-numeric:tabular-nums">'
+        '<strong class="ux137f-money" style="font-variant-numeric:tabular-nums">'
         f'{html_safe(_amount(group))}'
         + (f' <small style="font-weight:400">· {html_safe(share)}</small>' if share else "")
         + '</strong></div>'

@@ -28,8 +28,8 @@ def reference_cards(table):
         cards.append(
             '<article class="ux137f-quote-card">'
             f'<strong>{field("Referência")} · {field("Imóvel")}</strong>'
-            f'<div class="ux137f-quote-values"><span>Original: {field("Preço original")}</span>'
-            f'<span>Valor conhecido: <b>{field("Valor conhecido")}</b></span></div>'
+            f'<div class="ux137f-quote-values"><span class="ux137f-money">Original: {field("Preço original")}</span>'
+            f'<span>Valor conhecido: <b class="ux137f-money">{field("Valor conhecido")}</b></span></div>'
             f'<small>{field("Compatibilidade")} · {field("Escopo")}</small>'
             f'<small>{field("Origem")} · consulta: {field("Consulta")}</small></article>')
     return '<div class="ux137f-quote-list">'+''.join(cards)+'</div>'

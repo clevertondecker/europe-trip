@@ -226,7 +226,15 @@ _render_housing(load_data(),plan,False,None)
                 {"cities":[{"id":"nancy","name":"Nancy"}]},[third,first,second])):
             app = AppTest.from_string(source,default_timeout=120).run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
-            prices, sources = [frame.value for frame in app.dataframe[:2]]
+            # Identify the tables by their contracts, not by render order.
+            prices = next(frame.value for frame in app.dataframe
+                          if {"Referência", "Preço original", "Valor conhecido"} <= set(frame.value.columns))
+            sources = next(frame.value for frame in app.dataframe
+                           if {"Referência", "Fonte", "Identidade"} <= set(frame.value.columns))
+            cards = next(m.value for m in app.markdown if 'class="ux137f-quote-list"' in m.value)
+            self.assertEqual(cards.count('class="ux137f-quote-card"'),len(prices))
+            for label in prices["Referência"]:
+                self.assertIn(label+" · Mesmo imóvel",cards)
             self.assertEqual(len(set(prices["Referência"])),3)
             self.assertEqual(list(prices["Referência"]),list(sources["Referência"]))
             refs = dict(zip(sources["Fonte"],sources["Referência"]))
@@ -236,7 +244,15 @@ _render_housing(load_data(),plan,False,None)
             self.assertTrue(any(option.startswith(refs["https://example.com/c"]+" · ") for option in app.selectbox(key="fin05d_selected").options))
             app.radio(key="fin05d_filter").set_value("Com preço").run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
-            prices, sources = [frame.value for frame in app.dataframe[:2]]
+            # Identify the tables by their contracts, not by render order.
+            prices = next(frame.value for frame in app.dataframe
+                          if {"Referência", "Preço original", "Valor conhecido"} <= set(frame.value.columns))
+            sources = next(frame.value for frame in app.dataframe
+                           if {"Referência", "Fonte", "Identidade"} <= set(frame.value.columns))
+            cards = next(m.value for m in app.markdown if 'class="ux137f-quote-list"' in m.value)
+            self.assertEqual(cards.count('class="ux137f-quote-card"'),len(prices))
+            for label in prices["Referência"]:
+                self.assertIn(label+" · Mesmo imóvel",cards)
             self.assertEqual(dict(zip(sources["Fonte"],sources["Referência"])),
                              {url:ref for url,ref in refs.items() if url!="https://example.com/a"})
             self.assertEqual(list(prices["Referência"]),list(sources["Referência"]))
