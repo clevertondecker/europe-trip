@@ -2,7 +2,7 @@
 from decimal import Decimal, ROUND_HALF_UP
 from collections import Counter
 from money_units import money_delta
-from unified_budget import PARTS, LIVE_MATCH, EUR_PARTS, ITALY_COMPONENT
+from unified_budget import PARTS, LIVE_MATCH, EUR_PARTS, ITALY_COMPONENT, ITALY_ESTIMATE_LABELS, normalize_italy_estimate
 
 SNAPSHOT_BASE = "França (moradia, compras, lazer)"
 RESERVE = "Reserva emergencial (incluída)"
@@ -98,12 +98,21 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
     terms=terms or {}
     reference_italy_days=scenario.get("reference_italy_days",10)
     rows=[]
-    def add(key,label,original,amount,origin=PROVISION,detail=""):
+    def add(key,label,original,amount,origin=PROVISION,detail="",**metadata):
         original=_ledger_cents(original) if original is not None else None
         amount=_ledger_cents(amount) if amount is not None else None
         rows.append({"key":key,"label":label,"original_brl":original,
                      "amount_brl":amount,"delta_brl":amount-original if amount is not None and original is not None else None,
-                     "origin":origin,"detail":detail})
+                     "origin":origin,"detail":detail,**metadata})
+    automatic_italy=result.get("italy_estimate")
+    if automatic_italy is not None:
+        automatic_italy=normalize_italy_estimate(automatic_italy)
+        if (automatic_italy["italy_days"]!=italy_days or result.get("italy_override_brl") is not None or italy is not None):
+            raise ValueError("Estimativa italiana automática incompatível com a composição")
+        subtotal=sum((_ledger_cents(v["amount_brl"]) for v in automatic_italy["components"].values()
+                      if v["amount_brl"] is not None),Decimal(0))
+        if subtotal!=_ledger_cents(result["italy_estimate_brl"]):
+            raise ValueError("Componentes italianos não reconciliados com cálculo canônico")
     source="Planilha sincronizada" if budget["source"]=="drive" else "Snapshot histórico de 2026"
     # Keep source-specific aggregation: only the exact five known local
     # categories are replaced. Other worksheet categories remain intact.
@@ -131,7 +140,16 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
             continue
         amount=_ledger_cents(item["amount"])
         delta=_ledger_cents(result.get("flight_delta",0)) if label==FLIGHT and counts[FLIGHT]==1 else Decimal(0)
-        if label==ITALY_COMPONENT and result.get("italy_override_brl") is not None:
+        if label==ITALY_COMPONENT and automatic_italy is not None:
+            for key,component in automatic_italy["components"].items():
+                add("italy_"+key,ITALY_ESTIMATE_LABELS[key],None,component["amount_brl"],
+                    "Estimativa automática" if component["amount_brl"] is not None else
+                    ("Não aplicável" if component["coverage"]=="not_applicable" else "A pesquisar"),
+                    component["reason"],category="italy",component=key,
+                    decision_origin="automatic",evidence_kind=component["evidence_kind"],
+                    coverage=component["coverage"],source=component["source"],
+                    documented_free=component["documented_free"],scope_days=italy_days)
+        elif label==ITALY_COMPONENT and result.get("italy_override_brl") is not None:
             adopted=result["italy_override_brl"]
             if not (custom and italy and italy.get("eligible") and italy.get("replacement_brl")==adopted
                     and italy["window"]["calendar_days"]==italy_days):
@@ -146,7 +164,8 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
                         f"Traslados atribuídos à verba aérea: {eur(italy['airfare_covered_sample_eur'],missing=REQUIRED)} "
                         "(declaração do usuário, sem alterar Passagens).")
             add("reference_"+str(index),"Itália (hipótese adotada)",amount,adopted,
-                "Hipótese manual + bilhetes históricos",detail)
+                "Hipótese manual + bilhetes históricos",detail,
+                category="italy",decision_origin=result.get("italy_decision_origin","manual"))
         else:
             display_label=(f"Itália (~{reference_italy_days} dias)" if label==ITALY_COMPONENT else label)
             add("reference_"+str(index),display_label,amount,amount+delta,
@@ -217,17 +236,22 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
         add("split_gap","Arredondamento entre agregados e detalhamento",split_gap,split_gap,
             "Conciliação da fonte","Diferença de apresentação em centavos.")
     total=_ledger_cents(result["total"])
-    residual=total-sum((r["amount_brl"] for r in rows),Decimal(0))
+    residual=total-sum((r["amount_brl"] for r in rows if r["amount_brl"] is not None),Decimal(0))
     if not issues and abs(residual)<=PROJECTION_ROUNDING_LIMIT:
         if residual:
             add("projection_gap","Arredondamento da projeção",0,residual,"Conciliação da projeção",
                 "Diferença em centavos; não atribuída a despesa.")
     elif residual:
         issues.append("A composição não explica integralmente o total canônico; diferença não alocada.")
-    outstanding=total-sum((r["amount_brl"] for r in rows),Decimal(0))
+    outstanding=total-sum((r["amount_brl"] for r in rows if r["amount_brl"] is not None),Decimal(0))
     pending.extend(("Preços e disponibilidade de 2027 não confirmados.",
                     "Passagens, deslocamentos entre etapas, seguro e despesas diversas: conferir escopo e cotações."))
-    if result.get("italy_override_brl") is not None:
+    if automatic_italy is not None:
+        pending.extend("Itália — "+ITALY_ESTIMATE_LABELS[key]+": "+component["reason"]
+                       for key,component in automatic_italy["components"].items()
+                       if component["coverage"] in ("partial","unknown"))
+        pending.append("Itália: estimativa automática, não adoção nem cotação de 2027; comparação histórica não certificada.")
+    elif result.get("italy_override_brl") is not None:
         pending.append("Itália: hipótese adotada, não cotação. Validar preços, atribuição de traslados e cobertura declarada.")
         if italy and italy.get("eligible"):
             pending.extend("Itália — validar: "+item for item in italy["coverage_items"])
@@ -277,4 +301,7 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
             "reference_total_brl":_ledger_cents(scenario["reported_total_brl"]),
             "days":days,"lodging_nights":result.get("lodging_nights"),
             "window":dict(window) if custom and window is not None else None,
-            "travelers":2}
+            "travelers":2,
+            **({"italy_estimate_coverage":automatic_italy["coverage"],
+                "italy_reference_brl":_ledger_cents(result["italy_reference_brl"]),
+                "italy_comparable_to_history":False} if automatic_italy is not None else {})}

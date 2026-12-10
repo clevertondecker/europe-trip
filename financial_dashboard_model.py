@@ -27,6 +27,8 @@ ZERO = Decimal("0.00")
 
 def _group(row, reference_days):
     key, label = row["key"], row["label"]
+    if row.get("category") in GROUPS:
+        return row["category"]
     if key in KEY_GROUP:
         return KEY_GROUP[key]
     if key.startswith("reference_"):
@@ -42,8 +44,12 @@ def _state(row, price_state):
     if key == "excursions":
         return {"empty": "Não selecionado", "unknown": "A pesquisar",
                 "partial": "Pesquisado parcialmente"}.get(price_state, "A pesquisar")
+    if row.get("coverage")=="not_applicable":
+        return "Não aplicável"
     if row["amount_brl"] is None:
         return "A pesquisar"
+    if row.get("decision_origin")=="automatic":
+        return "Estimativa automática parcial" if row.get("coverage")=="partial" else "Estimativa automática"
     if key == "reserve":
         return "Reserva incluída"
     if key in ("covered_fees", "source_gap", "split_gap", "projection_gap"):
@@ -72,7 +78,8 @@ def dashboard_projection(report):
         states = tuple(dict.fromkeys(_state(row, report["price_state"]) for row in rows))
         known = sum((money_delta(row["amount_brl"]) for row in rows
                      if row["amount_brl"] is not None), ZERO)
-        missing = any(row["amount_brl"] is None for row in rows) or (
+        missing = any((row["amount_brl"] is None and row.get("coverage")!="not_applicable")
+                      or row.get("coverage")=="partial" for row in rows) or (
             key == "outings" and report["price_state"] == "unknown")
         no_selection = key == "outings" and report["price_state"] == "empty"
         negative = sum((money_delta(row["amount_brl"]) for row in rows
@@ -157,7 +164,13 @@ def _insights(report, groups):
                      if expense_pending else "O aluguel já usa uma hipótese.") + deposit_note,
                     "Em Simulações, abra Pesquisar e utilizar referências de hospedagem e confira as condições.")
 
-    if not report["italy_hypothesis_adopted"]:
+    if report.get("italy_decision_origin")=="automatic":
+        coverage=report.get("italy_estimate_coverage")
+        add("italy", 1 if coverage!="complete" else 3, "Revisar estimativa da Itália",
+            "Estimativa automática do roteiro; "+("há componentes não quantificados." if coverage!="complete"
+                                                else "validar preços e condições para 2027."),
+            "Confira os componentes e suas fontes; personalize a hipótese se necessário.")
+    elif not report["italy_hypothesis_adopted"]:
         days = report["italy_days"]
         reference = report["italy_reference_days"]
         add("italy", 0 if days != reference else 2, "Revisar custos da Itália",
