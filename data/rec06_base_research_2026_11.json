@@ -11405,6 +11405,62 @@
       "valid_for_2027": false,
       "return_verified": false,
       "notes": "DATA53: composição documental vespertina de GTFS oficiais Swiss/SNCF, linhas originais revisadas em run 48639797464. Não confirma mínimo, operação, frequência, retorno pós-passeio, conexão protegida, tarifa ou validade em 2027."
+    },
+    {
+      "base_id": "bruges_be",
+      "destination_id": "colmar",
+      "direction_scope": "destination_to_base",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 460,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://mobilitydatabase.org/feeds/gtfs/mdb-3677",
+      "checked_at": "2026-12-10",
+      "service_date": "2026-12-20",
+      "origin_station": "Bruges",
+      "destination_station": "Colmar",
+      "composition_id": "data53-gtfs-bruges_be-colmar-2026-12-20",
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "11:11",
+        "arrival_local": "18:51",
+        "duration_min": 460,
+        "transfers": 2
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA53: composição documental SNCB/SNCF (run 48646968276). Saída antecipada pela manhã; não é retorno após um dia completo de visita. Baldeações de 69 min em Bruxelles-Midi e 44 min em Strasbourg. Não confirma mínimo geral, operação, conexão protegida, tarifa ou validade em 2027."
+    },
+    {
+      "base_id": "bruges_be",
+      "destination_id": "metz",
+      "direction_scope": "destination_to_base",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 344,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://mobilitydatabase.org/feeds/gtfs/mdb-3677",
+      "checked_at": "2026-12-10",
+      "service_date": "2026-12-20",
+      "origin_station": "Bruges",
+      "destination_station": "Metz",
+      "composition_id": "data53-gtfs-bruges_be-metz-2026-12-20",
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "15:11",
+        "arrival_local": "20:55",
+        "duration_min": 344,
+        "transfers": 2
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA53: composição documental SNCB/SNCF (run 48646968276). Saída à tarde via Bruxelles-Midi e Luxembourg; baldeações de 24 e 22 min. Não confirma mínimo geral, operação, conexão protegida, tarifa ou validade em 2027."
     }
   ],
   "housing": [

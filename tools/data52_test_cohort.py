@@ -12,7 +12,8 @@ DATA53_PAIRS = {("colmar", "wengen"), ("metz", "lauterbrunnen"),
                 ("colmar", "oeschinen"), ("metz", "oeschinen"),
                 ("oeschinen", "mulhouse"), ("oeschinen", "colmar"),
                 ("oeschinen", "strasbourg"), ("oeschinen", "metz"),
-                ("wengen", "colmar"), ("lauterbrunnen", "metz")}
+                ("wengen", "colmar"), ("lauterbrunnen", "metz"),
+                ("bruges_be", "colmar"), ("bruges_be", "metz")}
 
 
 def data52_sources(research):

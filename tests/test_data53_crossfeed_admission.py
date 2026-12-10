@@ -7,6 +7,8 @@ from rec06_data52_crossfeed import validate_crossfeed
 from rec06_data53_crossfeed import CAPTURES, CONNECTIONS
 
 EXPECTED = {
+    ("bruges_be", "colmar"): (460, 2),
+    ("bruges_be", "metz"): (344, 2),
     ("oeschinen", "mulhouse"): (209, 2),
     ("oeschinen", "colmar"): (230, 2),
     ("oeschinen", "strasbourg"): (265, 2),
@@ -59,3 +61,25 @@ class Data53CrossfeedTest(TestCase):
         with patch.dict(CAPTURES, {"rack366": {**CAPTURES["rack366"], "trip_id": "unreviewed"}}):
             with self.assertRaises(ValueError):
                 validate_crossfeed(rows["wengen", "colmar"])
+
+    def test_belgian_calendar_and_transfer_boundaries(self):
+        rows = load_rec06()["by_pair"]
+        for pair, expected, departure in (
+                (("bruges_be", "colmar"), [69, 44], "11:11"),
+                (("bruges_be", "metz"), [24, 22], "15:11")):
+            row = rows[pair]
+            detail = composed_rail_detail(row)
+            self.assertEqual([c["wait_min"] for c in detail["connections"]], expected)
+            self.assertEqual(row["service_sample"]["departure_local"], departure)
+        early = rows["bruges_be", "colmar"]
+        self.assertIn("Saída antecipada pela manhã", early["notes"])
+        with patch.dict(CONNECTIONS, {("ic2810", "tgv9874_be"): ("Bruxelles-Midi", "brussels", 70, None)}):
+            with self.assertRaises(ValueError):
+                validate_crossfeed(early)
+        with patch.dict(CAPTURES, {"ic2810": {**CAPTURES["ic2810"],
+                "calendar": ("gc:nmbssncb:015103", "20261207", "20270930", "0000000", ())}}):
+            with self.assertRaises(ValueError):
+                validate_crossfeed(early)
+        with patch.dict(CAPTURES, {"ic2810": {**CAPTURES["ic2810"], "artifact_id": 16455737633}}):
+            with self.assertRaises(ValueError):
+                validate_crossfeed(early)
