@@ -119,7 +119,7 @@ def composition_id(origin, dest):
     return f"data52-gtfs-{origin}-{dest}-{DAY}"
 
 def is_reviewed_crossfeed(row):
-    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-"))
+    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-"))
 
 def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None):
     feeds = FEEDS if feeds is None else feeds
@@ -150,6 +150,11 @@ def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None):
 
 def validate_crossfeed(row):
     """Bind a REC06 row to the exact reviewed sample; fail closed."""
+    if str(row.get("composition_id", "")).startswith("data54-gtfs-"):
+        import rec06_data54_crossfeed as registry
+        return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,
+                                  registry.composition_id, feeds=registry.FEEDS, stops=registry.STOPS,
+                                  rack_trip=registry.RACK_TRIP)
     if str(row.get("composition_id", "")).startswith("data53-gtfs-"):
         import rec06_data53_crossfeed as registry
         return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,
