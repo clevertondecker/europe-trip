@@ -981,7 +981,10 @@ def render_stay_scenarios(projection,plan=None):
                         row=summary["rows"][base]
                         st.caption("Caução separada: "+eur(row["deposit_eur"],missing="Pendente")
                                    +f' · {len(row["missing_categories"])} rubricas pendentes')
-            render_scope(summary,bases)
+            # Presentation grouping only: keep the original scope messages and
+            # their order, with the partial-cost caveat continuously visible.
+            with st.container(key="ux138a_cost_scope"):
+                render_scope(summary,bases)
             if amounts and len(amounts)>1:
                 spread=round(max(amounts.values())-min(amounts.values()),2)
                 st.caption("Diferença entre menor e maior subtotal equivalente: "+eur(spread,missing="Pendente")+".")

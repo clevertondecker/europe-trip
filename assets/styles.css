@@ -1483,3 +1483,22 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 .ux137c-routine{display:flex;flex-wrap:wrap;gap:12px}
 .ux137c-routine-card{flex:1 1 280px;min-width:min(100%,280px)}
 @media(max-width:760px){.ux137c-routine-card{flex-basis:100%;min-width:0}}
+
+/* UX138A round 2: give only the comparison workspace extra horizontal room.
+   Avoid changing the global page width or other feature modules. */
+@media(min-width:1800px){
+ .block-container:has(.ux136d-summary),
+ .block-container:has(.ux137c-logistics-matrix),
+ .block-container:has(.ux137c-routine),
+ .block-container:has(.st-key-ux136bc_cost_cards){max-width:1920px}
+}
+.ux137c-routine-card{background:rgba(128,140,151,.035);border-color:rgba(128,140,151,.38);padding:16px 18px}
+.ux137c-routine-card h3{font-size:1.16rem!important;font-weight:750;color:inherit!important;margin-bottom:10px}
+.ux137c-routine-card dl>div{border-color:rgba(128,140,151,.25);padding:9px 0}
+.ux137c-routine-card dt{font-size:.82rem;font-weight:650;color:inherit}
+.ux137c-routine-card dd{font-size:.94rem;line-height:1.45;color:inherit;margin-top:3px}
+.st-key-ux138a_cost_scope{border:1px solid rgba(128,140,151,.35);border-radius:10px;padding:10px 14px}
+.st-key-ux138a_cost_scope [data-testid="stVerticalBlock"]{gap:.4rem}
+.st-key-ux138a_cost_scope [data-testid="stCaptionContainer"]{line-height:1.5}
+.st-key-ux138a_cost_scope [data-testid="stCaptionContainer"] p{margin:0}
+@media(max-width:760px){.ux137c-routine-card{padding:12px}.st-key-ux138a_cost_scope{padding:10px}}

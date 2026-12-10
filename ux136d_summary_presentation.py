@@ -95,7 +95,25 @@ STYLE="""<style>
 .ux138a-pending-list{margin:4px 0;padding-left:1.15rem}
 .ux138a-pending-list li+li{margin-top:6px}
 .ux138a-pending-list li>span{display:block}
-@container (min-width:1100px){.ux136d-summary .ux136d-city{flex-basis:calc(33.333% - 12px)}}
+/* Keep three comparable cities in one row when there is genuinely room.
+   Two and four cities retain the two-column layout; five wrap 3+2. */
+@container (min-width:900px){
+ .ux136d-summary .ux136d-grid:has(> :nth-child(3):last-child) .ux136d-city,
+ .ux136d-summary .ux136d-grid:has(> :nth-child(5):last-child) .ux136d-city{flex-basis:calc(33.333% - 12px);min-width:0}
+}
+.ux136d-summary .ux138a-essential-limits{font-size:.85rem;line-height:1.45;margin:8px 0}
+.ux138a-method-disclosure{border:1px solid rgba(128,140,151,.35);border-radius:9px;padding:9px 12px;margin-top:6px}
+.ux138a-method-disclosure>summary{cursor:pointer;font-weight:650;font-size:.9rem;line-height:1.4}
+.ux138a-method-disclosure>summary:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:2px}
+.ux136d-summary .ux138a-method{margin-top:8px}
+.ux136d-summary .ux136d-city .ux136d-money{font-size:clamp(.98rem,1.8cqi,1.12rem)}
+.ux136d-tradeoffs .ux136e-secondary{align-items:start}
+.ux136d-tradeoffs .ux136e-panel-title{margin-bottom:7px}
+.ux136d-tradeoffs .ux138a-pair-caution{border-left:0;padding-left:0}
+.ux138a-pair-amounts>div{padding:6px 0;border-top:1px solid rgba(128,140,151,.25)}
+.ux138a-pair-amounts span{font-size:.83rem}
+@container (max-width:370px){.ux136d-summary .ux136e-cost-grid{grid-template-columns:minmax(0,1fr);gap:8px}}
+
 @container (max-width:680px){.ux136d-summary .ux136d-city{flex-basis:100%;min-width:0}.ux136d-summary .ux138a-method{grid-template-columns:minmax(0,1fr);gap:8px}}
 @media(max-width:760px){.ux136d-summary .ux136d-city{padding:12px;flex-basis:100%;min-width:0}.ux136d-tradeoffs .ux136e-panel{padding:12px}.ux136d-pending .ux136d-line{grid-template-columns:minmax(0,1fr);gap:4px}.ux136d-summary .ux138a-method{grid-template-columns:minmax(0,1fr)}}
 </style>"""
@@ -208,15 +226,23 @@ def summary_cards_html(bases,names,facts,preview,samples,origins,work,*,work_ava
                    for key,name,color in DISTRIBUTION if key!="local")
     axis=(f'Escala comum de moradia: € 0 – {eur(upper,missing="Pendente")}. ' if upper else
           "Faixa pontual de € 0. " if any((ranges or {}).get(b,{}).get("stay_range_eur") for b in bases) else "")
+    # Keep interpretation-critical limits visible; only the full scope,
+    # scale and methodology are progressively disclosed.
+    partial=preview is not None and scope_label(preview,bases)!="Cesta hipotética equivalente"
+    limits=("Despesas parciais; omissões podem inverter a diferença. " if partial else
+            "Estimativas indisponíveis; sem conclusão sobre custos. " if preview is None else
+            "Cesta hipotética, não preço garantido. ")
+    limits+="Moradia: amostras, não cotação. Proximidade e retorno não confirmam bate-volta; pernoites não programados."
     return (STYLE+'<section class="ux136d-summary"><div class="ux136d-common">'+safe(label)+
         ' · comparação das cidades selecionadas</div><div class="ux136d-grid">'+''.join(cards)+
         '</div><div class="ux136d-legend">'+legend+'</div>'+
-        '<div class="ux138a-method">'+
+        '<p class="ux138a-essential-limits">'+safe(limits)+'</p>'+
+        '<details class="ux138a-method-disclosure"><summary>Escopo, metodologia e limitações</summary><div class="ux138a-method">'+
         '<div><strong>Despesas · escopo e limites</strong>'+
         _field("financial_scope",_scope_text(preview,bases),"div","ux136d-common")+'</div>'+
         '<div><strong>Moradia · amostras</strong>'+
         _field("housing_scope",axis+"Amostras de aluguel, pró-rata de 30 noites; não cotação nem preço de mercado em 2027. Não somar à cesta.","div","ux136d-common")+'</div>'+
-        '<div><strong>Logística · limites</strong><div class="ux136d-common">Proximidade e referências de retorno não confirmam bate-volta; candidatos a pernoite não são noites programadas.</div></div></div></section>')
+        '<div><strong>Logística · limites</strong><div class="ux136d-common">Proximidade e referências de retorno não confirmam bate-volta; candidatos a pernoite não são noites programadas.</div></div></div></details></section>')
 
 
 def _line(label,html):

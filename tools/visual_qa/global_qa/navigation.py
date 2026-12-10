@@ -449,10 +449,27 @@ def open_scenario(page, scenario):
             local=card.locator('[data-field="local"]').inner_text()
             if int(near.split("/")[1])+int(local.split()[0])!=16:
                 raise AssertionError("Dense fixture did not reproduce the 16-destination scope")
+        # Verify actual disclosure interaction, not merely the presence of
+        # hidden HTML. The baseline keeps the old, fully visible presentation.
+        limits=main.locator(".ux138a-essential-limits")
+        expect(limits).to_be_visible()
+        expect(limits).to_contain_text("não confirmam bate-volta")
+        disclosure=main.locator(".ux138a-method-disclosure")
+        expect(disclosure).to_have_count(1)
+        expect(disclosure.locator('[data-field="financial_scope"]')).not_to_be_visible()
+        disclosure.locator("summary").click()
+        expect(disclosure.locator('[data-field="financial_scope"]')).to_be_visible()
+        expect(disclosure.locator('[data-field="housing_scope"]')).to_be_visible()
+        expect(disclosure.locator(".ux138a-method")).to_contain_text("candidatos a pernoite não são noites programadas")
+        disclosure.locator("summary").click()
+        expect(disclosure.locator('[data-field="financial_scope"]')).not_to_be_visible()
+        expect(limits).to_be_visible()
         # A last orphan should consume the remaining row, never a half-width slot.
         geometry=cards.evaluate_all("""els => els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width}})""")
+        width=main.locator(".ux136d-grid").bounding_box()["width"]
+        if len(geometry)==3 and width>=900 and max(g["y"] for g in geometry)-min(g["y"] for g in geometry)>4:
+            raise AssertionError(f"UX138A three cards should share a row: {geometry}")
         if len(geometry)==3 and abs(geometry[-1]["y"]-geometry[-2]["y"])>4 and abs(geometry[-2]["y"]-geometry[0]["y"])<4:
-            width=main.locator(".ux136d-grid").bounding_box()["width"]
             if geometry[-1]["w"]<width-3:
                 raise AssertionError(f"UX138A orphan card: {geometry}")
     if scenario.id=="comparison-dense-logistics":
