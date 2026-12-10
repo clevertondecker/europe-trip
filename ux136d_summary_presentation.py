@@ -121,7 +121,7 @@ STYLE="""<style>
 .ux136d-summary .ux139a-indicator{display:flex;flex-direction:column;gap:3px;min-width:0}
 .ux136d-summary .ux139a-indicator-value{display:flex;align-items:center;gap:6px;font-size:1.14rem;line-height:1.2;font-variant-numeric:tabular-nums}
 .ux136d-summary .ux139a-indicator-value strong{font-weight:750}
-.ux136d-summary .ux139a-indicator[data-zero="true"] .ux139a-indicator-value strong{font-weight:500;font-size:1rem}
+.ux136d-summary .ux139a-indicator[data-zero="true"] .ux139a-indicator-value strong{font-weight:400;font-size:1rem}
 .ux136d-summary .ux139a-swatch{width:9px;height:9px;flex:0 0 9px;border-radius:2px;outline:1px solid color-mix(in srgb,currentColor 25%,transparent)}
 .ux136d-summary .ux139a-indicator-label{font-size:.79rem;line-height:1.35;overflow-wrap:break-word}
 @container (max-width:420px){.ux136d-summary .ux139a-distribution{grid-template-columns:repeat(2,minmax(0,1fr))}}
