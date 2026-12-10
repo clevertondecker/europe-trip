@@ -42,6 +42,14 @@ class UX138APresentationTest(unittest.TestCase):
         self.assertNotIn("ux138a-delta",limited)
         self.assertNotIn("#39846b",limited)
         self.assertEqual(html.count('class="ux138a-delta"'),1)
+        self.assertEqual(html.count('class="ux138b-destination-card"'),3)
+        self.assertEqual(html.count('class="ux138b-base-name"'),8)
+        self.assertEqual(html.count('class="ux138b-shared-local"'),2)
+        self.assertEqual(html.count('data-region="true"'),1)
+        self.assertEqual(html.count('data-region="false"'),1)
+        self.assertEqual(html.count("Strasbourg</span>"),4)
+        self.assertEqual(html.count("Mulhouse</span>"),4)
+        self.assertNotIn("ux138b-shared-local",limited)
 
     def test_pair_partial_amounts_and_pending_rubrics_remain_visible(self):
         bases=["a","b","c"]
