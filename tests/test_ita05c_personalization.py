@@ -410,6 +410,58 @@ render_italy_honeymoon()
         self.assertIn("italy_ravello",adoption_choices(snap,plan["flexible_visits"],wishes,
                       suggestion,plan["departure_date"])["existing"])
 
+    def test_regeneration_consent_survives_canonical_timeline_projection(self):
+        from streamlit.testing.v1 import AppTest
+        from tools.visual_qa.global_qa.fixtures import build_fixture
+        app=AppTest.from_string("""
+from italy_honeymoon_ui import render_italy_honeymoon
+render_italy_honeymoon()
+""",default_timeout=120)
+        plan,wishes=build_fixture("filled")
+        app.session_state["advisor_plan"]=deepcopy(plan)
+        app.session_state["ux502_interests"]=deepcopy(wishes)
+        app.run()
+        def clean():
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.session_state["advisor_plan"],plan)
+        def duration():
+            return next(w for w in app.slider if w.key and w.key.startswith("ita01_") and w.key.endswith("_days"))
+        def consent():
+            return next(w for w in app.checkbox if w.key and "_personalize_" in w.key)
+        clean()
+        duration().set_value(10).run()
+        app.button(key="ita05c_apply_program").click().run()
+        clean()
+        for days in range(11,16):
+            duration().set_value(days).run()
+            clean()
+        self.assertTrue(app.button(key="ita05c_apply_program").disabled)
+        self.assertFalse(consent().value)
+        key=consent().key
+        consent().check().run()
+        clean()
+        self.assertEqual(consent().key,key)
+        self.assertTrue(consent().value)
+        self.assertFalse(app.button(key="ita05c_apply_program").disabled)
+        app.run()
+        clean()
+        self.assertEqual(consent().key,key)
+        self.assertTrue(consent().value)
+        self.assertFalse(app.button(key="ita05c_apply_program").disabled)
+        # Changing the reviewed draft must require fresh consent.
+        duration().set_value(14).run()
+        clean()
+        self.assertNotEqual(consent().key,key)
+        self.assertFalse(consent().value)
+        self.assertTrue(app.button(key="ita05c_apply_program").disabled)
+        duration().set_value(15).run()
+        clean()
+        consent().check().run()
+        self.assertFalse(app.button(key="ita05c_apply_program").disabled)
+        app.button(key="ita05c_apply_program").click().run()
+        clean()
+        self.assertTrue(any(d["days"]==15 for d in app.session_state["ita01_drafts"].values()))
+
     def test_new_style_inherits_duration_but_existing_style_retains_its_draft(self):
         from streamlit.testing.v1 import AppTest
         app=AppTest.from_string("""
