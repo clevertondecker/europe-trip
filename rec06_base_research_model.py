@@ -192,9 +192,6 @@ def _validate_source_crosscheck(row):
                 raise ValueError("Incomplete dated REC06 source sample")
             start, end = (time.fromisoformat(item[k]) for k in ("departure_local", "arrival_local"))
             elapsed = (end.hour*60+end.minute-start.hour*60-start.minute)%1440
-            if row["kind"] == COMPOSED_MULTIMODAL_KIND:
-                elapsed = ((end.hour*3600+end.minute*60+end.second
-                            -start.hour*3600-start.minute*60-start.second)+59)//60
             if (elapsed != item["duration_min"] or type(item["transfers"]) is not int
                     or item["transfers"] < 0):
                 raise ValueError("Invalid REC06 crosscheck sample")
@@ -502,6 +499,9 @@ def validate_research(data):
                 parse_iso_date(sample["date"])
             start, end = (time.fromisoformat(sample[k]) for k in ("departure_local","arrival_local"))
             elapsed = (end.hour*60+end.minute-start.hour*60-start.minute)%1440
+            if row["kind"] == COMPOSED_MULTIMODAL_KIND:
+                elapsed = ((end.hour*3600+end.minute*60+end.second
+                            -start.hour*3600-start.minute*60-start.second)+59)//60
             if (type(sample["duration_min"]) is not int or sample["duration_min"] != elapsed
                     or type(sample["transfers"]) is not int or sample["transfers"] < 0
                     or (row["service_date"] is not None and sample["date"] != row["service_date"])
