@@ -37,6 +37,16 @@ def checkpoint(state, sequence):
                    "nights":g["nights"],"start_date":g["start_date"]}
                   for g in groups.get("groups",[])],
         "italy_review_pending":bool(state.get("italy_starter_pending")),
+        "italy_proposal_days":(plan.get("italy_proposal") or {}).get("days"),
+        "italy_proposal_hash":digest(plan.get("italy_proposal")),
+        "departure_date":plan["departure_date"],
+        "visits":plan.get("flexible_visits",[]),
+        "europe_visits_hash":digest([v for v in plan.get("flexible_visits",[]) if v["stage"]!="Itália"]),
+        "non_visit_hash":digest({k:v for k,v in plan.items() if k not in {"revision","flexible_visits"}}),
+        "calendar_review_pending":bool(state.get("ux35_review_proposal")),
+        "backup_review_pending":bool(state.get("ux36_review")),
+        "local_restored":bool(state.get("ux36_local_restored")),
+        "cloud_status":state.get("ux36_cloud_status"),
     }
 
 def write_checkpoint(state, output):

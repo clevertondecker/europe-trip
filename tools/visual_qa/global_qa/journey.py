@@ -375,6 +375,128 @@ def run_path(page, output, report):
     report["not_executed"].remove("Budget and actual simulation change/reset")
     report["completed_extended_slice"]=True
 
+    # Revisit the Italian draft after the financial round trip. Confirm
+    # explicitly; the previous cancellation was not an adoption.
+    action("Retornar ao planejamento",lambda:open_public_area(page,"Planejar"))
+    action("Visão geral após simulação",lambda:segment(page,"ux64_public_task","Visão geral"))
+    click("ux121_italy_proposal","Retomar proposta italiana")
+    wait_for_italy_editor(page,applied=True)
+    expect(main.locator(".ux137e-day-type").filter(visible=True)).to_have_count(15,timeout=30_000)
+    click("italy_starter_open","Revisar novamente proposta italiana")
+    pending=wait_checkpoint(output,lambda s:s["italy_review_pending"])
+    same_plan(arrived,pending)
+    expect(widget(page,"italy_starter_confirm").get_by_role("button")).to_be_enabled()
+    click("italy_starter_confirm","Confirmar roteiro italiano de 15 dias")
+    adopted=wait_checkpoint(output,lambda s:s["italy_days"]==15 and not s["italy_review_pending"],after=pending["sequence"])
+    require(adopted["plan_id"]==arrived["plan_id"] and adopted["revision"]>arrived["revision"]
+            and adopted["base_city"]==arrived["base_city"] and adopted["total_days"]==arrived["total_days"]
+            and adopted["italy_proposal_days"]==15,"Italy adoption changed unintended plan scope")
+    require(adopted["groups"]==grouped["groups"] and adopted["interests"]==prioritized["interests"]
+            and adopted["europe_visits_hash"]==arrived["europe_visits_hash"],"Italy adoption changed European decisions")
+    capture("17-italy-adopted",adopted)
+    report["not_executed"].remove("Italy proposal adoption")
+
+    # A confirmed day is distinct from editorial Italy timeline dates.
+    from datetime import date,timedelta
+    action("Organizar após adoção",lambda:segment(page,"ux64_public_task","Organizar"))
+    action("Etapa Itália",lambda:segment(page,"flow_active_stage","Itália"))
+    action("Calendário italiano",lambda:segment(page,"ux120_mode","Calendário"))
+    action("Calendário semanal italiano",lambda:segment(page,"ux120_calendar_layout","Semanal"))
+    action("Abrir revisão manual de data",lambda:main.get_by_text("Mover um passeio ou retirar a data",exact=True).click())
+    select("ux35_destination","Roma")
+    rome=next(v for v in adopted["visits"] if v["destination_id"]=="italy_rome")
+    require(not rome.get("exact_date"),"Fixture Rome already dated")
+    target=(date.fromisoformat(adopted["departure_date"])+timedelta(days=1)).isoformat()
+    select("ux35_to_date",target)
+    click("ux35_manual_review","Revisar data de Roma")
+    reviewed=wait_checkpoint(output,lambda s:s["calendar_review_pending"],after=adopted["sequence"])
+    same_plan(adopted,reviewed)
+    capture("18-calendar-review",reviewed)
+    ack=widget(page,"ux35_confirm_ack")
+    expect(ack.get_by_role("checkbox")).not_to_be_checked()
+    expect(widget(page,"ux35_confirm").get_by_role("button")).to_be_disabled()
+    action("Autorizar data no roteiro",lambda:ack.locator("label").click())
+    expect(widget(page,"ux35_confirm").get_by_role("button")).to_be_enabled()
+    click("ux35_confirm","Confirmar data de Roma")
+    dated=wait_checkpoint(output,lambda s:not s["calendar_review_pending"] and
+                           any(v["destination_id"]=="italy_rome" and v.get("exact_date")==target for v in s["visits"]),
+                           after=reviewed["sequence"])
+    require(dated["revision"]>adopted["revision"] and dated["non_visit_hash"]==adopted["non_visit_hash"],
+            "Calendar changed non-visit plan fields")
+    expected_visits=[{**v,"exact_date":target} if v["destination_id"]=="italy_rome" else v for v in adopted["visits"]]
+    # The canonical model may reorder rows; compare by stable identity.
+    require(sorted(dated["visits"],key=lambda v:v["destination_id"])==
+            sorted(expected_visits,key=lambda v:v["destination_id"]),"Calendar changed unrelated visits")
+    require(dated["groups"]==grouped["groups"] and dated["interests"]==prioritized["interests"],
+            "Calendar changed groups or interests")
+    capture("19-calendar-confirmed",dated)
+    report["not_executed"].remove("Calendar date confirmation")
+
+    # Real download/upload through the existing anonymous local backup UI.
+    # Make a deliberate, reversible wishlist change to prove recovery is
+    # meaningful rather than a no-op. No cloud write or state injection.
+    from .journey_observer import digest
+    action("Voltar à lista para backup",lambda:open_public_area(page,"Explorar"))
+    action("Minha lista para backup",lambda:segment(page,"ux64_public_task","Minha lista"))
+    sidebar=page.get_by_test_id("stSidebar")
+    def open_backup():
+        if not widget(page,"ux36_download").is_visible():
+            sidebar.get_by_text("Cópia e recuperação",exact=True).click()
+        expect(widget(page,"ux36_download")).to_be_visible(timeout=30_000)
+    action("Abrir cópia e recuperação",open_backup)
+    original=wait_checkpoint(output)
+    same_plan(dated,original)
+    backup_path=output/"synthetic-local-backup.json"
+    def export_backup():
+        with page.expect_download(timeout=30_000) as event:
+            widget(page,"ux36_download").get_by_role("button").click()
+        event.value.save_as(str(backup_path))
+    action("Baixar cópia local",export_backup)
+    archive=json.loads(backup_path.read_text(encoding="utf-8"))
+    require(digest(archive["plan"])==original["plan_hash"],"Backup plan differs")
+    require(digest(archive["weekend_groups"])==original["groups_hash"],"Backup groups differ")
+    require({v["destination_id"]:v["priority"] for v in archive["destination_interests"]["items"]}==
+            original["interests"],"Backup interests differ")
+    capture("20-backup-exported",original)
+    priority=main.locator('[class*="st-key-ux502_priority_'+added+'_"]').filter(visible=True)
+    action("Alterar prioridade após exportar",lambda:choose(page,priority,"Quero conhecer"))
+    modified=wait_checkpoint(output,lambda s:s["interests"].get(added)=="interested",after=original["sequence"])
+    same_plan(original,modified)
+    require(modified["groups_hash"]==original["groups_hash"],"Wishlist edit changed groups")
+    action("Reabrir cópia e recuperação",open_backup)
+    upload=sidebar.locator(".st-key-ux36_upload input[type=file]")
+    expect(upload).to_have_count(1)
+    action("Importar o arquivo baixado",lambda:upload.set_input_files(str(backup_path)))
+    click("ux36_preview_button","Pré-visualizar recuperação")
+    preview=wait_checkpoint(output,lambda s:s["backup_review_pending"],after=modified["sequence"])
+    same_plan(modified,preview)
+    require(preview["interests"]==modified["interests"],"Preview restored without confirmation")
+    capture("21-backup-review",preview)
+    click("ux36_restore_cancel","Cancelar recuperação")
+    cancelled=wait_checkpoint(output,lambda s:not s["backup_review_pending"],after=preview["sequence"])
+    same_plan(modified,cancelled)
+    require(cancelled["interests"]==modified["interests"],"Cancel changed interests")
+    # Re-upload if the frontend discarded its file on rerun.
+    if not widget(page,"ux36_preview_button").is_visible():
+        action("Reimportar o mesmo arquivo",lambda:upload.set_input_files(str(backup_path)))
+    click("ux36_preview_button","Revisar a mesma cópia")
+    review=wait_checkpoint(output,lambda s:s["backup_review_pending"],after=cancelled["sequence"])
+    same_plan(modified,review)
+    ack=widget(page,"ux36_restore_ack")
+    expect(ack.get_by_role("checkbox")).not_to_be_checked()
+    expect(widget(page,"ux36_restore_confirm").get_by_role("button")).to_be_disabled()
+    action("Autorizar recuperação local",lambda:ack.locator("label").click())
+    expect(widget(page,"ux36_restore_confirm").get_by_role("button")).to_be_enabled()
+    click("ux36_restore_confirm","Confirmar recuperação local")
+    restored=wait_checkpoint(output,lambda s:s["local_restored"] and not s["backup_review_pending"]
+                             and s["interests"]==original["interests"],after=review["sequence"])
+    same_plan(original,restored)
+    require(restored["groups_hash"]==original["groups_hash"],"Restored group differs")
+    require(restored["cloud_status"]=="Backup local recuperado; não salvo na nuvem","Local restore misreported as cloud save")
+    capture("22-backup-restored",restored)
+    report["not_executed"].remove("Local backup and recovery")
+    report["completed_local_journey"]=True
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo",type=Path,required=True)
@@ -388,7 +510,7 @@ def main():
     require(not before,"QA requires clean tracked checkout")
     report={"sha":subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip(),
             "viewport":[1440,900],"fixture":"filled","scope":"UX137F integrated journey: discovery through budget, same session",
-            "actions":[],"checkpoints":[],"errors":[],"completed_slice":False,"completed_extended_slice":False,
+            "actions":[],"checkpoints":[],"errors":[],"completed_slice":False,"completed_extended_slice":False,"completed_local_journey":False,
             "not_executed":["Calendar date confirmation","Create weekend group","Italy draft 10/15 and cancellation",
                             "Italy proposal adoption","Budget and actual simulation change/reset",
                             "Local backup and recovery","Authenticated persistence (isolated)"],
@@ -425,7 +547,7 @@ def main():
     (out/"journey.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"completed_slice":report["completed_slice"],"actions":len(report["actions"]),
                       "checkpoints":len(report["checkpoints"]),"errors":report["errors"]},ensure_ascii=False),flush=True)
-    return int(not report["completed_extended_slice"] or bool(report["errors"]))
+    return int(not report["completed_local_journey"] or bool(report["errors"]))
 
 if __name__=="__main__":
     raise SystemExit(main())
