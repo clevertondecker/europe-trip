@@ -23,3 +23,5 @@ Não ocultar uma cidade favorável pela ausência de pesquisa de um destino, mes
 
 ## Ajustes do review
 Separar completude de candidata forte do limite otimista para REC10 recommended (cobertura simples/ponderada, imperdíveis, proximidade e maioria longa). Resumo apenas de ida, um par cidade/destino; não reativa DATA47D. Filtros não alteram CHOICE. Cartões exibem até duas lacunas e expansão para todas. CLI local: `python -m tools.audit_rec13a_discovery --scope-json /caminho/local.json` com lista de objetos destination_id/priority (IDs europeus exatos, prioridades must_visit/interested/maybe/planned_only); não versionar dados privados.
+
+QA visual candidato desktop/mobile separado do comparativo, com capturas do resumo, filtro Vianden, candidata Saint-Louis e seleção explícita. Não relaxar paridade existente. A fixture é pública com Vianden imperdível, não reproduz dados privados.

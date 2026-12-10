@@ -59,6 +59,9 @@ jobs:
           printf 'Baseline: %s\nCandidate: %s\nReport: %s\n' "$baseline_status" "$candidate_status" "$report_status" >> "$GITHUB_STEP_SUMMARY"
           echo 'Download visual-report, extract the ZIP and open index.html. Human visual approval remains separate.' >> "$GITHUB_STEP_SUMMARY"
           test "$baseline_status" = 0 && test "$candidate_status" = 0 && test "$report_status" = 0
+      - name: Capture candidate discovery gallery
+        if: always()
+        run: python candidate/tools/visual_qa/discovery_capture.py --repo candidate --output visual-report/discovery
       - name: Preserve browser evidence
         if: always()
         uses: actions/upload-artifact@v4
