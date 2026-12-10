@@ -127,7 +127,9 @@ class PracticalEffortTests(TestCase):
             source=run_audit(revision="data51c2a",paris_mandatory=True)
         selected = {key: row for key, row in selected.items()
                     if not (key in {("obernai", "strasbourg"), ("strasbourg", "mulhouse"),
-                                    ("riquewihr", "mulhouse"), ("riquewihr", "strasbourg")}
+                                    ("riquewihr", "mulhouse"), ("riquewihr", "strasbourg"),
+                ("lauterbrunnen", "mulhouse"), ("lauterbrunnen", "strasbourg"),
+                ("amsterdam", "mulhouse"), ("amsterdam", "strasbourg")}
                             and row.get("notes", "").startswith("DATA52:"))}
         before=encode(source)
         report=audit(source,selected=selected,contexts=contexts,ledger=ledger)
