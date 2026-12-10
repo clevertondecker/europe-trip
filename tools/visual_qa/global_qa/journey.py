@@ -317,8 +317,25 @@ def run_path(page, output, report):
     wait_for_italy_editor(page)
     for days in (10,15):
         action(f"Duração italiana de {days} dias",lambda days=days:set_slider_value(page,"Duração da lua de mel",str(days)))
-        # Generate through the existing native button; preview is not adoption.
-        click("ita05c_apply_program","Montar sugestão de roteiro")
+        # Regeneration must respect the actual draft replacement guard.
+        generate=widget(page,"ita05c_apply_program").get_by_role("button")
+        if days==15:
+            consent=main.get_by_role("checkbox",name="Substituir meu rascunho atual por uma nova sugestão",exact=True).filter(visible=True)
+            expect(consent).to_have_count(1,timeout=30_000)
+            expect(consent).not_to_be_checked()
+            expect(generate).to_be_disabled()
+            label=main.locator("label").filter(has=page.get_by_role("checkbox",name="Substituir meu rascunho atual por uma nova sugestão",exact=True)).filter(visible=True)
+            expect(label).to_have_count(1)
+            action("Autorizar substituição do rascunho italiano",label.click)
+            expect(consent).to_be_checked()
+            expect(generate).to_be_enabled(timeout=30_000)
+            approved=wait_checkpoint(output)
+            same_plan(arrived,approved)
+            require(approved["groups_hash"]==grouped["groups_hash"],"Italy consent changed groups")
+        else:
+            expect(generate).to_be_enabled()
+        # Preview is not adoption; retain the plan and group assertions.
+        click("ita05c_apply_program","Gerar nova sugestão" if days==15 else "Montar sugestão de roteiro")
         wait_for_italy_editor(page,applied=True)
         expect(main.locator(".ux137e-day-type").filter(visible=True)).to_have_count(days,timeout=30_000)
         proposed=wait_checkpoint(output)
