@@ -30,11 +30,17 @@ ENDPOINTS = {
     "offenburg": ({"offenburg", "offenburg bahnhof", "offenburg bf"}, 48.476498, 7.946668),
     "karlsruhe": ({"karlsruhe hauptbahnhof", "karlsruhe hbf"}, 48.993347, 8.401036),
     "interlaken_ost": ({"interlaken ost"}, 46.6906, 7.8690),
+    "basel_bad": ({"basel bad bf", "basel badischer bahnhof"}, 47.567287, 7.607805),
+    "basel": ({"basel sbb"}, 47.547413, 7.589563),
 }
 SCOPE = (
     ("ice279_offenburg", "offenburg", "12:31:00", "interlaken_ost", "15:59:00"),
     ("ice279_karlsruhe", "karlsruhe", "12:01:00", "interlaken_ost", "15:59:00"),
     ("ice100_offenburg", "interlaken_ost", "16:59:00", "offenburg", "20:26:00"),
+    ("ice279_offenburg_bad", "offenburg", "12:31:00", "basel_bad", "13:36:00"),
+    ("ice279_karlsruhe_bad", "karlsruhe", "12:01:00", "basel_bad", "13:36:00"),
+    ("ice100_bad_offenburg", "basel_bad", "19:26:00", "offenburg", "20:26:00"),
+    ("ice100_basel_offenburg", "basel", "19:16:00", "offenburg", "20:26:00"),
 )
 
 
@@ -76,11 +82,15 @@ def retain(z):
     active = active_services(z, DAY)
     agency = {r["agency_id"]: r for r in rows(z, "agency.txt")}
     routes = {r["route_id"]: r for r in rows(z, "routes.txt")
-              if r.get("route_type") in ("2", "102", "106")
+              if r.get("route_type") in ("2", "101", "102", "106")
               and ("fernverkehr" in agency.get(r.get("agency_id"), {}).get("agency_name", "").lower()
                    or r.get("route_short_name") in ("12", "ICE", "ICE 12", "100", "279"))}
+    # Retain every active exact-number candidate; the earlier feed scan
+    # intentionally exposed raw IDs but omitted type 101 (high-speed rail).
     trips = {r["trip_id"]: r for r in rows(z, "trips.txt")
-             if r["service_id"] in active and (r["route_id"] in routes or r["trip_id"] in IDS)}
+             if r["service_id"] in active
+             and (r["trip_id"] in IDS or (r["route_id"] in routes
+                  and (r.get("trip_short_name") or "").lstrip("0") in {"100", "279"}))}
     # CSV tuple iteration avoids allocating a dict for each of ~56M stop times.
     hits = {}
     with z.open("stop_times.txt") as file:
@@ -101,7 +111,7 @@ def retain(z):
                             and int(start["stop_sequence"]) < int(end["stop_sequence"])):
                         matches.append({"candidate_id": label, "trip_id": tid,
                                         "origin": start, "destination": end})
-    ids = {r["trip_id"] for r in matches} | (IDS & trips.keys())
+    ids = set(trips)
     if len(ids) > 100:
         raise ValueError("Too many matched services")
     selected = [trips[t] for t in sorted(ids)]
@@ -124,7 +134,7 @@ def retain(z):
             "manual_ids_found": sorted(IDS & trips.keys()), "trips": selected,
             "routes": [r for r in rows(z, "routes.txt") if r["route_id"] in route_ids],
             "agencies": [r for r in agency.values() if r["agency_id"] in
-                         {r.get("agency_id") for r in routes.values() if r["route_id"] in route_ids}],
+                         {r.get("agency_id") for r in rows(z, "routes.txt") if r["route_id"] in route_ids}],
             "stops": [stops[s] for s in sorted(stop_ids | parents) if s in stops],
             "stop_times": times, "calendar": [r for r in rows(z, "calendar.txt") if r["service_id"] in services],
             "calendar_dates": [r for r in rows(z, "calendar_dates.txt")
