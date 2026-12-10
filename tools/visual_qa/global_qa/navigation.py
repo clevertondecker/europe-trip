@@ -381,6 +381,8 @@ def verify_ux138b_gallery(page):
                 else:
                     if abs(card["y"]-first["y"])>3 or card["x"]<first["r"]-3:
                         raise AssertionError(f"UX138B gallery row alignment: {first}, {card}")
+                    if abs(card["b"]-first["b"])>3:
+                        raise AssertionError(f"UX138B gallery outer heights differ: {first}, {card}")
                     # Variable header/credit content may wrap; research notes
                     # must never be responsible for moving equivalent bars.
                     if first["distribution"] and card["distribution"]:
@@ -402,6 +404,26 @@ def verify_ux138b_gallery(page):
     details.set_checked(was_open)
     settled(page)
     expect(details).to_be_checked(checked=was_open)
+
+
+def verify_ux138b_selection(page):
+    """Exercise selection after screenshots, so feedback cannot skew paired images."""
+    cards=page.get_by_test_id("stMain").locator('[class*="st-key-ux99_base_gallery_"] [class*="st-key-ux96_city_"]')
+    selection=None
+    for card in cards.all():
+        checkbox=card.get_by_role("checkbox",name="Selecionar para comparar")
+        if checkbox.is_enabled():
+            selection=checkbox
+            break
+    if selection is None:
+        raise AssertionError("UX138B no enabled gallery selection")
+    before=selection.is_checked()
+    selection.set_checked(not before)
+    settled(page)
+    expect(selection).to_be_checked(checked=not before)
+    selection.set_checked(before)
+    settled(page)
+    expect(selection).to_be_checked(checked=before)
 
 
 def open_scenario(page, scenario):
