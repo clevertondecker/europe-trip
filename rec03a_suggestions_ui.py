@@ -445,30 +445,7 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
                     observed = discovery_row["observed_proximity"]
                     assessed, total = discovery_row["assessed_count"], discovery_row["scope_count"]
                     st.markdown(f'**{assessed}/{total} destinos · {discovery_row["coverage"]:.0%} utilizável**')
-                    if observed is not None:
-                        st.caption(f"Proximidade gradual: {observed:.0%} nos {assessed} destinos avaliados (não é confiança).")
-                    if discovery_row["strict_category"] == "recommended" and discovery_row["group"] != "recommended":
-                        st.caption("Qualificação documental REC10 preservada: recomendada para investigação logística.")
-                    gaps = discovery_row["research_gaps"]
-                    if gaps:
-                        st.markdown(f"**Pesquisa complementar · {len(gaps)} destino(s)**")
-                        if discovery_row["mandatory_gap_count"]:
-                            st.caption(f'{discovery_row["mandatory_gap_count"]} imperdível(is) sem referência utilizável.')
-                        from rec13a_discovery_model import GAP_LABELS
-                        def gap_text(gap):
-                            return ("Imperdível · " if gap["mandatory"] else "") + names.get(
-                                gap["destination_id"], gap["destination_id"]) + " · " + GAP_LABELS[gap["reason"]]
-                        for gap in gaps[:2]:
-                            st.caption(gap_text(gap))
-                        if len(gaps) > 2:
-                            with st.expander(f"Ver todas as {len(gaps)} lacunas"):
-                                for gap in gaps:
-                                    st.caption(gap_text(gap))
-                        minimum = discovery_row["minimum_ideal_additions_to_recommended"]
-                        if discovery_row["research_focus"] == "complete_strong":
-                            st.caption("Prioridade de investigação: completar uma forte candidata.")
-                        if minimum is not None and minimum > 0:
-                            st.caption(f"Para atingir REC10: pelo menos {minimum} lacuna(s) em cenário ideal; não é previsão.")
+
                 else:
                     st.markdown("**"+qualification["label"]+"**")
                     st.caption(qualification["reason"])
@@ -477,19 +454,9 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
                         st.caption(f'Índice de proximidade gradual: {proximity["value"]:.1%} do escopo. '
                                    "Até 2h contribui integralmente; entre 2h e 3h, gradualmente. "
                                    "Não é percentual de destinos próximos nem de confiança.")
-                if qualification["unfavorable_signal"] and qualification["category"] != "low":
-                    st.caption("Sinal desfavorável: deslocamentos acima de 3h predominam nas referências utilizáveis.")
             else:
                 st.markdown("**"+facts["heading"]+"**")
                 st.caption(facts["summary"])
-            from ux99_base_cards_presentation import logistics_distribution
-            st.markdown("**Proximidade dos seus destinos**")
-            st.markdown(logistics_distribution(facts),unsafe_allow_html=True)
-            st.caption("Tempos de ida ferroviários utilizáveis; conexões integrais por outros modos e ressalvas separadas." if qualification else "Referências mínimas de ida por trem; locais e outros modos separados.")
-            if facts["advantage"]:
-                st.markdown("**Ponto observado:** "+facts["advantage"])
-            if facts["limitation"]:
-                st.markdown("**Atenção:** "+facts["limitation"])
             coverage = (f'{facts["rail_count"]} de {facts["scope_count"]} com tempo ferroviário')
             if facts["local_count"]:
                 coverage += f' · {facts["local_count"]} locais'
@@ -502,6 +469,41 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
                 st.caption(f'Cobertura documental: {doc["numerator"]}/{doc["denominator"]} ({doc["value"]:.0%}) · Utilizável: {usable["numerator"]}/{usable["denominator"]} ({usable["value"]:.0%}). Retorno e 2027 não confirmados.')
             else:
                 st.caption(coverage+". Retorno e 2027 não confirmados.")
+            from ux99_base_cards_presentation import logistics_distribution
+            st.markdown("**Proximidade dos seus destinos**")
+            st.markdown(logistics_distribution(facts),unsafe_allow_html=True)
+            st.caption("Tempos de ida ferroviários utilizáveis; conexões integrais por outros modos e ressalvas separadas." if qualification else "Referências mínimas de ida por trem; locais e outros modos separados.")
+            if facts["advantage"]:
+                st.markdown("**Ponto observado:** "+facts["advantage"])
+            if facts["limitation"]:
+                st.markdown("**Atenção:** "+facts["limitation"])
+            if qualification and qualification["unfavorable_signal"] and qualification["category"] != "low":
+                st.caption("Sinal desfavorável: deslocamentos acima de 3h predominam nas referências utilizáveis.")
+            if qualification and discovery_row:
+                if observed is not None:
+                    st.caption(f"Proximidade gradual: {observed:.0%} nos {assessed} destinos avaliados (não é confiança).")
+                if discovery_row["strict_category"] == "recommended" and discovery_row["group"] != "recommended":
+                    st.caption("Qualificação documental REC10 preservada: recomendada para investigação logística.")
+                gaps = discovery_row["research_gaps"]
+                if gaps:
+                    st.markdown(f"**Pesquisa complementar · {len(gaps)} destino(s)**")
+                    if discovery_row["mandatory_gap_count"]:
+                        st.caption(f'{discovery_row["mandatory_gap_count"]} imperdível(is) sem referência utilizável.')
+                    from rec13a_discovery_model import GAP_LABELS
+                    def gap_text(gap):
+                        return ("Imperdível · " if gap["mandatory"] else "") + names.get(
+                            gap["destination_id"], gap["destination_id"]) + " · " + GAP_LABELS[gap["reason"]]
+                    for gap in gaps[:2]:
+                        st.caption(gap_text(gap))
+                    if len(gaps) > 2:
+                        with st.expander(f"Ver todas as {len(gaps)} lacunas"):
+                            for gap in gaps:
+                                st.caption(gap_text(gap))
+                    minimum = discovery_row["minimum_ideal_additions_to_recommended"]
+                    if discovery_row["research_focus"] == "complete_strong":
+                        st.caption("Prioridade de investigação: completar uma forte candidata.")
+                    if minimum is not None and minimum > 0:
+                        st.caption(f"Para atingir REC10: pelo menos {minimum} lacuna(s) em cenário ideal; não é previsão.")
         from ux105_base_city_context import render_base_context_summary
         if facts is None:
             render_base_context_summary(base)
@@ -898,11 +900,12 @@ def render_suggestions(*,plan,discovery=None,research=None):
             if filtered:
                 visible = catalog_page(filtered)
                 with st.container(key="ux99_base_gallery_all"):
-                    columns=st.columns(min(2,len(visible)),gap="medium")
-                    for index,candidate in enumerate(visible):
-                        with columns[index%len(columns)]:
-                            _card(candidate,result,names,cities,plan["base_city"],options,
-                                  potential["by_base"][candidate["base_id"]])
+                    for offset in range(0,len(visible),2):
+                        columns=st.columns(2,gap="medium")
+                        for column,candidate in zip(columns,visible[offset:offset+2]):
+                            with column:
+                                _card(candidate,result,names,cities,plan["base_city"],options,
+                                      potential["by_base"][candidate["base_id"]])
             else:
                 st.info("Nenhuma cidade corresponde aos filtros.")
         else:
@@ -956,11 +959,12 @@ def render_suggestions(*,plan,discovery=None,research=None):
                 if ids:
                     st.markdown("##### "+GROUPS[group])
                     with st.container(key="ux99_base_gallery_"+group):
-                        columns=st.columns(min(2,len(ids)),gap="medium")
-                        for index,base in enumerate(ids):
-                            with columns[index%len(columns)]:
-                                _card(by_id[base],result,names,cities,plan["base_city"],options,
-                                      potential["by_base"][base])
+                        for offset in range(0,len(ids),2):
+                            columns=st.columns(2,gap="medium")
+                            for column,base in zip(columns,ids[offset:offset+2]):
+                                with column:
+                                    _card(by_id[base],result,names,cities,plan["base_city"],options,
+                                          potential["by_base"][base])
             if remaining:
                 st.caption("Potencial indeterminado ou baixa compatibilidade observada: consulte Todas as cidades. A seleção manual permanece disponível.")
     else:
