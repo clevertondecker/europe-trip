@@ -82,3 +82,25 @@ Capturas expandidas fornecidas pelo usuário identificam as duas lacunas restant
   - Os demais pares não produziram candidatos no limite de duas trocas; isso não prova ausência de serviço. Retornos selecionados são matinais, não retorno pós-passeio. Revisar linhas originais de calendário, paradas e transferências antes da admissão.
 - Nova coleta amplia somente os dois pares identificados nos dois sentidos (12 pares suíços direcionais); preserva limite de duas trocas. Brugge ainda exige fonte belga e composições documentadas.
 - CI 48637125597 confirmou três shards, checks, benchmark e visual QA; único erro no teste DATA52 histórico porque Metz/Lauterbrunnen agora qualifica. Congelar a projeção DATA52 sem os oito pares DATA53. Atualizar contagens live esperadas para 289 (+8) e preservar invariantes. Cobertura das capturas pode chegar a 64/64, ainda não medida no escopo privado e sem garantia de retorno ou 2027.
+
+## Lote 5 — revisão da coleta ampliada e retornos vespertinos
+
+Run 48639006755 concluído com sucesso. Artefatos ZIP inspecionados e SHA256 verificados contra metadados:
+- join 16452766445: aec8db53d2cf43c9530a2d1b47baf5ed6184417408a5277a01775476295de800
+- SNCF 16452751180: bedc3d4e78370406c98fbfc2e1da0a109281fa44d5b1c8424c612827f9141a07
+- Swiss 16452646953: 51ee42943f933824185c08edbd07bde08d7f537be1b5652b85656b1d5b920d1f
+
+Dois dias sample_read. 373/319 segmentos SNCF e 845/793 Swiss. Join padrão: 12 candidatos (6 por dia), apenas Kandersteg ↔ Mulhouse/Colmar/Strasbourg. Sem promoção. O catálogo de 8 idas permanece inalterado. Replay local dos segmentos retidos, janela de início 15:00–21:00, até quatro trocas, ambas redes, margem 20–180 min, sem repetição de hubs/serviços, selecionou seis retornos por dia. Replay é triagem editorial, não novo motor produtivo; não implica mínimos gerais nem transferência protegida.
+
+| Domingo 20/12/2026 | Saída–chegada | Min | Trocas | Serviços (números SNCF inferidos do trip_id) |
+|---|---|---:|---:|---|
+| Kandersteg → Mulhouse | 15:14–18:43 | 209 | 2 | 4274 / 978 / 96238 |
+| Kandersteg → Colmar | 15:14–19:04 | 230 | 2 | 4274 / 978 / 96238 |
+| Kandersteg → Strasbourg | 15:14–19:39 | 265 | 2 | 4274 / 978 / 96238 |
+| Kandersteg → Metz | 17:14–23:01 | 347 | 3 | 4278 / 982 / 96242 / 9896 |
+| Wengen → Colmar | 17:11–22:04 | 293 | 3 | 366 / 168 / 984 / 96250 |
+| Lauterbrunnen → Metz | 16:31–23:01 | 390 | 4 | 162 / 4231 / 982 / 96242 / 9896 |
+
+Sábado 19/12: mesmos totais para Kandersteg e Lauterbrunnen; Wengen 15:41–21:04 (323 min), quatro trocas. Não combinar sábado/domingo. Oeschinensee exige sair do lago antes do trem, incluindo caminhada/teleférico; sem compatibilidade com visita no mesmo dia demonstrada. SNCF https://www.sncf-connect.com/train/horaires/bale/colmar confirma padrão 96238, mas a página consultada tem outra data; https://www.sncf-connect.com/train/horaires/mulhouse/metz mostra 9896 21:12–23:02 em 11/12, um minuto diferente da amostra 20/12; não usar como confirmação exata. BLS https://www.bls.ch/de/unternehmen/medien/medienmitteilungen/2026/12-03-mm-fahrplanwechsel informa obras continuadas Spiez–Interlaken Ost em 2027. Não extrapolar datas. Retenção dos IDs exatos no módulo tools/data53_review_return_rows.py; próximas capturas retêm linhas originais dos serviços, paradas, calendários, exceções, frequências, permissões de embarque/desembarque e regras de transferência. O identificador TGV 9896 termina em 20270228: isso não é prova de data; verificar service_id/calendário efetivo para domingo. Sem novas admissões.
+
+Brugge: https://transportdata.be/dataset/sncb-gfts-scheduled-timetable-and-real-time-data (metadados 07/12/2026) e https://www.belgiantrain.be/en/3rd-party-services/mobility-service-providers/public-data/ confirmam fonte GTFS nacional. https://mobilitydatabase.org/feeds/gtfs/mdb-3677 indexa versão 04/12/2026 com cobertura até 30/09/2027; não é prova de disponibilidade do arquivo, serviço completo ou validade da viagem. SNCB https://www.belgiantrain.be/en/support/faq/faq-developers/faq-developers-data esclarece que feed cobre trens SNCB, não todos internacionais. SNCF Bruxelles–Metz/Colmar consultadas em 10/12, não no domingo; nenhum retorno belga admitido. Ainda necessário obter arquivo belga verificável ou composição integral datada. Não incluir preço nem garantia de retorno.

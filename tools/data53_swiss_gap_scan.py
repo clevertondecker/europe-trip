@@ -51,6 +51,9 @@ def scan(feed):
                 raise ValueError("Sample date not covered")
             result["samples"].append(scan_segments(z, feed, day, SCOPE,
                 hub_specs=SPECS, rail_targets=TARGETS, departure_window=WINDOW))
+            if day == DAYS[1]:
+                from tools.data53_review_return_rows import retain
+                result["samples"][-1]["reviewed_return_rows"] = retain(z, feed, SPECS)
     return result
 
 
