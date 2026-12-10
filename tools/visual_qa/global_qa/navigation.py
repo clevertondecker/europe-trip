@@ -445,6 +445,14 @@ def open_scenario(page, scenario):
             const selectors=['.ux136d-name','.ux138a-highlight-title','.ux138a-direction-label',
                 '.ux138a-duration strong','.ux137c-routine-card h3','.ux137c-routine-card dd',
                 '.ux138a-delta','.ux138a-shared-delta',
+                '.journey-header h1','.journey-header .journey-header__eyebrow',
+                '.journey-header .ui-page-header__description',
+                '[class*="st-key-ux111-selection-toolbar"] button',
+                '.ux137c-logistics-matrix .ux97-section-title','.ux137c-logistics-matrix .ux97-subtle',
+                '.ux137c-logistics-matrix .ux97-footnote',
+                '.ux137c-logistics-matrix .ux97-table th[scope="row"]',
+                '.ux137c-logistics-matrix .ux138a-effort',
+                '.ux137c-logistics-matrix .ux97-table tbody td strong',
                 '.ux137c-logistics-matrix .ux97-table tbody td .ux97-cell-time',
                 '.ux137c-logistics-matrix .ux97-table tbody td .ux97-cell-note',
                 '.st-key-ux138a_cost_scope [data-testid="stCaptionContainer"] p',
@@ -452,7 +460,11 @@ def open_scenario(page, scenario):
                 '[data-testid="stSidebar"] .stRadio [role="radiogroup"] > label p',
                 '[data-testid="stSidebar"] .sidebar-brand small',
                 '[data-testid="stSidebar"] [data-testid="stExpander"] summary p'];
-            const rgba=s=>s.match(/[\\d.]+/g)?.map(Number);
+            // Normalize CSS colors (including color(srgb ...) from color-mix)
+            // to RGBA using the browser, not a regex that assumes 0–255.
+            const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+            const rgba=s=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=s;ctx.fillRect(0,0,1,1);
+                const [r,g,b,a]=ctx.getImageData(0,0,1,1).data;return [r,g,b,a/255];};
             const blend=(front,back)=>front.slice(0,3).map((v,i)=>v*(front[3]??1)+back[i]*(1-(front[3]??1)));
             const lum=rgb=>rgb.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4})
                 .reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);

@@ -51,7 +51,7 @@ def _direction_html(d,role):
     return (f'<div style="padding:2px 0"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px">'
             f'<small>{prefix}</small><strong style="font-size:1.02rem">{safe(format_minutes(d["minutes"]))}</strong>'
             f'<small>{safe(kind+divergent)}</small>{note}</div>'
-            f'<small style="color:{COLORS[effort]}">{safe(EFFORT[effort])}</small></div>')
+            f'<small class="ux138a-effort" data-effort="{safe(effort)}" style="color:{COLORS[effort]}">{safe(EFFORT[effort])}</small></div>')
 
 
 def practical_matrix_html(projection,names,*,only_must=False,show_return=True):

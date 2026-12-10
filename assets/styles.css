@@ -1547,3 +1547,22 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .ux137c-logistics-matrix .ux97-table tbody tr:nth-child(even) td{background:#202c36}
  .ux137c-logistics-matrix .ux97-table :is(.ux97-destination,.ux97-cell-time,.ux97-cell-note){color:#e6edf3!important}
 }
+
+/* The matrix uses TH scope=row, not TD, for sticky destinations.
+   Keep these surfaces opaque to preserve horizontal scroll behavior. */
+@media(prefers-color-scheme:dark){
+ [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) :is(.journey-header,[class*="st-key-ux111-selection-toolbar"]){
+  background:#202c36!important;border-color:#43535f!important;color:#e6edf3!important;
+ }
+ [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) .journey-header :is(.journey-header__eyebrow,.ui-page-header__description,.journey-header__save){color:#c9d9e2!important}
+ .ux137c-logistics-matrix{background:#18242d!important;color:#e6edf3!important;border-color:#43535f!important}
+ .ux137c-logistics-matrix :is(.ux97-section-title,.ux97-subtle,.ux97-footnote){color:#e6edf3!important}
+ .ux137c-logistics-matrix .ux97-table tbody th[scope="row"]{background:#18242d!important;color:#e6edf3!important;border-color:#43535f!important}
+ .ux137c-logistics-matrix .ux97-table tbody tr:nth-child(even) th[scope="row"]{background:#202c36!important}
+ .ux137c-logistics-matrix .ux97-table thead th:first-child{background:#263640!important;color:#e6edf3!important}
+ .ux137c-logistics-matrix .ux97-scroll{border-color:#43535f}
+ .ux137c-logistics-matrix .ux138a-effort[data-effort="low"]{color:#91d9af!important}
+ .ux137c-logistics-matrix .ux138a-effort[data-effort="moderate"]{color:#e6d583!important}
+ .ux137c-logistics-matrix .ux138a-effort[data-effort="high"]{color:#ffc184!important}
+ .ux137c-logistics-matrix .ux138a-effort[data-effort="consider_overnight"]{color:#ffb59e!important}
+}
