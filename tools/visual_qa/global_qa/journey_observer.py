@@ -18,6 +18,7 @@ def checkpoint(state, sequence):
     from rec03b_handoffs import CHOICE
     scope=state.get("rec03a_scope") or {}
     interests=state.get("ux502_interests") or {}
+    groups=state.get("ux48_weekend_groups") or {}
     return {
         "sequence":sequence,"plan_id":plan["plan_id"],
         "public_task":state.get("ux64_public_task"),
@@ -31,6 +32,11 @@ def checkpoint(state, sequence):
         "selection":list(state.get(CHOICE,[]) or []),
         "review_base":state.get("ux114_review_base"),
         "review_pending":bool(state.get("ux34_review")),
+        "groups_hash":digest(groups),
+        "groups":[{"id":g["id"],"name":g["name"],"destinations":list(g["destinations"]),
+                   "nights":g["nights"],"start_date":g["start_date"]}
+                  for g in groups.get("groups",[])],
+        "italy_review_pending":bool(state.get("italy_starter_pending")),
     }
 
 def write_checkpoint(state, output):

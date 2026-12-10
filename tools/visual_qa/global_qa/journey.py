@@ -17,7 +17,8 @@ import traceback
 from playwright.sync_api import sync_playwright, expect
 from .capture import server
 from .isolation import require_isolation
-from .navigation import open_public_area, segment, settled
+from .navigation import (open_public_area, segment, settled, set_slider_value,
+                          wait_for_italy_editor, verify_simulation_mode)
 
 def require(condition, message):
     if not condition:
@@ -241,6 +242,104 @@ def run_path(page, output, report):
     capture("08-planning-handoff",arrived)
     report["completed_slice"]=True
 
+    # Keep the same page, session, and confirmed base. Calendar and group
+    # are independent of the official plan until a deliberate confirmation.
+    action("Organizar",lambda:segment(page,"ux64_public_task","Organizar"))
+    action("Temporada europeia",lambda:segment(page,"flow_active_stage","Temporada europeia"))
+    action("Calendário",lambda:segment(page,"ux120_mode","Calendário"))
+    action("Semanal",lambda:segment(page,"ux120_calendar_layout","Semanal"))
+    expect(main.locator(".ux137d-week")).to_be_visible(timeout=30_000)
+    calendar=wait_checkpoint(output,after=arrived["sequence"])
+    same_plan(arrived,calendar)
+    capture("09-calendar",calendar)
+    action("Viagens agrupadas",lambda:segment(page,"ux120_mode","Viagens agrupadas"))
+    expect(main.get_by_text("Organizar viagens de fim de semana",exact=True)).to_be_visible()
+    action("Criar viagem",lambda:main.get_by_role("button",name="+ Criar viagem",exact=True).click())
+    editor=widget(page,"ux137d_group_editor")
+    expect(editor).to_be_visible()
+    before_group=wait_checkpoint(output)
+    same_plan(arrived,before_group)
+    name=widget(page,"ux49_field_name").get_by_role("textbox")
+    def name_group():
+        name.fill("Fim de semana · QA integrado")
+        name.press("Enter")
+    action("Nomear viagem",name_group)
+    # Use the two real destinations in the fixture's already-selected
+    # European visits; neither the plan nor group is seeded by the runner.
+    from .fixtures import build_fixture
+    from itinerary_flow_model import selected_rows, FRANCE_STAGE
+    from attractions_model import load_attractions
+    seed,_=build_fixture("filled")
+    visits=[row for row in selected_rows(seed,load_attractions()) if row["stage"]==FRANCE_STAGE]
+    require(len(visits)==2,"Unexpected European visit fixture")
+    for visit in visits:
+        action("Agrupar "+visit["name"],
+               lambda visit=visit:choose(page,widget(page,"ux49_field_destinations"),visit["name"]))
+    nights=widget(page,"ux49_field_nights").get_by_role("spinbutton")
+    def set_nights():
+        nights.fill("1")
+        nights.press("Enter")
+    action("Um pernoite hipotético",set_nights)
+    draft=wait_checkpoint(output,after=before_group["sequence"])
+    same_plan(arrived,draft)
+    require(draft["groups_hash"]==before_group["groups_hash"],"Group changed before save")
+    capture("10-group-draft",draft)
+    action("Salvar viagem",lambda:editor.get_by_role("button",name="Salvar viagem",exact=True).click())
+    grouped=wait_checkpoint(output,lambda s:len(s["groups"])==1,after=draft["sequence"])
+    same_plan(arrived,grouped)
+    group=grouped["groups"][0]
+    require(group["name"]=="Fim de semana · QA integrado" and group["nights"]==1
+            and group["destinations"]==[row["id"] for row in visits],"Unexpected confirmed group")
+    expect(main.get_by_text(group["name"],exact=True).first).to_be_visible()
+    capture("11-group-saved",grouped)
+    report["not_executed"].remove("Create weekend group")
+
+    action("Visão geral",lambda:segment(page,"ux64_public_task","Visão geral"))
+    click("ux121_italy_proposal","Configurar proposta italiana")
+    wait_for_italy_editor(page)
+    for days in (10,15):
+        action(f"Duração italiana de {days} dias",lambda days=days:set_slider_value(page,"Duração da lua de mel",str(days)))
+        # Generate through the existing native button; preview is not adoption.
+        click("ita05c_apply_program","Montar sugestão de roteiro")
+        wait_for_italy_editor(page,applied=True)
+        expect(main.locator(".ux137e-day-type").filter(visible=True)).to_have_count(days,timeout=30_000)
+        proposed=wait_checkpoint(output)
+        same_plan(arrived,proposed)
+        require(proposed["groups_hash"]==grouped["groups_hash"],"Italy preview changed groups")
+        capture(f"12-italy-{days}",proposed)
+    click("italy_starter_open","Revisar proposta de 15 dias")
+    expect(widget(page,"italy_starter_cancel").get_by_role("button")).to_be_visible()
+    pending_italy=wait_checkpoint(output,lambda s:s["italy_review_pending"],after=proposed["sequence"])
+    same_plan(arrived,pending_italy)
+    capture("13-italy-review",pending_italy)
+    click("italy_starter_cancel","Cancelar proposta italiana")
+    cancelled_italy=wait_checkpoint(output,lambda s:not s["italy_review_pending"],after=pending_italy["sequence"])
+    same_plan(arrived,cancelled_italy)
+    require(cancelled_italy["groups_hash"]==grouped["groups_hash"],"Italy cancel changed group")
+    capture("14-italy-cancel",cancelled_italy)
+    report["not_executed"].remove("Italy draft 10/15 and cancellation")
+
+    action("Abrir Orçamento",lambda:open_public_area(page,"Orçamento"))
+    action("Visão financeira",lambda:segment(page,"ux64_public_task","Visão financeira"))
+    expect(widget(page,"fin05a_dashboard")).to_be_visible(timeout=30_000)
+    financial=wait_checkpoint(output,after=cancelled_italy["sequence"])
+    same_plan(arrived,financial)
+    require(financial["groups_hash"]==grouped["groups_hash"],"Finance changed group")
+    capture("15-finance",financial)
+    action("Simulações",lambda:segment(page,"ux64_public_task","Simulações"))
+    def simulation_checkpoint(label):
+        state=wait_checkpoint(output)
+        same_plan(arrived,state)
+        require(state["groups_hash"]==grouped["groups_hash"],"Simulation changed group")
+        require(state["interests"]==prioritized["interests"],"Simulation changed interests")
+        capture("16-simulation-"+label,state)
+    # Reuse the previously validated native QA-B2 interaction with actual
+    # confirmed session duration, not a fresh fixture.
+    action("Alterar duração, retornar e restaurar alternativa",lambda:verify_simulation_mode(
+        page,"filled",changed=True,plan=financial,on_step=simulation_checkpoint,leave_changed=False))
+    report["not_executed"].remove("Budget and actual simulation change/reset")
+    report["completed_extended_slice"]=True
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo",type=Path,required=True)
@@ -253,9 +352,10 @@ def main():
     before=subprocess.check_output(["git","-C",str(repo),"status","--porcelain","--untracked-files=no"],text=True)
     require(not before,"QA requires clean tracked checkout")
     report={"sha":subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip(),
-            "viewport":[1440,900],"fixture":"filled","scope":"pilot: discovery to confirmed base and planning handoff",
-            "actions":[],"checkpoints":[],"errors":[],"completed_slice":False,
-            "not_executed":["Organize visits and groups","Italy proposal","Budget and actual simulation change/reset",
+            "viewport":[1440,900],"fixture":"filled","scope":"UX137F integrated journey: discovery through budget, same session",
+            "actions":[],"checkpoints":[],"errors":[],"completed_slice":False,"completed_extended_slice":False,
+            "not_executed":["Calendar date confirmation","Create weekend group","Italy draft 10/15 and cancellation",
+                            "Italy proposal adoption","Budget and actual simulation change/reset",
                             "Local backup and recovery","Authenticated persistence (isolated)"],
             "limitations":["Action log counts helper invocations, not raw clicks; no automated usability rating.",
                            "No external resources, credentials or personal plan; comparison selection is not seeded."]}
@@ -290,7 +390,7 @@ def main():
     (out/"journey.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"completed_slice":report["completed_slice"],"actions":len(report["actions"]),
                       "checkpoints":len(report["checkpoints"]),"errors":report["errors"]},ensure_ascii=False),flush=True)
-    return int(not report["completed_slice"] or bool(report["errors"]))
+    return int(not report["completed_extended_slice"] or bool(report["errors"]))
 
 if __name__=="__main__":
     raise SystemExit(main())

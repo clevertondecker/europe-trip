@@ -134,14 +134,18 @@ def wait_for_italy_editor(page, *, applied=False):
         raise AssertionError(f"Italy {'personalized' if applied else 'initial'} handoff failed: {snapshot}\n{exc}") from exc
 
 
-def verify_simulation_mode(page, fixture, *, changed):
+def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, leave_changed=True):
     """QA-B2: actual native input, projection scope, round trip and reset.
 
     Uses the same synthetic plan as the capture; never injects widget/session
     values, never assumes a monetary delta merely from a changed scope.
     """
     from .fixtures import build_fixture
-    plan,_=build_fixture(fixture)
+    if plan is None:
+        plan,_=build_fixture(fixture)
+    def checkpoint(label):
+        if on_step is not None:
+            on_step(label)
     days=plan["total_days"]-plan["italy_days"]
     italy=plan["italy_days"]
     main=page.get_by_test_id("stMain")
@@ -198,6 +202,7 @@ def verify_simulation_mode(page, fixture, *, changed):
 
     # Explicitly enter read-only; FIN06B1 can default first entry to editing.
     set_mode(False)
+    checkpoint("official")
     if not changed:
         return
     set_mode(True)
@@ -211,6 +216,7 @@ def verify_simulation_mode(page, fixture, *, changed):
             raise AssertionError("Current projection changed while editing the alternative")
         settled(page)
     alter()
+    checkpoint("changed")
     # Explicit navigation away and back, same browser/session.
     segment(page,"ux64_public_task","Visão financeira")
     expect(main.locator(".st-key-fin05a_dashboard")).to_be_visible(timeout=30_000)
@@ -219,13 +225,17 @@ def verify_simulation_mode(page, fixture, *, changed):
     if pair(target)!=initial_current:
         raise AssertionError("Returning to the simulation changed current projection")
     expect(main.get_by_text(re.compile(rf"^Dias de consumo: {target} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
+    checkpoint("returned")
     main.locator(".st-key-fin06b1_reset_alternative").get_by_role("button").click()
     expect(main.get_by_text(re.compile(rf"^Dias de consumo: {days} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
     if pair(days)!=initial_current:
         raise AssertionError("Reset changed the current projection")
     settled(page)
-    # Leave the capture in a genuinely changed alternative, not the reset one.
-    alter()
+    checkpoint("reset")
+    # Standalone visual captures keep the changed alternative. The integrated
+    # journey ends with the actual reset, without another edit.
+    if leave_changed:
+        alter()
     controls=main.locator(".st-key-ux137f_controls")
     result=main.locator(".st-key-ux137f_result")
     expect(controls).to_be_visible()
