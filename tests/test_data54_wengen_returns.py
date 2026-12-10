@@ -36,3 +36,15 @@ class Data54ReturnsTest(TestCase):
         self.assertEqual(row["duration_min"], 293)
         self.assertTrue(row["composition_id"].startswith("data53-gtfs-"))
         self.assertEqual(validate_crossfeed(row)["legs"][-1]["arrival"], "22:04")
+
+    def test_lauterbrunnen_reuses_exact_boarding_not_wengen_duration(self):
+        pairs = load_rec06()["by_pair"]
+        for dest, minutes in (("colmar", 243), ("selestat", 256), ("saint_louis", 208)):
+            row = pairs["lauterbrunnen", dest]
+            self.assertEqual(row["duration_min"], minutes)
+            self.assertEqual(row["service_sample"]["departure_local"], "18:01")
+            self.assertEqual(row["service_sample"]["transfers"], 2)
+            detail = validate_crossfeed(row)
+            self.assertEqual([l["service"] for l in detail["legs"]], ["R62 168", "IC61 984", "TER 96250"])
+            self.assertEqual([c["wait_min"] for c in detail["connections"]], [35, 21])
+            self.assertFalse(detail["operation_verified"])

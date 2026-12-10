@@ -18,8 +18,6 @@ for dest, name, code, seq, arrival, pickup in (
     ("selestat", "Sélestat", "87214056", 4, "22:17", "0"),
     ("saint_louis", "Saint-Louis", "87182139", 1, "21:29", "0"),
 ):
-    if dest not in ["mulhouse","strasbourg","selestat","saint_louis"]:
-        continue
     stop = "StopPoint:OCETrain TER-" + code
     STOPS[("sncf_data54", stop)] = (name, "StopArea:OCE" + code, dest)
     key = "ter50_" + dest
@@ -29,6 +27,12 @@ for dest, name, code, seq, arrival, pickup in (
     CAPTURES[key] = capture
     CONNECTIONS[("ic984", key)] = PRIOR_CONNECTIONS[("ic984", "ter50")]
     CHAINS[("wengen", dest)] = ("rack366", "r168", "ic984", key)
+
+
+# Same original service rows; R62 pickup at Lauterbrunnen was explicitly retained.
+for dest in ("selestat", "saint_louis"):
+    CHAINS[("lauterbrunnen", dest)] = ("r168", "ic984", "ter50_" + dest)
+CHAINS[("lauterbrunnen", "colmar")] = ("r168", "ic984", "ter50")
 
 
 def composition_id(origin, destination):

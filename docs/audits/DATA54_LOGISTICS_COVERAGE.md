@@ -62,3 +62,7 @@ Novas idas secundárias (capturas coerentes, sem prova de operação):
 | nancy → lauterbrunnen | 342/456 | 2026-12-15 14:14–19:56, 342 min, 4 trocas | https://www.thetrainline.com/en/train-times/nancy-to-lauterbrunnen |
 
 Dijon/Lauterbrunnen (265/423 min) e Freiburg/Lauterbrunnen (200/244 min) retidos para confirmação de modalidade; páginas listam Flixbus. Sélestat/Lauterbrunnen e Arras/Interlaken Ost: páginas diretas indisponíveis; pesquisar composição oficial/identidade Ost versus West. Annecy/Lauterbrunnen mantido em triagem. A CI deve medir ganho no mesmo denominador e testar os registros; não declarar cobertura atingida até resultado real.
+
+## Lote 3 — reuso da cadeia a partir de Lauterbrunnen
+
+R62 168 possui embarque permitido às 18:01 em Lauterbrunnen, como comprovado pelo registro original DATA53. IC61 984 e TER 96250 mantêm as conexões revisadas de 35 e 21 min. Novos pares: Saint-Louis 18:01–21:29 (208 min), Colmar 18:01–22:04 (243 min), Sélestat 18:01–22:17 (256 min). Dois transbordos; nenhuma duração de Wengen reutilizada indevidamente. Colmar usa o endpoint DATA53 original; os outros dois usam o artifact 16462938072. Sem substituição de retornos existentes de Metz, Mulhouse ou Strasbourg.
