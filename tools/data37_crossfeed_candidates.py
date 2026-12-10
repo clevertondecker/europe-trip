@@ -149,7 +149,7 @@ def identifies_hub(feed, stop, hub, *, hub_specs=None):
         return False
     original = stop.get("original_stop_id", "")
     didok = stop.get("didok", "")
-    if hub_specs is not None and hub in ("lauterbrunnen", "interlaken_ost"):
+    if hub_specs is not None and hub in ("lauterbrunnen", "interlaken_ost", "kandersteg", "spiez", "bern", "wengen"):
         sloid = "ch:1:sloid:" + str(int(swiss[-4:]))
         if (sid == sloid or sid.startswith(sloid + ":") or sid.startswith(sloid + "_gen:")
                 or original == sloid or original.startswith(sloid + ":")):
