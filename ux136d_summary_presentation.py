@@ -116,6 +116,15 @@ STYLE="""<style>
 
 @container (max-width:680px){.ux136d-summary .ux136d-city{flex-basis:100%;min-width:0}.ux136d-summary .ux138a-method{grid-template-columns:minmax(0,1fr);gap:8px}}
 @media(max-width:760px){.ux136d-summary .ux136d-city{padding:10px 12px;gap:5px;flex-basis:100%;min-width:0}.ux136d-summary .ux136d-kpis,.ux136d-summary .ux136e-cost-grid{gap:7px;padding-top:6px;margin-top:0}.ux136d-summary .ux136d-work{padding-top:5px}.ux136d-summary .ux136d-number{font-size:1.8rem}.ux136d-summary .ux136d-name{font-size:1.16rem}.ux136d-tradeoffs .ux136e-panel{padding:10px 12px}.ux136d-pending .ux136d-line{padding:8px 0}.ux136d-tradeoffs .ux136e-panel{padding:12px}.ux136d-pending .ux136d-line{grid-template-columns:minmax(0,1fr);gap:4px}.ux136d-summary .ux138a-method{grid-template-columns:minmax(0,1fr)}}
+/* UX139A: card-width responsive distribution; labels remain readable in both themes. */
+.ux136d-summary .ux139a-distribution{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}
+.ux136d-summary .ux139a-indicator{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ux136d-summary .ux139a-indicator-value{display:flex;align-items:center;gap:6px;font-size:1.14rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.ux136d-summary .ux139a-indicator-value strong{font-weight:750}
+.ux136d-summary .ux139a-indicator[data-zero="true"] .ux139a-indicator-value strong{font-weight:500;font-size:1rem}
+.ux136d-summary .ux139a-swatch{width:9px;height:9px;flex:0 0 9px;border-radius:2px;outline:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.ux136d-summary .ux139a-indicator-label{font-size:.79rem;line-height:1.35;overflow-wrap:break-word}
+@container (max-width:420px){.ux136d-summary .ux139a-distribution{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>"""
 
 
@@ -169,7 +178,7 @@ def _logistics_html(f):
     n=f["n"]
     if n:
         title=_field("near_pct",f'{round(100*f["near"]/n)}%',"strong","ux136d-number")
-        subtitle=_field("near",f'{f["near"]}/{n}',"strong")+" não locais até 1h30 de ida"
+        subtitle=_field("near",f'{f["near"]}/{n}',"strong")+" destinos não locais a até 1h30 de ida"
     else:
         title=_field("near_pct","Não se aplica","strong","ux136d-money")
         subtitle=_field("near","Somente destinos locais" if f["local"] else "Sem destinos no escopo")
@@ -179,7 +188,17 @@ def _logistics_html(f):
         bars="".join(f'<span data-segment="{key}" title="{safe(name)}: {f[key]}" style="flex:{f[key]};background:{color};min-width:0"></span>'
                      for key,name,color in DISTRIBUTION if key!="local" and f[key])
         parts.append(f'<div role="img" aria-label="{safe(counts)}" style="height:9px;display:flex;overflow:hidden;border-radius:4px">{bars}</div>')
-    parts.append(_field("distribution",counts,"div","ux136d-muted"))
+    indicators = []
+    for key,name,color in DISTRIBUTION:
+        if key == "local":
+            continue
+        value = f[key]
+        indicators.append(f'<div class="ux139a-indicator" data-category="{key}" data-zero="{str(value == 0).lower()}">'
+            f'<div class="ux139a-indicator-value"><span class="ux139a-swatch" aria-hidden="true" style="background:{color}"></span>'
+            +_field("distribution_"+key,value,"strong")+'</div>'
+            +f'<span class="ux139a-indicator-label">{safe(name)}</span></div>')
+    parts.append('<div class="ux139a-distribution" aria-label="Distribuição dos destinos não locais por ida">'
+                 +''.join(indicators)+'</div>')
     ret=f'{f["ret"]}/{n}' if n else "Não se aplica"
     parts.append('<div class="ux136d-kpis"><div>'+_field("overnight",f["overnight"],"strong")+
         '<span class="ux136d-muted">Destinos a considerar pernoite</span></div><div>'+_field("returns",ret,"strong")+
