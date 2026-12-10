@@ -47,3 +47,18 @@ As páginas foram reabertas e passaram a exibir tabela de terça-feira 15/12/202
 Fontes: mesmas URLs do primeiro lote; Annecy/Wengen L129–155,192–200; Belfort/Lauterbrunnen L133–158,199–205; Annecy/Lauterbrunnen L137–155,203–211; Wengen/Strasbourg L129–158,189–200. As amostras são indicativas, não confirmação de serviço.
 
 Publicação do catálogo contornou falha de conteúdo grande pela API de objetos Git. Commit baeed308: comparado ao pai, exatamente um arquivo alterado, 52 adições e zero remoções. Nenhuma alteração de critério, retorno ou preço; validação produtiva pendente.
+
+## Lote 2 — retornos Wengen e pesquisa de idas (10/12/2026)
+
+Run 48664056038, artifact 16462938072, ZIP SHA256 25144ab827dc87e4b3e066d9a404dab3b93821c789297b4b85b215d1bf835445 conferido. Feed SNCF SHA256 f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350, mesmo feed DATA53; trip TER 96250, service_id 000161, calendar_dates 20261220 exception_type 1, route type 2, sem frequências, boarding Basel permitido, desembarque permitido nos quatro pontos. Basel 21:21; Saint-Louis 21:29 (seq 1); Mulhouse 21:43 (seq 2); Sélestat 22:17 (seq 4); Strasbourg 22:39 (seq 5). Reuso das três pernas Swiss revisadas WAB 366 / R62 168 / IC61 984, com transferências 36/35/21 minutos; nenhuma mudança na composição DATA53 Colmar. Quatro retornos publicados: 258/272/306/328 min respectivamente; não representam horários de 2027, mínimos gerais ou retorno pós-passeio confirmado.
+
+Novas idas secundárias (capturas coerentes, sem prova de operação):
+
+| Par | mínimo/média | amostra | fonte |
+|---|---|---|---|
+| trier → interlaken | 422/484 | 2026-11-10 12:01–19:03, 422 min, 3 trocas | https://www.thetrainline.com/en/train-times/trier-hbf-to-interlaken-ost |
+| baden_baden → amsterdam | 308/448 | 2026-12-15 14:04–19:29, 325 min, 3 trocas | https://www.thetrainline.com/en/train-times/baden-baden-to-amsterdam-centraal |
+| baden_baden → lauterbrunnen | 250/308 | 2026-12-15 09:16–13:26, 250 min, 2 trocas | https://www.thetrainline.com/en/train-times/baden-baden-to-lauterbrunnen |
+| nancy → lauterbrunnen | 342/456 | 2026-12-15 14:14–19:56, 342 min, 4 trocas | https://www.thetrainline.com/en/train-times/nancy-to-lauterbrunnen |
+
+Dijon/Lauterbrunnen (265/423 min) e Freiburg/Lauterbrunnen (200/244 min) retidos para confirmação de modalidade; páginas listam Flixbus. Sélestat/Lauterbrunnen e Arras/Interlaken Ost: páginas diretas indisponíveis; pesquisar composição oficial/identidade Ost versus West. Annecy/Lauterbrunnen mantido em triagem. A CI deve medir ganho no mesmo denominador e testar os registros; não declarar cobertura atingida até resultado real.
