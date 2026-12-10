@@ -242,6 +242,11 @@ _render_housing(load_data(),plan,False,None)
             self.assertFalse(app.exception,[e.message for e in app.exception])
             self.assertTrue(any(m.value=="**"+refs["https://example.com/c"]+" · Mesmo imóvel**" for m in app.markdown))
             self.assertTrue(any(option.startswith(refs["https://example.com/c"]+" · ") for option in app.selectbox(key="fin05d_selected").options))
+            selected=prices.loc[prices["Referência"]==refs["https://example.com/c"]].iloc[0]
+            self.assertTrue(any(c.value.startswith("Janela: ") and "noites." in c.value for c in app.caption))
+            self.assertTrue(any(t.value=="Preço original: "+selected["Preço original"] for t in app.text))
+            self.assertTrue(any(c.value==selected["Compatibilidade"]+" · "+selected["Escopo"] for c in app.caption))
+            self.assertTrue(any(m.value==selected["Valor conhecido"] for m in app.metric))
             app.radio(key="fin05d_filter").set_value("Com preço").run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
             # Identify the tables by their contracts, not by render order.

@@ -388,6 +388,30 @@ def open_scenario(page, scenario):
         expect(main.locator(".st-key-ux137f_quote_detail").get_by_role("combobox")).to_be_visible()
         settled(page)
         expect(cards).to_have_count(expected)
+        # Verify the selected public detail using a real control and the
+        # reference's own displayed label, never an injected widget value.
+        first=cards.first
+        title=first.locator("strong").inner_text()
+        original=first.locator(".ux137f-money").first.inner_text().removeprefix("Original: ")
+        known=first.locator(".ux137f-money").last.inner_text()
+        status=first.locator("small").first.inner_text()
+        origin=first.locator("small").last.inner_text().split(" · consulta:",1)[0]
+        from .journey import choose
+        control=main.locator(".st-key-fin05d_selected").filter(visible=True)
+        choose(page,control,title+" · "+origin)
+        detail=main.locator(".st-key-ux137f_quote_detail")
+        expect(detail.get_by_text(re.compile(r"^Janela: .*noites\.$"))).to_be_visible(timeout=30_000)
+        expect(detail.get_by_text("Preço original: "+original,exact=True)).to_be_visible()
+        expect(detail.get_by_text(status,exact=True)).to_be_visible()
+        if known=="Não disponível":
+            expect(detail.get_by_text("Valor conhecido em reais: Não disponível.",exact=True)).to_be_visible()
+        else:
+            expect(detail.get_by_test_id("stMetricValue")).to_have_text(known)
+        expect(detail.get_by_role("link",name="Abrir fonte do imóvel")).to_be_visible()
+        expect(cards).to_have_count(expected)
+        # Capture the actual selected detail and the responsive inventory.
+        # This is a different view from the previous unselected screenshots.
+        settled(page)
     if scenario.id=="italy-review":
         wait_for_italy_editor(page,applied=True)
         expect(main.locator(".st-key-italy_starter_confirm").get_by_role("button")).to_be_enabled()

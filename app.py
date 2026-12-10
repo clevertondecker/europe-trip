@@ -1417,7 +1417,7 @@ elif page == "Orçamento":
             st.caption("Teste alternativas para dois adultos · o roteiro salvo permanece intacto.")
         live_finance = sync_sources["finance"]["status"] == "live"
         if not live_finance:
-            st.warning("Referência financeira histórica · valide no Drive antes de reservar.")
+            st.caption("Referência histórica · valide no Drive antes de reservar.")
         else:
             st.caption("Valores das subcategorias são recalculados a partir da planilha sincronizada.")
         official=official_budget_for_plan(data,live_finance,active_plan())
@@ -1426,8 +1426,7 @@ elif page == "Orçamento":
         # Widget keys are discarded by Streamlit when navigating away. Rehydrate
         # from durable shared context before mounting, including explicit handoffs.
         enter_simulations(st.session_state,active_plan())
-        if restore_simulation(st.session_state,active_plan()):
-            st.info("Cidade ou duração alterada: revise moradia, taxas e transporte. Hipóteses locais anteriores foram descartadas.")
+        local_assumptions_reset=restore_simulation(st.session_state,active_plan())
         st.session_state["ux127_custom_simulation"] = (
             st.session_state.get("ux_mode_value")=="Simulação")
         def _ux127_custom_changed():
@@ -1452,6 +1451,8 @@ elif page == "Orçamento":
         else:
             result_slot=decision.container(key="ux137f_result")
             controls_slot=decision.container(key="ux137f_controls")
+        if local_assumptions_reset:
+            controls_slot.info("Cidade ou duração alterada: revise moradia, taxas e transporte. Hipóteses locais anteriores foram descartadas.")
         comparison_slot=result_slot.container(key="fin05c_comparison")
         route_estimate_slot=result_slot.container(key="fin04b_primary_estimate")
         comparison_details=st.container(key="ux137f_comparison_details")

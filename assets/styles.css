@@ -1459,3 +1459,11 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .st-key-fin06b2_kpis [data-testid="stVerticalBlock"]{gap:.35rem;}
  .st-key-fin06b2_total [data-testid="stMetricValue"]{font-size:clamp(1.55rem,6.5vw,2rem);overflow-wrap:normal;word-break:normal;}
 }
+
+/* UX137F final legibility pass; preserve financial caution in the decision panel. */
+.st-key-fin06b2_kpis .journey-stat__value{font-size:clamp(1.25rem,1.65vw,1.6rem);line-height:1.2;}
+@media(max-width:780px){
+ .st-key-fin05c_comparison h3{font-size:1.3rem;line-height:1.25;padding:.15rem 0;}
+ .st-key-fin05c_comparison [data-testid="stAlert"] p{font-size:.875rem;line-height:1.4;}
+ .st-key-fin06b2_kpis .journey-stat__value{font-size:1.3rem;}
+}
