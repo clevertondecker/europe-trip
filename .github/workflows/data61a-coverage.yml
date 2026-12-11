@@ -1,0 +1,64 @@
+name: DATA61A evidence and coverage reconciliation
+on:
+  push:
+    branches: [data61a-evidence-integrity]
+    paths:
+      - '.github/workflows/data61a-coverage.yml'
+      - 'tools/data61a_replay_artifacts.py'
+      - 'tests/test_data61a_integrity.py'
+      - 'rec06_data60_gtfs.py'
+      - 'rec06_data61_gtfs.py'
+      - 'data/rec06*json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download immutable source extracts and replay
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python -m tools.data61a_replay_artifacts --list-artifact-ids > evidence-ids.txt
+          while read -r id; do
+            gh api "repos/$REPOSITORY/actions/artifacts/$id/zip" > "evidence/github-actions-artifact-$id.zip"
+          done < evidence-ids.txt
+          python -m tools.data61a_replay_artifacts evidence
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: 45231c77155b4d45632bfbdb9a98acb5a5676112
+          path: baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r candidate/requirements.txt
+      - run: |
+          (cd candidate && python -m unittest discover -s tests -p 'test_data61a*.py')
+          (cd baseline && python -m ux132_research_coverage_model > ../before.json)
+          (cd candidate && python -m ux132_research_coverage_model > ../after.json)
+          python candidate/tools/data57_coverage_compare.py before.json after.json --output delta.json
+          python -c 'import json; d=json.load(open("delta.json")); assert not d["changes"], d; assert all(v == 0 for v in d["delta"].values()), d'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data61a-coverage
+          path: |
+            before.json
+            after.json
+            delta.json
+          if-no-files-found: error
