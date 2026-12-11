@@ -46,3 +46,15 @@ class Data62DirectTests(unittest.TestCase):
                 bad.pop("data62_direct_review_id")
             with self.subTest(change=change), self.assertRaises(ValueError):
                 _validate_source_crosscheck(bad)
+
+    def test_live_catalog_matches_reviewed_registry(self):
+        from rec06_base_research_model import load_rec06
+        from tools.data52_test_cohort import without_data62
+        rows = load_rec06()["by_pair"]
+        expected = {tuple(key): build_row(rid) for rid, (key, _, _) in REVIEWS.items()}
+        for key, row in expected.items():
+            self.assertEqual(rows[key], row)
+        self.assertEqual(without_data62(rows), {k:v for k,v in rows.items() if k not in expected})
+        key = next(iter(expected))
+        unrelated = {**expected[key], "data62_direct_review_id": "unrelated"}
+        self.assertEqual(without_data62({key: unrelated}), {key: unrelated})
