@@ -33,7 +33,8 @@ def integral_coverage_state(cell):
         return "usable_rail"
     if select_integral_option(cell) is not None:
         return "usable_integral"
-    if disputed or cell["category"] in ("historical", "reference_only"):
+    if (disputed or cell["category"] in ("historical", "reference_only")
+            or cell.get("rec06_reference") or cell.get("village_connection")):
         return "inconclusive"
     return "gap"
 
@@ -54,11 +55,18 @@ def research_baseline(view):
     for (base, dest), pair in view["pairs"].items():
         cell = pair["cell"]
         state = integral_coverage_state(cell)
+        option = select_integral_option(cell) if state == "usable_integral" else None
+        detail = _documentary_detail(cell, pair["row"])
         yield {"base_id": base, "destination_id": dest, "direction": "outbound",
                "category": cell["category"], "state": state,
                "disputed": bool(time_evidence_disputed(cell) or cell.get("contradiction_confirmed")),
                "source_url": cell.get("source_url") or pair["row"].get("source_url"),
+               "rail_documented": cell["category"] in ("historical", "reference_only"),
+               "rail_reference": detail,
                "integral_reference": deepcopy(cell.get("rec06_reference")),
+               "integral_option": deepcopy(option),
+               "mode": "rail" if state == "usable_rail" else (option[1].get("mode") or option[0]) if option else None,
+               "gap_reason": ("divergent_or_incomplete_evidence" if state == "inconclusive" else "no_qualified_reference" if state == "gap" else None),
                "needs_research": state in ("inconclusive", "gap")}
 
 
@@ -232,3 +240,18 @@ def _documentary_detail(cell, raw):
             "notes": cell.get("evidence_notes"),
         }
     return detail
+
+
+def main():
+    """Export the public baseline for DATA56 without altering plan or catalogs."""
+    import json
+    from rec06_base_research_model import current_projection_options
+    view = build_coverage_view(projection_options=current_projection_options())
+    print(json.dumps({"direction": "outbound", "documentary": view["global"],
+                      "qualified": view["integral_global"],
+                      "by_base": view["bases"], "by_destination": view["destinations"],
+                      "pairs": list(research_baseline(view))}, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
