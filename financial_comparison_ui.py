@@ -82,6 +82,7 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
     incomplete = any(
         (not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]) and report["italy_days"] != report["italy_reference_days"])
         or report.get("italy_estimate_coverage") in ("partial","unknown")
+        or report.get("stay_estimate_coverage") in ("partial","unknown")
         or report["price_state"] in ("unknown", "partial")
         for report in (current, alternative))
     if view["coverage_differs"] or incomplete:

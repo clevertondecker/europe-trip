@@ -29,7 +29,7 @@ def _nonnegative_cents(value):
     return amount(value).quantize(CENT, rounding=ROUND_HALF_UP)
 
 
-def itinerary_cost_basis(data, source_live, plan, *, active=None, italy_estimate=None):
+def itinerary_cost_basis(data, source_live, plan, *, active=None, italy_estimate=None, stay_estimate=None):
     """Canonical baseline with actual stage duration, no cap comparison.
 
     Other provisions remain historical. Italy's indivisible historical amount
@@ -53,6 +53,16 @@ def itinerary_cost_basis(data, source_live, plan, *, active=None, italy_estimate
         italy_estimate=normalize_italy_estimate(italy_estimate)
         if canonical(italy_estimate["scope"])!=canonical(italy_financial_scope(plan)):
             raise ValueError("Escopo da estimativa italiana incompatível com o roteiro")
+    if stay_estimate is not None:
+        from stay_financial_projection import stay_financial_scope
+        from financial_adoption_archive import canonical
+        from unified_budget import normalize_stay_estimate
+        stay_estimate=normalize_stay_estimate(stay_estimate)
+        if canonical(stay_estimate["scope"])!=canonical(stay_financial_scope(plan)):
+            raise ValueError("Escopo da temporada incompatível com o roteiro")
+        if (housing and "rent" in stay_estimate["components"] or food_record and
+                set(stay_estimate["components"])&{"groceries","dining"}):
+            raise ValueError("Estimativa da temporada sobrepõe uma adoção válida")
     result = scenario_total(scenario, budget,
                             french_days=plan["total_days"] - plan["italy_days"],
                             lodging_nights=window["nights"], outings_weekly=food.get("outings", 0),
@@ -64,7 +74,8 @@ def itinerary_cost_basis(data, source_live, plan, *, active=None, italy_estimate
                             housing_fee_brl=housing["fees_brl"] if housing else 0,
                             included_housing_fee_brl=housing["included_fee_brl"] if housing else 0,
                             italy_override_brl=italy["replacement_brl"] if italy else None,
-                            italy_override_origin="adopted", italy_estimate=italy_estimate)
+                            italy_override_origin="adopted", italy_estimate=italy_estimate,
+                            stay_estimate=stay_estimate)
     return result
 
 
@@ -99,9 +110,11 @@ def itinerary_projection_inputs(data, source_live, plan, *, result=None, composi
                                 manual_outing_delta=0, catalog_excess=0,
                                 eur_fx=REFERENCE_EUR_BRL, chf_fx=REFERENCE_CHF_BRL,
                                 target=None, catalog=None, adoptions=None, groups=None, italy_estimate=None,
-                                use_researched_italy=False):
+                                use_researched_italy=False, use_researched_stay=False, stay_estimate=None):
     """Single composition path for all standard and hypothetical route estimates."""
     status = {}
+    if use_researched_stay and (result is not None or stay_estimate is not None):
+        raise ValueError("Escolha apenas uma origem de estimativa da temporada")
     if use_researched_italy and (result is not None or italy_estimate is not None):
         raise ValueError("Escolha apenas uma origem de estimativa italiana")
     if result is None:
@@ -111,9 +124,12 @@ def itinerary_projection_inputs(data, source_live, plan, *, result=None, composi
         if use_researched_italy and "italy" not in active:
             from italy_financial_projection import researched_italy_estimate
             italy_estimate=researched_italy_estimate(plan,eur_fx)
-        result=itinerary_cost_basis(data,source_live,plan,active=active,italy_estimate=italy_estimate)
+        if use_researched_stay:
+            from stay_financial_projection import researched_stay_estimate
+            stay_estimate=researched_stay_estimate(plan,eur_fx,chf_fx,active=active)
+        result=itinerary_cost_basis(data,source_live,plan,active=active,italy_estimate=italy_estimate,stay_estimate=stay_estimate)
         composition=itinerary_cost_composition(data,source_live,plan,result,active=active)
-    elif composition is None or italy_estimate is not None:
+    elif composition is None or italy_estimate is not None or stay_estimate is not None:
         raise ValueError("Composição da simulação indisponível ou estimativa duplicada")
     kwargs=dict(composition=composition,manual_outing_delta=manual_outing_delta,
                 catalog_excess=catalog_excess,eur_fx=eur_fx,chf_fx=chf_fx,target=target,
@@ -168,6 +184,15 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         if (composition is None or composition.get("italy_estimate_coverage")!=estimate["coverage"]
                 or composition.get("italy_historical_fallback")!=result.get("italy_historical_fallback")):
             raise ValueError("Estimativa automática exige composição compatível")
+    if result.get("stay_estimate") is not None:
+        from stay_financial_projection import stay_financial_scope
+        from financial_adoption_archive import canonical
+        from unified_budget import normalize_stay_estimate
+        stay=normalize_stay_estimate(result["stay_estimate"])
+        if (canonical(stay["scope"])!=canonical(stay_financial_scope(plan)) or composition is None
+                or composition.get("stay_estimate_coverage")!=stay["coverage"]
+                or set(composition.get("stay_automatic_keys",()))!=set(stay["components"])):
+            raise ValueError("Escopo/composição da temporada incompatível com a alternativa")
     from attractions_model import load_attractions, load_base_routes
     catalog = load_attractions() if catalog is None else catalog
     routes = load_base_routes() if routes is None else routes
@@ -338,6 +363,9 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             "italy_reference_brl":composition["italy_reference_brl"],
             "italy_historical_fallback":composition["italy_historical_fallback"],
             "italy_comparable_to_history":False} if composition and "italy_estimate_coverage" in composition else {}),
+        **({"stay_estimate_coverage":composition["stay_estimate_coverage"],
+            "stay_automatic_keys":composition["stay_automatic_keys"],
+            "stay_deposit_reference":composition.get("stay_deposit_reference")} if composition and "stay_estimate_coverage" in composition else {}),
         "destination_ids": ids,
         "known_by_currency": dict(known),
         "known_outings_brl": known_brl if available else None,
@@ -366,9 +394,11 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         "conditional_range_brl": interval,
         "target_brl": target,
         "partial_difference_to_target_brl": partial - target if partial is not None and target is not None
-            and not (result.get("italy_estimate") and result["italy_estimate"]["coverage"]!="complete") else None,
+            and not (result.get("italy_estimate") and result["italy_estimate"]["coverage"]!="complete")
+            and not (result.get("stay_estimate") and result["stay_estimate"]["coverage"]!="complete") else None,
         "range_difference_to_target_brl": tuple(v-target for v in interval) if interval is not None and target is not None
-            and not (result.get("italy_estimate") and result["italy_estimate"]["coverage"]!="complete") else None,
+            and not (result.get("italy_estimate") and result["italy_estimate"]["coverage"]!="complete")
+            and not (result.get("stay_estimate") and result["stay_estimate"]["coverage"]!="complete") else None,
         "breakdown": tuple({**row, "item": next(
             ("Transporte " + names.get(plan["base_city"], plan["base_city"]) + " ↔ " + name
              for dest, name in names.items()

@@ -127,7 +127,8 @@ def _row_markup(report, plan, view, group, status, reference_view):
     tone = "review" if status.get("state") == "review" else "adopted" if status.get("state") == "adopted" else "neutral"
     prior = (reference_view or {}).get("by_key", {}).get(key)
     notes = []
-    if key=="italy" and prior is not None and report.get("italy_comparable_to_history") is False:
+    if prior is not None and ((key=="italy" and report.get("italy_comparable_to_history") is False)
+            or (key in ("housing","food","transport") and report.get("stay_estimate_coverage"))):
         notes.append("Referência histórica: "+_amount(prior)+" · escopos não comparáveis.")
     elif prior is not None and (group["amount_brl"] != prior["amount_brl"] or
                               (key == "housing" and status.get("state") == "adopted")):

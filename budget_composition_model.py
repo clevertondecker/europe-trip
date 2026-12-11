@@ -2,7 +2,8 @@
 from decimal import Decimal, ROUND_HALF_UP
 from collections import Counter
 from money_units import money_delta
-from unified_budget import PARTS, LIVE_MATCH, EUR_PARTS, ITALY_COMPONENT, ITALY_ESTIMATE_LABELS, normalize_italy_estimate
+from unified_budget import (PARTS, LIVE_MATCH, EUR_PARTS, ITALY_COMPONENT, ITALY_ESTIMATE_LABELS,
+                            normalize_italy_estimate, normalize_stay_estimate)
 
 SNAPSHOT_BASE = "França (moradia, compras, lazer)"
 RESERVE = "Reserva emergencial (incluída)"
@@ -104,6 +105,14 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
         rows.append({"key":key,"label":label,"original_brl":original,
                      "amount_brl":amount,"delta_brl":amount-original if amount is not None and original is not None else None,
                      "origin":origin,"detail":detail,**metadata})
+    automatic_stay=result.get("stay_estimate")
+    if automatic_stay is not None:
+        automatic_stay=normalize_stay_estimate(automatic_stay)
+        scope=automatic_stay["scope"]
+        if scope["window"]!=window or scope["days"]!=result["days"] or scope["scenario"]!=scenario["id"] or scope["country"]!=country:
+            raise ValueError("Estimativa da temporada incompatível com a composição")
+        if housing is not None and "rent" in automatic_stay["components"]:
+            raise ValueError("Moradia adotada e automática não podem coexistir")
     automatic_italy=result.get("italy_estimate")
     if automatic_italy is not None:
         automatic_italy=normalize_italy_estimate(automatic_italy)
@@ -187,7 +196,31 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
         if key=="excursions" and catalog_extra:
             detail+=" Excedente conhecido de bilhetes incluído uma vez."
             origin+=" + referência parcial de bilhetes"
-        add(key,LABELS[key],budget["amounts"][key],result["new_components"][key],origin,detail)
+        component=(automatic_stay or {}).get("components",{}).get(key)
+        if component is None:
+            add(key,LABELS[key],budget["amounts"][key],result["new_components"][key],origin,detail)
+            continue
+        fallback=key in automatic_stay["historical_fallback"]
+        value=result["new_components"][key] if fallback else component["amount_brl"]
+        if _ledger_cents(value if value is not None else 0)!=_ledger_cents(result["new_components"][key]):
+            raise ValueError("Parcela automática da temporada não reconciliada")
+        add(key,LABELS[key],None,value,
+            PROVISION if fallback else "Estimativa automática" if value is not None else "A pesquisar",
+            component["reason"]+(" · Provisão histórica genérica da França mantida; não é preço da cidade." if fallback else ""),
+            category={"rent":"housing","groceries":"food","dining":"food","transport":"transport"}[key],
+            decision_origin="historical" if fallback else "automatic",
+            coverage="partial" if fallback else component["coverage"],
+            evidence_kind="provision" if fallback else component["evidence_kind"],
+            historical_reference_brl=_ledger_cents(budget["amounts"][key]),source=component["source"],
+            provenance=component["provenance"])
+    if automatic_stay is not None:
+        for key,label in (("housing_fees","Taxas de moradia"),("utilities","Contas e utilidades")):
+            component=automatic_stay["components"].get(key)
+            if component is not None:
+                add(key,label,None,None,"Não aplicável" if component["coverage"]=="not_applicable" else "A pesquisar",
+                    component["reason"],category="housing",decision_origin="automatic",
+                    coverage=component["coverage"],evidence_kind=component["evidence_kind"],
+                    source=component["source"],provenance=component["provenance"])
     # FIN01 deliberately subtracts the explicitly identified portion of
     # existing fees. Keep the inherited aggregate unmodified and show this
     # credit as a separate signed reconciliation, not a second expense.
@@ -265,6 +298,10 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
         pending.append("Itália: provisão histórica mantida; hospedagem, alimentação e bilhetes ainda não adotados.")
         if italy_days!=reference_italy_days:
             pending.append("Duração da Itália diverge da referência; verba italiana não foi recalculada.")
+    if automatic_stay is not None:
+        pending.extend("Temporada — "+key+": "+v["reason"] for key,v in automatic_stay["components"].items()
+                       if v["coverage"] in ("unknown","partial"))
+        pending.append("Temporada: estimativa derivada, não adoção; referências parciais não são comparáveis à provisão histórica.")
     housing_conditions_pending = not housing or not housing.get("complete_expense")
     if housing_conditions_pending:
         pending.append("Moradia: verificar taxas, contas e condições ainda não reconciliadas.")
@@ -290,6 +327,8 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
     if source_gap or split_gap or residual or issues:
         pending.append("Conciliação da fonte/projeção: verificar diferenças explícitas na composição.")
     deposit=terms.get("refundable_deposit_brl") if custom else None
+    if automatic_stay is not None and automatic_stay.get("deposit") is not None:
+        deposit=automatic_stay["deposit"]["amount_brl"]
     if deposit is None:
         pending.append("Caução não informada; exposição de caixa incompleta.")
     reserve=_ledger_cents(result["reserve_already_in_total"])
@@ -308,6 +347,9 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
             "days":days,"lodging_nights":result.get("lodging_nights"),
             "window":dict(window) if custom and window is not None else None,
             "travelers":2,
+            **({"stay_estimate_coverage":automatic_stay["coverage"],
+                "stay_automatic_keys":tuple(sorted(automatic_stay["components"])),
+                "stay_deposit_reference":automatic_stay.get("deposit")} if automatic_stay is not None else {}),
             **({"italy_estimate_coverage":automatic_italy["coverage"],
                 "italy_reference_brl":_ledger_cents(result["italy_reference_brl"]),
                 "italy_historical_fallback":result.get("italy_historical_fallback",False),

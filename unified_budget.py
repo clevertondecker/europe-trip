@@ -118,6 +118,39 @@ def normalize_italy_estimate(estimate):
 
 
 
+STAY_ESTIMATE_KEYS=frozenset(("rent","groceries","dining","transport","housing_fees","utilities"))
+
+
+def normalize_stay_estimate(estimate):
+    """Same transient component contract as Italy, with explicit fallback scope."""
+    if not isinstance(estimate,dict) or not isinstance(estimate.get("scope"),dict):
+        raise ValueError("Escopo da temporada inválido")
+    scope=estimate["scope"]
+    if set(scope)!={"base_id","window","scenario","days","country"}:
+        raise ValueError("Escopo da temporada incompleto")
+    components=estimate.get("components")
+    if not isinstance(components,dict) or not components or not set(components)<=STAY_ESTIMATE_KEYS:
+        raise ValueError("Inventário da temporada inválido")
+    if bool(set(components)&{"rent","housing_fees","utilities"}) and not {"rent","housing_fees","utilities"}<=set(components):
+        raise ValueError("Moradia automática exige aluguel, taxas e contas")
+    normalized={key:normalize_estimate_component(item) for key,item in components.items()}
+    fallback=estimate.get("historical_fallback",[])
+    if (not isinstance(fallback,(list,tuple)) or len(fallback)!=len(set(fallback))
+            or not set(fallback)<=set(normalized)&set(PARTS)-{"excursions"}
+            or fallback and scope["country"]!="França"
+            or any(normalized[k]["coverage"]!="unknown" for k in fallback)):
+        raise ValueError("Fallback da temporada incompatível")
+    deposit=estimate.get("deposit")
+    if deposit is not None:
+        if "rent" not in normalized or normalized["rent"]["amount_brl"] is None:
+            raise ValueError("Caução automática exige moradia selecionada")
+        deposit=normalize_estimate_component(deposit)
+    coverage=("partial" if fallback or any(v["coverage"] in ("partial","unknown")
+               for v in normalized.values()) else "complete")
+    return {"scope":deepcopy(scope),"components":normalized,"historical_fallback":sorted(fallback),
+            "deposit":deposit,"coverage":coverage}
+
+
 def italy_reference_amount(scenario):
     """Only replace the single existing Italy allowance; no guessed allocation."""
     from money_units import amount
@@ -189,7 +222,8 @@ def scenario_total(scenario: dict, budget: dict, *,
                    italy_override_brl: float | None = None,
                    food_fx_brl_per_eur: float | None = None,
                    italy_estimate: dict | None = None,
-                   italy_override_origin: str = "manual") -> dict:
+                   italy_override_origin: str = "manual",
+                   stay_estimate: dict | None = None) -> dict:
     """Replace already budgeted subcategories, then add only other true deltas."""
     if italy_override_origin not in ("manual", "adopted"):
         raise ValueError("Origem da hipótese italiana inválida")
@@ -197,6 +231,18 @@ def scenario_total(scenario: dict, budget: dict, *,
         if italy_override_brl is not None:
             raise ValueError("Estimativa automática não pode sobrepor hipótese italiana")
         italy_estimate = normalize_italy_estimate(italy_estimate)
+    if stay_estimate is not None:
+        stay_estimate=normalize_stay_estimate(stay_estimate)
+        if (stay_estimate["scope"]["days"]!=french_days or stay_estimate["scope"]["scenario"]!=scenario["id"]
+                or stay_estimate["scope"]["window"]["nights"]!=lodging_nights):
+            raise ValueError("Escopo da temporada incompatível com o cálculo")
+        keys=stay_estimate["components"]
+        if (("rent" in keys and (rent_override_total_brl is not None or rent_override_eur_month is not None
+                                or rent_delta_brl or housing_fee_brl or included_housing_fee_brl))
+                or ("groceries" in keys and groceries_override_eur_day is not None)
+                or ("dining" in keys and not use_budget_dining)
+                or ("transport" in keys and local_transport_delta_brl)):
+            raise ValueError("Estimativa automática não pode sobrepor hipótese manual/adotada")
     if not 30 <= french_days <= 100:
         raise ValueError("Estadia na França fora do intervalo de simulação")
     if lodging_nights is not None and (type(lodging_nights) is not int or not 1<=lodging_nights<=french_days):
@@ -250,6 +296,18 @@ def scenario_total(scenario: dict, budget: dict, *,
     if rent_override_total_brl is not None:
         new_items["rent"] = rent_override_total_brl
     new_items["rent"] += rent_delta_brl
+    if stay_estimate is not None:
+        for key,component in stay_estimate["components"].items():
+            if key not in new_items or key in stay_estimate["historical_fallback"]:
+                continue
+            # Numeric zero is internal to the existing total only; the ledger
+            # preserves unknown as null and never exposes zero as a price.
+            new_items[key]=component["amount_brl"] if component["amount_brl"] is not None else 0.
+        # Mandatory charges are not added without scope separation from the
+        # historical insurance/tax aggregate. Explicit adopted fees stay legacy.
+        if any(stay_estimate["components"].get(k,{}).get("amount_brl") is not None
+               for k in ("housing_fees","utilities")):
+            raise ValueError("Taxas automáticas quantificadas exigem reconciliação explícita")
     # A negative delta is valid only if the *resulting* expense remains valid.
     if any(not isfinite(float(v)) or float(v)<0 for v in new_items.values()):
         raise ValueError("A economia excede a despesa desta categoria")
@@ -276,7 +334,8 @@ def scenario_total(scenario: dict, budget: dict, *,
         raise ValueError("O total da viagem não pode ser negativo")
     cap = comparison_cap_brl if comparison_cap_brl is not None else (scenario["cap_brl"] if compare_historical_cap else None)
     margin = round(cap - projected, 2) if cap is not None else None
-    if italy_estimate is not None and italy_estimate["coverage"] != "complete":
+    if ((italy_estimate is not None and italy_estimate["coverage"] != "complete")
+            or (stay_estimate is not None and stay_estimate["coverage"] != "complete")):
         margin = None
         status = "cobertura_parcial"
     elif cap is None: status = "sem_meta"
@@ -300,6 +359,7 @@ def scenario_total(scenario: dict, budget: dict, *,
         "fx_repriced": reprice_euro_components and reference_fx is not None,
         "reference_fx_eur": reference_fx,
         "days":french_days,
+        **({"stay_estimate":stay_estimate} if stay_estimate is not None else {}),
         **({"italy_override_brl":italy_override_brl,"italy_delta_brl":round(italy_delta,2),
             "italy_decision_origin":italy_override_origin} if italy_override_brl is not None else {}),
         **({"italy_estimate": italy_estimate, "italy_decision_origin": "automatic",
