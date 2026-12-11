@@ -6,6 +6,7 @@ import unittest
 from rec06_base_research_model import DATA, load_rec06, validate_research, composed_rail_detail
 from rec06_data56_gtfs import CHAINS, CAPTURES
 from rec12c_grouped_outings_model import recover_directed_references
+from directed_outing_evidence_model import pair as canonical_pair
 
 
 class Data56ReviewedGTFSTests(unittest.TestCase):
@@ -40,15 +41,13 @@ class Data56ReviewedGTFSTests(unittest.TestCase):
         old = recover_directed_references(CHAINS, projection_options={"rec06_overlay": validate_research(before)})
         new = recover_directed_references(CHAINS, projection_options={"rec06_overlay": validate_research(raw)})
         for key in CHAINS:
-            self.assertFalse(old[key]["projection_qualified"], key)
-            self.assertTrue(new[key]["projection_qualified"], key)
-            self.assertEqual(new[key]["minutes"], load_rec06()["by_pair"][key]["duration_min"])
-            self.assertFalse(new[key]["return_verified"])
-            self.assertFalse(new[key]["valid_for_2027"])
+            canonical = canonical_pair(*key)
+            self.assertFalse(old[canonical]["projection_qualified"], key)
+            self.assertTrue(new[canonical]["projection_qualified"], key)
+            self.assertEqual(new[canonical]["minutes"], load_rec06()["by_pair"][key]["duration_min"])
+            self.assertFalse(new[canonical]["return_verified"])
+            self.assertFalse(new[canonical]["valid_for_2027"])
 
-
-if __name__ == "__main__":
-    unittest.main()
 
 class Data56CoverageReconciliationTests(unittest.TestCase):
     def test_public_coverage_same_universe(self):
@@ -76,3 +75,7 @@ class Data56CoverageReconciliationTests(unittest.TestCase):
                          "return_before": first[key]["return_state"], "return_after": last[key]["return_state"]}
                         for key in first if any(first[key][f] != last[key][f] for f in ("state", "return_state"))],
         }, ensure_ascii=False, sort_keys=True))
+
+
+if __name__ == "__main__":
+    unittest.main()
