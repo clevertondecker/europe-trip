@@ -1,4 +1,4 @@
-"""Historical DATA51 test input; isolate only the exact DATA52 admissions."""
+"""Historical DATA51–55 test inputs; isolate later append-only admissions."""
 from copy import deepcopy
 from rec08_economic_comparison_model import load_economic_sources
 from data52_research_manifest import is_data52_admission
@@ -46,9 +46,16 @@ def without_data55(rows):
     return {key: row for key, row in rows.items() if key not in DATA55_PAIRS}
 
 
+def without_data56(rows):
+    """Exclude only DATA56 registered compositions from historical checkpoints."""
+    from rec06_data56_gtfs import CHAINS, composition_id
+    return {key: row for key, row in rows.items()
+            if key not in CHAINS or row.get("composition_id") != composition_id(*key)}
+
+
 def data53_sources(research):
     sources = deepcopy(load_economic_sources(research))
-    sources["rec06"]["by_pair"] = without_data54(without_data55(sources["rec06"]["by_pair"]))
+    sources["rec06"]["by_pair"] = without_data54(without_data55(without_data56(sources["rec06"]["by_pair"])))
     return sources
 
 def without_data52(rows):
