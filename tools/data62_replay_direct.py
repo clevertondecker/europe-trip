@@ -11,7 +11,7 @@ from tools.data61a_replay_artifacts import read_artifact, verify_capture, requir
 def replay(directory):
     archives = {}
     for feed, (source, digest, _, artifact) in FEEDS.items():
-        if feed in ("sncf_data62", "fluo_integrated"):
+        if feed in ("sncf_data62", "fluo_integrated", "swiss_data62"):
             path = directory / f"github-actions-artifact-{artifact}.zip"
             require(sha256(path.read_bytes()).hexdigest() == ARTIFACT_SHA256[artifact], "DATA62 extract SHA")
             with zipfile.ZipFile(path) as z:
