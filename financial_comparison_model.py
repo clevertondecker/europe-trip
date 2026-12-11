@@ -73,6 +73,8 @@ def compare_route_estimates(current, alternative):
         if key in stay_keys and any(stay_keys[key]&set(r.get("stay_automatic_keys",())) for r in (current,alternative)):
             delta=None
             status="Escopo da temporada não certificado como comparável"
+        if key=="outings" and any(r.get("outing_comparable_to_history") is False for r in (current,alternative)):
+            delta=None
         rows.append({"key": key, "label": label, "current_brl": av, "alternative_brl": bv,
                      "delta_brl": delta, "current_origin": _origin(a, key),
                      "alternative_origin": _origin(b, key), "status": status})

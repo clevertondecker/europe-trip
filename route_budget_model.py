@@ -296,11 +296,20 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         missing.append("Referências complementares indisponíveis; última milha e pernoites a revisar")
     cumulative = {"EUR": Decimal(0), "CHF": Decimal(0)}
     previous_brl = Decimal("0.00")
+    enriched_breakdown=[]
     for dest in sorted(ids):
         entry = costs.get("destination_details", {})[dest]
         rows = entry["breakdown"]
+        if use_researched_outings:
+            rows=[{**row} for row in rows]
         for row in rows:
+            before=_nonnegative_cents(convert_known_brl(cumulative,eur_fx,chf_fx)) if use_researched_outings else None
             cumulative[row["currency"]] += amount(row["known_eur"])
+            if use_researched_outings:
+                after=_nonnegative_cents(convert_known_brl(cumulative,eur_fx,chf_fx))
+                row.update(fx=eur_fx if row["currency"]=="EUR" else chf_fx,
+                           amount_brl=float(after-before),rounding_basis="cumulative_cent_allocation")
+                enriched_breakdown.append(row)
         cumulative_brl = _nonnegative_cents(convert_known_brl(cumulative, eur_fx, chf_fx))
         pending = [readable(p) for p in entry["pending"]]
         if dest in overnight:
@@ -323,8 +332,11 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             "grouping_unresolved": grouped,
             **({"financial_selection":researched_decisions.get(dest,{}),
                 "coverage":"partial" if rows else "unknown"} if use_researched_outings else {}),
-            "complementary_references": planning_references_for_destination(dest,supplementary),
-            "selected_ticket_research":tuple(r for r in evidence_for_outing(dest,entry["attraction_ids"],supplementary)["items"]
+            "complementary_references": (researched_decisions[dest]["contextual_references"] if use_researched_outings else
+                                         planning_references_for_destination(dest,supplementary)),
+            "selected_ticket_research":tuple({**r,**({"included_in_budget":r.get("attraction_id") in
+                researched_decisions[dest]["included_supplement_ids"]} if use_researched_outings else {})}
+                for r in evidence_for_outing(dest,entry["attraction_ids"],supplementary)["items"]
                 if r["category"]=="ticket" and r.get("attraction_id") in entry["attraction_ids"]
                 and r["status"]=="official_published" and r["amount"] is not None),
             "complementary_pending": ("Última milha e transporte local: quantidade/cobertura a confirmar",
@@ -364,7 +376,8 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
                     "unknown" if ids else "not_applicable","coverage":"partial" if costs.get("breakdown") else "unknown" if ids else "not_applicable",
                     "historical_reference_brl":outing_rows[0]["original_brl"],
                     "origin":"Referências fundamentadas" if costs.get("breakdown") else "A pesquisar" if ids else "Não selecionado",
-                    "detail":"Ida/retorno independentes; escolhas válidas preservadas. Sem retorno presumido ou provisão sobreposta."})
+                    "detail":"Ida/retorno independentes; escolhas válidas preservadas. Sem retorno presumido ou provisão sobreposta.",
+                    "provenance":tuple(enriched_breakdown)})
             else:
                 ledger.append({**outing_rows[0], "label": "Passeios europeus selecionados",
                                "amount_brl": known_brl,
@@ -446,7 +459,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             ("Transporte " + names.get(plan["base_city"], plan["base_city"]) + " ↔ " + name
              for dest, name in names.items()
              if row["item"] == "Transporte " + plan["base_city"] + " ↔ " + dest),
-            row["item"])} for row in costs.get("breakdown", ())),
+            row["item"])} for row in (enriched_breakdown if use_researched_outings else costs.get("breakdown", ()))),
         "pending": tuple(dict.fromkeys(missing)),
         "conditional": tuple(conditional),
         "fx_eur": eur_fx,

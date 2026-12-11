@@ -3,8 +3,9 @@
 Selection only; money is aggregated by package_cost and route_budget_projection.
 No fare adoption, route optimizer or persisted state.
 """
-from datetime import date
-from copy import deepcopy
+from datetime import date,timedelta
+import re
+from evidence_validation import is_https_url,parse_iso_date
 from financial_adoption_model import grouped_journey
 from rec08_economic_comparison_model import comparison_basket
 from destination_identity import outing_destination_id
@@ -21,9 +22,10 @@ def _select_direction(direction,day):
                                                   "desconto obrigatório","discount required","reseller","revendedor"))
                 or ref.get("basis") not in ("calendar_from","historical_from")):
             continue
-        if not ref.get("source_url") or not ref.get("checked_at"):
+        if not is_https_url(ref.get("source_url")) or not ref.get("checked_at"):
             continue
         try:
+            parse_iso_date(ref["checked_at"])
             amount(ref["couple_eur"],strictly_positive=True)
             if ref.get("observed_date"):
                 date.fromisoformat(ref["observed_date"])
@@ -50,7 +52,11 @@ def _select_direction(direction,day):
     def signature(ref):
         return (ref["couple_eur"],ref.get("brand"),ref.get("fare_class"),
                 ref.get("origin_station"),ref.get("destination_station"),
-                ref.get("source_scope"),ref.get("eligibility_verified"))
+                ref.get("source_scope"),ref.get("eligibility_verified"),
+                # Ignore dates, not contractual wording. A same-price offer
+                # with a materially different restriction is still an alternative.
+                re.sub(r"\b\d{1,4}[/-]\d{1,2}(?:[/-]\d{1,4})?\b","DATE",
+                       " ".join((ref.get("conditions") or "").casefold().split())))
     if len({signature(r) for r in valid})!=1:
         alternatives="; ".join(f'{r["couple_eur"]} EUR/casal · {r.get("observed_date") or "histórico"} · {r["source_url"]}'
                                for r in valid)
@@ -60,7 +66,33 @@ def _select_direction(direction,day):
     return {**chosen,"decision_origin":"automatic","selection_reason":reason},reason
 
 
-def _supplements(dest,selected,catalog,evidence,grouped,visit):
+def _hotel_context(ref,visit,signature,base,dest):
+    """Context only: no point estimate from a seasonal range."""
+    if dest==base or visit["kind"]=="dated_day" and not signature:
+        return None
+    nights=None
+    start=None
+    if signature and len(signature[0])==1 and signature[1]==base:
+        nights=signature[4]
+        start=signature[3]
+    elif visit["kind"]=="dated_span" and visit["dates"]:
+        nights=visit["candidate_external_nights"]
+        start=visit["dates"][0]
+    if nights==0:
+        return None
+    if nights and start:
+        match=re.match(r"(\d{2})/(\d{2})[–-](\d{2})/(\d{2})",ref["validity_period"])
+        if match:
+            d1,m1,d2,m2=map(int,match.groups())
+            first=date.fromisoformat(start)
+            last=first+timedelta(days=nights-1)
+            if first.year!=last.year or not date(first.year,m1,d1)<=first<=last<=date(first.year,m2,d2):
+                return None
+        return {**ref,"planned_nights":nights,"scope_note":"Faixa por quarto/noite; datas compatíveis quando documentadas, disponibilidade/condições e preço pontual pendentes."}
+    return {**ref,"planned_nights":None,"scope_note":"Pernoite e janela ainda não atribuídos a este destino."}
+
+
+def _supplements(dest,selected,catalog,evidence,grouped,visit,signature,base):
     from ux62_supplemental_outings import supplemental_attractions
     index={a["id"]:a for a in (*catalog["attractions"],*supplemental_attractions())}
     items=evidence_for_outing(dest,selected,evidence)["items"]
@@ -84,18 +116,22 @@ def _supplements(dest,selected,catalog,evidence,grouped,visit):
              and x["currency"] in ("EUR","CHF")]
     if len(options)==1:
         local=options
-    refs=planning_references_for_destination(dest,evidence)
-    for ref in refs:
+    refs=[]
+    for ref in planning_references_for_destination(dest,evidence):
         if ref["category"]=="extra_hotel":
-            pending.append("Pernoite: "+ref["id"]+" — faixa/temporada e noites efetivas não autorizam preço pontual.")
+            compatible=_hotel_context(ref,visit,signature,base,dest)
+            if compatible is not None:
+                refs.append(compatible)
+                pending.append("Pernoite: "+ref["id"]+" — "+compatible["scope_note"])
         else:
+            refs.append(ref)
             pending.append("Última milha: "+ref["id"]+" — trajeto, cobertura e quantidade não demonstrados; não somado.")
     if visit.get("kind")=="dated_span":
         pending.append("Pernoite potencial: "+str(visit.get("candidate_external_nights"))+
                        " noite(s); confirmar hospedagem externa e tarifa compatível.")
     if grouped:
         pending.append("Agrupamento: trechos explícitos não definidos; não duplicar bate-voltas.")
-    return {"tickets":tickets,"local":local,"pending":pending}
+    return {"tickets":tickets,"local":local,"pending":pending,"contextual_references":refs}
 
 
 def resolve_researched_outings(plan,by_destination,references,adopted,catalog,evidence,groups=None):
@@ -123,7 +159,9 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
                 dates=visit["dates"]
                 chosen[direction],reasons[direction]=_select_direction(current.get(direction),dates[index] if dates else None)
         overrides[dest]=chosen
-        supplement=_supplements(dest,selected,catalog,evidence,grouped,visit)
+        from financial_adoption_model import group_signature
+        supplement=_supplements(dest,selected,catalog,evidence,grouped,visit,
+                                group_signature(plan,dest,groups),outing_destination_id(plan["base_city"]))
         if not local:
             supplement["pending"].extend(direction+": "+reason for direction,reason in reasons.items()
                                          if chosen[direction] is None)
@@ -131,5 +169,6 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
         decisions[dest]={"grouping_unresolved":grouped,"direction_reasons":reasons,
                          "direction_origins":{k:v["decision_origin"] if v else "unknown" for k,v in chosen.items()},
                          "included_supplement_ids":tuple(supplement["tickets"]),
-                         "documented_local_free":bool(supplement["local"])}
+                         "documented_local_free":bool(supplement["local"]),
+                         "contextual_references":supplement["contextual_references"]}
     return overrides,supplements,decisions

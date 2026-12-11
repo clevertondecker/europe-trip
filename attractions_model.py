@@ -475,7 +475,8 @@ def package_cost(attractions: dict, routes: dict, base: str,
                                   "source_url": ref["source_url"], "checked_at": ref["checked_at"],
                                   "observed_date": ref.get("observed_date"), "reference": ref,
                                   **({"decision_origin":ref["decision_origin"],"evidence_kind":"estimate",
-                                      "coverage":"partial","selection_reason":ref["selection_reason"]}
+                                      "coverage":"partial","selection_reason":ref["selection_reason"],
+                                      "unit":"couple_oneway","quantity":1}
                                      if "decision_origin" in ref else {})})
             conditional.append(f"{base} ↔ {dest}: referências direcionais históricas, condições e disponibilidade não confirmadas")
         elif route is None or route["fare_eur_person_oneway"] is None:
@@ -502,8 +503,12 @@ def package_cost(attractions: dict, routes: dict, base: str,
         def add_documented(ref,kind,ident,label):
             from money_units import amount
             if (ref["status"]!="official_published" or ref["currency"] not in amounts
-                    or ref["unit"] not in ("couple","person") or ref["destination_id"]!=dest):
+                    or ref["unit"] not in ("couple","person") or ref["destination_id"]!=dest
+                    or ref.get("category")!=("ticket" if kind=="admission" else "local_transport")
+                    or ref.get("attraction_id")!=ident or not is_https_url(ref.get("source_url"))
+                    or not ref.get("validity_period") or not ref.get("notes")):
                 raise ValueError("Complemento sem escopo/documentação compatível")
+            parse_iso_date(ref["verified_at"])
             quantity=travelers if ref["unit"]=="person" else 1
             value=float(amount(ref["amount"])*quantity)
             amounts[ref["currency"]]+=value
@@ -527,7 +532,10 @@ def package_cost(attractions: dict, routes: dict, base: str,
                                   "destination_id":dest,"kind":"admission","attraction_id":item["id"],
                                   "travelers":travelers,"source_urls":item.get("source_urls",[]),
                                   "checked_at":item.get("checked_at"),
-                                  "ticket":item["ticket"]})
+                                  "ticket":item["ticket"],
+                                  **({"decision_origin":"automatic","evidence_kind":"published_price","coverage":"partial",
+                                      "unit":item["ticket"]["per"],"quantity":travelers,
+                                      "documented_free":price==0} if researched_supplements else {})})
         for ref in supplement.get("local",[]):
             if ref["category"]!="local_transport" or ref.get("attraction_id") is not None or ref["amount"]!=0:
                 raise ValueError("Transporte complementar sem necessidade/quantidade demonstrada")

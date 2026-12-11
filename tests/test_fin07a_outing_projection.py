@@ -97,3 +97,45 @@ class OutingProjectionTests(unittest.TestCase):
         report=self.project(p)
         self.assertEqual(report["outing_estimate_coverage"],"not_applicable")
         self.assertIsNone(next(r for r in report["rows"] if r["key"]=="excursions")["amount_brl"])
+
+
+    def test_same_price_different_restrictions_are_not_equivalent(self):
+        ref={"couple_eur":20,"basis":"calendar_from","source_url":"https://example.org/fare",
+             "checked_at":"2026-12-08","observed_date":"2026-12-12",
+             "conditions":"Regular fare","brand":"TER","fare_class":"second"}
+        other={**ref,"conditions":"Nonrefundable fare"}
+        self.assertIsNone(_select_direction({"references":[ref,other]},None)[0])
+
+    def test_seasonal_hotel_context_not_point_price(self):
+        from outing_financial_projection import _hotel_context
+        from outing_cost_evidence import planning_references_for_destination
+        refs=planning_references_for_destination("interlaken")
+        visit={"kind":"dated_span","dates":["2027-10-09","2027-10-10"],"candidate_external_nights":1}
+        candidates=[x for r in refs if (x:=_hotel_context(r,visit,None,"metz","interlaken")) is not None]
+        self.assertEqual([r["id"] for r in candidates],["bernerhof_oct"])
+        self.assertEqual(candidates[0]["planned_nights"],1)
+        self.assertFalse(candidates[0]["included_in_budget"])
+        self.assertTrue(all(_hotel_context(r,{"kind":"dated_day"},None,"metz","interlaken") is None for r in refs))
+
+    def test_cumulative_currency_provenance_and_unknown_compare(self):
+        from financial_comparison_model import compare_route_estimates
+        p=plan_for(packages={"strasbourg":[],"lauterbrunnen":["laut_trummelbach"]})
+        report=self.project(p,eur_fx=6.333,chf_fx=7.117)
+        self.assertEqual(sum(Decimal(str(r["amount_brl"])) for r in report["breakdown"]),report["known_outings_brl"])
+        self.assertTrue(all(r["fx"]==(6.333 if r["currency"]=="EUR" else 7.117) for r in report["breakdown"]))
+        self.assertIsNone(compare_route_estimates(report,report)["partial_delta_brl"])
+
+    def test_researched_consumer_does_not_label_automatic_as_adopted(self):
+        from streamlit.testing.v1 import AppTest
+        script="""
+from data_model import load_data
+from trip_plan_model import new_plan
+from route_budget_ui import render_route_budget
+p=new_plan(base="mulhouse")
+p["packages"]={"strasbourg":[]}
+render_route_budget(load_data(),False,p,use_researched_outings=True,target=70000)
+"""
+        app=AppTest.from_string(script,default_timeout=120).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any("diferença não comparável" in x.value for x in app.caption))
+        self.assertTrue(any("Automático" in x.value for x in app.caption))
