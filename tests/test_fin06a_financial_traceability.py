@@ -60,7 +60,8 @@ class FinancialTraceabilityAuditTests(unittest.TestCase):
         self.assertGreater(s["europe_longer"]["subtotal_brl"], s["empty"]["subtotal_brl"])
         self.assertEqual(s["italy_15_without_hypothesis"]["groups"]["italy"]["amount_brl"],
                          s["empty"]["groups"]["italy"]["amount_brl"])
-        self.assertTrue(s["italy_15_with_hypothesis"]["italy_hypothesis_adopted"])
+        self.assertFalse(s["italy_15_with_hypothesis"]["italy_hypothesis_adopted"])
+        self.assertTrue(s["italy_15_with_hypothesis"]["italy_hypothesis_applied"])
         self.assertGreater(s["higher_outing_fx"]["subtotal_brl"], s["known_destination"]["subtotal_brl"])
         self.assertEqual(s["higher_outing_fx"]["groups"]["food"]["amount_brl"],
                          s["known_destination"]["groups"]["food"]["amount_brl"])
@@ -116,7 +117,9 @@ class FinancialTraceabilityAuditTests(unittest.TestCase):
         self.assertLess(redistributed["subtotal_brl"], original["subtotal_brl"])
         for prefix in ("italy_15", "italy_15_extended"):
             without, with_ = s[prefix + "_without_hypothesis"], s[prefix + "_with_hypothesis"]
-            self.assertTrue(with_["italy_hypothesis_adopted"])
+            self.assertFalse(with_["italy_hypothesis_adopted"])
+            self.assertTrue(with_["italy_hypothesis_applied"])
+            self.assertEqual(with_["italy_decision_origin"],"manual")
             for key in ("housing", "food", "transport"):
                 self.assertEqual(with_["groups"][key]["amount_brl"], without["groups"][key]["amount_brl"])
             self.assertEqual(with_["subtotal_brl"] - without["subtotal_brl"],
