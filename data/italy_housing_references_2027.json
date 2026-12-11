@@ -2048,6 +2048,133 @@
       "source_url": "https://enjoybistrot.it/menu-ristorazione/",
       "checked_at": "2026-12-08",
       "note": "Menu direto, período não publicado. Água grande pode ser compartilhada; coperto por pessoa. Não comprova preço setembro 2027."
+    },
+    {
+      "city": "rome",
+      "name": "Da Massi — Trastevere",
+      "items": [
+        {
+          "name": "Spaghetti alle vongole",
+          "eur": 16,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Orata alla brace",
+          "eur": 22,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Burrata",
+          "eur": 13,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Tiramisù",
+          "eur": 7,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Água 0,75 L",
+          "eur": 3,
+          "unit": "shared_bottle"
+        },
+        {
+          "name": "Serviço",
+          "eur": 2,
+          "unit": "person_cover"
+        },
+        {
+          "name": "Cappuccino",
+          "eur": 3.5,
+          "unit": "person_drink"
+        },
+        {
+          "name": "Refrigerante",
+          "eur": 3.5,
+          "unit": "person_drink"
+        }
+      ],
+      "source_url": "https://ristorantedamassi.com/menu/",
+      "checked_at": "2026-12-11",
+      "note": "Menu publicado, não cotação 2027. Consumo ilustrativo de casal: almoço 2 massas + água + 2 serviços = €39; jantar 1 entrada compartilhada + 2 peixes + 2 sobremesas + água + 2 serviços = €78. Bebidas extras fora das refeições: 2 cappuccinos + 2 refrigerantes = €14. Não pressupõe consumo ou gorjeta."
+    },
+    {
+      "city": "rome",
+      "name": "Consolini — Testaccio",
+      "items": [
+        {
+          "name": "Amatriciana",
+          "eur": 14,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Risoto de tinta de sépia",
+          "eur": 22,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Polvo",
+          "eur": 18,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Atum",
+          "eur": 25,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Filé de carne",
+          "eur": 30,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Tiramisù",
+          "eur": 7,
+          "unit": "person_dish"
+        }
+      ],
+      "source_url": "https://ristoranteconsolini.it/menu/",
+      "checked_at": "2026-12-11",
+      "note": "Menu à la carte, preços por prato; não interpretar peixe vendido por peso como preço unitário de prato. Bebidas e serviço não quantificados nesta amostra."
+    },
+    {
+      "city": "minori",
+      "name": "Garum — à la carte",
+      "items": [
+        {
+          "name": "Polvo",
+          "eur": 22,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Spaghettoni com tomate amarelo",
+          "eur": 22,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Ziti alla genovese",
+          "eur": 20,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Atum",
+          "eur": 26,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Fritura do golfo",
+          "eur": 24,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Sobremesa de limão",
+          "eur": 10,
+          "unit": "person_dish"
+        }
+      ],
+      "source_url": "https://santalucia.b-orders.top/m/fVwdYVL23u",
+      "checked_at": "2026-12-11",
+      "note": "Menu do operador, acessado pelo site oficial do Garum. Exemplo de jantar: 1 entrada compartilhada + 2 pratos de atum + 2 sobremesas = €94 antes de bebidas e serviço. Alternativa aos menus degustação, nunca cumulativa. Almoço publicado somente aos domingos na página principal."
     }
   ],
   "food_profiles": [
@@ -2061,11 +2188,17 @@
     },
     {
       "id": "balanced",
-      "label": "Equilibrado",
-      "breakfast_per_couple": 16,
-      "lunch_per_couple": 36,
-      "dinner_per_couple": 55,
-      "snacks_drinks_per_couple": 16
+      "label": "Lua de mel equilibrada — confortável",
+      "breakfast_per_couple": 20,
+      "lunch_per_couple": 39,
+      "dinner_per_couple": 78,
+      "snacks_drinks_per_couple": 14,
+      "basis_notes": {
+        "breakfast_per_couple": "Bar del Cinque: 2 cafés da manhã italianos × €10; excluir cafés cobertos pela diária.",
+        "lunch_per_couple": "Da Massi: 2 massas × €16 + água €3 + 2 serviços × €2.",
+        "dinner_per_couple": "Da Massi: entrada compartilhada €13 + 2 peixes × €22 + 2 sobremesas × €7 + água €3 + 2 serviços × €2.",
+        "snacks_drinks_per_couple": "Da Massi: 2 cappuccinos × €3,50 + 2 refrigerantes × €3,50, fora das refeições."
+      }
     },
     {
       "id": "comfortable",
