@@ -3188,9 +3188,9 @@
       "bedrooms": 1,
       "advertised_monthly": 790,
       "utility_scope": "unknown",
-      "snapshot_age": "today",
-      "source_locator": "L19–35, L49–58: furnished one-bedroom apartment, 49 m², equipped kitchen and shower room, suitable for a couple, fibre, EUR 790/month including EUR 50 charges, EUR 1300 deposit. Published 30 November 2026.",
-      "notes": "Preço de aluguel residencial mensal com EUR 50 de encargos declarados. O anúncio aceita casal e descreve fibra, mas não publica condições para curta duração, elegibilidade contratual, contas específicas ou preço nas datas da viagem. Não tratar como oferta turística nem estimativa integral.",
+      "snapshot_age": "Página individual reconferida em 11/12/2026",
+      "source_locator": "L19–35, L49–58, L84–98: imóvel T2 mobiliado 49 m², casal mencionado, fibra anunciada; €790/mês incluindo €50 de encargos, caução €1.300. Disponível imediatamente, não nas datas de 2027.",
+      "notes": "Preço de aluguel residencial mensal com EUR 50 de encargos declarados. O anúncio aceita casal e descreve fibra, mas não publica condições para curta duração, elegibilidade contratual, contas específicas ou preço nas datas da viagem. Não tratar como oferta turística nem estimativa integral. Reconferência individual 11/12/2026: valores, capacidade e fibra anunciada corroborados. A interface não confirma reserva para o período/ocupação; manter datas, duração, contas e internet efetiva desconhecidas.",
       "checked_at": "2026-12-03",
       "price_basis": "advertised_monthly_total_undecomposed",
       "currency": "EUR",
@@ -3221,8 +3221,8 @@
         "heating": null,
         "internet": null
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-11",
       "evidence_issues": [
         "minimum_stay_unknown",
         "maximum_stay_unknown"
