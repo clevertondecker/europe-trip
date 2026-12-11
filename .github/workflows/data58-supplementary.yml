@@ -1,0 +1,28 @@
+name: DATA58 supplementary station and last mile research
+on:
+  push:
+    branches: [data58-transitous-lote2]
+    paths:
+      - 'tools/data58_supplementary.py'
+      - '.github/workflows/data58-supplementary.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, breizhgo35]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data58_supplementary --feed "${{ matrix.feed }}" --output "focus-${{ matrix.feed }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data58-focus-${{ matrix.feed }}
+          path: focus-${{ matrix.feed }}.json
+          if-no-files-found: error

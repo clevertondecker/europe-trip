@@ -1,0 +1,405 @@
+{
+  "schema_version": 1,
+  "source": "https://api.transitous.org/api/v6/plan",
+  "attribution": [
+    "https://transitous.org/sources/",
+    "https://www.openstreetmap.org/copyright"
+  ],
+  "zip_name": "data57-transitous-lote2-20261211-131234-73206.zip",
+  "zip_sha256": "da8c9deb6c740f257a3af894757f034924e27244e47eb440916a4c35586aa85d",
+  "baseline_commit": "c9f455c3ee5af5bf6a2060cb4016e644be994696",
+  "service_date": "2026-12-20",
+  "timezone": "Europe/Paris",
+  "minimum_transfer_minutes": 20,
+  "promotion_count": 0,
+  "valid_for_2027": false,
+  "summary": {
+    "requests": 20,
+    "itineraries": 83,
+    "same_day_pairs": 11,
+    "same_day_itineraries": 42,
+    "later_only_pairs": 5,
+    "empty_pairs": 4
+  },
+  "candidates": [
+    {
+      "origin": "dinan",
+      "destination": "le_mans",
+      "sha256": "cd3e33f34456242e733e5a0f7ec123df7a7adf05a2d9944c6152791d9a891389",
+      "index": 5,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "854148",
+          "from": "Dinan",
+          "to": "Dol-de-Bretagne",
+          "departure": "18:47",
+          "arrival": "19:06"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "8092",
+          "from": "Dol-de-Bretagne",
+          "to": "Rennes",
+          "departure": "19:52",
+          "arrival": "20:25"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "8066",
+          "from": "Rennes",
+          "to": "Le Mans",
+          "departure": "21:48",
+          "arrival": "22:45"
+        }
+      ]
+    },
+    {
+      "origin": "saint_malo",
+      "destination": "rennes",
+      "sha256": "2a93504b3b0fefc2c5e9e408e4d2291689af3887f19343b1f1a31d4ca6002d11",
+      "index": 0,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "8086",
+          "from": "Saint-Malo",
+          "to": "Rennes",
+          "departure": "15:38",
+          "arrival": "16:25"
+        }
+      ]
+    },
+    {
+      "origin": "saint_malo",
+      "destination": "angers",
+      "sha256": "bec378a82d042c2fdfc3d5539b123785b9ceb117077db410ea48c4840e157ffc",
+      "index": 0,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "8086",
+          "from": "Saint-Malo",
+          "to": "Rennes",
+          "departure": "15:38",
+          "arrival": "16:25"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "857773",
+          "from": "Rennes",
+          "to": "Angers Saint-Laud",
+          "departure": "16:56",
+          "arrival": "18:33"
+        }
+      ]
+    },
+    {
+      "origin": "saint_malo",
+      "destination": "le_mans",
+      "sha256": "7acd336c858456b70acbd70085d1d5f96f9f7e8e888210ff9d56d841e0b83afd",
+      "index": 3,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "854444",
+          "from": "Saint-Malo",
+          "to": "Rennes",
+          "departure": "20:32",
+          "arrival": "21:25"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "8066",
+          "from": "Rennes",
+          "to": "Le Mans",
+          "departure": "21:48",
+          "arrival": "22:45"
+        }
+      ]
+    },
+    {
+      "origin": "saumur",
+      "destination": "angers",
+      "sha256": "bb7faf83bb288579f222e43a588c2ea501e49fa38ffa069e8e422e42a84c3103",
+      "index": null,
+      "status": "later_only",
+      "legs": []
+    },
+    {
+      "origin": "saumur",
+      "destination": "le_mans",
+      "sha256": "3c851f044fabe1e5e4ebd8023b78ff3875bb6a16cafa838c1c9078c0a40c7b02",
+      "index": null,
+      "status": "later_only",
+      "legs": []
+    },
+    {
+      "origin": "saumur",
+      "destination": "rennes",
+      "sha256": "2b99fb8dfc470488aa7d2819a123c493aef54eafa5cad88e1b79d186949f5680",
+      "index": null,
+      "status": "later_only",
+      "legs": []
+    },
+    {
+      "origin": "reims",
+      "destination": "dinan",
+      "sha256": "1f8bdb3457497f2cd13c62e69c539c90cf45c82b193678c7a26bfdf2dfdb4b27",
+      "index": 0,
+      "status": "multimodal_pending",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "839722",
+          "from": "Reims",
+          "to": "Champagne-Ardenne TGV",
+          "departure": "10:36",
+          "arrival": "10:48"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "5470",
+          "from": "Champagne-Ardenne TGV",
+          "to": "Rennes",
+          "departure": "11:31",
+          "arrival": "14:47"
+        },
+        {
+          "mode": "BUS",
+          "service": "507",
+          "from": "Place Pasteur",
+          "to": "Place /Duclos",
+          "departure": "15:44",
+          "arrival": "16:57"
+        }
+      ]
+    },
+    {
+      "origin": "arras",
+      "destination": "dinan",
+      "sha256": "597236ac394fad598867a7e5bb322f3783178820e0490ca04c728901ac745be2",
+      "index": 0,
+      "status": "multimodal_pending",
+      "legs": [
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "5224",
+          "from": "Arras",
+          "to": "Massy TGV",
+          "departure": "10:19",
+          "arrival": "12:03"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "5470",
+          "from": "Massy TGV",
+          "to": "Rennes",
+          "departure": "13:12",
+          "arrival": "14:47"
+        },
+        {
+          "mode": "BUS",
+          "service": "507",
+          "from": "Place Pasteur",
+          "to": "Place /Duclos",
+          "departure": "15:44",
+          "arrival": "16:57"
+        }
+      ]
+    },
+    {
+      "origin": "reims",
+      "destination": "saint_malo",
+      "sha256": "96ebb3c4471ab7157d0f290c0758effad15b2830e0d1b20f1c886d5ba452501f",
+      "index": 1,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "839722",
+          "from": "Reims",
+          "to": "Champagne-Ardenne TGV",
+          "departure": "10:36",
+          "arrival": "10:48"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "5470",
+          "from": "Champagne-Ardenne TGV",
+          "to": "Rennes",
+          "departure": "11:31",
+          "arrival": "14:47"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "8087",
+          "from": "Rennes",
+          "to": "Saint-Malo",
+          "departure": "15:30",
+          "arrival": "16:12"
+        }
+      ]
+    },
+    {
+      "origin": "arras",
+      "destination": "saint_malo",
+      "sha256": "8cc681bfecca78022632a45f8b823779e2157fe0a3dafa48e5e5802364d6e394",
+      "index": 0,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "5224",
+          "from": "Arras",
+          "to": "Massy TGV",
+          "departure": "10:19",
+          "arrival": "12:03"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "5470",
+          "from": "Massy TGV",
+          "to": "Rennes",
+          "departure": "13:12",
+          "arrival": "14:47"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "8087",
+          "from": "Rennes",
+          "to": "Saint-Malo",
+          "departure": "15:30",
+          "arrival": "16:12"
+        }
+      ]
+    },
+    {
+      "origin": "reims",
+      "destination": "saumur",
+      "sha256": "87ea4c5bef9a6752b34ba571cac6fa066119b357a7cc2b3283c439aab4a549b5",
+      "index": null,
+      "status": "later_only",
+      "legs": []
+    },
+    {
+      "origin": "arras",
+      "destination": "saumur",
+      "sha256": "f992c08daad119d8386ee7c6e84b385c0a51b9f346431c1fceba49af3ed0c106",
+      "index": null,
+      "status": "later_only",
+      "legs": []
+    },
+    {
+      "origin": "saint_louis",
+      "destination": "oeschinen",
+      "sha256": "88643f13b67a698a8149dec7bf8b9a961b08506389ef8f414b618c2f0dcc2038",
+      "index": null,
+      "status": "empty",
+      "legs": []
+    },
+    {
+      "origin": "oeschinen",
+      "destination": "saint_louis",
+      "sha256": "e3c3718380b058eff74839af41099d6a4ede7207988fd55347b47f829b963243",
+      "index": null,
+      "status": "empty",
+      "legs": []
+    },
+    {
+      "origin": "lorrach",
+      "destination": "oeschinen",
+      "sha256": "62aac78cfc65fcb657264956ccd6122ef8c1efa46d865a533b3a3aabcf70c05a",
+      "index": null,
+      "status": "empty",
+      "legs": []
+    },
+    {
+      "origin": "oeschinen",
+      "destination": "lorrach",
+      "sha256": "e998cfab5bc39d9846dbe14e8263a80012b84e10003c3e33a534651d8d2f44f0",
+      "index": null,
+      "status": "empty",
+      "legs": []
+    },
+    {
+      "origin": "colmar",
+      "destination": "lorrach",
+      "sha256": "39aa8b6e9e14f81fa23b55d68d147f9903f140bfa17ed9fa9891c14860f0cd41",
+      "index": 0,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96217",
+          "from": "Colmar",
+          "to": "Basel SBB",
+          "departure": "11:23",
+          "arrival": "12:08"
+        },
+        {
+          "mode": "SUBURBAN",
+          "service": "87830",
+          "from": "Basel SBB",
+          "to": "Lörrach Hbf",
+          "departure": "12:35",
+          "arrival": "12:57"
+        }
+      ]
+    },
+    {
+      "origin": "strasbourg",
+      "destination": "lorrach",
+      "sha256": "a18f35482a068f2a060cdfd51f2fee6bd9d48a4eb0366cf113b42c7d843492cf",
+      "index": 0,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96209",
+          "from": "Strasbourg",
+          "to": "Basel SBB",
+          "departure": "07:51",
+          "arrival": "09:08"
+        },
+        {
+          "mode": "SUBURBAN",
+          "service": "087818",
+          "from": "Basel SBB",
+          "to": "Lörrach Hauptbahnhof",
+          "departure": "09:35",
+          "arrival": "09:57"
+        }
+      ]
+    },
+    {
+      "origin": "lorrach",
+      "destination": "selestat",
+      "sha256": "b1991caca38f9ecb4985bb2d05b47e4e655c6b2ac65e59ef0ec0569cd78b489d",
+      "index": 1,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "SUBURBAN",
+          "service": "087847",
+          "from": "Lörrach Hauptbahnhof",
+          "to": "Basel SBB",
+          "departure": "17:02",
+          "arrival": "17:24"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96236",
+          "from": "Basel SBB",
+          "to": "Sélestat",
+          "departure": "17:51",
+          "arrival": "18:47"
+        }
+      ]
+    }
+  ]
+}

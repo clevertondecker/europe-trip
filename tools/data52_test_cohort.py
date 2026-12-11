@@ -68,9 +68,23 @@ def without_data57(rows):
     return {key: row for key, row in rows.items() if not admitted(key, row)}
 
 
+def without_data58(rows):
+    """Exclude only registered DATA58 additions from frozen historical views."""
+    from rec06_data58_gtfs import CHAINS, composition_id
+    from rec06_data58_multimodal import CHAINS as MULTI, composition_id as multi_id
+    from directed_outing_evidence_model import pair
+    def admitted(key, row):
+        original = row["base_id"], row["destination_id"]
+        cid = row.get("composition_id")
+        return (pair(*key) == pair(*original)
+                and ((original in CHAINS and cid == composition_id(*original))
+                     or (original in MULTI and cid == multi_id(*original))))
+    return {key: row for key, row in rows.items() if not admitted(key, row)}
+
+
 def data53_sources(research):
     sources = deepcopy(load_economic_sources(research))
-    sources["rec06"]["by_pair"] = without_data54(without_data55(without_data56(without_data57(sources["rec06"]["by_pair"]))))
+    sources["rec06"]["by_pair"] = without_data54(without_data55(without_data56(without_data57(without_data58(sources["rec06"]["by_pair"])))))
     return sources
 
 def without_data52(rows):
