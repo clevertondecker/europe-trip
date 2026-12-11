@@ -1913,7 +1913,8 @@ elif page == "Orçamento":
             use_budget_dining=use_budget_dining,reprice_euro_components=fx_override,
             groceries_override_eur_day=grocery_override,rent_override_charge_months=charged_months,
             reserve_override_brl=reserve_override,comparison_cap_brl=target,compare_historical_cap=False,
-            italy_override_brl=italy_hypothesis["replacement_brl"] if italy_hypothesis else None) if custom else official_simulation_result(official)
+            italy_override_brl=italy_hypothesis["replacement_brl"] if italy_hypothesis else None,
+            italy_override_origin="adopted" if inherited_italy is not None else "manual") if custom else official_simulation_result(official)
         with st.expander("Consultar referência histórica do planejamento"):
             st.markdown("#### Referência histórica do planejamento")
             if official["country_budget_notice"]:

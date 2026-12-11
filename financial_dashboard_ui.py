@@ -98,6 +98,15 @@ def _row_description(report, plan, key, group, status):
     if key == "flight":
         return states, "Voos e bagagens a cotar · revisão exploratória"
     if key == "italy":
+        if report.get("italy_decision_origin")=="automatic":
+            detail=f'{report["italy_days"]} dias no roteiro · estimativa automática'
+            if report.get("italy_historical_fallback"):
+                detail+=" · provisão histórica mantida"
+            elif report.get("italy_estimate_coverage")!="complete":
+                detail+=" · despesas a pesquisar"
+            return states,detail
+        if report.get("italy_hypothesis_applied"):
+            return states,f'{report["italy_days"]} dias · hipótese aplicada'
         return states, f'{report["italy_days"]} dias no roteiro · provisão de cerca de {report["italy_reference_days"]} dias'
     if key == "food":
         return states, "Supermercado e restaurantes"

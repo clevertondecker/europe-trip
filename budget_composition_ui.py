@@ -48,6 +48,8 @@ def render_composition_margin_notice(result,report):
     """Only interpret the optional target when the displayed ledger reconciles."""
     if not report["composition_reconciled"]:
         st.warning("Margem apenas aritmética: revise a composição inconsistente antes de avaliar a meta.")
+    elif result["status"]=="cobertura_parcial":
+        st.warning("Cobertura incompleta: não há margem comparável à meta.")
     elif result["status"]=="acima_do_teto":
         st.info("O valor estimado supera a meta opcional; isso não invalida a viagem.")
     elif result["status"]=="apertado":

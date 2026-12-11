@@ -101,11 +101,6 @@ def itinerary_projection_inputs(data, source_live, plan, *, result=None, composi
                                 target=None, catalog=None, adoptions=None, groups=None, italy_estimate=None):
     """Single composition path for all standard and hypothetical route estimates."""
     status = {}
-    if result is not None and result.get("italy_estimate") is not None:
-        from financial_adoption_model import italy_financial_scope
-        from financial_adoption_archive import canonical
-        if canonical(result["italy_estimate"]["scope"])!=canonical(italy_financial_scope(plan)):
-            raise ValueError("Escopo da estimativa italiana incompatível com a alternativa")
     if result is None:
         from financial_adoption_model import resolve_adoptions
         budget = resolve_french_budget(get_scenario(data, plan["budget_scenario"]), source_live)
@@ -157,6 +152,16 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
     The target is used only after calculating the amount. The return fare is
     illustrative and one round-trip per destination, not an optimized itinerary.
     """
+    if result.get("italy_estimate") is not None:
+        from financial_adoption_model import italy_financial_scope
+        from financial_adoption_archive import canonical
+        from unified_budget import normalize_italy_estimate
+        estimate=normalize_italy_estimate(result["italy_estimate"])
+        if canonical(estimate["scope"])!=canonical(italy_financial_scope(plan)):
+            raise ValueError("Escopo da estimativa italiana incompatível com a alternativa")
+        if (composition is None or composition.get("italy_estimate_coverage")!=estimate["coverage"]
+                or composition.get("italy_historical_fallback")!=result.get("italy_historical_fallback")):
+            raise ValueError("Estimativa automática exige composição compatível")
     from attractions_model import load_attractions, load_base_routes
     catalog = load_attractions() if catalog is None else catalog
     routes = load_base_routes() if routes is None else routes

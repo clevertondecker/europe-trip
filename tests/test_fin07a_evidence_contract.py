@@ -146,7 +146,7 @@ class FinancialEvidenceContractTests(unittest.TestCase):
         evidence={"reference_id":"room-1","source_url":"https://example.org","checked_at":"2026-12-01",
                   "period":"setembro","currency":"EUR","unit":"night","unit_amount":150,
                   "quantity":4,"fx":6.3,"conditions":["café incluído"],"amount_brl":3780}
-        e["components"]["lodging"]["provenance"]=[evidence]
+        e["components"]["lodging"].update(amount_brl=3780,provenance=[evidence])
         r=current_itinerary_projection(self.data,False,self.plan,italy_estimate=e)
         row=next(x for x in r["rows"] if x["key"]=="italy_lodging")
         self.assertEqual(row["provenance"],[evidence])
@@ -155,6 +155,50 @@ class FinancialEvidenceContractTests(unittest.TestCase):
         self.assertIsNone(comparison["partial_delta_brl"])
         self.assertIsNone(next(x for x in comparison["rows"] if x["key"]=="italy")["delta_brl"])
         for item in e["components"].values():
-            item.update(amount_brl=None,coverage="not_applicable",evidence_kind="not_applicable",reason="Não aplicável")
+            item.update(amount_brl=None,coverage="not_applicable",evidence_kind="not_applicable",reason="Não aplicável",provenance=[])
         with self.assertRaises(ValueError):
             normalize_italy_estimate(e)
+
+
+    def test_provenance_rejects_inconsistent_amount_and_double_fx(self):
+        from unified_budget import normalize_estimate_component
+        component={"amount_brl":3780,"coverage":"complete","evidence_kind":"estimate",
+                   "source":"fixture","reason":"Quatro noites",
+                   "provenance":[{"currency":"EUR","unit_amount":150,"quantity":4,"fx":6.3,"amount_brl":3780}]}
+        self.assertEqual(normalize_estimate_component(component)["amount_brl"],3780)
+        for changed in ({"amount_brl":9000},{"provenance":[{"currency":"EUR","unit_amount":150,
+                         "quantity":4,"fx":6.3,"amount_brl":9000}]},
+                        {"provenance":[{"currency":"BRL","fx":6.3,"amount_brl":3780}]}):
+            with self.assertRaises(ValueError):
+                normalize_estimate_component({**component,**changed})
+        with self.assertRaises(ValueError):
+            normalize_estimate_component({**component,"amount_brl":0.001,"provenance":[]})
+
+    def test_direct_projection_scope_and_pending_range(self):
+        from route_budget_model import itinerary_projection_inputs, route_budget_projection
+        plan={**self.plan,"packages":{"interlaken":[]}}
+        basis,kw=itinerary_projection_inputs(self.data,False,plan,italy_estimate=estimate(plan=plan),target=70000)
+        report=route_budget_projection(plan,basis,pending_range=(100,200),**kw)
+        self.assertIsNotNone(report["conditional_range_brl"])
+        self.assertIsNone(report["range_difference_to_target_brl"])
+        with self.assertRaises(ValueError):
+            route_budget_projection({**plan,"departure_date":"2027-09-10"},basis,**kw)
+        with self.assertRaises(ValueError):
+            route_budget_projection(plan,basis)
+
+    def test_partial_ledger_renders_in_real_route_consumer(self):
+        from streamlit.testing.v1 import AppTest
+        script = """
+from route_budget_ui import render_route_budget
+from route_budget_model import itinerary_projection_inputs
+from trip_plan_model import new_plan
+from data_model import load_data
+from tests.test_fin07a_evidence_contract import estimate
+data=load_data()
+plan=new_plan(base="metz")
+basis,kw=itinerary_projection_inputs(data,False,plan,italy_estimate=estimate(plan=plan))
+render_route_budget(data,False,plan,result=basis,composition=kw["composition"],target=70000)
+"""
+        app=AppTest.from_string(script,default_timeout=120).run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        self.assertTrue(any("Transporte entre hospedagens" in str(x.value) for x in app.dataframe))

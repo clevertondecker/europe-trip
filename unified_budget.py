@@ -47,7 +47,7 @@ def normalize_estimate_component(item):
             raise ValueError("Parcela quantificada exige fonte")
         raw = amount(value)
         number = raw.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        if raw == 0 and (evidence not in ("published_price", "quote") or not free):
+        if number == 0 and (evidence not in ("published_price", "quote") or not free):
             raise ValueError("Zero exige gratuidade documentada")
         if free and raw != 0:
             raise ValueError("Gratuidade incompatível com valor positivo")
@@ -70,7 +70,19 @@ def normalize_estimate_component(item):
                 amount(kept[key],strictly_positive=key=="fx")
         if kept.get("currency")=="BRL" and kept.get("fx") is not None and amount(kept["fx"])!=1:
             raise ValueError("BRL não deve ser reconvertido")
+        if all(kept.get(k) is not None for k in ("unit_amount","quantity","fx","amount_brl")):
+            expected=(amount(kept["unit_amount"])*amount(kept["quantity"])*amount(kept["fx"])).quantize(
+                Decimal("0.01"),rounding=ROUND_HALF_UP)
+            if expected!=amount(kept["amount_brl"]).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP):
+                raise ValueError("Valor convertido não coincide com a proveniência monetária")
         evidence_rows.append(kept)
+    if number is None and any(row.get("amount_brl") is not None for row in evidence_rows):
+        raise ValueError("Parcela desconhecida/não aplicável não pode conter valores considerados")
+    if number is not None and evidence_rows and all(row.get("amount_brl") is not None for row in evidence_rows):
+        observed=sum((amount(row["amount_brl"]).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
+                      for row in evidence_rows),Decimal(0))
+        if observed!=number:
+            raise ValueError("Proveniência monetária não reconciliada com o componente")
     return {"amount_brl":None if number is None else float(number),
             "coverage":coverage,"evidence_kind":evidence,"reason":reason,
             "source":item.get("source"),"decision_origin":"automatic",
