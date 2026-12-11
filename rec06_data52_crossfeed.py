@@ -154,6 +154,12 @@ def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None, hi
 
 def validate_crossfeed(row):
     """Bind a REC06 row to the exact reviewed sample; fail closed."""
+    if str(row.get("composition_id", "")).startswith("data62-gtfs-"):
+        import rec06_data62_gtfs as registry
+        key = row.get("base_id"), row.get("destination_id")
+        return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,
+                                  registry.composition_id, feeds=registry.FEEDS, stops=registry.STOPS,
+                                  role=registry.ROLES.get(key), checked_at=registry.CHECKED)
     if str(row.get("composition_id", "")).startswith("data61-gtfs-"):
         import rec06_data61_gtfs as registry
         key = row.get("base_id"), row.get("destination_id")
