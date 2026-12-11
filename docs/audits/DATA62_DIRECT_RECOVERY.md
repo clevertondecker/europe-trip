@@ -1,0 +1,11 @@
+# DATA62 — recuperação de pendências
+
+Baseline DATA61A mergeado 0fa98e88fdf29f51efe5817ce7aa4becba4d2da4, artefato 16559591276 (after.json SHA256 ec1f7c53afcfd386e577af6e19c5e507e2383b9c77981185ae49cdab60e35fb8). Conferência direta: 26 trajetos físicos, 34 lacunas direcionais, 997 idas, 677 retornos, 549 bilaterais, 1972 elegíveis, 524 registros. Plano data62_pair_plan.json. Nenhuma consulta Transitous nova.
+
+## A/B — Contrato e reuso
+Releitura dos 6 extratos DATA61 (run 48846180667). SNCF e Swiss SKI publicam TER 839941 Épernay 18:02→Reims 18:36, TGV 2743 Paris Est 15:28→Reims 16:14, ambos 20/12/2026. IDs, calendário, permissões e clocks originais confrontados. SNCF e SKI nomeiam a SNCF como operadora; a publicação suíça recebe/integra horários de operadoras, ver https://opentransportdata.swiss/en/cookbook/big-picture/ e https://www.sbb.ch/en/help-and-contact/products-services/timetable.html. Classificação conservadora de mesmo operador, não independência. A identidade Paris-Est/Paris Est é vínculo explícito entre IDs e coordenadas; não entre estações de Paris. Beaune→Dijon tem clocks iguais porém serviço SNCF 17762 vs Swiss 21662; não admitir como mesmo serviço. Freiburg→Offenburg clocks coincidem em Swiss e DELFI regional, porém número comercial DELFI ausente; não deduzir igualdade. Demais fontes e datas a revisar.
+
+Novo registro de validação exata rec06_data62_direct.py, com reuso do validator de captura e contrato histórico source_crosscheck. Testes positivos e negativos, sem ampliar aliases genéricos nem dispensar segunda fonte. Nesta fase, 2 referências propostas, ainda não integradas ao catálogo; validar primeiro.
+
+## C/D — coleta complementar
+tools/data62_direct_scan.py: um download por feed, 24 pares ainda em pesquisa, todos os diretos 06–22h (não apenas a opção mais rápida por papel), domingos 20/12/2026 e 10/01/2027 quando cobertos pelo calendário. 4 pares selecionados também admitem busca de composição real quando não houver direto no feed. Preservar raw rows, identificadores, hashes, datas e distinguir evidência candidata de admissão. Fluo usa URL oficial e registra novo SHA; não presume identidade com captura anterior. Não modificar datas dos scanners históricos nem vetar Kehl por evento temporário. Fontes oficiais primeiro, sem Transitous. Resultados, validação, revisão e impacto pendentes.
