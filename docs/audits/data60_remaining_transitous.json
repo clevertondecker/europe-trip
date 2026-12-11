@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "source": "https://api.transitous.org/api/v6/plan",
+  "zip_name": "data60-transitous-lote4-20261211-144914-13229.zip",
+  "zip_sha256": "a6dd92c6ca7c6b449ec99a482f7046a7b4c17e327c9ed5a1b7f176471edf0d03",
+  "baseline_commit": "c1c06be31ea23259a612fac2bfc8d19a065eece9",
+  "service_date": "2026-12-20",
+  "promotion_count": 0,
+  "valid_for_2027": false,
+  "summary": {
+    "requests": 20,
+    "itineraries": 100,
+    "same_day_itineraries": 87
+  },
+  "candidates": [
+    {
+      "origin": "freiburg",
+      "destination": "saint_louis",
+      "sha256": "97cb91d6c63ff2e5c8d13d4a795db67f4a4e7e7c6403e59ea1b2e26c8ff31be1",
+      "index": 0,
+      "minutes": 83,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "LONG_DISTANCE",
+          "service": "371",
+          "from": "Freiburg(Breisgau) Hbf",
+          "to": "Basel SBB",
+          "departure": "15:06",
+          "arrival": "15:48"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96262",
+          "from": "Basel SBB",
+          "to": "Saint-Louis",
+          "departure": "16:21",
+          "arrival": "16:29"
+        }
+      ]
+    },
+    {
+      "origin": "freiburg",
+      "destination": "saverne",
+      "sha256": "d627c77699c6640f8db8e4882d04e8e18332b0eb9d85af89ea176c2cb946909a",
+      "index": 0,
+      "minutes": 221,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "LONG_DISTANCE",
+          "service": "371",
+          "from": "Freiburg(Breisgau) Hbf",
+          "to": "Basel SBB",
+          "departure": "15:06",
+          "arrival": "15:48"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96262",
+          "from": "Basel SBB",
+          "to": "Strasbourg",
+          "departure": "16:21",
+          "arrival": "17:39"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "835050",
+          "from": "Strasbourg",
+          "to": "Saverne",
+          "departure": "18:22",
+          "arrival": "18:47"
+        }
+      ]
+    },
+    {
+      "origin": "strasbourg",
+      "destination": "esch",
+      "sha256": "c47634439d433192d20353dd46cecaa4f77c46af8d6fe5b11774be334bcf0986",
+      "index": 1,
+      "minutes": 218,
+      "role": "base_to_destination",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "830320",
+          "from": "Strasbourg",
+          "to": "Metz",
+          "departure": "09:49",
+          "arrival": "11:24"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "88734",
+          "from": "Metz",
+          "to": "Bettembourg",
+          "departure": "11:44",
+          "arrival": "12:34"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "06713",
+          "from": "Bettembourg, Gare",
+          "to": "Esch-sur-Alzette, Gare",
+          "departure": "13:16",
+          "arrival": "13:27"
+        }
+      ]
+    },
+    {
+      "origin": "stuttgart",
+      "destination": "selestat",
+      "sha256": "49ebc0a3f294e0db0c72de601de9b851834a21d670e9fde456351f100eca8c91",
+      "index": 4,
+      "minutes": 283,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "LONG_DISTANCE",
+          "service": "1064",
+          "from": "Stuttgart Hbf",
+          "to": "Basel SBB",
+          "departure": "17:34",
+          "arrival": "20:21"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96250",
+          "from": "Basel SBB",
+          "to": "Sélestat",
+          "departure": "21:21",
+          "arrival": "22:17"
+        }
+      ]
+    },
+    {
+      "origin": "belfort",
+      "destination": "lorrach",
+      "sha256": "032e83918fc63c2f82c0448fb8e75fae54a58e3f42c589b3c52b3d485ad598b9",
+      "index": 0,
+      "minutes": 171,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "830439",
+          "from": "Belfort-Ville",
+          "to": "Mulhouse",
+          "departure": "17:06",
+          "arrival": "17:39"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96137",
+          "from": "Mulhouse",
+          "to": "Basel SBB",
+          "departure": "18:19",
+          "arrival": "18:50"
+        },
+        {
+          "mode": "SUBURBAN",
+          "service": "87858",
+          "from": "Basel SBB",
+          "to": "Lörrach Hbf",
+          "departure": "19:35",
+          "arrival": "19:57"
+        }
+      ]
+    },
+    {
+      "origin": "lausanne",
+      "destination": "saint_louis",
+      "sha256": "ef9e010e2b2d6f90b8cd425367a24e77060ef8d362b0999e428501d882e4dfbc",
+      "index": 0,
+      "minutes": 175,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "LONG_DISTANCE",
+          "service": "1627",
+          "from": "Lausanne",
+          "to": "Basel SBB",
+          "departure": "15:04",
+          "arrival": "17:26"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96236",
+          "from": "Basel SBB",
+          "to": "Saint-Louis",
+          "departure": "17:51",
+          "arrival": "17:59"
+        }
+      ]
+    },
+    {
+      "origin": "interlaken",
+      "destination": "lorrach",
+      "sha256": "58ec9f26bddf2e0159428f5bedc72f0088d60cc8856f1a72b666b8ec9587eca0",
+      "index": 1,
+      "minutes": 178,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "LONG_DISTANCE",
+          "service": "100",
+          "from": "Interlaken Ost",
+          "to": "Basel SBB",
+          "departure": "16:59",
+          "arrival": "19:00"
+        },
+        {
+          "mode": "SUBURBAN",
+          "service": "87858",
+          "from": "Basel SBB",
+          "to": "Lörrach Hbf",
+          "departure": "19:35",
+          "arrival": "19:57"
+        }
+      ]
+    },
+    {
+      "origin": "lucerne",
+      "destination": "selestat",
+      "sha256": "2e65332f09364f02898a819dcb588b40953b5df8d453ac2a26b275b46db00c5a",
+      "index": 0,
+      "minutes": 143,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "LONG_DISTANCE",
+          "service": "680",
+          "from": "Luzern",
+          "to": "Basel SBB",
+          "departure": "15:54",
+          "arrival": "16:55"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96234",
+          "from": "Basel SBB",
+          "to": "Sélestat",
+          "departure": "17:21",
+          "arrival": "18:17"
+        }
+      ]
+    },
+    {
+      "origin": "basel",
+      "destination": "lorrach",
+      "sha256": "1d587edb7e61a230ad25dc1dc182a0526943dd8354d41cfce90ab233a7ed9f4d",
+      "index": 2,
+      "minutes": 22,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "SUBURBAN",
+          "service": "87846",
+          "from": "Basel SBB",
+          "to": "Lörrach Hbf",
+          "departure": "16:35",
+          "arrival": "16:57"
+        }
+      ]
+    },
+    {
+      "origin": "saverne",
+      "destination": "nancy",
+      "sha256": "3b34fc867ffd544e95e5dc148b13db53c0811dd672b0f1deadc5fcf656613ba3",
+      "index": 0,
+      "minutes": 60,
+      "role": "base_to_destination",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "835014",
+          "from": "Saverne",
+          "to": "Nancy",
+          "departure": "08:49",
+          "arrival": "09:49"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+name: DATA60 exact remaining source review
+on:
+  push:
+    branches: [data60-transitous-lote4]
+    paths:
+      - 'tools/data60_remaining_review.py'
+      - 'docs/audits/data60_remaining_transitous.json'
+      - '.github/workflows/data60-remaining-review.yml'
+permissions:
+  contents: read
+jobs:
+  sources:
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss, germany_regional, germany_long, lu]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data60_remaining_review --feed "${{ matrix.feed }}" --output "remaining-${{ matrix.feed }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data60-remaining-${{ matrix.feed }}
+          path: remaining-${{ matrix.feed }}.json
+          if-no-files-found: error

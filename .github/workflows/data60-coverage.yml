@@ -1,0 +1,41 @@
+name: DATA60 coverage reconciliation
+on:
+  push:
+    branches: [data60-transitous-lote4]
+    paths:
+      - '.github/workflows/data60-coverage.yml'
+      - 'rec06_data60_gtfs.py'
+      - 'data/rec06_data60_reviewed_gtfs_2026_12.json'
+      - 'data/rec06_base_research_2026_11.json'
+      - 'tests/test_data60_reviewed_gtfs.py'
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: c1c06be31ea23259a612fac2bfc8d19a065eece9
+          path: baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r candidate/requirements.txt
+      - run: |
+          (cd candidate && python -m unittest discover -s tests -p 'test_data60*.py')
+          (cd baseline && python -m ux132_research_coverage_model > ../before.json)
+          (cd candidate && python -m ux132_research_coverage_model > ../after.json)
+          python candidate/tools/data57_coverage_compare.py before.json after.json --output delta.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data60-coverage
+          path: |
+            before.json
+            after.json
+            delta.json
+          if-no-files-found: error
