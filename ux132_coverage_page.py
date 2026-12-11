@@ -77,6 +77,8 @@ def _summary(living, rail, attractions):
         qualified = rail["integral_global"]
         c.metric("Conexões de ida utilizáveis", _ratio(qualified["usable"], counts["eligible"]))
         c.caption(f'{qualified["usable_rail"]} ferroviárias · {qualified["usable_integral"]} alternativas integrais · {qualified["inconclusive"]} inconclusivas · {qualified["gap"]} lacunas efetivas.')
+        direction = rail["direction_global"]
+        c.caption(f'Retorno utilizável na matriz: {_ratio(direction["return_usable"], counts["eligible"])} · ambos os sentidos: {_ratio(direction["bilateral_usable"], counts["eligible"])} · {direction["return_not_assessed"]} retornos fora da matriz inversa.')
         c.caption(f'{counts["historical"]} históricas · {counts["indicative"]} indicativas · {counts["local"]} locais fora do denominador. Não mede viabilidade.')
     else:
         c.caption("Transporte: indisponível.")
