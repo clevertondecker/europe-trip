@@ -17,6 +17,24 @@
       "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
       48839058570,
       16553000851
+    ],
+    "sncf_exact": [
+      "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
+      48842549700,
+      16554167847
+    ],
+    "swiss_exact": [
+      "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
+      "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736",
+      48842549700,
+      16552559323
+    ],
+    "lu": [
+      "https://data.public.lu/fr/datasets/horaires-et-arrets-des-transport-publics-gtfs/",
+      "ea3aa1ae63157246b275a350368951255ed5788feeb0ccdd90d78a767b23a9e1",
+      48842549700,
+      16554477474
     ]
   },
   "stops": [
@@ -190,6 +208,114 @@
       "saarbrucken",
       "49.24100000",
       "6.991000000"
+    ],
+    [
+      "sncf_exact",
+      "StopPoint:OCETrain TER-87192039",
+      "Metz",
+      "StopArea:OCE87192039",
+      "metz",
+      "49.10946600",
+      "6.177052000"
+    ],
+    [
+      "sncf_exact",
+      "StopPoint:OCETrain TER-82006030",
+      "Bettembourg",
+      "StopArea:OCE82006030",
+      "bettembourg",
+      "49.51611100",
+      "6.101111000"
+    ],
+    [
+      "lu",
+      "000220102018",
+      "Bettembourg, Gare",
+      "",
+      "bettembourg",
+      "49.516515000000",
+      "6.101676000000"
+    ],
+    [
+      "lu",
+      "000220402046",
+      "Esch-sur-Alzette, Gare",
+      "",
+      "esch",
+      "49.493911000000",
+      "5.985087000000"
+    ],
+    [
+      "swiss_exact",
+      "ch:1:sloid:1120:0:276884",
+      "Lausanne",
+      "Parentch:1:sloid:1120",
+      "lausanne",
+      "46.51674365",
+      "6.62907272"
+    ],
+    [
+      "swiss_exact",
+      "ch:1:sloid:10:0:20",
+      "Basel SBB",
+      "Parentch:1:sloid:10",
+      "basel",
+      "47.54660616",
+      "7.58743140"
+    ],
+    [
+      "swiss_exact",
+      "ch:1:sloid:10:21:31",
+      "Basel SBB",
+      "Parentch:1:sloid:10",
+      "basel",
+      "47.54813415",
+      "7.58475442"
+    ],
+    [
+      "swiss_exact",
+      "8718213",
+      "Saint-Louis (Haut-Rhin)",
+      "Parent8718213",
+      "saint_louis",
+      "47.59031212",
+      "7.55537951"
+    ],
+    [
+      "swiss_exact",
+      "ch:1:sloid:5000:3:7",
+      "Luzern",
+      "Parentch:1:sloid:5000",
+      "lucerne",
+      "47.04824229",
+      "8.31044046"
+    ],
+    [
+      "swiss_exact",
+      "ch:1:sloid:10:3:5",
+      "Basel SBB",
+      "Parentch:1:sloid:10",
+      "basel",
+      "47.54692146",
+      "7.59026109"
+    ],
+    [
+      "swiss_exact",
+      "ch:1:sloid:10",
+      "Basel SBB",
+      "Parentch:1:sloid:10",
+      "basel",
+      "47.54741261",
+      "7.58956041"
+    ],
+    [
+      "swiss_exact",
+      "8721405",
+      "Sélestat",
+      "Parent8721405",
+      "selestat",
+      "48.26029254",
+      "7.44303620"
     ]
   ],
   "captures": {
@@ -855,6 +981,185 @@
         "1",
         "0"
       ]
+    ],
+    "data60-c23": [
+      "sncf_exact",
+      "88734",
+      "OCESN88734F1187_F:TER:FR:Line::5728B123-A2A2-4344-9BA6-F78FFC42AE57::87192039:82001000:10:1245:20270404",
+      "FR:Line::5728B123-A2A2-4344-9BA6-F78FFC42AE57:",
+      "1187",
+      "2",
+      [
+        "010175",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-87192039",
+        0,
+        "11:44",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETrain TER-82006030",
+        8,
+        "12:34",
+        "0",
+        "0"
+      ]
+    ],
+    "data60-c24": [
+      "lu",
+      "06713",
+      "24980623",
+      "299",
+      "11",
+      "2",
+      [
+        "265",
+        "20261209",
+        "20270702",
+        "0000001",
+        []
+      ],
+      [
+        "000220102018",
+        3,
+        "13:16",
+        "0",
+        "0"
+      ],
+      [
+        "000220402046",
+        6,
+        "13:27",
+        "0",
+        "0"
+      ]
+    ],
+    "data60-c25": [
+      "swiss_exact",
+      "1627",
+      ".ojp-91-51-B.1.TA.155.j27",
+      "91-51-B-j27-1",
+      "11",
+      "102",
+      [
+        "TA+x0",
+        "20261213",
+        "20271211",
+        "0000111",
+        []
+      ],
+      [
+        "ch:1:sloid:1120:0:276884",
+        1,
+        "15:04",
+        "0",
+        "0"
+      ],
+      [
+        "ch:1:sloid:10:0:20",
+        10,
+        "17:26",
+        "0",
+        "0"
+      ]
+    ],
+    "data60-c26": [
+      "swiss_exact",
+      "96236",
+      ".ojp-91-ED-Y.1.TA.309.j27",
+      "91-ED-Y-j27-1",
+      "11",
+      "106",
+      [
+        "TA+pxj00",
+        "20261213",
+        "20271211",
+        "1111101",
+        []
+      ],
+      [
+        "ch:1:sloid:10:21:31",
+        1,
+        "17:51",
+        "0",
+        "0"
+      ],
+      [
+        "8718213",
+        2,
+        "17:59",
+        "0",
+        "0"
+      ]
+    ],
+    "data60-c27": [
+      "swiss_exact",
+      "680",
+      ".ojp-91-21-D.1.TA.69.j27",
+      "91-21-D-j27-1",
+      "11",
+      "102",
+      [
+        "TA+yep00",
+        "20261213",
+        "20271211",
+        "1111111",
+        []
+      ],
+      [
+        "ch:1:sloid:5000:3:7",
+        6,
+        "15:54",
+        "0",
+        "0"
+      ],
+      [
+        "ch:1:sloid:10:3:5",
+        8,
+        "16:55",
+        "0",
+        "0"
+      ]
+    ],
+    "data60-c28": [
+      "swiss_exact",
+      "96234",
+      ".ojp-91-K20-0.1.TA.126.j27",
+      "91-K20-0-j27-1",
+      "87_LEX",
+      "106",
+      [
+        "TA+lsi00",
+        "20261213",
+        "20271211",
+        "1111101",
+        []
+      ],
+      [
+        "ch:1:sloid:10",
+        1,
+        "17:21",
+        "0",
+        "0"
+      ],
+      [
+        "8721405",
+        5,
+        "18:17",
+        "0",
+        "0"
+      ]
     ]
   },
   "chains": [
@@ -982,6 +1287,44 @@
       [
         null,
         null
+      ]
+    ],
+    [
+      "strasbourg",
+      "esch",
+      "base_to_destination",
+      [
+        "data60-c21",
+        "data60-c23",
+        "data60-c24"
+      ],
+      [
+        null,
+        null
+      ]
+    ],
+    [
+      "lausanne",
+      "saint_louis",
+      "destination_to_base",
+      [
+        "data60-c25",
+        "data60-c26"
+      ],
+      [
+        6
+      ]
+    ],
+    [
+      "lucerne",
+      "selestat",
+      "destination_to_base",
+      [
+        "data60-c27",
+        "data60-c28"
+      ],
+      [
+        6
       ]
     ]
   ],

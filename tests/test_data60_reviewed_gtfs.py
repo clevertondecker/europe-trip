@@ -8,7 +8,7 @@ from tools.research_opportunities import _blocks
 
 class Data60ReviewedTest(unittest.TestCase):
     def test_exact_chains(self):
-        expected={("selestat","metz"):185,("basel","haguenau"):128,("besancon","saint_louis"):146,("besancon","selestat"):151,("dijon","saint_louis"):119,("dijon","saverne"):227,("dijon","selestat"):147,("baden_baden","mulhouse"):152,("karlsruhe","mulhouse"):171,("colmar","saarbrucken"):334}
+        expected={("selestat","metz"):185,("basel","haguenau"):128,("besancon","saint_louis"):146,("besancon","selestat"):151,("dijon","saint_louis"):119,("dijon","saverne"):227,("dijon","selestat"):147,("baden_baden","mulhouse"):152,("karlsruhe","mulhouse"):171,("colmar","saarbrucken"):334,("strasbourg","esch"):218,("lausanne","saint_louis"):175,("lucerne","selestat"):143}
         self.assertEqual(set(CHAINS),set(expected))
         rows=load_rec06()["by_pair"]
         for key,minutes in expected.items():

@@ -1,5 +1,6 @@
 """DATA60: curated GTFS source rows from immutable artifacts, not runtime routing."""
 import json
+from math import cos, hypot, radians
 from pathlib import Path
 
 CHECKED = "2026-12-11"
@@ -26,6 +27,14 @@ for cid, (feed, service, trip, route, agency, kind, calendar, origin, destinatio
                          artifact_id=artifact, access_method="reviewed_gtfs_rows", service_date=DAY)
 HIGH_SPEED_TRIPS = {tuple(t) for t in _RAW["high_speed_trips"]}
 INTERREGIONAL_TRIPS = set()
+COORDS = {(f,sid):(float(lat),float(lon)) for f,sid,name,parent,place,lat,lon in _RAW["stops"]}
+# Exact reviewed links only; identical archive for SNCF initial/exact.
+LINKS = {
+    ("sncf","StopPoint:OCETrain TER-87192039","sncf_exact","StopPoint:OCETrain TER-87192039"):("metz",None,1),
+    ("sncf_exact","StopPoint:OCETrain TER-82006030","lu","000220102018"):("bettembourg",None,100),
+    ("swiss_exact","ch:1:sloid:10:0:20","swiss_exact","ch:1:sloid:10:21:31"):("basel",6,400),
+    ("swiss_exact","ch:1:sloid:10:3:5","swiss_exact","ch:1:sloid:10"):("basel",6,100),
+}
 CHAINS = {}
 ROLES = {}
 CONNECTIONS = {}
@@ -34,9 +43,21 @@ for a, b, role, ids, minimums in _RAW["chains"]:
     ROLES[a, b] = role
     for left, right, published in zip(ids, ids[1:], minimums):
         l, r = CAPTURES[left], CAPTURES[right]
-        if l["feed"] != r["feed"] or l["destination"][0] != r["origin"][0]:
-            raise ValueError("DATA60 exact stop connection required")
-        name, _, place = STOPS[l["feed"], l["destination"][0]]
+        f,sid=l["feed"],l["destination"][0]
+        g,tid=r["feed"],r["origin"][0]
+        name,parent,place=STOPS[f,sid]
+        _,other_parent,other=STOPS[g,tid]
+        if place != other:
+            raise ValueError("DATA60 distinct interchange")
+        if f!=g or sid!=tid:
+            binding,minimum,tolerance=LINKS[f,sid,g,tid]
+            if (place,published)!=(binding,minimum):
+                raise ValueError("DATA60 unreviewed transfer")
+            if f==g and (not parent or parent!=other_parent):
+                raise ValueError("DATA60 platform parent mismatch")
+            lat,lon=COORDS[f,sid];lat2,lon2=COORDS[g,tid]
+            if 111000*hypot(lat-lat2,(lon-lon2)*cos(radians(lat)))>tolerance:
+                raise ValueError("DATA60 transfer exceeds reviewed coordinate tolerance")
         CONNECTIONS[left, right] = (name, place, max(20, published or 0), published)
 
 def composition_id(a, b):
