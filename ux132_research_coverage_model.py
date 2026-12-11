@@ -18,7 +18,8 @@ def build_coverage_view(*, research=None, discovery=None, projection_options=Non
     # REC12C already owns sparse recovery outside the canonical outbound matrix.
     # Ask it only for exact reverse directions not already represented there.
     from rec12c_grouped_outings_model import recover_directed_references
-    matrix_keys = {directed_pair(*key) for key in coverage["pairs"]}
+    coverage["reverse_pairs"] = {directed_pair(*key): value for key, value in coverage["pairs"].items()}
+    matrix_keys = coverage["reverse_pairs"].keys()
     outside = {directed_pair(dest, base) for (base, dest), value in coverage["pairs"].items()
                if value["cell"]["category"] != "local"
                and directed_pair(dest, base) not in matrix_keys}
@@ -32,7 +33,7 @@ def build_coverage_view(*, research=None, discovery=None, projection_options=Non
     # Retain this execution's public projection for on-demand detail; no new matrix.
     view["pairs"] = coverage["pairs"]
     # Keep exact directed evidence available across filtered scopes.
-    view["reverse_pairs"] = coverage["pairs"]
+    view["reverse_pairs"] = coverage["reverse_pairs"]
     view["recovered_returns"] = coverage["recovered_returns"]
     return view
 
@@ -89,7 +90,7 @@ def reverse_evidence_state(pairs, base, dest, cell, recovered=None):
     """Independent reverse matrix cell or exact sparse REC12C recovery."""
     if cell["category"] == "local":
         return "local"
-    reverse = pairs.get((dest, base))
+    reverse = pairs.get(directed_pair(dest, base))
     if reverse is not None:
         state = integral_coverage_state(reverse["cell"])
         return "inconclusive" if state == "local" else state
@@ -102,7 +103,7 @@ def reverse_evidence_state(pairs, base, dest, cell, recovered=None):
 
 
 def return_reference(view, base, dest):
-    reverse = view.get("reverse_pairs", view["pairs"]).get((dest, base))
+    reverse = view.get("reverse_pairs", view["pairs"]).get(directed_pair(dest, base))
     if reverse is not None:
         cell = reverse["cell"]
         return {"matrix": True, "rail": _documentary_detail(cell, reverse["row"]),
