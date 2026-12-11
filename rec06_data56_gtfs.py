@@ -27,6 +27,14 @@ HIGH_SPEED_TRIPS = {("swiss", ".ojp-91-2N-Y.1.TA.146.j27", "91-2N-Y-j27-1", "11"
 # Exact IR passenger trips, source route_desc=IR / type 103 per Swiss GTFS profile.
 INTERREGIONAL_TRIPS = {("swiss_focus", ".ojp-91-15-B.1.TA.597.j27", "91-15-B-j27-1", "11"),
                        ("swiss_focus", ".ojp-91-27-A.1.TA.331.j27", "91-27-A-j27-1", "11")}
+HIGH_SPEED_TRIPS.update([("swiss", ".ojp-91-2N-Y.1.TA.161.j27", "91-2N-Y-j27-1", "11"),
+                          ("swiss", ".ojp-91-807-B.1.TA.10.j27", "91-807-B-j27-1", "87_LEX"),
+                          ("swiss", ".ojp-91-611-B.1.TA.7.j27", "91-611-B-j27-1", "87_LEX"),
+                          ("swiss", ".ojp-91-805-B.1.TA.25.j27", "91-805-B-j27-1", "87_LEX"),
+                          ("swiss", ".ojp-91-61A.1.TA.7.j27", "91-61A-j27-1", "87_LEX"),
+                          ("swiss", ".ojp-91-807-B.1.TA.25.j27", "91-807-B-j27-1", "87_LEX"),
+                          ("swiss", ".ojp-91-61A.1.TA.13.j27", "91-61A-j27-1", "87_LEX")])
+INTERREGIONAL_TRIPS.add(("swiss", ".ojp-91-26-C.1.TA.329.j27", "91-26-C-j27-1", "82"))
 CHAINS = {}
 ROLES = {}
 CONNECTIONS = {}

@@ -77,6 +77,8 @@ def verify(directory):
         require(t["route_id"] == route and r["agency_id"] == agency and r["route_type"] == kind,
                 f"{cid}: trip and route")
         require(not any(x["trip_id"] == trip for x in raw["frequencies"]), f"{cid}: frequency template")
+        if kind == "101":
+            require(r.get("route_desc") == "TGV", f"{cid}: reviewed TGV route type")
         if kind == "103":
             require(r.get("route_desc") == "IR", f"{cid}: reviewed IR route type")
         sid = t["service_id"]
@@ -104,7 +106,7 @@ def verify(directory):
                     and x["drop_off_type"] == dropoff, f"{cid}: source row mismatch")
         require(origin[1] < dest[1] and origin[3] in ("0","") and dest[4] in ("0",""),
                 f"{cid}: pickup/dropoff")
-    for a,b,role,ids,minimums in _RAW["chains"]:
+    for a,b,role,ids,minimums in _RAW["chains"] + _RAW.get("alternatives", []):
         require(len(ids) >= 2 and len(minimums) == len(ids)-1, f"{a}/{b}: chain")
         for l,r,published in zip(ids,ids[1:],minimums):
             left,right = _RAW["captures"][l],_RAW["captures"][r]
