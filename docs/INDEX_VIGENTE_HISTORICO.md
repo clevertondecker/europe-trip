@@ -18,6 +18,7 @@ Este índice distingue **documentação operacional vigente**, **snapshots de pe
 | Inventário documental | `rail_gap_coverage_audit_model.py` e `rail_component_contract.py` | Cobertura e pendências por componente, **não** motor de viabilidade |
 | Pesquisa ampliada DATA 9 | [DATA9_RAIL_GAPS_2026_11.md](research/DATA9_RAIL_GAPS_2026_11.md) | Snapshot histórico de 2026, não horários 2027 |
 | Inventário 30×46 | [DATA9_1_COVERAGE_AUDIT_2026_11.md](research/DATA9_1_COVERAGE_AUDIT_2026_11.md) | Auditoria do snapshot 18/11/2026 |
+| Conectividade habitual e restrições temporárias | [Política vigente](POLITICA_CONECTIVIDADE_HABITUAL.md) | Regra geral para pesquisas DATA e comparações; operação real é verificada nas datas da viagem |
 | Retorno, fuso, conexões | `rail_temporal_contract.py`, `rail_transfer_contract.py`, `weekend_return_validation_model.py` | Contratos vigentes: data e horário devem ser comprovados |
 | Acesso urbano e caminhada | `dq30_walking_access_model.py`, `data8_local_access_model.py` | Evidências distintas: documentada ≠ hipótese editorial |
 | Validação automatizada | [validate.yml](../.github/workflows/validate.yml) | Workflow vigente, Python 3.11 |

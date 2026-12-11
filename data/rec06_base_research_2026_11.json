@@ -14097,7 +14097,7 @@
       },
       "valid_for_2027": false,
       "return_verified": false,
-      "notes": "DATA56: amostra documental GTFS de domingo, horários e pontos exatos; sem garantia de mínimo, frequência, tarifa, operação ou validade em 2027. Identificadores técnicos GTFS não são números comerciais de serviço."
+      "notes": "DATA56: amostra documental GTFS de domingo, horários e pontos exatos; sem garantia de mínimo, frequência, tarifa, operação ou validade em 2027. Identificadores técnicos GTFS não são números comerciais de serviço. DATA61A: horário nominal de referência; obras temporárias Offenburg–Kehl de 17 a 20/12/2026 afetam esta amostra, que não representa circulação efetiva nesse domingo. Consultar política de conectividade habitual e avisos operacionais perto da viagem."
     },
     {
       "base_id": "offenburg",
