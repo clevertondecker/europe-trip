@@ -21,7 +21,7 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
     details_slot = st.container()
     with dashboard_slot:
         report = render_route_budget(data, finance_live, plan, context="dashboard",
-                                     details_container=details_slot)
+                                     details_container=details_slot,grounded=True)
     with actions_slot:
         if report is None or not report["available"]:
             st.markdown(next_action(
@@ -88,12 +88,12 @@ def render_budget_details(data:dict,plan:dict,finance_live:bool)->None:
         variant="compact",
     ),unsafe_allow_html=True)
     from route_budget_ui import render_route_budget
-    render_route_budget(data, finance_live, plan, context="details")
+    render_route_budget(data, finance_live, plan, context="details",grounded=True)
     official = official_budget_for_plan(data, finance_live, plan)
     with st.expander("Consultar categorias e fontes da referência histórica"):
         st.markdown("#### Reconciliação da referência histórica")
         st.caption("As categorias abaixo são os valores originais da planilha. "
-                   "A estimativa do roteiro acima substitui a provisão de passeios e usa a duração atual. "
+                   "A estimativa fundamentada acima substitui parcelas compatíveis e mantém lacunas explícitas. "
                    "Não some as duas projeções.")
         labels={"rent":"Moradia","groceries":"Supermercado","dining":"Restaurantes e bares",
                 "transport":"Transporte local","excursions":"Passeios"}

@@ -139,6 +139,14 @@ def itinerary_projection_inputs(data, source_live, plan, *, result=None, composi
     return result,kwargs
 
 
+GROUNDED_OPTIONS={"use_researched_italy":True,"use_researched_stay":True,"use_researched_outings":True}
+
+
+def grounded_itinerary_projection(data, source_live, plan, **options):
+    """Production default; the explicit historical/legacy API stays available."""
+    return current_itinerary_projection(data,source_live,plan,**{**GROUNDED_OPTIONS,**options})
+
+
 def current_itinerary_projection(data, source_live, plan, **options):
     basis,kwargs=itinerary_projection_inputs(data,source_live,plan,**options)
     return route_budget_projection(plan,basis,**kwargs)
@@ -403,6 +411,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             raise ValueError("Meta inválida")
     return {
         "available": available,
+        "projection_mode":"grounded" if use_researched_outings or result.get("italy_estimate") is not None or result.get("stay_estimate") is not None else "historical",
         "base_id": plan["base_city"],
         "base_days": result["days"],
         "italy_days": plan["italy_days"],
@@ -450,11 +459,11 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         "partial_difference_to_target_brl": partial - target if partial is not None and target is not None
             and not (result.get("italy_estimate") and result["italy_estimate"]["coverage"]!="complete")
             and not (result.get("stay_estimate") and result["stay_estimate"]["coverage"]!="complete")
-            and not (use_researched_outings and ids) else None,
+            and not use_researched_outings else None,
         "range_difference_to_target_brl": tuple(v-target for v in interval) if interval is not None and target is not None
             and not (result.get("italy_estimate") and result["italy_estimate"]["coverage"]!="complete")
             and not (result.get("stay_estimate") and result["stay_estimate"]["coverage"]!="complete")
-            and not (use_researched_outings and ids) else None,
+            and not use_researched_outings else None,
         "breakdown": tuple({**row, "item": next(
             ("Transporte " + names.get(plan["base_city"], plan["base_city"]) + " ↔ " + name
              for dest, name in names.items()
@@ -467,3 +476,26 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         "confirmed_2027": False,
         "complete": False,
     }
+
+
+def simulation_evidence_inputs(plan, inputs, *, eur_fx, chf_fx, adopted_food=False, deposit=None):
+    """Resolve only unedited categories of a simulated alternative.
+    
+    The caller still owns manual inputs and the single scenario_total calculation.
+    A separate historical view retains its original arithmetic.
+    """
+    from stay_financial_projection import researched_stay_estimate
+    from italy_financial_projection import researched_italy_estimate
+    manual=set()
+    if (inputs.get("rent_override_total_brl") is not None or inputs.get("rent_override_eur_month") is not None
+            or inputs.get("rent_delta_brl") or inputs.get("housing_fee_brl")
+            or inputs.get("included_housing_fee_brl") or deposit is not None):
+        manual.add("housing")
+    if adopted_food or inputs.get("groceries_override_eur_day") is not None:
+        manual.add("groceries")
+    if adopted_food or not inputs.get("use_budget_dining",True):
+        manual.add("dining")
+    if inputs.get("local_transport_delta_brl"):
+        manual.add("transport")
+    return {"stay_estimate":researched_stay_estimate(plan,eur_fx,chf_fx,manual_components=manual),
+            "italy_estimate":None if inputs.get("italy_override_brl") is not None else researched_italy_estimate(plan,eur_fx)}

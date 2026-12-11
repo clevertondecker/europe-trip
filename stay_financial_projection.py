@@ -200,20 +200,23 @@ def _transport(plan,scope,eur_fx):
     return _component([entry],"Passe urbano: períodos documentados de cobrança para dois adultos; cartão e condições de 2027 pendentes.")
 
 
-def researched_stay_estimate(plan,eur_fx,chf_fx,*,active=None):
+def researched_stay_estimate(plan,eur_fx,chf_fx,*,active=None,manual_components=()):
     amount(eur_fx,strictly_positive=True)
     amount(chf_fx,strictly_positive=True)
     scope=stay_financial_scope(plan)
     active=active or {}
+    manual=set(manual_components)
+    if not manual<={"housing","groceries","dining","transport"}:
+        raise ValueError("Categoria manual inválida")
     components={}
     deposit=None
-    if "housing" not in active:
+    if "housing" not in active and "housing" not in manual:
         try:
             rent,fees,utilities,deposit=_housing(plan,scope["window"],eur_fx,chf_fx)
         except (OSError,ValueError,KeyError,TypeError):
             rent=fees=utilities=_unknown("Catálogo de moradia indisponível ou incompatível.")
         components.update(rent=rent,housing_fees=fees,utilities=utilities)
-    if "food" not in active:
+    if "food" not in active and not {"groceries","dining"}<=manual:
         if scope["country"]=="França":
             try:
                 groceries,dining=_food(plan,scope,eur_fx)
@@ -221,11 +224,17 @@ def researched_stay_estimate(plan,eur_fx,chf_fx,*,active=None):
                 groceries=dining=_unknown("Catálogo de consumo indisponível ou incompatível.")
         else:
             groceries=dining=_unknown("Referências francesas de consumo não comprovam preços nesta base estrangeira.")
-        components.update(groceries=groceries,dining=dining)
-    try:
-        components["transport"]=_transport(plan,scope,eur_fx)
-    except (OSError,ValueError,KeyError,TypeError):
-        components["transport"]=_unknown("Catálogo urbano indisponível ou incompatível.")
+        if "groceries" not in manual:
+            components["groceries"]=groceries
+        if "dining" not in manual:
+            components["dining"]=dining
+    if "transport" not in manual:
+        try:
+            components["transport"]=_transport(plan,scope,eur_fx)
+        except (OSError,ValueError,KeyError,TypeError):
+            components["transport"]=_unknown("Catálogo urbano indisponível ou incompatível.")
+    if not components:
+        return None
     fallback=[k for k in ("rent","groceries","dining","transport") if k in components
               and components[k]["coverage"]=="unknown" and scope["country"]=="França"]
     return normalize_stay_estimate({"scope":scope,"components":components,"historical_fallback":fallback,"deposit":deposit})

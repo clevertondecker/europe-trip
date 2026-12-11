@@ -7,7 +7,7 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 from data_model import load_data, money_brl
 from official_budget_model import official_budget_for_plan
-from route_budget_model import itinerary_cost_basis, route_budget_projection
+from route_budget_model import itinerary_cost_basis, route_budget_projection, grounded_itinerary_projection
 from attractions_model import load_attractions
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,16 +23,14 @@ class BudgetParityAppTests(unittest.TestCase):
                             for x in app.markdown), (label, amount))
 
     def assert_overview_budget(self, app, plan, catalog=None):
-        expected = route_budget_projection(plan, itinerary_cost_basis(load_data(), False, plan),
-                                           catalog=catalog)
+        expected = grounded_itinerary_projection(load_data(),False,plan,catalog=catalog)
         subtotal = money_brl(expected["partial_total_brl"])
         self.assertEqual(next(x.value for x in app.metric
                               if x.label == "Subtotal das despesas consideradas"), subtotal)
         self.assertFalse(any(x.value in ("Teto oficial", "Margem nominal") for x in app.caption))
 
     def assert_route_subtotal(self, app, plan, catalog=None):
-        expected = route_budget_projection(plan, itinerary_cost_basis(load_data(), False, plan),
-                                           catalog=catalog)
+        expected = grounded_itinerary_projection(load_data(),False,plan,catalog=catalog)
         self.assertEqual(next(x.value for x in app.metric
                               if x.label == "Subtotal das despesas consideradas"),
                          money_brl(expected["partial_total_brl"]))

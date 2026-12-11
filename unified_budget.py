@@ -142,8 +142,8 @@ def normalize_stay_estimate(estimate):
         raise ValueError("Inventário da temporada inválido")
     if bool(set(components)&{"rent","housing_fees","utilities"}) and not {"rent","housing_fees","utilities"}<=set(components):
         raise ValueError("Moradia automática exige aluguel, taxas e contas")
-    if "transport" not in components or bool("groceries" in components)!=bool("dining" in components):
-        raise ValueError("Inventário de rotina incompleto")
+    # Explicit simulation inputs may replace individual routine components.
+    # Housing remains atomic for rent, utilities and charges.
     normalized={key:normalize_estimate_component(item) for key,item in components.items()}
     if normalized.get("housing_fees",{}).get("amount_brl") is not None:
         raise ValueError("Taxas automáticas exigem atribuição sem sobreposição")

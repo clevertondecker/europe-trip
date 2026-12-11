@@ -73,7 +73,7 @@ def _bar(view, group):
 def _row_description(report, plan, key, group, status):
     states = " · ".join(group["states"])
     if status.get("state") == "review":
-        return ("Precisa de revisão · estimativa automática" if key=="italy" and report.get("italy_decision_origin")=="automatic" else "Precisa de revisão · provisão mantida"), status["reason"]
+        return ("Precisa de revisão · estimativa reavaliada" if report.get("projection_mode")=="grounded" else "Precisa de revisão · provisão mantida"), status["reason"]
     if status.get("state") == "adopted":
         # Keep mixed coverage visible without repeating "hipótese".
         qualifier = ""
@@ -130,7 +130,7 @@ def _row_markup(report, plan, view, group, status, reference_view):
     stay_keys={"housing":{"rent","housing_fees","utilities"},"food":{"groceries","dining"},
                "transport":{"transport"}}
     automatic_stay=bool(stay_keys.get(key,set())&set(report.get("stay_automatic_keys",())))
-    if prior is not None and ((key=="italy" and report.get("italy_comparable_to_history") is False)
+    if prior is not None and (report.get("projection_mode")=="grounded" and key not in ("reserve","reconciliation") or (key=="italy" and report.get("italy_comparable_to_history") is False)
                               or (key=="outings" and report.get("outing_comparable_to_history") is False)
                               or automatic_stay):
         notes.append("Referência histórica: "+_amount(prior)+" · escopos não comparáveis.")
@@ -269,6 +269,8 @@ def render_financial_dashboard(report, plan, view, *, reference_view=None, durab
     if base_country(plan["base_city"]) != "França":
         st.warning("Base fora da França: provisões herdadas não são preços locais confirmados.")
     _render_primary_priority(report,view)
+    if report.get("projection_mode")=="grounded":
+        st.caption("Parcelas automáticas, adoções e provisões coexistem apenas quando não se sobrepõem. Valores sem evidência ficam a pesquisar; um subtotal menor não comprova economia.")
     _render_decision_cards(report,plan,view,reference_view)
     _render_compact_priorities(report,view)
     with st.expander("As duas etapas da viagem"):

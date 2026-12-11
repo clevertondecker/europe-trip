@@ -7,7 +7,7 @@ from housing_finance_model import housing_finance_hypothesis
 from housing_finance_ui import LABELS, COMPONENTS
 from financial_quote_handoff import (PUBLIC_KINDS, PRIVATE_KINDS, request_reference, ERROR,
     simulation_draft, window_for_days, load_housing_references, private_allowed, ACTIVE, row_token)
-from route_budget_model import current_itinerary_projection
+from route_budget_model import grounded_itinerary_projection
 from official_budget_model import REFERENCE_EUR_BRL, REFERENCE_CHF_BRL
 from quote_research_ui import render_quotes_details, private_quote_collection
 from ux_shared_ui_presentation import page_header
@@ -70,7 +70,7 @@ def _render_housing(data, plan, finance_live, collection):
             st.caption("Valor da alternativa ainda não calculado.")
     try:
         from financial_adoption_model import decisions
-        report = current_itinerary_projection(data, finance_live, plan,
+        report = grounded_itinerary_projection(data, finance_live, plan,
                                               adoptions=decisions(st.session_state, plan), groups=st.session_state.get("ux48_weekend_groups"))
         rent = next((r["amount_brl"] for r in report["rows"] or [] if r["key"] == "rent"), None)
         if report["available"] and rent is not None:
@@ -82,8 +82,10 @@ def _render_housing(data, plan, finance_live, collection):
                     st.metric("Aluguel adotado no orçamento atual", money_brl(rent))
                     st.caption("Hipótese adotada; taxas e caução são separadas. Não é reserva. Consulte o status do salvamento privado.")
                 else:
-                    st.metric("Provisão de moradia do roteiro atual", money_brl(rent))
-                    st.caption(f"{_name(plan['base_city'])} · {official_days} dias. Provisão, não cotação local.")
+                    row=next(r for r in report["rows"] if r["key"]=="rent")
+                    automatic=row.get("decision_origin")=="automatic"
+                    st.metric("Estimativa de moradia do roteiro atual" if automatic else "Provisão de moradia do roteiro atual",money_brl(rent))
+                    st.caption(f"{_name(plan['base_city'])} · {official_days} dias. "+row["detail"])
                     if adoption.get("state") == "review":
                         st.warning(adoption["reason"] + ". Revise a hipótese.")
         else:

@@ -103,7 +103,7 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
                            " · Caução fora do subtotal: " + brl(report["deposit_brl"], missing="A pesquisar"))
                 # Source, currency and selected outings remain available below;
                 # avoid repeating secondary data inside the two primary cards.
-                st.caption("Passeios: " + outing_amount_label(report))
+                st.caption(("Projeção fundamentada" if report.get("projection_mode")=="grounded" else "Referência histórica")+" · Passeios: "+outing_amount_label(report))
                 if not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]) and report["italy_days"] != report["italy_reference_days"]:
                     st.warning(f'Itália: provisão de {report["italy_reference_days"]} dias não recalculada.')
     with st.container(key="ux137f_delta",border=True,gap="small"):

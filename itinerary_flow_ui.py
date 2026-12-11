@@ -387,13 +387,13 @@ def _compact_budget(plan:dict,catalog:dict,trip_data:dict,
     if trip_data is None:
         st.caption("Custos disponíveis em Orçamento; ainda há valores sem cotação.")
         return
-    from route_budget_model import current_itinerary_projection
+    from route_budget_model import grounded_itinerary_projection
     from route_budget_ui import outing_status_text
     from official_budget_model import country_budget_notice
     from base_scenario_model import base_country
     try:
         from financial_adoption_model import decisions
-        report = current_itinerary_projection(trip_data, finance_live, plan, catalog=catalog,
+        report = grounded_itinerary_projection(trip_data, finance_live, plan, catalog=catalog,
                                               adoptions=decisions(st.session_state,plan), groups=st.session_state.get("ux48_weekend_groups"))
     except (ValueError, KeyError, TypeError):
         st.warning("Estimativa do roteiro indisponível; revise as premissas em Orçamento.")
@@ -403,19 +403,19 @@ def _compact_budget(plan:dict,catalog:dict,trip_data:dict,
         else:
             for item in report.get("adoption_status", {}).values():
                 if item["state"] == "review":
-                    st.warning(item["reason"] + ". Provisão histórica mantida.")
+                    st.warning(item["reason"] + ". Estimativa reavaliada; adoção anterior não aplicada.")
             value = money_brl(report["partial_total_brl"])
             if visual:
                 st.metric("Subtotal das despesas consideradas", value)
             else:
                 st.caption("**Subtotal das despesas consideradas:** " + value)
-            st.caption("Inclui reserva; não é custo final. Há provisões e despesas ainda a validar.")
+            st.caption("Projeção fundamentada · inclui reserva; não é custo final. Há provisões e despesas ainda a validar.")
             st.caption(outing_status_text(report))
             notice = country_budget_notice(base_country(plan["base_city"]))
             if notice:
                 st.warning(notice)
-            if report["italy_days"] != report["italy_reference_days"]:
-                st.caption(f'Itália: roteiro de {report["italy_days"]} dias; provisão histórica de {report["italy_reference_days"]} dias.')
+            if report.get("italy_decision_origin")=="automatic" and report.get("italy_estimate_coverage")!="complete":
+                st.caption(f'Itália: {report["italy_days"]} dias · componentes a validar; consulte a memória de cálculo.')
     if show_link:
         st.button("Abrir visão financeira",key="flow_go_budget",
                   on_click=_navigate,args=("Orçamento","Resumo financeiro"))
