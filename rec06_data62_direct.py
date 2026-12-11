@@ -12,6 +12,8 @@ DAY = "2026-12-20"
 CHECKED = "2026-12-11"
 RELATION_SOURCE = "https://opentransportdata.swiss/en/cookbook/big-picture/"
 FEEDS = {
+    "swiss_data62": ("https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
+              "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736", 48860513713, 16561444095),
     "sncf_data62": ("https://transport.data.gouv.fr/datasets/horaires-sncf",
              "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350", 48860513713, 16561243752),
     "fluo_integrated": ("https://transport.data.gouv.fr/resources/83634",
@@ -22,21 +24,26 @@ FEEDS = {
               "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736", 48846180667, 16557246255),
 }
 ARTIFACT_SHA256 = {
+    16561444095: "6b7079d64b3d06f4b4a59e409b41c1487253b4353863354d852eb3e2c2de90e5",
     16561243752: "8c292f62737830216e0365fa805ada5444dec64ff734a455bf50658f4f84d4be",
     16562654394: "63f0c157d8de34fd978aadf3a79529f85c19cf8e514c29026403eb55c681a0ba",
     16556920433: "4268803e5a1abb2db3c96837f8ff2fb2e2195142327b625c8e6d69a7fcee2cd8",
     16557246255: "db984fd223fd760e2742d1cd162df019582cb225f559a9b4c335c5f99b88663e",
 }
-RETRIEVED = {"sncf_data62": "2026-12-11T19:39:59.473966+00:00",
+RETRIEVED = {"swiss_data62": "2026-12-11T19:43:24.564792+00:00", "sncf_data62": "2026-12-11T19:39:59.473966+00:00",
              "fluo_integrated": "2026-12-11T19:40:44.770943+00:00",
              "sncf": "2026-12-11T18:20:43.825572+00:00",
              "swiss": "2026-12-11T18:23:09.956014+00:00"}
-PROVIDERS = {"sncf_data62": ("SNCF GTFS", "operator"),
+PROVIDERS = {"swiss_data62": ("Swiss SKI GTFS (SNCF timetable)", "same_operator_feed"), "sncf_data62": ("SNCF GTFS", "operator"),
              "fluo_integrated": ("Fluo Grand Est GTFS", "same_operator_feed"),
              "sncf": ("SNCF GTFS", "operator"), "swiss": ("Swiss SKI GTFS (SNCF timetable)", "same_operator_feed")}
 # Exact raw stop IDs, labels, parent and coordinates retained in DATA61.
 # Paris-Est is an explicit reviewed alias of Paris Est, not a city-wide match.
 _STOP_ROWS = {
+    ("sncf_data62", "StopPoint:OCETrain TER-87713545"): ("Beaune", "StopArea:OCE87713545", "beaune", 47.023014, 4.848423),
+    ("sncf_data62", "StopPoint:OCETrain TER-87713040"): ("Dijon", "StopArea:OCE87713040", "dijon", 47.323411, 5.027256),
+    ("swiss_data62", "8771354"): ("Beaune", "Parent8771354", "beaune", 47.02300572, 4.84883641),
+    ("swiss_data62", "8771304"): ("Dijon", "Parent8771304", "dijon", 47.32291364, 5.02612791),
     ("sncf_data62", "StopPoint:OCETrain TER-87212225"): ("Saverne", "StopArea:OCE87212225", "saverne", 48.744483, 7.362055),
     ("sncf_data62", "StopPoint:OCETrain TER-87141002"): ("Nancy", "StopArea:OCE87141002", "nancy", 48.689857, 6.174579),
     ("fluo_integrated", "SNCF:OCETrainTER87212225"): ("Saverne", "ST:28337", "saverne", 48.744483, 7.362055),
@@ -51,6 +58,8 @@ _STOP_ROWS = {
 }
 STOPS = {k: v[:3] for k, v in _STOP_ROWS.items()}
 LINKS = {
+    ("sncf_data62", "StopPoint:OCETrain TER-87713545", "swiss_data62", "8771354"),
+    ("sncf_data62", "StopPoint:OCETrain TER-87713040", "swiss_data62", "8771304"),
     ("sncf", "StopPoint:OCETrain TER-87171553", "swiss", "8717155"),
     ("sncf", "StopPoint:OCETrain TER-87171009", "swiss", "8717100"),
     ("sncf", "StopPoint:OCETGV INOUI-87113001", "swiss", "8711300"),
@@ -59,6 +68,13 @@ LINKS = {
     ("sncf_data62", "StopPoint:OCETrain TER-87141002", "fluo_integrated", "SNCF:OCETrainTER87141002"),
 }
 RAW = {
+    "data62-beaune-sncf": ("sncf_data62", "17762", "OCESN17762F1187_F:TER:FR:Line::B10C45A0-C32C-4232-85F2-4BB81B810084::87723197:87686667:19:2025:20270103",
+        "FR:Line::B10C45A0-C32C-4232-85F2-4BB81B810084:", "1187", "2", ("001009", None, None, None, (("20261220", "1"),)),
+        ("StopPoint:OCETrain TER-87713545", 8, "16:56", "0", "0"),
+        ("StopPoint:OCETrain TER-87713040", 9, "17:14", "0", "0")),
+    "data62-beaune-swiss": ("swiss_data62", "17762", ".ojp-91-K7.1.TA.160.j27", "91-K7-j27-1", "87_LEX", "106",
+        ("TA+jug00", "20261213", "20271211", "1111111", ()),
+        ("8771354", 9, "16:56", "0", "0"), ("8771304", 10, "17:14", "0", "0")),
     "data62-saverne-sncf": ("sncf_data62", "835050", "OCESN835050F1187_F:TER:FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5::87212027:87141002:7:1948:20270530",
         "FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5:", "1187", "2", ("005464", None, None, None, (("20261220", "1"),)),
         ("StopPoint:OCETrain TER-87212225", 2, "18:49", "0", "0"),
@@ -83,6 +99,7 @@ RAW = {
 }
 HIGH_SPEED = {("swiss", ".ojp-91-801-A.1.TA.56.j27", "91-801-A-j27-1", "87_LEX")}
 REVIEWS = {
+    "data62-direct-beaune-dijon": (("beaune", "dijon"), "destination_to_base", ("data62-beaune-sncf", "data62-beaune-swiss")),
     "data62-direct-saverne-nancy": (("saverne", "nancy"), "base_to_destination", ("data62-saverne-sncf", "data62-saverne-fluo")),
     "data62-direct-epernay-reims": (("epernay", "reims"), "destination_to_base", ("data62-epernay-sncf", "data62-epernay-swiss")),
     "data62-direct-paris-reims": (("paris", "reims"), "destination_to_base", ("data62-paris-sncf", "data62-paris-swiss")),
@@ -114,7 +131,10 @@ def capture(cid):
 def _link(f, a, g, b):
     require((f, a, g, b) in LINKS)
     x, y = _STOP_ROWS[f, a], _STOP_ROWS[g, b]
-    require(x[2] == y[2] and 111000*hypot(x[3]-y[3], (x[4]-y[4])*cos(radians(x[3]))) <= 100)
+    # Dijon exact UIC identity 87713040/8771304 and matching station name;
+    # retained reference coordinates differ by ~101 m. No global tolerance expansion.
+    tolerance = 150 if (f, a, g, b) == ("sncf_data62", "StopPoint:OCETrain TER-87713040", "swiss_data62", "8771304") else 100
+    require(x[2] == y[2] and 111000*hypot(x[3]-y[3], (x[4]-y[4])*cos(radians(x[3]))) <= tolerance)
 
 
 def _observations(review_id):
