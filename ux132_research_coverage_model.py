@@ -21,6 +21,8 @@ def build_coverage_view(*, research=None, discovery=None, projection_options=Non
     )
     # Retain this execution's public projection for on-demand detail; no new matrix.
     view["pairs"] = coverage["pairs"]
+    # Keep exact directed evidence available across filtered scopes.
+    view["reverse_pairs"] = coverage["pairs"]
     return view
 
 
@@ -67,7 +69,39 @@ def research_baseline(view):
                "integral_option": deepcopy(option),
                "mode": "rail" if state == "usable_rail" else (option[1].get("mode") or option[0]) if option else None,
                "gap_reason": ("divergent_or_incomplete_evidence" if state == "inconclusive" else "no_qualified_reference" if state == "gap" else None),
+               "return_matrix_state": reverse_matrix_state(view.get("reverse_pairs", view["pairs"]), base, dest, cell),
                "needs_research": state in ("inconclusive", "gap")}
+
+
+def reverse_matrix_state(pairs, base, dest, cell):
+    """A return reference requires an independently projected reverse cell."""
+    if cell["category"] == "local":
+        return "local"
+    reverse = pairs.get((dest, base))
+    return integral_coverage_state(reverse["cell"]) if reverse is not None else "not_assessed"
+
+
+def direction_counts(pairs, reverse_pairs):
+    """Limited to independent directions in DATA24, not actual weekend viability."""
+    counts = {"return_assessed": 0, "return_usable": 0, "return_not_assessed": 0,
+              "return_inconclusive": 0, "return_gap": 0, "bilateral_usable": 0}
+    for (base, dest), pair in pairs.items():
+        state = reverse_matrix_state(reverse_pairs, base, dest, pair["cell"])
+        if state == "local":
+            continue
+        if state == "not_assessed":
+            counts["return_not_assessed"] += 1
+            continue
+        counts["return_assessed"] += 1
+        if state in ("usable_rail", "usable_integral"):
+            counts["return_usable"] += 1
+            if integral_coverage_state(pair["cell"]) in ("usable_rail", "usable_integral"):
+                counts["bilateral_usable"] += 1
+        elif state == "inconclusive":
+            counts["return_inconclusive"] += 1
+        elif state == "gap":
+            counts["return_gap"] += 1
+    return counts
 
 
 def project_coverage_view(coverage, base_names, destination_names):
@@ -75,6 +109,7 @@ def project_coverage_view(coverage, base_names, destination_names):
     base_ids = coverage["base_ids"]
     destination_ids = coverage["destination_ids"]
     pairs = coverage["pairs"]
+    reverse_pairs = coverage.get("reverse_pairs", pairs)
     by_base = {base: [] for base in base_ids}
     by_destination = {dest: [] for dest in destination_ids}
     for (base, dest), pair in pairs.items():
@@ -89,6 +124,9 @@ def project_coverage_view(coverage, base_names, destination_names):
                 "id": ident, "name": names[ident],
                 **coverage_counts(category for _, category in entries),
                 **integral_counts(pairs[(ident, key) if by_origin else (key, ident)]["cell"] for key, _ in entries),
+                **direction_counts({k: pairs[k] for k in
+                                    ((ident, key) if by_origin else (key, ident) for key, _ in entries)},
+                                   reverse_pairs),
                 "missing_names": sorted(
                     (counterpart_names[key] for key, category in entries
                      if category == "no_time"), key=str.casefold),
@@ -101,6 +139,7 @@ def project_coverage_view(coverage, base_names, destination_names):
         "destination_count": len(destination_ids),
         "global": dict(coverage["global"]),
         "integral_global": integral_counts(p["cell"] for p in pairs.values()),
+        "direction_global": direction_counts(pairs, reverse_pairs),
         "priority": coverage_counts(
             category for base in priority for _, category in by_base[base]),
         "priority_ids": sorted(priority),
@@ -171,6 +210,7 @@ def connection_rows(view, axis, ident, status="Sem tempo pesquisado"):
             "category": category, "label": cell["label"],
             "integral_state": state,
             "disputed": bool(time_evidence_disputed(cell) or cell.get("contradiction_confirmed")),
+            "return_matrix_state": reverse_matrix_state(view.get("reverse_pairs", view["pairs"]), base, dest, cell),
             "integral_option": deepcopy(select_integral_option(cell)) if state == "usable_integral" else None,
             **_documentary_detail(cell, raw),
         })
@@ -249,6 +289,7 @@ def main():
     view = build_coverage_view(projection_options=current_projection_options())
     print(json.dumps({"direction": "outbound", "documentary": view["global"],
                       "qualified": view["integral_global"],
+                      "independent_reverse_matrix": view["direction_global"],
                       "by_base": view["bases"], "by_destination": view["destinations"],
                       "pairs": list(research_baseline(view))}, ensure_ascii=False, indent=2))
 
