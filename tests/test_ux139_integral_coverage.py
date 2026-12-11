@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from ux132_research_coverage_model import (
     build_coverage_view, integral_coverage_state, integral_counts,
-    research_baseline, connection_rows,
+    research_baseline, connection_rows, direction_counts,
 )
 from ux133a_coverage_model import rail_pending_state, scope_rail
 from rec06_base_research_model import current_projection_options
@@ -34,6 +34,17 @@ class IntegralCoverageTests(unittest.TestCase):
         self.assertIsNone(integral_counts([local])["usable_fraction"])
         self.assertIsNone(integral_counts([])["usable_fraction"])
 
+    def test_reverse_requires_independent_cell(self):
+        rail = {"cell": {"category": "historical"}}
+        gap = {"cell": {"category": "no_time"}}
+        pairs = {("a", "b"): rail}
+        self.assertEqual(direction_counts(pairs, pairs)["return_not_assessed"], 1)
+        both = {**pairs, ("b", "a"): gap}
+        self.assertEqual(direction_counts(pairs, both)["return_gap"], 1)
+        self.assertEqual(direction_counts(pairs, both)["bilateral_usable"], 0)
+        both[("b", "a")] = rail
+        self.assertEqual(direction_counts(pairs, both)["bilateral_usable"], 1)
+
     def test_real_public_reconciliation(self):
         view = build_coverage_view(projection_options=current_projection_options())
         before = deepcopy(view)
@@ -54,6 +65,13 @@ class IntegralCoverageTests(unittest.TestCase):
                                ("Divergente ou inconclusiva", "inconclusive"),
                                ("Lacuna efetiva", "gap")):
                 self.assertEqual(len(connection_rows(view, axis, selected["id"], label)), selected[key])
+        d = view["direction_global"]
+        self.assertEqual(d["return_assessed"] + d["return_not_assessed"], view["global"]["eligible"])
+        self.assertEqual(d["return_assessed"], d["return_usable"] + d["return_gap"] + d["return_inconclusive"])
+        self.assertLessEqual(d["bilateral_usable"], min(d["return_usable"], q["usable"]))
+        base = view["bases"][0]
+        scoped = scope_rail(view, [base["id"]], [r["id"] for r in view["destinations"]])
+        self.assertEqual(scoped["direction_global"], {k: base[k] for k in d})
         scope = scope_rail(view, [], [])
         self.assertIsNone(scope["integral_global"]["usable_fraction"])
         self.assertEqual(view, before)
