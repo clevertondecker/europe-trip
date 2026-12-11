@@ -119,7 +119,7 @@ def composition_id(origin, dest):
     return f"data52-gtfs-{origin}-{dest}-{DAY}"
 
 def is_reviewed_crossfeed(row):
-    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-", "data54-outbound-gtfs-", "data54-metz-gtfs-", "data54-lot3-gtfs-", "data54-delfi-gtfs-", "data55-regional-gtfs-", "data55-final-gtfs-"))
+    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-", "data54-outbound-gtfs-", "data54-metz-gtfs-", "data54-lot3-gtfs-", "data54-delfi-gtfs-", "data55-regional-gtfs-", "data55-final-gtfs-", "data57-gtfs-"))
 
 def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None, high_speed_trips=()):
     feeds = FEEDS if feeds is None else feeds
@@ -152,6 +152,12 @@ def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None, hi
 
 def validate_crossfeed(row):
     """Bind a REC06 row to the exact reviewed sample; fail closed."""
+    if str(row.get("composition_id", "")).startswith("data57-gtfs-"):
+        import rec06_data57_gtfs as registry
+        key = row.get("base_id"), row.get("destination_id")
+        return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,
+                                  registry.composition_id, feeds=registry.FEEDS, stops=registry.STOPS,
+                                  role=registry.ROLES.get(key), checked_at=registry.CHECKED)
     if str(row.get("composition_id", "")).startswith("data55-final-gtfs-"):
         import rec06_data55_final as registry
         return _validate_registry(row, registry.RAIL_CHAINS, registry.CAPTURES, registry.RAIL_RULES,
@@ -200,7 +206,7 @@ def validate_crossfeed(row):
 
 
 def _validate_registry(row, chains, captures, rules, make_id, *, feeds=None, stops=None, rack_trip=None,
-                       role="destination_to_base", high_speed_trips=(), through=None):
+                       role="destination_to_base", high_speed_trips=(), through=None, checked_at=CHECKED):
     try:
         key = row["base_id"], row["destination_id"]
         ids = chains[key]
@@ -208,7 +214,7 @@ def _validate_registry(row, chains, captures, rules, make_id, *, feeds=None, sto
                 and row["direction_scope"] == role
                 and row["mode"] == "rail" and row["kind"] == "official_composed_rail_schedule"
                 and row["duration_kind"] == "composed_schedule_elapsed"
-                and row["service_date"] == DAY and row["checked_at"] == CHECKED
+                and row["service_date"] == DAY and row["checked_at"] == checked_at
                 and row["valid_for_2027"] is False and row["return_verified"] is False
                 and row["average_min"] is None and row["price_range_eur"] is None
                 and row["price_scope"] is None
