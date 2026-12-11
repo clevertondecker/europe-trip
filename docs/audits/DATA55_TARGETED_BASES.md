@@ -48,3 +48,29 @@ Diagnóstico inicial. Nenhum dado produtivo alterado. Metas são objetivos, não
 | Saverne | https://www.airbnb.fr/saverne-france/stays/monthly — inventário de média duração | fichas individuais e preços totais ainda não coletados |
 
 Não multiplicar tarifas semanais por duração e chamar o resultado de cotação; não promover aluguel convencional sem prazo compatível. Próxima etapa: fichas individuais e verificação do contrato DATA26A/HOUSING01.
+
+## Baseline de projeções (run 48685095826 aprovado, HEAD 5d8636d)
+
+| Fixture | Base | Ida utilizável | Retorno classificado | Imperdíveis ida/retorno | Fila dirigida |
+|---|---|---:|---:|---|---:|
+| REC12 | Sélestat | 12/13 | 9/13 | 3/3 e 3/3 | 6 |
+| REC12 | Saverne | 11/13 | 6/13 | 3/3 e 3/3 | 9 |
+| Expandido 16 | Sélestat | 13/16 | 10/16 | 5/5 e 5/5 | 10 |
+| Expandido 16 | Saverne | 12/16 | 7/16 | 5/5 e 5/5 | 13 |
+
+Fila expandida (23 pares, inclui divergência):
+- Sélestat ida: Bruges, Oeschinen, Vianden. Retorno: Amsterdam, Belfort (divergência), Bruges, Haut-Koenigsbourg, Oeschinen, Riquewihr (contexto insuficiente), Vianden.
+- Saverne ida: Amsterdam, Bruges, Oeschinen, Vianden. Retorno: Amsterdam, Basel, Belfort, Bruges, Freiburg, Haut-Koenigsbourg, Oeschinen, Riquewihr, Vianden.
+- Artefato da auditoria: https://github.com/clevertondecker/europe-trip/actions/runs/48685095826.
+- Não representa a lista privada da interface. As duas bases já atingiram 100% dos imperdíveis do fixture público expandido; investigar lacunas residuais em vez de repetir Wengen/Lauterbrunnen.
+
+## Primeiras admissões
+
+- Commit 510e6e6: ELSA €28/31 dias no REC06; exclusivamente observação de tarifa, sem total projetado nem validação de elegibilidade/2027. Alteração append-only de 15 linhas, nenhuma remoção.
+- Commit 9b72e22: Saverne → Amsterdam, mínimo comercial 378 min, média 592 min; amostra histórica terça 15/09/2026 16:11–22:29, 378 min, 4 mudanças; https://www.thetrainline.com/fr/horaires-train/saverne-a-amsterdam (L229–251,272–284), página reconsultada 10/12/2026. Apenas referência indicativa de ida. Validação pendente.
+
+## Pistas logísticas adicionais
+
+- Haut-Koenigsbourg → Sélestat: tabela oficial Fluo L500, https://storage.googleapis.com/is-wp-130-prod/uploads-prod/2026/02/FH-Ligne-500-2026-web.pdf (p. 1, calendário e tabelas verificados visualmente). Em dias de operação 28/02–01/11/2026: último retorno 17:35–18:05; 07/11/2026–03/01/2027: último 15:35–16:05, 30 min. Calendário confirma 19 e 20/12/2026 com seis serviços por sentido. Tarifa unitária €3 conforme https://www.haut-koenigsbourg.fr/les-actualites/la-navette-du-haut-koenigsbourg-infos-2026/. Contrato atual não admite retorno explícito oficial_bus_timetable; preservar evidência e avaliar solução específica, sem flexibilização geral.
+- Riquewihr → Sélestat: https://services.fluo.grandest.fr/fr/schedules/line/42466 e https://services.fluo.grandest.fr/fr/proximity/stopPoints/4700889?fromTimetable=true&lineId=42466 indicam P810 e parada Riquewihr Poste, mas não reproduzem serviço nessa configuração; não concluir ausência de serviço. Investigar P810/816 e calendários GTFS. 
+- Saverne → Bruges: página https://www.thetrainline.com/en/train-times/saverne-to-bruges-brugge reaberta com tabela de 25/11/2025 e mínimo/média 337/460 min. Snapshot mais antigo que resultado de busca; procurar tabela coerente de 2026 antes de admissão. Sélestat → Bruges não foi localizado em Trainline na busca inicial; não substituir Brugge por Bourges ou Bruges (France).
