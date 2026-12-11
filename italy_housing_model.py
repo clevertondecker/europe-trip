@@ -71,8 +71,11 @@ def validate_italy_housing(payload):
                     or offer["availability_confirmed"] is not False
                     or offer["reserved"] is not False):
                 raise ValueError("Referência de hospedagem inválida")
-            if offer.get("evidence_kind","tariff_table") not in {"tariff_table","observed_calendar"}:
+            if offer.get("evidence_kind","tariff_table") not in {"tariff_table","observed_calendar","indicative_tariff_table"}:
                 raise ValueError("Tipo de evidência inválido")
+            if offer.get("evidence_kind")=="indicative_tariff_table" and (
+                    offer["status"]!="published_2027_season" or not offer["period_end"]):
+                raise ValueError("Tarifa indicativa exige temporada publicada delimitada")
             if offer.get("evidence_kind")=="observed_calendar" and (
                     offer["status"]!="historical_september" or not offer["period_start"] or not offer["period_end"]):
                 raise ValueError("Calendário histórico exige período observado")
