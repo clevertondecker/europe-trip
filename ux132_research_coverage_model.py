@@ -78,7 +78,10 @@ def reverse_matrix_state(pairs, base, dest, cell):
     if cell["category"] == "local":
         return "local"
     reverse = pairs.get((dest, base))
-    return integral_coverage_state(reverse["cell"]) if reverse is not None else "not_assessed"
+    if reverse is None:
+        return "not_assessed"
+    state = integral_coverage_state(reverse["cell"])
+    return "inconclusive" if state == "local" else state
 
 
 def direction_counts(pairs, reverse_pairs):
@@ -150,7 +153,7 @@ def project_coverage_view(coverage, base_names, destination_names):
 
 INTEGRAL_LABELS = {"local": "Local", "usable_rail": "Ferrovia utilizável",
                    "usable_integral": "Alternativa integral", "inconclusive": "Divergente ou inconclusiva",
-                   "gap": "Lacuna efetiva"}
+                   "gap": "Lacuna efetiva", "not_assessed": "Fora da matriz inversa"}
 SORT_OPTIONS = ("Nome", "Mais lacunas", "Menor cobertura", "Mais lacunas efetivas", "Menor cobertura utilizável")
 STATUS_OPTIONS = {
     "Sem tempo pesquisado": "no_time",
