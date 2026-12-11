@@ -1948,6 +1948,8 @@ elif page == "Orçamento":
             delta=round(result["total"]-official["total"],2)
             delta_label=("+" if delta>0 else "−" if delta<0 else "")+money_brl(abs(delta))
             st.caption("Simulação, não altera o oficial · "+delta_label+" vs. oficial")
+            if grounded_simulation:
+                st.caption("Somente referência histórica: estes valores e margens não representam a projeção fundamentada exibida no resultado principal.")
             stats=[
                 ("Total simulado",money_brl(result["total"]),"Valor necessário estimado · inclui reserva" if custom else "Viagem completa · estimativa"),
                 ("Margem simulada",money_brl(result["margin"]) if result["margin"] is not None else "Sem meta","Reserva de emergência já incluída"),
@@ -2044,9 +2046,8 @@ elif page == "Orçamento":
                      "rent":float(actual_rent),"fees":housing_terms["applied_fee_brl"],
                      "covered":housing_terms["included_fee_brl"]} if custom and actual_rent is not None else None)
         st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
-                   "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; "
-                   "voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente. "
-                   "Uma hipótese italiana adotada em euros usa o câmbio efetivo atual da simulação.")
+                   +("Projeção fundamentada: novos preços em EUR/CHF usam o câmbio da alternativa; adoções preservam seu câmbio. Provisões em reais não são convertidas como se fossem cotações." if grounded_simulation else
+                     "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente."))
         with st.expander("Conciliação, origem e limitações da referência histórica"):
             st.markdown("##### Premissas históricas de referência")
             st.bar_chart([{"Categoria":part["name"],"Valor (R$)":part["amount"]}

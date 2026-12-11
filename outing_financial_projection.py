@@ -7,7 +7,7 @@ from datetime import date,timedelta
 import re
 from evidence_validation import is_https_url,parse_iso_date
 from financial_adoption_model import grouped_journey,group_signature
-from rec08_economic_comparison_model import comparison_basket
+from rec08_economic_comparison_model import comparison_basket,housing_window
 from destination_identity import outing_destination_id
 from outing_cost_evidence import evidence_for_outing,planning_references_for_destination
 from money_units import amount
@@ -156,13 +156,23 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
         base=outing_destination_id(plan["base_city"])
         local=base==dest
         signature=group_signature(plan,dest,groups)
-        days=_direction_days(visit,signature,base)
+        window=housing_window(plan)
+        # A hypothetical duration may move an already scheduled outing
+        # outside the base stage. Do not silently turn it into an undated trip.
+        incompatible_dates=any(outing_destination_id(value)==dest and not
+            window["checkin"]<=day<window["checkout"] for day,value in plan.get("assignments",{}).items())
+        if signature and signature[3]:
+            first=date.fromisoformat(signature[3])
+            last=first+timedelta(days=max(1,signature[4]))
+            incompatible_dates=incompatible_dates or not window["checkin"]<=first.isoformat()<=last.isoformat()<window["checkout"]
+        days=_direction_days(visit,signature,base) if not incompatible_dates else (None,None)
         chosen={}
         reasons={}
         for direction,index in (("outbound",0),("inbound",-1)):
-            if local or grouped:
+            if local or grouped or incompatible_dates:
                 chosen[direction]=None
-                reasons[direction]="Deslocamento interurbano não aplicável." if local else "Percurso agrupado sem trecho definido."
+                reasons[direction]=("Deslocamento interurbano não aplicável." if local else
+                    "Datas do passeio incompatíveis com a janela simulada." if incompatible_dates else "Percurso agrupado sem trecho definido.")
             elif (adopted.get(dest) or {}).get(direction) is not None:
                 chosen[direction]={**adopted[dest][direction],"decision_origin":"adopted",
                                    "selection_reason":"Escolha direcional explícita e compatível."}
@@ -170,12 +180,14 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
             else:
                 chosen[direction],reasons[direction]=_select_direction(current.get(direction),days[index])
         overrides[dest]=chosen
-        supplement=_supplements(dest,selected,catalog,evidence,grouped,visit,signature,base)
+        supplement=_supplements(dest,selected,catalog,evidence,grouped,visit,signature if not incompatible_dates else None,base)
+        if incompatible_dates:
+            supplement["pending"].append("Datas do passeio incompatíveis com a temporada; revise a distribuição. Ingressos selecionados são referências históricas.")
         if not local:
             supplement["pending"].extend(direction+": "+reason for direction,reason in reasons.items()
                                          if chosen[direction] is None)
         supplements[dest]=supplement
-        decisions[dest]={"grouping_unresolved":grouped,"direction_reasons":reasons,
+        decisions[dest]={"grouping_unresolved":grouped,"dates_incompatible":incompatible_dates,"direction_reasons":reasons,
                          "direction_days":dict(zip(("outbound","inbound"),days)),
                          "direction_origins":{k:v["decision_origin"] if v else "unknown" for k,v in chosen.items()},
                          "included_supplement_ids":tuple(supplement["tickets"]),

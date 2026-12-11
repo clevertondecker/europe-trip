@@ -311,7 +311,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                             st.markdown(f"[Fonte complementar {i}]({url})")
                     st.caption("Use a faixa adicional existente somente para despesas não cobertas; não há adoção persistida destas unidades.")
                 _render_directional_choice(plan, dest, detail, context, adopted,
-                                           editable=result is None and not detail["grouping_unresolved"])
+                                           editable=result is None and not detail["grouping_unresolved"] and not detail.get("financial_selection",{}).get("dates_incompatible"))
             for row in report["rows"]:
                 if row["key"] != "excursions":
                     st.text(row["label"] + " — " + row["detail"])

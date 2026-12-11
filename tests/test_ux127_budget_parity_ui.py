@@ -228,8 +228,7 @@ render_budget_details(load_data(), plan, False)
             self.assert_clean(app)
             self.assert_cards(app, "Total oficial estimado", total)
             self.assert_cards(app, "Margem oficial", margin)
-            expected_route = route_budget_projection(plan, itinerary_cost_basis(load_data(), False, plan),
-                                                     catalog=catalog)
+            expected_route = grounded_itinerary_projection(load_data(),False,plan,catalog=catalog)
             self.assertEqual(next(x.value for x in app.metric
                                   if x.label == "Subtotal das despesas consideradas"),
                              money_brl(expected_route["partial_total_brl"]))

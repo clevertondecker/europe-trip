@@ -327,6 +327,8 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         if grouped:
             pending.append("Viagem agrupada: tarifas independentes excluídas do subtotal; percurso e custo conjunto pendentes."
                            if use_researched_outings else "Viagem agrupada: tarifas independentes são apenas ilustração; percurso e custo conjunto pendentes.")
+        if use_researched_outings and researched_decisions.get(dest,{}).get("dates_incompatible") and fare_status.get(dest)=="adopted":
+            fare_status[dest]="review"
         if fare_status.get(dest) == "review":
             pending.append("Hipótese direcional incompatível; estimativa reavaliada." if use_researched_outings else
                            "Hipótese direcional incompatível; referência histórica mantida até revisão.")
