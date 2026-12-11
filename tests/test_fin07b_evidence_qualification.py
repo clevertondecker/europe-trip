@@ -34,6 +34,28 @@ class EvidenceQualificationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_italy_housing(bad)
 
+    def test_comfort_profile_selects_documented_service_not_cheapest(self):
+        from italy_financial_projection import select_honeymoon_lodging
+        housing=load_italy_housing()
+        for city,day,nights,variant,expected in (
+            ("rome",9,4,"balanced","quodlibet_rome_double_high"),
+            ("maiori",13,5,"balanced","pensione_reale_double"),
+            ("maiori",13,5,"experience","pensione_reale_sea"),
+            ("salerno",13,5,"balanced","salerno_centro_ensuite"),
+            ("salerno",13,5,"experience","salerno_centro_terrace")):
+            with self.subTest(city=city,variant=variant):
+                choice,reason=select_honeymoon_lodging(housing,city,date(2027,9,day),nights,variant)
+                self.assertEqual(choice[1]["id"],expected)
+                self.assertIn("planejamento",reason)
+                self.assertFalse(choice[1]["availability_confirmed"])
+        choice,reason=select_honeymoon_lodging(housing,"minori",date(2027,9,13),5,"balanced")
+        self.assertEqual(choice[1]["id"],"europa_double")
+        self.assertIn("não documentada",reason)
+        villa=next(p for p in housing["properties"] if p["id"]=="villa_maria_minori")
+        self.assertIsNone(villa["private_bath"])
+        self.assertEqual(villa["offers"][0]["nightly_eur_min"],130)
+        self.assertEqual(villa["offers"][0]["status"],"published_2027_season")
+
     def test_balanced_honeymoon_meal_basket_and_duration(self):
         housing = load_italy_housing()
         profile = next(p for p in housing["food_profiles"] if p["id"] == "balanced")
