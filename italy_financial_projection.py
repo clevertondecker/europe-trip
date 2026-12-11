@@ -174,7 +174,7 @@ def _ticket_window(price,visits,start,end,counts):
     if len(candidates)==1 and candidates[0].get("exact_date"):
         day=date.fromisoformat(candidates[0]["exact_date"])
         return day,day
-    if ref in {"rome_salerno","salerno_maiori","salerno_minori","salerno_amalfi"}:
+    if ref in {"rome_salerno","rome_salerno_ic_first","rome_salerno_ic_second","salerno_maiori","salerno_minori","salerno_amalfi"}:
         day=start+timedelta(days=counts[0])
         return day,day
     return start,end
@@ -312,6 +312,14 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
     taxes_ticket_pending=[]
     for item in sample["items"]:
         p=prices[item["id"]]
+        # The official ordinary IC fare is a planning alternative, not the
+        # promotional high-speed floor. A first-class experience profile is
+        # an explicit editorial assumption, not a purchase.
+        if p["id"]=="rome_salerno":
+            candidate=prices.get("rome_salerno_ic_first" if snapshot["variant"]=="experience"
+                                 else "rome_salerno_ic_second")
+            if candidate is not None:
+                p=candidate
         if p["id"] in AIRPORT_TICKET_IDS:
             continue
         ticket_start,ticket_end=_ticket_window(p,visits,start,end,counts)
@@ -323,7 +331,7 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
             category="attractions"
         elif p["category"]=="tax":
             category="taxes"
-        elif p["id"] in {"rome_salerno","salerno_maiori","salerno_minori","salerno_amalfi"}:
+        elif p["id"] in {"rome_salerno","rome_salerno_ic_first","rome_salerno_ic_second","salerno_maiori","salerno_minori","salerno_amalfi"}:
             category="intercity"
         else:
             category="local_transport"
