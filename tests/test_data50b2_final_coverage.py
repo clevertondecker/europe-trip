@@ -4,7 +4,7 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 from rec06_base_research_model import load_rec06
-from tools.data52_test_cohort import without_data54, without_data56, without_data57, without_data58, without_data59, without_data60
+from tools.data52_test_cohort import without_data54, without_data56, without_data57, without_data58, without_data59, without_data60, without_data61
 from ux132_research_coverage_model import build_coverage_view
 from tools.data50b2_coverage_audit import report
 from tools.audit_rec12_recommendations import MUST, INTERESTED
@@ -28,7 +28,7 @@ CATALOG_BEFORE = {"esch": 11, "namur": 18, "arlon": 19, "liege": 19, "trier": 18
 class Data50b2FinalCoverage(unittest.TestCase):
     def test_cumulative_coverage_and_assessed_delta(self):
         live = load_rec06()
-        live["by_pair"] = without_data54(without_data56(without_data57(without_data58(without_data59(without_data60(live["by_pair"]))))))
+        live["by_pair"] = without_data54(without_data56(without_data57(without_data58(without_data59(without_data60(without_data61(live["by_pair"])))))))
         prior = deepcopy(live)
         audits = Path(__file__).resolve().parents[1] / "docs/audits"
         seen = set()

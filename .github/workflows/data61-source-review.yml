@@ -1,0 +1,29 @@
+name: DATA61 short bilateral gap candidates
+on:
+  push:
+    branches: [data61-bilateral-short-gaps]
+    paths:
+      - 'tools/data61_short_gap_scan.py'
+      - 'docs/audits/data61_pair_plan.json'
+      - '.github/workflows/data61-source-review.yml'
+permissions:
+  contents: read
+jobs:
+  sources:
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss, germany_regional, germany_long, lu, sncb]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data61_short_gap_scan --feed "${{ matrix.feed }}" --output "data61-${{ matrix.feed }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data61-${{ matrix.feed }}
+          path: data61-${{ matrix.feed }}.json
+          if-no-files-found: error

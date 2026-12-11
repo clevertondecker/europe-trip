@@ -1,0 +1,41 @@
+name: DATA61 coverage reconciliation
+on:
+  push:
+    branches: [data61-bilateral-short-gaps]
+    paths:
+      - '.github/workflows/data61-coverage.yml'
+      - 'rec06_data61_gtfs.py'
+      - 'data/rec06_data61_reviewed_gtfs_2026_12.json'
+      - 'data/rec06_base_research_2026_11.json'
+      - 'tests/test_data61_reviewed_gtfs.py'
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: e607f486c7628c012e65617e81fcd907a1b3c502
+          path: baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r candidate/requirements.txt
+      - run: |
+          (cd candidate && python -m unittest discover -s tests -p 'test_data61*.py')
+          (cd baseline && python -m ux132_research_coverage_model > ../before.json)
+          (cd candidate && python -m ux132_research_coverage_model > ../after.json)
+          python candidate/tools/data57_coverage_compare.py before.json after.json --output delta.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data61-coverage
+          path: |
+            before.json
+            after.json
+            delta.json
+          if-no-files-found: error
