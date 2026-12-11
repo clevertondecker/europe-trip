@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "source": {
+    "main": "e607f486c7628c012e65617e81fcd907a1b3c502",
+    "measured_head": "be4f766d5f811aed700d173cfac871b67ffde56f",
+    "coverage_run": 48843883784,
+    "artifact_id": 16553894384,
+    "baseline_sha256": "69c199311680e524392c154db0be5f09f8882d0aad71c4aa5ad7b09030578dd1"
+  },
+  "service_date": "2026-12-20",
+  "promotion_count": 0,
+  "valid_for_2027": false,
+  "selection": "20 shortest remaining rail-opposite gaps after exact prior physical query exclusion, canonical Luxembourg alias deduplication and deferral of Kehl due to published corridor closure. Opposite duration is not a missing-direction estimate.",
+  "pairs": [
+    {
+      "origin": "beaune",
+      "destination": "dijon",
+      "opposite_reference_min": 18,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "basel",
+      "destination": "freiburg",
+      "opposite_reference_min": 27,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "freiburg",
+      "destination": "offenburg",
+      "opposite_reference_min": 27,
+      "roles": [
+        "outbound",
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "brussels",
+      "destination": "lille",
+      "opposite_reference_min": 34,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "epernay",
+      "destination": "reims",
+      "opposite_reference_min": 34,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "stuttgart",
+      "destination": "karlsruhe",
+      "opposite_reference_min": 36,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "cologne",
+      "destination": "aachen",
+      "opposite_reference_min": 38,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "brussels",
+      "destination": "liege",
+      "opposite_reference_min": 42,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "paris",
+      "destination": "reims",
+      "opposite_reference_min": 45,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "luxembourg_city",
+      "destination": "trier",
+      "opposite_reference_min": 47,
+      "roles": [
+        "outbound",
+        "inbound"
+      ],
+      "projection_aliases": [
+        "luxembourg"
+      ]
+    },
+    {
+      "origin": "paris",
+      "destination": "arras",
+      "opposite_reference_min": 49,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "paris",
+      "destination": "le_mans",
+      "opposite_reference_min": 56,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "basel",
+      "destination": "belfort",
+      "opposite_reference_min": 61,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "cologne",
+      "destination": "liege",
+      "opposite_reference_min": 61,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "paris",
+      "destination": "lille",
+      "opposite_reference_min": 63,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "stuttgart",
+      "destination": "baden_baden",
+      "opposite_reference_min": 63,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "stuttgart",
+      "destination": "offenburg",
+      "opposite_reference_min": 68,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "brussels",
+      "destination": "namur",
+      "opposite_reference_min": 70,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "brussels",
+      "destination": "aachen",
+      "opposite_reference_min": 72,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    },
+    {
+      "origin": "ghent",
+      "destination": "lille",
+      "opposite_reference_min": 75,
+      "roles": [
+        "inbound"
+      ],
+      "projection_aliases": []
+    }
+  ],
+  "deferred": [
+    {
+      "origin": "freiburg",
+      "destination": "kehl",
+      "reason": "DATA59 documented Offenburg–Kehl closure on reference date; investigate replacement transport separately."
+    }
+  ],
+  "limitations": [
+    "Exact station identifiers, calendar and transfers require individual review. Direct observations require independent corroboration under existing contract.",
+    "No new Transitous query; official feeds first. No automatic promotion or 2027 validity."
+  ]
+}
