@@ -77,6 +77,7 @@ def compare_route_estimates(current, alternative):
                      "delta_brl": delta, "current_origin": _origin(a, key),
                      "alternative_origin": _origin(b, key), "status": status})
     comparable=not any(r.get("italy_comparable_to_history") is False or r.get("stay_estimate_coverage")
+                       or r.get("outing_comparable_to_history") is False
                        for r in (current,alternative))
     total_delta = right["total_brl"] - left["total_brl"] if comparable else None
     shown_delta = sum((r["delta_brl"] for r in rows if r["delta_brl"] is not None), ZERO)
