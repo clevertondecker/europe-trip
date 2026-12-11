@@ -248,7 +248,7 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
             st.caption("A provisão histórica fica intacta; pode haver sobreposição ainda não reconciliada.")
         if rent_reference is not None:
             delta=money_delta(h["known_expense_brl"])-money_delta(covered)-money_delta(rent_reference)
-            st.caption("Provisão de aluguel desta simulação: "+money_brl(rent_reference)+
+            st.caption("Referência de moradia considerada nesta simulação: "+money_brl(rent_reference)+
                        " · hipótese conhecida: "+money_brl(h["known_expense_brl"])+
                        " · dedução de taxas já previstas: "+money_brl(covered))
             st.write("Diferença das parcelas consideradas: "+money_brl(delta))

@@ -210,6 +210,16 @@ def stay_reference(prop,offer,nights,*,checkin=None):
             "availability_confirmed":False,"reserved":False}
 
 
+def food_profile_components(food, days, breakfasts_covered):
+    """Shared FIN03B consumption quantities; no market average or quote."""
+    if (type(days) is not int or days < 1 or type(breakfasts_covered) is not int
+            or not 0 <= breakfasts_covered <= days):
+        raise ValueError("Quantidade de refeições inválida")
+    meals={k:_optional_amount(food.get(k)) for k in FOOD_FIELDS}
+    return {k:None if v is None else v*(days-breakfasts_covered if k=="breakfast_per_couple" else days)
+            for k,v in meals.items()}
+
+
 def prepare_fin03b_inputs(snapshot,stays,food,*,breakfasts_covered,
                           extra_local_transport=None,additional_admissions=None,simulation_only=False):
     """Map explicitly chosen hypotheses to existing FIN03B fields.
@@ -255,13 +265,9 @@ def prepare_fin03b_inputs(snapshot,stays,food,*,breakfasts_covered,
     days=snapshot["days"]
     if type(breakfasts_covered) is not int or breakfasts_covered!=covered:
         raise ValueError("Quantidade de cafés já incluídos inválida")
-    meals={k:_optional_amount(food.get(k)) for k in FOOD_FIELDS}
-    if any(v is None for v in meals.values()):
-        values["food_couple_per_day"]=None
-    else:
-        meal_total=sum((v*days for v in meals.values()),Decimal(0))
-        meal_total-=meals["breakfast_per_couple"]*breakfasts_covered
-        values["food_couple_per_day"]=float(meal_total/days)
+    meals=food_profile_components(food,days,breakfasts_covered)
+    values["food_couple_per_day"]=(None if any(v is None for v in meals.values())
+                                    else float(sum(meals.values(),Decimal(0))/days))
     for field,v in (("extra_local_transport",extra_local_transport),
                     ("additional_admissions",additional_admissions)):
         parsed=_optional_amount(v)

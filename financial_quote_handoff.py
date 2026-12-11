@@ -12,7 +12,7 @@ ERROR = "fin05d_error"
 SIM_DRAFT = "fin05d_simulation_draft"
 PUBLIC_KINDS = ("historical_rec06", "historical_expanded", "monthly_data47b", "structured")
 PRIVATE_KINDS = ("assisted", "simple")
-GENERAL_INPUTS = ("unified_scenario", "ux127_use_budget_dining", "unified_style",
+GENERAL_INPUTS = ("unified_scenario", "fin07a_simulation_mode", "ux127_use_budget_dining", "unified_style",
                   "unified_outings", "unified_outing_cost", "unified_fx", "fin01_chf_fx",
                   "fin01_fx_override", "fin01_grocery_override", "fin01_grocery_daily", "fin06b_common_grocery", "fin06b_simulation_basis", "fin06b_inherit_housing",
                   "fin06b_inherit_italy", "fin06b_inherit_food",

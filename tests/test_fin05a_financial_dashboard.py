@@ -133,7 +133,8 @@ render_budget_summary(load_data(), st.session_state["test_plan"], False)
             app = AppTest.from_string(source, default_timeout=120).run()
             self.assertFalse(app.exception, [e.message for e in app.exception])
             plan = deepcopy(app.session_state["test_plan"])
-            expected = current_itinerary_projection(load_data(), False, plan)
+            from route_budget_model import grounded_itinerary_projection
+            expected = grounded_itinerary_projection(load_data(), False, plan)
             self.assertEqual(next(m.value for m in app.metric
                                   if m.label=="Subtotal das despesas consideradas"),
                              money_brl(expected["partial_total_brl"]))
@@ -164,7 +165,7 @@ render_budget_summary(load_data(), st.session_state["test_plan"], False)
             for key in ("flight","italy","food","housing","outings"):
                 self.assertEqual(sum(b.key=="fin06b1_card_"+key for b in app.button),1)
             self.assertTrue(any(x.label=="Todas as prioridades e orientações" for x in app.expander))
-            self.assertTrue(any("não foi recalculado" in w.value for w in app.warning))
+            self.assertTrue(any("componentes não quantificados" in m.value or "despesas a pesquisar" in m.value for m in app.markdown))
             scope = app.session_state["fin04a_scope"]
             self.assertEqual(sum(c.key=="fin04a_range_"+scope for c in app.checkbox),1)
             app.checkbox(key="fin04a_range_"+scope).check().run()

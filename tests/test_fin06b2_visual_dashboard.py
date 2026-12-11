@@ -9,7 +9,7 @@ from data_model import load_data, money_brl
 from rec08_economic_comparison_model import housing_window
 from financial_adoption_model import adopt_food, decisions
 from financial_dashboard_model import dashboard_projection
-from route_budget_model import current_itinerary_projection
+from route_budget_model import grounded_itinerary_projection
 
 SOURCE = """
 import streamlit as st
@@ -47,7 +47,7 @@ class VisualDashboardTests(unittest.TestCase):
         state = {"rec03a_identity":"owner-fixture"}
         adopt_food(state,plan,base_id=plan["base_city"],window=housing_window(plan),
                    scenario_id=plan["budget_scenario"],fx=6.7,groceries_eur_day=20)
-        expected = current_itinerary_projection(load_data(),False,plan,adoptions=decisions(state,plan))
+        expected = grounded_itinerary_projection(load_data(),False,plan,adoptions=decisions(state,plan))
         app = AppTest.from_string(SOURCE,default_timeout=120)
         app.session_state["test_plan"] = deepcopy(plan)
         for k,v in state.items():
@@ -64,7 +64,8 @@ class VisualDashboardTests(unittest.TestCase):
             self.assertNotIn("Hipótese adotada · Hipótese utilizada",food)
             self.assertEqual(sum(b.key=="fin06b1_remove_food" for b in app.button),1)
             self.assertFalse(any(b.key=="fin06b_remove_dashboard_food" for b in app.button))
-            self.assertIn("Referência sem adoções",food)
+            self.assertIn("Referência histórica",food)
+            self.assertIn("escopos não comparáveis",food)
             self.assertEqual(app.button(key="fin06b1_card_food").label,"Revisar hipótese")
             app.button(key="fin06b1_card_food").click().run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
@@ -73,7 +74,7 @@ class VisualDashboardTests(unittest.TestCase):
             app.button(key="fin06b1_remove_food").click().run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
             self.assertEqual(decisions(app.session_state,plan),{})
-            baseline = current_itinerary_projection(load_data(),False,plan)
+            baseline = grounded_itinerary_projection(load_data(),False,plan)
             self.assertEqual(next(m.value for m in app.metric if m.label=="Subtotal das despesas consideradas"),
                              money_brl(baseline["partial_total_brl"]))
             self.assertEqual(app.session_state["test_plan"],plan)

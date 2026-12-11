@@ -28,6 +28,12 @@ ITALY_COST_INPUTS={
 
 def load_honeymoon(path:Path=FILE)->dict:
     payload=json.loads(path.read_text(encoding="utf-8"))
+    validate_honeymoon(payload)
+    return payload
+
+
+def validate_honeymoon(payload):
+    """Shared validation for file-backed and supplied public evidence."""
     if payload["schema_version"]!=1 or payload["wedding_date"]!="2027-09-04":
         raise ValueError("Roteiro italiano incompatível")
     ids=[x["id"] for x in payload["prices"]]
@@ -83,7 +89,6 @@ def load_honeymoon(path:Path=FILE)->dict:
             raise ValueError("Proposta italiana com destinos não catalogados")
         if "italy_rome" not in chosen or "italy_amalfi" not in chosen:
             raise ValueError("Proposta sem Roma ou Amalfi")
-    return payload
 
 
 def preview_nights(scenario:dict,extra_night:bool=False)->dict:

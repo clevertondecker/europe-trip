@@ -73,7 +73,7 @@ def _bar(view, group):
 def _row_description(report, plan, key, group, status):
     states = " · ".join(group["states"])
     if status.get("state") == "review":
-        return "Precisa de revisão · provisão mantida", status["reason"]
+        return ("Precisa de revisão · estimativa reavaliada" if report.get("projection_mode")=="grounded" else "Precisa de revisão · provisão mantida"), status["reason"]
     if status.get("state") == "adopted":
         # Keep mixed coverage visible without repeating "hipótese".
         qualifier = ""
@@ -98,6 +98,15 @@ def _row_description(report, plan, key, group, status):
     if key == "flight":
         return states, "Voos e bagagens a cotar · revisão exploratória"
     if key == "italy":
+        if report.get("italy_decision_origin")=="automatic":
+            detail=f'{report["italy_days"]} dias no roteiro · estimativa automática'
+            if report.get("italy_historical_fallback"):
+                detail+=" · provisão histórica mantida"
+            elif report.get("italy_estimate_coverage")!="complete":
+                detail+=" · despesas a pesquisar"
+            return states,detail
+        if report.get("italy_hypothesis_applied"):
+            return states,f'{report["italy_days"]} dias · hipótese aplicada'
         return states, f'{report["italy_days"]} dias no roteiro · provisão de cerca de {report["italy_reference_days"]} dias'
     if key == "food":
         return states, "Supermercado e restaurantes"
@@ -118,7 +127,14 @@ def _row_markup(report, plan, view, group, status, reference_view):
     tone = "review" if status.get("state") == "review" else "adopted" if status.get("state") == "adopted" else "neutral"
     prior = (reference_view or {}).get("by_key", {}).get(key)
     notes = []
-    if prior is not None and (group["amount_brl"] != prior["amount_brl"] or
+    stay_keys={"housing":{"rent","housing_fees","utilities"},"food":{"groceries","dining"},
+               "transport":{"transport"}}
+    automatic_stay=bool(stay_keys.get(key,set())&set(report.get("stay_automatic_keys",())))
+    if prior is not None and (report.get("projection_mode")=="grounded" and key not in ("reserve","reconciliation") or (key=="italy" and report.get("italy_comparable_to_history") is False)
+                              or (key=="outings" and report.get("outing_comparable_to_history") is False)
+                              or automatic_stay):
+        notes.append("Referência histórica: "+_amount(prior)+" · escopos não comparáveis.")
+    elif prior is not None and (group["amount_brl"] != prior["amount_brl"] or
                               (key == "housing" and status.get("state") == "adopted")):
         delta = group["amount_brl"] - prior["amount_brl"]
         notes.append("Referência sem adoções: " + _amount(prior) +
@@ -189,7 +205,7 @@ def _render_decision_cards(report, plan, view, reference_view=None):
 
 
 def _priority_detail(report, item):
-    if item["key"] == "italy" and report["italy_days"] != report["italy_reference_days"] and not report["italy_hypothesis_adopted"]:
+    if item["key"] == "italy" and report["italy_days"] != report["italy_reference_days"] and not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]):
         return f'{report["italy_days"]} dias no roteiro, mas provisão de cerca de {report["italy_reference_days"]} dias.'
     return item["fact"].split(". ", 1)[0].rstrip(".") + "."
 
@@ -247,12 +263,14 @@ def render_financial_dashboard(report, plan, view, *, reference_view=None, durab
             col.markdown(markup, unsafe_allow_html=True)
     if durability:
         st.caption("Salvamento do conjunto de decisões: "+durability["label"]+" · "+durability["hint"])
-    if not report["italy_hypothesis_adopted"] and report["italy_days"] != report["italy_reference_days"]:
+    if not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]) and report["italy_days"] != report["italy_reference_days"]:
         st.warning(f'Itália: provisão de cerca de {report["italy_reference_days"]} dias para um roteiro de '
                    f'{report["italy_days"]} dias. O valor não foi recalculado para a duração atual.')
     if base_country(plan["base_city"]) != "França":
         st.warning("Base fora da França: provisões herdadas não são preços locais confirmados.")
     _render_primary_priority(report,view)
+    if report.get("projection_mode")=="grounded":
+        st.caption("Parcelas automáticas, adoções e provisões coexistem apenas quando não se sobrepõem. Valores sem evidência ficam a pesquisar; um subtotal menor não comprova economia.")
     _render_decision_cards(report,plan,view,reference_view)
     _render_compact_priorities(report,view)
     with st.expander("As duas etapas da viagem"):

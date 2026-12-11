@@ -191,6 +191,8 @@ def audit():
             "reserve_brl": report["reserve_brl"], "deposit_brl": report["deposit_brl"],
             "base_days": report["base_days"], "italy_days": report["italy_days"],
             "italy_hypothesis_adopted": report["italy_hypothesis_adopted"],
+            "italy_hypothesis_applied": report["italy_hypothesis_applied"],
+            "italy_decision_origin": report["italy_decision_origin"],
             "pending": report["pending"], "other_pending": report["other_pending"],
             "conditional": report["conditional"], "free_visits": report["free_visits"],
             "breakdown": report["breakdown"], "destination_ids": report["destination_ids"],

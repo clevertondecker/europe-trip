@@ -302,7 +302,7 @@ if "test_init" not in st.session_state:
     remember_simulation(st.session_state,plan,"colmar",55,True,housing={"rent":12345})
 _render_housing(load_data(), plan, False, None)
 """
-        with patch("financial_quotes_ui.current_itinerary_projection",side_effect=ValueError("teste")), \
+        with patch("financial_quotes_ui.grounded_itinerary_projection",side_effect=ValueError("teste")), \
              patch("financial_quotes_ui.load_housing_references",return_value=({"cities":[]},[])):
             app = AppTest.from_string(source,default_timeout=120).run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
