@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class LivingCoverageRegression(unittest.TestCase):
-    def assert_living_available(self, app, total):
+    def assert_living_available(self, app, expected):
+        total = len(expected["base_names"])
         self.assertFalse(app.exception, [e.message for e in app.exception])
         self.assertFalse(any("Morar e trabalhar: informações indisponíveis" in w.value
                              for w in app.warning))
@@ -22,32 +23,36 @@ class LivingCoverageRegression(unittest.TestCase):
                              for w in app.info))
         metrics = {m.label: m.value for m in app.metric}
         self.assertIn("Bases com moradia mensal qualificada", metrics)
-        self.assertTrue(metrics["Bases com moradia mensal qualificada"].endswith(f"/{total}"))
+        qualified = expected["housing_monthly_offers"]["qualified_covered"]
+        self.assertEqual(metrics["Bases com moradia mensal qualificada"], f"{qualified}/{total}")
         self.assertIn("Internet residencial confirmada para 2027", metrics)
         table = next(d.value for d in app.dataframe if "Cidade-base" in d.value.columns)
         self.assertEqual(len(table), total)
+        self.assertEqual(set(table["Cidade-base"]), set(expected["base_names"].values()))
         return table
 
     def test_full_real_app_and_targeted_cities(self):
         app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120).run()
         open_public(app, "Explorar", "Cobertura dos dados")
         original = deepcopy(app.session_state["advisor_plan"])
-        table = self.assert_living_available(app, 34)
+        full = build_living_view()
+        scoped = scope_living(full, ["selestat", "saverne"])
+        table = self.assert_living_available(app, full)
         self.assertTrue({"Sélestat", "Saverne"} <= set(table["Cidade-base"]))
         app.selectbox(key="ux133a_base_scope").select("Personalizada").run()
         app.multiselect(key="ux133a_base_scope_ids").set_value(["selestat", "saverne"]).run()
-        table = self.assert_living_available(app, 2)
+        table = self.assert_living_available(app, scoped)
         self.assertEqual(set(table["Cidade-base"]), {"Sélestat", "Saverne"})
         for base in ("selestat", "saverne"):
             app.selectbox(key="ux133a_city").select(base).run()
             if not app.checkbox(key="ux133a_housing_context").value:
                 app.checkbox(key="ux133a_housing_context").check().run()
-            self.assert_living_available(app, 2)
+            self.assert_living_available(app, scoped)
         app.segmented_control(key="ux133a_mode").set_value("Pendências").run()
         self.assertFalse(any("Morar e trabalhar: informações indisponíveis" in w.value
                              for w in app.warning))
         app.segmented_control(key="ux133a_mode").set_value("Diagnóstico").run()
-        self.assert_living_available(app, 2)
+        self.assert_living_available(app, scoped)
         self.assertEqual(app.session_state["advisor_plan"], original)
 
     def test_current_catalog_contract(self):
@@ -72,7 +77,9 @@ class LivingCoverageRegression(unittest.TestCase):
         self.assertTrue(all(type(row["late_work_compatible"]) is bool for row in work))
 
     def test_partial_failure_is_visible_and_does_not_erase_other_domains(self):
+        full = build_living_view()
         app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120).run()
+        original = deepcopy(app.session_state["advisor_plan"])
         with patch("ux132_coverage_page.build_living_view",
                    side_effect=ValueError("DATA55B synthetic living failure")):
             open_public(app, "Explorar", "Cobertura dos dados")
@@ -85,4 +92,5 @@ class LivingCoverageRegression(unittest.TestCase):
             self.assertIn("Conexões com referência de ida", metrics)
             self.assertIn("Destinos com atrações catalogadas", metrics)
         app.run()
-        self.assert_living_available(app, 34)
+        self.assert_living_available(app, full)
+        self.assertEqual(app.session_state["advisor_plan"], original)
