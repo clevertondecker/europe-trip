@@ -139,3 +139,13 @@ render_route_budget(load_data(),False,p,use_researched_outings=True,target=70000
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertTrue(any("diferença não comparável" in x.value for x in app.caption))
         self.assertTrue(any("Automático" in x.value for x in app.caption))
+
+
+    def test_single_destination_group_uses_defined_overnight_window(self):
+        from outing_financial_projection import _direction_days
+        visit={"dates":[],"kind":"hypothetical_one_visit"}
+        signature=(("interlaken",),"metz","Férias restantes","2027-10-09",1)
+        self.assertEqual(_direction_days(visit,signature,"metz"),("2027-10-09","2027-10-10"))
+        self.assertEqual(_direction_days(visit,(*signature[:-1],0),"metz"),(None,None))
+        self.assertEqual(_direction_days({"dates":["2027-10-12"],"kind":"dated_day"},None,"metz"),
+                         ("2027-10-12","2027-10-12"))

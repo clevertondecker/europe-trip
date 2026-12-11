@@ -130,7 +130,9 @@ def _row_markup(report, plan, view, group, status, reference_view):
     stay_keys={"housing":{"rent","housing_fees","utilities"},"food":{"groceries","dining"},
                "transport":{"transport"}}
     automatic_stay=bool(stay_keys.get(key,set())&set(report.get("stay_automatic_keys",())))
-    if prior is not None and ((key=="italy" and report.get("italy_comparable_to_history") is False) or automatic_stay):
+    if prior is not None and ((key=="italy" and report.get("italy_comparable_to_history") is False)
+                              or (key=="outings" and report.get("outing_comparable_to_history") is False)
+                              or automatic_stay):
         notes.append("Referência histórica: "+_amount(prior)+" · escopos não comparáveis.")
     elif prior is not None and (group["amount_brl"] != prior["amount_brl"] or
                               (key == "housing" and status.get("state") == "adopted")):

@@ -6,7 +6,7 @@ No fare adoption, route optimizer or persisted state.
 from datetime import date,timedelta
 import re
 from evidence_validation import is_https_url,parse_iso_date
-from financial_adoption_model import grouped_journey
+from financial_adoption_model import grouped_journey,group_signature
 from rec08_economic_comparison_model import comparison_basket
 from destination_identity import outing_destination_id
 from outing_cost_evidence import evidence_for_outing,planning_references_for_destination
@@ -134,6 +134,15 @@ def _supplements(dest,selected,catalog,evidence,grouped,visit,signature,base):
     return {"tickets":tickets,"local":local,"pending":pending,"contextual_references":refs}
 
 
+def _direction_days(visit,signature,base):
+    """Use the scoped single-destination overnight window, not guessed dates."""
+    if signature and len(signature[0])==1 and signature[1]==base and signature[3] and signature[4]>0:
+        first=date.fromisoformat(signature[3])
+        return (first.isoformat(),(first+timedelta(days=signature[4])).isoformat())
+    dates=visit["dates"]
+    return (dates[0],dates[-1]) if dates else (None,None)
+
+
 def resolve_researched_outings(plan,by_destination,references,adopted,catalog,evidence,groups=None):
     overrides={}
     supplements={}
@@ -144,7 +153,10 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
         current=references.get(dest) or {}
         grouped=(grouped_journey(plan,dest,groups) or visit["kind"]=="grouping_unresolved"
                  or current.get("kind")=="grouping_unresolved")
-        local=outing_destination_id(plan["base_city"])==dest
+        base=outing_destination_id(plan["base_city"])
+        local=base==dest
+        signature=group_signature(plan,dest,groups)
+        days=_direction_days(visit,signature,base)
         chosen={}
         reasons={}
         for direction,index in (("outbound",0),("inbound",-1)):
@@ -156,17 +168,15 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
                                    "selection_reason":"Escolha direcional explícita e compatível."}
                 reasons[direction]=chosen[direction]["selection_reason"]
             else:
-                dates=visit["dates"]
-                chosen[direction],reasons[direction]=_select_direction(current.get(direction),dates[index] if dates else None)
+                chosen[direction],reasons[direction]=_select_direction(current.get(direction),days[index])
         overrides[dest]=chosen
-        from financial_adoption_model import group_signature
-        supplement=_supplements(dest,selected,catalog,evidence,grouped,visit,
-                                group_signature(plan,dest,groups),outing_destination_id(plan["base_city"]))
+        supplement=_supplements(dest,selected,catalog,evidence,grouped,visit,signature,base)
         if not local:
             supplement["pending"].extend(direction+": "+reason for direction,reason in reasons.items()
                                          if chosen[direction] is None)
         supplements[dest]=supplement
         decisions[dest]={"grouping_unresolved":grouped,"direction_reasons":reasons,
+                         "direction_days":dict(zip(("outbound","inbound"),days)),
                          "direction_origins":{k:v["decision_origin"] if v else "unknown" for k,v in chosen.items()},
                          "included_supplement_ids":tuple(supplement["tickets"]),
                          "documented_local_free":bool(supplement["local"]),
