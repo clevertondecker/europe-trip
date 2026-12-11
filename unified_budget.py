@@ -126,14 +126,29 @@ def normalize_stay_estimate(estimate):
     if not isinstance(estimate,dict) or not isinstance(estimate.get("scope"),dict):
         raise ValueError("Escopo da temporada inválido")
     scope=estimate["scope"]
-    if set(scope)!={"base_id","window","scenario","days","country"}:
+    if set(scope)!={"base_id","window","scenario","days","country","away_days"}:
         raise ValueError("Escopo da temporada incompleto")
+    from datetime import date
+    window=scope["window"]
+    if (not isinstance(window,dict) or set(window)!={"checkin","checkout","nights","window_basis","travelers"}
+            or type(scope["days"]) is not int or not 30<=scope["days"]<=100
+            or type(window["nights"]) is not int or window["nights"]!=scope["days"]-1
+            or window["travelers"]!=2 or (date.fromisoformat(window["checkout"])-date.fromisoformat(window["checkin"])).days!=window["nights"]
+            or not isinstance(scope["away_days"],list) or sorted(set(scope["away_days"]))!=scope["away_days"]
+            or any(not window["checkin"]<=day<=window["checkout"] for day in scope["away_days"])):
+        raise ValueError("Janela/consumo da temporada inválidos")
     components=estimate.get("components")
     if not isinstance(components,dict) or not components or not set(components)<=STAY_ESTIMATE_KEYS:
         raise ValueError("Inventário da temporada inválido")
     if bool(set(components)&{"rent","housing_fees","utilities"}) and not {"rent","housing_fees","utilities"}<=set(components):
         raise ValueError("Moradia automática exige aluguel, taxas e contas")
+    if "transport" not in components or bool("groceries" in components)!=bool("dining" in components):
+        raise ValueError("Inventário de rotina incompleto")
     normalized={key:normalize_estimate_component(item) for key,item in components.items()}
+    if normalized.get("housing_fees",{}).get("amount_brl") is not None:
+        raise ValueError("Taxas automáticas exigem atribuição sem sobreposição")
+    if normalized.get("utilities",{}).get("amount_brl") is not None and normalized.get("rent",{}).get("amount_brl") is None:
+        raise ValueError("Contas adicionais exigem aluguel de escopo conhecido")
     fallback=estimate.get("historical_fallback",[])
     if (not isinstance(fallback,(list,tuple)) or len(fallback)!=len(set(fallback))
             or not set(fallback)<=set(normalized)&set(PARTS)-{"excursions"}
@@ -147,6 +162,8 @@ def normalize_stay_estimate(estimate):
         deposit=normalize_estimate_component(deposit)
     coverage=("partial" if fallback or any(v["coverage"] in ("partial","unknown")
                for v in normalized.values()) else "complete")
+    if not fallback and all(v["amount_brl"] is None for v in normalized.values()) and coverage=="partial":
+        coverage="unknown"
     return {"scope":deepcopy(scope),"components":normalized,"historical_fallback":sorted(fallback),
             "deposit":deposit,"coverage":coverage}
 
@@ -305,8 +322,7 @@ def scenario_total(scenario: dict, budget: dict, *,
             new_items[key]=component["amount_brl"] if component["amount_brl"] is not None else 0.
         # Mandatory charges are not added without scope separation from the
         # historical insurance/tax aggregate. Explicit adopted fees stay legacy.
-        if any(stay_estimate["components"].get(k,{}).get("amount_brl") is not None
-               for k in ("housing_fees","utilities")):
+        if stay_estimate["components"].get("housing_fees",{}).get("amount_brl") is not None:
             raise ValueError("Taxas automáticas quantificadas exigem reconciliação explícita")
     # A negative delta is valid only if the *resulting* expense remains valid.
     if any(not isfinite(float(v)) or float(v)<0 for v in new_items.values()):
@@ -314,7 +330,8 @@ def scenario_total(scenario: dict, budget: dict, *,
     changed = sum(new_items.values()) - sum(original.values())
     original_reserve = scenario["emergency_reserve_brl"]
     reserve = original_reserve if reserve_override_brl is None else reserve_override_brl
-    fee_delta=housing_fee_brl-included_housing_fee_brl
+    automatic_utilities=(stay_estimate or {}).get("components",{}).get("utilities",{}).get("amount_brl") or 0.
+    fee_delta=housing_fee_brl-included_housing_fee_brl+automatic_utilities
     italy_amount = italy_override_brl
     italy_fallback = False
     if italy_estimate is not None:

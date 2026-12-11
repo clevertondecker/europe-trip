@@ -6,6 +6,7 @@ from datetime import date,timedelta
 from decimal import Decimal,ROUND_HALF_UP
 
 from base_scenario_model import base_country
+from destination_identity import outing_destination_id
 from rec08_economic_comparison_model import housing_window,_add_months,_urban,scenario_urban_reference
 from housing_finance_model import (housing_finance_options,housing_finance_hypothesis,
                                    monthly_finance_rows,listing_key)
@@ -17,8 +18,13 @@ CENT=Decimal("0.01")
 
 
 def stay_financial_scope(plan):
-    return {"base_id":plan["base_city"],"window":housing_window(plan),"scenario":plan["budget_scenario"],
-            "days":plan["total_days"]-plan["italy_days"],"country":base_country(plan["base_city"])}
+    window=housing_window(plan)
+    away=sorted(day for day,destination in plan.get("assignments",{}).items()
+                if window["checkin"]<=day<=window["checkout"]
+                and outing_destination_id(destination)!=outing_destination_id(plan["base_city"]))
+    return {"base_id":plan["base_city"],"window":window,"scenario":plan["budget_scenario"],
+            "days":plan["total_days"]-plan["italy_days"],"country":base_country(plan["base_city"]),
+            "away_days":away}
 
 
 def _unknown(reason):
@@ -105,12 +111,28 @@ def _housing(plan,window,eur_fx,chf_fx):
     # The historical general tax/insurance aggregate is not decomposable.
     # Preserve even documented fees as contextual pending evidence, not a
     # second expense or a fabricated deduction.
-    fees=_unknown(f'Taxas adicionais identificadas pelo FIN02: R$ {hyp["reconcilable_fee_brl"]:.2f} considerados na hipótese de referência, '
-                  "não somados sem atribuição frente à provisão geral; demais encargos a confirmar.")
+    from housing_finance_model import FEE_FIELDS
+    known_fees={k:row["components"].get(k) for k in FEE_FIELDS if row["components"].get(k) is not None}
+    if set(known_fees)==set(FEE_FIELDS) and all(v==0 for v in known_fees.values()):
+        fees=_na("Sem taxa adicional na decomposição documentada da referência; revalidar 2027.")
+    else:
+        notes="; ".join(f"{k}: {currency} {v:g}" for k,v in known_fees.items())
+        fees=_unknown("Taxas obrigatórias: atribuição frente à provisão geral não confirmada. "
+                      +("Referências não somadas: "+notes if notes else "Nenhuma taxa completa documentada."))
     utilities_included=set(row.get("utilities_included",[]))
     fully_included={"water","electricity","heating","internet"}<=utilities_included
-    utilities=(_na("Água, luz, aquecimento e internet anunciados incluídos; confirmar condições.")
-               if fully_included else _unknown("Contas/internet: inclusão ou valor total adicional não comprovado."))
+    utility_value=row["components"].get("utilities_total")
+    if row["kind"]=="structured" and utility_value is not None and utility_value>0:
+        utilities=_component([_entry(row["id"]+":utilities",row["source_url"],row["checked_at"],
+            currency,"stay_utilities",utility_value,1,fx,[window["checkin"],window["checkout"]],
+            "Total separado do aluguel na decomposição FIN02, não taxa de seguro.")],
+            "Contas adicionais separadas do aluguel na cotação documental.",complete=True)
+        if amount(utilities["amount_brl"])!=amount(hyp["utilities_brl"]):
+            raise ValueError("Contas e proveniência divergentes")
+    elif fully_included or row["kind"]=="structured" and utility_value==0:
+        utilities=_na("Contas anunciadas incluídas ou sem adicional na decomposição; confirmar condições.")
+    else:
+        utilities=_unknown("Contas/internet: inclusão ou valor total adicional não comprovado.")
     deposit=None
     if row["deposit"] is not None:
         deposit=_component([_entry(row["id"]+":deposit",row["source_url"],row["checked_at"],currency,
@@ -131,7 +153,8 @@ def _food(plan,scope,eur_fx):
     start=date.fromisoformat(scope["window"]["checkin"])
     # Two editorial outings/week, one Saturday and one Sunday when inside
     # the consumption window. Never treat missing Sunday as a zero meal.
-    dates=[start+timedelta(days=i) for i in range(days)]
+    dates=[start+timedelta(days=i) for i in range(days)
+           if (start+timedelta(days=i)).isoformat() not in scope["away_days"]]
     rows=[]
     pending=[]
     for weekday,label in ((5,"sat"),(6,"sun")):
@@ -150,7 +173,8 @@ def _food(plan,scope,eur_fx):
             "person_main_dish",x["price_per_person"],2*n,eur_fx,scope["window"],
             x["menu"]+" · "+x["notes"]))
     dining=_component(rows,"Hipótese editorial de duas saídas semanais (sábado/domingo); apenas pratos principais, "
-                           "bebidas e complementos pendentes. "+"; ".join(pending))
+                           "bebidas e complementos pendentes; datas de passeios atribuídas excluídas, "
+                           "passeios não datados e consumo adicional a revisar. "+"; ".join(pending))
     return grocery,dining
 
 
@@ -171,6 +195,8 @@ def _transport(plan,scope,eur_fx):
     entry=_entry("urban:"+plan["base_city"],urban["source_url"],urban["checked_at"],"EUR",
         "person_pass_period",urban["amount_eur"],qty,eur_fx,window,
         urban.get("eligibility",urban.get("notes",""))+" · Hipótese de passe regular; confirmar elegibilidade e cartão.")
+    if amount(entry["amount_brl"]) != (amount(urban["hypothetical_couple_eur"])*amount(eur_fx)).quantize(CENT,rounding=ROUND_HALF_UP):
+        raise ValueError("Passe e referência REC08 divergentes")
     return _component([entry],"Passe urbano: períodos documentados de cobrança para dois adultos; cartão e condições de 2027 pendentes.")
 
 

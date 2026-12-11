@@ -382,7 +382,9 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         "reference_label": composition["reference_label"] if composition else None,
         "reference_source": composition["source"] if composition else None,
         "other_pending": (tuple(composition["pending"]) if composition else ()) + tuple(
-            f"Hipótese de {LABELS[kind].lower()} precisa de revisão: {v['reason']}; {'estimativa automática aplicada' if kind=='italy' and result.get('italy_estimate') else 'provisão histórica mantida'}."
+            f"Hipótese de {LABELS[kind].lower()} precisa de revisão: {v['reason']}; "
+            +("projeção fundamentada reavaliada." if (kind=="italy" and result.get("italy_estimate")
+                or kind in ("housing","food") and result.get("stay_estimate")) else "provisão histórica mantida.")
             for kind, v in (adoption_status or {}).items() if v["state"] == "review"),
         "adoption_status": adoption_status or {},
         "housing_conditions_pending": composition.get("housing_conditions_pending") if composition else None,

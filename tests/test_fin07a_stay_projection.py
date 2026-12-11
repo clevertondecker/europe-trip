@@ -76,8 +76,13 @@ class StayProjectionTests(unittest.TestCase):
         from tests.test_fin06b_financial_adoption import housing_fixture
         p=self.plan
         state={"rec03a_identity":"fin07c-fixture"}
-        adopt_housing(state,p,housing_fixture(p))
-        adopt_food(state,p,groceries_eur_day=20,use_budget_dining=False,outings=2,spend=40,eur_fx=6.3)
+        from rec08_economic_comparison_model import housing_window
+        from data_model import get_scenario
+        from unified_budget import resolve_french_budget
+        tax=resolve_french_budget(get_scenario(self.data,p["budget_scenario"]),False)["reference_tax_provision_brl"]
+        adopt_housing(state,p,housing_fixture(p),tax)
+        adopt_food(state,p,base_id=p["base_city"],window=housing_window(p),scenario_id=p["budget_scenario"],
+                   groceries_eur_day=20,use_budget_dining=False,outings=2,spend=40,fx=6.3)
         saved=decisions(state,p)
         before=deepcopy((state,p))
         report=current_itinerary_projection(self.data,False,p,use_researched_stay=True,adoptions=saved)
@@ -85,3 +90,59 @@ class StayProjectionTests(unittest.TestCase):
         self.assertEqual((state,p),before)
         self.assertEqual(report["adoption_status"]["food"]["state"],"adopted")
         self.assertEqual(report["adoption_status"]["housing"]["state"],"adopted")
+
+
+    def test_dated_outing_removes_only_local_dining_not_grocery_basket(self):
+        p=self.plan
+        a=researched_stay_estimate(p,6.3,7.1)
+        # Saturday inside the base window.
+        changed={**p,"assignments":{"2027-09-25":"paris"}}
+        b=researched_stay_estimate(changed,6.3,7.1)
+        self.assertEqual(a["components"]["groceries"]["amount_brl"],b["components"]["groceries"]["amount_brl"])
+        self.assertAlmostEqual(a["components"]["dining"]["amount_brl"]-b["components"]["dining"]["amount_brl"],226.8)
+        self.assertIn("2027-09-25",b["scope"]["away_days"])
+        with self.assertRaises(ValueError):
+            current_itinerary_projection(self.data,False,changed,stay_estimate=a)
+
+    def test_public_structured_housing_utilities_deposit_and_fee_overlap(self):
+        from stay_financial_projection import _housing
+        from tests.test_fin06b_financial_adoption import housing_fixture
+        from rec08_economic_comparison_model import housing_window
+        p=self.plan
+        row=housing_fixture(p)["row"]
+        # Synthetic exact-scope documentary record, not a private adoption.
+        # Reuse FIN02 calculations with one qualified alternative.
+        with patch("stay_financial_projection.housing_finance_options",return_value=[row]):
+            rent,fees,utilities,deposit=_housing(p,housing_window(p),6.3,7.1)
+            self.assertEqual(rent["amount_brl"],12600)
+            self.assertEqual(utilities["amount_brl"],126)
+            self.assertIsNone(fees["amount_brl"])
+            self.assertIn("cleaning_fee",fees["reason"])
+            self.assertEqual(deposit["amount_brl"],3150)
+            report=current_itinerary_projection(self.data,False,p,use_researched_stay=True,eur_fx=6.3)
+        ledger={x["key"]:x for x in report["rows"]}
+        self.assertEqual(ledger["rent"]["amount_brl"],Decimal("12600"))
+        self.assertEqual(ledger["utilities"]["amount_brl"],Decimal("126"))
+        self.assertIsNone(ledger["housing_fees"]["amount_brl"])
+        self.assertEqual(report["deposit_brl"],Decimal("3150"))
+        self.assertNotIn("covered_fees",ledger)
+        self.assertEqual(sum(x["amount_brl"] for x in ledger.values() if x["amount_brl"] is not None),
+                         report["partial_total_brl"])
+
+    def test_app_consumer_handles_null_stay_components(self):
+        from streamlit.testing.v1 import AppTest
+        script="""
+from route_budget_model import itinerary_projection_inputs
+from route_budget_ui import render_route_budget
+from data_model import load_data
+from trip_plan_model import new_plan
+data=load_data()
+plan=new_plan(base="metz")
+basis,kw=itinerary_projection_inputs(data,False,plan,use_researched_stay=True)
+render_route_budget(data,False,plan,result=basis,composition=kw["composition"],target=70000)
+"""
+        app=AppTest.from_string(script,default_timeout=120).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        ledgers=[x.value for x in app.dataframe if "Valor considerado" in x.value.columns]
+        self.assertTrue(ledgers)
+        self.assertIn("A pesquisar",list(ledgers[0]["Valor considerado"]))

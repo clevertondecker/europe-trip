@@ -217,7 +217,8 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
         for key,label in (("housing_fees","Taxas de moradia"),("utilities","Contas e utilidades")):
             component=automatic_stay["components"].get(key)
             if component is not None:
-                add(key,label,None,None,"Não aplicável" if component["coverage"]=="not_applicable" else "A pesquisar",
+                add(key,label,None,component["amount_brl"],"Estimativa automática" if component["amount_brl"] is not None else
+                    "Não aplicável" if component["coverage"]=="not_applicable" else "A pesquisar",
                     component["reason"],category="housing",decision_origin="automatic",
                     coverage=component["coverage"],evidence_kind=component["evidence_kind"],
                     source=component["source"],provenance=component["provenance"])

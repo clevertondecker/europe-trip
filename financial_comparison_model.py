@@ -69,7 +69,8 @@ def compare_route_estimates(current, alternative):
             delta = None
         if key=="italy" and any(r.get("italy_comparable_to_history") is False for r in (current,alternative)):
             delta=None
-        if key in ("housing","food","transport") and any(r.get("stay_estimate_coverage") for r in (current,alternative)):
+        stay_keys={"housing":{"rent","housing_fees","utilities"},"food":{"groceries","dining"},"transport":{"transport"}}
+        if key in stay_keys and any(stay_keys[key]&set(r.get("stay_automatic_keys",())) for r in (current,alternative)):
             delta=None
             status="Escopo da temporada não certificado como comparável"
         rows.append({"key": key, "label": label, "current_brl": av, "alternative_brl": bv,
