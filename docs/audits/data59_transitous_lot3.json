@@ -1,0 +1,736 @@
+{
+  "schema_version": 1,
+  "source": "https://api.transitous.org/api/v6/plan",
+  "attribution": [
+    "https://transitous.org/sources/",
+    "https://www.openstreetmap.org/copyright"
+  ],
+  "zip_name": "data59-transitous-lote3-20261211-135751-53950.zip",
+  "zip_sha256": "9c65c5598bdf5c310a3b18ad181c89f049ded55c6266d486960ab61bf4534073",
+  "baseline_commit": "52d4057ed98b151663a08ec8d4e11d0114b9b7e4",
+  "coverage_run": 48828438477,
+  "service_date": "2026-12-20",
+  "timezone": "Europe/Paris",
+  "minimum_transfer_minutes": 20,
+  "promotion_count": 0,
+  "valid_for_2027": false,
+  "summary": {
+    "requests": 20,
+    "itineraries": 102,
+    "same_day_itineraries": 86,
+    "rail_pairs": 16,
+    "mixed_pairs": 4
+  },
+  "candidates": [
+    {
+      "origin": "dinan",
+      "destination": "reims",
+      "sha256": "f99b4e87113c6d07d7314b341cbd464f4f78c23c7475ec307115a7bdf4f3ad72",
+      "index": 0,
+      "minutes": 326,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "BUS",
+          "service": "507",
+          "from": "Place /Duclos",
+          "to": "Place Pasteur",
+          "departure": "16:48",
+          "arrival": "18:05"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "8088",
+          "from": "Rennes",
+          "to": "Paris Montparnasse Hall 1 - 2",
+          "departure": "18:35",
+          "arrival": "20:04"
+        },
+        {
+          "mode": "SUBWAY",
+          "service": "RATP",
+          "from": "Gare Montparnasse",
+          "to": "Château d'Eau",
+          "departure": "20:25",
+          "arrival": "20:39"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "2765",
+          "from": "Paris Est",
+          "to": "Reims",
+          "departure": "21:28",
+          "arrival": "22:14"
+        }
+      ]
+    },
+    {
+      "origin": "dinan",
+      "destination": "arras",
+      "sha256": "51d9e00ee61cbb8c5d7f07e05dcef8eb8babb7b37f1c365c974cf7d25dbc1586",
+      "index": 0,
+      "minutes": 352,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "BUS",
+          "service": "507",
+          "from": "Place /Duclos",
+          "to": "Place Pasteur",
+          "departure": "16:48",
+          "arrival": "18:05"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "8088",
+          "from": "Rennes",
+          "to": "Paris Montparnasse Hall 1 - 2",
+          "departure": "18:35",
+          "arrival": "20:04"
+        },
+        {
+          "mode": "SUBWAY",
+          "service": "RATP",
+          "from": "Gare Montparnasse",
+          "to": "Gare de l'Est",
+          "departure": "20:25",
+          "arrival": "20:40"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "7295",
+          "from": "Paris Gare du Nord",
+          "to": "Arras",
+          "departure": "21:51",
+          "arrival": "22:40"
+        }
+      ]
+    },
+    {
+      "origin": "saint_malo",
+      "destination": "reims",
+      "sha256": "e7f3ad30821141cc1bb5e2fdd6794a571360ebfa1c83fa97c0aed531a9dec862",
+      "index": 2,
+      "minutes": 272,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "8088",
+          "from": "Saint-Malo",
+          "to": "Paris Montparnasse Hall 1 - 2",
+          "departure": "17:42",
+          "arrival": "20:04"
+        },
+        {
+          "mode": "SUBWAY",
+          "service": "RATP",
+          "from": "Gare Montparnasse",
+          "to": "Château d'Eau",
+          "departure": "20:25",
+          "arrival": "20:39"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "2765",
+          "from": "Paris Est",
+          "to": "Reims",
+          "departure": "21:28",
+          "arrival": "22:14"
+        }
+      ]
+    },
+    {
+      "origin": "saint_malo",
+      "destination": "arras",
+      "sha256": "7bda9ed2907d1e983d70ccc0949092595f3bb09064b4e65935e1f5e4e711cecd",
+      "index": 1,
+      "minutes": 298,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "8088",
+          "from": "Saint-Malo",
+          "to": "Paris Montparnasse Hall 1 - 2",
+          "departure": "17:42",
+          "arrival": "20:04"
+        },
+        {
+          "mode": "SUBWAY",
+          "service": "RATP",
+          "from": "Gare Montparnasse",
+          "to": "Gare de l'Est",
+          "departure": "20:25",
+          "arrival": "20:40"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "7295",
+          "from": "Paris Gare du Nord",
+          "to": "Arras",
+          "departure": "21:51",
+          "arrival": "22:40"
+        }
+      ]
+    },
+    {
+      "origin": "saumur",
+      "destination": "arras",
+      "sha256": "d4790c0e8a57e3269b67e034dd7af608a3d7d8cd9dcc11693326c655e6b60824",
+      "index": 0,
+      "minutes": 367,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "LONG_DISTANCE",
+          "service": "4502",
+          "from": "Saumur",
+          "to": "Angers Saint-Laud",
+          "departure": "15:06",
+          "arrival": "15:27"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "5288",
+          "from": "Angers Saint-Laud",
+          "to": "Lille Europe",
+          "departure": "16:02",
+          "arrival": "19:38"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "7544",
+          "from": "Lille Europe",
+          "to": "Arras",
+          "departure": "20:51",
+          "arrival": "21:13"
+        }
+      ]
+    },
+    {
+      "origin": "thionville",
+      "destination": "namur",
+      "sha256": "e638f4e63aec722a040875dd82e0ffa9a877f740f7d984bf4c7fa1c0caa68f96",
+      "index": 1,
+      "minutes": 174,
+      "role": "base_to_destination",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "88758",
+          "from": "Thionville",
+          "to": "Luxembourg",
+          "departure": "10:18",
+          "arrival": "10:45"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "2134",
+          "from": "Luxembourg (LU)",
+          "to": "Namur",
+          "departure": "11:11",
+          "arrival": "13:12"
+        }
+      ]
+    },
+    {
+      "origin": "namur",
+      "destination": "thionville",
+      "sha256": "463c9cab7b8deae7a10391996c9485909e0184dd5966bd06949e14e0904d7aa1",
+      "index": 0,
+      "minutes": 197,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "2114",
+          "from": "Namur",
+          "to": "Luxembourg (LU)",
+          "departure": "15:46",
+          "arrival": "17:49"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "88534",
+          "from": "Luxembourg",
+          "to": "Thionville",
+          "departure": "18:39",
+          "arrival": "19:03"
+        }
+      ]
+    },
+    {
+      "origin": "esch",
+      "destination": "namur",
+      "sha256": "f37d054690a10ba0277e991531a713532589fc6fe595494193539a24c835a293",
+      "index": 0,
+      "minutes": 190,
+      "role": "base_to_destination",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "06782",
+          "from": "Esch-sur-Alzette, Gare",
+          "to": "Luxembourg, Gare Centrale",
+          "departure": "07:02",
+          "arrival": "07:34"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "2131",
+          "from": "Luxembourg (LU)",
+          "to": "Namur",
+          "departure": "08:11",
+          "arrival": "10:12"
+        }
+      ]
+    },
+    {
+      "origin": "namur",
+      "destination": "esch",
+      "sha256": "6bc30cad5d7e041e405ec37758b26ab4217eb8f984bbb005209ca0772268ce37",
+      "index": 0,
+      "minutes": 191,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "2114",
+          "from": "Namur",
+          "to": "Luxembourg (LU)",
+          "departure": "15:46",
+          "arrival": "17:49"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "06768",
+          "from": "Luxembourg, Gare Centrale",
+          "to": "Esch-sur-Alzette, Gare",
+          "departure": "18:30",
+          "arrival": "18:57"
+        }
+      ]
+    },
+    {
+      "origin": "haguenau",
+      "destination": "saarbrucken",
+      "sha256": "7e478d7db54d6d884d05f2b1016927fac30f88f390c88a83da3fde079171cf1a",
+      "index": 1,
+      "minutes": 298,
+      "role": "base_to_destination",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "830515",
+          "from": "Haguenau",
+          "to": "Strasbourg",
+          "departure": "08:42",
+          "arrival": "09:19"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "830320",
+          "from": "Strasbourg",
+          "to": "Metz",
+          "departure": "09:49",
+          "arrival": "11:24"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "88839",
+          "from": "Metz",
+          "to": "Sarrebruck",
+          "departure": "12:38",
+          "arrival": "13:40"
+        }
+      ]
+    },
+    {
+      "origin": "saarbrucken",
+      "destination": "haguenau",
+      "sha256": "64ded1a54cd37d06f29f405db0fe35657c08c505055b441b1a91202094b1df88",
+      "index": 2,
+      "minutes": 262,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "004116",
+          "from": "Saarbrücken Hbf",
+          "to": "Neustadt, Hauptbahnhof",
+          "departure": "16:47",
+          "arrival": "17:58"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "081431",
+          "from": "Neustadt, Hauptbahnhof",
+          "to": "Wissembourg, Bahnhof",
+          "departure": "18:36",
+          "arrival": "19:26"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "830663",
+          "from": "Wissembourg",
+          "to": "Haguenau",
+          "departure": "20:37",
+          "arrival": "21:09"
+        }
+      ]
+    },
+    {
+      "origin": "saverne",
+      "destination": "saarbrucken",
+      "sha256": "af0f1b3eb3b918c2f74226eed89b77d736f1f94adad8f18fbae0cd3be28d7d89",
+      "index": 2,
+      "minutes": 205,
+      "role": "base_to_destination",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "830320",
+          "from": "Saverne",
+          "to": "Metz",
+          "departure": "10:15",
+          "arrival": "11:24"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "88839",
+          "from": "Metz",
+          "to": "Sarrebruck",
+          "departure": "12:38",
+          "arrival": "13:40"
+        }
+      ]
+    },
+    {
+      "origin": "saarbrucken",
+      "destination": "saverne",
+      "sha256": "636000d2ce48e8b4c1602b8c0063c96d7db4bb2cf3f60bfe125af60263403ceb",
+      "index": 2,
+      "minutes": 368,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "9584",
+          "from": "Sarrebruck",
+          "to": "Paris Est",
+          "departure": "16:07",
+          "arrival": "18:06"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "2583",
+          "from": "Paris Est",
+          "to": "Saverne",
+          "departure": "19:24",
+          "arrival": "22:15"
+        }
+      ]
+    },
+    {
+      "origin": "selestat",
+      "destination": "haguenau",
+      "sha256": "55a5a5d228d2adea575c03c4b1a1897f6713df7733cd2d773f6c1c950b899c82",
+      "index": 0,
+      "minutes": 70,
+      "role": "base_to_destination",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "832352",
+          "from": "Sélestat",
+          "to": "Strasbourg",
+          "departure": "07:38",
+          "arrival": "08:04"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "830648",
+          "from": "Strasbourg",
+          "to": "Haguenau",
+          "departure": "08:27",
+          "arrival": "08:48"
+        }
+      ]
+    },
+    {
+      "origin": "haguenau",
+      "destination": "selestat",
+      "sha256": "42c9e11680f6ccb923dd4c864e4a796fc4304f7cadb9c6d6000766313ee85bed",
+      "index": 3,
+      "minutes": 75,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "830659",
+          "from": "Haguenau",
+          "to": "Strasbourg",
+          "departure": "17:24",
+          "arrival": "17:46"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96281",
+          "from": "Strasbourg",
+          "to": "Sélestat",
+          "departure": "18:21",
+          "arrival": "18:39"
+        }
+      ]
+    },
+    {
+      "origin": "baden_baden",
+      "destination": "kehl",
+      "sha256": "45e41b0fb322e46e802d565db77f1010d118d691435da2ace3dba9e9d697d784",
+      "index": 2,
+      "minutes": 34,
+      "role": "base_to_destination",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "015818",
+          "from": "Baden-Baden",
+          "to": "Kehl Bahnhof",
+          "departure": "08:18",
+          "arrival": "08:52"
+        }
+      ]
+    },
+    {
+      "origin": "karlsruhe",
+      "destination": "kehl",
+      "sha256": "5078bb057ec7b0cd260eddee69c48860ab8071e040da943d1d1f58bc2408542f",
+      "index": 1,
+      "minutes": 63,
+      "role": "base_to_destination",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "015818",
+          "from": "Karlsruhe Hauptbahnhof",
+          "to": "Kehl Bahnhof",
+          "departure": "07:49",
+          "arrival": "08:52"
+        }
+      ]
+    },
+    {
+      "origin": "thionville",
+      "destination": "trier",
+      "sha256": "fe57977d2c15afa42135d585f2fb70b091408da278daa30ccde3f49871666937",
+      "index": 0,
+      "minutes": 70,
+      "role": "base_to_destination",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "86392",
+          "from": "Thionville",
+          "to": "Trèves",
+          "departure": "09:08",
+          "arrival": "10:18"
+        }
+      ]
+    },
+    {
+      "origin": "trier",
+      "destination": "thionville",
+      "sha256": "d30e3037b256dde4e5f3bf880057a22732ca6fd989bdc07057d648b461e62bdb",
+      "index": 0,
+      "minutes": 125,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "05116",
+          "from": "Trier, Hauptbahnhof",
+          "to": "Luxembourg, Gare Centrale",
+          "departure": "15:36",
+          "arrival": "16:23"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "88753",
+          "from": "Luxembourg",
+          "to": "Thionville",
+          "departure": "17:15",
+          "arrival": "17:41"
+        }
+      ]
+    },
+    {
+      "origin": "arlon",
+      "destination": "thionville",
+      "sha256": "4f5f02ab6e06480aa7a73fe2a304cc4e1b607fafea3f158bee257cb6c13db46a",
+      "index": 2,
+      "minutes": 72,
+      "role": "destination_to_base",
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "02113",
+          "from": "Arlon, Gare",
+          "to": "Luxembourg, Gare Centrale",
+          "departure": "16:29",
+          "arrival": "16:49"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "88753",
+          "from": "Luxembourg",
+          "to": "Thionville",
+          "departure": "17:15",
+          "arrival": "17:41"
+        }
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "origin": "thionville",
+      "destination": "trier",
+      "index": 1,
+      "minutes": 125,
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "88758",
+          "from": "Thionville",
+          "to": "Luxembourg",
+          "departure": "10:18",
+          "arrival": "10:45"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "05117",
+          "from": "Luxembourg, Gare Centrale",
+          "to": "Trier, Hauptbahnhof",
+          "departure": "11:33",
+          "arrival": "12:23"
+        }
+      ]
+    },
+    {
+      "origin": "saarbrucken",
+      "destination": "saverne",
+      "index": 1,
+      "minutes": 184,
+      "legs": [
+        {
+          "mode": "TRAM",
+          "service": "87219",
+          "from": "Sarrebruck",
+          "to": "Sarreguemines",
+          "departure": "15:10",
+          "arrival": "15:40"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "830929",
+          "from": "Sarreguemines",
+          "to": "Strasbourg",
+          "departure": "16:07",
+          "arrival": "17:25"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "830332",
+          "from": "Strasbourg",
+          "to": "Saverne",
+          "departure": "17:49",
+          "arrival": "18:14"
+        }
+      ]
+    },
+    {
+      "origin": "saarbrucken",
+      "destination": "haguenau",
+      "index": 0,
+      "minutes": 199,
+      "legs": [
+        {
+          "mode": "TRAM",
+          "service": "87219",
+          "from": "Sarrebruck",
+          "to": "Sarreguemines",
+          "departure": "15:10",
+          "arrival": "15:40"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "830929",
+          "from": "Sarreguemines",
+          "to": "Strasbourg",
+          "departure": "16:07",
+          "arrival": "17:25"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "830658",
+          "from": "Strasbourg",
+          "to": "Haguenau",
+          "departure": "18:08",
+          "arrival": "18:29"
+        }
+      ]
+    },
+    {
+      "origin": "saverne",
+      "destination": "saarbrucken",
+      "index": 1,
+      "minutes": 206,
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "832055",
+          "from": "Saverne",
+          "to": "Mommenheim",
+          "departure": "08:19",
+          "arrival": "08:43"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "86390",
+          "from": "Mommenheim",
+          "to": "Sarreguemines",
+          "departure": "09:04",
+          "arrival": "10:05"
+        },
+        {
+          "mode": "TRAM",
+          "service": "87188",
+          "from": "Sarreguemines",
+          "to": "Sarrebruck",
+          "departure": "11:16",
+          "arrival": "11:45"
+        }
+      ]
+    }
+  ]
+}

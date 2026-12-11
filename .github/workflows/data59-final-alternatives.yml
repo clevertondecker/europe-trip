@@ -1,0 +1,28 @@
+name: DATA59 final alternatives
+on:
+  push:
+    branches: [data59-transitous-lote3]
+    paths:
+      - 'tools/data59_final_alternatives.py'
+      - '.github/workflows/data59-final-alternatives.yml'
+permissions:
+  contents: read
+jobs:
+  sources:
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, germany_regional]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data59_final_alternatives --feed "${{ matrix.feed }}" --output "final-${{ matrix.feed }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data59-final-${{ matrix.feed }}
+          path: final-${{ matrix.feed }}.json
+          if-no-files-found: error
