@@ -7,6 +7,7 @@ from rec10_recommendation_policy import usable_time, time_evidence_disputed, sel
 from data25_priority_rail_model import RESEARCH_BASE_IDS
 from base_research_expanded_model import load_research
 from trip01_supplemental_discovery import build_exploration_discovery
+from directed_outing_evidence_model import pair as directed_pair, qualified as qualified_direction
 
 
 def build_coverage_view(*, research=None, discovery=None, projection_options=None):
@@ -14,6 +15,15 @@ def build_coverage_view(*, research=None, discovery=None, projection_options=Non
     discovery = build_exploration_discovery() if discovery is None else discovery
     coverage = rail_coverage(research=research, discovery=discovery,
                              projection_options=projection_options)
+    # REC12C already owns sparse recovery outside the canonical outbound matrix.
+    # Ask it only for exact reverse directions not already represented there.
+    from rec12c_grouped_outings_model import recover_directed_references
+    matrix_keys = {directed_pair(*key) for key in coverage["pairs"]}
+    outside = {directed_pair(dest, base) for (base, dest), value in coverage["pairs"].items()
+               if value["cell"]["category"] != "local"
+               and directed_pair(dest, base) not in matrix_keys}
+    coverage["recovered_returns"] = recover_directed_references(
+        outside, projection_options=projection_options or {})
     view = project_coverage_view(
         coverage,
         {row["id"]: row["name"] for row in research["cities"]},
@@ -23,6 +33,7 @@ def build_coverage_view(*, research=None, discovery=None, projection_options=Non
     view["pairs"] = coverage["pairs"]
     # Keep exact directed evidence available across filtered scopes.
     view["reverse_pairs"] = coverage["pairs"]
+    view["recovered_returns"] = coverage["recovered_returns"]
     return view
 
 
@@ -69,27 +80,42 @@ def research_baseline(view):
                "integral_option": deepcopy(option),
                "mode": "rail" if state == "usable_rail" else (option[1].get("mode") or option[0]) if option else None,
                "gap_reason": ("divergent_or_incomplete_evidence" if state == "inconclusive" else "no_qualified_reference" if state == "gap" else None),
-               "return_matrix_state": reverse_matrix_state(view.get("reverse_pairs", view["pairs"]), base, dest, cell),
+               "return_state": reverse_evidence_state(view.get("reverse_pairs", view["pairs"]), base, dest, cell, view.get("recovered_returns")),
+               "return_reference": return_reference(view, base, dest),
                "needs_research": state in ("inconclusive", "gap")}
 
 
-def reverse_matrix_state(pairs, base, dest, cell):
-    """A return reference requires an independently projected reverse cell."""
+def reverse_evidence_state(pairs, base, dest, cell, recovered=None):
+    """Independent reverse matrix cell or exact sparse REC12C recovery."""
     if cell["category"] == "local":
         return "local"
     reverse = pairs.get((dest, base))
-    if reverse is None:
+    if reverse is not None:
+        state = integral_coverage_state(reverse["cell"])
+        return "inconclusive" if state == "local" else state
+    ref = (recovered or {}).get(directed_pair(dest, base))
+    if ref is None:
         return "not_assessed"
-    state = integral_coverage_state(reverse["cell"])
-    return "inconclusive" if state == "local" else state
+    if qualified_direction(ref):
+        return "usable_rail" if ref.get("mode") == "rail" and ref.get("scope") != "integral_option_not_rail_minimum" else "usable_integral"
+    return "inconclusive" if ref.get("evidence_present") else "gap"
 
 
-def direction_counts(pairs, reverse_pairs):
-    """Limited to independent directions in DATA24, not actual weekend viability."""
+def return_reference(view, base, dest):
+    reverse = view.get("reverse_pairs", view["pairs"]).get((dest, base))
+    if reverse is not None:
+        cell = reverse["cell"]
+        return {"matrix": True, "rail": _documentary_detail(cell, reverse["row"]),
+                "integral_option": deepcopy(select_integral_option(cell)),
+                "state": integral_coverage_state(cell)}
+    return deepcopy(view.get("recovered_returns", {}).get(directed_pair(dest, base)))
+
+def direction_counts(pairs, reverse_pairs, recovered=None):
+    """Independent directional evidence, not actual weekend viability."""
     counts = {"return_assessed": 0, "return_usable": 0, "return_not_assessed": 0,
               "return_inconclusive": 0, "return_gap": 0, "bilateral_usable": 0}
     for (base, dest), pair in pairs.items():
-        state = reverse_matrix_state(reverse_pairs, base, dest, pair["cell"])
+        state = reverse_evidence_state(reverse_pairs, base, dest, pair["cell"], recovered)
         if state == "local":
             continue
         if state == "not_assessed":
@@ -113,6 +139,7 @@ def project_coverage_view(coverage, base_names, destination_names):
     destination_ids = coverage["destination_ids"]
     pairs = coverage["pairs"]
     reverse_pairs = coverage.get("reverse_pairs", pairs)
+    recovered = coverage.get("recovered_returns", {})
     by_base = {base: [] for base in base_ids}
     by_destination = {dest: [] for dest in destination_ids}
     for (base, dest), pair in pairs.items():
@@ -129,7 +156,7 @@ def project_coverage_view(coverage, base_names, destination_names):
                 **integral_counts(pairs[(ident, key) if by_origin else (key, ident)]["cell"] for key, _ in entries),
                 **direction_counts({k: pairs[k] for k in
                                     ((ident, key) if by_origin else (key, ident) for key, _ in entries)},
-                                   reverse_pairs),
+                                   reverse_pairs, recovered),
                 "missing_names": sorted(
                     (counterpart_names[key] for key, category in entries
                      if category == "no_time"), key=str.casefold),
@@ -142,7 +169,7 @@ def project_coverage_view(coverage, base_names, destination_names):
         "destination_count": len(destination_ids),
         "global": dict(coverage["global"]),
         "integral_global": integral_counts(p["cell"] for p in pairs.values()),
-        "direction_global": direction_counts(pairs, reverse_pairs),
+        "direction_global": direction_counts(pairs, reverse_pairs, recovered),
         "priority": coverage_counts(
             category for base in priority for _, category in by_base[base]),
         "priority_ids": sorted(priority),
@@ -153,7 +180,7 @@ def project_coverage_view(coverage, base_names, destination_names):
 
 INTEGRAL_LABELS = {"local": "Local", "usable_rail": "Ferrovia utilizável",
                    "usable_integral": "Alternativa integral", "inconclusive": "Divergente ou inconclusiva",
-                   "gap": "Lacuna efetiva", "not_assessed": "Fora da matriz inversa"}
+                   "gap": "Lacuna efetiva", "not_assessed": "Sentido ainda não avaliado"}
 SORT_OPTIONS = ("Nome", "Mais lacunas", "Menor cobertura", "Mais lacunas efetivas", "Menor cobertura utilizável")
 STATUS_OPTIONS = {
     "Sem tempo pesquisado": "no_time",
@@ -213,7 +240,8 @@ def connection_rows(view, axis, ident, status="Sem tempo pesquisado"):
             "category": category, "label": cell["label"],
             "integral_state": state,
             "disputed": bool(time_evidence_disputed(cell) or cell.get("contradiction_confirmed")),
-            "return_matrix_state": reverse_matrix_state(view.get("reverse_pairs", view["pairs"]), base, dest, cell),
+            "return_state": reverse_evidence_state(view.get("reverse_pairs", view["pairs"]), base, dest, cell, view.get("recovered_returns")),
+            "return_reference": return_reference(view, base, dest),
             "integral_option": deepcopy(select_integral_option(cell)) if state == "usable_integral" else None,
             **_documentary_detail(cell, raw),
         })
@@ -292,7 +320,7 @@ def main():
     view = build_coverage_view(projection_options=current_projection_options())
     print(json.dumps({"direction": "outbound", "documentary": view["global"],
                       "qualified": view["integral_global"],
-                      "independent_reverse_matrix": view["direction_global"],
+                      "independent_return_evidence": view["direction_global"],
                       "by_base": view["bases"], "by_destination": view["destinations"],
                       "pairs": list(research_baseline(view))}, ensure_ascii=False, indent=2))
 
