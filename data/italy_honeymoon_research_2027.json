@@ -956,15 +956,20 @@
             ],
             "duration_status": "editorial_assumption",
             "effort": "medium",
-            "planning": "Confira ingresso e horário se entrar; alternativa exterior mais leve.",
-            "source_url": "https://www.turismoroma.it/en/itineraries/rome-four-days-four-faces-eternal-city",
-            "source_kind": "official_tourism",
-            "checked_at": "2026-12-06",
-            "published": null,
-            "advertised_eur": null,
+            "planning": "Confira ingresso e horário se entrar; alternativa exterior mais leve. Ingresso interior anunciado €18; não incluir automaticamente sem escolher o interior.",
+            "source_url": "https://direzionemuseiroma.cultura.gov.it/en/museo-nazionale-di-castel-santangelo/",
+            "source_kind": "operator",
+            "checked_at": "2026-12-11",
+            "published": "Ingresso inteiro interior €18 desde 01/07/2026; visita exterior é alternativa.",
+            "advertised_eur": {
+              "amount": 18,
+              "unit": "person",
+              "from": false,
+              "conditions": "Somente visita ao interior; a atividade também permite passeio exterior sem ingresso."
+            },
             "price_ref": null,
             "valid_for_2027": false,
-            "cost_kind": "unknown"
+            "cost_kind": "published"
           }
         }
       ],
@@ -1055,15 +1060,19 @@
             ],
             "duration_status": "editorial_assumption",
             "effort": "medium",
-            "planning": "Subida a pé; conferir horários, acesso e preço.",
-            "source_url": "https://www.visitamalfi.info/en/poi/paper-museum/",
-            "source_kind": "official_tourism",
-            "checked_at": "2026-12-06",
-            "published": null,
-            "advertised_eur": null,
+            "planning": "Subida a pé; conferir horários, acesso e preço. Referência: visita autoguiada; confirmar tarifa 2027. Visita guiada/experiência em papel não incluídas.",
+            "source_url": "https://www.museodellacarta.it/prodotto/ingresso-intero/",
+            "source_kind": "operator",
+            "checked_at": "2026-12-11",
+            "published": "Ingresso standard adulto €4,50, visita autoguiada; ingresso infantil €3. Visitas guiadas são alternativas.",
+            "advertised_eur": {
+              "amount": 4.5,
+              "unit": "person",
+              "from": false
+            },
             "price_ref": null,
             "valid_for_2027": false,
-            "cost_kind": "unknown"
+            "cost_kind": "published"
           }
         },
         {
@@ -1573,15 +1582,20 @@
             ],
             "duration_status": "editorial_assumption",
             "effort": "low",
-            "planning": "Horário, ingresso e acessibilidade a revalidar.",
-            "source_url": "https://www.italia.it/en/campania/salerno/minori",
-            "source_kind": "official_tourism",
-            "checked_at": "2026-12-06",
-            "published": null,
-            "advertised_eur": null,
+            "planning": "Horário, ingresso e acessibilidade a revalidar. Não presumir visita possível: fechamento para restauração ainda consta na página oficial.",
+            "source_url": "https://cultura.gov.it/luogo/villa-romana-antiquarium-di-minori",
+            "source_kind": "operator",
+            "checked_at": "2026-12-11",
+            "published": "Fechado temporariamente desde 25/08/2025; página oficial anuncia ingresso inteiro €6, sem reabertura confirmada.",
+            "advertised_eur": {
+              "amount": 6,
+              "unit": "person",
+              "from": false,
+              "conditions": "Referência contextual; local temporariamente fechado, reabertura e tarifa de 2027 desconhecidas."
+            },
             "price_ref": null,
             "valid_for_2027": false,
-            "cost_kind": "unknown"
+            "cost_kind": "published"
           }
         },
         {
