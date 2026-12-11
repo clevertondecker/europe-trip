@@ -471,6 +471,17 @@
       "source_url": "https://www.assistcard.com/br/faq",
       "checked_at": "2026-12-08",
       "conditions": "Voucher e apólice contêm condições e coberturas contratadas; não usar promoções de até 30 dias para viagem de 70–75 dias. Cotação longa específica e condições de repatriação, franquia e trabalho remoto pendentes."
+    },
+    {
+      "id": "sulamerica_90d_context",
+      "name": "Sul América Internacional 60 Europa — referência de 90 dias",
+      "category": "insurance",
+      "currency": "BRL",
+      "amount": 4549.17,
+      "unit": "person_90_days",
+      "source_url": "https://passagens.dev/seguro-viagem/plano/sul-america_internacional-60-europa-ate-90-anos",
+      "checked_at": "2026-12-11",
+      "conditions": "Fonte secundária com captura de 22/11/2026 do comparador Real Seguro Viagem: preço integral sem desconto de Pix; para 60 dias, a mesma tabela mostra R$ 3.445,59 por pessoa. Cobertura anunciada US$60 mil médica e US$30 mil regresso sanitário, sem comprovação das condições contratuais para o casal/trabalho remoto. Não interpolar preços nem incluir automaticamente; datas e duração efetiva 2027 não cotadas."
     }
   ]
 }
