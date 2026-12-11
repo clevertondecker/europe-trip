@@ -9,20 +9,32 @@ from data26a_housing_evidence_model import (
 from ux132c2_living_coverage_model import build_living_view, scope_rows, documented_housing_counts
 
 
+DATA55_IDS = {"selestat:patisser-momo", "selestat:capucins",
+              "saverne:o-sohno", "saverne:coeur-de-ville", "saverne:cesar"}
+
+
 class HousingCandidateTests(unittest.TestCase):
     def test_candidates_do_not_count_as_quotes(self):
         data = load_housing_observations()
         result = project_housing_candidates(data)
-        self.assertEqual(result["documentary_candidates"], 15)
-        self.assertEqual(len(result["by_base"]), 5)
-        self.assertTrue(all(len(rows) == 3 for rows in result["by_base"].values()))
+        new = [c for c in data["candidates"] if c["id"] in DATA55_IDS]
+        historical = [c for c in data["candidates"] if c["id"] not in DATA55_IDS]
+        self.assertEqual({c["id"] for c in new}, DATA55_IDS)
+        self.assertEqual(len(historical), 15)
+        baseline = project_housing_candidates({**data, "candidates": historical})
+        self.assertEqual(len(baseline["by_base"]), 5)
+        self.assertTrue(all(len(rows) == 3 for rows in baseline["by_base"].values()))
+        self.assertEqual(result["documentary_candidates"], 20)
+        self.assertEqual(len(result["by_base"]["selestat"]), 2)
+        self.assertEqual(len(result["by_base"]["saverne"]), 3)
+        self.assertTrue(all(c["status"] == "preliminary" for c in new))
         self.assertEqual(result["complete_quotes_from_candidates"], 0)
         self.assertEqual(project_housing_observations(data)["documented"], len(data["quotes"]))
         rows = scope_rows(build_living_view())
         self.assertEqual(sum(len(r["housing_candidates"]) for r in rows), 15)
         self.assertEqual(documented_housing_counts(rows)["with_documented_quotes"], 0)
         self.assertTrue(all(r["remote_work"]["residential_internet_2027"] is None for r in rows))
-        self.assertEqual(sum(c["status"] == "preliminary" for c in data["candidates"]), 1)
+        self.assertEqual(sum(c["status"] == "preliminary" for c in historical), 1)
 
     def test_cannot_promote_candidates_to_confirmations(self):
         data = load_housing_observations()
@@ -66,6 +78,6 @@ class HousingCandidateTests(unittest.TestCase):
             view = build_living_view(housing_observations=data)
             self.assertEqual(validate.call_count, 1)
         self.assertEqual(data, original)
-        self.assertEqual(result["candidates"]["documentary_candidates"], 15)
+        self.assertEqual(result["candidates"]["documentary_candidates"], 20)
         self.assertTrue(all(r["housing_candidate_window"] == data["hypothetical_window"]
                             for r in scope_rows(view)))
