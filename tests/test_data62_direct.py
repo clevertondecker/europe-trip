@@ -7,7 +7,7 @@ from rec06_base_research_model import _validate_source_crosscheck, _validate_exp
 
 class Data62DirectTests(unittest.TestCase):
     def test_exact_reviewed_services(self):
-        expected = {"data62-direct-epernay-reims": 34, "data62-direct-paris-reims": 46, "data62-direct-saverne-nancy": 59}
+        expected = {"data62-direct-epernay-reims": 34, "data62-direct-paris-reims": 46, "data62-direct-saverne-nancy": 59, "data62-direct-beaune-dijon": 18}
         self.assertEqual(set(REVIEWS), set(expected))
         for review_id, minutes in expected.items():
             row = build_row(review_id)
