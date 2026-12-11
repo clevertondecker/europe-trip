@@ -26,6 +26,13 @@
           "period": "Condições consultadas 06/12/2026",
           "detail": "FCO → Termini sem paradas: 32 min; €14 por pessoa, frequência usual 15 min (algumas faixas 30 min). Estação interna do aeroporto; malas grandes sem suplemento no trem.",
           "valid_for_2027": false
+        },
+        {
+          "source_url": "https://romamobilita.it/muoversi-a-roma/taxi/",
+          "checked_at": "2026-12-11",
+          "period": "Tarifa municipal publicada, atualização 14/07/2026",
+          "detail": "Táxi oficial de Roma FCO ↔ dentro das Muralhas Aurelianas: €55 por veículo, suplementos incluídos; alternativa ao Leonardo Express, não somar ambos. Fora da zona, preço distinto; data e atribuição a Itália ou aéreo pendentes.",
+          "valid_for_2027": false
         }
       ],
       "base_ids": [
@@ -210,6 +217,13 @@
           "checked_at": "2026-12-06",
           "period": "14/09–01/11/2026",
           "detail": "Quadro XV inclui Scala–Ravello–Amalfi em ambos sentidos. Horários variam por dia; acesso ao jardim e espera não incluídos. Tarifa não verificada.",
+          "valid_for_2027": false
+        },
+        {
+          "source_url": "https://sitasudtrasporti.it/campania/biglietti-e-abbonamenti",
+          "checked_at": "2026-12-11",
+          "period": "Passe anunciado; validade de 24h da primeira validação",
+          "detail": "COSTIERASITA €10 por adulto, €20 para dois; ônibus SITA na área costeira incluindo Maiori, Minori, Amalfi e Ravello. Alternativa para dia com ônibus; não inclui ferry nem garante serviço de 2027.",
           "valid_for_2027": false
         }
       ],
