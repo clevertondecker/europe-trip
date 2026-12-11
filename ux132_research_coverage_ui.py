@@ -4,7 +4,7 @@ import streamlit as st
 
 from ux132_research_coverage_model import (
     connection_rows, filter_coverage_rows,
-    SORT_OPTIONS, STATUS_OPTIONS,
+    SORT_OPTIONS, STATUS_OPTIONS, INTEGRAL_LABELS,
 )
 from rail_reference_projection_model import format_minutes
 from ux_widget_state import widget_state, navigation_widget_state
@@ -22,6 +22,11 @@ def _table(rows):
     return [{
         "Cidade": r["name"],
         "Cobertura": r["fraction"] * 100 if r["fraction"] is not None else None,
+        "Utilizável": r["usable_fraction"] * 100 if r["usable_fraction"] is not None else None,
+        "Ferrovia utilizável": r["usable_rail"],
+        "Alternativa integral": r["usable_integral"],
+        "Inconclusivas": r["inconclusive"],
+        "Lacunas efetivas": r["gap"],
         "Com tempo": r["timed"],
         "Elegíveis": r["eligible"],
         "Históricos": r["historical"],
@@ -54,8 +59,11 @@ def render_rail_coverage(*, view):
                              **widget_state("ux132_sort_" + axis, SORT_OPTIONS[0], lambda v: v in SORT_OPTIONS))
     gaps_only = st.checkbox("Somente cidades com lacunas de tempo",
                             **widget_state("ux132_only_gaps_" + axis, False, lambda v: isinstance(v, bool)))
+    effective_only = st.checkbox("Somente lacunas efetivas", **widget_state("ux139_effective_gaps_" + axis, False, lambda v: isinstance(v, bool)))
     total = len(rows)
     rows = filter_coverage_rows(rows, query=query, gaps_only=gaps_only, sort=order)
+    if effective_only:
+        rows = [r for r in rows if r["gap"] > 0]
     st.caption(f'{len(rows)} de {total} cidades no recorte. Os filtros não alteram os '
                "indicadores do recorte. Cobertura não indica a melhor cidade.")
     if not rows:
@@ -63,7 +71,8 @@ def render_rail_coverage(*, view):
         return
     st.dataframe(_table(rows), hide_index=True, width="stretch",
                  column_config={"Cobertura": st.column_config.ProgressColumn(
-                     "Cobertura", min_value=0, max_value=100, format="%.1f%%")},
+                     "Ferrovia documentada", min_value=0, max_value=100, format="%.1f%%"),
+                     "Utilizável": st.column_config.ProgressColumn("Ida utilizável", min_value=0, max_value=100, format="%.1f%%")},
                  key="ux132_coverage_table_" + section)
     st.markdown("#### Detalhamento da cidade")
     detail_key = "ux132_detail_" + section
@@ -80,8 +89,9 @@ def render_rail_coverage(*, view):
         if row["fraction"] is not None:
             a.progress(row["fraction"])
         a.caption(f'{row["timed"]} de {row["eligible"]} conexões documentadas')
-        b.metric("Lacunas de pesquisa", row["missing"])
-        b.caption("Conexões sem tempo documentado")
+        b.metric("Cobertura de ida utilizável", _pct({"fraction": row["usable_fraction"]}))
+        b.caption(f'{row["usable_rail"]} ferroviárias · {row["usable_integral"]} integrais · {row["inconclusive"]} inconclusivas · {row["gap"]} lacunas efetivas')
+        b.caption(f'{row["missing"]} sem tempo ferroviário documentado; não são necessariamente lacunas reais.')
         st.divider()
         st.markdown("#### Conexões e lacunas de pesquisa")
         status = st.selectbox("Tipo de evidência", list(STATUS_OPTIONS),
@@ -97,12 +107,12 @@ def render_rail_coverage(*, view):
             label = "Destino" if axis == "bases" else "Origem"
             if status == "Sem tempo pesquisado":
                 # Keep the original compact gap table as the default.
-                table = [{label: c[counterpart], "Pendência": c["label"]}
+                table = [{label: c[counterpart], "Pendência": c["label"], "Estado": INTEGRAL_LABELS[c["integral_state"]]}
                          for c in connections]
                 config = None
             else:
                 table = [{
-                    label: c[counterpart], "Evidência": c["label"],
+                    label: c[counterpart], "Evidência": c["label"], "Estado": INTEGRAL_LABELS[c["integral_state"]],
                     "Fonte": c["source_url"],
                 } for c in connections]
                 config = {"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")}
@@ -111,7 +121,7 @@ def render_rail_coverage(*, view):
             target = st.session_state.pop("ux133a_pending_rail_target", None)
             timed = { (c["destination_id"] if axis == "bases" else c["base_id"]): c
                       for c in connections if c["category"] in ("historical", "reference_only")
-                      or c.get("quality_review") or c.get("rec06_reference")
+                      or c.get("quality_review") or c.get("rec06_reference") or c.get("integral_option")
                       or target == (c["base_id"], c["destination_id"]) }
             # A pending pair without a source must remain selectable, not silently
             # jump to the first documented connection.
@@ -132,6 +142,14 @@ def render_rail_coverage(*, view):
                     c = timed[chosen]
                     st.write(f'**{c["origin"]} → {c["destination"]}**')
                     st.write(c["label"])
+                    st.write(INTEGRAL_LABELS[c["integral_state"]])
+                    if c["disputed"]:
+                        st.caption("Há ressalva na evidência ferroviária; não equivale a confirmação de operação.")
+                    if c["integral_option"]:
+                        _, option = c["integral_option"]
+                        st.write("Alternativa integral: " + format_minutes(option["duration_min"]))
+                        if option.get("source_url"):
+                            st.link_button("Fonte da alternativa integral", option["source_url"])
                     st.caption("Data registrada: " + str(c["source_date"] or "Não informada"))
                     if c["source_url"]:
                         st.link_button("Abrir fonte do mínimo exibido", c["source_url"])
