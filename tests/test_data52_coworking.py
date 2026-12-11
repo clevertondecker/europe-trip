@@ -9,6 +9,9 @@ class Data52CoworkingTest(TestCase):
         self.assertEqual(len(coworking_alternatives(data, "strasbourg")), 3)
         self.assertTrue(all(r["late_work_compatible"] for r in coworking_alternatives(data, "strasbourg")))
         self.assertFalse(any(r["late_work_compatible"] for r in coworking_alternatives(data, "mulhouse")))
+        self.assertEqual(len(coworking_alternatives(data, "selestat")), 1)
+        self.assertFalse(coworking_alternatives(data, "selestat")[0]["late_work_compatible"])
+        self.assertEqual(coworking_alternatives(data, "selestat")[0]["price_eur"], 140)
         for row in data["coworking_alternatives"]:
             self.assertFalse(row["verified_2027"] or row["two_person_remote_work_verified"])
         bad = deepcopy(data)

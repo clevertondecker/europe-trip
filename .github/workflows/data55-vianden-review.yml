@@ -1,0 +1,30 @@
+name: DATA55 review Vianden connection margin
+on:
+  push:
+    branches: [data55-selestat-saverne]
+    paths:
+      - 'tools/data55_vianden_review.py'
+      - '.github/workflows/data55-vianden-review.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48691506427
+          pattern: data55-final-*
+          path: inputs
+      - run: python -m tools.data55_vianden_review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data55-vianden-reviewed-candidates
+          path: data55-vianden-reviewed-candidates.json

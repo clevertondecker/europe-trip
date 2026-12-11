@@ -1,0 +1,47 @@
+name: DATA55 final scoped gap collection
+on:
+  push:
+    branches: [data55-selestat-saverne]
+    paths:
+      - 'tools/data55_final_gap_scan.py'
+      - '.github/workflows/data55-final-gap-scan.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss, sncb, lu, fluo]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data55_final_gap_scan --feed "${{ matrix.feed }}" --output "data55-final-${{ matrix.feed }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data55-final-${{ matrix.feed }}
+          path: data55-final-${{ matrix.feed }}.json
+          if-no-files-found: error
+  join:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: data55-final-*
+          path: inputs
+      - run: python -m tools.data55_final_gap_scan --inputs inputs --output data55-final-candidates.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data55-final-candidates
+          path: data55-final-candidates.json
+          if-no-files-found: error
