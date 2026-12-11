@@ -83,8 +83,8 @@ def select_lodging(housing,city,start,nights):
     ranges remain alternatives; neither cheapest nor midpoint is selected.
     """
     candidates=lodging_candidates(housing,city,start,nights)
-    alternatives=[f'{o["id"]}: €{o["nightly_eur_min"]}–{o["nightly_eur_max"]}/noite'
-                  for _,o,_ in candidates]
+    alternatives=[f'{prop["name"]} ({o["id"]}): €{o["nightly_eur_min"]}–{o["nightly_eur_max"]}/noite'
+                  f' · {o["period"]} · café: {o["breakfast"]}' for prop,o,_ in candidates]
     if not candidates:
         return None,"Sem oferta de casal compatível com cidade, banheiro e janela."
     signatures=[(p["id"],o["room"],o["nightly_eur_min"],o["nightly_eur_max"],
@@ -109,8 +109,13 @@ def _component(rows,reason,*,complete=False):
         return {"amount_brl":None,"coverage":"unknown","evidence_kind":"unknown","reason":reason}
     total=sum((amount(x["amount_brl"]) for x in rows),Decimal(0))
     return {"amount_brl":float(total),"coverage":"complete" if complete else "partial",
-            "evidence_kind":"estimate","source":"ITA03 / FIN06C3 / FIN03B",
+            "evidence_kind":"published_price" if total==0 else "estimate",
+            "documented_free":total==0,"source":"ITA03 / FIN06C3 / FIN03B",
             "reason":reason,"provenance":rows}
+
+
+def _not_selected(reason):
+    return {"amount_brl":None,"coverage":"not_applicable","evidence_kind":"not_applicable","reason":reason}
 
 
 def _empty(plan,reason):
@@ -150,6 +155,7 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
     end=start+timedelta(days=days-1)
     rows={k:[] for k in ITALY_ESTIMATE_LABELS}
     lodging_notes=[]
+    lodging_choices=[]
     taxes_notes=[]
     included=0
     breakfast_unknown=False
@@ -165,9 +171,10 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
             breakfast_unknown=True
         else:
             prop,offer,ref=choice
+            lodging_choices.append(f"{city}: {prop['name']} ({nights} noites). "+reason)
             url=offer.get("source_url",prop["source_url"])
             rows["lodging"].append(_entry(offer["id"],url,prop["checked_at"],"couple_night",
-                offer["nightly_eur_min"],nights,fx,offer["period"],offer["conditions"]))
+                offer["nightly_eur_min"],nights,fx,offer["period"],offer["conditions"]+" · "+reason))
             if offer["breakfast"]=="included":
                 included+=nights
             elif offer["breakfast"]=="unknown":
@@ -202,17 +209,50 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
                 housing["checked_at"],"couple_day",profile[key],quantity,fx,
                 "hipótese editorial",housing["food_profile_status"]))
 
+    # Reuse the documented FIN06C3 editorial frequency (two BIT tickets per
+    # adult per Rome night), not the entire fixed Rome/Maiori example. No pass
+    # or card supplement is added for the same rides.
+    local_notes=["Roma: hipótese editorial FIN06C3 de duas viagens BIT por adulto/noite; "
+                 "quantidade real, passes, cartão e demais deslocamentos a validar."]
+    bit=next((x for x in housing.get("local_transport_evidence",[]) if
+              x["id"]=="rome_bit" and x["city"]=="rome" and x["unit"]=="person_ticket"),None)
+    if bit is not None and bit["amount_eur"]>0:
+        rows["local_transport"].append(_entry(bit["id"],bit["source_url"],bit["checked_at"],
+            bit["unit"],bit["amount_eur"],4*counts[0],fx,bit["period"],
+            bit["conditions"]+" · Frequência editorial FIN06C3, não escolha confirmada."))
+    else:
+        local_notes.append("Tarifa BIT compatível indisponível.")
+    transfer_notes=["Transição à França e conexão com aéreo sem atribuição confirmada."]
+    if counts[2]:
+        base=snapshot["coast_base_proposed"]
+        transfers=[x for x in housing.get("transfer_references",[]) if base in x["base_ids"]]
+        # The operator explicitly distinguishes station/airport from city-centre
+        # supplements. For a separate overnight in Naples, station drop-off is
+        # a transparent land-transfer hypothesis; no airport leg is counted.
+        if len(transfers)==1 and base in ("maiori","minori") and transfers[0]["name"].startswith("DT Service"):
+            x=transfers[0]
+            rows["intercity"].append(_entry("dt_service:"+base+":naples_station",x["source_url"],
+                x["checked_at"],"vehicle_oneway",x["eur_per_vehicle"],1,fx,
+                "referência sem data de viagem",
+                x["conditions"]+" · Hipótese: desembarque na estação de Nápoles; hotel/última milha pendentes."))
+            transfer_notes.append("Costa → estação de Nápoles: hipótese de transfer terrestre para pernoite distinto, sem trecho aéreo.")
+        else:
+            transfer_notes.append("Costa → Nápoles: tarifa ou zona/destino divergente; cotação pendente.")
+    else:
+        transfer_notes.append("Sem pernoite em Nápoles: saída costeira para aeroporto/França não atribuída.")
     # FIN03B determines the distinct tickets for the selected route/visits.
     # No airport sample is attributed without an explicit FIN03B decision.
     sample=ticket_sample(honeymoon,snapshot["variant"],snapshot=snapshot,visits=visits)
     prices={p["id"]:p for p in honeymoon["prices"]}
     ticket_pending=[]
+    taxes_ticket_pending=[]
     for item in sample["items"]:
         p=prices[item["id"]]
         if p["id"] in AIRPORT_TICKET_IDS:
             continue
         if not _ticket_period_matches(p,start,end) or p["unit"]=="person_each_way":
-            ticket_pending.append(p["id"]+": preço desde, período incompatível ou retorno não confirmado.")
+            pending=p["id"]+": preço desde, período incompatível ou retorno não confirmado."
+            (taxes_ticket_pending if p["category"]=="tax" else ticket_pending).append(pending)
             continue
         if p["category"]=="admission":
             category="attractions"
@@ -225,27 +265,60 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
         rows[category].append(_entry(p["id"],p["source_url"],p.get("retrieved_at",honeymoon["retrieved_at"]),
             p["unit"],p["eur_per_person"],2*UNITS[p["unit"]],fx,
             p.get("published_period",p.get("effective_from",p["status"])),p["notes"]))
-    # Other selected activities remain visible rather than assuming every
-    # advertised experience is equivalent to the selected variant/conditions.
+    # Use ITA02/ITA03 activity details only for actually selected activities,
+    # deduplicate FIN03B tickets and do not assume a shared/privative variant.
     selected={a for v in visits for a in v["attractions"]}
-    covered={"italy_rome__1":"colosseum_forum","italy_rome__2":"vatican_online",
-             "italy_rome__3":"pantheon","italy_pompeii__1":"pompeii_express"}
+    activity_index={a["id"]:a for place in honeymoon["itinerary_places"] for a in place["attractions"]}
     counted={x["reference_id"] for x in rows["attractions"]}
-    activity_pending=sorted(a for a in selected if covered.get(a) not in counted)
+    activity_pending=[]
+    for aid in sorted(selected):
+        activity=activity_index.get(aid)
+        if activity is None:
+            activity_pending.append(aid+": experiência fora do catálogo.")
+            continue
+        detail=activity.get("details") or {}
+        name=activity["name"]
+        if detail.get("price_ref") in counted:
+            continue
+        if detail.get("cost_kind")=="free_public_space" and detail.get("source_url"):
+            rows["attractions"].append(_entry(aid,detail["source_url"],detail["checked_at"],"public_access",
+                0,1,fx,"acesso público",detail["planning"]))
+            continue
+        q=detail.get("advertised_eur")
+        # A cooking class includes lunch; without an explicit meal assignment,
+        # adding its whole price would overlap the daily food provision.
+        if (q and not q["from"] and not detail.get("alternative_offers")
+                and not q.get("conditions") and detail.get("source_kind")=="operator"
+                and detail.get("category")!="Gastronomia" and q["unit"] in ("person","couple","boat")):
+            rows["attractions"].append(_entry(aid,detail["source_url"],detail["checked_at"],
+                q["unit"],q["amount"],2 if q["unit"]=="person" else 1,fx,
+                "preço anunciado, sem data específica",detail["planning"]))
+        else:
+            activity_pending.append(name+": confirmar preço, variante, condições ou sobreposição com alimentação.")
+    # Beach equipment is optional, not implicit in a selected beach visit;
+    # the 2025 municipal rate remains contextual until quantity/choice is known.
+    other_notes=["Bagagens, serviços de praia e demais despesas a validar."]
+    if any(activity_index.get(a,{}).get("details",{}).get("category")=="Praia" for a in selected):
+        other_notes.append("Equipamento de praia: referência municipal de Maiori 2025 é contextual; não inferir quantidade nem contratar serviço.")
+    if not selected:
+        attraction_component=_not_selected("Nenhuma experiência com ingresso selecionada; não representa custo zero da etapa.")
+    else:
+        attraction_component=_component(rows["attractions"],"Acessos/ingressos selecionados; "
+            +("; ".join(activity_pending) if activity_pending else "revalidar condições e disponibilidade"),
+            complete=not activity_pending)
     notes="; ".join(ticket_pending) or "Tarifas publicadas não são cotações 2027."
     components={
-        "lodging":_component(rows["lodging"],"; ".join(lodging_notes) or
-            "Diárias compatíveis, sem confirmação de disponibilidade 2027; taxas separadas.",
+        "lodging":_component(rows["lodging"],"; ".join(lodging_choices+lodging_notes)+
+            " · Sem confirmação de disponibilidade 2027; taxas separadas.",
             complete=not lodging_notes),
         "food":_component(rows["food"],f"Perfil editorial {profile_id}; {included} cafés incluídos deduzidos."
             +(" Inclusão de outros cafés ainda desconhecida." if breakfast_unknown else ""),
             complete=not breakfast_unknown and all(v is not None for v in meals.values())),
-        "intercity":_component(rows["intercity"],"Trechos entre hospedagens, demais preços e conexões pendentes. "+notes),
-        "local_transport":_component(rows["local_transport"],"Frequência urbana, última milha e retornos a validar. "+notes),
-        "attractions":_component(rows["attractions"],"Ingressos selecionados; adicionais não quantificados: "+
-            (", ".join(activity_pending) or "revalidar condições e disponibilidade")),
-        "taxes":_component(rows["taxes"],"; ".join(taxes_notes) or "Taxas e encargos de 2027 a validar."),
+        "intercity":_component(rows["intercity"],"Trechos entre hospedagens: "+"; ".join(transfer_notes)+". "+notes),
+        "local_transport":_component(rows["local_transport"],"; ".join(local_notes)+" Última milha e retornos a validar. "+notes),
+        "attractions":attraction_component,
+        "taxes":_component(rows["taxes"],"; ".join(taxes_notes+taxes_ticket_pending) or "Taxas e encargos de 2027 a validar."),
         "airport_transfer":_component([],"Traslados sem atribuição explícita entre Itália e aéreo; não duplicar."),
-        "other":_component([],"Bagagens, serviços de praia, experiências adicionais e demais despesas a validar."),
+        "other":_component([], " ".join(other_notes)),
     }
     return normalize_italy_estimate({"italy_days":days,"scope":italy_financial_scope(plan),"components":components})
