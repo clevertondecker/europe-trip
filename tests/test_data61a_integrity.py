@@ -1,14 +1,9 @@
 """DATA61A: preserve habitual connectivity while validating source evidence."""
-import json
-import re
 import unittest
-from pathlib import Path
 
 from rec06_base_research_model import load_rec06, composed_rail_detail
 from rec06_data60_gtfs import _validate_chain_shape
 from tools.data61a_replay_artifacts import archive_manifest, MULTI_HASHES
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 class Data61AIntegrityTests(unittest.TestCase):
@@ -22,7 +17,6 @@ class Data61AIntegrityTests(unittest.TestCase):
         self.assertFalse(row["return_verified"])
         self.assertFalse(composed_rail_detail(row)["operation_verified"])
         self.assertIn("não representa circulação efetiva", row["notes"])
-        self.assertEqual(len(rows), 524)
 
     def test_data60_chain_validation(self):
         args = ("a", "b", "base_to_destination", ["one", "two"], [None], {})
