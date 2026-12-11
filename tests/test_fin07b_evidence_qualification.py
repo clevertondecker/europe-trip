@@ -84,6 +84,25 @@ class EvidenceQualificationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 normalize_italy_estimate({**estimate,"contingency_pct":invalid})
 
+    def test_regular_intercity_replaces_promotional_floor_once(self):
+        from italy_honeymoon_model import flexible_proposal_snapshot
+        from unified_budget import italy_contingency
+        for variant,reference_id,expected in (
+                ("balanced","rome_salerno_ic_second",Decimal("384.30")),
+                ("experience","rome_salerno_ic_first",Decimal("522.90"))):
+            with self.subTest(variant=variant):
+                plan=plan_for(coast="minori")
+                plan["italy_proposal"]=flexible_proposal_snapshot(
+                    load_honeymoon(),variant,rome_nights=4,coast_nights=5,
+                    naples_nights=0,coast_base="minori",reset_editorial=True)
+                estimate=researched_italy_estimate(plan,6.3)
+                rows=estimate["components"]["intercity"]["provenance"]
+                self.assertNotIn("rome_salerno",{row["reference_id"] for row in rows})
+                matched=[row for row in rows if row["reference_id"]==reference_id]
+                self.assertEqual(len(matched),1)
+                self.assertEqual(Decimal(str(matched[0]["amount_brl"])),expected)
+                self.assertEqual(estimate["components"]["intercity"]["coverage"],"partial")
+
     def test_only_unconditional_selected_admission_is_quantified(self):
         plan = plan_for(coast="minori")
         plan["flexible_visits"] = [
