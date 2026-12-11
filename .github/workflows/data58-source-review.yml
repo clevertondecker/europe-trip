@@ -1,0 +1,29 @@
+name: DATA58 lot 2 source review
+on:
+  push:
+    branches: [data58-transitous-lote2]
+    paths:
+      - '.github/workflows/data58-source-review.yml'
+      - 'tools/data58_lot2_review.py'
+      - 'docs/audits/data58_transitous_lot2.json'
+permissions:
+  contents: read
+jobs:
+  sources:
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss, germany_regional]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data58_lot2_review --feed "${{ matrix.feed }}" --output "data58-${{ matrix.feed }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data58-${{ matrix.feed }}
+          path: data58-${{ matrix.feed }}.json
+          if-no-files-found: error

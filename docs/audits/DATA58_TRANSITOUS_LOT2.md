@@ -1,0 +1,6 @@
+# DATA58 — lote 2 Transitous
+ZIP data57-transitous-lote2-20261211-131234-73206.zip, SHA256 da8c9deb6c740f257a3af894757f034924e27244e47eb440916a4c35586aa85d. 20 HTTP 200, 83 itinerários, 42 no dia-alvo em 11 pares; 5 pares apenas posteriores/atravessando a madrugada, 4 sem itinerários. Originais retidos externamente. Baseline main c9f455c3ee5af5bf6a2060cb4016e644be994696, após DATA56 e DATA57.
+
+Seleção de uma alternativa por par com clocks no domingo 20/12/2026. Nove recortes ferroviários entre estações e dois candidatos multimodais (Reims/Arras→Dinan, linha 507). Não confundir ônibus urbano de acesso com trechos ferroviários, nem estações distintas. As duas opções mistas exigem confirmação da linha 507 e deslocamento entre Rennes e Place Pasteur. Saumur (5 pares) permanece pendente de pesquisa no dia correto; não interpretar resultados de outro dia como domingo. Oeschinensee (4 pares) requer acesso integral ao lago, não apenas Kandersteg. 
+
+Scanner reutiliza arquivos GTFS fixados e valida calendários, relógios e permissões. Os aliases são candidatos à identificação, não equivalência de estações. Nenhuma promoção automática, nenhuma consulta adicional Transitous. Ainda sem admissão no catálogo, preços, frequência, garantia operacional, mínimo geral ou confirmação 2027.
