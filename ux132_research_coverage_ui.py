@@ -27,9 +27,9 @@ def _table(rows):
         "Alternativa integral": r["usable_integral"],
         "Inconclusivas": r["inconclusive"],
         "Lacunas efetivas": r["gap"],
-        "Retorno utilizável (matriz)": r["return_usable"],
-        "Ambos os sentidos (matriz)": r["bilateral_usable"],
-        "Retorno fora da matriz": r["return_not_assessed"],
+        "Retorno utilizável": r["return_usable"],
+        "Ambos os sentidos": r["bilateral_usable"],
+        "Retorno não avaliado": r["return_not_assessed"],
         "Com tempo": r["timed"],
         "Elegíveis": r["eligible"],
         "Históricos": r["historical"],
@@ -41,7 +41,7 @@ def _table(rows):
 
 def render_rail_coverage(*, view):
     """Render detail from the already scoped canonical projection."""
-    st.caption("Local não entra no denominador. Retorno indica evidência direcional independente na matriz, não horário de volta ou última milha confirmados.")
+    st.caption("Local não entra no denominador. Retorno indica evidência direcional independente, não horário de volta ou última milha confirmados.")
     topic = st.selectbox("Detalhe de transporte", ("Conexões", "Tarifas e retornos"),
                          **widget_state("ux133a_rail_topic", "Conexões",
                                         lambda v: v in ("Conexões", "Tarifas e retornos")))
@@ -96,9 +96,9 @@ def render_rail_coverage(*, view):
         b.caption(f'{row["usable_rail"]} ferroviárias · {row["usable_integral"]} integrais · {row["inconclusive"]} inconclusivas · {row["gap"]} lacunas efetivas')
         b.caption(f'{row["missing"]} sem tempo ferroviário documentado; não são necessariamente lacunas reais.')
         direction = st.columns(2)
-        direction[0].metric("Retorno utilizável na matriz", f'{row["return_usable"]}/{row["eligible"]}' if row["eligible"] else "N/A")
-        direction[1].metric("Ambos os sentidos utilizáveis na matriz", f'{row["bilateral_usable"]}/{row["eligible"]}' if row["eligible"] else "N/A")
-        st.caption(f'{row["return_not_assessed"]} retornos fora da matriz inversa · {row["return_inconclusive"]} inconclusivos · {row["return_gap"]} lacunas. Fora da matriz não significa falta de toda evidência; consulte também amostras datadas em Tarifas e retornos.')
+        direction[0].metric("Retorno utilizável", f'{row["return_usable"]}/{row["eligible"]}' if row["eligible"] else "N/A")
+        direction[1].metric("Ambos os sentidos utilizáveis", f'{row["bilateral_usable"]}/{row["eligible"]}' if row["eligible"] else "N/A")
+        st.caption(f'{row["return_not_assessed"]} retornos não avaliados · {row["return_inconclusive"]} inconclusivos · {row["return_gap"]} lacunas. Não confirma horários de volta; consulte também amostras datadas em Tarifas e retornos.')
         st.divider()
         st.markdown("#### Conexões e lacunas de pesquisa")
         status = st.selectbox("Tipo de evidência", list(STATUS_OPTIONS),
@@ -150,7 +150,15 @@ def render_rail_coverage(*, view):
                     st.write(f'**{c["origin"]} → {c["destination"]}**')
                     st.write(c["label"])
                     st.write(INTEGRAL_LABELS[c["integral_state"]])
-                    st.caption("Retorno na matriz: " + INTEGRAL_LABELS[c["return_matrix_state"]])
+                    st.caption("Retorno: " + INTEGRAL_LABELS[c["return_state"]])
+                    ref = c.get("return_reference") or {}
+                    if ref.get("matrix"):
+                        option = ref.get("integral_option")
+                        source = option[1].get("source_url") if option else ref["rail"].get("source_url")
+                    else:
+                        source = ref.get("source_url")
+                    if source:
+                        st.link_button("Fonte da referência de retorno", source)
                     if c["disputed"]:
                         st.caption("Há ressalva na evidência ferroviária; não equivale a confirmação de operação.")
                     if c["integral_option"]:
