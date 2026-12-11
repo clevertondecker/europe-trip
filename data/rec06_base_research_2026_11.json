@@ -14072,34 +14072,6 @@
       "notes": "DATA56: amostra documental GTFS de domingo, horários e pontos exatos; sem garantia de mínimo, frequência, tarifa, operação ou validade em 2027. Identificadores técnicos GTFS não são números comerciais de serviço."
     },
     {
-      "base_id": "kehl",
-      "destination_id": "lorrach",
-      "direction_scope": "base_to_destination",
-      "mode": "rail",
-      "kind": "official_composed_rail_schedule",
-      "duration_kind": "composed_schedule_elapsed",
-      "duration_min": 229,
-      "average_min": null,
-      "price_range_eur": null,
-      "price_scope": null,
-      "source_url": "https://mobilitydatabase.org/feeds/gtfs/mdb-1089",
-      "checked_at": "2026-12-11",
-      "service_date": "2026-12-20",
-      "origin_station": "Kehl",
-      "destination_station": "Lörrach Hbf",
-      "composition_id": "data56-gtfs-kehl-lorrach-2026-12-20",
-      "service_sample": {
-        "date": "2026-12-20",
-        "departure_local": "09:09",
-        "arrival_local": "12:58",
-        "duration_min": 229,
-        "transfers": 2
-      },
-      "valid_for_2027": false,
-      "return_verified": false,
-      "notes": "DATA56: amostra documental GTFS de domingo, horários e pontos exatos; sem garantia de mínimo, frequência, tarifa, operação ou validade em 2027. Identificadores técnicos GTFS não são números comerciais de serviço."
-    },
-    {
       "base_id": "offenburg",
       "destination_id": "lorrach",
       "direction_scope": "base_to_destination",
