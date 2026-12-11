@@ -90,3 +90,13 @@ Fila expandida (23 pares, inclui divergência):
 ## Revisão de linhas regionais — 10/12/2026
 
 Run 48686959790 aprovado, job 149652129256; original SNCF artifact 16473623333. TER 830439, 96236, 835052: route_type 2, agency 1187, serviços 000010/000161/005460 com exceção positiva em 20/12/2026, sem templates de frequência, endpoints e permissões conferidos. Conexões usam os mesmos stop IDs; nenhuma regra retida. Admissões fechadas: Basel → Saverne 17:51–20:13 (142 min, espera 40); Belfort → Saverne 17:06–20:13 (187 min, esperas 36/40). Não escolher amostra de 161 min sem revisar suas próprias linhas. Não alterar Belfort → Sélestat existente. CI e projeção final pendentes.
+
+## Reaproveitamento e triagem complementar
+
+- Auditoria 48687177507 aprovada: expandido Sélestat 13/16 ida e 11/16 retorno; Saverne 13/16 ida e 9/16 retorno; fila 19 (9+10); imperdíveis 5/5 nas quatro direções.
+- Amsterdam→Saverne: Eurostar 9334 e TGV 9874 do DATA52, TER 835052 do DATA55, 10:10–20:13, 603 min, esperas 71/132. Mesmo domingo e mesma estação de Strasbourg; amostra não é mínimo nem confirmação operacional.
+- Saverne→Bruges: https://www.thetrainline.com/train-times/saverne-to-bruges-brugge, versão reaberta de 10/12/2026 (L129–158,197–211), mínimo 336 min, média 443 min; amostra 22/12 09:45–15:26, 341 min, 3 mudanças. Resumo comercial apenas, não valida retorno.
+- Freiburg→Saverne: https://www.horaires-de-trains.fr/horaires-Freiburg_Breisgau-Saverne.html (L402–437): 20/12 09:36–12:38, 182 min, espera em Mulhouse 26 min e Strasbourg 15 min. Não promover: segunda conexão abaixo da margem editorial. Não inferir outra composição.
+- Riquewihr→Sélestat: https://www.rome2rio.com/fr/Bus/Riquewihr/S%C3%A9lestat reaberta com domingo 23/08/2026 e amostras diretas 40 min. Fluo P810 não mostra horários na parada no snapshot atual (https://services.fluo.grandest.fr/fr/schedules/line/42466); não promover como retorno verificado. Riquewihr→Saverne: https://www.rome2rio.com/fr/s/Riquewihr/Saverne indica ônibus+trem, 173 min; falta composição datada.
+- Bruges→Sélestat: https://www.rome2rio.com/s/Bruges/S%C3%A9lestat sugere 303 min via Paris, sem pernas datadas; apenas contexto, não qualifica retorno. Sélestat→Bruges: https://www.rome2rio.com/s/Alsace/Bruges sugere rota via Paris, mas origem genérica Alsace, não admitir para Sélestat. Saverne→Bruges fonte direta já admitida acima.
+- Permanecem necessárias coletas específicas dos demais pares, moradia de 59 noites e trabalho remoto. A falta de horários em consulta limitada não é prova de ausência de serviço.

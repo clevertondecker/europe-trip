@@ -9,6 +9,7 @@ class Data55RegionalTests(unittest.TestCase):
         rows = load_rec06()["by_pair"]
         for key, duration, waits in (
             (("basel", "saverne"), 142, [40]),
+            (("amsterdam", "saverne"), 603, [71, 132]),
             (("belfort", "saverne"), 187, [36, 40]),
         ):
             row = rows[key]

@@ -12833,6 +12833,60 @@
       "valid_for_2027": false,
       "return_verified": false,
       "notes": "DATA55: linhas originais SNCF revisadas (run 48686959790, artifact 16473623333); calendário positivo 20/12, embarque e desembarque permitidos, mesmas paradas de conexão. Margem editorial de 20 min, não confirma operação, mínimo, tarifa, frequência ou 2027."
+    },
+    {
+      "base_id": "amsterdam",
+      "destination_id": "saverne",
+      "direction_scope": "destination_to_base",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 603,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://transport.data.gouv.fr/resources/82199",
+      "checked_at": "2026-12-10",
+      "service_date": "2026-12-20",
+      "origin_station": "Amsterdam-Centraal",
+      "destination_station": "Saverne",
+      "composition_id": "data55-regional-gtfs-amsterdam-saverne-2026-12-20",
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "10:10",
+        "arrival_local": "20:13",
+        "duration_min": 603,
+        "transfers": 2
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA55: reaproveita Eurostar 9334 e TGV 9874 já revisados em DATA52; TER 835052 revisado em run 48686959790/artifact 16473623333. Esperas 71/132 min. Strasbourg mesma estação física com dois stop IDs, margem editorial; não confirma operação, mínimo, tarifa ou 2027."
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "bruges_be",
+      "mode": "rail",
+      "duration_min": 336,
+      "average_min": 443,
+      "source_url": "https://www.thetrainline.com/train-times/saverne-to-bruges-brugge",
+      "origin_station": "Saverne",
+      "destination_station": "Bruges (Brugge)",
+      "service_date": null,
+      "kind": "secondary_rail_summary",
+      "notes": "DATA55: página comercial reconsultada 10/12/2026, L129–158 e L197–211; amostra terça 22/12/2026. Trechos e eventual transferência urbana não corroborados; não confirma fim de semana, retorno, tarifa, operação ou 2027.",
+      "checked_at": "2026-12-10",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "duration_kind": "published_route_minimum",
+      "service_sample": {
+        "date": "2026-12-22",
+        "departure_local": "09:45",
+        "arrival_local": "15:26",
+        "duration_min": 341,
+        "transfers": 3
+      }
     }
   ],
   "housing": [

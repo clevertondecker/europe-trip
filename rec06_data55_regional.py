@@ -1,9 +1,12 @@
 """DATA55 reviewed original SNCF GTFS records; not operational guarantees."""
 
+from rec06_data52_crossfeed import FEEDS as DATA52_FEEDS, STOPS as DATA52_STOPS, CAPTURES as DATA52_CAPTURES, CONNECTIONS as DATA52_CONNECTIONS
+
 DAY = "2026-12-20"
 FEEDS = {"sncf": ("https://transport.data.gouv.fr/datasets/horaires-sncf",
     "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
     48686207824, 16473623333)}
+FEEDS.update({k: DATA52_FEEDS[k] for k in ("eurostar", "sncf_eurostar")})
 ARTIFACT_SHA256 = "db12a98556783de124e2c6c102dc347929684ada036f1684d29d7e6163a87884"
 REVIEW_RUN = 48686959790
 
@@ -17,6 +20,7 @@ STOPS = {
         ("87212225", "Saverne", "saverne"),
     )
 }
+STOPS.update({k: v for k, v in DATA52_STOPS.items() if k[0] in ("eurostar", "sncf_eurostar")})
 
 
 def endpoint(code, seq, clock, pickup, dropoff):
@@ -49,17 +53,22 @@ CAPTURES = {
         "FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5:", "005460",
         endpoint("87212027", 0, "19:49", "0", "1"), endpoint("87212225", 2, "20:13", "0", "0")),
 }
+CAPTURES.update({k: DATA52_CAPTURES[k] for k in ("es9334", "tgv9874")})
 # Same stop IDs; no retained transfer rule. Editorial minimum only.
 CONNECTIONS = {
     ("basel-strasbourg", "strasbourg-saverne"): ("Strasbourg", "strasbourg", 20, None),
     ("belfort-mulhouse", "mulhouse-strasbourg"): ("Mulhouse", "mulhouse", 20, None),
     ("mulhouse-strasbourg", "strasbourg-saverne"): ("Strasbourg", "strasbourg", 20, None),
 }
+CONNECTIONS[("es9334", "tgv9874")] = DATA52_CONNECTIONS[("es9334", "tgv9874")]
+CONNECTIONS[("tgv9874", "strasbourg-saverne")] = ("Strasbourg", "strasbourg", 20, None)
 CHAINS = {
+    ("amsterdam", "saverne"): ("es9334", "tgv9874", "strasbourg-saverne"),
     ("basel", "saverne"): ("basel-strasbourg", "strasbourg-saverne"),
     ("belfort", "saverne"): ("belfort-mulhouse", "mulhouse-strasbourg", "strasbourg-saverne"),
 }
 ROLES = {
+    ("amsterdam", "saverne"): "destination_to_base",
     ("basel", "saverne"): "destination_to_base",
     ("belfort", "saverne"): "base_to_destination",
 }
