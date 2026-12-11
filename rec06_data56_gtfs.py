@@ -1,0 +1,31 @@
+"""DATA56: curated GTFS source rows from immutable artifacts, not runtime routing."""
+import json
+from pathlib import Path
+
+CHECKED = "2026-12-11"
+DAY = "2026-12-20"
+_RAW = json.loads((Path(__file__).resolve().parent / "data" / "rec06_data56_reviewed_gtfs_2026_12.json").read_text(encoding="utf-8"))
+FEEDS = {k: tuple(v[:4]) for k, v in _RAW["feeds"].items()}
+STOPS = {(f, sid): (name, parent, place) for f, sid, name, parent, place, _lat, _lon in _RAW["stops"]}
+CAPTURES = {}
+for cid, (feed, service, trip, route, agency, kind, calendar, origin, destination) in _RAW["captures"].items():
+    source, digest, run, artifact = FEEDS[feed]
+    CAPTURES[cid] = dict(feed=feed, service=service, trip_id=trip, route_id=route, agency_id=agency,
+                         route_type=kind, calendar=calendar, origin=origin, destination=destination,
+                         frequency_templates=[], source_url=source, feed_sha256=digest, run_id=run,
+                         artifact_id=artifact, access_method="reviewed_gtfs_rows", service_date=DAY)
+CHAINS = {}
+ROLES = {}
+CONNECTIONS = {}
+for a, b, role, ids, minimums in _RAW["chains"]:
+    CHAINS[a, b] = ids
+    ROLES[a, b] = role
+    for left, right, published in zip(ids, ids[1:], minimums):
+        l, r = CAPTURES[left], CAPTURES[right]
+        if l["feed"] != r["feed"] or l["destination"][0] != r["origin"][0]:
+            raise ValueError("DATA56 exact stop connection required")
+        name, _, place = STOPS[l["feed"], l["destination"][0]]
+        CONNECTIONS[left, right] = (name, place, max(20, published or 0), published)
+
+def composition_id(a, b):
+    return f"data56-gtfs-{a}-{b}-{DAY}"
