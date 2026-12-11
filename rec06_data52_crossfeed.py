@@ -119,7 +119,7 @@ def composition_id(origin, dest):
     return f"data52-gtfs-{origin}-{dest}-{DAY}"
 
 def is_reviewed_crossfeed(row):
-    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-", "data54-outbound-gtfs-", "data54-metz-gtfs-", "data54-lot3-gtfs-", "data54-delfi-gtfs-"))
+    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-", "data54-outbound-gtfs-", "data54-metz-gtfs-", "data54-lot3-gtfs-", "data54-delfi-gtfs-", "data55-regional-gtfs-", "data55-final-gtfs-"))
 
 def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None, high_speed_trips=()):
     feeds = FEEDS if feeds is None else feeds
@@ -152,6 +152,17 @@ def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None, hi
 
 def validate_crossfeed(row):
     """Bind a REC06 row to the exact reviewed sample; fail closed."""
+    if str(row.get("composition_id", "")).startswith("data55-final-gtfs-"):
+        import rec06_data55_final as registry
+        return _validate_registry(row, registry.RAIL_CHAINS, registry.CAPTURES, registry.RAIL_RULES,
+                                  registry.composition_id, feeds=registry.FEEDS, stops=registry.STOPS,
+                                  role="base_to_destination")
+    if str(row.get("composition_id", "")).startswith("data55-regional-gtfs-"):
+        import rec06_data55_regional as registry
+        key = row.get("base_id"), row.get("destination_id")
+        return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,
+                                  registry.composition_id, feeds=registry.FEEDS, stops=registry.STOPS,
+                                  role=registry.ROLES.get(key))
     if str(row.get("composition_id", "")).startswith("data54-outbound-gtfs-"):
         import rec06_data54_outbound as registry
         return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,

@@ -3696,6 +3696,21 @@
       "checked_at": "2026-12-09",
       "verified_2027": false,
       "two_person_remote_work_verified": false
+    },
+    {
+      "base_id": "selestat",
+      "name": "Lokaburo — espaço compartilhado",
+      "price_eur": 140,
+      "price_basis": "per_person_month_excluding_vat",
+      "schedule": "Seg–sex 08h30–19h; sábado sob orçamento",
+      "late_work_compatible": false,
+      "internet_advertised": true,
+      "source_url": "https://lokaburo.fr/",
+      "note": "Fibra e IVA de 20% anunciados. CGV https://lokaburo.fr/cgv/ limita acesso; confirmar horário noturno até 22–23h, dois postos e aviso de dois meses. Não constitui cotação nem opção integral confirmada.",
+      "source_type": "provider",
+      "checked_at": "2026-12-10",
+      "verified_2027": false,
+      "two_person_remote_work_verified": false
     }
   ]
 }

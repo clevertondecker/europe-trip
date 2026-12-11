@@ -28,8 +28,10 @@ class Data41aAdmissionsTest(unittest.TestCase):
         historic_housing = housing_by_key(old["housing"])
         live_housing = housing_by_key(live["housing"])
         self.assertEqual({k: live_housing[k] for k in historic_housing}, historic_housing)
-        self.assertEqual(live["urban"],old["urban"])
-        round_overlay={**live,"housing":old["housing"],
+        historic_urban = {(r["base_id"], r["source_url"]): r for r in old["urban"]}
+        live_urban = {(r["base_id"], r["source_url"]): r for r in live["urban"]}
+        self.assertEqual({k: live_urban[k] for k in historic_urban}, historic_urban)
+        round_overlay={**live,"housing":old["housing"],"urban":old["urban"],
                        "by_pair":{k:live["by_pair"][k] for k in expected_keys}}
         for key,a in additions.items():
             row=a["row"]

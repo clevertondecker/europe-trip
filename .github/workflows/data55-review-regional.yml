@@ -1,0 +1,56 @@
+name: DATA55 review retained regional rows
+on:
+  push:
+    branches: [data55-selestat-saverne]
+    paths:
+      - '.github/workflows/data55-review-regional.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: data55-segments-sncf
+          run-id: 48686207824
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Print retained original records
+        shell: python
+        run: |
+          import json
+          from pathlib import Path
+          a = json.loads(Path("data55-segments-sncf.json").read_text())
+          for sample in a["samples"]:
+              if sample["service_date"] != "2026-12-20":
+                  continue
+              r = sample["regional_source_rows"]
+              ids = set()
+              ends = set()
+              for c in sample["regional_candidates"]:
+                  if c["destination_id"] != "saverne":
+                      continue
+                  for leg in c["legs"]:
+                      ids.add(leg["trip_id"])
+                      ends.add((leg["trip_id"], leg["origin_stop_id"]))
+                      ends.add((leg["trip_id"], leg["destination_stop_id"]))
+              trips = [t for t in r["trips"] if t["trip_id"] in ids]
+              services = {t["service_id"] for t in trips}
+              routes = {t["route_id"] for t in trips}
+              stop_ids = {x[1] for x in ends}
+              stops = [s for s in r["stops"] if s["stop_id"] in stop_ids]
+              parents = {s.get("parent_station") for s in stops}
+              out = {
+                  "trips": trips,
+                  "routes": [x for x in r["routes"] if x["route_id"] in routes],
+                  "calendar": [x for x in r["calendar"] if x["service_id"] in services],
+                  "calendar_dates": [x for x in r["calendar_dates"] if x["service_id"] in services],
+                  "frequencies": [x for x in r["frequencies"] if x["trip_id"] in ids],
+                  "stops": [x for x in r["stops"] if x["stop_id"] in stop_ids | parents],
+                  "stop_times": [x for x in r["stop_times"] if (x["trip_id"], x["stop_id"]) in ends],
+                  "transfer_rules": [x for x in r["transfer_rules"] if x.get("from_stop_id") in stop_ids | parents and x.get("to_stop_id") in stop_ids | parents],
+              }
+              for key, val in out.items():
+                  print("DATA55_REVIEW", key, json.dumps(val, ensure_ascii=False))

@@ -1,0 +1,47 @@
+name: DATA55 weekend rail candidate collection
+on:
+  push:
+    branches: [data55-selestat-saverne]
+    paths:
+      - 'tools/data55_weekend_rail.py'
+      - '.github/workflows/data55-weekend-rail.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data55_weekend_rail --feed "${{ matrix.feed }}" --output "data55-segments-${{ matrix.feed }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data55-segments-${{ matrix.feed }}
+          path: data55-segments-${{ matrix.feed }}.json
+          if-no-files-found: error
+  join:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: data55-segments-*
+          path: inputs
+      - run: python -m tools.data55_weekend_rail --inputs inputs --output data55-weekend-candidates.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data55-weekend-candidates
+          path: data55-weekend-candidates.json
+          if-no-files-found: error

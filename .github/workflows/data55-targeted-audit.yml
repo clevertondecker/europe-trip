@@ -1,0 +1,42 @@
+name: DATA55 targeted base audit
+on:
+  push:
+    branches: [data55-selestat-saverne]
+    paths:
+      - 'tools/audit_data55_targeted_bases.py'
+      - 'tools/audit_data54_logistics.py'
+      - 'data/**'
+      - '.github/workflows/data55-targeted-audit.yml'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m tools.audit_data55_targeted_bases > data55-rec12.json
+      - run: python -m tools.audit_data55_targeted_bases --expanded > data55-expanded.json
+      - name: Print directed research queue
+        run: |
+          python - <<'PY'
+          import json
+          for path in ("data55-rec12.json", "data55-expanded.json"):
+              report = json.load(open(path, encoding="utf-8"))
+              print(report["scope"], report["priorities"])
+              for base, row in report["bases"].items():
+                  print(base, row["coverage"], row["directed_gaps"])
+                  for task in row["research_queue"]:
+                      print(task["origin_id"], "->", task["destination_id"], task["occurrences"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data55-targeted-inventory
+          path: |
+            data55-rec12.json
+            data55-expanded.json
+          if-no-files-found: error

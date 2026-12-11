@@ -145,7 +145,10 @@ def validate_capture(c, day):
     return STOPS[(feed, a[0])], STOPS[(feed, b[0])]
 
 def validate_multimodal_composition(row):
-    """Only four explicit documentary chains; round up display minutes."""
+    """Explicit documentary chains; round up display minutes."""
+    if str(row.get("composition_id", "")).startswith("data55-final-multimodal-"):
+        from rec06_data55_final import validate_multimodal
+        return validate_multimodal(row)
     try:
         key = row["base_id"], row["destination_id"]
         ids = CHAINS[key]
