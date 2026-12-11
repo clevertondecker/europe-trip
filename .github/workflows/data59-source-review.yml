@@ -1,0 +1,29 @@
+name: DATA59 lot 3 source review
+on:
+  push:
+    branches: [data59-transitous-lote3]
+    paths:
+      - '.github/workflows/data59-source-review.yml'
+      - 'tools/data59_lot3_review.py'
+      - 'docs/audits/data59_transitous_lot3.json'
+permissions:
+  contents: read
+jobs:
+  sources:
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, sncb, lu, swiss, germany_regional, germany_long]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data59_lot3_review --feed "${{ matrix.feed }}" --output "data59-${{ matrix.feed }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data59-${{ matrix.feed }}
+          path: data59-${{ matrix.feed }}.json
+          if-no-files-found: error
