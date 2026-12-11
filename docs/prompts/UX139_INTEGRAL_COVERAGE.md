@@ -15,3 +15,8 @@ Distinguir ausência real de pesquisa de uma referência integral (ônibus, trem
 
 ## Critérios de encerramento
 Projeção e UI consistentes, testes e CI aprovados, relatório por destino com lacunas reais e baseline disponível para DATA56. Sem merge automático.
+
+## Ajustes de review — cobertura e baseline
+- Distinguir ferrovia documentada de ferrovia utilizável por `usable_time()`, `time_evidence_disputed()` e contratos vigentes. Reutilizar `rail_pending_state()` de UX133A, examinando suas limitações; não criar classificador paralelo nem alterar REC10. Se alternativa integral for qualificada pelo contrato vigente, contar uma vez mesmo com ressalva ferroviária; se o contrato rejeitar a alternativa, preservar a pendência.
+- Agregados mutuamente exclusivos por direção (local separado, ferrovia utilizável, outra opção integral qualificada, divergente/inconclusiva, lacuna efetiva); flags documentais e de divergência independentes. Preservar denominadores históricos; ida, retorno e bilateral não são intercambiáveis. Testar disputa com e sem alternativa válida, ausência de retorno e paridade de filtros/detalhes/pendências.
+- Baseline reproduzível pelo produtor existente: base, destino, sentido, referências, modalidade, opção integral, divergências e motivo da lacuna. Exportar diagnóstico sem novo catálogo; DATA56 consome o mesmo recorte. Demonstrar diferença documental/utilizável sem atribuir ganho a novas pesquisas; registrar limitações e gates CI/QA. Sem merge automático.
