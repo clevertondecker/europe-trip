@@ -75,6 +75,18 @@ class IntegralCoverageTests(unittest.TestCase):
         scope = scope_rail(view, [], [])
         self.assertIsNone(scope["integral_global"]["usable_fraction"])
         self.assertEqual(view, before)
+        # DATA56 consumes the exact same projection, not a manually inferred queue.
+        targets = {"lorrach", "dinan", "esch", "epernay", "lucerne", "oeschinen",
+                   "trier", "haut_koenigsbourg", "riquewihr", "vianden"}
+        for dest in sorted(targets):
+            rows = [r for r in baseline if r["destination_id"] == dest]
+            self.assertTrue(rows, dest)
+            print("UX139_DATA56_TARGET", {"destination": dest,
+                  "pairs": [{"base": r["base_id"], "state": r["state"],
+                             "return": r["return_matrix_state"],
+                             "reason": r["gap_reason"], "source": r["source_url"]}
+                            for r in rows]})
+        print("UX139_DIRECTION_BASELINE", d)
         print("UX139_OUTBOUND_BASELINE", {"documentary": view["global"], "qualified": q,
               "destinations": [{k: r[k] for k in ("id", "eligible", "usable", "inconclusive", "gap")}
                                for r in view["destinations"]]})
