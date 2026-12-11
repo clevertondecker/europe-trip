@@ -1,0 +1,16 @@
+# FIN07B — Qualificação das evidências financeiras
+
+Base: main após FIN07A (#429, merge 53d8e05). Objetivo: tornar o orçamento de duas pessoas defensável para setembro–novembro de 2027, sem impor teto de R$70 mil e sem confundir subtotal parcial com custo final.
+
+## Etapas e gates
+1. Auditoria: mapear produtores FIN07A, contratos, catálogos FIN02/03B/06A–C, LOG01D, REC08, DATA26A/B, DATA47E e dados posteriores. Identificar por parcela o que já existe, o que é elegível, ambiguidades e impacto; priorizar lacunas materiais. Registrar inventário reproduzível por versão.
+2. Itália: Roma, Maiori, Minori, Amalfi, Salerno e Nápoles conforme catálogo; hospedagem para casal em setembro, 10/12/15 dias, taxas, café, condições, transporte direcional, aeroporto, atrações e experiências. Distinguir alternativas de custos cumulativos. Não adotar automaticamente atividades opcionais.
+3. Temporada: priorizar Metz, Mulhouse, Sélestat, Saverne e demais bases elegíveis por cobertura/impacto, sem alterar ranking logístico. Locação mobiliada de 55–65 dias, dois adultos, quarto/unidade exclusiva, internet e trabalho remoto; mensalidade, mínimos, taxas, utilidades e caução separada. Cesta doméstica e refeições locais sem duplicação. Aéreo e seguro: evidência por período e condições; se indisponível, manter referência histórica explícita.
+4. Passeios: priorizar pares de bases e destinos selecionáveis, ida e retorno independentes, tarifa regular, restrições e descontos, última milha, pernoite e alimentação incremental. Não extrapolar tarifa promocional, espelhar retorno nem criar preço de percurso composto sem atribuição.
+5. Integração e validação: usar produtores existentes, atualizar catálogos canônicos e seus validadores; mudar adaptadores somente se necessário para representar evidência legítima. Comparar fixture pública Metz e outras bases/durações; reportar parcelas quantificadas, desconhecidas, provisões e impacto comparável. Cenários econômico/realista/conservador somente com hipóteses explícitas e alternativas coerentes; sem multiplicadores arbitrários. Preservar decisões manuais/adotadas, persistência e paridade entre telas.
+
+## Política de evidência
+Cada observação deve incluir URL direta, data de consulta, moeda, unidade, período de validade, escopo, quantidade quando aplicável, condições, inclusão/exclusão de taxas e status temporal. Preferir operadores e autoridades; anúncios de imóveis são amostras, não contratos. Preços de 2026 ou datas alternativas não são confirmação 2027. Documentar tentativas sem resultado, não inventar disponibilidade. Nulo não é zero; gratuidade exige fonte. Não escolher mínimo entre imóveis ou serviços incompatíveis. Não duplicar dados existentes: atualizar ou acrescentar apenas observações distintas e relevantes.
+
+## Aceitação
+Review de cada etapa, correções e reanálise. Testes de schema, unicidade, proveniência, escopo, moeda, datas, ida/retorno, taxas, ausência e gratuidade, cenários, precedência e paridade. Registrar cobertura por categoria e denominador; ganho de volume sem elegibilidade não conta como ganho de cobertura. Gate final com Validate e QA aplicáveis no HEAD atualizado; manter draft até aprovação. Não fazer merge automático. Se fonte ou calendário estiver indisponível, registrar lacuna, sem forçar preenchimento.
