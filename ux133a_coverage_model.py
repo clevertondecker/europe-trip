@@ -6,7 +6,6 @@ from data24_d004_audit_model import living_counts
 from ux132_research_coverage_model import project_coverage_view, integral_coverage_state
 from ux132c1_attraction_coverage_model import attraction_gaps, gap_count, GAP_OPTIONS
 from ux132_coverage_shared import search_key
-from rec10_recommendation_policy import select_integral_option, usable_time, time_evidence_disputed
 
 
 def select_ids(available, requested=None):
@@ -23,9 +22,11 @@ def scope_rail(view, bases, destinations, *, all_destinations=False):
              if key[0] in base_names and key[1] in dest_names}
     scoped = project_coverage_view(
         {"base_ids": list(base_names), "destination_ids": list(dest_names),
-         "pairs": pairs, "global": coverage_counts(p["cell"]["category"] for p in pairs.values())},
+         "pairs": pairs, "reverse_pairs": view.get("reverse_pairs", view["pairs"]),
+         "global": coverage_counts(p["cell"]["category"] for p in pairs.values())},
         base_names, dest_names)
     scoped["pairs"] = pairs
+    scoped["reverse_pairs"] = view.get("reverse_pairs", view["pairs"])
     scoped["all_destinations"] = all_destinations
     return scoped
 
@@ -215,7 +216,7 @@ def pending_rows(living=None, rail=None, attractions=None, *, window=None):
             state = rail_pending_state(cell)
             if state is not None:
                 add("Transporte", base, names_b[base] + " → " + names_d[dest],
-                    "Referência ferroviária de ida", state, "Não classificada", cell.get("label", ""),
+                    "Referência utilizável de ida", state, "Não classificada", cell.get("label", ""),
                     "Pesquisar ou conferir opção integral; sem tempo ferroviário não significa ausência de transporte",
                     cell.get("source_url"), detail_id=dest, topic="Conexões")
     if attractions is not None:
