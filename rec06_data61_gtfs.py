@@ -5,7 +5,7 @@ from pathlib import Path
 CHECKED = "2026-12-11"
 DAY = "2026-12-20"
 _RAW = json.loads((Path(__file__).resolve().parent / "data" / "rec06_data61_reviewed_gtfs_2026_12.json").read_text(encoding="utf-8"))
-FEEDS = {k: tuple(v) for k, v in _RAW["feeds"].items()}
+FEEDS = {k: tuple(v[:4]) for k, v in _RAW["feeds"].items()}
 STOPS = {(f, sid): (name, parent, place) for f, sid, name, parent, place, _lat, _lon in _RAW["stops"]}
 
 def _endpoint(feed, point):
