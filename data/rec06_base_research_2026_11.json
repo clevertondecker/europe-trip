@@ -13110,6 +13110,21 @@
       "checked_at": "2026-11-28",
       "valid_for_2027": false,
       "eligibility_confirmed": false
+    },
+    {
+      "base_id": "selestat",
+      "product": "ELSA normal 25–65",
+      "amount_eur": 28,
+      "kind": "monthly_pass",
+      "source_url": "https://img-scoop-cms.airweb.fr/uploads/sites/49/Grille-tarifaire-ELSA.pdf",
+      "notes": "€28 por 31 dias consecutivos, tarifa normal 25–65 anos (tabela vigente a partir de 01/06/2025, p. 1). Primeiro cadastro na agência; recarga em revendedor. Confirmar cadastro para visitantes, linhas Fluo abrangidas e preço em 2027. Não é mês civil nem cotação integral da estadia.",
+      "checked_at": "2026-12-10",
+      "valid_for_2027": false,
+      "eligibility_confirmed": false,
+      "additional_source_urls": [
+        "https://elsa-mobilites.fr/nos-tarifs/",
+        "https://www.selestat.fr/mon-quotidien/transports-et-deplacements/elsa-mobilites"
+      ]
     }
   ]
 }
