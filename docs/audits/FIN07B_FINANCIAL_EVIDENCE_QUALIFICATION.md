@@ -52,3 +52,23 @@ Inventário estático registrado. Revisão de elegibilidade em execução real, 
 - Retornos TER verificados separadamente nas páginas https://www.ter.sncf.com/grand-est/trajet-strasbourg-selestat e https://www.ter.sncf.com/grand-est/trajet-strasbourg-saverne. Carte Fluo exige condições de elegibilidade e arredondamento; não inferir tarifa integral exata por multiplicação. Fonte: https://www.ter.sncf.com/grand-est/tarifs-cartes/cartes-reduction/carte-fluo. Não há nova cotação integral de ida e volta.
 - Incremento: 2 novas propriedades, 4 ofertas de hospedagem italiana, 3 entradas de atrações qualificadas (1 padrão e 2 condicionais), 1 passe italiano, 2 referências de transfer, 3 anúncios mensais reconferidos, 3 alternativas urbanas de passeios. Nenhuma disponibilidade garantida ou cotação completa do casal adicionada.
 - Gates pendentes: executar testes de qualificação, confirmar cobertura efetiva e reconciliação, revisar tarifas regulares, moradia integral, aéreo/seguro e alimentação. PR permanece draft; não interpretar a rodada como encerramento da FIN07B.
+
+## Rodada B2 — orçamento de lua de mel confortável
+Orientação do usuário: conforto superior à temporada de dois meses; perfis e quantidades separados. Reaproveitados os três perfis alimentares ITA03/FIN03B. Sem modificação da cesta francesa, câmbio, metas ou decisões adotadas.
+
+### Cesta equilibrada revisada (casal/dia)
+| Componente | Antes EUR | Novo EUR | Composição editorial |
+|---|---:|---:|---|
+| Café da manhã | 16 | 20 | Dois menus italianos de 10, Bar del Cinque; só dias não cobertos pelo hotel |
+| Almoço | 36 | 39 | Duas massas de 16, água de 3, dois serviços de 2, Da Massi |
+| Jantar | 55 | 78 | Entrada compartilhada de 13, dois peixes de 22, duas sobremesas de 7, água de 3, dois serviços de 2, Da Massi |
+| Cafés/bebidas fora das refeições | 16 | 14 | Dois cappuccinos e dois refrigerantes de 3,50, Da Massi |
+| Total antes de cafés incluídos | 123 | 151 | Não é cotação nem média de todas as cidades |
+
+Fontes consultadas 11/12/2026: https://www.bardelcinque.it/ (menu café, linhas 31–60); https://ristorantedamassi.com/menu/ (entradas, massas, peixe, sobremesa, água e serviço); https://ristoranteconsolini.it/menu/ (pratos de 14–30 e sobremesa de 7, exemplos de restaurante com terraço); https://santalucia.b-orders.top/m/fVwdYVL23u (Garum, acessado pelo menu do site https://www.restaurantgarumamalficoast.com/; exemplo entrada 22 + dois atuns 26 + duas sobremesas 10 = 94, antes de bebidas/serviço). Menu degustação Garum 50/pessoa já existente, alternativa ao jantar. Não adicionar refeição completa duas vezes. Cesta equilibrada é uma hipótese documental para Roma, extrapolada editorialmente para dias de férias, não média representativa da costa. O jantar Garum demonstra possibilidade de gasto maior; perfil confortável permanece hipótese a revisar com mais menus.
+
+### Hospedagem
+Reconferidos https://quodlibetroma.com/rome-bed-breakfast-rates-html/our-rates/ (tarifa indicativa 2027 EUR 255/noite em 09/09–03/11, café incluído, taxa municipal excluída), https://www.edencusmano.it/tariffe/ (EUR 110/noite em alta temporada 01/05–15/09 sem ano, café incluído, localização Portuense), https://www.pensionerealemaiori.it/en/services.html (setembro 2026 EUR 180 dupla / 190 vista mar, café, ar-condicionado e janelas acústicas, mínimo fim de semana). Não classificar apenas por preço; comparar localização, serviços, condições e sazonalidade. Como ilustração não adotada, quatro noites em Quodlibet + cinco em Pensione Reale vista mar = EUR 1.970 apenas de quartos; combina tabela indicativa 2027 e histórico 2026, não cotação e não soma ao subtotal automático. A projeção mantém a referência pontual anterior quando disponível, agora explicitamente parcial se houver alternativa indicativa, com alerta de adequação ao conforto. A representação de alternativas de hospedagem no cenário central, por perfil, ainda precisa ser concluída. Não escolher preço caro nem barato automaticamente por si só.
+
+### Verificação
+Novos testes de cesta, dedução de café, escala 10/12/15 dias e provenance. Exemplo fixture 10 dias, 4 cafés incluídos, EUR 1.430 × 6,30 = BRL 9.009 (antes BRL 7.345,80); diferença BRL 1.663,20 exclusivamente na alimentação. Valores aritméticos esperados, não resultado de CI. HEAD anterior 71ffd1c: benchmark e visual QA passaram, Validate cancelada com novos commits; gate atual ainda não aprovado.
