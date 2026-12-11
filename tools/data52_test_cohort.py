@@ -119,11 +119,16 @@ def without_data61(rows):
 
 
 def without_data62(rows):
-    """Isolate only exact registered DATA62 direct admissions in historical checkpoints."""
+    """Isolate only registered DATA62 direct and composed admissions in historical checkpoints."""
     from rec06_data62_direct import is_admission
+    from rec06_data62_gtfs import CHAINS, composition_id
     from directed_outing_evidence_model import pair
-    return {key: row for key, row in rows.items()
-            if not (is_admission(row) and pair(*key) == pair(row["base_id"], row["destination_id"]))}
+    def admitted(key, row):
+        original = row["base_id"], row["destination_id"]
+        return (pair(*key) == pair(*original)
+                and (is_admission(row) or (original in CHAINS
+                     and row.get("composition_id") == composition_id(*original))))
+    return {key: row for key, row in rows.items() if not admitted(key, row)}
 
 
 def data53_sources(research):
