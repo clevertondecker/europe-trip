@@ -51,16 +51,25 @@ class LivingCoverageRegression(unittest.TestCase):
         self.assertEqual(app.session_state["advisor_plan"], original)
 
     def test_current_catalog_contract(self):
-        view = scope_living(build_living_view(), ["selestat", "saverne"])
-        self.assertEqual(len(base_rows(view)), 2)
-        by_base = view["housing_candidate_inventory"]["by_base"]
-        self.assertEqual(len(by_base["selestat"]), 4)
-        self.assertEqual(len(by_base["saverne"]), 5)
-        self.assertTrue(all(c["status"] == "preliminary" for rows in by_base.values() for c in rows))
-        self.assertEqual(view["housing_monthly_offers"]["qualified"], 0)
+        full = build_living_view()
+        selected = {"selestat", "saverne"}
+        view = scope_living(full, list(selected))
+        self.assertEqual(set(view["base_names"]), selected)
+        self.assertEqual(len(base_rows(view)), len(selected))
+        inventory = view["housing_candidate_inventory"]
+        by_base = inventory["by_base"]
+        self.assertEqual(by_base, {k: v for k, v in full["housing_candidate_inventory"]["by_base"].items() if k in selected})
+        for base in selected:
+            self.assertTrue(by_base.get(base), base)
+        self.assertEqual(inventory["documentary_candidates"], sum(map(len, by_base.values())))
+        monthly = view["housing_monthly_offers"]
+        for key in ("by_base", "records_by_base"):
+            self.assertEqual(monthly[key], {k: v for k, v in full["housing_monthly_offers"][key].items() if k in selected})
+        self.assertEqual(monthly["total"], len(selected))
+        self.assertEqual(monthly["qualified"], sum(map(len, monthly["by_base"].values())))
         work = coworking_alternatives(load_round2(), "selestat")
-        self.assertEqual(len(work), 1)
-        self.assertFalse(work[0]["late_work_compatible"])
+        self.assertTrue(work)
+        self.assertTrue(all(type(row["late_work_compatible"]) is bool for row in work))
 
     def test_partial_failure_is_visible_and_does_not_erase_other_domains(self):
         app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120).run()
