@@ -386,4 +386,5 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
         "airport_transfer":_component([],"Traslados sem atribuição explícita entre Itália e aéreo; não duplicar."),
         "other":_component([], " ".join(other_notes)),
     }
-    return normalize_italy_estimate({"italy_days":days,"scope":italy_financial_scope(plan),"components":components})
+    return normalize_italy_estimate({"italy_days":days,"scope":italy_financial_scope(plan),"components":components,
+                                     "contingency_pct":20})
