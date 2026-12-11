@@ -10,6 +10,11 @@ class Data55RegionalTests(unittest.TestCase):
         for key, duration, waits in (
             (("basel", "saverne"), 142, [40]),
             (("amsterdam", "saverne"), 603, [71, 132]),
+            (("amsterdam", "selestat"), 509, [71, 44]),
+            (("bruges_be", "selestat"), 448, [69, 44]),
+            (("bruges_be", "saverne"), 542, [69, 132]),
+            (("oeschinen", "selestat"), 243, [38, 21]),
+            (("oeschinen", "saverne"), 383, [38, 21, 75]),
             (("belfort", "saverne"), 187, [36, 40]),
         ):
             row = rows[key]

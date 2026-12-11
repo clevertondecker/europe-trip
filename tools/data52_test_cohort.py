@@ -36,7 +36,9 @@ def without_data54(rows):
 
 DATA55_PAIRS = {("saverne", "amsterdam"), ("haut_koenigsbourg", "selestat"),
                 ("basel", "saverne"), ("belfort", "saverne"),
-                ("amsterdam", "saverne"), ("saverne", "bruges_be")}
+                ("amsterdam", "saverne"), ("saverne", "bruges_be"),
+                ("amsterdam", "selestat"), ("bruges_be", "selestat"), ("bruges_be", "saverne"),
+                ("oeschinen", "selestat"), ("oeschinen", "saverne")}
 
 
 def without_data55(rows):
