@@ -74,6 +74,9 @@ def _summary(living, rail, attractions):
     if rail is not None:
         counts = rail["global"]
         c.metric("Conexões com referência de ida", _ratio(counts["timed"], counts["eligible"]))
+        qualified = rail["integral_global"]
+        c.metric("Conexões de ida utilizáveis", _ratio(qualified["usable"], counts["eligible"]))
+        c.caption(f'{qualified["usable_rail"]} ferroviárias · {qualified["usable_integral"]} alternativas integrais · {qualified["inconclusive"]} inconclusivas · {qualified["gap"]} lacunas efetivas.')
         c.caption(f'{counts["historical"]} históricas · {counts["indicative"]} indicativas · {counts["local"]} locais fora do denominador. Não mede viabilidade.')
     else:
         c.caption("Transporte: indisponível.")
@@ -186,6 +189,7 @@ def _render_pending(living, rail, attractions, window):
             st.session_state["ux132_coverage_section_shadow"] = "Cidades-base"
             st.session_state["ux132_search_bases_shadow"] = ""
             st.session_state["ux132_only_gaps_bases_shadow"] = False
+            st.session_state["ux139_effective_gaps_bases_shadow"] = False
             st.session_state["ux132_detail_Cidades-base_shadow"] = item["id"]
             st.session_state["ux133a_rail_topic_shadow"] = "Conexões"
             st.session_state["ux132_status_bases_shadow"] = "Todas"
