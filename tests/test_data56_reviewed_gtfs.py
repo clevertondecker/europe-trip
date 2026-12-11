@@ -1,0 +1,51 @@
+"""DATA56 source-backed additions and exact directional consumption."""
+import copy
+import json
+import unittest
+
+from rec06_base_research_model import DATA, load_rec06, validate_research, composed_rail_detail
+from rec06_data56_gtfs import CHAINS, CAPTURES
+from rec12c_grouped_outings_model import recover_directed_references
+
+
+class Data56ReviewedGTFSTests(unittest.TestCase):
+    def test_registry_and_catalog_agree(self):
+        rows = load_rec06()["by_pair"]
+        self.assertEqual(len(CHAINS), 15)
+        self.assertEqual(len(CAPTURES), 31)
+        self.assertEqual({key for key, row in rows.items()
+                          if row.get("composition_id", "").startswith("data56-gtfs-")}, set(CHAINS))
+        for key in CHAINS:
+            row = rows[key]
+            detail = composed_rail_detail(row)
+            self.assertEqual(len(detail["legs"]), len(CHAINS[key]))
+            self.assertFalse(detail["operation_verified"])
+            self.assertFalse(detail["independent_crosscheck"])
+            self.assertFalse(row["valid_for_2027"])
+            self.assertFalse(row["return_verified"])
+            self.assertIsNone(row["price_range_eur"])
+            for patch in ({"duration_min": row["duration_min"] + 1},
+                          {"checked_at": "2026-12-10"},
+                          {"origin_station": "wrong"},
+                          {"return_verified": True}):
+                altered = {**row, **patch}
+                with self.assertRaises(ValueError):
+                    composed_rail_detail(altered)
+
+    def test_same_projection_before_after(self):
+        raw = json.loads(DATA.read_text(encoding="utf-8"))
+        before = copy.deepcopy(raw)
+        before["routes"] = [r for r in raw["routes"]
+                            if not r.get("composition_id", "").startswith("data56-gtfs-")]
+        old = recover_directed_references(CHAINS, projection_options={"rec06_overlay": validate_research(before)})
+        new = recover_directed_references(CHAINS, projection_options={"rec06_overlay": validate_research(raw)})
+        for key in CHAINS:
+            self.assertFalse(old[key]["projection_qualified"], key)
+            self.assertTrue(new[key]["projection_qualified"], key)
+            self.assertEqual(new[key]["minutes"], load_rec06()["by_pair"][key]["duration_min"])
+            self.assertFalse(new[key]["return_verified"])
+            self.assertFalse(new[key]["valid_for_2027"])
+
+
+if __name__ == "__main__":
+    unittest.main()
