@@ -13,7 +13,7 @@ class Data57ReviewedTest(unittest.TestCase):
         expected = {("saint_louis","lorrach"):56, ("lorrach","saint_louis"):57,
                     ("thionville","esch"):59, ("metz","esch"):84,
                     ("thionville","arlon"):61, ("lorrach","lucerne"):123,
-                    ("lucerne","saint_louis"):95}
+                    ("lucerne","saint_louis"):95, ("selestat","lorrach"):106}
         self.assertEqual(set(CHAINS), set(expected))
         for pair, minutes in expected.items():
             row = by_pair[pair]

@@ -21,3 +21,10 @@ Baseline efetivamente exportada no artefato 16535102373: 926/1972 idas, 595/1972
 - 7 direções já utilizáveis na baseline: Esch→Thionville, Trier→Arlon, Namur→Liège, Reims→Épernay, Angers→Arras, Angers→Dijon, Lörrach→Freiburg. Mais 3 sobreposições DATA56. Não contar novamente.
 - Pendente: Sélestat→Lörrach e Saverne→Lörrach (falta fonte da última perna S6 16:35→16:57); Liège→Namur (um serviço direto com correspondência oficial SNCB, mas falta segunda publicação específica, não contornar o gate de direto).
 - CI e comparação efetiva antes/depois ainda pendentes. Não confundir 7 registros propostos com 7 idas novas. Verificar também os snapshots históricos e o conflito potencial com DATA56 #434.
+
+## Segunda rodada: resultado observado e alternativa matinal
+- Run [48817202344](https://github.com/clevertondecker/europe-trip/actions/runs/48817202344), artefato 16540151267: baseline 926/595/450 → 932/601/456 (idas/retornos/bilaterais), universo 1.972, nenhuma regressão. As sete composições adicionadas não equivalem a sete novas idas.
+- Sélestat→Lörrach: alternativa índice 0 do ZIP original, 08:11→09:08 TER 96209; S6 lse9 09:35→09:57. 106 min, espera 27 min. Retenção SNCF 16540247446, reuso da captura c02. Adicionada oitava composição sem modificar as sete anteriores.
+- Saverne→Lörrach: 832013 09:19→10:50 e 96217 11:11→12:08 encontrados, mas nenhuma das alternativas S6 de 12:35, 14:35, 17:35 coincidiu com os arquivos suíço e regional consultados. Não inventar última perna, nem inferir ausência de serviço. Manter pendência de evidência completa.
+- Liège→Namur: IC 3830 07:33→08:31 retido no arquivo SNCB; a busca de corroboração externa retornou horários de outra estação/data ou antes da mudança anual anunciada em 13/12/2026 (https://www.belgiantrain.be/fr/news/new-offer-dec-2026). Não usar como corroboração exata nem relaxar gate de serviço direto. Mantido candidato.
+- Encerrar a rodada limitada de fontes, com 2 pares pendentes; não confundir lacuna documental com ausência de transporte. Próxima comparação mede o oitavo registro; execução de coleta focada não precisa ser repetida.

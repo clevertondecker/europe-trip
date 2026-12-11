@@ -35,6 +35,7 @@ for cid, (feed, service, trip, route, agency, kind, calendar, origin, destinatio
 # Exact reviewed boundaries only. No general same-city/nearby-stop inference.
 _CROSS = {
     ("sncf", "StopPoint:OCETrain TER-85000109", "germany_regional", "dn0x"): "basel",
+    ("sncf_focus", "StopPoint:OCETrain TER-85000109", "germany_regional", "dn0x"): "basel",
     ("germany_regional", "dn0x", "sncf", "StopPoint:OCETrain TER-85000109"): "basel",
     ("sncf", "StopPoint:OCETrain TER-82006030", "lu", "000220102018"): "bettembourg",
     ("germany_regional", "dn0x", "swiss", "ch:1:sloid:10:3:6"): "basel",

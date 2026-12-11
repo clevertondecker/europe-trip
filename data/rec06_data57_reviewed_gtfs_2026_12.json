@@ -27,6 +27,13 @@
       48808258285,
       16534194116,
       "2ed3f8300b2bfb93e5f0c1b029065012655bb5cc92b40b4c46c7d9f0ad95246c"
+    ],
+    "sncf_focus": [
+      "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
+      48817202344,
+      16540247446,
+      "b27657c4d718e48236ca38db3174b53671925b2c6aa449f00d956d961e14589f"
     ]
   },
   "stops": [
@@ -182,6 +189,24 @@
       "saint_louis",
       "47.59031212",
       "7.55537951"
+    ],
+    [
+      "sncf_focus",
+      "StopPoint:OCETrain TER-87214056",
+      "Sélestat",
+      "StopArea:OCE87214056",
+      "selestat",
+      "48.25982400",
+      "7.443157000"
+    ],
+    [
+      "sncf_focus",
+      "StopPoint:OCETrain TER-85000109",
+      "Basel SBB",
+      "StopArea:OCE85000109",
+      "basel",
+      "47.54740000",
+      "7.589560000"
     ]
   ],
   "captures": {
@@ -581,6 +606,40 @@
         "0",
         "0"
       ]
+    ],
+    "c14": [
+      "sncf_focus",
+      "TER 96209",
+      "OCESN96209F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:85000109:6:908:20261220",
+      "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+      "1187",
+      "2",
+      [
+        "001244",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-87214056",
+        1,
+        "08:11",
+        "0",
+        "0"
+      ],
+      [
+        "StopPoint:OCETrain TER-85000109",
+        5,
+        "09:08",
+        "1",
+        "0"
+      ]
     ]
   },
   "chains": [
@@ -666,6 +725,18 @@
       ],
       [
         6
+      ]
+    ],
+    [
+      "selestat",
+      "lorrach",
+      "base_to_destination",
+      [
+        "c14",
+        "c02"
+      ],
+      [
+        null
       ]
     ]
   ]

@@ -13482,6 +13482,34 @@
       "valid_for_2027": false,
       "return_verified": false,
       "notes": "DATA57: amostra documental de domingo 20/12/2026, linhas GTFS originais retidas no run 48808258285. Espera 26 min; margem editorial de 20 min, sem garantia de conexão, mínimo geral, operação, preço ou disponibilidade em 2027."
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "lorrach",
+      "direction_scope": "base_to_destination",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 106,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "checked_at": "2026-12-11",
+      "service_date": "2026-12-20",
+      "origin_station": "Sélestat",
+      "destination_station": "Lörrach Hbf",
+      "composition_id": "data57-gtfs-selestat-lorrach-2026-12-20",
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "08:11",
+        "arrival_local": "09:57",
+        "duration_min": 106,
+        "transfers": 1
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA57: alternativa matinal do lote 1, índice 0, TER 96209 Sélestat→Basel SBB, calendário ativo e permissões em artefato 16540247446 (run 48817202344); reuso da S6 trip lse9 já revisada, 09:35→09:57. Espera de 27 min. Amostra dominical entre estações, não mínimo geral, frequência, garantia de conexão, preço, operação ou validade 2027."
     }
   ],
   "housing": [
