@@ -148,7 +148,12 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
                     component["reason"],category="italy",component=key,
                     decision_origin="automatic",evidence_kind=component["evidence_kind"],
                     coverage=component["coverage"],source=component["source"],
-                    documented_free=component["documented_free"],scope_days=italy_days)
+                    documented_free=component["documented_free"],scope_days=italy_days,
+                    provenance=component["provenance"])
+            if result.get("italy_historical_fallback"):
+                add("italy_historical_fallback","Itália (provisão histórica)",amount,amount,PROVISION,
+                    "Sem parcelas quantificadas; referência genérica de duração compatível, não cotação.",
+                    category="italy",decision_origin="historical",evidence_kind="provision",coverage="partial")
         elif label==ITALY_COMPONENT and result.get("italy_override_brl") is not None:
             adopted=result["italy_override_brl"]
             if not (custom and italy and italy.get("eligible") and italy.get("replacement_brl")==adopted
@@ -163,7 +168,8 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
                         "despesas manuais e provisão restante explícita; exclui voos, seguro e reserva global. "
                         f"Traslados atribuídos à verba aérea: {eur(italy['airfare_covered_sample_eur'],missing=REQUIRED)} "
                         "(declaração do usuário, sem alterar Passagens).")
-            add("reference_"+str(index),"Itália (hipótese adotada)",amount,adopted,
+            decision=result.get("italy_decision_origin","manual")
+            add("reference_"+str(index),"Itália (hipótese adotada)" if decision=="adopted" else "Itália (hipótese manual)",amount,adopted,
                 "Hipótese manual + bilhetes históricos",detail,
                 category="italy",decision_origin=result.get("italy_decision_origin","manual"))
         else:
@@ -252,7 +258,7 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
                        if component["coverage"] in ("partial","unknown"))
         pending.append("Itália: estimativa automática, não adoção nem cotação de 2027; comparação histórica não certificada.")
     elif result.get("italy_override_brl") is not None:
-        pending.append("Itália: hipótese adotada, não cotação. Validar preços, atribuição de traslados e cobertura declarada.")
+        pending.append("Itália: hipótese "+("adotada" if result.get("italy_decision_origin")=="adopted" else "manual")+", não cotação. Validar preços, atribuição de traslados e cobertura declarada.")
         if italy and italy.get("eligible"):
             pending.extend("Itália — validar: "+item for item in italy["coverage_items"])
     else:
@@ -304,4 +310,5 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
             "travelers":2,
             **({"italy_estimate_coverage":automatic_italy["coverage"],
                 "italy_reference_brl":_ledger_cents(result["italy_reference_brl"]),
+                "italy_historical_fallback":result.get("italy_historical_fallback",False),
                 "italy_comparable_to_history":False} if automatic_italy is not None else {})}

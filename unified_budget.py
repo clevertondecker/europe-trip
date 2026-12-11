@@ -6,6 +6,7 @@ from __future__ import annotations
 from math import isfinite
 from finance_lifestyle import FRENCH_BUDGET
 from decimal import Decimal, ROUND_HALF_UP
+from copy import deepcopy
 from money_units import amount, money_delta
 
 PARTS = ("rent", "groceries", "dining", "transport", "excursions")
@@ -23,6 +24,59 @@ EVIDENCE_KINDS = frozenset(("published_price", "estimate", "quote", "provision",
 COVERAGE_STATES = frozenset(("complete", "partial", "unknown", "not_applicable"))
 
 
+def normalize_estimate_component(item):
+    """Validate the common monetary/provenance fields; no price selection."""
+    if not isinstance(item, dict):
+        raise ValueError("Componente financeiro inválido")
+    coverage, evidence = item.get("coverage"), item.get("evidence_kind")
+    reason = item.get("reason")
+    if (not isinstance(coverage,str) or coverage not in COVERAGE_STATES
+            or not isinstance(evidence,str) or evidence not in EVIDENCE_KINDS
+            or not isinstance(reason,str) or not reason.strip()):
+        raise ValueError("Origem, cobertura e justificativa obrigatórias")
+    value = item.get("amount_brl")
+    free = item.get("documented_free") is True
+    if coverage in ("unknown", "not_applicable"):
+        if value is not None or evidence != coverage or free:
+            raise ValueError("Custo desconhecido/não aplicável deve permanecer nulo")
+        number = None
+    else:
+        if evidence in ("unknown", "not_applicable") or value is None:
+            raise ValueError("Parcela quantificada exige valor e evidência")
+        if not isinstance(item.get("source"),str) or not item["source"].strip():
+            raise ValueError("Parcela quantificada exige fonte")
+        raw = amount(value)
+        number = raw.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        if raw == 0 and (evidence not in ("published_price", "quote") or not free):
+            raise ValueError("Zero exige gratuidade documentada")
+        if free and raw != 0:
+            raise ValueError("Gratuidade incompatível com valor positivo")
+    # A component can have several original prices. Keep the original evidence
+    # separately from BRL; never reprice already converted values here.
+    provenance = item.get("provenance", [])
+    if not isinstance(provenance,(list,tuple)):
+        raise ValueError("Proveniência inválida")
+    evidence_rows = []
+    for row in provenance:
+        if not isinstance(row,dict):
+            raise ValueError("Referência monetária inválida")
+        fields = ("reference_id","source_url","checked_at","period","currency","unit",
+                  "unit_amount","quantity","fx","conditions","amount_brl")
+        kept = {k:deepcopy(row[k]) for k in fields if k in row}
+        if kept.get("currency") not in ("EUR","CHF","BRL",None):
+            raise ValueError("Moeda de origem inválida")
+        for key in ("unit_amount","quantity","amount_brl","fx"):
+            if kept.get(key) is not None:
+                amount(kept[key],strictly_positive=key=="fx")
+        if kept.get("currency")=="BRL" and kept.get("fx") is not None and amount(kept["fx"])!=1:
+            raise ValueError("BRL não deve ser reconvertido")
+        evidence_rows.append(kept)
+    return {"amount_brl":None if number is None else float(number),
+            "coverage":coverage,"evidence_kind":evidence,"reason":reason,
+            "source":item.get("source"),"decision_origin":"automatic",
+            "documented_free":free,"provenance":evidence_rows}
+
+
 def normalize_italy_estimate(estimate):
     """Validate a transient automatic estimate, never an adoptable FIN03B record.
 
@@ -37,40 +91,18 @@ def normalize_italy_estimate(estimate):
         raise ValueError("Inventário italiano deve explicitar todos os componentes")
     normalized = {}
     for key in ITALY_ESTIMATE_LABELS:
-        item = components[key]
-        if not isinstance(item, dict):
-            raise ValueError("Componente italiano inválido")
-        coverage, evidence = item.get("coverage"), item.get("evidence_kind")
-        reason = item.get("reason")
-        if (coverage not in COVERAGE_STATES or evidence not in EVIDENCE_KINDS
-                or not isinstance(reason, str) or not reason.strip()):
-            raise ValueError("Origem, cobertura e justificativa obrigatórias")
-        value = item.get("amount_brl")
-        if coverage in ("unknown", "not_applicable"):
-            if value is not None or evidence != coverage:
-                raise ValueError("Custo desconhecido/não aplicável deve permanecer nulo")
-            number = None
-        else:
-            if evidence in ("unknown", "not_applicable") or value is None:
-                raise ValueError("Parcela quantificada exige valor e evidência")
-            if not isinstance(item.get("source"), str) or not item["source"].strip():
-                raise ValueError("Parcela quantificada exige fonte")
-            number = amount(value).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            if number == 0 and (evidence not in ("published_price", "quote") or item.get("documented_free") is not True):
-                raise ValueError("Zero exige gratuidade documentada; ausência não é gratuidade")
-        # Keep only the small read-only provenance contract, never arbitrary
-        # persisted adoption data. Source-specific metadata remains with producers.
-        normalized[key] = {
-            "amount_brl": None if number is None else float(number),
-            "coverage": coverage, "evidence_kind": evidence, "reason": reason,
-            "source": item.get("source"), "decision_origin": "automatic",
-            "documented_free": item.get("documented_free") is True,
-        }
+        normalized[key] = normalize_estimate_component(components[key])
     coverage = ("partial" if any(v["coverage"] in ("unknown", "partial") for v in normalized.values())
                 else "complete")
     if all(v["amount_brl"] is None for v in normalized.values()):
         coverage = "unknown" if any(v["coverage"] == "unknown" for v in normalized.values()) else "not_applicable"
-    return {"italy_days": estimate["italy_days"], "components": normalized, "coverage": coverage}
+    if coverage=="not_applicable":
+        raise ValueError("Etapa italiana ativa não pode ser integralmente não aplicável")
+    scope=estimate.get("scope")
+    if not isinstance(scope,(list,tuple)) or len(scope)!=5 or scope[1]!=estimate["italy_days"]:
+        raise ValueError("Escopo financeiro italiano obrigatório")
+    return {"italy_days": estimate["italy_days"], "scope":deepcopy(scope),
+            "components": normalized, "coverage": coverage}
 
 
 
@@ -214,9 +246,18 @@ def scenario_total(scenario: dict, budget: dict, *,
     reserve = original_reserve if reserve_override_brl is None else reserve_override_brl
     fee_delta=housing_fee_brl-included_housing_fee_brl
     italy_amount = italy_override_brl
+    italy_fallback = False
     if italy_estimate is not None:
+        # Only the original duration with no explicit distribution/visits is
+        # compatible with the generic historical allowance. Keep its gaps visible.
+        scope=italy_estimate["scope"]
+        italy_fallback=(italy_estimate["coverage"]=="unknown"
+                        and italy_estimate["italy_days"]==scenario.get("reference_italy_days",10)
+                        and scope[2] is None and not scope[3] and not scope[4])
         italy_amount = float(sum((Decimal(str(v["amount_brl"])) for v in italy_estimate["components"].values()
                                   if v["amount_brl"] is not None), Decimal(0)))
+    if italy_fallback:
+        italy_amount=italy_reference_amount(scenario)
     italy_delta=0. if italy_amount is None else italy_amount-italy_reference_amount(scenario)
     projected = round(scenario["reported_total_brl"] + changed + flight_delta_brl + reserve-original_reserve + fee_delta + italy_delta, 2)
     if not isfinite(projected) or projected<0:
@@ -250,6 +291,7 @@ def scenario_total(scenario: dict, budget: dict, *,
         **({"italy_override_brl":italy_override_brl,"italy_delta_brl":round(italy_delta,2),
             "italy_decision_origin":italy_override_origin} if italy_override_brl is not None else {}),
         **({"italy_estimate": italy_estimate, "italy_decision_origin": "automatic",
-            "italy_estimate_brl": italy_amount,
+            "italy_estimate_brl": italy_amount if not italy_fallback else 0.,
+            "italy_historical_fallback":italy_fallback,
             "italy_reference_brl": italy_reference_amount(scenario)} if italy_estimate is not None else {}),
     }

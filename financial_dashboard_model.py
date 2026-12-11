@@ -170,7 +170,7 @@ def _insights(report, groups):
             "Estimativa automática do roteiro; "+("há componentes não quantificados." if coverage!="complete"
                                                 else "validar preços e condições para 2027."),
             "Confira os componentes e suas fontes; personalize a hipótese se necessário.")
-    elif not report["italy_hypothesis_adopted"]:
+    elif not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]):
         days = report["italy_days"]
         reference = report["italy_reference_days"]
         add("italy", 0 if days != reference else 2, "Revisar custos da Itália",
@@ -181,7 +181,7 @@ def _insights(report, groups):
     elif not report.get("confirmed_2027", False):
         add("italy", 3, "Validar preços da hipótese italiana",
             "A hipótese italiana já foi utilizada; ainda não é uma cotação confirmada para 2027.",
-            "Confira a hipótese adotada em Etapa Itália e suas pendências, sem repetir a confirmação.")
+            "Confira a hipótese italiana e suas pendências em Etapa Itália.")
 
     if report["destination_ids"] and report["price_state"] in ("unknown", "partial"):
         add("outings", 1, "Completar custos dos passeios",

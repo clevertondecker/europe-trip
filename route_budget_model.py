@@ -46,8 +46,13 @@ def itinerary_cost_basis(data, source_live, plan, *, active=None, italy_estimate
     food = food_record.get("value", {})
     if italy:
         italy_estimate = None  # Valid explicit choice takes precedence.
-    if italy_estimate is not None and italy_estimate.get("italy_days") != plan["italy_days"]:
-        raise ValueError("Duração da estimativa italiana incompatível com o roteiro")
+    if italy_estimate is not None:
+        from financial_adoption_model import italy_financial_scope
+        from financial_adoption_archive import canonical
+        from unified_budget import normalize_italy_estimate
+        italy_estimate=normalize_italy_estimate(italy_estimate)
+        if canonical(italy_estimate["scope"])!=canonical(italy_financial_scope(plan)):
+            raise ValueError("Escopo da estimativa italiana incompatível com o roteiro")
     result = scenario_total(scenario, budget,
                             french_days=plan["total_days"] - plan["italy_days"],
                             lodging_nights=window["nights"], outings_weekly=food.get("outings", 0),
@@ -96,6 +101,11 @@ def itinerary_projection_inputs(data, source_live, plan, *, result=None, composi
                                 target=None, catalog=None, adoptions=None, groups=None, italy_estimate=None):
     """Single composition path for all standard and hypothetical route estimates."""
     status = {}
+    if result is not None and result.get("italy_estimate") is not None:
+        from financial_adoption_model import italy_financial_scope
+        from financial_adoption_archive import canonical
+        if canonical(result["italy_estimate"]["scope"])!=canonical(italy_financial_scope(plan)):
+            raise ValueError("Escopo da estimativa italiana incompatível com a alternativa")
     if result is None:
         from financial_adoption_model import resolve_adoptions
         budget = resolve_french_budget(get_scenario(data, plan["budget_scenario"]), source_live)
@@ -310,10 +320,12 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         "base_id": plan["base_city"],
         "base_days": result["days"],
         "italy_days": plan["italy_days"],
-        "italy_hypothesis_adopted": result.get("italy_override_brl") is not None,
+        "italy_hypothesis_adopted": result.get("italy_decision_origin")=="adopted",
+        "italy_hypothesis_applied": result.get("italy_override_brl") is not None or result.get("italy_estimate") is not None,
         "italy_decision_origin": result.get("italy_decision_origin","historical"),
         **({"italy_estimate_coverage":composition["italy_estimate_coverage"],
             "italy_reference_brl":composition["italy_reference_brl"],
+            "italy_historical_fallback":composition["italy_historical_fallback"],
             "italy_comparable_to_history":False} if composition and "italy_estimate_coverage" in composition else {}),
         "destination_ids": ids,
         "known_by_currency": dict(known),
@@ -331,7 +343,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         "reference_label": composition["reference_label"] if composition else None,
         "reference_source": composition["source"] if composition else None,
         "other_pending": (tuple(composition["pending"]) if composition else ()) + tuple(
-            f"Hipótese de {LABELS[kind].lower()} precisa de revisão: {v['reason']}; provisão histórica mantida."
+            f"Hipótese de {LABELS[kind].lower()} precisa de revisão: {v['reason']}; {'estimativa automática aplicada' if kind=='italy' and result.get('italy_estimate') else 'provisão histórica mantida'}."
             for kind, v in (adoption_status or {}).items() if v["state"] == "review"),
         "adoption_status": adoption_status or {},
         "housing_conditions_pending": composition.get("housing_conditions_pending") if composition else None,
@@ -344,7 +356,8 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         "target_brl": target,
         "partial_difference_to_target_brl": partial - target if partial is not None and target is not None
             and not (result.get("italy_estimate") and result["italy_estimate"]["coverage"]!="complete") else None,
-        "range_difference_to_target_brl": tuple(v-target for v in interval) if interval is not None and target is not None else None,
+        "range_difference_to_target_brl": tuple(v-target for v in interval) if interval is not None and target is not None
+            and not (result.get("italy_estimate") and result["italy_estimate"]["coverage"]!="complete") else None,
         "breakdown": tuple({**row, "item": next(
             ("Transporte " + names.get(plan["base_city"], plan["base_city"]) + " ↔ " + name
              for dest, name in names.items()

@@ -73,7 +73,7 @@ def _bar(view, group):
 def _row_description(report, plan, key, group, status):
     states = " · ".join(group["states"])
     if status.get("state") == "review":
-        return "Precisa de revisão · provisão mantida", status["reason"]
+        return ("Precisa de revisão · estimativa automática" if key=="italy" and report.get("italy_decision_origin")=="automatic" else "Precisa de revisão · provisão mantida"), status["reason"]
     if status.get("state") == "adopted":
         # Keep mixed coverage visible without repeating "hipótese".
         qualifier = ""
@@ -118,7 +118,9 @@ def _row_markup(report, plan, view, group, status, reference_view):
     tone = "review" if status.get("state") == "review" else "adopted" if status.get("state") == "adopted" else "neutral"
     prior = (reference_view or {}).get("by_key", {}).get(key)
     notes = []
-    if prior is not None and (group["amount_brl"] != prior["amount_brl"] or
+    if key=="italy" and prior is not None and report.get("italy_comparable_to_history") is False:
+        notes.append("Referência histórica: "+_amount(prior)+" · escopos não comparáveis.")
+    elif prior is not None and (group["amount_brl"] != prior["amount_brl"] or
                               (key == "housing" and status.get("state") == "adopted")):
         delta = group["amount_brl"] - prior["amount_brl"]
         notes.append("Referência sem adoções: " + _amount(prior) +
@@ -189,7 +191,7 @@ def _render_decision_cards(report, plan, view, reference_view=None):
 
 
 def _priority_detail(report, item):
-    if item["key"] == "italy" and report["italy_days"] != report["italy_reference_days"] and not report["italy_hypothesis_adopted"]:
+    if item["key"] == "italy" and report["italy_days"] != report["italy_reference_days"] and not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]):
         return f'{report["italy_days"]} dias no roteiro, mas provisão de cerca de {report["italy_reference_days"]} dias.'
     return item["fact"].split(". ", 1)[0].rstrip(".") + "."
 
@@ -247,7 +249,7 @@ def render_financial_dashboard(report, plan, view, *, reference_view=None, durab
             col.markdown(markup, unsafe_allow_html=True)
     if durability:
         st.caption("Salvamento do conjunto de decisões: "+durability["label"]+" · "+durability["hint"])
-    if not report["italy_hypothesis_adopted"] and report["italy_days"] != report["italy_reference_days"]:
+    if not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]) and report["italy_days"] != report["italy_reference_days"]:
         st.warning(f'Itália: provisão de cerca de {report["italy_reference_days"]} dias para um roteiro de '
                    f'{report["italy_days"]} dias. O valor não foi recalculado para a duração atual.')
     if base_country(plan["base_city"]) != "França":

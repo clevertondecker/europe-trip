@@ -64,7 +64,7 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
                 st.caption(f'{city} · {alternative["italy_days"]} dias Itália · '
                            f'{alternative["base_days"]} dias base.')
                 st.caption(str(alternative["reference_source"]) + " · " + str(alternative["reference_label"]))
-                if not alternative["italy_hypothesis_adopted"] and alternative["italy_days"] != alternative["italy_reference_days"]:
+                if not alternative.get("italy_hypothesis_applied",alternative["italy_hypothesis_adopted"]) and alternative["italy_days"] != alternative["italy_reference_days"]:
                     st.warning(f'Itália: provisão de {alternative["italy_reference_days"]} dias não recalculada.')
                 st.metric("Subtotal das despesas consideradas", money_brl(alternative_view["total_brl"]))
                 st.caption("Inclui reserva de " + money_brl(alternative_view["reserve_brl"]) +
@@ -80,7 +80,8 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
         return
     options = base_options(include_candidates=True)
     incomplete = any(
-        (not report["italy_hypothesis_adopted"] and report["italy_days"] != report["italy_reference_days"])
+        (not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]) and report["italy_days"] != report["italy_reference_days"])
+        or report.get("italy_estimate_coverage") in ("partial","unknown")
         or report["price_state"] in ("unknown", "partial")
         for report in (current, alternative))
     if view["coverage_differs"] or incomplete:
@@ -102,7 +103,7 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
                 # Source, currency and selected outings remain available below;
                 # avoid repeating secondary data inside the two primary cards.
                 st.caption("Passeios: " + outing_amount_label(report))
-                if not report["italy_hypothesis_adopted"] and report["italy_days"] != report["italy_reference_days"]:
+                if not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]) and report["italy_days"] != report["italy_reference_days"]:
                     st.warning(f'Itália: provisão de {report["italy_reference_days"]} dias não recalculada.')
     with st.container(key="ux137f_delta",border=True,gap="small"):
         st.markdown("**Diferença aritmética dos subtotais parciais: " + _delta(view["partial_delta_brl"]) + "**")

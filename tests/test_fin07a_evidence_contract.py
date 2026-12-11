@@ -8,15 +8,19 @@ from unified_budget import ITALY_ESTIMATE_LABELS, normalize_italy_estimate, scen
 from route_budget_model import current_itinerary_projection
 from financial_dashboard_model import dashboard_projection
 from trip_plan_model import new_plan
+from financial_adoption_model import italy_financial_scope, adopt_italy, decisions, remove_adoption
+from financial_comparison_model import compare_route_estimates
+from tests.test_fin06b_financial_adoption import italy_fixture
 
 
-def estimate(days=10):
+def estimate(days=10,plan=None):
+    plan=plan or {**new_plan(base="metz"),"italy_days":days}
     rows = {key: {"amount_brl": None, "coverage": "unknown", "evidence_kind": "unknown",
                   "reason": "Sem referência compatível"} for key in ITALY_ESTIMATE_LABELS}
     for key, value in (("lodging", 9000), ("food", 3000)):
         rows[key] = {"amount_brl": value, "coverage": "complete", "evidence_kind": "estimate",
                      "source": "fixture sintética", "reason": "Hipótese de teste"}
-    return {"italy_days": days, "components": rows}
+    return {"italy_days": days, "scope":italy_financial_scope(plan), "components": rows}
 
 
 class FinancialEvidenceContractTests(unittest.TestCase):
@@ -103,5 +107,54 @@ class FinancialEvidenceContractTests(unittest.TestCase):
             e["components"][key] = {"amount_brl":None,"coverage":"unknown","evidence_kind":"unknown","reason":"Sem preço"}
         report = current_itinerary_projection(self.data,False,self.plan,italy_estimate=e)
         self.assertEqual(report["italy_estimate_coverage"],"unknown")
+        self.assertTrue(report["italy_historical_fallback"])
         self.assertTrue(dashboard_projection(report)["by_key"]["italy"]["missing"])
-        self.assertTrue(all(r["amount_brl"] is None for r in report["rows"] if r.get("category")=="italy"))
+        self.assertTrue(all(r["amount_brl"] is None for r in report["rows"] if r.get("component")))
+        self.assertEqual(report["partial_total_brl"],current_itinerary_projection(self.data,False,self.plan)["partial_total_brl"])
+        self.plan["italy_days"]=12
+        e["italy_days"]=12
+        e["scope"]=italy_financial_scope(self.plan)
+        changed=current_itinerary_projection(self.data,False,self.plan,italy_estimate=e)
+        self.assertFalse(changed["italy_historical_fallback"])
+        self.assertTrue(all(r["amount_brl"] is None for r in changed["rows"] if r.get("category")=="italy"))
+
+    def test_scope_and_actual_adoption_precedence(self):
+        inputs=italy_fixture(self.plan)
+        e=estimate(plan=self.plan)
+        state={"rec03a_identity":"synthetic"}
+        adopt_italy(state,self.plan,inputs)
+        saved=decisions(state,self.plan)
+        adopted=current_itinerary_projection(self.data,False,self.plan,italy_estimate=e,adoptions=saved)
+        self.assertTrue(adopted["italy_hypothesis_adopted"])
+        self.assertEqual(adopted["italy_decision_origin"],"adopted")
+        self.assertEqual(decisions(state,self.plan),saved)
+        remove_adoption(state,self.plan,"italy")
+        auto=current_itinerary_projection(self.data,False,self.plan,italy_estimate=e,adoptions=decisions(state,self.plan))
+        self.assertEqual(auto["italy_decision_origin"],"automatic")
+        changed=deepcopy(self.plan)
+        changed["italy_proposal"]["rome_nights"]=3
+        changed["italy_proposal"]["coast_nights"]=6
+        with self.assertRaises(ValueError):
+            current_itinerary_projection(self.data,False,changed,italy_estimate=e)
+        fresh=estimate(plan=changed)
+        review=current_itinerary_projection(self.data,False,changed,italy_estimate=fresh,adoptions=saved)
+        self.assertEqual(review["adoption_status"]["italy"]["state"],"review")
+        self.assertEqual(review["italy_decision_origin"],"automatic")
+
+    def test_provenance_and_comparison(self):
+        e=estimate()
+        evidence={"reference_id":"room-1","source_url":"https://example.org","checked_at":"2026-12-01",
+                  "period":"setembro","currency":"EUR","unit":"night","unit_amount":150,
+                  "quantity":4,"fx":6.3,"conditions":["café incluído"],"amount_brl":3780}
+        e["components"]["lodging"]["provenance"]=[evidence]
+        r=current_itinerary_projection(self.data,False,self.plan,italy_estimate=e)
+        row=next(x for x in r["rows"] if x["key"]=="italy_lodging")
+        self.assertEqual(row["provenance"],[evidence])
+        legacy=current_itinerary_projection(self.data,False,self.plan)
+        comparison=compare_route_estimates(legacy,r)
+        self.assertIsNone(comparison["partial_delta_brl"])
+        self.assertIsNone(next(x for x in comparison["rows"] if x["key"]=="italy")["delta_brl"])
+        for item in e["components"].values():
+            item.update(amount_brl=None,coverage="not_applicable",evidence_kind="not_applicable",reason="Não aplicável")
+        with self.assertRaises(ValueError):
+            normalize_italy_estimate(e)

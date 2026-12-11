@@ -175,7 +175,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                    " · diferença aritmética (não é margem disponível): " +
                    money_brl(report["partial_difference_to_target_brl"]))
     if not dashboard and not summary_in_comparison:
-        if not report["italy_hypothesis_adopted"]:
+        if not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]):
             reference_days = report["italy_reference_days"]
             italy = next((r for r in report["rows"] if r["label"] == f"Itália (~{reference_days} dias)"), None)
             if italy:
@@ -211,14 +211,14 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                             st.caption(item["conditions"][field])
         with st.expander("Composição detalhada das despesas", expanded=context == "details"):
             st.caption("Premissas de consumo: " + str(report["reference_label"]) + " · " + report["reference_source"] +
-                       " · somente os passeios são recalculados diretamente pelos destinos; demais valores são provisões ou hipóteses adotadas.")
+                       " · valores considerados conforme origem e cobertura de cada parcela.")
             rows = report["rows"]
             st.dataframe([{"Categoria": row["label"],
                            "Valor considerado": outing_label if row["key"] == "excursions" else money_brl(row["amount_brl"]),
                            "Origem": row["origin"]} for row in rows],
                          hide_index=True, width="stretch", height=min(650, 38 + 35 * len(rows)))
             chart_rows = [{"Categoria": row["label"], "Valor (R$)": float(row["amount_brl"])}
-                          for row in rows if row["key"] != "excursions" or state == "partial"]
+                          for row in rows if row["amount_brl"] is not None and (row["key"] != "excursions" or state == "partial")]
             if chart_rows and not dashboard:
                 st.bar_chart(chart_rows, x="Categoria", y="Valor (R$)", horizontal=True, height=300)
                 st.caption("Distribuição das parcelas consideradas; despesas sem preço não são barras de valor zero.")
