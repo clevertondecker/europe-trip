@@ -35,6 +35,24 @@
       "ea3aa1ae63157246b275a350368951255ed5788feeb0ccdd90d78a767b23a9e1",
       48842549700,
       16554477474
+    ],
+    "germany_long_corr": [
+      "https://mobilitydatabase.org/feeds/gtfs/mdb-768",
+      "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
+      48843360280,
+      16554108711
+    ],
+    "germany_long_exact": [
+      "https://mobilitydatabase.org/feeds/gtfs/mdb-768",
+      "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
+      48842549700,
+      16554711249
+    ],
+    "germany_regional_corr": [
+      "https://mobilitydatabase.org/feeds/gtfs/mdb-1089",
+      "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
+      48843360280,
+      16552589727
     ]
   },
   "stops": [
@@ -316,6 +334,132 @@
       "selestat",
       "48.26029254",
       "7.44303620"
+    ],
+    [
+      "germany_long_corr",
+      "7knu",
+      "Freiburg, Hauptbahnhof",
+      "6vyg",
+      "freiburg",
+      "47.996544",
+      "7.840532"
+    ],
+    [
+      "germany_long_corr",
+      "dn0x",
+      "Basel SBB",
+      "5mh4",
+      "basel",
+      "47.547413",
+      "7.589563"
+    ],
+    [
+      "germany_long_corr",
+      "elit",
+      "Stuttgart Hbf",
+      "7zm5",
+      "stuttgart",
+      "48.78478",
+      "9.182757"
+    ],
+    [
+      "sncf_exact",
+      "StopPoint:OCETrain TER-85000109",
+      "Basel SBB",
+      "StopArea:OCE85000109",
+      "basel",
+      "47.54740000",
+      "7.589560000"
+    ],
+    [
+      "sncf_exact",
+      "StopPoint:OCETrain TER-87182139",
+      "Saint-Louis",
+      "StopArea:OCE87182139",
+      "saint_louis",
+      "47.59060900",
+      "7.555988000"
+    ],
+    [
+      "sncf_exact",
+      "StopPoint:OCETrain TER-87212027",
+      "Strasbourg",
+      "StopArea:OCE87212027",
+      "strasbourg",
+      "48.58511000",
+      "7.733882000"
+    ],
+    [
+      "sncf_exact",
+      "StopPoint:OCETrain TER-87212225",
+      "Saverne",
+      "StopArea:OCE87212225",
+      "saverne",
+      "48.74448300",
+      "7.362055000"
+    ],
+    [
+      "sncf_exact",
+      "StopPoint:OCETrain TER-87214056",
+      "Sélestat",
+      "StopArea:OCE87214056",
+      "selestat",
+      "48.25982400",
+      "7.443157000"
+    ],
+    [
+      "sncf_exact",
+      "StopPoint:OCETrain TER-87184002",
+      "Belfort-Ville",
+      "StopArea:OCE87184002",
+      "belfort",
+      "47.63327800",
+      "6.854053000"
+    ],
+    [
+      "sncf_exact",
+      "StopPoint:OCETrain TER-87182063",
+      "Mulhouse",
+      "StopArea:OCE87182063",
+      "mulhouse",
+      "47.74269100",
+      "7.343160000"
+    ],
+    [
+      "germany_regional_corr",
+      "dn0x",
+      "Basel SBB",
+      "5mh4",
+      "basel",
+      "47.547413",
+      "7.589563"
+    ],
+    [
+      "germany_regional_corr",
+      "2vmr",
+      "Lörrach Hbf",
+      "d9fx",
+      "lorrach",
+      "47.6138",
+      "7.665303"
+    ],
+    [
+      "germany_long_exact",
+      "efg",
+      "Interlaken Ost",
+      "tdr",
+      "interlaken",
+      "46.69112",
+      "7.870262"
+    ],
+    [
+      "germany_long_exact",
+      "dn0x",
+      "Basel SBB",
+      "5mh4",
+      "basel",
+      "47.547413",
+      "7.589563"
     ]
   ],
   "captures": {
@@ -1160,6 +1304,297 @@
         "0",
         "0"
       ]
+    ],
+    "data60-c29": [
+      "germany_long_corr",
+      "ICE 12 (GTFS r8f)",
+      "r8f",
+      "u",
+      "6",
+      "2",
+      [
+        "4f",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "7knu",
+        11,
+        "15:06",
+        "",
+        ""
+      ],
+      [
+        "dn0x",
+        13,
+        "15:47",
+        "1",
+        ""
+      ]
+    ],
+    "data60-c30": [
+      "sncf_exact",
+      "96262",
+      "OCESN96262F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:1739:20261220",
+      "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+      "1187",
+      "2",
+      [
+        "001244",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-85000109",
+        0,
+        "16:21",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETrain TER-87182139",
+        1,
+        "16:29",
+        "0",
+        "0"
+      ]
+    ],
+    "data60-c31": [
+      "sncf_exact",
+      "835050",
+      "OCESN835050F1187_F:TER:FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5::87212027:87141002:7:1948:20270530",
+      "FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5:",
+      "1187",
+      "2",
+      [
+        "005464",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-87212027",
+        0,
+        "18:22",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETrain TER-87212225",
+        2,
+        "18:47",
+        "0",
+        "0"
+      ]
+    ],
+    "data60-c32": [
+      "germany_long_corr",
+      "ICE 60 (GTFS spwh)",
+      "spwh",
+      "1b",
+      "6",
+      "2",
+      [
+        "7h",
+        "20261214",
+        "20261220",
+        "1111101",
+        []
+      ],
+      [
+        "elit",
+        0,
+        "17:33",
+        "",
+        "1"
+      ],
+      [
+        "dn0x",
+        8,
+        "20:15",
+        "1",
+        ""
+      ]
+    ],
+    "data60-c33": [
+      "sncf_exact",
+      "96250",
+      "OCESN96250F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:2239:20261220",
+      "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+      "1187",
+      "2",
+      [
+        "000161",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-85000109",
+        0,
+        "21:21",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETrain TER-87214056",
+        4,
+        "22:17",
+        "0",
+        "0"
+      ]
+    ],
+    "data60-c34": [
+      "sncf_exact",
+      "830439",
+      "OCESN830439F1187_F:TER:FR:Line::B8877FA9-B743-4894-9C3C-F80156E0477E::87184002:87182063:6:1739:20270530",
+      "FR:Line::B8877FA9-B743-4894-9C3C-F80156E0477E:",
+      "1187",
+      "2",
+      [
+        "000010",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-87184002",
+        0,
+        "17:06",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETrain TER-87182063",
+        5,
+        "17:39",
+        "1",
+        "0"
+      ]
+    ],
+    "data60-c35": [
+      "sncf_exact",
+      "96137",
+      "OCESN96137F1187_F:TER:FR:Line::99549616-3619-4AD4-BD4C-6EDCEB576FB9::87182063:85000109:9:1850:20270531",
+      "FR:Line::99549616-3619-4AD4-BD4C-6EDCEB576FB9:",
+      "1187",
+      "2",
+      [
+        "011201",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-87182063",
+        0,
+        "18:19",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETrain TER-85000109",
+        8,
+        "18:50",
+        "1",
+        "0"
+      ]
+    ],
+    "data60-c36": [
+      "germany_regional_corr",
+      "S6 (GTFS 6ru1)",
+      "6ru1",
+      "qv",
+      "4",
+      "2",
+      [
+        "1zi",
+        "20261213",
+        "20261228",
+        "1111111",
+        []
+      ],
+      [
+        "dn0x",
+        0,
+        "19:35",
+        "",
+        "1"
+      ],
+      [
+        "2vmr",
+        6,
+        "19:58",
+        "",
+        ""
+      ]
+    ],
+    "data60-c37": [
+      "germany_long_exact",
+      "ICE (GTFS skqb)",
+      "skqb",
+      "1x",
+      "d",
+      "2",
+      [
+        "9v",
+        "20261212",
+        "20261220",
+        "1000001",
+        []
+      ],
+      [
+        "efg",
+        0,
+        "16:59",
+        "",
+        "1"
+      ],
+      [
+        "dn0x",
+        7,
+        "19:00",
+        "1",
+        ""
+      ]
     ]
   },
   "chains": [
@@ -1325,6 +1760,70 @@
       ],
       [
         6
+      ]
+    ],
+    [
+      "freiburg",
+      "saint_louis",
+      "base_to_destination",
+      [
+        "data60-c29",
+        "data60-c30"
+      ],
+      [
+        null
+      ]
+    ],
+    [
+      "freiburg",
+      "saverne",
+      "base_to_destination",
+      [
+        "data60-c29",
+        "data60-c03",
+        "data60-c31"
+      ],
+      [
+        null,
+        null
+      ]
+    ],
+    [
+      "stuttgart",
+      "selestat",
+      "destination_to_base",
+      [
+        "data60-c32",
+        "data60-c33"
+      ],
+      [
+        null
+      ]
+    ],
+    [
+      "belfort",
+      "lorrach",
+      "base_to_destination",
+      [
+        "data60-c34",
+        "data60-c35",
+        "data60-c36"
+      ],
+      [
+        null,
+        null
+      ]
+    ],
+    [
+      "interlaken",
+      "lorrach",
+      "destination_to_base",
+      [
+        "data60-c37",
+        "data60-c36"
+      ],
+      [
+        null
       ]
     ]
   ],

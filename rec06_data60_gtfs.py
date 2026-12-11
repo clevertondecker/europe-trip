@@ -12,7 +12,7 @@ def _endpoint(feed, point):
     # GTFS defines an empty pickup_type/drop_off_type as regular service.
     # Preserve the original blanks in the reviewed JSON; normalize only this
     # reviewed German archive, not the shared admission rules.
-    if feed == "germany_regional":
+    if feed in ("germany_regional", "germany_long_corr", "germany_long_exact", "germany_regional_corr"):
         return [*point[:3], point[3] or "0", point[4] or "0"]
     return point
 
@@ -30,6 +30,11 @@ INTERREGIONAL_TRIPS = set()
 COORDS = {(f,sid):(float(lat),float(lon)) for f,sid,name,parent,place,lat,lon in _RAW["stops"]}
 # Exact reviewed links only; identical archive for SNCF initial/exact.
 LINKS = {
+    ("germany_long_corr","dn0x","sncf_exact","StopPoint:OCETrain TER-85000109"):("basel",None,100),
+    ("germany_long_corr","dn0x","sncf","StopPoint:OCETrain TER-85000109"):("basel",None,100),
+    ("sncf","StopPoint:OCETrain TER-87212027","sncf_exact","StopPoint:OCETrain TER-87212027"):("strasbourg",None,1),
+    ("sncf_exact","StopPoint:OCETrain TER-85000109","germany_regional_corr","dn0x"):("basel",None,100),
+    ("germany_long_exact","dn0x","germany_regional_corr","dn0x"):("basel",None,1),
     ("sncf","StopPoint:OCETrain TER-87192039","sncf_exact","StopPoint:OCETrain TER-87192039"):("metz",None,1),
     ("sncf_exact","StopPoint:OCETrain TER-82006030","lu","000220102018"):("bettembourg",None,100),
     ("swiss_exact","ch:1:sloid:10:0:20","swiss_exact","ch:1:sloid:10:21:31"):("basel",6,400),
