@@ -3239,9 +3239,9 @@
       "bedrooms": 1,
       "advertised_monthly": 590,
       "utility_scope": "partial",
-      "snapshot_age": "2 weeks",
+      "snapshot_age": "Página individual reconferida em 11/12/2026",
       "source_locator": "L31–52, L58–94, L121–145: paused listing, 42 m², 1 bedroom with double bed, kitchen, bath, headline EUR 590/month, structured EUR 520+70, description EUR 510+70, deposit EUR 1000.",
-      "notes": "Anúncio em pausa, apenas referência contextual. Cabeçalho/ficha publicam EUR 590 (520+70); descrição publica EUR 580 (510+70). Preservar valor do cabeçalho e divergência. Cama de 160 cm, capacidade contratual para casal não publicada. Água fria e despesas comuns descritas nas cargas; aquecimento individual a gás, consumo a confirmar. Não comprova contrato de 59 noites nem disponibilidade.",
+      "notes": "Anúncio em pausa, apenas referência contextual. Cabeçalho/ficha publicam EUR 590 (520+70); descrição publica EUR 580 (510+70). Preservar valor do cabeçalho e divergência. Cama de 160 cm, capacidade contratual para casal não publicada. Água fria e despesas comuns descritas nas cargas; aquecimento individual a gás, consumo a confirmar. Não comprova contrato de 59 noites nem disponibilidade. Reconferência individual 11/12/2026: anúncio permanece pausado, €590 no cabeçalho e €580 pela descrição; nenhuma qualificação nova de prazo ou ocupação.",
       "checked_at": "2026-12-03",
       "price_basis": "advertised_monthly_total_undecomposed",
       "currency": "EUR",
@@ -3272,8 +3272,8 @@
         "heating": false,
         "internet": null
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-11",
       "evidence_issues": [
         "minimum_stay_unknown",
         "maximum_stay_unknown",
@@ -4047,14 +4047,14 @@
       "internet_verified": null,
       "workspace_verified": null,
       "source_status": "individual_rechecked",
-      "source_rechecked_at": "2026-12-06",
+      "source_rechecked_at": "2026-12-11",
       "evidence_issues": [
         "minimum_stay_unknown",
         "maximum_stay_unknown",
         "occupancy_uncertain"
       ],
       "seasonal_surcharges": [],
-      "snapshot_age": "Página individual consultada em 06/12/2026",
+      "snapshot_age": "Página individual reconferida em 11/12/2026",
       "base_id": "saverne",
       "listing_id": "3315725818",
       "name": "Studio meublé centre-ville — 29 m²",
@@ -4076,7 +4076,7 @@
         "country": "França",
         "basis": "L43: Saverne 67700, Centre-ville - Zornhoff."
       },
-      "notes": "EUR 500 aluguel + EUR 30 encargos (manutenção e eletricidade comuns). Água, aquecimento elétrico e internet por conta do inquilino; eletricidade privada não individualizada. Ficha indica um quarto, mas descrição identifica estúdio de uma peça, sem dormitório separado. Sem prazo mínimo/máximo ou capacidade contratual para casal. Referência preliminar apenas."
+      "notes": "EUR 500 aluguel + EUR 30 encargos (manutenção e eletricidade comuns). Água, aquecimento elétrico e internet por conta do inquilino; eletricidade privada não individualizada. Ficha indica um quarto, mas descrição identifica estúdio de uma peça, sem dormitório separado. Sem prazo mínimo/máximo ou capacidade contratual para casal. Referência preliminar apenas. Reconferência individual 11/12/2026: €530 e caução €1.000 corroborados, dezembro de 2026 apenas; permanência e capacidade continuam pendentes."
     },
     {
       "platform": "morningcroissant",
