@@ -194,7 +194,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         st.caption("Meta de comparação: " + money_brl(report["target_brl"]) +
                    (" · diferença não comparável: cobertura incompleta" if difference is None else
                     " · diferença aritmética (não é margem disponível): " + money_brl(difference)))
-    if not dashboard and not summary_in_comparison:
+    if not grounded and not dashboard and not summary_in_comparison:
         if not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]):
             reference_days = report["italy_reference_days"]
             italy = next((r for r in report["rows"] if r["label"] == f"Itália (~{reference_days} dias)"), None)
@@ -205,7 +205,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                     st.warning(text + " O valor não foi recalculado. Revise a hipótese da Itália em Simulações → Personalizar gastos.")
                 else:
                     st.caption(text + " Revise em Simulações → Personalizar gastos.")
-        elif report.get("italy_decision_origin")=="automatic" and not grounded:
+        elif report.get("italy_decision_origin")=="automatic":
             st.caption("Itália: estimativa automática do roteiro; "+("provisão histórica compatível mantida." if report.get("italy_historical_fallback") else "despesas e condições pendentes na composição."))
         else:
             st.caption("Itália: hipótese aplicada para a duração atual, incluída no subtotal.")
