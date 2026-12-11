@@ -104,6 +104,9 @@ def _row_description(report, plan, key, group, status):
                 detail+=" · provisão histórica mantida"
             elif report.get("italy_estimate_coverage")!="complete":
                 detail+=" · despesas a pesquisar"
+            if report.get("italy_contingency_brl"):
+                detail+=" · Base fundamentada "+money_brl(report["italy_contingency_base_brl"])
+                detail+=f' + margem de {report["italy_contingency_pct"]}% ('+money_brl(report["italy_contingency_brl"])+")"
             return states,detail
         if report.get("italy_hypothesis_applied"):
             return states,f'{report["italy_days"]} dias · hipótese aplicada'
