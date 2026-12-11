@@ -1,0 +1,24 @@
+name: DATA55 exact SNCF reuse
+on:
+  push:
+    branches: [data55-selestat-saverne]
+    paths:
+      - 'tools/data55_snc_reuse.py'
+      - '.github/workflows/data55-snc-reuse.yml'
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data55_snc_reuse
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data55-snc-reuse
+          path: data55-snc-reuse.json
+          if-no-files-found: error
