@@ -40,9 +40,9 @@ class ItalyProjectionTests(unittest.TestCase):
         estimate=researched_italy_estimate(a,6.3)
         self.assertEqual(a,before)
         rows=estimate["components"]
-        self.assertEqual(rows["lodging"]["amount_brl"],2772)
+        self.assertEqual(rows["lodging"]["amount_brl"],12096) # 4*255 + 5*180, comfort references
         self.assertEqual(rows["lodging"]["coverage"],"partial")
-        self.assertEqual(rows["food"]["amount_brl"],10836) # (180*10-20*4)*6.3; menu and beverage allowance
+        self.assertEqual(rows["food"]["amount_brl"],10206) # (180*10-20*9)*6.3; breakfasts in both references
         self.assertIsNone(rows["airport_transfer"]["amount_brl"])
         self.assertEqual(rows["local_transport"]["amount_brl"],151.2)
         self.assertEqual(rows["local_transport"]["coverage"],"partial")
@@ -53,7 +53,7 @@ class ItalyProjectionTests(unittest.TestCase):
         self.assertEqual(sum(r["amount_brl"] for r in report["rows"] if r["amount_brl"] is not None),
                          report["partial_total_brl"])
         b=researched_italy_estimate(plan_for(12,"minori"),6.3)["components"]
-        self.assertGreater(b["lodging"]["amount_brl"],rows["lodging"]["amount_brl"])
+        self.assertGreater(b["lodging"]["amount_brl"],researched_italy_estimate(plan_for(10,"minori"),6.3)["components"]["lodging"]["amount_brl"])
         self.assertGreater(b["food"]["amount_brl"],rows["food"]["amount_brl"])
         c=researched_italy_estimate(plan_for(15,"minori",5),6.3)["components"]
         self.assertGreater(c["food"]["amount_brl"],b["food"]["amount_brl"])
