@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "source": {
+    "main": "0fa98e88fdf29f51efe5817ce7aa4becba4d2da4",
+    "coverage_run": 48852562022,
+    "artifact_id": 16559591276,
+    "baseline_sha256": "ec1f7c53afcfd386e577af6e19c5e507e2383b9c77981185ae49cdab60e35fb8"
+  },
+  "baseline": {
+    "outbound": 997,
+    "return": 677,
+    "bilateral": 549,
+    "eligible": 1972,
+    "catalog": 524
+  },
+  "promotion_count": 0,
+  "valid_for_2027": false,
+  "pairs": [
+    {
+      "origin": "beaune",
+      "destination": "dijon",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "sncf",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "epernay",
+      "destination": "reims",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "sncf",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "paris",
+      "destination": "reims",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "sncf",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "paris",
+      "destination": "arras",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "sncf",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "paris",
+      "destination": "le_mans",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "sncf",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "paris",
+      "destination": "lille",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "sncf",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "freiburg",
+      "destination": "offenburg",
+      "roles": [
+        "outbound",
+        "inbound"
+      ],
+      "primary_feed": "germany_regional",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "stuttgart",
+      "destination": "karlsruhe",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "germany_long",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "cologne",
+      "destination": "aachen",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "germany_long",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "cologne",
+      "destination": "liege",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "germany_long",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "brussels",
+      "destination": "lille",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "sncf",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "brussels",
+      "destination": "liege",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "sncb",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "brussels",
+      "destination": "namur",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "sncb",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "brussels",
+      "destination": "aachen",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "germany_long",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "luxembourg_city",
+      "destination": "trier",
+      "roles": [
+        "outbound",
+        "inbound"
+      ],
+      "primary_feed": "lu",
+      "reason": "DATA61 direct candidate, corroboration missing"
+    },
+    {
+      "origin": "stuttgart",
+      "destination": "baden_baden",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "germany_long",
+      "reason": "DATA61 direct or composed alternative"
+    },
+    {
+      "origin": "ghent",
+      "destination": "lille",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "sncb",
+      "reason": "DATA61 candidate not found in bounded scan"
+    },
+    {
+      "origin": "saverne",
+      "destination": "nancy",
+      "roles": [
+        "outbound",
+        "inbound"
+      ],
+      "primary_feed": "sncf",
+      "reason": "Earlier incomplete or uncorroborated reference"
+    },
+    {
+      "origin": "basel",
+      "destination": "lorrach",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "germany_regional",
+      "reason": "Earlier incomplete or uncorroborated reference"
+    },
+    {
+      "origin": "saverne",
+      "destination": "lorrach",
+      "roles": [
+        "outbound",
+        "inbound"
+      ],
+      "primary_feed": "sncf",
+      "reason": "Earlier incomplete or uncorroborated reference"
+    },
+    {
+      "origin": "liege",
+      "destination": "namur",
+      "roles": [
+        "outbound",
+        "inbound"
+      ],
+      "primary_feed": "sncb",
+      "reason": "Earlier incomplete or uncorroborated reference"
+    },
+    {
+      "origin": "saint_malo",
+      "destination": "rennes",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "sncf",
+      "reason": "Earlier incomplete or uncorroborated reference"
+    },
+    {
+      "origin": "saumur",
+      "destination": "angers",
+      "roles": [
+        "inbound"
+      ],
+      "primary_feed": "sncf",
+      "reason": "Earlier incomplete or uncorroborated reference"
+    },
+    {
+      "origin": "baden_baden",
+      "destination": "kehl",
+      "roles": [
+        "outbound",
+        "inbound"
+      ],
+      "primary_feed": "germany_regional",
+      "reason": "Kehl corridor deferred due to temporary disruption; reassess under DATA61A"
+    },
+    {
+      "origin": "karlsruhe",
+      "destination": "kehl",
+      "roles": [
+        "outbound",
+        "inbound"
+      ],
+      "primary_feed": "germany_regional",
+      "reason": "Kehl corridor deferred due to temporary disruption; reassess under DATA61A"
+    },
+    {
+      "origin": "freiburg",
+      "destination": "kehl",
+      "roles": [
+        "outbound",
+        "inbound"
+      ],
+      "primary_feed": "germany_regional",
+      "reason": "Kehl corridor deferred due to temporary disruption; reassess under DATA61A"
+    }
+  ]
+}
