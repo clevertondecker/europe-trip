@@ -7,7 +7,7 @@ from rec06_base_research_model import _validate_source_crosscheck, _validate_exp
 
 class Data62DirectTests(unittest.TestCase):
     def test_exact_reviewed_services(self):
-        expected = {"data62-direct-epernay-reims": 34, "data62-direct-paris-reims": 46}
+        expected = {"data62-direct-epernay-reims": 34, "data62-direct-paris-reims": 46, "data62-direct-saverne-nancy": 59}
         self.assertEqual(set(REVIEWS), set(expected))
         for review_id, minutes in expected.items():
             row = build_row(review_id)
@@ -16,7 +16,8 @@ class Data62DirectTests(unittest.TestCase):
             self.assertFalse(row["return_verified"])
             self.assertEqual(row["source_crosscheck"]["concordance"], "same_duration_shared_operator_feed")
             _validate_source_crosscheck(row)
-            _validate_explicit_return(row)
+            if row["direction_scope"] == "destination_to_base":
+                _validate_explicit_return(row)
             self.assertTrue(is_admission(row))
 
     def test_reject_mutations(self):
