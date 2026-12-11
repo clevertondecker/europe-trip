@@ -86,3 +86,7 @@ Fila expandida (23 pares, inclui divergência):
 - Candidatos SNCF de mesma estação: Basel→Saverne 143/142 min (sáb/dom), Belfort→Saverne 172/187 min, Belfort→Sélestat 86/81 min. Junção também encontrou Belfort→Saverne 161 min domingo, ainda candidato. A divergência existente Belfort→Sélestat não deve ser sobrescrita silenciosamente.
 - Sélestat↔Kandersteg: ida 268/233 min (sábado/domingo), retorno 243/243 min. Domingo a ida selecionada é noturna (19:41–23:34) e não atende por si só a um passeio. Estação Kandersteg não equivale ao lago Oeschinensee; faltam trechos de acesso e horários úteis. Saverne↔Kandersteg não encontrado na busca limitada; não é prova de inexistência.
 - Próximo gate: revisão dos registros originais de calendário, embarque/desembarque e conexões; sem promoção automática dos candidatos ferroviários.
+
+## Revisão de linhas regionais — 10/12/2026
+
+Run 48686959790 aprovado, job 149652129256; original SNCF artifact 16473623333. TER 830439, 96236, 835052: route_type 2, agency 1187, serviços 000010/000161/005460 com exceção positiva em 20/12/2026, sem templates de frequência, endpoints e permissões conferidos. Conexões usam os mesmos stop IDs; nenhuma regra retida. Admissões fechadas: Basel → Saverne 17:51–20:13 (142 min, espera 40); Belfort → Saverne 17:06–20:13 (187 min, esperas 36/40). Não escolher amostra de 161 min sem revisar suas próprias linhas. Não alterar Belfort → Sélestat existente. CI e projeção final pendentes.

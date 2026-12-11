@@ -34,9 +34,17 @@ def without_data54(rows):
     return {key: row for key, row in rows.items() if key not in DATA54_PAIRS}
 
 
+DATA55_PAIRS = {("saverne", "amsterdam"), ("haut_koenigsbourg", "selestat"),
+                ("basel", "saverne"), ("belfort", "saverne")}
+
+
+def without_data55(rows):
+    return {key: row for key, row in rows.items() if key not in DATA55_PAIRS}
+
+
 def data53_sources(research):
     sources = deepcopy(load_economic_sources(research))
-    sources["rec06"]["by_pair"] = without_data54(sources["rec06"]["by_pair"])
+    sources["rec06"]["by_pair"] = without_data54(without_data55(sources["rec06"]["by_pair"]))
     return sources
 
 def without_data52(rows):
