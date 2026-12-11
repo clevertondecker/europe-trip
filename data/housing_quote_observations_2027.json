@@ -391,6 +391,38 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "mulhouse:studapart-159328",
+      "base_id": "mulhouse",
+      "name": "Studapart — T3 rue du Lieutenant Jean de Loisy",
+      "source_url": "https://www.studapart.com/fr/accommodation-Mulhouse/40m2-Entire-home-for-2-people/property/58f2c836-9d4e-4d0e-af79-fb3f00b30ec6",
+      "amenities": "40 m², unidade inteira mobiliada para casal, quarto duplo e segunda peça para quarto/escritório, cozinha e banheiro privativos; EUR 750/mês (600 aluguel + 150 encargos água/energia/aquecimento/internet), EUR 239 taxa de reserva e EUR 1.200 caução anunciada. Mínimo 1 mês; descrição diz imediato mas ficha indica início 01/10/2027, posterior à janela original; não confirma data de setembro nem preço integral da estadia.",
+      "advertised_internet": "Fibra, internet incluída e mesa de trabalho anunciadas; qualidade e dois postos simultâneos não verificados.",
+      "checked_at": "2026-12-11",
+      "status": "preliminary",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "metz:lodgis-lpa331715540",
+      "base_id": "metz",
+      "name": "Lodgis — duplex rue Georges Ducrocq",
+      "source_url": "https://www.lodgis.com/fr/france,location-meublee/appartement/LPA331715540-rue-georges-ducrocq-appartement-france-7.mod.html",
+      "amenities": "74,5 m², dois quartos, cozinha equipada, banheiro e canto de escritório. Mínimo anunciado 1 mês. Cabeçalho EUR 860/mês com encargos, tabela adicional EUR 830 em coluna de encargos incluídos: discrepância não resolvida. Eletricidade adicional, honorários dependem do contrato (até EUR 12,10/m² ou 15% do aluguel total), caução até 2 meses e limpeza conforme contrato. Capacidade, preço aplicável ao casal e disponibilidade 2027 a confirmar.",
+      "advertised_internet": "Espaço de escritório anunciado; velocidade e inclusão de internet não confirmadas.",
+      "checked_at": "2026-12-11",
+      "status": "preliminary",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [
