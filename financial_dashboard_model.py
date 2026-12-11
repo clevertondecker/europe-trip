@@ -48,6 +48,8 @@ def _state(row, price_state):
         return "Não aplicável"
     if row["amount_brl"] is None:
         return "A pesquisar"
+    if key == "italy_contingency":
+        return "Margem de segurança (provisão)"
     if row.get("decision_origin")=="automatic":
         return "Estimativa automática parcial" if row.get("coverage")=="partial" else "Estimativa automática"
     if key == "reserve":
