@@ -45,6 +45,16 @@ class Data57ReviewedTest(unittest.TestCase):
         unrelated = {**rows[key], "composition_id":"unrelated"}
         self.assertEqual(without_data57({key:unrelated}), {key:unrelated})
 
+    def test_global_capture_identity(self):
+        from rec06_data56_gtfs import CAPTURES as DATA56
+        from tools.research_opportunities import _blocks
+        self.assertTrue(set(CAPTURES).isdisjoint(DATA56))
+        rows = load_rec06()["by_pair"]
+        from rec06_composed_rail import COMPOSED_KIND
+        details = [composed_rail_detail(r) for r in rows.values()
+                   if r["kind"] == COMPOSED_KIND]
+        self.assertTrue(_blocks(details))
+
     def test_reject_mutation(self):
         row = deepcopy(load_rec06()["by_pair"][("metz","esch")])
         row["duration_min"] = 111
@@ -56,10 +66,10 @@ class Data57ReviewedTest(unittest.TestCase):
             validate_crossfeed(row)
 
     def test_blanks_and_boundary(self):
-        self.assertEqual(CAPTURES["c02"]["origin"][3], "0")
-        self.assertEqual(CAPTURES["c02"]["destination"][4], "0")
-        self.assertEqual(CONNECTIONS["c12","c13"], ("Basel SBB","basel",20,6))
-        self.assertEqual(CONNECTIONS["c08","c09"], ("Luxembourg, Gare Centrale","luxembourg",20,5))
+        self.assertEqual(CAPTURES["data57-c02"]["origin"][3], "0")
+        self.assertEqual(CAPTURES["data57-c02"]["destination"][4], "0")
+        self.assertEqual(CONNECTIONS["data57-c12","data57-c13"], ("Basel SBB","basel",20,6))
+        self.assertEqual(CONNECTIONS["data57-c08","data57-c09"], ("Luxembourg, Gare Centrale","luxembourg",20,5))
 
 if __name__ == "__main__":
     unittest.main()

@@ -31,3 +31,6 @@ Baseline efetivamente exportada no artefato 16535102373: 926/1972 idas, 595/1972
 
 ## Integração com DATA56
 DATA56 mergeado em 7691a468c019d910bceff6e9c7d1bb6621618679. Catálogo da main preservado integralmente (464 registros); adicionados 8 registros DATA57, sem colisão de chave canônica. Total 472. Dispatcher mantém os validadores DATA56 e DATA57. Fixtures históricas DATA50B2/DATA51 isolam somente as novas admissões registradas, sem alteração de metas ou regras produtivas. A comparação reproduz baseline anterior aos dois PRs e baseline após DATA56. Não reexecutar coleta Transitous. Resultado combinado e CI pendentes.
+
+## Revisão integrada: IDs de capturas
+Run 48820667451: 956/623/478 → 963/630/485; acumulado 926/595/450 → 963/630/485, sem regressões. Run 48820679817 revelou colisão dos IDs locais c01–c14 com DATA56 em tools/research_opportunities.py. Namespacing data57-cXX em registro e referências de cadeias; preservados todos os valores, ordem e vínculos. Regressão exercita o consumidor real de todos os blocos de evidências. CI do novo HEAD pendente.
