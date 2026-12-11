@@ -34,6 +34,28 @@ class EvidenceQualificationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_italy_housing(bad)
 
+    def test_balanced_honeymoon_meal_basket_and_duration(self):
+        housing = load_italy_housing()
+        profile = next(p for p in housing["food_profiles"] if p["id"] == "balanced")
+        self.assertEqual(profile["breakfast_per_couple"], 2 * 10)
+        self.assertEqual(profile["lunch_per_couple"], 2 * 16 + 3 + 2 * 2)
+        self.assertEqual(profile["dinner_per_couple"], 13 + 2 * 22 + 2 * 7 + 3 + 2 * 2)
+        self.assertEqual(profile["snacks_drinks_per_couple"], 2 * 3.5 + 2 * 3.5)
+        for days in (10, 12, 15):
+            with self.subTest(days=days):
+                plan = plan_for(days, coast="minori", rome=4)
+                result = researched_italy_estimate(plan, 6.3)["components"]
+                # Four included breakfasts in the chosen Rome reference.
+                self.assertEqual(Decimal(str(result["food"]["amount_brl"])),
+                                 Decimal(151 * days - 80) * Decimal("6.3"))
+                self.assertTrue(any("Da Massi" in row["conditions"]
+                                    for row in result["food"]["provenance"]))
+                self.assertEqual(result["lodging"]["coverage"], "partial")
+        bad = deepcopy(housing)
+        next(p for p in bad["food_profiles"] if p["id"] == "balanced")["basis_notes"] = {}
+        with self.assertRaises(ValueError):
+            validate_italy_housing(bad)
+
     def test_only_unconditional_selected_admission_is_quantified(self):
         plan = plan_for(coast="minori")
         plan["flexible_visits"] = [
