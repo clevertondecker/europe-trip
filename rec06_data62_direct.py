@@ -4,7 +4,6 @@ Use the existing source-crosscheck contract; registry binds raw captures,
 station identities and the actual physical direction. Distinct publications
 of SNCF schedules are shared-operator corroboration, never independent.
 """
-from copy import deepcopy
 from datetime import date
 from math import cos, hypot, radians
 from rec06_data52_crossfeed import validate_capture
@@ -13,21 +12,35 @@ DAY = "2026-12-20"
 CHECKED = "2026-12-11"
 RELATION_SOURCE = "https://opentransportdata.swiss/en/cookbook/big-picture/"
 FEEDS = {
+    "sncf_data62": ("https://transport.data.gouv.fr/datasets/horaires-sncf",
+             "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350", 48860513713, 16561243752),
+    "fluo_integrated": ("https://transport.data.gouv.fr/resources/83634",
+             "1ce350b0ab9dde38921550117a6ae88ad63010faae90ac2a59a5a38ec54536fb", 48860513713, 16562654394),
     "sncf": ("https://transport.data.gouv.fr/datasets/horaires-sncf",
              "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350", 48846180667, 16556920433),
     "swiss": ("https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
               "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736", 48846180667, 16557246255),
 }
 ARTIFACT_SHA256 = {
+    16561243752: "8c292f62737830216e0365fa805ada5444dec64ff734a455bf50658f4f84d4be",
+    16562654394: "63f0c157d8de34fd978aadf3a79529f85c19cf8e514c29026403eb55c681a0ba",
     16556920433: "4268803e5a1abb2db3c96837f8ff2fb2e2195142327b625c8e6d69a7fcee2cd8",
     16557246255: "db984fd223fd760e2742d1cd162df019582cb225f559a9b4c335c5f99b88663e",
 }
-RETRIEVED = {"sncf": "2026-12-11T18:20:43.825572+00:00",
+RETRIEVED = {"sncf_data62": "2026-12-11T19:39:59.473966+00:00",
+             "fluo_integrated": "2026-12-11T19:40:44.770943+00:00",
+             "sncf": "2026-12-11T18:20:43.825572+00:00",
              "swiss": "2026-12-11T18:23:09.956014+00:00"}
-PROVIDERS = {"sncf": ("SNCF GTFS", "operator"), "swiss": ("Swiss SKI GTFS (SNCF timetable)", "same_operator_feed")}
+PROVIDERS = {"sncf_data62": ("SNCF GTFS", "operator"),
+             "fluo_integrated": ("Fluo Grand Est GTFS", "same_operator_feed"),
+             "sncf": ("SNCF GTFS", "operator"), "swiss": ("Swiss SKI GTFS (SNCF timetable)", "same_operator_feed")}
 # Exact raw stop IDs, labels, parent and coordinates retained in DATA61.
 # Paris-Est is an explicit reviewed alias of Paris Est, not a city-wide match.
 _STOP_ROWS = {
+    ("sncf_data62", "StopPoint:OCETrain TER-87212225"): ("Saverne", "StopArea:OCE87212225", "saverne", 48.744483, 7.362055),
+    ("sncf_data62", "StopPoint:OCETrain TER-87141002"): ("Nancy", "StopArea:OCE87141002", "nancy", 48.689857, 6.174579),
+    ("fluo_integrated", "SNCF:OCETrainTER87212225"): ("Saverne", "ST:28337", "saverne", 48.744483, 7.362055),
+    ("fluo_integrated", "SNCF:OCETrainTER87141002"): ("Nancy", "ST:6374", "nancy", 48.689857, 6.174579),
     ("sncf", "StopPoint:OCETrain TER-87171553"): ("Épernay", "StopArea:OCE87171553", "epernay", 49.046289, 3.959798),
     ("sncf", "StopPoint:OCETrain TER-87171009"): ("Reims", "StopArea:OCE87171009", "reims", 49.259602, 4.023920),
     ("sncf", "StopPoint:OCETGV INOUI-87113001"): ("Paris Est", "StopArea:OCE87113001", "paris", 48.876742, 2.358424),
@@ -38,12 +51,21 @@ _STOP_ROWS = {
 }
 STOPS = {k: v[:3] for k, v in _STOP_ROWS.items()}
 LINKS = {
-    ("StopPoint:OCETrain TER-87171553", "8717155"),
-    ("StopPoint:OCETrain TER-87171009", "8717100"),
-    ("StopPoint:OCETGV INOUI-87113001", "8711300"),
-    ("StopPoint:OCETGV INOUI-87171009", "8717100"),
+    ("sncf", "StopPoint:OCETrain TER-87171553", "swiss", "8717155"),
+    ("sncf", "StopPoint:OCETrain TER-87171009", "swiss", "8717100"),
+    ("sncf", "StopPoint:OCETGV INOUI-87113001", "swiss", "8711300"),
+    ("sncf", "StopPoint:OCETGV INOUI-87171009", "swiss", "8717100"),
+    ("sncf_data62", "StopPoint:OCETrain TER-87212225", "fluo_integrated", "SNCF:OCETrainTER87212225"),
+    ("sncf_data62", "StopPoint:OCETrain TER-87141002", "fluo_integrated", "SNCF:OCETrainTER87141002"),
 }
 RAW = {
+    "data62-saverne-sncf": ("sncf_data62", "835050", "OCESN835050F1187_F:TER:FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5::87212027:87141002:7:1948:20270530",
+        "FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5:", "1187", "2", ("005464", None, None, None, (("20261220", "1"),)),
+        ("StopPoint:OCETrain TER-87212225", 2, "18:49", "0", "0"),
+        ("StopPoint:OCETrain TER-87141002", 6, "19:48", "1", "0")),
+    "data62-saverne-fluo": ("fluo_integrated", "835050", "SNCF:OCESN835050F12750985:2624665", "SNCF::2C079CBF-7595-43CE-832C-579C8E86D6E5:", "SNCF", "2",
+        ("REGEN_999", None, None, None, (("20261220", "1"),)),
+        ("SNCF:OCETrainTER87212225", 3, "18:49", "0", "0"), ("SNCF:OCETrainTER87141002", 7, "19:48", "1", "0")),
     "data62-epernay-sncf": ("sncf", "839941", "OCESN839941F1187_F:TER:FR:Line::F5BCEFBC-8297-4542-9B8C-14358B248111::87171553:87171009:8:1836:20270531",
         "FR:Line::F5BCEFBC-8297-4542-9B8C-14358B248111:", "1187", "2", ("005976", None, None, None, (("20261220", "1"),)),
         ("StopPoint:OCETrain TER-87171553", 0, "18:02", "0", "1"),
@@ -61,6 +83,7 @@ RAW = {
 }
 HIGH_SPEED = {("swiss", ".ojp-91-801-A.1.TA.56.j27", "91-801-A-j27-1", "87_LEX")}
 REVIEWS = {
+    "data62-direct-saverne-nancy": (("saverne", "nancy"), "base_to_destination", ("data62-saverne-sncf", "data62-saverne-fluo")),
     "data62-direct-epernay-reims": (("epernay", "reims"), "destination_to_base", ("data62-epernay-sncf", "data62-epernay-swiss")),
     "data62-direct-paris-reims": (("paris", "reims"), "destination_to_base", ("data62-paris-sncf", "data62-paris-swiss")),
 }
@@ -88,19 +111,21 @@ def capture(cid):
     return c
 
 
-def _link(a, b):
-    require((a, b) in LINKS)
-    x, y = _STOP_ROWS["sncf", a], _STOP_ROWS["swiss", b]
+def _link(f, a, g, b):
+    require((f, a, g, b) in LINKS)
+    x, y = _STOP_ROWS[f, a], _STOP_ROWS[g, b]
     require(x[2] == y[2] and 111000*hypot(x[3]-y[3], (x[4]-y[4])*cos(radians(x[3]))) <= 100)
 
 
 def _observations(review_id):
     key, _, ids = REVIEWS[review_id]
     left, right = [capture(cid) for cid in ids]
-    require(left["feed"] == "sncf" and right["feed"] == "swiss")
+    require(PROVIDERS[left["feed"]][1] == "operator"
+            and PROVIDERS[right["feed"]][1] == "same_operator_feed"
+            and FEEDS[left["feed"]][0] != FEEDS[right["feed"]][0])
     require(left["service"] == right["service"])
     for k, place in zip(("origin", "destination"), key):
-        _link(left[k][0], right[k][0])
+        _link(left["feed"], left[k][0], right["feed"], right[k][0])
         require(STOPS[left["feed"], left[k][0]][2] == place)
         require(left[k][2] == right[k][2])
     labels = [STOPS[left["feed"], left[k][0]][0] for k in ("origin", "destination")]
@@ -145,7 +170,7 @@ def build_row(review_id):
                             duration_min=s["duration_min"], transfers=0),
         source_crosscheck=dict(status="corroborated", concordance="same_duration_shared_operator_feed",
                                agreement_kind="exact_dated_service", observations=observations, checked_at=CHECKED),
-        notes="DATA62: duas publicações de horários do mesmo operador SNCF (SNCF e SKI suíço); "
+        notes="DATA62: duas publicações de horários do mesmo operador SNCF; "
               "serviço, estações, calendário e relógios exatos. Sem independência operacional, mínimo, frequência, preço ou validade 2027.")
 
 
