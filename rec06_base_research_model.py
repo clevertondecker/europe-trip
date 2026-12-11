@@ -442,6 +442,10 @@ def _validate_explicit_return(row):
     if row["direction_scope"] != "destination_to_base" or row.get("price_range_eur") is not None:
         raise ValueError("Invalid explicit REC06 return")
     kind = row["kind"]
+    if kind == "official_bus_timetable":
+        from rec06_data55_bus import validate_reviewed_bus_return
+        validate_reviewed_bus_return(row)
+        return
     if kind in (COMPOSED_KIND, "official_dated_multimodal", COMPOSED_MULTIMODAL_KIND):
         # Existing registered chain validators bind exact endpoints and calendars.
         return

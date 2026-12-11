@@ -12750,6 +12750,33 @@
         "duration_min": 378,
         "transfers": 4
       }
+    },
+    {
+      "base_id": "haut_koenigsbourg",
+      "destination_id": "selestat",
+      "direction_scope": "destination_to_base",
+      "mode": "multimodal",
+      "duration_min": 30,
+      "average_min": null,
+      "source_url": "https://storage.googleapis.com/is-wp-130-prod/uploads-prod/2026/02/FH-Ligne-500-2026-web.pdf",
+      "origin_station": "Haut-Koenigsbourg Château",
+      "destination_station": "Sélestat Gare SNCF",
+      "service_date": "2026-12-20",
+      "kind": "official_bus_timetable",
+      "notes": "DATA55: Fluo linha 500, PDF editado em fevereiro de 2026, p. 1; calendário e tabela de inverno confirmam domingo 20/12/2026, último retorno 15:35–16:05, seis serviços no dia. Sazonalidade, funcionamento real e 2027 não confirmados.",
+      "checked_at": "2026-12-10",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "duration_kind": "service_duration",
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "15:35",
+        "arrival_local": "16:05",
+        "duration_min": 30,
+        "transfers": 0
+      }
     }
   ],
   "housing": [
