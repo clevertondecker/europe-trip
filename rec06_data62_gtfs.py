@@ -69,3 +69,26 @@ for ids in CHAINS.values():
 
 def composition_id(a,b):
     return f"data62-gtfs-{a}-{b}-{DAY}"
+
+
+def build_row(key):
+    from rec06_data52_crossfeed import minute
+    ids = CHAINS[key]
+    first, last = CAPTURES[ids[0]], CAPTURES[ids[-1]]
+    start, end = first["origin"][2], last["destination"][2]
+    duration = minute(end) - minute(start)
+    context = ("Interdição temporária Offenburg–Kehl: horário nominal, não comprova circulação nessa data. "
+               if key == ("freiburg", "kehl") else
+               "Alternativa regional com troca em Karlsruhe-Durlach; o trecho usado termina em Baden-Baden antes de Kehl. "
+               "Não é o ICE direto mais rápido ainda sem corroboração. ")
+    return dict(base_id=key[0], destination_id=key[1], direction_scope=ROLES[key],
+        mode="rail", kind="official_composed_rail_schedule", duration_kind="composed_schedule_elapsed",
+        duration_min=duration, average_min=None, price_range_eur=None, price_scope=None,
+        source_url=first["source_url"], checked_at=CHECKED, service_date=DAY,
+        origin_station=STOPS[first["feed"],first["origin"][0]][0],
+        destination_station=STOPS[last["feed"],last["destination"][0]][0],
+        composition_id=composition_id(*key), service_sample=dict(date=DAY, departure_local=start,
+            arrival_local=end, duration_min=duration, transfers=1),
+        valid_for_2027=False, return_verified=False,
+        notes="DATA62: composição ferroviária nominal de horários oficiais. " + context +
+            "Margem de conexão editorial, sem garantia de operação, mínimo, frequência, preço ou disponibilidade em 2027.")
