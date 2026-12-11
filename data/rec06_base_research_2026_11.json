@@ -12724,6 +12724,32 @@
       "valid_for_2027": false,
       "return_verified": false,
       "notes": "DATA54: WAB 358, R62 160, ICE 100 (DELFI 3506006951/3506048503, mesmo bloco 220727); margens reais 36/35 min. Artifacts 16470636007/16469137371. Continuidade documental no mesmo bloco, não transferência curta nem garantia de permanência a bordo. Não confirma mínimo, operação, tarifa, conexão protegida, retorno pós-visita ou 2027."
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "amsterdam",
+      "mode": "rail",
+      "duration_min": 378,
+      "average_min": 592,
+      "source_url": "https://www.thetrainline.com/fr/horaires-train/saverne-a-amsterdam",
+      "origin_station": "Saverne",
+      "destination_station": "Amsterdam",
+      "service_date": null,
+      "kind": "secondary_rail_summary",
+      "notes": "DATA55: resumo comercial reconsultado 10/12/2026 (L229–251,272–284); amostra histórica 15/09/2026 da mesma página. Trechos e eventual transferência urbana não corroborados; não confirma fim de semana, retorno, tarifa, operação ou 2027.",
+      "checked_at": "2026-12-10",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "duration_kind": "published_route_minimum",
+      "service_sample": {
+        "date": "2026-09-15",
+        "departure_local": "16:11",
+        "arrival_local": "22:29",
+        "duration_min": 378,
+        "transfers": 4
+      }
     }
   ],
   "housing": [
