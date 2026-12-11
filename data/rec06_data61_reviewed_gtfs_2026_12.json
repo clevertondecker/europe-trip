@@ -4,19 +4,19 @@
       "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
       "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736",
       48846180667,
-      16557246255
+      16557246255, "db984fd223fd760e2742d1cd162df019582cb225f559a9b4c335c5f99b88663e"
     ],
     "sncf": [
       "https://transport.data.gouv.fr/datasets/horaires-sncf",
       "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
       48846180667,
-      16556920433
+      16556920433, "4268803e5a1abb2db3c96837f8ff2fb2e2195142327b625c8e6d69a7fcee2cd8"
     ],
     "germany_regional": [
       "https://mobilitydatabase.org/feeds/gtfs/mdb-1089",
       "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
       48846180667,
-      16556316375
+      16556316375, "e76eb49d19636dbb159d5edba7a3127c5e4d94c45e31e785bfbd5a3facc20c24"
     ]
   },
   "stops": [
