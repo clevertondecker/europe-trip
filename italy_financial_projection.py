@@ -230,6 +230,10 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
         else:
             prop,offer,ref=choice
             lodging_choices.append(f"{city}: {prop['name']} ({nights} noites). "+reason)
+            if any(o.get("evidence_kind")=="indicative_tariff_table" for _,o,_ in
+                   lodging_candidates(housing,city,cursor,nights)):
+                lodging_notes.append(city+": referência pontual parcial; alternativas indicativas de conforto "
+                                     "não incluídas no subtotal. Revisar adequação ao perfil de lua de mel.")
             url=offer.get("source_url",prop["source_url"])
             rows["lodging"].append(_entry(offer["id"],url,prop["checked_at"],"couple_night",
                 offer["nightly_eur_min"],nights,fx,offer["period"],offer["conditions"]+" · "+reason))
@@ -266,7 +270,8 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
             quantity=days-included if key=="breakfast_per_couple" else days
             rows["food"].append(_entry("food:"+profile_id+":"+key,"data/italy_housing_references_2027.json",
                 housing["checked_at"],"couple_day",profile[key],quantity,fx,
-                "hipótese editorial",housing["food_profile_status"]))
+                "hipótese editorial",housing["food_profile_status"]+
+                (" · "+profile.get("basis_notes",{}).get(key,"") if profile.get("basis_notes",{}).get(key) else "")))
 
     # Reuse the documented FIN06C3 editorial frequency (two BIT tickets per
     # adult per Rome night), not the entire fixed Rome/Maiori example. No pass
