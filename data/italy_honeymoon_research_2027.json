@@ -339,6 +339,32 @@
         "end": "2027-11-03"
       },
       "notes": "€56,50 ida e volta por adulto; inclui adicional portuário de Salerno, não inclui contribuição de desembarque Capri. Grade publicada 01/04–03/11/2027; disponibilidade e tarifa da data não consultadas."
+    },
+    {
+      "id": "rome_salerno_ic_second",
+      "name": "Roma Termini → Salerno, Intercity segunda classe",
+      "eur_per_person": 30.5,
+      "unit": "person_oneway",
+      "category": "rail",
+      "operator_minutes": null,
+      "status": "operator_published_2026",
+      "source_url": "https://www.trenitalia.com/content/dam/trenitalia/allegati/info/condizioni-generali-di-trasporto/parte-ii-trasporto-nazionale/Listino_Prezzi_Capitolo_IV-PARTE_II_Trasporto_Nazionale.pdf",
+      "retrieved_at": "2026-12-11",
+      "valid_for_2027": false,
+      "notes": "Tabela oficial de preços Intercity, edição 17/10/2026, página 159; tarifa simples por adulto, segunda classe. Não é Frecciarossa/Italo nem cotação de setembro de 2027. Horários, lugar e acesso ao hotel pendentes."
+    },
+    {
+      "id": "rome_salerno_ic_first",
+      "name": "Roma Termini → Salerno, Intercity primeira classe",
+      "eur_per_person": 41.5,
+      "unit": "person_oneway",
+      "category": "rail",
+      "operator_minutes": null,
+      "status": "operator_published_2026",
+      "source_url": "https://www.trenitalia.com/content/dam/trenitalia/allegati/info/condizioni-generali-di-trasporto/parte-ii-trasporto-nazionale/Listino_Prezzi_Capitolo_IV-PARTE_II_Trasporto_Nazionale.pdf",
+      "retrieved_at": "2026-12-11",
+      "valid_for_2027": false,
+      "notes": "Tabela oficial de preços Intercity, edição 17/10/2026, página 159; tarifa simples por adulto, primeira classe. Não é Frecciarossa/Italo nem cotação de setembro de 2027. Horários, lugar e acesso ao hotel pendentes."
     }
   ],
   "scenarios": [
