@@ -1,0 +1,29 @@
+name: DATA62 direct service source review
+on:
+  push:
+    branches: [data62-direct-service-recovery]
+    paths:
+      - '.github/workflows/data62-source-review.yml'
+      - 'tools/data62_direct_scan.py'
+      - 'docs/audits/data62_pair_plan.json'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss, germany_long, germany_regional, lu, sncb, fluo_integrated]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data62_direct_scan --feed ${{ matrix.feed }} --output data62-${{ matrix.feed }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data62-${{ matrix.feed }}
+          path: data62-${{ matrix.feed }}.json
+          if-no-files-found: error
