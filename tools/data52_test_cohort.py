@@ -49,8 +49,12 @@ def without_data55(rows):
 def without_data56(rows):
     """Exclude only DATA56 registered compositions from historical checkpoints."""
     from rec06_data56_gtfs import CHAINS, composition_id
-    return {key: row for key, row in rows.items()
-            if key not in CHAINS or row.get("composition_id") != composition_id(*key)}
+    from directed_outing_evidence_model import pair
+    def admitted(key, row):
+        original = (row["base_id"], row["destination_id"])
+        return (original in CHAINS and pair(*key) == pair(*original)
+                and row.get("composition_id") == composition_id(*original))
+    return {key: row for key, row in rows.items() if not admitted(key, row)}
 
 
 def data53_sources(research):

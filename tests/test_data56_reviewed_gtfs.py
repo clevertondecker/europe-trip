@@ -33,6 +33,19 @@ class Data56ReviewedGTFSTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     composed_rail_detail(altered)
 
+    def test_historical_cohort_excludes_only_registered_rows(self):
+        from tools.data52_test_cohort import without_data56
+        raw = load_rec06()["by_pair"]
+        expected = {key: row for key, row in raw.items() if key not in CHAINS}
+        self.assertEqual(without_data56(raw), expected)
+        # Some older audits index selected rows by canonical destination identity.
+        canonical = {canonical_pair(*key): row for key, row in raw.items()}
+        self.assertEqual(without_data56(canonical),
+                         {canonical_pair(*key): row for key, row in expected.items()})
+        key = next(iter(CHAINS))
+        unrelated = {**raw[key], "composition_id": "unrelated"}
+        self.assertEqual(without_data56({key: unrelated}), {key: unrelated})
+
     def test_same_projection_before_after(self):
         raw = json.loads(DATA.read_text(encoding="utf-8"))
         before = copy.deepcopy(raw)
