@@ -39,7 +39,7 @@ DATA55_PAIRS = {("saverne", "amsterdam"), ("haut_koenigsbourg", "selestat"),
                 ("amsterdam", "saverne"), ("saverne", "bruges_be"),
                 ("amsterdam", "selestat"), ("bruges_be", "selestat"), ("bruges_be", "saverne"),
                 ("oeschinen", "selestat"), ("oeschinen", "saverne"),
-                ("selestat", "oeschinen"), ("saverne", "oeschinen"), ("riquewihr", "selestat"), ("riquewihr", "saverne"), ("vianden", "selestat"), ("vianden", "saverne"), ("haut_koenigsbourg", "saverne")}
+                ("selestat", "oeschinen"), ("saverne", "oeschinen"), ("riquewihr", "selestat"), ("riquewihr", "saverne"), ("vianden", "selestat"), ("vianden", "saverne"), ("haut_koenigsbourg", "saverne"), ("selestat", "vianden"), ("saverne", "vianden")}
 
 
 def without_data55(rows):

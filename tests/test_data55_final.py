@@ -14,6 +14,8 @@ class Data55FinalTests(unittest.TestCase):
     ("vianden", "selestat"): 355,
     ("vianden", "saverne"): 276,
     ("haut_koenigsbourg", "saverne"): 278,
+    ("selestat", "vianden"): 420,
+    ("saverne", "vianden"): 304,
 }
         for key, duration in expected.items():
             self.assertEqual(rows[key]["duration_min"], duration)

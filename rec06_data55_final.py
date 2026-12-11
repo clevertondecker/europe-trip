@@ -96,6 +96,44 @@ MULTI_RULES = {
     ("hk-96262", "hk-835052"): ("strasbourg", 1200, "same_stop_editorial_wait"),
 }
 
+# Exact bus-last chains reviewed with 30-minute Luxembourg threshold.
+STOPS.update({
+    ("fluo", "SNCF:OCETrainTER87214056"): ("Sélestat", "ST:8637", "selestat"),
+    ("fluo", "SNCF:OCETrainTER87212027"): ("Strasbourg", "ST:144528", "strasbourg"),
+    ("fluo", "SNCF:OCETrainTER87192039"): ("Metz", "ST:7334", "metz"),
+    ("fluo", "SNCF:OCETrainTER82001000"): ("Luxembourg", "ST:171902", "luxembourg"),
+    ("lu", "000200405060"): ("Luxembourg, Gare Centrale", "000200405060", "luxembourg"),
+    ("lu", "000140701022"): ("Ettelbruck, Gare", "000140701022", "ettelbruck"),
+    ("lu", "000140701053"): ("Ettelbruck, Gare routière", "000140701053", "ettelbruck"),
+    ("lu", "000130301006"): ("Vianden, Gare", "000130301006", "vianden"),
+    ("fluo", "SNCF:OCETrainTER87212225"): ("Saverne", "ST:28337", "saverne"),
+})
+CAPTURES.update({
+    "selestat-vianden-1": {"feed": "fluo", "service": "TER 96210", "trip_id": "SNCF:OCESN096210F13363545:2619877", "route_id": "SNCF::297ec911-6fdb-4544-9c77-12ea9183d1b1:", "agency_id": "SNCF", "route_type": "2", "calendar": ("REGEN_1259", None, None, None, (("20261220", "1"),)), "origin": ("SNCF:OCETrainTER87214056", 5, "08:19:00", "0", "0"), "destination": ("SNCF:OCETrainTER87212027", 6, "08:39:00", "1", "0"), "frequency_templates": [], "source_url": "https://transport.data.gouv.fr/resources/83634", "feed_sha256": "975d1216608b5da7b11e39581d55a91891c64bb93b639412580627698e784d22", "run_id": 48691506427, "artifact_id": 16477525412, "access_method": "reviewed_gtfs_rows", "service_date": "2026-12-20"},
+    "selestat-vianden-2": {"feed": "fluo", "service": "TER 830320", "trip_id": "SNCF:OCESN830320F13391260:2619954", "route_id": "SNCF::D3E2AC70-911E-45D3-BE45-9A2F846681A9:", "agency_id": "SNCF", "route_type": "2", "calendar": ("REGEN_1267", None, None, None, (("20261220", "1"),)), "origin": ("SNCF:OCETrainTER87212027", 1, "09:49:00", "0", "1"), "destination": ("SNCF:OCETrainTER87192039", 7, "11:24:00", "1", "0"), "frequency_templates": [], "source_url": "https://transport.data.gouv.fr/resources/83634", "feed_sha256": "975d1216608b5da7b11e39581d55a91891c64bb93b639412580627698e784d22", "run_id": 48691506427, "artifact_id": 16477525412, "access_method": "reviewed_gtfs_rows", "service_date": "2026-12-20"},
+    "selestat-vianden-3": {"feed": "fluo", "service": "TER 88734", "trip_id": "SNCF:OCESN088734F12763926:2619975", "route_id": "SNCF::5728B123-A2A2-4344-9BA6-F78FFC42AE57:", "agency_id": "SNCF", "route_type": "2", "calendar": ("REGEN_1102", None, None, None, (("20261220", "1"),)), "origin": ("SNCF:OCETrainTER87192039", 1, "11:44:00", "0", "1"), "destination": ("SNCF:OCETrainTER82001000", 10, "12:45:00", "1", "0"), "frequency_templates": [], "source_url": "https://transport.data.gouv.fr/resources/83634", "feed_sha256": "975d1216608b5da7b11e39581d55a91891c64bb93b639412580627698e784d22", "run_id": 48691506427, "artifact_id": 16477525412, "access_method": "reviewed_gtfs_rows", "service_date": "2026-12-20"},
+    "selestat-vianden-4": {"feed": "lu", "service": "IC 05335", "trip_id": "24978171", "route_id": "297", "agency_id": "11", "route_type": "2", "calendar": ("307", "20261209", "20270702", "1111111", ()), "origin": ("000200405060", 0, "13:16:00", "0", "0"), "destination": ("000140701022", 3, "13:43:00", "0", "0"), "frequency_templates": [], "source_url": "https://data.public.lu/fr/datasets/horaires-et-arrets-des-transport-publics-gtfs/", "feed_sha256": "ea3aa1ae63157246b275a350368951255ed5788feeb0ccdd90d78a767b23a9e1", "run_id": 48691506427, "artifact_id": 16477022510, "access_method": "reviewed_gtfs_rows", "service_date": "2026-12-20"},
+    "selestat-vianden-5": {"feed": "lu", "service": "Bus 181", "trip_id": "24254267", "route_id": "2872", "agency_id": "1", "route_type": "3", "calendar": ("346", "20261209", "20270702", "1111111", ()), "origin": ("000140701053", 0, "14:53:00", "0", "0"), "destination": ("000130301006", 21, "15:18:08", "0", "0"), "frequency_templates": [], "source_url": "https://data.public.lu/fr/datasets/horaires-et-arrets-des-transport-publics-gtfs/", "feed_sha256": "ea3aa1ae63157246b275a350368951255ed5788feeb0ccdd90d78a767b23a9e1", "run_id": 48691506427, "artifact_id": 16477022510, "access_method": "reviewed_gtfs_rows", "service_date": "2026-12-20"},
+    "saverne-vianden-1": {"feed": "fluo", "service": "TER 830320", "trip_id": "SNCF:OCESN830320F13391260:2619954", "route_id": "SNCF::D3E2AC70-911E-45D3-BE45-9A2F846681A9:", "agency_id": "SNCF", "route_type": "2", "calendar": ("REGEN_1267", None, None, None, (("20261220", "1"),)), "origin": ("SNCF:OCETrainTER87212225", 3, "10:15:00", "0", "0"), "destination": ("SNCF:OCETrainTER87192039", 7, "11:24:00", "1", "0"), "frequency_templates": [], "source_url": "https://transport.data.gouv.fr/resources/83634", "feed_sha256": "975d1216608b5da7b11e39581d55a91891c64bb93b639412580627698e784d22", "run_id": 48691506427, "artifact_id": 16477525412, "access_method": "reviewed_gtfs_rows", "service_date": "2026-12-20"},
+    "saverne-vianden-2": {"feed": "fluo", "service": "TER 88734", "trip_id": "SNCF:OCESN088734F12763926:2619975", "route_id": "SNCF::5728B123-A2A2-4344-9BA6-F78FFC42AE57:", "agency_id": "SNCF", "route_type": "2", "calendar": ("REGEN_1102", None, None, None, (("20261220", "1"),)), "origin": ("SNCF:OCETrainTER87192039", 1, "11:44:00", "0", "1"), "destination": ("SNCF:OCETrainTER82001000", 10, "12:45:00", "1", "0"), "frequency_templates": [], "source_url": "https://transport.data.gouv.fr/resources/83634", "feed_sha256": "975d1216608b5da7b11e39581d55a91891c64bb93b639412580627698e784d22", "run_id": 48691506427, "artifact_id": 16477525412, "access_method": "reviewed_gtfs_rows", "service_date": "2026-12-20"},
+    "saverne-vianden-3": {"feed": "lu", "service": "IC 05335", "trip_id": "24978171", "route_id": "297", "agency_id": "11", "route_type": "2", "calendar": ("307", "20261209", "20270702", "1111111", ()), "origin": ("000200405060", 0, "13:16:00", "0", "0"), "destination": ("000140701022", 3, "13:43:00", "0", "0"), "frequency_templates": [], "source_url": "https://data.public.lu/fr/datasets/horaires-et-arrets-des-transport-publics-gtfs/", "feed_sha256": "ea3aa1ae63157246b275a350368951255ed5788feeb0ccdd90d78a767b23a9e1", "run_id": 48691506427, "artifact_id": 16477022510, "access_method": "reviewed_gtfs_rows", "service_date": "2026-12-20"},
+    "saverne-vianden-4": {"feed": "lu", "service": "Bus 181", "trip_id": "24254267", "route_id": "2872", "agency_id": "1", "route_type": "3", "calendar": ("346", "20261209", "20270702", "1111111", ()), "origin": ("000140701053", 0, "14:53:00", "0", "0"), "destination": ("000130301006", 21, "15:18:08", "0", "0"), "frequency_templates": [], "source_url": "https://data.public.lu/fr/datasets/horaires-et-arrets-des-transport-publics-gtfs/", "feed_sha256": "ea3aa1ae63157246b275a350368951255ed5788feeb0ccdd90d78a767b23a9e1", "run_id": 48691506427, "artifact_id": 16477022510, "access_method": "reviewed_gtfs_rows", "service_date": "2026-12-20"},
+})
+MULTI_CHAINS.update({
+    ("selestat", "vianden"): ("selestat-vianden-1", "selestat-vianden-2", "selestat-vianden-3", "selestat-vianden-4", "selestat-vianden-5"),
+    ("saverne", "vianden"): ("saverne-vianden-1", "saverne-vianden-2", "saverne-vianden-3", "saverne-vianden-4"),
+})
+MULTI_RULES.update({
+    ("selestat-vianden-1", "selestat-vianden-2"): ("strasbourg", 1200, "reviewed_interchange_pole_not_minimum"),
+    ("selestat-vianden-2", "selestat-vianden-3"): ("metz", 1200, "reviewed_interchange_pole_not_minimum"),
+    ("selestat-vianden-3", "selestat-vianden-4"): ("luxembourg", 1800, "reviewed_interchange_pole_not_minimum"),
+    ("selestat-vianden-4", "selestat-vianden-5"): ("ettelbruck", 1200, "reviewed_interchange_pole_not_minimum"),
+    ("saverne-vianden-1", "saverne-vianden-2"): ("metz", 1200, "reviewed_interchange_pole_not_minimum"),
+    ("saverne-vianden-2", "saverne-vianden-3"): ("luxembourg", 1800, "reviewed_interchange_pole_not_minimum"),
+    ("saverne-vianden-3", "saverne-vianden-4"): ("ettelbruck", 1200, "reviewed_interchange_pole_not_minimum"),
+})
+OUTBOUND_MULTI = {("selestat", "vianden"), ("saverne", "vianden")}
+
 def composition_id(origin, dest):
     return f"data55-final-gtfs-{origin}-{dest}-{DAY}"
 
@@ -141,7 +179,7 @@ def _multi_leg(cid):
         a, b = (sa[0], sa[2]), (sb[0], sb[2])
         mode = "rail" if c["route_type"] == "2" else "bus"
         require(mode == "rail" or (c["feed"], c["route_type"], c["service"]) in
-                (("fluo", "204", "Bus 816"), ("lu", "3", "Bus 180")))
+                (("fluo", "204", "Bus 816"), ("lu", "3", "Bus 180"), ("lu", "3", "Bus 181")))
     require(_seconds(start) < _seconds(end))
     return dict(capture_id=cid, mode=mode, service=c["service"],
                 origin_station=a[0], destination_station=b[0],
@@ -153,7 +191,7 @@ def validate_multimodal(row):
         key = row["base_id"], row["destination_id"]
         ids = MULTI_CHAINS[key]
         require(row["composition_id"] == f"data55-final-multimodal-{key[0]}-{key[1]}-{DAY}"
-                and row["direction_scope"] == "destination_to_base"
+                and row["direction_scope"] == ("base_to_destination" if key in OUTBOUND_MULTI else "destination_to_base")
                 and row["kind"] == multi.KIND and row["duration_kind"] == multi.DURATION
                 and row["mode"] == "multimodal" and row["service_date"] == DAY
                 and row["checked_at"] == CHECKED and row["valid_for_2027"] is False
@@ -162,7 +200,10 @@ def validate_multimodal(row):
                 and not any(k in row for k in ("source_crosscheck", "legacy_reconciliation",
                                               "connection_review", "capture_origin", "weekday_sample")))
         legs = [_multi_leg(cid) for cid in ids]
-        require(legs[0]["mode"] == "bus" and all(l["mode"] == "rail" for l in legs[1:]))
+        if key in OUTBOUND_MULTI:
+            require(legs[-1]["mode"] == "bus" and all(l["mode"] == "rail" for l in legs[:-1]))
+        else:
+            require(legs[0]["mode"] == "bus" and all(l["mode"] == "rail" for l in legs[1:]))
         links = []
         for a, b in zip(legs, legs[1:]):
             binding, minimum, basis = MULTI_RULES[(a["capture_id"], b["capture_id"])]
