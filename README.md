@@ -4,6 +4,8 @@ Aplicativo pessoal para planejar a lua de mel Itália → França, escolher uma 
 
 Consulte o [índice vigente e histórico](docs/INDEX_VIGENTE_HISTORICO.md) para contratos e mapa de domínios. Os registros de 2026 não garantem horários, preços ou disponibilidade em 2027.
 
+A pesquisa logística segue a [política de conectividade habitual e restrições temporárias](docs/POLITICA_CONECTIVIDADE_HABITUAL.md): obras pontuais fora da viagem não vetam a conectividade estrutural; horários e restrições das datas reais serão verificados na execução.
+
 ## Navegação vigente
 
 | Área | Atividades públicas | Finalidade |
