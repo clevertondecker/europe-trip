@@ -44,6 +44,12 @@ class IntegralCoverageTests(unittest.TestCase):
         self.assertEqual(direction_counts(pairs, both)["bilateral_usable"], 0)
         both[("b", "a")] = rail
         self.assertEqual(direction_counts(pairs, both)["bilateral_usable"], 1)
+        reference = {"status": "recovered_reference", "minutes": 70,
+                     "source_url": "https://example.org/return",
+                     "projection_qualified": True, "evidence_present": True,
+                     "mode": "rail", "scope": "station_to_station"}
+        self.assertEqual(direction_counts(pairs, pairs, {("b", "a"): reference})["bilateral_usable"], 1)
+        self.assertEqual(direction_counts(pairs, pairs, {("a", "b"): reference})["return_not_assessed"], 1)
 
     def test_real_public_reconciliation(self):
         view = build_coverage_view(projection_options=current_projection_options())
@@ -69,6 +75,9 @@ class IntegralCoverageTests(unittest.TestCase):
         self.assertEqual(d["return_assessed"] + d["return_not_assessed"], view["global"]["eligible"])
         self.assertEqual(d["return_assessed"], d["return_usable"] + d["return_gap"] + d["return_inconclusive"])
         self.assertLessEqual(d["bilateral_usable"], min(d["return_usable"], q["usable"]))
+        self.assertTrue(view["recovered_returns"])
+        self.assertTrue(any(r["projection_qualified"] for r in view["recovered_returns"].values()))
+        self.assertEqual(d["return_not_assessed"], 0)
         base = view["bases"][0]
         scoped = scope_rail(view, [base["id"]], [r["id"] for r in view["destinations"]])
         self.assertEqual(scoped["direction_global"], {k: base[k] for k in d})
@@ -83,7 +92,7 @@ class IntegralCoverageTests(unittest.TestCase):
             self.assertTrue(rows, dest)
             print("UX139_DATA56_TARGET", {"destination": dest,
                   "pairs": [{"base": r["base_id"], "state": r["state"],
-                             "return": r["return_matrix_state"],
+                             "return": r["return_state"],
                              "reason": r["gap_reason"], "source": r["source_url"]}
                             for r in rows]})
         print("UX139_DIRECTION_BASELINE", d)
