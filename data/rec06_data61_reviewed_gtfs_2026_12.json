@@ -1,0 +1,329 @@
+{
+  "feeds": {
+    "swiss": [
+      "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
+      "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736",
+      48846180667,
+      16557246255
+    ],
+    "sncf": [
+      "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
+      48846180667,
+      16556920433
+    ],
+    "germany_regional": [
+      "https://mobilitydatabase.org/feeds/gtfs/mdb-1089",
+      "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
+      48846180667,
+      16556316375
+    ]
+  },
+  "stops": [
+    [
+      "swiss",
+      "ch:1:sloid:10:6:11",
+      "Basel SBB",
+      "Parentch:1:sloid:10",
+      "basel",
+      "47.54678807",
+      "7.58909328"
+    ],
+    [
+      "swiss",
+      "ch:1:sloid:90",
+      "Basel Bad Bf",
+      "Parentch:1:sloid:90",
+      "basel_bad_bf",
+      "47.56730906",
+      "7.60691586"
+    ],
+    [
+      "swiss",
+      "8014350_gen:missingSLOID_pf:1",
+      "Freiburg(Breisgau) Hbf",
+      "Parent8014350",
+      "freiburg",
+      "47.99769877",
+      "7.84116954"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETrain TER-85000109",
+      "Basel SBB",
+      "StopArea:OCE85000109",
+      "basel",
+      "47.54740000",
+      "7.589560000"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETrain TER-87182063",
+      "Mulhouse",
+      "StopArea:OCE87182063",
+      "mulhouse",
+      "47.74269100",
+      "7.343160000"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETrain TER-87184002",
+      "Belfort-Ville",
+      "StopArea:OCE87184002",
+      "belfort",
+      "47.63327800",
+      "6.854053000"
+    ],
+    [
+      "germany_regional",
+      "elit",
+      "Stuttgart Hbf",
+      "7zm5",
+      "stuttgart",
+      "48.78478",
+      "9.182757"
+    ],
+    [
+      "germany_regional",
+      "dcsk",
+      "Karlsruhe Hbf",
+      "9xle",
+      "karlsruhe",
+      "48.993515",
+      "8.402181"
+    ],
+    [
+      "germany_regional",
+      "4uy7",
+      "Offenburg",
+      "eor9",
+      "offenburg",
+      "48.476475",
+      "7.946723"
+    ]
+  ],
+  "captures": {
+    "data61-c01": [
+      "swiss",
+      "ICE 276",
+      ".ojp-91-9-Y.1.TA.18.j27",
+      "91-9-Y-j27-1",
+      "11",
+      "102",
+      [
+        "TA+fjg00",
+        "20261213",
+        "20271211",
+        "0000111",
+        []
+      ],
+      [
+        "ch:1:sloid:10:6:11",
+        10,
+        "16:16",
+        "0",
+        "0"
+      ],
+      [
+        "ch:1:sloid:90",
+        11,
+        "16:23",
+        "0",
+        "0"
+      ]
+    ],
+    "data61-c02": [
+      "swiss",
+      "RE7 5334",
+      ".ojp-91-7-J.1.TA.260.j27",
+      "91-7-J-j27-1",
+      "8006C5",
+      "106",
+      [
+        "TA+nom00",
+        "20261213",
+        "20271211",
+        "0000011",
+        []
+      ],
+      [
+        "ch:1:sloid:90",
+        1,
+        "16:50",
+        "0",
+        "0"
+      ],
+      [
+        "8014350_gen:missingSLOID_pf:1",
+        11,
+        "17:44",
+        "0",
+        "0"
+      ]
+    ],
+    "data61-c03": [
+      "sncf",
+      "96248",
+      "OCESN96248F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:2109:20261220",
+      "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+      "1187",
+      "2",
+      [
+        "000161",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-85000109",
+        0,
+        "19:51",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETrain TER-87182063",
+        2,
+        "20:13",
+        "0",
+        "0"
+      ]
+    ],
+    "data61-c04": [
+      "sncf",
+      "830436",
+      "OCESN830436F1187_F:TER:FR:Line::B8877FA9-B743-4894-9C3C-F80156E0477E::87182063:87184002:7:2132:20270531",
+      "FR:Line::B8877FA9-B743-4894-9C3C-F80156E0477E:",
+      "1187",
+      "2",
+      [
+        "000008",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-87182063",
+        0,
+        "20:56",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETrain TER-87184002",
+        6,
+        "21:32",
+        "1",
+        "0"
+      ]
+    ],
+    "data61-c05": [
+      "germany_regional",
+      "RE1 (GTFS v2qe)",
+      "v2qe",
+      "gr",
+      "v",
+      "2",
+      [
+        "1zi",
+        "20261213",
+        "20261228",
+        "1111111",
+        []
+      ],
+      [
+        "elit",
+        0,
+        "15:32",
+        "",
+        "1"
+      ],
+      [
+        "dcsk",
+        6,
+        "16:26",
+        "1",
+        ""
+      ]
+    ],
+    "data61-c06": [
+      "germany_regional",
+      "RE2 (GTFS or0a)",
+      "or0a",
+      "jf",
+      "6c",
+      "2",
+      [
+        "1zi",
+        "20261213",
+        "20261228",
+        "1111111",
+        []
+      ],
+      [
+        "dcsk",
+        0,
+        "17:08",
+        "",
+        "1"
+      ],
+      [
+        "4uy7",
+        7,
+        "17:55",
+        "",
+        ""
+      ]
+    ]
+  },
+  "chains": [
+    [
+      "basel",
+      "freiburg",
+      "destination_to_base",
+      [
+        "data61-c01",
+        "data61-c02"
+      ],
+      [
+        4
+      ]
+    ],
+    [
+      "basel",
+      "belfort",
+      "destination_to_base",
+      [
+        "data61-c03",
+        "data61-c04"
+      ],
+      [
+        null
+      ]
+    ],
+    [
+      "stuttgart",
+      "offenburg",
+      "destination_to_base",
+      [
+        "data61-c05",
+        "data61-c06"
+      ],
+      [
+        null
+      ]
+    ]
+  ]
+}
