@@ -1149,6 +1149,44 @@
       "validity_period": "Tabela publicada a partir de janeiro de 2027; setembro–novembro a reconfirmar",
       "notes": "Duo+ para 2 adultos, uma zona; tarifa padrão, alternativa digital €10,46. Não comprova zona de qualquer trajeto específico nem necessidade. Não somar ao DuAL se o transporte estiver coberto.",
       "comparison_only": true
+    },
+    {
+      "id": "colmar_alsa24_2026",
+      "destination_id": "colmar",
+      "category": "local_transport",
+      "amount": 4.6,
+      "currency": "EUR",
+      "unit": "person_day",
+      "source_url": "https://www.trace-colmar.fr/acheter/titres-de-transport/billets-et-abonnements/",
+      "verified_at": "2026-12-11",
+      "validity_period": "Tarifa de 01/07/2026; 24h desde validação",
+      "notes": "Alsa+ 24h Colmar Agglo, €4,60 por pessoa, rede local elegível. Casal €9,20; não presume necessidade ou cobertura do trem interurbano. Alternativa ao grupo fim de semana."
+    },
+    {
+      "id": "colmar_alsa_group_2026",
+      "destination_id": "colmar",
+      "category": "local_transport",
+      "amount": 7.2,
+      "currency": "EUR",
+      "unit": "group_day",
+      "group_min": 2,
+      "group_max": 5,
+      "source_url": "https://www.trace-colmar.fr/acheter/titres-de-transport/billets-et-abonnements/",
+      "verified_at": "2026-12-11",
+      "validity_period": "Tarifa 01/07/2026; sábado, domingo ou feriado até meia-noite",
+      "notes": "Alsa+ Colmar Agglo para 2–5 pessoas; não é passe regional de toda Alsácia, nem válido em dia útil comum. Não somar com o individual ou outros passes para mesma cobertura."
+    },
+    {
+      "id": "mulhouse_solea24_2026",
+      "destination_id": "mulhouse",
+      "category": "local_transport",
+      "amount": 4.6,
+      "currency": "EUR",
+      "unit": "person_day",
+      "source_url": "https://www.solea.info/titres-tarifs/ticket-24h",
+      "verified_at": "2026-12-11",
+      "validity_period": "Tarifa anunciada; 24h desde primeira validação",
+      "notes": "Preço digital na aplicação m2A; rede Soléa até Graffenwald; casal €9,20. Não presume necessidade, nem inclui trajeto interurbano fora do perímetro."
     }
   ]
 }

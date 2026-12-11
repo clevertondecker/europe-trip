@@ -182,7 +182,7 @@ class ItalyBudgetAppTests(unittest.TestCase):
         consent=next(w for w in app.checkbox if w.key and w.key.startswith("fin03b_apply_"))
         consent.check().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
-        self.assertEqual(italy_row()["Categoria"],"Itália (hipótese adotada)")
+        self.assertEqual(italy_row()["Categoria"],"Itália (hipótese manual)")
         self.assertNotEqual(italy_row()["Simulado (R$)"],reference["Simulado (R$)"])
         with patch.dict(sys.modules,{"italy_budget_ui":None}):
             app.run()
@@ -242,7 +242,7 @@ class ItalyBudgetAppTests(unittest.TestCase):
         self.assertEqual(len(consent()),1)
         consent()[0].check().run()
         clean()
-        self.assertEqual(italy_row()["Categoria"],"Itália (hipótese adotada)")
+        self.assertEqual(italy_row()["Categoria"],"Itália (hipótese manual)")
         self.assertNotEqual(italy_row()["Simulado (R$)"],initial)
         self.assertTrue(any("Composição reconciliada" in x.value for x in app.info))
         self.assertEqual(app.session_state["advisor_plan"],plan)

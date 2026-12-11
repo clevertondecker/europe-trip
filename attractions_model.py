@@ -410,7 +410,7 @@ def attraction_cost(ticket: dict, people: int = 2) -> float | None:
 def package_cost(attractions: dict, routes: dict, base: str,
                  chosen_attraction_ids: list[str], travelers: int = 2, *,
                  planned_destination_ids: list[str] | None = None,
-                 reference_resolver=None, fare_overrides=None) -> dict:
+                 reference_resolver=None, fare_overrides=None, researched_supplements=None) -> dict:
     """One intercity estimate per destination, never per attraction.
 
     Optional explicit LOG01D directional hypotheses replace the legacy return
@@ -441,6 +441,9 @@ def package_cost(attractions: dict, routes: dict, base: str,
     breakdown = []
     details = {}
     fare_overrides = fare_overrides or {}
+    researched_supplements=researched_supplements or {}
+    if set(researched_supplements)-set(grouped) or (researched_supplements and travelers!=2):
+        raise ValueError("Complementos fora da cesta ou quantidade de viajantes")
     if set(fare_overrides) - set(grouped) or (fare_overrides and travelers != 2):
         raise ValueError("Hipótese de tarifa fora da cesta ou quantidade de viajantes")
     for dest, items in grouped.items():
@@ -470,7 +473,11 @@ def package_cost(attractions: dict, routes: dict, base: str,
                                   "destination_id": dest, "kind": "rail_direction",
                                   "direction": direction, "travelers": travelers,
                                   "source_url": ref["source_url"], "checked_at": ref["checked_at"],
-                                  "observed_date": ref.get("observed_date"), "reference": ref})
+                                  "observed_date": ref.get("observed_date"), "reference": ref,
+                                  **({"decision_origin":ref["decision_origin"],"evidence_kind":"estimate",
+                                      "coverage":"partial","selection_reason":ref["selection_reason"],
+                                      "unit":"couple_oneway","quantity":1}
+                                     if "decision_origin" in ref else {})})
             conditional.append(f"{base} ↔ {dest}: referências direcionais históricas, condições e disponibilidade não confirmadas")
         elif route is None or route["fare_eur_person_oneway"] is None:
             missing.append(f"Transporte entre {base} e {dest}")
@@ -489,9 +496,33 @@ def package_cost(attractions: dict, routes: dict, base: str,
                 conditional.append(f"{base} ↔ {dest}: Carte Fluo não incluída")
         if not items:
             missing.append(f"Atividades a definir em {dest}")
+        supplement=researched_supplements.get(dest,{})
+        ticket_refs=supplement.get("tickets",{})
+        if set(ticket_refs)-{item["id"] for item in items}:
+            raise ValueError("Ingresso complementar fora da seleção")
+        def add_documented(ref,kind,ident,label):
+            from money_units import amount
+            if (ref["status"]!="official_published" or ref["currency"] not in amounts
+                    or ref["unit"] not in ("couple","person") or ref["destination_id"]!=dest
+                    or ref.get("category")!=("ticket" if kind=="admission" else "local_transport")
+                    or ref.get("attraction_id")!=ident or not is_https_url(ref.get("source_url"))
+                    or not ref.get("validity_period") or not ref.get("notes")):
+                raise ValueError("Complemento sem escopo/documentação compatível")
+            parse_iso_date(ref["verified_at"])
+            quantity=travelers if ref["unit"]=="person" else 1
+            value=float(amount(ref["amount"])*quantity)
+            amounts[ref["currency"]]+=value
+            breakdown.append({"item":label,"currency":ref["currency"],"known_eur":value,
+                "condition":ref["notes"],"destination_id":dest,"kind":kind,"travelers":travelers,
+                "source_url":ref["source_url"],"checked_at":ref["verified_at"],"reference":ref,
+                "decision_origin":"automatic","evidence_kind":"published_price","coverage":"partial",
+                "documented_free":value==0,"unit":ref["unit"],"quantity":quantity,
+                **({"attraction_id":ident} if ident is not None else {})})
         for item in items:
             price = attraction_cost(item["ticket"],travelers)
-            if price is None:
+            if price is None and item["id"] in ticket_refs:
+                add_documented(ticket_refs[item["id"]],"admission",item["id"],item["name"])
+            elif price is None:
                 missing.append(f"Ingresso/atividade: {item['name']}")
             elif item["ticket"]["status"]=="operator_published":
                 currency=item["ticket"]["currency"]
@@ -501,7 +532,15 @@ def package_cost(attractions: dict, routes: dict, base: str,
                                   "destination_id":dest,"kind":"admission","attraction_id":item["id"],
                                   "travelers":travelers,"source_urls":item.get("source_urls",[]),
                                   "checked_at":item.get("checked_at"),
-                                  "ticket":item["ticket"]})
+                                  "ticket":item["ticket"],
+                                  **({"decision_origin":"automatic","evidence_kind":"published_price","coverage":"partial",
+                                      "unit":item["ticket"]["per"],"quantity":travelers,
+                                      "documented_free":price==0} if researched_supplements else {})})
+        for ref in supplement.get("local",[]):
+            if ref["category"]!="local_transport" or ref.get("attraction_id") is not None or ref["amount"]!=0:
+                raise ValueError("Transporte complementar sem necessidade/quantidade demonstrada")
+            add_documented(ref,"local_transport",None,"Transporte público doméstico: "+dest)
+        missing.extend(supplement.get("pending",[]))
         details[dest] = {"breakdown": breakdown[start[0]:],
                          "pending": sorted(set(missing[start[1]:])),
                          "conditional": sorted(set(conditional[start[2]:])),

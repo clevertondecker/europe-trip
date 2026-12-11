@@ -42,6 +42,11 @@ def _scope(plan, kind):
     raise ValueError("Categoria de hipótese não suportada")
 
 
+def italy_financial_scope(plan):
+    """Same pricing scope as FIN06B, without creating a decision."""
+    return _scope(plan, "italy")
+
+
 def decisions(state, plan):
     """Return only this identity/plan's records; no cross-plan inheritance."""
     saved = state.get(KEY)

@@ -49,3 +49,30 @@ class Data56ReviewedGTFSTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class Data56CoverageReconciliationTests(unittest.TestCase):
+    def test_public_coverage_same_universe(self):
+        from ux132_research_coverage_model import build_coverage_view, research_baseline
+        raw = json.loads(DATA.read_text(encoding="utf-8"))
+        before = copy.deepcopy(raw)
+        before["routes"] = [r for r in raw["routes"]
+                            if not r.get("composition_id", "").startswith("data56-gtfs-")]
+        old = build_coverage_view(projection_options={"rec06_overlay": validate_research(before)})
+        new = build_coverage_view(projection_options={"rec06_overlay": validate_research(raw)})
+        self.assertEqual(old["global"]["eligible"], new["global"]["eligible"])
+        def index(view):
+            return {(r["base_id"], r["destination_id"]): r for r in research_baseline(view)}
+        first, last = index(old), index(new)
+        self.assertEqual(first.keys(), last.keys())
+        for key in first:
+            for field in ("state", "return_state"):
+                if first[key][field].startswith("usable"):
+                    self.assertTrue(last[key][field].startswith("usable"), (key, field))
+        print("DATA56_PUBLIC_COVERAGE", json.dumps({
+            "before": {"global": old["global"], "integral": old["integral_global"], "directions": old["direction_global"]},
+            "after": {"global": new["global"], "integral": new["integral_global"], "directions": new["direction_global"]},
+            "changed": [{"base": key[0], "destination": key[1],
+                         "before": first[key]["state"], "after": last[key]["state"],
+                         "return_before": first[key]["return_state"], "return_after": last[key]["return_state"]}
+                        for key in first if any(first[key][f] != last[key][f] for f in ("state", "return_state"))],
+        }, ensure_ascii=False, sort_keys=True))

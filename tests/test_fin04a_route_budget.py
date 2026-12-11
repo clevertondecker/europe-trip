@@ -189,7 +189,9 @@ class RouteBudgetTests(unittest.TestCase):
         italy = [r for r in report["rows"] if r["label"].startswith("Itália")]
         self.assertEqual(len(italy), 1)
         self.assertEqual(italy[0]["amount_brl"], Decimal(str(preview["replacement_brl"])))
-        self.assertTrue(report["italy_hypothesis_adopted"])
+        self.assertFalse(report["italy_hypothesis_adopted"])
+        self.assertTrue(report["italy_hypothesis_applied"])
+        self.assertEqual(report["italy_decision_origin"],"manual")
         other = {**plan, "budget_scenario": "60k"}
         from route_budget_model import itinerary_cost_composition
         basis = itinerary_cost_basis(self.data, False, other)

@@ -2,6 +2,7 @@
 from contextlib import nullcontext
 import streamlit as st
 from data_model import money_brl
+from formatting import brl
 from ux_widget_state import widget_state
 from base_scenario_model import base_country, base_options, hypothetical_city_name
 from route_budget_model import (itinerary_projection_inputs, route_budget_projection,
@@ -31,8 +32,10 @@ def outing_amount_label(report):
 def render_route_budget(data, source_live, plan, *, context="summary", result=None,
                         composition=None, manual_outing_delta=0, catalog_excess=0,
                         eur_fx=6.3, chf_fx=7.1, target=None, details_container=None,
-                        summary_in_comparison=False, use_adopted_fares=True):
+                        summary_in_comparison=False, use_adopted_fares=True, use_researched_outings=False,
+                        grounded=False):
     dashboard = context == "dashboard"
+    use_researched_outings=use_researched_outings or grounded
     if not summary_in_comparison and not dashboard:
         st.markdown("#### Quanto custará nossa viagem?")
         if context == "simulation" and result is not None:
@@ -65,7 +68,9 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         basis, kwargs = itinerary_projection_inputs(
             data, source_live, plan, result=result, composition=composition,
             manual_outing_delta=manual_outing_delta, catalog_excess=catalog_excess,
-            eur_fx=eur_fx, chf_fx=chf_fx, target=target, adoptions=adopted, groups=st.session_state.get("ux48_weekend_groups"))
+            eur_fx=eur_fx, chf_fx=chf_fx, target=target, adoptions=adopted, groups=st.session_state.get("ux48_weekend_groups"),
+            use_researched_outings=use_researched_outings,
+            use_researched_italy=grounded and result is None,use_researched_stay=grounded and result is None)
         report = route_budget_projection(plan, basis, **kwargs)
     except ValueError as exc:
         st.warning("Estimativa do roteiro indisponível: " + str(exc))
@@ -99,7 +104,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     for kind, item in (() if dashboard else report.get("adoption_status", {}).items()):
         label = LABELS[kind]
         if item["state"] == "review":
-            st.warning(label + ": " + item["reason"] + ". Provisão histórica mantida até revisão.")
+            st.warning(label + ": " + item["reason"] + (". Estimativa reavaliada; adoção preservada para revisão." if grounded else ". Provisão histórica mantida até revisão."))
             if context != "simulation":
                 from financial_review_handoff import request_review
                 st.button("Revisar " + label, key="fin06b_review_"+context+"_"+kind,
@@ -135,14 +140,19 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 st.caption(f'{city} · {report["base_days"] + report["italy_days"]} dias · dois adultos · '
                            f'{report["italy_days"]} dias na Itália + {report["base_days"]} dias na base')
                 st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
-                st.caption("Estimativa parcial · " + str(report["reference_source"]) +
+                st.caption(("Estimativa parcial fundamentada · " if grounded else "Estimativa parcial · ") + str(report["reference_source"]) +
                            " · inclui reserva · preços de 2027 a validar. Não é custo final.")
         else:
             st.caption(f'{city} · {report["base_days"] + report["italy_days"]} dias de viagem · '
                        f'{report["base_days"]} dias na base · {report["italy_days"]} dias na Itália · '
                        f'{len(report["destination_ids"])} destinos europeus selecionados.')
             st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
-            st.caption("Inclui reserva. Não é custo final, mínimo garantido ou economia confirmada.")
+            st.caption(("Projeção fundamentada · " if grounded else "Referência histórica · ")+"Inclui reserva. Não é custo final, mínimo garantido ou economia confirmada.")
+    if grounded and not summary_in_comparison:
+        unknown=[r["label"] for r in report["rows"] if r.get("coverage")=="unknown" and r["amount_brl"] is None]
+        if unknown:
+            st.warning(f"{len(unknown)} parcelas sem valor considerado: "+", ".join(unknown)+
+                       ". Não estão incluídas no subtotal; consulte a memória de cálculo antes de avaliar o orçamento.")
     # Populate only after validating the optional inputs in the details section.
     # On every rerun this slot starts empty, preventing stale or invalid ranges.
     range_summary_slot = None if summary_in_comparison else st.container(key="fin04b_range_summary")
@@ -150,7 +160,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     outing_label = outing_amount_label(report)
     if dashboard:
         reference_view=None
-        if adopted:
+        if adopted or grounded:
             try:
                 from route_budget_model import current_itinerary_projection
                 reference_view=dashboard_projection(current_itinerary_projection(data,source_live,plan,groups=st.session_state.get("ux48_weekend_groups")))
@@ -162,6 +172,10 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             from continuity_ui import resolve_private_status, _private_store
             durability=resolve_private_status(plan,load_attractions(),store_available=_private_store() is not None)
         render_financial_dashboard(report, plan, view, reference_view=reference_view, durability=durability)
+        if grounded and reference_view is not None:
+            with st.expander("Consultar referência histórica do roteiro, sem adoções"):
+                st.caption("Subtotal anterior das parcelas consideradas: "+money_brl(reference_view["total_brl"])+
+                           ". Inclui as antigas provisões e referências ilustrativas; escopos diferentes, não calcular economia.")
     elif not summary_in_comparison:
         reserve_col, outing_col = st.columns(2)
         reserve_col.caption("Reserva de emergência (já incluída)")
@@ -171,11 +185,12 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         st.caption(outing_status_text(report))
         st.caption("Demais despesas ainda incluem provisões ou hipóteses; não são preços finais.")
     if not summary_in_comparison and report["target_brl"] is not None:
+        difference = report["partial_difference_to_target_brl"]
         st.caption("Meta de comparação: " + money_brl(report["target_brl"]) +
-                   " · diferença aritmética (não é margem disponível): " +
-                   money_brl(report["partial_difference_to_target_brl"]))
+                   (" · diferença não comparável: cobertura incompleta" if difference is None else
+                    " · diferença aritmética (não é margem disponível): " + money_brl(difference)))
     if not dashboard and not summary_in_comparison:
-        if not report["italy_hypothesis_adopted"]:
+        if not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]):
             reference_days = report["italy_reference_days"]
             italy = next((r for r in report["rows"] if r["label"] == f"Itália (~{reference_days} dias)"), None)
             if italy:
@@ -185,8 +200,15 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                     st.warning(text + " O valor não foi recalculado. Revise a hipótese da Itália em Simulações → Personalizar gastos.")
                 else:
                     st.caption(text + " Revise em Simulações → Personalizar gastos.")
+        elif report.get("italy_decision_origin")=="automatic":
+            st.caption("Itália: estimativa automática do roteiro; "+("provisão histórica compatível mantida." if report.get("italy_historical_fallback") else "despesas e condições pendentes na composição."))
         else:
-            st.caption("Itália: hipótese adotada para a duração atual, incluída no subtotal.")
+            st.caption("Itália: hipótese aplicada para a duração atual, incluída no subtotal.")
+    if not dashboard and not summary_in_comparison and report.get("italy_contingency_brl"):
+        st.caption("Lua de mel: base fundamentada "+money_brl(report["italy_contingency_base_brl"])
+                   +f' + margem de segurança de {report["italy_contingency_pct"]}% ('
+                   +money_brl(report["italy_contingency_brl"])+"). Margem não é preço pesquisado; "
+                   "despesas sem preço continuam pendentes.")
     if not dashboard and base_country(plan["base_city"]) != "França":
         st.warning("Base fora da França: provisões herdadas de moradia, alimentação e transporte não são preços locais confirmados.")
     from financial_quote_handoff import plan_scope
@@ -201,7 +223,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                     item=report.get("adoption_status",{}).get(kind,{})
                     st.markdown("**"+LABELS[kind]+"**")
                     if item.get("state")=="review":
-                        st.caption(item["reason"]+". Provisão histórica mantida até revisão.")
+                        st.caption(item["reason"]+(". Estimativa reavaliada; decisão anterior não aplicada." if grounded else ". Provisão histórica mantida até revisão."))
                     elif item:
                         st.caption(item["name"]+" · câmbio da adoção preservado.")
                     for note in (item.get("conditions") or {}).get("limitations",[]):
@@ -211,14 +233,17 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                             st.caption(item["conditions"][field])
         with st.expander("Composição detalhada das despesas", expanded=context == "details"):
             st.caption("Premissas de consumo: " + str(report["reference_label"]) + " · " + report["reference_source"] +
-                       " · somente os passeios são recalculados diretamente pelos destinos; demais valores são provisões ou hipóteses adotadas.")
+                       " · valores considerados conforme origem e cobertura de cada parcela.")
             rows = report["rows"]
             st.dataframe([{"Categoria": row["label"],
-                           "Valor considerado": outing_label if row["key"] == "excursions" else money_brl(row["amount_brl"]),
+                           "Valor considerado": outing_label if row["key"] == "excursions" else brl(
+                               row["amount_brl"], missing="Não aplicável" if row.get("coverage")=="not_applicable" else "A pesquisar"),
                            "Origem": row["origin"]} for row in rows],
                          hide_index=True, width="stretch", height=min(650, 38 + 35 * len(rows)))
+            if grounded:
+                _render_evidence_memory(report)
             chart_rows = [{"Categoria": row["label"], "Valor (R$)": float(row["amount_brl"])}
-                          for row in rows if row["key"] != "excursions" or state == "partial"]
+                          for row in rows if row["amount_brl"] is not None and (row["key"] != "excursions" or state == "partial")]
             if chart_rows and not dashboard:
                 st.bar_chart(chart_rows, x="Categoria", y="Valor (R$)", horizontal=True, height=300)
                 st.caption("Distribuição das parcelas consideradas; despesas sem preço não são barras de valor zero.")
@@ -249,9 +274,10 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                        " · ajuste manual anterior: " + money_brl(report["removed_manual_outing_delta_brl"]) +
                        " · excedente conhecido anterior: " + money_brl(report["removed_catalog_excess_brl"]) +
                        ". Nenhuma dessas parcelas é somada automaticamente aos novos bilhetes.")
-            st.caption(f'Câmbio: R$ {eur_fx:g}/€ e R$ {chf_fx:g}/CHF. '
-                       "Referências direcionais adotadas ou ida e volta histórica ilustrativa para o casal. "
-                       "Destinos são calculados independentemente; agrupamentos podem mudar os custos. "
+            st.caption(f'Câmbio: R$ {eur_fx:g}/€ e R$ {chf_fx:g}/CHF. '+
+                       ("Ida e retorno independentes, referências automáticas ou adotadas; agrupamentos sem percurso definido não somados. "
+                        if use_researched_outings else "Referências direcionais adotadas ou ida e volta histórica ilustrativa para o casal. "
+                        "Destinos são calculados independentemente; agrupamentos podem mudar os custos. ")+
                        "Não confirma retorno, descontos ou tarifa de 2027.")
             if report["breakdown"]:
                 st.dataframe([{"Item": r["item"], "Moeda": r["currency"],
@@ -278,10 +304,15 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 for item in detail["breakdown"]:
                     source = item.get("source_url") or ", ".join(item.get("source_urls", []))
                     st.caption(f'{item["item"]} · {item["currency"]} {item["known_eur"]:g} · '
-                               f'{item.get("checked_at") or "data não informada"} · {source or "fonte não informada"}')
+                               f'{item.get("checked_at") or "data não informada"} · {source or "fonte não informada"}'+
+                               (" · "+("Adotado" if item["decision_origin"]=="adopted" else "Automático")
+                                if item.get("decision_origin") else ""))
                 for ref in detail.get("selected_ticket_research",[]):
-                    st.markdown(f'Ingresso pesquisado · {ref["currency"]} {ref["amount"]:g} para o casal · [fonte]({ref["source_url"]})')
-                    st.caption(ref["validity_period"]+" · "+ref["notes"]+" · Ainda não substitui o catálogo histórico.")
+                    price=ref["amount"]*(2 if ref["unit"]=="person" else 1)
+                    st.markdown(f'Ingresso pesquisado · {ref["currency"]} {price:g} para o casal · [fonte]({ref["source_url"]})')
+                    st.caption(ref["validity_period"]+" · "+ref["notes"]+
+                               (" · Incluído nesta projeção, não no catálogo histórico." if ref.get("included_in_budget") else
+                                " · Ainda não substitui o catálogo histórico."))
                 if detail.get("complementary_references"):
                     st.markdown("**Referências complementares — ainda não somadas**")
                     labels={"person_day":"casal/dia","group_day":"grupo/dia","person_oneway":"casal/trecho","person_ticket":"casal/bilhete","room_night":"quarto/noite"}
@@ -294,7 +325,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                             st.markdown(f"[Fonte complementar {i}]({url})")
                     st.caption("Use a faixa adicional existente somente para despesas não cobertas; não há adoção persistida destas unidades.")
                 _render_directional_choice(plan, dest, detail, context, adopted,
-                                           editable=result is None and not detail["grouping_unresolved"])
+                                           editable=result is None and not detail["grouping_unresolved"] and not detail.get("financial_selection",{}).get("dates_incompatible"))
             for row in report["rows"]:
                 if row["key"] != "excursions":
                     st.text(row["label"] + " — " + row["detail"])
@@ -402,7 +433,9 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
         low, high = refs["two_direction_eur"]
         st.caption(f"Soma indicativa de sentidos independentes: €{low:g}–{high:g}; datas e condições podem diferir.")
     if editable and any(choices.values()):
-        st.caption("A escolha substitui toda a tarifa ilustrativa anterior deste destino; sentido não escolhido permanece pendente.")
+        st.caption("A escolha prevalece neste sentido; o outro pode utilizar estimativa automática compatível."
+                   if "financial_selection" in detail else
+                   "A escolha substitui toda a tarifa ilustrativa anterior deste destino; sentido não escolhido permanece pendente.")
         if st.button("Adotar referência de transporte · " + detail["name"], key=key + "_apply"):
             try:
                 adopt_fare(st.session_state, plan, dest, choices)
@@ -499,7 +532,9 @@ def _render_outing_components(report):
         local_refs=sum(r["category"]=="local_transport" for r in refs)
         hotel_refs=sum(r["category"]=="extra_hotel" for r in refs)
         kind=(d.get("directional_references") or {}).get("kind")
-        records.append({"Destino":d["name"],"Ida adotada":legs["outbound"],"Retorno adotado":legs["inbound"],
+        researched=report.get("outing_estimate_coverage") is not None
+        records.append({"Destino":d["name"],("Ida considerada" if researched else "Ida adotada"):legs["outbound"],
+            ("Retorno considerado" if researched else "Retorno adotado"):legs["inbound"],
             "Ida/volta legada (ilustração)":amounts(legacy) if legacy else "—",
             "Atrações consideradas":admission_text,
             "Urbano / última milha":f"{local_refs} referência(s); revisar cobertura" if local_refs else "Revisar cobertura",
@@ -509,4 +544,37 @@ def _render_outing_components(report):
             "Subtotal do ledger":money_brl(d["known_brl"]) if d["known_brl"] is not None else "Desconhecido",
             "Agrupamento":"Revisar" if d["grouping_unresolved"] else "Não confirmado"})
     st.dataframe(records,hide_index=True,width="stretch")
-    st.caption("Valores por moeda antes de conversão; subtotal usa o mesmo ledger. Ida/volta legada não representa preços independentes. Referências novas só entram nos valores adotados após sua escolha. Adicionais FIN04A são separados e não alteram esse subtotal.")
+    st.caption("Valores por moeda antes de conversão; subtotal usa o mesmo ledger. "+
+               ("Sentidos automáticos e adotados são distinguidos nas fontes; complementos sem escopo não somados. "
+                if report.get("outing_estimate_coverage") is not None else
+                "Ida/volta legada não representa preços independentes. Referências novas só entram nos valores adotados após sua escolha. ")+
+               "Adicionais FIN04A são separados e não alteram esse subtotal.")
+
+
+def _render_evidence_memory(report):
+    """Expose the actual ledger, not a second estimate."""
+    labels={"partial":"Parcial","unknown":"Desconhecida","complete":"Completa no escopo",
+            "not_applicable":"Não aplicável"}
+    records=[]
+    for row in report["rows"]:
+        coverage=row.get("coverage")
+        if not coverage:
+            continue
+        records.append({"Parcela":row["label"],"Cobertura":labels.get(coverage,coverage),
+                        "Origem":row["origin"],"Limitações":row["detail"]})
+    if records:
+        st.caption("Cobertura por parcela · preço ausente não é zero; cobertura completa não confirma 2027.")
+        st.dataframe(records,hide_index=True,width="stretch")
+    sources=[]
+    for row in report["rows"]:
+        for ref in row.get("provenance",()):
+            if not isinstance(ref,dict):
+                continue
+            sources.append({"Parcela":row["label"],"Referência":str(ref.get("reference_id") or ref.get("item") or ""),
+                "Fonte":ref.get("source_url") or ", ".join(ref.get("source_urls",[])),
+                "Consulta":ref.get("checked_at"),"Moeda":ref.get("currency"),
+                "Unidade":ref.get("unit"),"Quantidade":str(ref.get("quantity","")),
+                "Câmbio":str(ref.get("fx","")),"Valor considerado":brl(ref.get("amount_brl"),missing="A pesquisar")})
+    if sources:
+        st.caption("Evidências efetivamente consideradas · os valores já estão no subtotal.")
+        st.dataframe(sources,hide_index=True,width="stretch")

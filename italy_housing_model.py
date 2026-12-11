@@ -71,8 +71,22 @@ def validate_italy_housing(payload):
                     or offer["availability_confirmed"] is not False
                     or offer["reserved"] is not False):
                 raise ValueError("Referência de hospedagem inválida")
-            if offer.get("evidence_kind","tariff_table") not in {"tariff_table","observed_calendar"}:
+            if "honeymoon_fit" in offer:
+                fit=offer["honeymoon_fit"]
+                if (not isinstance(fit,dict) or set(fit)!={"variants","reason"}
+                        or not isinstance(fit["variants"],list) or not fit["variants"]
+                        or len(fit["variants"])!=len(set(fit["variants"]))
+                        or not set(fit["variants"])<={"balanced","experience"}
+                        or not isinstance(fit["reason"],str) or not fit["reason"].strip()
+                        or prop["private_bath"] is not True
+                        or offer["nightly_eur_min"]!=offer["nightly_eur_max"]
+                        or offer["status"] not in SEPTEMBER_REFERENCES):
+                    raise ValueError("Referência de conforto sem documentação compatível")
+            if offer.get("evidence_kind","tariff_table") not in {"tariff_table","observed_calendar","indicative_tariff_table"}:
                 raise ValueError("Tipo de evidência inválido")
+            if offer.get("evidence_kind")=="indicative_tariff_table" and (
+                    offer["status"]!="published_2027_season" or not offer["period_end"]):
+                raise ValueError("Tarifa indicativa exige temporada publicada delimitada")
             if offer.get("evidence_kind")=="observed_calendar" and (
                     offer["status"]!="historical_september" or not offer["period_start"] or not offer["period_end"]):
                 raise ValueError("Calendário histórico exige período observado")
@@ -149,6 +163,11 @@ def validate_italy_housing(payload):
     for profile in payload["food_profiles"]:
         if profile["id"] in ids or any(_optional_amount(profile[k]) is None for k in FOOD_FIELDS):
             raise ValueError("Hipótese alimentar inválida")
+        if "basis_notes" in profile:
+            notes=profile["basis_notes"]
+            if (not isinstance(notes,dict) or set(notes)!=set(FOOD_FIELDS)
+                    or any(not isinstance(v,str) or not v.strip() for v in notes.values())):
+                raise ValueError("Fundamentação alimentar incompleta")
         ids.add(profile["id"])
 
 
@@ -210,6 +229,16 @@ def stay_reference(prop,offer,nights,*,checkin=None):
             "availability_confirmed":False,"reserved":False}
 
 
+def food_profile_components(food, days, breakfasts_covered):
+    """Shared FIN03B consumption quantities; no market average or quote."""
+    if (type(days) is not int or days < 1 or type(breakfasts_covered) is not int
+            or not 0 <= breakfasts_covered <= days):
+        raise ValueError("Quantidade de refeições inválida")
+    meals={k:_optional_amount(food.get(k)) for k in FOOD_FIELDS}
+    return {k:None if v is None else v*(days-breakfasts_covered if k=="breakfast_per_couple" else days)
+            for k,v in meals.items()}
+
+
 def prepare_fin03b_inputs(snapshot,stays,food,*,breakfasts_covered,
                           extra_local_transport=None,additional_admissions=None,simulation_only=False):
     """Map explicitly chosen hypotheses to existing FIN03B fields.
@@ -255,13 +284,9 @@ def prepare_fin03b_inputs(snapshot,stays,food,*,breakfasts_covered,
     days=snapshot["days"]
     if type(breakfasts_covered) is not int or breakfasts_covered!=covered:
         raise ValueError("Quantidade de cafés já incluídos inválida")
-    meals={k:_optional_amount(food.get(k)) for k in FOOD_FIELDS}
-    if any(v is None for v in meals.values()):
-        values["food_couple_per_day"]=None
-    else:
-        meal_total=sum((v*days for v in meals.values()),Decimal(0))
-        meal_total-=meals["breakfast_per_couple"]*breakfasts_covered
-        values["food_couple_per_day"]=float(meal_total/days)
+    meals=food_profile_components(food,days,breakfasts_covered)
+    values["food_couple_per_day"]=(None if any(v is None for v in meals.values())
+                                    else float(sum(meals.values(),Decimal(0))/days))
     for field,v in (("extra_local_transport",extra_local_transport),
                     ("additional_admissions",additional_admissions)):
         parsed=_optional_amount(v)

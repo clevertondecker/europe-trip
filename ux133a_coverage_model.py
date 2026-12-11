@@ -3,10 +3,11 @@ from data24_coverage_model import coverage_counts
 from data26a_housing_evidence_model import summarize_monthly_offers
 from data24_audit_model import attraction_counts
 from data24_d004_audit_model import living_counts
-from ux132_research_coverage_model import project_coverage_view
+from ux132_research_coverage_model import (
+    project_coverage_view, integral_coverage_state, reverse_evidence_state, return_reference,
+)
 from ux132c1_attraction_coverage_model import attraction_gaps, gap_count, GAP_OPTIONS
 from ux132_coverage_shared import search_key
-from rec10_recommendation_policy import select_integral_option, usable_time, time_evidence_disputed
 
 
 def select_ids(available, requested=None):
@@ -23,9 +24,13 @@ def scope_rail(view, bases, destinations, *, all_destinations=False):
              if key[0] in base_names and key[1] in dest_names}
     scoped = project_coverage_view(
         {"base_ids": list(base_names), "destination_ids": list(dest_names),
-         "pairs": pairs, "global": coverage_counts(p["cell"]["category"] for p in pairs.values())},
+         "pairs": pairs, "reverse_pairs": view.get("reverse_pairs", view["pairs"]),
+         "recovered_returns": view.get("recovered_returns", {}),
+         "global": coverage_counts(p["cell"]["category"] for p in pairs.values())},
         base_names, dest_names)
     scoped["pairs"] = pairs
+    scoped["reverse_pairs"] = view.get("reverse_pairs", view["pairs"])
+    scoped["recovered_returns"] = view.get("recovered_returns", {})
     scoped["all_destinations"] = all_destinations
     return scoped
 
@@ -116,15 +121,12 @@ def quote_window_summary(quote, window):
 
 
 def rail_pending_state(cell):
-    if cell["category"] == "local":
-        return None
-    if cell["category"] in ("historical", "reference_only"):
-        return None if usable_time(cell) and not cell.get("contradiction_confirmed") else "A confirmar"
-    if time_evidence_disputed(cell) or cell.get("contradiction_confirmed"):
+    state = integral_coverage_state(cell)
+    if state == "inconclusive":
         return "A confirmar"
-    if cell["category"] == "no_time" and select_integral_option(cell) is not None:
-        return None
-    return "Sem tempo ferroviário"
+    if state == "gap":
+        return "Sem tempo ferroviário"
+    return None
 
 
 def living_summary(view, window):
@@ -218,9 +220,21 @@ def pending_rows(living=None, rail=None, attractions=None, *, window=None):
             state = rail_pending_state(cell)
             if state is not None:
                 add("Transporte", base, names_b[base] + " → " + names_d[dest],
-                    "Referência ferroviária de ida", state, "Não classificada", cell.get("label", ""),
+                    "Referência utilizável de ida", state, "Não classificada", cell.get("label", ""),
                     "Pesquisar ou conferir opção integral; sem tempo ferroviário não significa ausência de transporte",
                     cell.get("source_url"), detail_id=dest, topic="Conexões")
+            reverse_state = reverse_evidence_state(rail.get("reverse_pairs", rail["pairs"]),
+                                                   base, dest, cell, rail.get("recovered_returns"))
+            if reverse_state in ("gap", "inconclusive", "not_assessed"):
+                ref = return_reference(rail, base, dest) or {}
+                source = (ref.get("rail") or {}).get("source_url") if ref.get("matrix") else ref.get("source_url")
+                add("Transporte", base, names_d[dest] + " → " + names_b[base],
+                    "Referência utilizável de retorno",
+                    "A confirmar" if reverse_state == "inconclusive" else "Sem tempo ferroviário",
+                    "Não classificada", "Sentido inverso " + {"gap": "sem referência qualificada",
+                        "inconclusive": "inconclusivo", "not_assessed": "não avaliado"}[reverse_state],
+                    "Pesquisar retorno independente; não inverter a duração de ida",
+                    source, detail_id=dest, topic="Conexões")
     if attractions is not None:
         for dest in attractions["destinations"]:
             for key in ("catalog", "context_photo"):

@@ -249,7 +249,8 @@ class FinancialAdoptionTests(unittest.TestCase):
         refs = self.project()["destination_details"]["colmar"]["directional_references"]
         adopt_fare(self.state, self.plan, "colmar", {"outbound": refs["outbound"]["references"][0],
                                                    "inbound": None})
-        expected = self.project()
+        from route_budget_model import grounded_itinerary_projection
+        expected = grounded_itinerary_projection(self.data,False,self.plan,catalog=self.catalog,adoptions=decisions(self.state,self.plan))
         common = """
 import streamlit as st
 from attractions_model import load_attractions
@@ -262,7 +263,7 @@ data=load_data()
             "Planejar": "from itinerary_flow_ui import _compact_budget\n_compact_budget(plan,catalog,data,False,visual=True,show_link=False)",
             "Visão financeira": "from budget_sections_ui import render_budget_summary\nrender_budget_summary(data,plan,False)",
             "Memória": "from budget_sections_ui import render_budget_details\nrender_budget_details(data,plan,False)",
-            "Simulações": "from route_budget_ui import render_route_budget\nrender_route_budget(data,False,plan,context='simulation')",
+            "Simulações": "from route_budget_ui import render_route_budget\nrender_route_budget(data,False,plan,context='simulation',grounded=True)",
             "Cotações": "from financial_quotes_ui import _render_housing\n_render_housing(data,plan,False,None)",
         }
         observed = {}

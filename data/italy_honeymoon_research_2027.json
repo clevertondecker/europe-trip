@@ -339,6 +339,32 @@
         "end": "2027-11-03"
       },
       "notes": "€56,50 ida e volta por adulto; inclui adicional portuário de Salerno, não inclui contribuição de desembarque Capri. Grade publicada 01/04–03/11/2027; disponibilidade e tarifa da data não consultadas."
+    },
+    {
+      "id": "rome_salerno_ic_second",
+      "name": "Roma Termini → Salerno, Intercity segunda classe",
+      "eur_per_person": 30.5,
+      "unit": "person_oneway",
+      "category": "rail",
+      "operator_minutes": null,
+      "status": "operator_published_2026",
+      "source_url": "https://www.trenitalia.com/content/dam/trenitalia/allegati/info/condizioni-generali-di-trasporto/parte-ii-trasporto-nazionale/Listino_Prezzi_Capitolo_IV-PARTE_II_Trasporto_Nazionale.pdf",
+      "retrieved_at": "2026-12-11",
+      "valid_for_2027": false,
+      "notes": "Tabela oficial de preços Intercity, edição 17/10/2026, página 159; tarifa simples por adulto, segunda classe. Não é Frecciarossa/Italo nem cotação de setembro de 2027. Horários, lugar e acesso ao hotel pendentes."
+    },
+    {
+      "id": "rome_salerno_ic_first",
+      "name": "Roma Termini → Salerno, Intercity primeira classe",
+      "eur_per_person": 41.5,
+      "unit": "person_oneway",
+      "category": "rail",
+      "operator_minutes": null,
+      "status": "operator_published_2026",
+      "source_url": "https://www.trenitalia.com/content/dam/trenitalia/allegati/info/condizioni-generali-di-trasporto/parte-ii-trasporto-nazionale/Listino_Prezzi_Capitolo_IV-PARTE_II_Trasporto_Nazionale.pdf",
+      "retrieved_at": "2026-12-11",
+      "valid_for_2027": false,
+      "notes": "Tabela oficial de preços Intercity, edição 17/10/2026, página 159; tarifa simples por adulto, primeira classe. Não é Frecciarossa/Italo nem cotação de setembro de 2027. Horários, lugar e acesso ao hotel pendentes."
     }
   ],
   "scenarios": [
@@ -956,15 +982,20 @@
             ],
             "duration_status": "editorial_assumption",
             "effort": "medium",
-            "planning": "Confira ingresso e horário se entrar; alternativa exterior mais leve.",
-            "source_url": "https://www.turismoroma.it/en/itineraries/rome-four-days-four-faces-eternal-city",
-            "source_kind": "official_tourism",
-            "checked_at": "2026-12-06",
-            "published": null,
-            "advertised_eur": null,
+            "planning": "Confira ingresso e horário se entrar; alternativa exterior mais leve. Ingresso interior anunciado €18; não incluir automaticamente sem escolher o interior.",
+            "source_url": "https://direzionemuseiroma.cultura.gov.it/en/museo-nazionale-di-castel-santangelo/",
+            "source_kind": "operator",
+            "checked_at": "2026-12-11",
+            "published": "Ingresso inteiro interior €18 desde 01/07/2026; visita exterior é alternativa.",
+            "advertised_eur": {
+              "amount": 18,
+              "unit": "person",
+              "from": false,
+              "conditions": "Somente visita ao interior; a atividade também permite passeio exterior sem ingresso."
+            },
             "price_ref": null,
             "valid_for_2027": false,
-            "cost_kind": "unknown"
+            "cost_kind": "published"
           }
         }
       ],
@@ -1055,15 +1086,19 @@
             ],
             "duration_status": "editorial_assumption",
             "effort": "medium",
-            "planning": "Subida a pé; conferir horários, acesso e preço.",
-            "source_url": "https://www.visitamalfi.info/en/poi/paper-museum/",
-            "source_kind": "official_tourism",
-            "checked_at": "2026-12-06",
-            "published": null,
-            "advertised_eur": null,
+            "planning": "Subida a pé; conferir horários, acesso e preço. Referência: visita autoguiada; confirmar tarifa 2027. Visita guiada/experiência em papel não incluídas.",
+            "source_url": "https://www.museodellacarta.it/prodotto/ingresso-intero/",
+            "source_kind": "operator",
+            "checked_at": "2026-12-11",
+            "published": "Ingresso standard adulto €4,50, visita autoguiada; ingresso infantil €3. Visitas guiadas são alternativas.",
+            "advertised_eur": {
+              "amount": 4.5,
+              "unit": "person",
+              "from": false
+            },
             "price_ref": null,
             "valid_for_2027": false,
-            "cost_kind": "unknown"
+            "cost_kind": "published"
           }
         },
         {
@@ -1573,15 +1608,20 @@
             ],
             "duration_status": "editorial_assumption",
             "effort": "low",
-            "planning": "Horário, ingresso e acessibilidade a revalidar.",
-            "source_url": "https://www.italia.it/en/campania/salerno/minori",
-            "source_kind": "official_tourism",
-            "checked_at": "2026-12-06",
-            "published": null,
-            "advertised_eur": null,
+            "planning": "Horário, ingresso e acessibilidade a revalidar. Não presumir visita possível: fechamento para restauração ainda consta na página oficial.",
+            "source_url": "https://cultura.gov.it/luogo/villa-romana-antiquarium-di-minori",
+            "source_kind": "operator",
+            "checked_at": "2026-12-11",
+            "published": "Fechado temporariamente desde 25/08/2025; página oficial anuncia ingresso inteiro €6, sem reabertura confirmada.",
+            "advertised_eur": {
+              "amount": 6,
+              "unit": "person",
+              "from": false,
+              "conditions": "Referência contextual; local temporariamente fechado, reabertura e tarifa de 2027 desconhecidas."
+            },
             "price_ref": null,
             "valid_for_2027": false,
-            "cost_kind": "unknown"
+            "cost_kind": "published"
           }
         },
         {
