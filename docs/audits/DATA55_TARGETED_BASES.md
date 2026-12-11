@@ -124,3 +124,7 @@ Ainda sem admissão: Sélestat→Bruges, Freiburg→Saverne, duas idas a Vianden
 ### Segunda revisão de Vianden
 
 Run 48692713071 aprovado. Duas composições de ida satisfazem 31 minutos em Luxembourg (limiar 30), incluindo TER 830320, TER 88734, IC 05335 e ônibus 181. Sélestat 08:19–15:18:08 (420 min, 4 trocas); Saverne 10:15–15:18:08 (304 min, 3 trocas). As duas chegam depois da partida de retorno anteriormente amostrada (15:11:40). São referências direcionais, NÃO um bate-volta validado. Restam três lacunas a auditar: ida Sélestat→Bruges, retorno Freiburg→Saverne e divergência Belfort→Sélestat. A validação não supõe que uma rota não exista. A projeção de coworking foi revertida à forma anterior para preservar paridade UX135C; a evidência adicional permanece no catálogo e nesta auditoria, sem preço ou compatibilidade do expediente no orçamento.
+
+## Encerramento da auditoria
+
+Run 48692893620 aprovado no HEAD 00177e8: cesta expandida de 16 destinos, Sélestat 15/16 idas e 16/16 retornos classificados (inclui divergência Belfort), Saverne 16/16 idas e 15/16 retornos. Imperdíveis 5/5 em ambas as direções de ambas as bases. Fila de 23 para 3 lacunas. As duas idas a Vianden aumentam em 2 as referências integrais de consulta (78→80), não ferroviárias; as contagens de guias e advisor passam de 394 a 396. Benchmark e QA visual aprovados em 00177e8. Testes LOG01C1/C2 atualizados sem alterar contratos de planejamento, finanças ou tempos primários. Sem confirmação para 2027 ou cotação integral de hospedagem.
