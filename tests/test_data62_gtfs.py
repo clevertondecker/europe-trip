@@ -23,3 +23,12 @@ class Data62ReviewedGTFS(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     composed_rail_detail(bad)
         self.assertIn("não comprova circulação nessa data",build_row(("freiburg","kehl"))["notes"])
+
+    def test_live_compositions(self):
+        from rec06_base_research_model import load_rec06
+        from tools.research_opportunities import _blocks
+        from rec06_composed_rail import COMPOSED_KIND
+        rows = load_rec06()["by_pair"]
+        for key in CHAINS:
+            self.assertEqual(rows[key],build_row(key))
+        self.assertTrue(_blocks([composed_rail_detail(r) for r in rows.values() if r["kind"] == COMPOSED_KIND]))
