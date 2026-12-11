@@ -23,10 +23,12 @@ def scope_rail(view, bases, destinations, *, all_destinations=False):
     scoped = project_coverage_view(
         {"base_ids": list(base_names), "destination_ids": list(dest_names),
          "pairs": pairs, "reverse_pairs": view.get("reverse_pairs", view["pairs"]),
+         "recovered_returns": view.get("recovered_returns", {}),
          "global": coverage_counts(p["cell"]["category"] for p in pairs.values())},
         base_names, dest_names)
     scoped["pairs"] = pairs
     scoped["reverse_pairs"] = view.get("reverse_pairs", view["pairs"])
+    scoped["recovered_returns"] = view.get("recovered_returns", {})
     scoped["all_destinations"] = all_destinations
     return scoped
 
