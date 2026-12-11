@@ -13,6 +13,7 @@ from planning_store import set_package
 from travel_profile_scenarios import build_profile_scenarios
 from scenario_editor_model import new_board,reprice_board
 from data_model import load_data
+from tools.log01a_logistics_audit import build_audit
 from streamlit.testing.v1 import AppTest
 
 
@@ -80,8 +81,11 @@ class ResearchPlanningTests(unittest.TestCase):
         # Trier–Colmar replaces one ordinary core integral option.
         # DATA53: eight overnight references, not ordinary day-trip candidates.
         # DATA54 adds twenty-four recovered rail pairs in the live catalog.
-        self.assertEqual(counts["recovered_rail_filter"],316)
-        self.assertEqual(counts["integral_not_admitted_as_rail"],80)
+        totals = build_audit(catalog=self.catalog, routes=self.routes)["totals"]
+        self.assertEqual(counts["recovered_rail_filter"], totals["core_qualified_rail_without_primary_time"])
+        self.assertEqual(counts["integral_not_admitted_as_rail"], totals["core_qualified_integral_without_primary_time"])
+        self.assertGreaterEqual(counts["recovered_rail_filter"], 316)
+        self.assertGreaterEqual(counts["integral_not_admitted_as_rail"], 80)
         self.assertGreater(counts["provisional_ordinary_rail"],0)
         self.assertLessEqual(counts["provisional_ordinary_rail"],counts["ordinary_rail_candidates"])
         self.assertEqual(counts["ordinary_rail_candidates"],

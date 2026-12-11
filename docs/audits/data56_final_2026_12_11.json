@@ -1,0 +1,3847 @@
+{
+  "schema_version": 1,
+  "verified_head": "0bcc598d8cca606c749dad5125304f224a590dc4",
+  "source_runs": [
+    48795005050,
+    48798651699,
+    48800477809
+  ],
+  "verification": {
+    "job_id": 150036827354,
+    "tests_passed": 19,
+    "artifacts": 5,
+    "captures": 98,
+    "chains": 46,
+    "retained_alternatives": 5,
+    "roles": {
+      "base_to_destination": 30,
+      "destination_to_base": 16
+    },
+    "original_routes": 418,
+    "original_rows_unchanged": true
+  },
+  "metrics": {
+    "after": {
+      "directions": {
+        "bilateral_usable": 478,
+        "return_assessed": 1972,
+        "return_gap": 1335,
+        "return_inconclusive": 14,
+        "return_not_assessed": 0,
+        "return_usable": 623
+      },
+      "global": {
+        "eligible": 1972,
+        "fraction": 0.4406693711967546,
+        "historical": 52,
+        "indicative": 817,
+        "local": 34,
+        "missing": 1103,
+        "timed": 869,
+        "total": 2006
+      },
+      "integral": {
+        "gap": 987,
+        "inconclusive": 29,
+        "usable": 956,
+        "usable_fraction": 0.4847870182555781,
+        "usable_integral": 109,
+        "usable_rail": 847
+      }
+    },
+    "before": {
+      "directions": {
+        "bilateral_usable": 450,
+        "return_assessed": 1972,
+        "return_gap": 1363,
+        "return_inconclusive": 14,
+        "return_not_assessed": 0,
+        "return_usable": 595
+      },
+      "global": {
+        "eligible": 1972,
+        "fraction": 0.42545638945233266,
+        "historical": 52,
+        "indicative": 787,
+        "local": 34,
+        "missing": 1133,
+        "timed": 839,
+        "total": 2006
+      },
+      "integral": {
+        "gap": 1017,
+        "inconclusive": 29,
+        "usable": 926,
+        "usable_fraction": 0.4695740365111562,
+        "usable_integral": 109,
+        "usable_rail": 817
+      }
+    },
+    "changed": [
+      {
+        "after": "usable_rail",
+        "base": "mulhouse",
+        "before": "usable_rail",
+        "destination": "lorrach",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "mulhouse",
+        "before": "usable_rail",
+        "destination": "epernay",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "mulhouse",
+        "before": "usable_rail",
+        "destination": "lucerne",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "strasbourg",
+        "before": "usable_rail",
+        "destination": "epernay",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "metz",
+        "before": "usable_rail",
+        "destination": "epernay",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "colmar",
+        "before": "gap",
+        "destination": "epernay",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "selestat",
+        "before": "gap",
+        "destination": "epernay",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "selestat",
+        "before": "gap",
+        "destination": "lucerne",
+        "return_after": "gap",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "saint_louis",
+        "before": "gap",
+        "destination": "epernay",
+        "return_after": "gap",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "saint_louis",
+        "before": "gap",
+        "destination": "lucerne",
+        "return_after": "gap",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "belfort",
+        "before": "gap",
+        "destination": "epernay",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "belfort",
+        "before": "gap",
+        "destination": "lucerne",
+        "return_after": "gap",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "besancon",
+        "before": "gap",
+        "destination": "lucerne",
+        "return_after": "gap",
+        "return_before": "gap"
+      },
+      {
+        "after": "gap",
+        "base": "thionville",
+        "before": "gap",
+        "destination": "epernay",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "haguenau",
+        "before": "gap",
+        "destination": "epernay",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "saverne",
+        "before": "gap",
+        "destination": "epernay",
+        "return_after": "gap",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "dijon",
+        "before": "gap",
+        "destination": "epernay",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "dijon",
+        "before": "gap",
+        "destination": "lucerne",
+        "return_after": "gap",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "freiburg",
+        "before": "gap",
+        "destination": "lorrach",
+        "return_after": "usable_rail",
+        "return_before": "usable_rail"
+      },
+      {
+        "after": "usable_rail",
+        "base": "freiburg",
+        "before": "gap",
+        "destination": "lucerne",
+        "return_after": "gap",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "offenburg",
+        "before": "gap",
+        "destination": "lorrach",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "offenburg",
+        "before": "gap",
+        "destination": "lucerne",
+        "return_after": "gap",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "kehl",
+        "before": "gap",
+        "destination": "lorrach",
+        "return_after": "gap",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "karlsruhe",
+        "before": "gap",
+        "destination": "lorrach",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "karlsruhe",
+        "before": "gap",
+        "destination": "lucerne",
+        "return_after": "gap",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "baden_baden",
+        "before": "gap",
+        "destination": "lorrach",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "baden_baden",
+        "before": "gap",
+        "destination": "lucerne",
+        "return_after": "gap",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "trier",
+        "before": "usable_rail",
+        "destination": "arlon",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "trier",
+        "before": "gap",
+        "destination": "esch",
+        "return_after": "usable_integral",
+        "return_before": "usable_integral"
+      },
+      {
+        "after": "usable_rail",
+        "base": "lorrach",
+        "before": "gap",
+        "destination": "baden_baden",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "lorrach",
+        "before": "usable_rail",
+        "destination": "freiburg",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "lorrach",
+        "before": "gap",
+        "destination": "karlsruhe",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "gap",
+        "base": "lorrach",
+        "before": "gap",
+        "destination": "kehl",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "lorrach",
+        "before": "gap",
+        "destination": "offenburg",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "lorrach",
+        "before": "gap",
+        "destination": "mulhouse",
+        "return_after": "usable_rail",
+        "return_before": "usable_rail"
+      },
+      {
+        "after": "usable_rail",
+        "base": "arlon",
+        "before": "gap",
+        "destination": "trier",
+        "return_after": "usable_rail",
+        "return_before": "usable_rail"
+      },
+      {
+        "after": "usable_rail",
+        "base": "arlon",
+        "before": "gap",
+        "destination": "esch",
+        "return_after": "usable_rail",
+        "return_before": "usable_rail"
+      },
+      {
+        "after": "usable_rail",
+        "base": "luxembourg_city",
+        "before": "gap",
+        "destination": "epernay",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_integral",
+        "base": "esch",
+        "before": "usable_integral",
+        "destination": "trier",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "esch",
+        "before": "usable_rail",
+        "destination": "arlon",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "angers",
+        "before": "gap",
+        "destination": "dinan",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "gap",
+        "base": "angers",
+        "before": "gap",
+        "destination": "epernay",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "gap",
+        "base": "le_mans",
+        "before": "gap",
+        "destination": "epernay",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "gap",
+        "base": "annecy",
+        "before": "gap",
+        "destination": "lucerne",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      },
+      {
+        "after": "usable_rail",
+        "base": "rennes",
+        "before": "usable_rail",
+        "destination": "dinan",
+        "return_after": "usable_rail",
+        "return_before": "gap"
+      }
+    ]
+  },
+  "targets": [
+    {
+      "destination": "dinan",
+      "eligible": 34,
+      "out_before": 3,
+      "out_after": 4,
+      "ret_before": 0,
+      "ret_after": 2,
+      "bilateral_before": 0,
+      "bilateral_after": 2
+    },
+    {
+      "destination": "epernay",
+      "eligible": 34,
+      "out_before": 6,
+      "out_after": 14,
+      "ret_before": 0,
+      "ret_after": 12,
+      "bilateral_before": 0,
+      "bilateral_after": 9
+    },
+    {
+      "destination": "esch",
+      "eligible": 33,
+      "out_before": 4,
+      "out_after": 6,
+      "ret_before": 11,
+      "ret_after": 11,
+      "bilateral_before": 2,
+      "bilateral_after": 4
+    },
+    {
+      "destination": "haut_koenigsbourg",
+      "eligible": 34,
+      "out_before": 13,
+      "out_after": 13,
+      "ret_before": 4,
+      "ret_after": 4,
+      "bilateral_before": 4,
+      "bilateral_after": 4
+    },
+    {
+      "destination": "lorrach",
+      "eligible": 33,
+      "out_before": 1,
+      "out_after": 6,
+      "ret_before": 5,
+      "ret_after": 9,
+      "bilateral_before": 0,
+      "bilateral_after": 5
+    },
+    {
+      "destination": "lucerne",
+      "eligible": 34,
+      "out_before": 6,
+      "out_after": 15,
+      "ret_before": 0,
+      "ret_after": 2,
+      "bilateral_before": 0,
+      "bilateral_after": 1
+    },
+    {
+      "destination": "oeschinen",
+      "eligible": 34,
+      "out_before": 6,
+      "out_after": 6,
+      "ret_before": 7,
+      "ret_after": 7,
+      "bilateral_before": 6,
+      "bilateral_after": 6
+    },
+    {
+      "destination": "riquewihr",
+      "eligible": 34,
+      "out_before": 25,
+      "out_after": 25,
+      "ret_before": 4,
+      "ret_after": 4,
+      "bilateral_before": 4,
+      "bilateral_after": 4
+    },
+    {
+      "destination": "trier",
+      "eligible": 33,
+      "out_before": 6,
+      "out_after": 7,
+      "ret_before": 13,
+      "ret_after": 14,
+      "bilateral_before": 4,
+      "bilateral_after": 6
+    },
+    {
+      "destination": "vianden",
+      "eligible": 34,
+      "out_before": 19,
+      "out_after": 19,
+      "ret_before": 4,
+      "ret_after": 4,
+      "bilateral_before": 4,
+      "bilateral_after": 4
+    }
+  ],
+  "candidate_count": 98,
+  "dispositions": {
+    "selected": 48,
+    "direct_contract_review_pending": 8,
+    "other_sample_not_selected": 17,
+    "remaining_candidate_not_individually_qualified": 10,
+    "retained_alternative": 5,
+    "station_only_not_admitted": 8,
+    "night_service_conditions_pending": 2
+  },
+  "candidates": [
+    {
+      "feed": "lu",
+      "job_id": 150017719744,
+      "base_id": "arlon",
+      "destination_id": "esch",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 5280,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "24978260",
+          "origin_stop_id": "000300000015",
+          "destination_stop_id": "000200405060",
+          "departure_seconds": 41340,
+          "arrival_seconds": 42540,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "24980612",
+          "origin_stop_id": "000200405060",
+          "destination_stop_id": "000220402046",
+          "departure_seconds": 45000,
+          "arrival_seconds": 46620,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "lu",
+      "job_id": 150017719744,
+      "base_id": "arlon",
+      "destination_id": "trier",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 6840,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "24978247",
+          "origin_stop_id": "000300000015",
+          "destination_stop_id": "000200405060",
+          "departure_seconds": 23340,
+          "arrival_seconds": 24540,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "24982618",
+          "origin_stop_id": "000200405060",
+          "destination_stop_id": "000500000079",
+          "departure_seconds": 27180,
+          "arrival_seconds": 30180,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "lu",
+      "job_id": 150017719744,
+      "base_id": "luxembourg_city",
+      "destination_id": "trier",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 3000,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "24982618",
+          "origin_stop_id": "000200405060",
+          "destination_stop_id": "000500000079",
+          "departure_seconds": 27180,
+          "arrival_seconds": 30180,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "direct_contract_review_pending"
+    },
+    {
+      "feed": "lu",
+      "job_id": 150017719744,
+      "base_id": "trier",
+      "destination_id": "esch",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 6660,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "24979057",
+          "origin_stop_id": "000500000079",
+          "destination_stop_id": "000200405060",
+          "departure_seconds": 23760,
+          "arrival_seconds": 26580,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "24980628",
+          "origin_stop_id": "000200405060",
+          "destination_stop_id": "000220402046",
+          "departure_seconds": 28800,
+          "arrival_seconds": 30420,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "lu",
+      "job_id": 150017719744,
+      "base_id": "trier",
+      "destination_id": "esch",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 6660,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "24979064",
+          "origin_stop_id": "000500000079",
+          "destination_stop_id": "000200405060",
+          "departure_seconds": 56160,
+          "arrival_seconds": 58980,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "24980619",
+          "origin_stop_id": "000200405060",
+          "destination_stop_id": "000220402046",
+          "departure_seconds": 61200,
+          "arrival_seconds": 62820,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "angers",
+      "destination_id": "dinan",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 22020,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN857710F1187_F:TER:FR:Line::F57B7916-62C9-401B-A767-1C42EABAE2FB::87481002:87471003:7:1303:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87484006",
+          "destination_stop_id": "StopPoint:OCETrain TER-87471003",
+          "departure_seconds": 41280,
+          "arrival_seconds": 46980,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN855825F1187_F:TER:FR:Line::95C8F9DA-5F13-40B1-926F-08206EF3FC04::87471003:87474007:8:1552:20270425",
+          "origin_stop_id": "StopPoint:OCETrain TER-87471003",
+          "destination_stop_id": "StopPoint:OCETrain TER-87473108",
+          "departure_seconds": 48900,
+          "arrival_seconds": 51180,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN854180F1187_F:TER:FR:Line::69E557E2-3900-42C6-87E5-9A35C4725755::87473009:87478164:7:1735:20270425",
+          "origin_stop_id": "StopPoint:OCETrain TER-87473108",
+          "destination_stop_id": "StopPoint:OCETrain TER-87478164",
+          "departure_seconds": 61380,
+          "arrival_seconds": 63300,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "belfort",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 20700,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN839552F1187_F:TER:FR:Line::9302e13e-8434-45ce-a5bc-9fe445fd95bc::87182063:87113001:14:1216:20270110",
+          "origin_stop_id": "StopPoint:OCETrain TER-87184002",
+          "destination_stop_id": "StopPoint:OCETrain TER-87113001",
+          "departure_seconds": 29460,
+          "arrival_seconds": 44160,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN839137F1187_F:TER:FR:Line::9a13b0be-a3ff-46de-8c0c-75f24e313e98::87113001:87175000:7:1452:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87113001",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171553",
+          "departure_seconds": 45360,
+          "arrival_seconds": 50160,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "besancon",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 34920,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN895802F1187_F:TER:FR:Line::27A3C9CC-526E-4121-8CF9-7C00D4652BCC::87722025:87184002:18:1124:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87718007",
+          "destination_stop_id": "StopPoint:OCETrain TER-87184002",
+          "departure_seconds": 36840,
+          "arrival_seconds": 41040,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN839554F1187_F:TER:FR:Line::9302e13e-8434-45ce-a5bc-9fe445fd95bc::87182063:87113001:14:1716:20261227",
+          "origin_stop_id": "StopPoint:OCETrain TER-87184002",
+          "destination_stop_id": "StopPoint:OCETrain TER-87113001",
+          "departure_seconds": 47160,
+          "arrival_seconds": 62160,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN839141F1187_F:TER:FR:Line::9a13b0be-a3ff-46de-8c0c-75f24e313e98::87113001:87175000:7:2052:20270531",
+          "origin_stop_id": "StopPoint:OCETrain TER-87113001",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171553",
+          "departure_seconds": 66960,
+          "arrival_seconds": 71760,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "remaining_candidate_not_individually_qualified"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "colmar",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 27840,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN96220F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87182139:87212027:5:1139:20261220",
+          "origin_stop_id": "StopPoint:OCETrain TER-87182014",
+          "destination_stop_id": "StopPoint:OCETrain TER-87212027",
+          "departure_seconds": 39960,
+          "arrival_seconds": 41940,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN835020F1187_F:TER:FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5::87212027:87141002:7:1348:20270531",
+          "origin_stop_id": "StopPoint:OCETrain TER-87212027",
+          "destination_stop_id": "StopPoint:OCETrain TER-87141002",
+          "departure_seconds": 44340,
+          "arrival_seconds": 49680,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN833648F1187_F:TER:FR:Line::f476471e-bbd4-4974-bf95-8c7cb9ca3e4a::87141002:87171553:16:1850:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87141002",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171553",
+          "departure_seconds": 58800,
+          "arrival_seconds": 67800,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "retained_alternative"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "dijon",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 22140,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN836397F1187_F:TER:FR:Line::6B7519F5-DD4B-4BCC-A46E-FD5529E6446D::87713040:87141002:5:1336:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87713040",
+          "destination_stop_id": "StopPoint:OCETrain TER-87141002",
+          "departure_seconds": 39360,
+          "arrival_seconds": 48960,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN833618F1187_F:TER:FR:Line::f476471e-bbd4-4974-bf95-8c7cb9ca3e4a::87141150:87171009:18:1702:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87141002",
+          "destination_stop_id": "StopPoint:OCETrain TER-87174003",
+          "departure_seconds": 52500,
+          "arrival_seconds": 58560,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN839116F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87174003:87113001:5:1823:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87174003",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171553",
+          "departure_seconds": 60600,
+          "arrival_seconds": 61500,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "freiburg",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 36660,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN83264F1187_F:TER:FR:Line::9EC38608-E325-4BD5-AAB1-18F387ED7DEB::80143503:87182063:5:1019:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-80143503",
+          "destination_stop_id": "StopPoint:OCETrain TER-87182063",
+          "departure_seconds": 34560,
+          "arrival_seconds": 37140,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN96220F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87182139:87212027:5:1139:20261220",
+          "origin_stop_id": "StopPoint:OCETrain TER-87182063",
+          "destination_stop_id": "StopPoint:OCETrain TER-87212027",
+          "departure_seconds": 38700,
+          "arrival_seconds": 41940,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN839174F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87212027:87113001:14:2133:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87212027",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171553",
+          "departure_seconds": 58740,
+          "arrival_seconds": 71220,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "remaining_candidate_not_individually_qualified"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "haguenau",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 27600,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN830653F1187_F:TER:FR:Line::47102940-0922-439f-b9e9-1a93deaec574::87213470:87212027:5:1133:20261226",
+          "origin_stop_id": "StopPoint:OCETrain TER-87213058",
+          "destination_stop_id": "StopPoint:OCETrain TER-87212027",
+          "departure_seconds": 40200,
+          "arrival_seconds": 41580,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN835020F1187_F:TER:FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5::87212027:87141002:7:1348:20270531",
+          "origin_stop_id": "StopPoint:OCETrain TER-87212027",
+          "destination_stop_id": "StopPoint:OCETrain TER-87141002",
+          "departure_seconds": 44340,
+          "arrival_seconds": 49680,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN833648F1187_F:TER:FR:Line::f476471e-bbd4-4974-bf95-8c7cb9ca3e4a::87141002:87171553:16:1850:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87141002",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171553",
+          "departure_seconds": 58800,
+          "arrival_seconds": 67800,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "kehl",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 28560,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN87424F1187_F:TER:FR:Line::7BA6A09D-4D2A-4474-992B-817EEBF7B17F::80142927:87212027:3:1103:20261220",
+          "origin_stop_id": "StopPoint:OCETrain TER-80142927",
+          "destination_stop_id": "StopPoint:OCETrain TER-87212027",
+          "departure_seconds": 39240,
+          "arrival_seconds": 39780,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN835020F1187_F:TER:FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5::87212027:87141002:7:1348:20270531",
+          "origin_stop_id": "StopPoint:OCETrain TER-87212027",
+          "destination_stop_id": "StopPoint:OCETrain TER-87141002",
+          "departure_seconds": 44340,
+          "arrival_seconds": 49680,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN833648F1187_F:TER:FR:Line::f476471e-bbd4-4974-bf95-8c7cb9ca3e4a::87141002:87171553:16:1850:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87141002",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171553",
+          "departure_seconds": 58800,
+          "arrival_seconds": 67800,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "remaining_candidate_not_individually_qualified"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "luxembourg_city",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 19560,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN88524F1187_F:TER:FR:Line::6c285671-9f9c-44db-80ac-068653b4e95a::82001000:87141002:10:1310:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-82001000",
+          "destination_stop_id": "StopPoint:OCETrain TER-87141002",
+          "departure_seconds": 41940,
+          "arrival_seconds": 47400,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN833618F1187_F:TER:FR:Line::f476471e-bbd4-4974-bf95-8c7cb9ca3e4a::87141150:87171009:18:1702:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87141002",
+          "destination_stop_id": "StopPoint:OCETrain TER-87174003",
+          "departure_seconds": 52500,
+          "arrival_seconds": 58560,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN839116F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87174003:87113001:5:1823:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87174003",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171553",
+          "departure_seconds": 60600,
+          "arrival_seconds": 61500,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "saint_louis",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 26760,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN96206F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:739:20261220",
+          "origin_stop_id": "StopPoint:OCETrain TER-87182139",
+          "destination_stop_id": "StopPoint:OCETrain TER-87182063",
+          "departure_seconds": 23400,
+          "arrival_seconds": 24180,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN839552F1187_F:TER:FR:Line::9302e13e-8434-45ce-a5bc-9fe445fd95bc::87182063:87113001:14:1216:20270110",
+          "origin_stop_id": "StopPoint:OCETrain TER-87182063",
+          "destination_stop_id": "StopPoint:OCETrain TER-87113001",
+          "departure_seconds": 27660,
+          "arrival_seconds": 44160,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN839137F1187_F:TER:FR:Line::9a13b0be-a3ff-46de-8c0c-75f24e313e98::87113001:87175000:7:1452:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87113001",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171553",
+          "departure_seconds": 45360,
+          "arrival_seconds": 50160,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "saverne",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 22740,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN835036F1187_F:TER:FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5::87212027:87141002:7:1147:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87212225",
+          "destination_stop_id": "StopPoint:OCETrain TER-87141150",
+          "departure_seconds": 38760,
+          "arrival_seconds": 41280,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN833618F1187_F:TER:FR:Line::f476471e-bbd4-4974-bf95-8c7cb9ca3e4a::87141150:87171009:18:1702:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87141150",
+          "destination_stop_id": "StopPoint:OCETrain TER-87174003",
+          "departure_seconds": 50160,
+          "arrival_seconds": 58560,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN839116F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87174003:87113001:5:1823:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87174003",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171553",
+          "departure_seconds": 60600,
+          "arrival_seconds": 61500,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "retained_alternative"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "selestat",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 27060,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN96220F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87182139:87212027:5:1139:20261220",
+          "origin_stop_id": "StopPoint:OCETrain TER-87214056",
+          "destination_stop_id": "StopPoint:OCETrain TER-87212027",
+          "departure_seconds": 40740,
+          "arrival_seconds": 41940,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN835020F1187_F:TER:FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5::87212027:87141002:7:1348:20270531",
+          "origin_stop_id": "StopPoint:OCETrain TER-87212027",
+          "destination_stop_id": "StopPoint:OCETrain TER-87141002",
+          "departure_seconds": 44340,
+          "arrival_seconds": 49680,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN833648F1187_F:TER:FR:Line::f476471e-bbd4-4974-bf95-8c7cb9ca3e4a::87141002:87171553:16:1850:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87141002",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171553",
+          "departure_seconds": 58800,
+          "arrival_seconds": 67800,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "retained_alternative"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "thionville",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 24960,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN86396F1187_F:TER:FR:Line::596F07F3-98CE-401C-B7B8-7F9D83F663CD::80251819:87192039:10:1215:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87191007",
+          "destination_stop_id": "StopPoint:OCETrain TER-87192039",
+          "departure_seconds": 42840,
+          "arrival_seconds": 44100,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN88526F1187_F:TER:FR:Line::6c285671-9f9c-44db-80ac-068653b4e95a::82001000:87141002:10:1410:20270531",
+          "origin_stop_id": "StopPoint:OCETrain TER-87192039",
+          "destination_stop_id": "StopPoint:OCETrain TER-87141002",
+          "departure_seconds": 48720,
+          "arrival_seconds": 51000,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN833648F1187_F:TER:FR:Line::f476471e-bbd4-4974-bf95-8c7cb9ca3e4a::87141002:87171553:16:1850:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87141002",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171553",
+          "departure_seconds": 58800,
+          "arrival_seconds": 67800,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "dinan",
+      "destination_id": "angers",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 20100,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN854136F1187_F:TER:FR:Line::96E1C176-FBA0-4B52-9F21-EAA3A97DB2D2::87478164:87478073:2:1549:20270425",
+          "origin_stop_id": "StopPoint:OCETrain TER-87478164",
+          "destination_stop_id": "StopPoint:OCETrain TER-87478073",
+          "departure_seconds": 55800,
+          "arrival_seconds": 56940,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN854408F1187_F:TER:FR:Line::C44D2826-606A-4A26-84A4-C2136894CD96::87478107:87471003:7:1825:20270110",
+          "origin_stop_id": "StopPoint:OCETrain TER-87478073",
+          "destination_stop_id": "StopPoint:OCETrain TER-87471003",
+          "departure_seconds": 64020,
+          "arrival_seconds": 66300,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN857779F1187_F:TER:FR:Line::F57B7916-62C9-401B-A767-1C42EABAE2FB::87471003:87481002:7:2150:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87471003",
+          "destination_stop_id": "StopPoint:OCETrain TER-87484006",
+          "departure_seconds": 70260,
+          "arrival_seconds": 75900,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "dinan",
+      "destination_id": "rennes",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 6780,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN854148F1187_F:TER:FR:Line::96E1C176-FBA0-4B52-9F21-EAA3A97DB2D2::87478164:87478073:2:1906:20270425",
+          "origin_stop_id": "StopPoint:OCETrain TER-87478164",
+          "destination_stop_id": "StopPoint:OCETrain TER-87478073",
+          "departure_seconds": 67620,
+          "arrival_seconds": 68760,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN852831F1187_F:TER:FR:Line::789690b9-0bee-4978-8bf9-f4810c9e16f2::87444000:87471003:15:2040:20270110",
+          "origin_stop_id": "StopPoint:OCETrain TER-87478073",
+          "destination_stop_id": "StopPoint:OCETrain TER-87471003",
+          "departure_seconds": 72360,
+          "arrival_seconds": 74400,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "epernay",
+      "destination_id": "belfort",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 24300,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN839140F1187_F:TER:FR:Line::9a13b0be-a3ff-46de-8c0c-75f24e313e98::87175000:87113001:7:1723:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87171553",
+          "destination_stop_id": "StopPoint:OCETrain TER-87113001",
+          "departure_seconds": 57900,
+          "arrival_seconds": 62580,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN839559F1187_F:TER:FR:Line::9302e13e-8434-45ce-a5bc-9fe445fd95bc::87113001:87182063:14:2325:20270110",
+          "origin_stop_id": "StopPoint:OCETrain TER-87113001",
+          "destination_stop_id": "StopPoint:OCETrain TER-87184002",
+          "departure_seconds": 67320,
+          "arrival_seconds": 82200,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "epernay",
+      "destination_id": "besancon",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 25980,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN839933F1187_F:TER:FR:Line::F5BCEFBC-8297-4542-9B8C-14358B248111::87171553:87171009:8:1637:20270531",
+          "origin_stop_id": "StopPoint:OCETrain TER-87171553",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171009",
+          "departure_seconds": 57720,
+          "arrival_seconds": 59820,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN839873F1187_F:TER:FR:Line::03E1BDEA-B40B-48F0-A7B5-330EBD3C552F::87171009:87713040:19:2114:20270124",
+          "origin_stop_id": "StopPoint:OCETrain TER-87171009",
+          "destination_stop_id": "StopPoint:OCETrain TER-87713040",
+          "departure_seconds": 63300,
+          "arrival_seconds": 76440,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN894269F1187_F:TER:FR:Line::36f7dfc0-5cfe-4e51-8d02-bcca95af4ef4::87713040:87718007:10:2315:20270314",
+          "origin_stop_id": "StopPoint:OCETrain TER-87713040",
+          "destination_stop_id": "StopPoint:OCETrain TER-87718007",
+          "departure_seconds": 79680,
+          "arrival_seconds": 83700,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "remaining_candidate_not_individually_qualified"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "epernay",
+      "destination_id": "colmar",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 17640,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN839165F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87113001:87212027:14:2141:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87171553",
+          "destination_stop_id": "StopPoint:OCETrain TER-87212027",
+          "departure_seconds": 64740,
+          "arrival_seconds": 78060,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN832321F1187_F:TER:FR:Line::c88ff4b8-cd50-498e-83a6-22db8b020346::87212027:87182063:6:2320:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87212027",
+          "destination_stop_id": "StopPoint:OCETrain TER-87182014",
+          "departure_seconds": 80460,
+          "arrival_seconds": 82380,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "retained_alternative"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "epernay",
+      "destination_id": "dijon",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 18720,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN839933F1187_F:TER:FR:Line::F5BCEFBC-8297-4542-9B8C-14358B248111::87171553:87171009:8:1637:20270531",
+          "origin_stop_id": "StopPoint:OCETrain TER-87171553",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171009",
+          "departure_seconds": 57720,
+          "arrival_seconds": 59820,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN839873F1187_F:TER:FR:Line::03E1BDEA-B40B-48F0-A7B5-330EBD3C552F::87171009:87713040:19:2114:20270124",
+          "origin_stop_id": "StopPoint:OCETrain TER-87171009",
+          "destination_stop_id": "StopPoint:OCETrain TER-87713040",
+          "departure_seconds": 63300,
+          "arrival_seconds": 76440,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "epernay",
+      "destination_id": "luxembourg_city",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 17160,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN839165F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87113001:87212027:14:2141:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87171553",
+          "destination_stop_id": "StopPoint:OCETrain TER-87141002",
+          "departure_seconds": 64740,
+          "arrival_seconds": 72300,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN837585F1187_F:TER:FR:Line::AD113479-83BD-4AE8-AF18-47120CA4AE53::87141002:87192039:12:2121:20270531",
+          "origin_stop_id": "StopPoint:OCETrain TER-87141002",
+          "destination_stop_id": "StopPoint:OCETrain TER-87192039",
+          "departure_seconds": 73680,
+          "arrival_seconds": 76860,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN88782F1187_F:TER:FR:Line::5728B123-A2A2-4344-9BA6-F78FFC42AE57::87192039:82001000:10:2245:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87192039",
+          "destination_stop_id": "StopPoint:OCETrain TER-82001000",
+          "departure_seconds": 78240,
+          "arrival_seconds": 81900,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "epernay",
+      "destination_id": "mulhouse",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 19260,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN839165F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87113001:87212027:14:2141:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87171553",
+          "destination_stop_id": "StopPoint:OCETrain TER-87212027",
+          "departure_seconds": 64740,
+          "arrival_seconds": 78060,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN832321F1187_F:TER:FR:Line::c88ff4b8-cd50-498e-83a6-22db8b020346::87212027:87182063:6:2320:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87212027",
+          "destination_stop_id": "StopPoint:OCETrain TER-87182063",
+          "departure_seconds": 80460,
+          "arrival_seconds": 84000,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "epernay",
+      "destination_id": "nancy",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 7560,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN839165F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87113001:87212027:14:2141:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87171553",
+          "destination_stop_id": "StopPoint:OCETrain TER-87141002",
+          "departure_seconds": 64740,
+          "arrival_seconds": 72300,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "direct_contract_review_pending"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "epernay",
+      "destination_id": "reims",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 2040,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN839941F1187_F:TER:FR:Line::F5BCEFBC-8297-4542-9B8C-14358B248111::87171553:87171009:8:1836:20270531",
+          "origin_stop_id": "StopPoint:OCETrain TER-87171553",
+          "destination_stop_id": "StopPoint:OCETrain TER-87171009",
+          "departure_seconds": 64920,
+          "arrival_seconds": 66960,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "direct_contract_review_pending"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "epernay",
+      "destination_id": "saverne",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 11700,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN839165F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87113001:87212027:14:2141:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87171553",
+          "destination_stop_id": "StopPoint:OCETrain TER-87212225",
+          "departure_seconds": 64740,
+          "arrival_seconds": 76440,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "direct_contract_review_pending"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "epernay",
+      "destination_id": "selestat",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 16920,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN839165F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87113001:87212027:14:2141:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87171553",
+          "destination_stop_id": "StopPoint:OCETrain TER-87212027",
+          "departure_seconds": 64740,
+          "arrival_seconds": 78060,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN832321F1187_F:TER:FR:Line::c88ff4b8-cd50-498e-83a6-22db8b020346::87212027:87182063:6:2320:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87212027",
+          "destination_stop_id": "StopPoint:OCETrain TER-87214056",
+          "departure_seconds": 80460,
+          "arrival_seconds": 81660,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "retained_alternative"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "epernay",
+      "destination_id": "strasbourg",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 13320,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN839165F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87113001:87212027:14:2141:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87171553",
+          "destination_stop_id": "StopPoint:OCETrain TER-87212027",
+          "departure_seconds": 64740,
+          "arrival_seconds": 78060,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "direct_contract_review_pending"
+    },
+    {
+      "feed": "sncf",
+      "job_id": 150017720255,
+      "base_id": "epernay",
+      "destination_id": "thionville",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 15300,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "OCESN839165F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87113001:87212027:14:2141:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87171553",
+          "destination_stop_id": "StopPoint:OCETrain TER-87141002",
+          "departure_seconds": 64740,
+          "arrival_seconds": 72300,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN837585F1187_F:TER:FR:Line::AD113479-83BD-4AE8-AF18-47120CA4AE53::87141002:87192039:12:2121:20270531",
+          "origin_stop_id": "StopPoint:OCETrain TER-87141002",
+          "destination_stop_id": "StopPoint:OCETrain TER-87192039",
+          "departure_seconds": 73680,
+          "arrival_seconds": 76860,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "OCESN88782F1187_F:TER:FR:Line::5728B123-A2A2-4344-9BA6-F78FFC42AE57::87192039:82001000:10:2245:20270530",
+          "origin_stop_id": "StopPoint:OCETrain TER-87192039",
+          "destination_stop_id": "StopPoint:OCETrain TER-87191007",
+          "departure_seconds": 78240,
+          "arrival_seconds": 80040,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "angers",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 25740,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-61A.1.TA.17.j27",
+          "origin_stop_id": "8748400",
+          "destination_stop_id": "8717192",
+          "departure_seconds": 31440,
+          "arrival_seconds": 43140,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-C70.1.TA.11.j27",
+          "origin_stop_id": "8717192",
+          "destination_stop_id": "8717127",
+          "departure_seconds": 47400,
+          "arrival_seconds": 47700,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-C73.1.TA.49.j27",
+          "origin_stop_id": "8717127",
+          "destination_stop_id": "8717155",
+          "departure_seconds": 55500,
+          "arrival_seconds": 57180,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "annecy",
+      "destination_id": "lucerne",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 22620,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-L2-A.1.TA.6.j27",
+          "origin_stop_id": "8774600",
+          "destination_stop_id": "8774549",
+          "departure_seconds": 24240,
+          "arrival_seconds": 27600,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-33-C.1.TA.270.j27",
+          "origin_stop_id": "8774549",
+          "destination_stop_id": "ch:1:sloid:1030:2:2",
+          "departure_seconds": 31320,
+          "arrival_seconds": 33840,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-15-B.1.TA.201.j27",
+          "origin_stop_id": "ch:1:sloid:1030:2:2",
+          "destination_stop_id": "ch:1:sloid:5000:2:4",
+          "departure_seconds": 36540,
+          "arrival_seconds": 46860,
+          "route_type": "103"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "baden_baden",
+      "destination_id": "lucerne",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 21480,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-7-J.1.TA.57.j27",
+          "origin_stop_id": "8014277_gen:missingSLOID_pf:3",
+          "destination_stop_id": "ch:1:sloid:90",
+          "departure_seconds": 35820,
+          "arrival_seconds": 43260,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+          "origin_stop_id": "ch:1:sloid:90",
+          "destination_stop_id": "ch:1:sloid:218:6:11",
+          "departure_seconds": 49260,
+          "arrival_seconds": 51900,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-24-F.1.TA.216.j27",
+          "origin_stop_id": "ch:1:sloid:218:6:11",
+          "destination_stop_id": "ch:1:sloid:5000:5:10",
+          "departure_seconds": 54360,
+          "arrival_seconds": 57300,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "baden_baden",
+      "destination_id": "oeschinen",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 49020,
+      "station_only": true,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-7-J.1.TA.57.j27",
+          "origin_stop_id": "8014277_gen:missingSLOID_pf:3",
+          "destination_stop_id": "ch:1:sloid:90",
+          "departure_seconds": 35820,
+          "arrival_seconds": 43260,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+          "origin_stop_id": "ch:1:sloid:90",
+          "destination_stop_id": "ch:1:sloid:7100:1:1",
+          "departure_seconds": 49260,
+          "arrival_seconds": 55380,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-4R-Y.1.TA.27.j27",
+          "origin_stop_id": "ch:1:sloid:7100:1:1",
+          "destination_stop_id": "ch:1:sloid:7475:0:362446",
+          "departure_seconds": 82440,
+          "arrival_seconds": 84840,
+          "route_type": "102"
+        }
+      ],
+      "disposition": "station_only_not_admitted"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "belfort",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 20700,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K4.1.TA.79.j27",
+          "origin_stop_id": "8718400",
+          "destination_stop_id": "8711300",
+          "departure_seconds": 29460,
+          "arrival_seconds": 44160,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-K2-A.1.TA.20.j27",
+          "origin_stop_id": "8711300",
+          "destination_stop_id": "8717155",
+          "departure_seconds": 45360,
+          "arrival_seconds": 50160,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "belfort",
+      "destination_id": "lucerne",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 16140,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-C13.1.TA.24.j27",
+          "origin_stop_id": "8718400",
+          "destination_stop_id": "8718206",
+          "departure_seconds": 27360,
+          "arrival_seconds": 29700,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-2N-Y.1.TA.146.j27",
+          "origin_stop_id": "8718206",
+          "destination_stop_id": "ch:1:sloid:10:3:6",
+          "departure_seconds": 36360,
+          "arrival_seconds": 37560,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-21-D.1.TA.296.j27",
+          "origin_stop_id": "ch:1:sloid:10:3:6",
+          "destination_stop_id": "ch:1:sloid:5000:3:7",
+          "departure_seconds": 39840,
+          "arrival_seconds": 43500,
+          "route_type": "102"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "besancon",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 34920,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K13.1.TA.13.j27",
+          "origin_stop_id": "8771800",
+          "destination_stop_id": "8718400",
+          "departure_seconds": 36840,
+          "arrival_seconds": 41040,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-K4.1.TA.76.j27",
+          "origin_stop_id": "8718400",
+          "destination_stop_id": "8711300",
+          "departure_seconds": 47160,
+          "arrival_seconds": 62160,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-K2-A.1.TA.21.j27",
+          "origin_stop_id": "8711300",
+          "destination_stop_id": "8717155",
+          "departure_seconds": 66960,
+          "arrival_seconds": 71760,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "remaining_candidate_not_individually_qualified"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "besancon",
+      "destination_id": "lucerne",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 18600,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-C11-A.1.TA.6.j27",
+          "origin_stop_id": "8771800",
+          "destination_stop_id": "8771304",
+          "departure_seconds": 35700,
+          "arrival_seconds": 38940,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-2N-Y.1.TA.161.j27",
+          "origin_stop_id": "8771304",
+          "destination_stop_id": "ch:1:sloid:10:5:9",
+          "departure_seconds": 43200,
+          "arrival_seconds": 48360,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-26-C.1.TA.329.j27",
+          "origin_stop_id": "ch:1:sloid:10:5:9",
+          "destination_stop_id": "ch:1:sloid:5000:3:6",
+          "departure_seconds": 50640,
+          "arrival_seconds": 54300,
+          "route_type": "103"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "colmar",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 15660,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-807-B.1.TA.10.j27",
+          "origin_stop_id": "8718201",
+          "destination_stop_id": "8711300",
+          "departure_seconds": 27300,
+          "arrival_seconds": 36240,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-K1.1.TA.23.j27",
+          "origin_stop_id": "8711300",
+          "destination_stop_id": "8717155",
+          "departure_seconds": 38160,
+          "arrival_seconds": 42960,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "dijon",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 22140,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K45.1.TA.3.j27",
+          "origin_stop_id": "8771304",
+          "destination_stop_id": "8714104",
+          "departure_seconds": 39360,
+          "arrival_seconds": 47460,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-C46-+.1.TA.54.j27",
+          "origin_stop_id": "8714104",
+          "destination_stop_id": "8717400",
+          "departure_seconds": 53880,
+          "arrival_seconds": 58560,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-K1.1.TA.2.j27",
+          "origin_stop_id": "8717400",
+          "destination_stop_id": "8717155",
+          "departure_seconds": 60600,
+          "arrival_seconds": 61500,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "dijon",
+      "destination_id": "lucerne",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 14580,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-611-B.1.TA.7.j27",
+          "origin_stop_id": "8771304",
+          "destination_stop_id": "8718206",
+          "departure_seconds": 39720,
+          "arrival_seconds": 44340,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-2N-Y.1.TA.161.j27",
+          "origin_stop_id": "8718206",
+          "destination_stop_id": "ch:1:sloid:10:5:9",
+          "departure_seconds": 47100,
+          "arrival_seconds": 48360,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-26-C.1.TA.329.j27",
+          "origin_stop_id": "ch:1:sloid:10:5:9",
+          "destination_stop_id": "ch:1:sloid:5000:3:6",
+          "departure_seconds": 50640,
+          "arrival_seconds": 54300,
+          "route_type": "103"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "freiburg",
+      "destination_id": "lucerne",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 16620,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-7-J.1.TA.57.j27",
+          "origin_stop_id": "8014350_gen:missingSLOID_pf:3",
+          "destination_stop_id": "ch:1:sloid:90",
+          "departure_seconds": 40680,
+          "arrival_seconds": 43260,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+          "origin_stop_id": "ch:1:sloid:90",
+          "destination_stop_id": "ch:1:sloid:218:6:11",
+          "departure_seconds": 49260,
+          "arrival_seconds": 51900,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-24-F.1.TA.216.j27",
+          "origin_stop_id": "ch:1:sloid:218:6:11",
+          "destination_stop_id": "ch:1:sloid:5000:5:10",
+          "departure_seconds": 54360,
+          "arrival_seconds": 57300,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "freiburg",
+      "destination_id": "oeschinen",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 44160,
+      "station_only": true,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-7-J.1.TA.57.j27",
+          "origin_stop_id": "8014350_gen:missingSLOID_pf:3",
+          "destination_stop_id": "ch:1:sloid:90",
+          "departure_seconds": 40680,
+          "arrival_seconds": 43260,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+          "origin_stop_id": "ch:1:sloid:90",
+          "destination_stop_id": "ch:1:sloid:7100:1:1",
+          "departure_seconds": 49260,
+          "arrival_seconds": 55380,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-4R-Y.1.TA.27.j27",
+          "origin_stop_id": "ch:1:sloid:7100:1:1",
+          "destination_stop_id": "ch:1:sloid:7475:0:362446",
+          "departure_seconds": 82440,
+          "arrival_seconds": 84840,
+          "route_type": "102"
+        }
+      ],
+      "disposition": "station_only_not_admitted"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "haguenau",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 18780,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-C35.1.TA.23.j27",
+          "origin_stop_id": "8721305",
+          "destination_stop_id": "8721202",
+          "departure_seconds": 24180,
+          "arrival_seconds": 26400,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-807-B.1.TA.10.j27",
+          "origin_stop_id": "8721202",
+          "destination_stop_id": "8711300",
+          "departure_seconds": 29940,
+          "arrival_seconds": 36240,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-K1.1.TA.23.j27",
+          "origin_stop_id": "8711300",
+          "destination_stop_id": "8717155",
+          "departure_seconds": 38160,
+          "arrival_seconds": 42960,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "karlsruhe",
+      "destination_id": "lucerne",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 22620,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-7-J.1.TA.57.j27",
+          "origin_stop_id": "8014228_gen:missingSLOID_pf:10",
+          "destination_stop_id": "ch:1:sloid:90",
+          "departure_seconds": 34680,
+          "arrival_seconds": 43260,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+          "origin_stop_id": "ch:1:sloid:90",
+          "destination_stop_id": "ch:1:sloid:218:6:11",
+          "departure_seconds": 49260,
+          "arrival_seconds": 51900,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-24-F.1.TA.216.j27",
+          "origin_stop_id": "ch:1:sloid:218:6:11",
+          "destination_stop_id": "ch:1:sloid:5000:5:10",
+          "departure_seconds": 54360,
+          "arrival_seconds": 57300,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "karlsruhe",
+      "destination_id": "oeschinen",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 50160,
+      "station_only": true,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-7-J.1.TA.57.j27",
+          "origin_stop_id": "8014228_gen:missingSLOID_pf:10",
+          "destination_stop_id": "ch:1:sloid:90",
+          "departure_seconds": 34680,
+          "arrival_seconds": 43260,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+          "origin_stop_id": "ch:1:sloid:90",
+          "destination_stop_id": "ch:1:sloid:7100:1:1",
+          "departure_seconds": 49260,
+          "arrival_seconds": 55380,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-4R-Y.1.TA.27.j27",
+          "origin_stop_id": "ch:1:sloid:7100:1:1",
+          "destination_stop_id": "ch:1:sloid:7475:0:362446",
+          "departure_seconds": 82440,
+          "arrival_seconds": 84840,
+          "route_type": "102"
+        }
+      ],
+      "disposition": "station_only_not_admitted"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "le_mans",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 23100,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-61B.1.TA.6.j27",
+          "origin_stop_id": "8739600",
+          "destination_stop_id": "8717192",
+          "departure_seconds": 41280,
+          "arrival_seconds": 50460,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-C70-+.1.TA.25.j27",
+          "origin_stop_id": "8717192",
+          "destination_stop_id": "8717127",
+          "departure_seconds": 54600,
+          "arrival_seconds": 54900,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-C73.1.TA.38.j27",
+          "origin_stop_id": "8717127",
+          "destination_stop_id": "8717155",
+          "departure_seconds": 62700,
+          "arrival_seconds": 64380,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "nancy",
+      "destination_id": "lucerne",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 26340,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-190-A.1.TA.6.j27",
+          "origin_stop_id": "8714100",
+          "destination_stop_id": "8771304",
+          "departure_seconds": 27960,
+          "arrival_seconds": 36780,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-2N-Y.1.TA.161.j27",
+          "origin_stop_id": "8771304",
+          "destination_stop_id": "ch:1:sloid:10:5:9",
+          "departure_seconds": 43200,
+          "arrival_seconds": 48360,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-26-C.1.TA.329.j27",
+          "origin_stop_id": "ch:1:sloid:10:5:9",
+          "destination_stop_id": "ch:1:sloid:5000:3:6",
+          "departure_seconds": 50640,
+          "arrival_seconds": 54300,
+          "route_type": "103"
+        }
+      ],
+      "disposition": "remaining_candidate_not_individually_qualified"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "offenburg",
+      "destination_id": "lucerne",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 19140,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-7-J.1.TA.57.j27",
+          "origin_stop_id": "8014309_gen:missingSLOID_pf:4",
+          "destination_stop_id": "ch:1:sloid:90",
+          "departure_seconds": 38160,
+          "arrival_seconds": 43260,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+          "origin_stop_id": "ch:1:sloid:90",
+          "destination_stop_id": "ch:1:sloid:218:6:11",
+          "departure_seconds": 49260,
+          "arrival_seconds": 51900,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-24-F.1.TA.216.j27",
+          "origin_stop_id": "ch:1:sloid:218:6:11",
+          "destination_stop_id": "ch:1:sloid:5000:5:10",
+          "departure_seconds": 54360,
+          "arrival_seconds": 57300,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "offenburg",
+      "destination_id": "oeschinen",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 46680,
+      "station_only": true,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-7-J.1.TA.57.j27",
+          "origin_stop_id": "8014309_gen:missingSLOID_pf:4",
+          "destination_stop_id": "ch:1:sloid:90",
+          "departure_seconds": 38160,
+          "arrival_seconds": 43260,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+          "origin_stop_id": "ch:1:sloid:90",
+          "destination_stop_id": "ch:1:sloid:7100:1:1",
+          "departure_seconds": 49260,
+          "arrival_seconds": 55380,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-4R-Y.1.TA.27.j27",
+          "origin_stop_id": "ch:1:sloid:7100:1:1",
+          "destination_stop_id": "ch:1:sloid:7475:0:362446",
+          "departure_seconds": 82440,
+          "arrival_seconds": 84840,
+          "route_type": "102"
+        }
+      ],
+      "disposition": "station_only_not_admitted"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "rennes",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 26520,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-61B.1.TA.6.j27",
+          "origin_stop_id": "8747100",
+          "destination_stop_id": "8717192",
+          "departure_seconds": 37860,
+          "arrival_seconds": 50460,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-C70-+.1.TA.25.j27",
+          "origin_stop_id": "8717192",
+          "destination_stop_id": "8717127",
+          "departure_seconds": 54600,
+          "arrival_seconds": 54900,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-C73.1.TA.38.j27",
+          "origin_stop_id": "8717127",
+          "destination_stop_id": "8717155",
+          "departure_seconds": 62700,
+          "arrival_seconds": 64380,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "remaining_candidate_not_individually_qualified"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "saint_louis",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 19560,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K20-0.1.TA.80.j27",
+          "origin_stop_id": "8718213",
+          "destination_stop_id": "8721202",
+          "departure_seconds": 23400,
+          "arrival_seconds": 27540,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-807-B.1.TA.10.j27",
+          "origin_stop_id": "8721202",
+          "destination_stop_id": "8711300",
+          "departure_seconds": 29940,
+          "arrival_seconds": 36240,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-K1.1.TA.23.j27",
+          "origin_stop_id": "8711300",
+          "destination_stop_id": "8717155",
+          "departure_seconds": 38160,
+          "arrival_seconds": 42960,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "saint_louis",
+      "destination_id": "lucerne",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 9300,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K20-0.1.TA.94.j27",
+          "origin_stop_id": "8718213",
+          "destination_stop_id": "8718206",
+          "departure_seconds": 34200,
+          "arrival_seconds": 34980,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-2N-Y.1.TA.146.j27",
+          "origin_stop_id": "8718206",
+          "destination_stop_id": "ch:1:sloid:10:3:6",
+          "departure_seconds": 36360,
+          "arrival_seconds": 37560,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-21-D.1.TA.296.j27",
+          "origin_stop_id": "ch:1:sloid:10:3:6",
+          "destination_stop_id": "ch:1:sloid:5000:3:7",
+          "departure_seconds": 39840,
+          "arrival_seconds": 43500,
+          "route_type": "102"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "saverne",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 18420,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K31.1.TA.45.j27",
+          "origin_stop_id": "8721222",
+          "destination_stop_id": "8714100",
+          "departure_seconds": 31740,
+          "arrival_seconds": 35340,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-805-B.1.TA.25.j27",
+          "origin_stop_id": "8714100",
+          "destination_stop_id": "8711300",
+          "departure_seconds": 36660,
+          "arrival_seconds": 42480,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-K2-A.1.TA.20.j27",
+          "origin_stop_id": "8711300",
+          "destination_stop_id": "8717155",
+          "departure_seconds": 45360,
+          "arrival_seconds": 50160,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "selestat",
+      "destination_id": "epernay",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 14820,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-807-B.1.TA.10.j27",
+          "origin_stop_id": "8721405",
+          "destination_stop_id": "8711300",
+          "departure_seconds": 28140,
+          "arrival_seconds": 36240,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-K1.1.TA.23.j27",
+          "origin_stop_id": "8711300",
+          "destination_stop_id": "8717155",
+          "departure_seconds": 38160,
+          "arrival_seconds": 42960,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "selestat",
+      "destination_id": "lucerne",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 10440,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K20-0.1.TA.49.j27",
+          "origin_stop_id": "8721405",
+          "destination_stop_id": "8718206",
+          "departure_seconds": 33060,
+          "arrival_seconds": 35040,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-2N-Y.1.TA.146.j27",
+          "origin_stop_id": "8718206",
+          "destination_stop_id": "ch:1:sloid:10:3:6",
+          "departure_seconds": 36360,
+          "arrival_seconds": 37560,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-21-D.1.TA.296.j27",
+          "origin_stop_id": "ch:1:sloid:10:3:6",
+          "destination_stop_id": "ch:1:sloid:5000:3:7",
+          "departure_seconds": 39840,
+          "arrival_seconds": 43500,
+          "route_type": "102"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "angers",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 20280,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-C73.1.TA.28.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8717127",
+          "departure_seconds": 57720,
+          "arrival_seconds": 59400,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-C70-+.1.TA.70.j27",
+          "origin_stop_id": "8717127",
+          "destination_stop_id": "8717192",
+          "departure_seconds": 63720,
+          "arrival_seconds": 64080,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-61A.1.TA.7.j27",
+          "origin_stop_id": "8717192",
+          "destination_stop_id": "8748400",
+          "departure_seconds": 66960,
+          "arrival_seconds": 78000,
+          "route_type": "101"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "belfort",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 24300,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K2-A.1.TA.7.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8711300",
+          "departure_seconds": 57900,
+          "arrival_seconds": 62580,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-K4.1.TA.166.j27",
+          "origin_stop_id": "8711300",
+          "destination_stop_id": "8718400",
+          "departure_seconds": 67320,
+          "arrival_seconds": 82200,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "besancon",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 25980,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-C73.1.TA.28.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8717100",
+          "departure_seconds": 57720,
+          "arrival_seconds": 59820,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-K72.1.TA.9.j27",
+          "origin_stop_id": "8717100",
+          "destination_stop_id": "8771304",
+          "departure_seconds": 63300,
+          "arrival_seconds": 76440,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-C11-A.1.TA.54.j27",
+          "origin_stop_id": "8771304",
+          "destination_stop_id": "8771800",
+          "departure_seconds": 79680,
+          "arrival_seconds": 83700,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "remaining_candidate_not_individually_qualified"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "colmar",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 15240,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K1.1.TA.2.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8711300",
+          "departure_seconds": 61620,
+          "arrival_seconds": 66180,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-807-B.1.TA.25.j27",
+          "origin_stop_id": "8711300",
+          "destination_stop_id": "8718201",
+          "departure_seconds": 68100,
+          "arrival_seconds": 76860,
+          "route_type": "101"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "dijon",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 18720,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-C73.1.TA.28.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8717100",
+          "departure_seconds": 57720,
+          "arrival_seconds": 59820,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-K72.1.TA.9.j27",
+          "origin_stop_id": "8717100",
+          "destination_stop_id": "8771304",
+          "departure_seconds": 63300,
+          "arrival_seconds": 76440,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "haguenau",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 18960,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K1.1.TA.2.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8711300",
+          "departure_seconds": 61620,
+          "arrival_seconds": 66180,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-807-B.1.TA.25.j27",
+          "origin_stop_id": "8711300",
+          "destination_stop_id": "8721202",
+          "departure_seconds": 68100,
+          "arrival_seconds": 74400,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-C35.1.TA.44.j27",
+          "origin_stop_id": "8721202",
+          "destination_stop_id": "8721305",
+          "departure_seconds": 78360,
+          "arrival_seconds": 80580,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "le_mans",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 17880,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-C73.1.TA.28.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8717127",
+          "departure_seconds": 57720,
+          "arrival_seconds": 59400,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-C70-+.1.TA.70.j27",
+          "origin_stop_id": "8717127",
+          "destination_stop_id": "8717192",
+          "departure_seconds": 63720,
+          "arrival_seconds": 64080,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-61A.1.TA.7.j27",
+          "origin_stop_id": "8717192",
+          "destination_stop_id": "8739600",
+          "departure_seconds": 66960,
+          "arrival_seconds": 75600,
+          "route_type": "101"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "metz",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 12120,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K1.1.TA.39.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8714100",
+          "departure_seconds": 64740,
+          "arrival_seconds": 72300,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-C40.1.TA.70.j27",
+          "origin_stop_id": "8714100",
+          "destination_stop_id": "8719203",
+          "departure_seconds": 73680,
+          "arrival_seconds": 76860,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "mulhouse",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 19080,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K1.1.TA.2.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8711300",
+          "departure_seconds": 61620,
+          "arrival_seconds": 66180,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-807-B.1.TA.25.j27",
+          "origin_stop_id": "8711300",
+          "destination_stop_id": "8721202",
+          "departure_seconds": 68100,
+          "arrival_seconds": 74400,
+          "route_type": "101"
+        },
+        {
+          "trip_id": ".ojp-91-C20-+.1.TA.44.j27",
+          "origin_stop_id": "8721202",
+          "destination_stop_id": "8718206",
+          "departure_seconds": 76860,
+          "arrival_seconds": 80700,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "nancy",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 7560,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K1.1.TA.39.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8714100",
+          "departure_seconds": 64740,
+          "arrival_seconds": 72300,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "direct_contract_review_pending"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "reims",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 2040,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-C73.1.TA.25.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8717100",
+          "departure_seconds": 64920,
+          "arrival_seconds": 66960,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "direct_contract_review_pending"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "saverne",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 11700,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K1.1.TA.39.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8721222",
+          "departure_seconds": 64740,
+          "arrival_seconds": 76440,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "direct_contract_review_pending"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "selestat",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 14340,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K1.1.TA.2.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8711300",
+          "departure_seconds": 61620,
+          "arrival_seconds": 66180,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-807-B.1.TA.25.j27",
+          "origin_stop_id": "8711300",
+          "destination_stop_id": "8721405",
+          "departure_seconds": 68100,
+          "arrival_seconds": 75960,
+          "route_type": "101"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "strasbourg",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 12480,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-C73.1.TA.28.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8717127",
+          "departure_seconds": 57720,
+          "arrival_seconds": 59400,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-C70-+.1.TA.70.j27",
+          "origin_stop_id": "8717127",
+          "destination_stop_id": "8717192",
+          "departure_seconds": 63720,
+          "arrival_seconds": 64080,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-61A.1.TA.13.j27",
+          "origin_stop_id": "8717192",
+          "destination_stop_id": "8721202",
+          "departure_seconds": 65340,
+          "arrival_seconds": 70200,
+          "route_type": "101"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "epernay",
+      "destination_id": "thionville",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 20700,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-K1.1.TA.39.j27",
+          "origin_stop_id": "8717155",
+          "destination_stop_id": "8714100",
+          "departure_seconds": 64740,
+          "arrival_seconds": 72300,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-C40.1.TA.70.j27",
+          "origin_stop_id": "8714100",
+          "destination_stop_id": "8719203",
+          "departure_seconds": 73680,
+          "arrival_seconds": 76860,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-C50.1.TA.22.j27",
+          "origin_stop_id": "8719203",
+          "destination_stop_id": "8719100",
+          "departure_seconds": 83760,
+          "arrival_seconds": 85440,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "lucerne",
+      "destination_id": "annecy",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 22560,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-15-B.1.TA.597.j27",
+          "origin_stop_id": "ch:1:sloid:5000:4:8",
+          "destination_stop_id": "ch:1:sloid:1037:1:1",
+          "departure_seconds": 54000,
+          "arrival_seconds": 63180,
+          "route_type": "103"
+        },
+        {
+          "trip_id": ".ojp-91-33-C.1.TA.131.j27",
+          "origin_stop_id": "ch:1:sloid:1037:1:1",
+          "destination_stop_id": "8774549",
+          "departure_seconds": 65580,
+          "arrival_seconds": 69480,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-L2-A.1.TA.28.j27",
+          "origin_stop_id": "8774549",
+          "destination_stop_id": "8774600",
+          "departure_seconds": 73140,
+          "arrival_seconds": 76560,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "lucerne",
+      "destination_id": "freiburg",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 18120,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-26-C.1.TA.106.j27",
+          "origin_stop_id": "ch:1:sloid:5000:3:6",
+          "destination_stop_id": "ch:1:sloid:10:5:10",
+          "departure_seconds": 68040,
+          "arrival_seconds": 71700,
+          "route_type": "103"
+        },
+        {
+          "trip_id": ".ojp-91-2Z-Y.1.TA.11.j27",
+          "origin_stop_id": "ch:1:sloid:10:5:10",
+          "destination_stop_id": "ch:1:sloid:90",
+          "departure_seconds": 75600,
+          "arrival_seconds": 76020,
+          "route_type": "105"
+        },
+        {
+          "trip_id": ".ojp-91-7-J.1.TA.142.j27",
+          "origin_stop_id": "ch:1:sloid:90",
+          "destination_stop_id": "8014350_gen:missingSLOID_pf:2",
+          "departure_seconds": 83280,
+          "arrival_seconds": 86160,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "night_service_conditions_pending"
+    },
+    {
+      "feed": "swiss",
+      "job_id": 150017720755,
+      "base_id": "lucerne",
+      "destination_id": "mulhouse",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 12180,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-27-A.1.TA.331.j27",
+          "origin_stop_id": "ch:1:sloid:5000:2:4",
+          "destination_stop_id": "ch:1:sloid:23:2:4",
+          "departure_seconds": 59400,
+          "arrival_seconds": 63180,
+          "route_type": "103"
+        },
+        {
+          "trip_id": ".ojp-91-3-Y.1.TA.34.j27",
+          "origin_stop_id": "ch:1:sloid:23:2:4",
+          "destination_stop_id": "ch:1:sloid:10:5:10",
+          "departure_seconds": 67740,
+          "arrival_seconds": 68400,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-2N-Y.1.TA.38.j27",
+          "origin_stop_id": "ch:1:sloid:10:5:10",
+          "destination_stop_id": "8718206",
+          "departure_seconds": 70380,
+          "arrival_seconds": 71580,
+          "route_type": "101"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "baden_baden",
+      "destination_id": "lorrach",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 10800,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "j4oo",
+          "origin_stop_id": "9fej",
+          "destination_stop_id": "515c",
+          "departure_seconds": 28620,
+          "arrival_seconds": 36060,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "q166",
+          "origin_stop_id": "515c",
+          "destination_stop_id": "2vmr",
+          "departure_seconds": 38820,
+          "arrival_seconds": 39420,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "freiburg",
+      "destination_id": "lorrach",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 5640,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "lb41",
+          "origin_stop_id": "7knu",
+          "destination_stop_id": "crqb",
+          "departure_seconds": 24360,
+          "arrival_seconds": 27660,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "151my",
+          "origin_stop_id": "crqb",
+          "destination_stop_id": "2vmr",
+          "departure_seconds": 29400,
+          "arrival_seconds": 30000,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "karlsruhe",
+      "destination_id": "lorrach",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 11940,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "j4oo",
+          "origin_stop_id": "dcsk",
+          "destination_stop_id": "515c",
+          "departure_seconds": 27480,
+          "arrival_seconds": 36060,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "q166",
+          "origin_stop_id": "515c",
+          "destination_stop_id": "2vmr",
+          "departure_seconds": 38820,
+          "arrival_seconds": 39420,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "kehl",
+      "destination_id": "lorrach",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 13740,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "8daf",
+          "origin_stop_id": "523j",
+          "destination_stop_id": "e5y9",
+          "departure_seconds": 32940,
+          "arrival_seconds": 34200,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "esbd",
+          "origin_stop_id": "e5y9",
+          "destination_stop_id": "515c",
+          "departure_seconds": 36180,
+          "arrival_seconds": 43260,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "p7ut",
+          "origin_stop_id": "515c",
+          "destination_stop_id": "2vmr",
+          "departure_seconds": 46080,
+          "arrival_seconds": 46680,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "offenburg",
+      "destination_id": "lorrach",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 8460,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "j4oo",
+          "origin_stop_id": "4uy7",
+          "destination_stop_id": "515c",
+          "departure_seconds": 30960,
+          "arrival_seconds": 36060,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "q166",
+          "origin_stop_id": "515c",
+          "destination_stop_id": "2vmr",
+          "departure_seconds": 38820,
+          "arrival_seconds": 39420,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "lorrach",
+      "destination_id": "aachen",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 45900,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "puuu",
+          "origin_stop_id": "2vmr",
+          "destination_stop_id": "515c",
+          "departure_seconds": 68520,
+          "arrival_seconds": 69180,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "p60n",
+          "origin_stop_id": "515c",
+          "destination_stop_id": "1ku8",
+          "departure_seconds": 77820,
+          "arrival_seconds": 105660,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "wmm6",
+          "origin_stop_id": "1ku8",
+          "destination_stop_id": "68ld",
+          "departure_seconds": 107100,
+          "arrival_seconds": 114420,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "remaining_candidate_not_individually_qualified"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "lorrach",
+      "destination_id": "baden_baden",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 10860,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "17v69",
+          "origin_stop_id": "2vmr",
+          "destination_stop_id": "515c",
+          "departure_seconds": 54120,
+          "arrival_seconds": 54780,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "nm7b",
+          "origin_stop_id": "515c",
+          "destination_stop_id": "9fej",
+          "departure_seconds": 57480,
+          "arrival_seconds": 64980,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "lorrach",
+      "destination_id": "karlsruhe",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 12240,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "17v69",
+          "origin_stop_id": "2vmr",
+          "destination_stop_id": "515c",
+          "departure_seconds": 54120,
+          "arrival_seconds": 54780,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "nm7b",
+          "origin_stop_id": "515c",
+          "destination_stop_id": "dcsk",
+          "departure_seconds": 57480,
+          "arrival_seconds": 66360,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "lorrach",
+      "destination_id": "mulhouse",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 8700,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "17v69",
+          "origin_stop_id": "2vmr",
+          "destination_stop_id": "515c",
+          "departure_seconds": 54120,
+          "arrival_seconds": 54780,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "nm7b",
+          "origin_stop_id": "515c",
+          "destination_stop_id": "3q2v",
+          "departure_seconds": 57480,
+          "arrival_seconds": 58860,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "39l7",
+          "origin_stop_id": "3q2v",
+          "destination_stop_id": "e5c2",
+          "departure_seconds": 61380,
+          "arrival_seconds": 62820,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "lorrach",
+      "destination_id": "offenburg",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 8340,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "m17h",
+          "origin_stop_id": "2vmr",
+          "destination_stop_id": "515c",
+          "departure_seconds": 61320,
+          "arrival_seconds": 61980,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "1ecwk",
+          "origin_stop_id": "515c",
+          "destination_stop_id": "4uy7",
+          "departure_seconds": 64680,
+          "arrival_seconds": 69660,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "lucerne",
+      "destination_id": "baden_baden",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 20460,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "z1t8",
+          "origin_stop_id": "5i2z",
+          "destination_stop_id": "6md8",
+          "departure_seconds": 63300,
+          "arrival_seconds": 66300,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "t1qq",
+          "origin_stop_id": "6md8",
+          "destination_stop_id": "dn0x",
+          "departure_seconds": 70560,
+          "arrival_seconds": 75120,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "p60n",
+          "origin_stop_id": "dn0x",
+          "destination_stop_id": "9fej",
+          "departure_seconds": 76740,
+          "arrival_seconds": 83760,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "lucerne",
+      "destination_id": "freiburg",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 16560,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "z1t8",
+          "origin_stop_id": "5i2z",
+          "destination_stop_id": "6md8",
+          "departure_seconds": 63300,
+          "arrival_seconds": 66300,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "t1qq",
+          "origin_stop_id": "6md8",
+          "destination_stop_id": "dn0x",
+          "departure_seconds": 70560,
+          "arrival_seconds": 75120,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "p60n",
+          "origin_stop_id": "dn0x",
+          "destination_stop_id": "7knu",
+          "departure_seconds": 76740,
+          "arrival_seconds": 79860,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "lucerne",
+      "destination_id": "karlsruhe",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 21660,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "z1t8",
+          "origin_stop_id": "5i2z",
+          "destination_stop_id": "6md8",
+          "departure_seconds": 63300,
+          "arrival_seconds": 66300,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "t1qq",
+          "origin_stop_id": "6md8",
+          "destination_stop_id": "dn0x",
+          "departure_seconds": 70560,
+          "arrival_seconds": 75120,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "p60n",
+          "origin_stop_id": "dn0x",
+          "destination_stop_id": "dcsk",
+          "departure_seconds": 76740,
+          "arrival_seconds": 84960,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "lucerne",
+      "destination_id": "lorrach",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 15780,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "z1t8",
+          "origin_stop_id": "5i2z",
+          "destination_stop_id": "6md8",
+          "departure_seconds": 63300,
+          "arrival_seconds": 66300,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "t1qq",
+          "origin_stop_id": "6md8",
+          "destination_stop_id": "dn0x",
+          "departure_seconds": 70560,
+          "arrival_seconds": 75120,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "qss4",
+          "origin_stop_id": "dn0x",
+          "destination_stop_id": "2vmr",
+          "departure_seconds": 77700,
+          "arrival_seconds": 79080,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "remaining_candidate_not_individually_qualified"
+    },
+    {
+      "feed": "germany_regional",
+      "job_id": 150030425138,
+      "base_id": "lucerne",
+      "destination_id": "offenburg",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 19260,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": "z1t8",
+          "origin_stop_id": "5i2z",
+          "destination_stop_id": "6md8",
+          "departure_seconds": 63300,
+          "arrival_seconds": 66300,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "t1qq",
+          "origin_stop_id": "6md8",
+          "destination_stop_id": "dn0x",
+          "departure_seconds": 70560,
+          "arrival_seconds": 75120,
+          "route_type": "2"
+        },
+        {
+          "trip_id": "p60n",
+          "origin_stop_id": "dn0x",
+          "destination_stop_id": "4uy7",
+          "departure_seconds": 76740,
+          "arrival_seconds": 82560,
+          "route_type": "2"
+        }
+      ],
+      "disposition": "other_sample_not_selected"
+    },
+    {
+      "feed": "swiss_focus",
+      "job_id": 150030425114,
+      "base_id": "baden_baden",
+      "destination_id": "oeschinen",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 49020,
+      "station_only": true,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-7-J.1.TA.57.j27",
+          "origin_stop_id": "8014277_gen:missingSLOID_pf:3",
+          "destination_stop_id": "ch:1:sloid:90",
+          "departure_seconds": 35820,
+          "arrival_seconds": 43260,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+          "origin_stop_id": "ch:1:sloid:90",
+          "destination_stop_id": "ch:1:sloid:7100:1:1",
+          "departure_seconds": 49260,
+          "arrival_seconds": 55380,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-4R-Y.1.TA.27.j27",
+          "origin_stop_id": "ch:1:sloid:7100:1:1",
+          "destination_stop_id": "ch:1:sloid:7475:0:362446",
+          "departure_seconds": 82440,
+          "arrival_seconds": 84840,
+          "route_type": "102"
+        }
+      ],
+      "disposition": "station_only_not_admitted"
+    },
+    {
+      "feed": "swiss_focus",
+      "job_id": 150030425114,
+      "base_id": "freiburg",
+      "destination_id": "oeschinen",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 44160,
+      "station_only": true,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-7-J.1.TA.57.j27",
+          "origin_stop_id": "8014350_gen:missingSLOID_pf:3",
+          "destination_stop_id": "ch:1:sloid:90",
+          "departure_seconds": 40680,
+          "arrival_seconds": 43260,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+          "origin_stop_id": "ch:1:sloid:90",
+          "destination_stop_id": "ch:1:sloid:7100:1:1",
+          "departure_seconds": 49260,
+          "arrival_seconds": 55380,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-4R-Y.1.TA.27.j27",
+          "origin_stop_id": "ch:1:sloid:7100:1:1",
+          "destination_stop_id": "ch:1:sloid:7475:0:362446",
+          "departure_seconds": 82440,
+          "arrival_seconds": 84840,
+          "route_type": "102"
+        }
+      ],
+      "disposition": "station_only_not_admitted"
+    },
+    {
+      "feed": "swiss_focus",
+      "job_id": 150030425114,
+      "base_id": "karlsruhe",
+      "destination_id": "oeschinen",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 50160,
+      "station_only": true,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-7-J.1.TA.57.j27",
+          "origin_stop_id": "8014228_gen:missingSLOID_pf:10",
+          "destination_stop_id": "ch:1:sloid:90",
+          "departure_seconds": 34680,
+          "arrival_seconds": 43260,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+          "origin_stop_id": "ch:1:sloid:90",
+          "destination_stop_id": "ch:1:sloid:7100:1:1",
+          "departure_seconds": 49260,
+          "arrival_seconds": 55380,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-4R-Y.1.TA.27.j27",
+          "origin_stop_id": "ch:1:sloid:7100:1:1",
+          "destination_stop_id": "ch:1:sloid:7475:0:362446",
+          "departure_seconds": 82440,
+          "arrival_seconds": 84840,
+          "route_type": "102"
+        }
+      ],
+      "disposition": "station_only_not_admitted"
+    },
+    {
+      "feed": "swiss_focus",
+      "job_id": 150030425114,
+      "base_id": "offenburg",
+      "destination_id": "oeschinen",
+      "direction_role": "outbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 46680,
+      "station_only": true,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-7-J.1.TA.57.j27",
+          "origin_stop_id": "8014309_gen:missingSLOID_pf:4",
+          "destination_stop_id": "ch:1:sloid:90",
+          "departure_seconds": 38160,
+          "arrival_seconds": 43260,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+          "origin_stop_id": "ch:1:sloid:90",
+          "destination_stop_id": "ch:1:sloid:7100:1:1",
+          "departure_seconds": 49260,
+          "arrival_seconds": 55380,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-4R-Y.1.TA.27.j27",
+          "origin_stop_id": "ch:1:sloid:7100:1:1",
+          "destination_stop_id": "ch:1:sloid:7475:0:362446",
+          "departure_seconds": 82440,
+          "arrival_seconds": 84840,
+          "route_type": "102"
+        }
+      ],
+      "disposition": "station_only_not_admitted"
+    },
+    {
+      "feed": "swiss_focus",
+      "job_id": 150030425114,
+      "base_id": "lucerne",
+      "destination_id": "annecy",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 22560,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-15-B.1.TA.597.j27",
+          "origin_stop_id": "ch:1:sloid:5000:4:8",
+          "destination_stop_id": "ch:1:sloid:1037:1:1",
+          "departure_seconds": 54000,
+          "arrival_seconds": 63180,
+          "route_type": "103"
+        },
+        {
+          "trip_id": ".ojp-91-33-C.1.TA.131.j27",
+          "origin_stop_id": "ch:1:sloid:1037:1:1",
+          "destination_stop_id": "8774549",
+          "departure_seconds": 65580,
+          "arrival_seconds": 69480,
+          "route_type": "106"
+        },
+        {
+          "trip_id": ".ojp-91-L2-A.1.TA.28.j27",
+          "origin_stop_id": "8774549",
+          "destination_stop_id": "8774600",
+          "departure_seconds": 73140,
+          "arrival_seconds": 76560,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "selected"
+    },
+    {
+      "feed": "swiss_focus",
+      "job_id": 150030425114,
+      "base_id": "lucerne",
+      "destination_id": "freiburg",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 18120,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-26-C.1.TA.106.j27",
+          "origin_stop_id": "ch:1:sloid:5000:3:6",
+          "destination_stop_id": "ch:1:sloid:10:5:10",
+          "departure_seconds": 68040,
+          "arrival_seconds": 71700,
+          "route_type": "103"
+        },
+        {
+          "trip_id": ".ojp-91-2Z-Y.1.TA.11.j27",
+          "origin_stop_id": "ch:1:sloid:10:5:10",
+          "destination_stop_id": "ch:1:sloid:90",
+          "departure_seconds": 75600,
+          "arrival_seconds": 76020,
+          "route_type": "105"
+        },
+        {
+          "trip_id": ".ojp-91-7-J.1.TA.142.j27",
+          "origin_stop_id": "ch:1:sloid:90",
+          "destination_stop_id": "8014350_gen:missingSLOID_pf:2",
+          "departure_seconds": 83280,
+          "arrival_seconds": 86160,
+          "route_type": "106"
+        }
+      ],
+      "disposition": "night_service_conditions_pending"
+    },
+    {
+      "feed": "swiss_focus",
+      "job_id": 150030425114,
+      "base_id": "lucerne",
+      "destination_id": "mulhouse",
+      "direction_role": "inbound",
+      "service_date": "2026-12-20",
+      "duration_seconds": 12180,
+      "station_only": false,
+      "legs": [
+        {
+          "trip_id": ".ojp-91-27-A.1.TA.331.j27",
+          "origin_stop_id": "ch:1:sloid:5000:2:4",
+          "destination_stop_id": "ch:1:sloid:23:2:4",
+          "departure_seconds": 59400,
+          "arrival_seconds": 63180,
+          "route_type": "103"
+        },
+        {
+          "trip_id": ".ojp-91-3-Y.1.TA.34.j27",
+          "origin_stop_id": "ch:1:sloid:23:2:4",
+          "destination_stop_id": "ch:1:sloid:10:5:10",
+          "departure_seconds": 67740,
+          "arrival_seconds": 68400,
+          "route_type": "102"
+        },
+        {
+          "trip_id": ".ojp-91-2N-Y.1.TA.38.j27",
+          "origin_stop_id": "ch:1:sloid:10:5:10",
+          "destination_stop_id": "8718206",
+          "departure_seconds": 70380,
+          "arrival_seconds": 71580,
+          "route_type": "101"
+        }
+      ],
+      "disposition": "selected"
+    }
+  ]
+}

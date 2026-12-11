@@ -1,4 +1,4 @@
-"""Historical DATA51 test input; isolate only the exact DATA52 admissions."""
+"""Historical DATA51–55 test inputs; isolate later append-only admissions."""
 from copy import deepcopy
 from rec08_economic_comparison_model import load_economic_sources
 from data52_research_manifest import is_data52_admission
@@ -46,9 +46,31 @@ def without_data55(rows):
     return {key: row for key, row in rows.items() if key not in DATA55_PAIRS}
 
 
+def without_data56(rows):
+    """Exclude only DATA56 registered compositions from historical checkpoints."""
+    from rec06_data56_gtfs import CHAINS, composition_id
+    from directed_outing_evidence_model import pair
+    def admitted(key, row):
+        original = (row["base_id"], row["destination_id"])
+        return (original in CHAINS and pair(*key) == pair(*original)
+                and row.get("composition_id") == composition_id(*original))
+    return {key: row for key, row in rows.items() if not admitted(key, row)}
+
+
+def without_data57(rows):
+    """Exclude only registered DATA57 additions from frozen historical views."""
+    from rec06_data57_gtfs import CHAINS, composition_id
+    from directed_outing_evidence_model import pair
+    def admitted(key, row):
+        original = row["base_id"], row["destination_id"]
+        return (original in CHAINS and pair(*key) == pair(*original)
+                and row.get("composition_id") == composition_id(*original))
+    return {key: row for key, row in rows.items() if not admitted(key, row)}
+
+
 def data53_sources(research):
     sources = deepcopy(load_economic_sources(research))
-    sources["rec06"]["by_pair"] = without_data54(without_data55(sources["rec06"]["by_pair"]))
+    sources["rec06"]["by_pair"] = without_data54(without_data55(without_data56(without_data57(sources["rec06"]["by_pair"]))))
     return sources
 
 def without_data52(rows):

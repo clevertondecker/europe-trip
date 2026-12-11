@@ -1,4 +1,4 @@
-name: DATA57 focused alternatives and coverage
+name: DATA57 combined coverage
 on:
   push:
     branches: [data57-transitous-lote1]
@@ -20,8 +20,12 @@ jobs:
           path: candidate
       - uses: actions/checkout@v4
         with:
-          ref: c5905fd9bc5aaf2d44bf2a2422b279882bc26369
+          ref: 7691a468c019d910bceff6e9c7d1bb6621618679
           path: baseline
+      - uses: actions/checkout@v4
+        with:
+          ref: c5905fd9bc5aaf2d44bf2a2422b279882bc26369
+          path: original
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -29,7 +33,9 @@ jobs:
       - run: |
           (cd baseline && python -m ux132_research_coverage_model > ../before.json)
           (cd candidate && python -m ux132_research_coverage_model > ../after.json)
+          (cd original && python -m ux132_research_coverage_model > ../original.json)
           python candidate/tools/data57_coverage_compare.py before.json after.json --output delta.json
+          python candidate/tools/data57_coverage_compare.py original.json after.json --output combined.json
       - uses: actions/upload-artifact@v4
         with:
           name: data57-coverage
@@ -37,4 +43,6 @@ jobs:
             before.json
             after.json
             delta.json
+            original.json
+            combined.json
           if-no-files-found: error

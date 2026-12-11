@@ -27,6 +27,24 @@ class Data57ReviewedTest(unittest.TestCase):
             self.assertGreaterEqual(detail["connections"][0]["wait_min"], 20)
             self.assertEqual(detail["connections"][0]["operation_verified"], False)
 
+    def test_combined_catalog_and_frozen_cohort(self):
+        from tools.data52_test_cohort import without_data57
+        from rec06_data56_gtfs import CHAINS as DATA56
+        from directed_outing_evidence_model import pair
+        rows = load_rec06()["by_pair"]
+        self.assertTrue(set(DATA56).isdisjoint(CHAINS))
+        self.assertEqual(sum(r.get("composition_id", "").startswith("data56-gtfs-")
+                             for r in rows.values()), 46)
+        self.assertEqual(sum(r.get("composition_id", "").startswith("data57-gtfs-")
+                             for r in rows.values()), 8)
+        expected = {k:v for k,v in rows.items() if k not in CHAINS}
+        self.assertEqual(without_data57(rows), expected)
+        self.assertEqual(without_data57({pair(*k):v for k,v in rows.items()}),
+                         {pair(*k):v for k,v in expected.items()})
+        key = next(iter(CHAINS))
+        unrelated = {**rows[key], "composition_id":"unrelated"}
+        self.assertEqual(without_data57({key:unrelated}), {key:unrelated})
+
     def test_reject_mutation(self):
         row = deepcopy(load_rec06()["by_pair"][("metz","esch")])
         row["duration_min"] = 111
