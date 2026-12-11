@@ -119,7 +119,7 @@ def composition_id(origin, dest):
     return f"data52-gtfs-{origin}-{dest}-{DAY}"
 
 def is_reviewed_crossfeed(row):
-    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-", "data54-outbound-gtfs-", "data54-metz-gtfs-", "data54-lot3-gtfs-", "data54-delfi-gtfs-", "data55-regional-gtfs-", "data55-final-gtfs-", "data56-gtfs-", "data57-gtfs-", "data58-gtfs-", "data59-gtfs-", "data60-gtfs-", "data61-gtfs-"))
+    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-", "data54-outbound-gtfs-", "data54-metz-gtfs-", "data54-lot3-gtfs-", "data54-delfi-gtfs-", "data55-regional-gtfs-", "data55-final-gtfs-", "data56-gtfs-", "data57-gtfs-", "data58-gtfs-", "data59-gtfs-", "data60-gtfs-", "data61-gtfs-", "data62-gtfs-"))
 
 def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None, high_speed_trips=(), interregional_trips=()):
     feeds = FEEDS if feeds is None else feeds
