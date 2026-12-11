@@ -177,12 +177,12 @@ apply_planning_request(st.session_state)
 
     def test_current_estimate_same_in_overview_and_detail(self):
         from data_model import load_data,money_brl
-        from route_budget_model import current_itinerary_projection
+        from route_budget_model import grounded_itinerary_projection
         plan=new_plan()
         plan["italy_days"]=15
         plan=add_undated_choices(plan,load_attractions(),["obernai"],FRANCE_STAGE)
         data=load_data()
-        expected=current_itinerary_projection(data,False,plan)
+        expected=grounded_itinerary_projection(data,False,plan)
         self.assertTrue(expected["pending"])
         common="""
 from trip_plan_model import new_plan
@@ -209,7 +209,7 @@ render_budget_summary(data,plan,False)
 """,default_timeout=120).run()
         simulation=AppTest.from_string(common+"""
 from route_budget_ui import render_route_budget
-render_route_budget(data,False,plan,context="simulation")
+render_route_budget(data,False,plan,context="simulation",grounded=True)
 """,default_timeout=120).run()
         for app in (overview,detail,summary,simulation):
             self.assertFalse(app.exception,[e.message for e in app.exception])

@@ -19,8 +19,11 @@ def fixture():
     p=new_plan(base="metz")
     p["italy_proposal"]=flexible_proposal_snapshot(load_honeymoon(),"balanced",
         rome_nights=4,coast_nights=5,naples_nights=0,coast_base="minori",reset_editorial=True)
-    p["packages"]={"paris":[],"colmar":[],"strasbourg":[],"basel":["basel_munster"],"interlaken":[]}
-    return p
+    from itinerary_flow_model import add_undated_choices,upsert_choice,FRANCE_STAGE
+    from attractions_model import load_attractions
+    catalog=load_attractions()
+    p=add_undated_choices(p,catalog,["obernai","colmar","strasbourg","basel","interlaken"],FRANCE_STAGE)
+    return upsert_choice(p,catalog,"basel",["basel_munster"])
 
 
 class ConsumerProjectionTests(unittest.TestCase):
@@ -33,6 +36,7 @@ class ConsumerProjectionTests(unittest.TestCase):
         before=deepcopy((self.data,p))
         legacy=current_itinerary_projection(self.data,False,p)
         report=grounded_itinerary_projection(self.data,False,p,target=70000)
+        self.assertTrue(report["available"],report["pending"])
         self.assertEqual(report["projection_mode"],"grounded")
         self.assertEqual(report["italy_decision_origin"],"automatic")
         self.assertEqual(report["stay_estimate_coverage"],"partial")
@@ -139,3 +143,9 @@ else:
             self.assertEqual(len(set(totals)),1)
             measured[label]={"median_ms":round(median(durations),2),"max_ms":round(max(durations),2)}
         print("FIN07A_BENCHMARK",measured)
+
+    def test_obsolete_destination_never_becomes_zero_cost(self):
+        p={**self.plan,"packages":{"obsolete_fixture":[]}}
+        report=grounded_itinerary_projection(self.data,False,p)
+        self.assertFalse(report["available"])
+        self.assertIsNone(report["partial_total_brl"])

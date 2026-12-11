@@ -148,6 +148,11 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                        f'{len(report["destination_ids"])} destinos europeus selecionados.')
             st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
             st.caption(("Projeção fundamentada · " if grounded else "Referência histórica · ")+"Inclui reserva. Não é custo final, mínimo garantido ou economia confirmada.")
+    if grounded and not summary_in_comparison:
+        unknown=[r["label"] for r in report["rows"] if r.get("coverage")=="unknown" and r["amount_brl"] is None]
+        if unknown:
+            st.warning(f"{len(unknown)} parcelas sem valor considerado: "+", ".join(unknown)+
+                       ". Não estão incluídas no subtotal; consulte a memória de cálculo antes de avaliar o orçamento.")
     # Populate only after validating the optional inputs in the details section.
     # On every rerun this slot starts empty, preventing stale or invalid ranges.
     range_summary_slot = None if summary_in_comparison else st.container(key="fin04b_range_summary")
@@ -167,6 +172,10 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             from continuity_ui import resolve_private_status, _private_store
             durability=resolve_private_status(plan,load_attractions(),store_available=_private_store() is not None)
         render_financial_dashboard(report, plan, view, reference_view=reference_view, durability=durability)
+        if grounded and reference_view is not None:
+            with st.expander("Consultar projeção anterior do roteiro, sem adoções"):
+                st.caption("Subtotal anterior das parcelas consideradas: "+money_brl(reference_view["total_brl"])+
+                           ". Inclui as antigas provisões e referências ilustrativas; escopos diferentes, não calcular economia.")
     elif not summary_in_comparison:
         reserve_col, outing_col = st.columns(2)
         reserve_col.caption("Reserva de emergência (já incluída)")
