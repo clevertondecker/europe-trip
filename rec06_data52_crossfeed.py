@@ -119,9 +119,9 @@ def composition_id(origin, dest):
     return f"data52-gtfs-{origin}-{dest}-{DAY}"
 
 def is_reviewed_crossfeed(row):
-    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-", "data54-outbound-gtfs-", "data54-metz-gtfs-", "data54-lot3-gtfs-", "data54-delfi-gtfs-", "data55-regional-gtfs-", "data55-final-gtfs-"))
+    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-", "data54-outbound-gtfs-", "data54-metz-gtfs-", "data54-lot3-gtfs-", "data54-delfi-gtfs-", "data55-regional-gtfs-", "data55-final-gtfs-", "data56-gtfs-"))
 
-def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None, high_speed_trips=()):
+def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None, high_speed_trips=(), interregional_trips=()):
     feeds = FEEDS if feeds is None else feeds
     stops = STOPS if stops is None else stops
     feed = capture["feed"]
@@ -133,6 +133,8 @@ def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None, hi
             and (capture["route_type"] in ("2", "102", "106")
                  or (capture["route_type"] == "101"
                      and (feed, capture["trip_id"], capture["route_id"], capture["agency_id"]) in high_speed_trips)
+                 or (capture["route_type"] == "103"
+                     and (feed, capture["trip_id"], capture["route_id"], capture["agency_id"]) in interregional_trips)
                  or (capture["route_type"] == "116" and rack_trip is not None
                      and (feed, capture["trip_id"], capture["route_id"], capture["agency_id"]) == rack_trip))
             and all(isinstance(capture[k], str) and capture[k]
@@ -152,6 +154,13 @@ def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None, hi
 
 def validate_crossfeed(row):
     """Bind a REC06 row to the exact reviewed sample; fail closed."""
+    if str(row.get("composition_id", "")).startswith("data56-gtfs-"):
+        import rec06_data56_gtfs as registry
+        key = row.get("base_id"), row.get("destination_id")
+        return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,
+                                  registry.composition_id, feeds=registry.FEEDS, stops=registry.STOPS,
+                                  role=registry.ROLES.get(key), checked_at=registry.CHECKED,
+                                  high_speed_trips=registry.HIGH_SPEED_TRIPS, interregional_trips=registry.INTERREGIONAL_TRIPS)
     if str(row.get("composition_id", "")).startswith("data55-final-gtfs-"):
         import rec06_data55_final as registry
         return _validate_registry(row, registry.RAIL_CHAINS, registry.CAPTURES, registry.RAIL_RULES,
@@ -200,7 +209,7 @@ def validate_crossfeed(row):
 
 
 def _validate_registry(row, chains, captures, rules, make_id, *, feeds=None, stops=None, rack_trip=None,
-                       role="destination_to_base", high_speed_trips=(), through=None):
+                       role="destination_to_base", high_speed_trips=(), through=None, checked_at=CHECKED, interregional_trips=()):
     try:
         key = row["base_id"], row["destination_id"]
         ids = chains[key]
@@ -208,7 +217,7 @@ def _validate_registry(row, chains, captures, rules, make_id, *, feeds=None, sto
                 and row["direction_scope"] == role
                 and row["mode"] == "rail" and row["kind"] == "official_composed_rail_schedule"
                 and row["duration_kind"] == "composed_schedule_elapsed"
-                and row["service_date"] == DAY and row["checked_at"] == CHECKED
+                and row["service_date"] == DAY and row["checked_at"] == checked_at
                 and row["valid_for_2027"] is False and row["return_verified"] is False
                 and row["average_min"] is None and row["price_range_eur"] is None
                 and row["price_scope"] is None
@@ -222,7 +231,7 @@ def _validate_registry(row, chains, captures, rules, make_id, *, feeds=None, sto
             raw = [captures[c] for c in raw_ids]
             require(len(raw) in (1, 2))
             stations = [validate_capture(c, day, feeds=feeds, stops=stops, rack_trip=rack_trip,
-                                         high_speed_trips=high_speed_trips) for c in raw]
+                                         high_speed_trips=high_speed_trips, interregional_trips=interregional_trips) for c in raw]
             first, last = raw[0], raw[-1]
             a, b = stations[0][0], stations[-1][1]
             leg = {"capture_id": cid, "service": first["service"], "from": a[0], "to": b[0],

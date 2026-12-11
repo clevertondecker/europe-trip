@@ -248,6 +248,23 @@ def recover_directed_references(pairs, *, rail=None, exploration=None, projectio
         return {}
     rail = load_rail_evidence() if rail is None else rail
     exploration = load_exploration() if exploration is None else exploration
+    options = dict(current_projection_options() if projection_options is None else projection_options)
+    options["include_selected_duration"] = True
+    # selected_duration is only emitted by the contemporary projection.
+    if options.get("rec06_overlay") is None:
+        options["rec06_overlay"] = {"by_pair": {}}
+    # Preserve the exact REC06 catalog identity when projecting a canonical
+    # request. Validated overlays reject duplicate canonical pairs. Never
+    # reverse the stored direction or pass a row under a different station
+    # binding; the projection's exact-composition guard remains unchanged.
+    catalog_keys = {}
+    for original, record in options["rec06_overlay"]["by_pair"].items():
+        if tuple(original) != (record["base_id"], record["destination_id"]):
+            raise ValueError("REC06 overlay key does not match record")
+        canonical = tuple(canonical_destination_id(x) for x in original)
+        if canonical in catalog_keys:
+            raise ValueError("Ambiguous REC06 directed catalog identity")
+        catalog_keys[canonical] = original
     rows = []
     for a,b in keys:
         evidence = get_rail_evidence(a,b,rail=rail,exploration=exploration)
@@ -256,12 +273,8 @@ def recover_directed_references(pairs, *, rail=None, exploration=None, projectio
             if (canonical_destination_id(observation["origin_id"]),
                     canonical_destination_id(observation["destination_id"])) != (a,b):
                 raise ValueError("Evidência direcional incompatível com o par solicitado")
-        rows.append(pair_projection_row(a,b,evidence))
-    options = dict(current_projection_options() if projection_options is None else projection_options)
-    options["include_selected_duration"] = True
-    # selected_duration is only emitted by the contemporary projection.
-    if options.get("rec06_overlay") is None:
-        options["rec06_overlay"] = {"by_pair": {}}
+        original = catalog_keys.get((a,b), (a,b))
+        rows.append(pair_projection_row(*original, evidence))
     cells = decorate_comparison({"rows": rows}, **options)["cells"]
     output = {}
     for row in rows:
@@ -274,7 +287,8 @@ def recover_directed_references(pairs, *, rail=None, exploration=None, projectio
         usable = (selected.get("qualified") is True
                   and type(selected.get("minutes")) is int and selected["minutes"] > 0
                   and is_https_url(selected.get("source_url")))
-        output[key] = {
+        canonical = tuple(canonical_destination_id(x) for x in key)
+        output[canonical] = {
             "status": "recovered_reference" if usable else "unusable_reference" if present else "unknown",
             "minutes": selected["minutes"] if usable else None,
             "source_url": selected["source_url"] if usable else None,

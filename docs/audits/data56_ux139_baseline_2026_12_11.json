@@ -1,0 +1,2449 @@
+{
+  "schema_version": 1,
+  "source": {
+    "ux139_head": "8f2f749ac916651d4e0d7578340891faff0f6c50",
+    "run_id": 48793259808,
+    "job_id": 150011709634,
+    "base_sha": "53d8e05ea3f964ca648ef851f2b05e2123dbe965"
+  },
+  "baseline": {
+    "eligible": 1972,
+    "outbound_usable": 926,
+    "inbound_usable": 595,
+    "bilateral_usable": 450,
+    "return_gap": 1363,
+    "return_inconclusive": 14
+  },
+  "targets": [
+    {
+      "destination_id": "dinan",
+      "pairs": [
+        {
+          "base_id": "mulhouse",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "strasbourg",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en/train-times/strasbourg-to-dinan"
+        },
+        {
+          "base_id": "metz",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "nancy",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "colmar",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "selestat",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saint_louis",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "belfort",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "besancon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "thionville",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "haguenau",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saverne",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "reims",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lille",
+          "outbound": "inconclusive",
+          "inbound": "gap",
+          "reason": "divergent_or_incomplete_evidence",
+          "source_url": "https://www.sncf-connect.com/train/trajet/lille/dinan"
+        },
+        {
+          "base_id": "arras",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "dijon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "freiburg",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "offenburg",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "kehl",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "karlsruhe",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "baden_baden",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saarbrucken",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "trier",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lorrach",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "aachen",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "arlon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "liege",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "namur",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "luxembourg_city",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "esch",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "angers",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "le_mans",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/dinan"
+        },
+        {
+          "base_id": "annecy",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "rennes",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.sncf-connect.com/train/horaires/rennes/dinan"
+        }
+      ]
+    },
+    {
+      "destination_id": "epernay",
+      "pairs": [
+        {
+          "base_id": "mulhouse",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en/train-times/mulhouse-to-epernay"
+        },
+        {
+          "base_id": "strasbourg",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.sncf-connect.com/train/trajet/strasbourg/epernay"
+        },
+        {
+          "base_id": "metz",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.sncf-connect.com/train/trajet/metz/epernay"
+        },
+        {
+          "base_id": "nancy",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.sncf-connect.com/train/trajet/nancy/epernay"
+        },
+        {
+          "base_id": "colmar",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "selestat",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saint_louis",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "belfort",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "besancon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "thionville",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "haguenau",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saverne",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "reims",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.sncf-connect.com/train/trajet/reims/epernay"
+        },
+        {
+          "base_id": "lille",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.sncf-connect.com/train/trajet/lille/epernay"
+        },
+        {
+          "base_id": "arras",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "dijon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "freiburg",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "offenburg",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "kehl",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "karlsruhe",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "baden_baden",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saarbrucken",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "trier",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lorrach",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "aachen",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "arlon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "liege",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "namur",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "luxembourg_city",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "esch",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "angers",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "le_mans",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "annecy",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "rennes",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        }
+      ]
+    },
+    {
+      "destination_id": "esch",
+      "pairs": [
+        {
+          "base_id": "mulhouse",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/fr/horaires-train/mulhouse-a-esch-sur-alzette"
+        },
+        {
+          "base_id": "strasbourg",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "metz",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "nancy",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en/train-times/nancy-to-esch-sur-alzette"
+        },
+        {
+          "base_id": "colmar",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "selestat",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saint_louis",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "belfort",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "besancon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "thionville",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "haguenau",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saverne",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "reims",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lille",
+          "outbound": "usable_rail",
+          "inbound": "usable_rail",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en/train-times/lille-to-esch-sur-alzette"
+        },
+        {
+          "base_id": "arras",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "dijon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "freiburg",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "offenburg",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "kehl",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "karlsruhe",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "baden_baden",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saarbrucken",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "trier",
+          "outbound": "gap",
+          "inbound": "usable_integral",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lorrach",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "aachen",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "arlon",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "liege",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "namur",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "luxembourg_city",
+          "outbound": "usable_rail",
+          "inbound": "usable_rail",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en-us/train-times/luxembourg-to-esch-sur-alzette"
+        },
+        {
+          "base_id": "esch",
+          "outbound": "local",
+          "inbound": "local",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "angers",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "le_mans",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "annecy",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "rennes",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        }
+      ]
+    },
+    {
+      "destination_id": "haut_koenigsbourg",
+      "pairs": [
+        {
+          "base_id": "mulhouse",
+          "outbound": "usable_integral",
+          "inbound": "usable_integral",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "strasbourg",
+          "outbound": "usable_integral",
+          "inbound": "usable_integral",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "metz",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "nancy",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "colmar",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "selestat",
+          "outbound": "usable_integral",
+          "inbound": "usable_integral",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "saint_louis",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "belfort",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "besancon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "thionville",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "haguenau",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "saverne",
+          "outbound": "usable_integral",
+          "inbound": "usable_integral",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "reims",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lille",
+          "outbound": "inconclusive",
+          "inbound": "gap",
+          "reason": "divergent_or_incomplete_evidence",
+          "source_url": null
+        },
+        {
+          "base_id": "arras",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "dijon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "freiburg",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "offenburg",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "kehl",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "karlsruhe",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "baden_baden",
+          "outbound": "inconclusive",
+          "inbound": "gap",
+          "reason": "divergent_or_incomplete_evidence",
+          "source_url": null
+        },
+        {
+          "base_id": "saarbrucken",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "trier",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lorrach",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "aachen",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "arlon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "liege",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "namur",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "luxembourg_city",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "esch",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "angers",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "le_mans",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "annecy",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "rennes",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        }
+      ]
+    },
+    {
+      "destination_id": "lorrach",
+      "pairs": [
+        {
+          "base_id": "mulhouse",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en/train-times/mulhouse-to-lorrach"
+        },
+        {
+          "base_id": "strasbourg",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "metz",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "nancy",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "colmar",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "selestat",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saint_louis",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "belfort",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "besancon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "thionville",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "haguenau",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saverne",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "reims",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lille",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "arras",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "dijon",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "freiburg",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "offenburg",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "kehl",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "karlsruhe",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "baden_baden",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saarbrucken",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "trier",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lorrach",
+          "outbound": "local",
+          "inbound": "local",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "aachen",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "arlon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "liege",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "namur",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "luxembourg_city",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "esch",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "angers",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "le_mans",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "annecy",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "rennes",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        }
+      ]
+    },
+    {
+      "destination_id": "lucerne",
+      "pairs": [
+        {
+          "base_id": "mulhouse",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.sncf-connect.com/train/trajet/mulhouse/lucerne"
+        },
+        {
+          "base_id": "strasbourg",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.sncf-connect.com/train/trajet/strasbourg/lucerne"
+        },
+        {
+          "base_id": "metz",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/train-times/metz-to-lucerne"
+        },
+        {
+          "base_id": "nancy",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "colmar",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/train-times/colmar-to-lucerne"
+        },
+        {
+          "base_id": "selestat",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saint_louis",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "belfort",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "besancon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "thionville",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "haguenau",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saverne",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "reims",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lille",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en/train-times/lille-to-lucerne"
+        },
+        {
+          "base_id": "arras",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en/train-times/arras-to-lucerne"
+        },
+        {
+          "base_id": "dijon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "freiburg",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "offenburg",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "kehl",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "karlsruhe",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "baden_baden",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saarbrucken",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "trier",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lorrach",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "aachen",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "arlon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "liege",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "namur",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "luxembourg_city",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "esch",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "angers",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "le_mans",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "annecy",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "rennes",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        }
+      ]
+    },
+    {
+      "destination_id": "oeschinen",
+      "pairs": [
+        {
+          "base_id": "mulhouse",
+          "outbound": "usable_rail",
+          "inbound": "usable_rail",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/fr/horaires-train/mulhouse-a-kandersteg"
+        },
+        {
+          "base_id": "strasbourg",
+          "outbound": "usable_rail",
+          "inbound": "usable_rail",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en/train-times/strasbourg-to-kandersteg"
+        },
+        {
+          "base_id": "metz",
+          "outbound": "usable_rail",
+          "inbound": "usable_rail",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en/train-times/metz-to-kandersteg"
+        },
+        {
+          "base_id": "nancy",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "colmar",
+          "outbound": "usable_rail",
+          "inbound": "usable_rail",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/train-times/colmar-to-kandersteg"
+        },
+        {
+          "base_id": "selestat",
+          "outbound": "usable_rail",
+          "inbound": "usable_rail",
+          "reason": null,
+          "source_url": "https://transport.data.gouv.fr/resources/83634"
+        },
+        {
+          "base_id": "saint_louis",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "belfort",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "besancon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "thionville",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "haguenau",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saverne",
+          "outbound": "usable_rail",
+          "inbound": "usable_rail",
+          "reason": null,
+          "source_url": "https://transport.data.gouv.fr/resources/83634"
+        },
+        {
+          "base_id": "reims",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lille",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "arras",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "dijon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "freiburg",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "offenburg",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "kehl",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "karlsruhe",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "baden_baden",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saarbrucken",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "trier",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lorrach",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "aachen",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "arlon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "liege",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "namur",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "luxembourg_city",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "esch",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "angers",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "le_mans",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "annecy",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "rennes",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        }
+      ]
+    },
+    {
+      "destination_id": "riquewihr",
+      "pairs": [
+        {
+          "base_id": "mulhouse",
+          "outbound": "usable_integral",
+          "inbound": "usable_integral",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "strasbourg",
+          "outbound": "usable_integral",
+          "inbound": "usable_integral",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "metz",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "nancy",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "colmar",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "selestat",
+          "outbound": "usable_integral",
+          "inbound": "usable_integral",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "saint_louis",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "belfort",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "besancon",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "thionville",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "haguenau",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "saverne",
+          "outbound": "usable_integral",
+          "inbound": "usable_integral",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "reims",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lille",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "arras",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "dijon",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "freiburg",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "offenburg",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "kehl",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "karlsruhe",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "baden_baden",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "saarbrucken",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "trier",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "lorrach",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "aachen",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "arlon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "liege",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "namur",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "luxembourg_city",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "esch",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "angers",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "le_mans",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "annecy",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "rennes",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        }
+      ]
+    },
+    {
+      "destination_id": "trier",
+      "pairs": [
+        {
+          "base_id": "mulhouse",
+          "outbound": "usable_rail",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en/train-times/mulhouse-to-trier-hbf"
+        },
+        {
+          "base_id": "strasbourg",
+          "outbound": "inconclusive",
+          "inbound": "usable_rail",
+          "reason": "divergent_or_incomplete_evidence",
+          "source_url": "https://www.thetrainline.com/en/train-times/strasbourg-to-trier-hbf"
+        },
+        {
+          "base_id": "metz",
+          "outbound": "usable_rail",
+          "inbound": "usable_rail",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en/train-times/metz-to-trier-hbf"
+        },
+        {
+          "base_id": "nancy",
+          "outbound": "usable_rail",
+          "inbound": "usable_rail",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en/train-times/nancy-to-trier-hbf"
+        },
+        {
+          "base_id": "colmar",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "selestat",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saint_louis",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "belfort",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "besancon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "thionville",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "haguenau",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saverne",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "reims",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "lille",
+          "outbound": "usable_rail",
+          "inbound": "usable_rail",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en/train-times/lille-to-trier-hbf"
+        },
+        {
+          "base_id": "arras",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "dijon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "freiburg",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "offenburg",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "kehl",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "karlsruhe",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "baden_baden",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saarbrucken",
+          "outbound": "usable_rail",
+          "inbound": "usable_rail",
+          "reason": null,
+          "source_url": "https://www.thetrainline.com/en/stations/saarbrucken-hbf"
+        },
+        {
+          "base_id": "trier",
+          "outbound": "local",
+          "inbound": "local",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "lorrach",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "aachen",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "arlon",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "liege",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "namur",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "luxembourg_city",
+          "outbound": "gap",
+          "inbound": "usable_rail",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "esch",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "angers",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "le_mans",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "annecy",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "rennes",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        }
+      ]
+    },
+    {
+      "destination_id": "vianden",
+      "pairs": [
+        {
+          "base_id": "mulhouse",
+          "outbound": "usable_integral",
+          "inbound": "usable_integral",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "strasbourg",
+          "outbound": "usable_integral",
+          "inbound": "usable_integral",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "metz",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "nancy",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "colmar",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "selestat",
+          "outbound": "usable_integral",
+          "inbound": "usable_integral",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "saint_louis",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "belfort",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "besancon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "thionville",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "haguenau",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saverne",
+          "outbound": "usable_integral",
+          "inbound": "usable_integral",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "reims",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "lille",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "arras",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "dijon",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "freiburg",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "offenburg",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "kehl",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "karlsruhe",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "baden_baden",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "saarbrucken",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "trier",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "lorrach",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "aachen",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "arlon",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "liege",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "namur",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "luxembourg_city",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "esch",
+          "outbound": "usable_integral",
+          "inbound": "gap",
+          "reason": null,
+          "source_url": null
+        },
+        {
+          "base_id": "angers",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "le_mans",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "annecy",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        },
+        {
+          "base_id": "rennes",
+          "outbound": "gap",
+          "inbound": "gap",
+          "reason": "no_qualified_reference",
+          "source_url": null
+        }
+      ]
+    }
+  ]
+}
