@@ -98,13 +98,19 @@ def itinerary_cost_composition(data, source_live, plan, result, *, active=None):
 def itinerary_projection_inputs(data, source_live, plan, *, result=None, composition=None,
                                 manual_outing_delta=0, catalog_excess=0,
                                 eur_fx=REFERENCE_EUR_BRL, chf_fx=REFERENCE_CHF_BRL,
-                                target=None, catalog=None, adoptions=None, groups=None, italy_estimate=None):
+                                target=None, catalog=None, adoptions=None, groups=None, italy_estimate=None,
+                                use_researched_italy=False):
     """Single composition path for all standard and hypothetical route estimates."""
     status = {}
+    if use_researched_italy and (result is not None or italy_estimate is not None):
+        raise ValueError("Escolha apenas uma origem de estimativa italiana")
     if result is None:
         from financial_adoption_model import resolve_adoptions
         budget = resolve_french_budget(get_scenario(data, plan["budget_scenario"]), source_live)
         active, status = resolve_adoptions(plan, adoptions, budget["reference_tax_provision_brl"])
+        if use_researched_italy and "italy" not in active:
+            from italy_financial_projection import researched_italy_estimate
+            italy_estimate=researched_italy_estimate(plan,eur_fx)
         result=itinerary_cost_basis(data,source_live,plan,active=active,italy_estimate=italy_estimate)
         composition=itinerary_cost_composition(data,source_live,plan,result,active=active)
     elif composition is None or italy_estimate is not None:
