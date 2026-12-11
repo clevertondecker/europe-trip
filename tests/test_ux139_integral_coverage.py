@@ -7,7 +7,7 @@ from ux132_research_coverage_model import (
     build_coverage_view, integral_coverage_state, integral_counts,
     research_baseline, connection_rows, direction_counts,
 )
-from ux133a_coverage_model import rail_pending_state, scope_rail
+from ux133a_coverage_model import rail_pending_state, scope_rail, pending_rows
 from rec06_base_research_model import current_projection_options
 
 
@@ -78,6 +78,11 @@ class IntegralCoverageTests(unittest.TestCase):
         self.assertTrue(view["recovered_returns"])
         self.assertTrue(any(r["projection_qualified"] for r in view["recovered_returns"].values()))
         self.assertEqual(d["return_not_assessed"], 0)
+        pending = pending_rows(rail=view)
+        self.assertEqual(sum(r["information"] == "Referência utilizável de ida" for r in pending),
+                         q["inconclusive"] + q["gap"])
+        self.assertEqual(sum(r["information"] == "Referência utilizável de retorno" for r in pending),
+                         d["return_inconclusive"] + d["return_gap"] + d["return_not_assessed"])
         base = view["bases"][0]
         scoped = scope_rail(view, [base["id"]], [r["id"] for r in view["destinations"]])
         self.assertEqual(scoped["direction_global"], {k: base[k] for k in d})
