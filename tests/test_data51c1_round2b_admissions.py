@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 from unittest import TestCase
+from unittest.mock import patch
+from tools.data52_test_cohort import data53_sources
 
 from rec06_base_research_model import load_rec06
 from tools.audit_data51a_decision_readiness import run_audit
@@ -66,7 +68,8 @@ class Data51c1Round2BTest(TestCase):
         attempt = [a for a in ledger["attempts"] if (a["origin_id"], a["destination_id"]) == key]
         self.assertEqual(len(attempt), 1)
         self.assertEqual(attempt[0]["outcome"], "context_only")
-        current = run_audit(revision="data51c1-round2b-context", paris_mandatory=True)
+        with patch("tools.audit_data51a_decision_readiness.load_economic_sources", side_effect=data53_sources):
+            current = run_audit(revision="data51c1-round2b-context", paris_mandatory=True)
         before = audit(current, {"attempts": ledger["attempts"][:52], "closed_rounds": [1]})
         after = audit(current, ledger)
         self.assertEqual(after["coverage"], before["coverage"])

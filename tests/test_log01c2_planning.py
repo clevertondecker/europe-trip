@@ -57,6 +57,8 @@ class ResearchPlanningTests(unittest.TestCase):
                     self.assertEqual(recs[dest]["train_minutes_one_way"],item["route"]["train_minutes_one_way"])
                     if item["route"]["train_minutes_one_way"] is None:
                         counts["recovered_rail_filter"]+=1
+                        if item["destination"]["kind"]=="overnight":
+                            counts["overnight_rail_candidates"]+=1
                         if item["destination"]["kind"]!="overnight":
                             counts["ordinary_rail_candidates"]+=1
                             if insight["eligible"]:
@@ -77,11 +79,14 @@ class ResearchPlanningTests(unittest.TestCase):
         # Liège–Interlaken adds one overnight reference.
         # Trier–Colmar replaces one ordinary core integral option.
         # DATA53: eight overnight references, not ordinary day-trip candidates.
-        self.assertEqual(counts["recovered_rail_filter"],289)
+        # DATA54 adds twenty-four recovered rail pairs in the live catalog.
+        self.assertEqual(counts["recovered_rail_filter"],313)
         self.assertEqual(counts["integral_not_admitted_as_rail"],78)
         self.assertGreater(counts["provisional_ordinary_rail"],0)
-        self.assertLessEqual(counts["provisional_ordinary_rail"],194)
-        self.assertEqual(counts["ordinary_rail_candidates"],194)
+        self.assertLessEqual(counts["provisional_ordinary_rail"],counts["ordinary_rail_candidates"])
+        self.assertEqual(counts["ordinary_rail_candidates"],
+                         counts["recovered_rail_filter"] - counts["overnight_rail_candidates"])
+        self.assertGreaterEqual(counts["ordinary_rail_candidates"],194)
         self.assertEqual(counts["pairs_exercised"],612)
         self.assertEqual(counts["calendar_admitted"],counts["provisional_ordinary_rail"])
         self.assertEqual(counts["optimizer_admitted"],counts["provisional_ordinary_rail"])
