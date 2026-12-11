@@ -1,0 +1,58 @@
+name: DATA57 focused alternatives and coverage
+on:
+  push:
+    branches: [data57-transitous-lote1]
+    paths:
+      - '.github/workflows/data57-focus.yml'
+      - 'tools/data57_focused_review.py'
+      - 'tools/data57_coverage_compare.py'
+      - 'data/rec06_data57_reviewed_gtfs_2026_12.json'
+      - 'data/rec06_base_research_2026_11.json'
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: c5905fd9bc5aaf2d44bf2a2422b279882bc26369
+          path: baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r candidate/requirements.txt
+      - run: |
+          (cd baseline && python -m ux132_research_coverage_model > ../before.json)
+          (cd candidate && python -m ux132_research_coverage_model > ../after.json)
+          python candidate/tools/data57_coverage_compare.py before.json after.json --output delta.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data57-coverage
+          path: |
+            before.json
+            after.json
+            delta.json
+          if-no-files-found: error
+  focus:
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss, germany_regional, sncb]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data57_focused_review --feed "${{ matrix.feed }}" --output "focus-${{ matrix.feed }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data57-focus-${{ matrix.feed }}
+          path: focus-${{ matrix.feed }}.json
+          if-no-files-found: error
