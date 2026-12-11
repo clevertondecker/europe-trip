@@ -4,55 +4,55 @@
       "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
       "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736",
       48839058570,
-      16553446631
+      16553446631, "fd36d1d3702a303afa867a688e6e2a8fdbd1ee3bba30ff8cbf59aebe12bff5eb"
     ],
     "sncf": [
       "https://transport.data.gouv.fr/datasets/horaires-sncf",
       "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
       48839058570,
-      16552211384
+      16552211384, "f22d1ce20828ea7f888ab0ea9bc37b6bcb53bb8030b3bdfc1716640ec44dd020"
     ],
     "germany_regional": [
       "https://mobilitydatabase.org/feeds/gtfs/mdb-1089",
       "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
       48839058570,
-      16553000851
+      16553000851, "11da0e4cb0d0544ea221307d53bdc9bb1648cebb04c7c87b14dbd29f66bb11ff"
     ],
     "sncf_exact": [
       "https://transport.data.gouv.fr/datasets/horaires-sncf",
       "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
       48842549700,
-      16554167847
+      16554167847, "29f814c15e0bf1a07e94b3578f615cd3dad4fe0ce2a99c6480e3682dabd7deba"
     ],
     "swiss_exact": [
       "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
       "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736",
       48842549700,
-      16552559323
+      16552559323, "3af878b87ded27b17ece4020b58c1fff31c6ac86ff9c29f4ead3e52d42c0d516"
     ],
     "lu": [
       "https://data.public.lu/fr/datasets/horaires-et-arrets-des-transport-publics-gtfs/",
       "ea3aa1ae63157246b275a350368951255ed5788feeb0ccdd90d78a767b23a9e1",
       48842549700,
-      16554477474
+      16554477474, "50e434a3a963cc590b438a5fc13bf785f4fc88d49734661352982709de4b65cd"
     ],
     "germany_long_corr": [
       "https://mobilitydatabase.org/feeds/gtfs/mdb-768",
       "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
       48843360280,
-      16554108711
+      16554108711, "2abcf693c6164b8930783cb723e13974d17efab035309994a967761c5f1ae109"
     ],
     "germany_long_exact": [
       "https://mobilitydatabase.org/feeds/gtfs/mdb-768",
       "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
       48842549700,
-      16554711249
+      16554711249, "eb40f64b4d5dfe0621c6539d94b13babf64d01e61f81e89ccbb94a4a56efa641"
     ],
     "germany_regional_corr": [
       "https://mobilitydatabase.org/feeds/gtfs/mdb-1089",
       "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
       48843360280,
-      16552589727
+      16552589727, "8bbaf439decbb05b1f991cbf26169af421c3185e70105c0ad31e050df0da3fda"
     ]
   },
   "stops": [
