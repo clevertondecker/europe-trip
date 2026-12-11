@@ -186,6 +186,13 @@
           "period": "14/09–01/11/2026",
           "detail": "Ônibus Amalfi–Positano–Sorrento em ambos sentidos; distinguir dias úteis e domingos. Trânsito e filas podem comprometer conexões.",
           "valid_for_2027": false
+        },
+        {
+          "source_url": "https://comune.amalfi.sa.it/content/download/2546/48771/file/Tariffe_Taxi_Amalfi.pdf",
+          "checked_at": "2026-12-11",
+          "period": "Tabela municipal sem vigência de 2027 comprovada; página 1",
+          "detail": "Amalfi zona 1 → Positano: €90 por veículo de 1–4 pessoas. Zonas 2/3: acréscimos €10/15; sem paradas/desvios. Não inferir ida e volta, nem preço desde Maiori/Minori.",
+          "valid_for_2027": false
         }
       ],
       "base_ids": [
@@ -224,6 +231,13 @@
           "checked_at": "2026-12-11",
           "period": "Passe anunciado; validade de 24h da primeira validação",
           "detail": "COSTIERASITA €10 por adulto, €20 para dois; ônibus SITA na área costeira incluindo Maiori, Minori, Amalfi e Ravello. Alternativa para dia com ônibus; não inclui ferry nem garante serviço de 2027.",
+          "valid_for_2027": false
+        },
+        {
+          "source_url": "https://comune.amalfi.sa.it/content/download/2546/48771/file/Tariffe_Taxi_Amalfi.pdf",
+          "checked_at": "2026-12-11",
+          "period": "Tabela municipal sem vigência de 2027 comprovada; página 1",
+          "detail": "Amalfi zona 1 → Ravello/Scala: €55 por veículo de 1–4 passageiros. Zonas 2/3: acréscimos €10/15; sem paradas ou desvios. Retorno independente não demonstrado; alternativa ao ônibus.",
           "valid_for_2027": false
         }
       ],
@@ -334,6 +348,13 @@
           "detail": "ANM anuncia bilhete unitário de €5. Horários da operação e eventuais alterações temporárias devem ser verificados perto da viagem; não presumir frequência regular.",
           "valid_for_2027": false,
           "publication_kind": "historical"
+        },
+        {
+          "source_url": "https://comune.amalfi.sa.it/content/download/2546/48771/file/Tariffe_Taxi_Amalfi.pdf",
+          "checked_at": "2026-12-11",
+          "period": "Tabela municipal sem vigência de 2027 comprovada; página 1",
+          "detail": "Amalfi zona 1 → aeroporto de Nápoles ou estação central: €170 por veículo de 1–4 pessoas. Zonas 2/3: acréscimos €10/15; sem paradas/desvios. Atribuição à etapa aérea ou pernoite italiano depende da escolha; não somar automaticamente.",
+          "valid_for_2027": false
         }
       ],
       "base_ids": [
