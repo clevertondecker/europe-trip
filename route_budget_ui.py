@@ -2,6 +2,7 @@
 from contextlib import nullcontext
 import streamlit as st
 from data_model import money_brl
+from formatting import brl
 from ux_widget_state import widget_state
 from base_scenario_model import base_country, base_options, hypothetical_city_name
 from route_budget_model import (itinerary_projection_inputs, route_budget_projection,
@@ -171,9 +172,10 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         st.caption(outing_status_text(report))
         st.caption("Demais despesas ainda incluem provisões ou hipóteses; não são preços finais.")
     if not summary_in_comparison and report["target_brl"] is not None:
+        difference = report["partial_difference_to_target_brl"]
         st.caption("Meta de comparação: " + money_brl(report["target_brl"]) +
-                   " · diferença aritmética (não é margem disponível): " +
-                   money_brl(report["partial_difference_to_target_brl"]))
+                   (" · diferença não comparável: cobertura incompleta" if difference is None else
+                    " · diferença aritmética (não é margem disponível): " + money_brl(difference)))
     if not dashboard and not summary_in_comparison:
         if not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]):
             reference_days = report["italy_reference_days"]
@@ -214,7 +216,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                        " · valores considerados conforme origem e cobertura de cada parcela.")
             rows = report["rows"]
             st.dataframe([{"Categoria": row["label"],
-                           "Valor considerado": outing_label if row["key"] == "excursions" else money_brl(row["amount_brl"]),
+                           "Valor considerado": outing_label if row["key"] == "excursions" else brl(
+                               row["amount_brl"], missing="Não aplicável" if row.get("coverage")=="not_applicable" else "A pesquisar"),
                            "Origem": row["origin"]} for row in rows],
                          hide_index=True, width="stretch", height=min(650, 38 + 35 * len(rows)))
             chart_rows = [{"Categoria": row["label"], "Valor (R$)": float(row["amount_brl"])}

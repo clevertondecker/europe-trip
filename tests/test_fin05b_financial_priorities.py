@@ -50,7 +50,8 @@ class FinancialPriorityTests(unittest.TestCase):
         # Synthetic provenance exercise, amounts remain unchanged.
         report = deepcopy(self.report)
         next(r for r in report["rows"] if r["key"] == "rent")["origin"] = "Hipótese manual"
-        report["italy_hypothesis_adopted"] = True
+        report.update(italy_hypothesis_adopted=True, italy_hypothesis_applied=True,
+                      italy_decision_origin="adopted")
         report["other_pending"] = ("Moradia adotada: conferir taxas.", "Itália: hipótese adotada.")
         priorities = self.items(report)
         self.assertEqual(priorities["housing"]["title"],"Revisar condições da moradia")
@@ -102,7 +103,8 @@ class FinancialPriorityTests(unittest.TestCase):
 
     def test_adopted_italy_warning_does_not_depend_on_message_prefix(self):
         report = deepcopy(self.report)
-        report["italy_hypothesis_adopted"] = True
+        report.update(italy_hypothesis_adopted=True, italy_hypothesis_applied=True,
+                      italy_decision_origin="adopted")
         report["other_pending"] = ()
         self.assertEqual(self.items(report)["italy"]["title"],"Validar preços da hipótese italiana")
 

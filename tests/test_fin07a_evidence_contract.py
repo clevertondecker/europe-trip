@@ -192,13 +192,25 @@ class FinancialEvidenceContractTests(unittest.TestCase):
 from route_budget_ui import render_route_budget
 from route_budget_model import itinerary_projection_inputs
 from trip_plan_model import new_plan
-from data_model import load_data
+from data_model import load_data, get_scenario
+from unified_budget import resolve_french_budget
+from budget_composition_ui import render_budget_composition
 from tests.test_fin07a_evidence_contract import estimate
 data=load_data()
 plan=new_plan(base="metz")
 basis,kw=itinerary_projection_inputs(data,False,plan,italy_estimate=estimate(plan=plan))
 render_route_budget(data,False,plan,result=basis,composition=kw["composition"],target=70000)
+scenario=get_scenario(data,plan["budget_scenario"])
+render_budget_composition(scenario,resolve_french_budget(scenario,False),basis,italy_days=plan["italy_days"])
 """
         app=AppTest.from_string(script,default_timeout=120).run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
-        self.assertTrue(any("Transporte entre hospedagens" in str(x.value) for x in app.dataframe))
+        ledgers=[x.value for x in app.dataframe if "Categoria" in x.value.columns]
+        route=next(x for x in ledgers if "Valor considerado" in x.columns)
+        row=route[route["Categoria"]=="Transporte entre hospedagens"].iloc[0]
+        self.assertEqual(row["Valor considerado"],"A pesquisar")
+        composition=next(x for x in ledgers if "Variação (R$)" in x.columns)
+        row=composition[composition["Categoria"]=="Transporte entre hospedagens"].iloc[0]
+        self.assertEqual(row["Simulado (R$)"],"A pesquisar")
+        self.assertEqual(row["Variação (R$)"],"Não comparável")
+        self.assertTrue(any("diferença não comparável" in x.value for x in app.caption))

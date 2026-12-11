@@ -1,6 +1,7 @@
 """FIN03A read-only presentation, inside existing budget simulation."""
 import streamlit as st
 from data_model import money_brl
+from formatting import brl
 from budget_composition_model import compose_budget
 
 
@@ -34,8 +35,9 @@ def render_budget_composition(scenario,budget,result,**context):
                    " · diferença de agregados: "+money_brl(report["split_gap_brl"])+".")
         for issue in report["issues"]:
             st.caption(issue)
-    st.dataframe([{"Categoria":r["label"],"Verba original (R$)":money_brl(r["original_brl"]),
-                   "Simulado (R$)":money_brl(r["amount_brl"]),"Variação (R$)":money_brl(r["delta_brl"]),
+    st.dataframe([{"Categoria":r["label"],"Verba original (R$)":brl(r["original_brl"],missing="Sem parcela equivalente"),
+                   "Simulado (R$)":brl(r["amount_brl"],missing="Não aplicável" if r.get("coverage")=="not_applicable" else "A pesquisar"),
+                   "Variação (R$)":brl(r["delta_brl"],missing="Não comparável"),
                    "Origem":r["origin"],"Escopo e limitações":r["detail"]} for r in report["rows"]],
                  hide_index=True,width="stretch")
     st.markdown("**Pendências que podem mudar o orçamento**")
