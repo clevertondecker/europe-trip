@@ -90,3 +90,7 @@ Lacunas explícitas: atrações na Itália, transfer aeroporto na Itália, outro
 3. Passagens e seguro: cotações por data e cobertura contratual, sem inferir valores de 2027.
 4. Passeios: tarifas para ida e retorno, última milha, pernoites e elegibilidade de destinos no catálogo.
 5. Alimentação e consumo doméstico: completar escopo e evidências locais; distinguir refeições, higiene e compras.
+
+### Validação após atualização da main — 2026-12-11
+
+HEAD 6b44daf: QA global e QA comparison aprovados (48699320468, 48699320435). Validação 48699320451: dois testes de apresentação falharam — FIN05C esperava legenda independente de passeios e UX121 esperava distinção explícita entre os 15 dias atuais e os 10 históricos. Corrigida apresentação sem alterar cálculo: modo da projeção e legenda de passeios são independentes; duração histórica incompatível explicitamente não substitui a etapa. Teste UX121 reforçado. Incorporação de DATA55 (main 47fc8cd), 32 arquivos sem conflito de conteúdo. Novo gate CI obrigatório; dados de pesquisa novos podem afetar a projeção e a medição anterior não constitui cotação atual.

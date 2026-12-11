@@ -416,6 +416,8 @@ def _compact_budget(plan:dict,catalog:dict,trip_data:dict,
                 st.warning(notice)
             if report.get("italy_decision_origin")=="automatic" and report.get("italy_estimate_coverage")!="complete":
                 st.caption(f'Itália: {report["italy_days"]} dias · componentes a validar; consulte a memória de cálculo.')
+                if report["italy_days"] != report["italy_reference_days"]:
+                    st.caption(f'Roteiro de {report["italy_days"]} dias; referência histórica de {report["italy_reference_days"]} dias não utilizada como substituição da etapa.')
     if show_link:
         st.button("Abrir visão financeira",key="flow_go_budget",
                   on_click=_navigate,args=("Orçamento","Resumo financeiro"))

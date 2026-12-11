@@ -379,7 +379,9 @@ _compact_budget(plan, load_attractions(), load_data(), False, show_link=False, v
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertTrue(any("Subtotal das despesas consideradas" == m.label for m in app.metric))
         self.assertTrue(any("Nenhum passeio europeu selecionado" in c.value for c in app.caption))
-        self.assertTrue(any("15 dias" in c.value and "10 dias" in c.value for c in app.caption))
+        self.assertTrue(any("15 dias" in c.value and "10 dias" in c.value
+                            and "não utilizada como substituição" in c.value for c in app.caption))
+        self.assertTrue(any("componentes a validar" in c.value for c in app.caption))
         self.assertTrue(any("França" in w.value for w in app.warning))
         self.assertFalse(any("Margem nominal" == c.value or "Teto oficial" == c.value for c in app.caption))
         with patch("route_budget_model.route_budget_projection",return_value={"available":False}):
