@@ -54,7 +54,8 @@ class Data62DirectTests(unittest.TestCase):
         expected = {tuple(key): build_row(rid) for rid, (key, _, _) in REVIEWS.items()}
         for key, row in expected.items():
             self.assertEqual(rows[key], row)
-        self.assertEqual(without_data62(rows), {k:v for k,v in rows.items() if k not in expected})
+        from rec06_data62_gtfs import CHAINS
+        self.assertEqual(without_data62(rows), {k:v for k,v in rows.items() if k not in expected and k not in CHAINS})
         key = next(iter(expected))
         unrelated = {**expected[key], "data62_direct_review_id": "unrelated"}
         self.assertEqual(without_data62({key: unrelated}), {key: unrelated})
