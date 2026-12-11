@@ -39,7 +39,7 @@ class EvidenceQualificationTests(unittest.TestCase):
         profile = next(p for p in housing["food_profiles"] if p["id"] == "balanced")
         self.assertEqual(profile["breakfast_per_couple"], 2 * 10)
         self.assertEqual(profile["lunch_per_couple"], 2 * 16 + 3 + 2 * 2)
-        self.assertEqual(profile["dinner_per_couple"], 13 + 2 * 22 + 2 * 7 + 3 + 2 * 2)
+        self.assertEqual(profile["dinner_per_couple"], 13 + 2 * 22 + 2 * 7 + 3 + 2 * 2 + 29)
         self.assertEqual(profile["snacks_drinks_per_couple"], 2 * 3.5 + 2 * 3.5)
         for days in (10, 12, 15):
             with self.subTest(days=days):
@@ -47,7 +47,7 @@ class EvidenceQualificationTests(unittest.TestCase):
                 result = researched_italy_estimate(plan, 6.3)["components"]
                 # Four included breakfasts in the chosen Rome reference.
                 self.assertEqual(Decimal(str(result["food"]["amount_brl"])),
-                                 Decimal(151 * days - 80) * Decimal("6.3"))
+                                 Decimal(180 * days - 80) * Decimal("6.3"))
                 self.assertTrue(any("Da Massi" in row["conditions"]
                                     for row in result["food"]["provenance"]))
                 self.assertEqual(result["lodging"]["coverage"], "partial")
@@ -55,6 +55,34 @@ class EvidenceQualificationTests(unittest.TestCase):
         next(p for p in bad["food_profiles"] if p["id"] == "balanced")["basis_notes"] = {}
         with self.assertRaises(ValueError):
             validate_italy_housing(bad)
+
+    def test_italy_contingency_is_separate_and_reconciled_once(self):
+        from unified_budget import italy_contingency, normalize_italy_estimate
+        from route_budget_model import current_itinerary_projection
+        from financial_dashboard_model import dashboard_projection
+        plan=fixture()
+        data=load_data()
+        estimate=researched_italy_estimate(plan,6.3)
+        base,margin,pct=italy_contingency(estimate)
+        self.assertEqual(pct,20)
+        self.assertEqual(margin,(base*Decimal("0.20")).quantize(Decimal("0.01")))
+        before=deepcopy(estimate)
+        report=current_itinerary_projection(data,False,plan,italy_estimate=estimate)
+        no_margin={**estimate,"contingency_pct":0}
+        reference=current_itinerary_projection(data,False,plan,italy_estimate=no_margin)
+        rows=[r for r in report["rows"] if r["key"]=="italy_contingency"]
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["amount_brl"],margin)
+        self.assertEqual(rows[0]["evidence_kind"],"provision")
+        self.assertEqual(report["partial_total_brl"]-reference["partial_total_brl"],margin)
+        self.assertEqual(report["reserve_brl"],reference["reserve_brl"])
+        self.assertEqual(report["italy_estimate_coverage"],reference["italy_estimate_coverage"])
+        self.assertEqual(estimate,before)
+        self.assertEqual(dashboard_projection(report)["by_key"]["italy"]["amount_brl"],base+margin)
+        self.assertTrue(any(r["amount_brl"] is None for r in report["rows"] if r.get("category")=="italy"))
+        for invalid in (True,-1,101,20.5):
+            with self.assertRaises(ValueError):
+                normalize_italy_estimate({**estimate,"contingency_pct":invalid})
 
     def test_only_unconditional_selected_admission_is_quantified(self):
         plan = plan_for(coast="minori")
