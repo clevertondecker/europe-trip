@@ -12,7 +12,9 @@ class Data58ReviewedTest(unittest.TestCase):
         expected = {("dinan","le_mans"):238, ("saint_malo","angers"):175,
                     ("saint_malo","le_mans"):133, ("reims","saint_malo"):336,
                     ("arras","saint_malo"):353, ("strasbourg","lorrach"):126,
-                    ("lorrach","selestat"):105}
+                    ("lorrach","selestat"):105, ("arras","saumur"):407,
+                    ("saumur","le_mans"):98, ("saumur","rennes"):141,
+                    ("colmar","lorrach"):94}
         rows = load_rec06()["by_pair"]
         self.assertEqual(set(CHAINS),set(expected))
         self.assertTrue(set(CAPTURES).isdisjoint(DATA56))

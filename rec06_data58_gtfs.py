@@ -33,6 +33,7 @@ _PARENT_LINKS = {
 }
 _CROSS_LINKS = {
     ("sncf","StopPoint:OCETrain TER-85000109","germany_regional","dn0x"),
+    ("sncf_focus","StopPoint:OCETrain TER-85000109","germany_regional","dn0x"),
     ("germany_regional","dn0x","sncf","StopPoint:OCETrain TER-85000109"),
 }
 CHAINS, ROLES, CONNECTIONS = {}, {}, {}
