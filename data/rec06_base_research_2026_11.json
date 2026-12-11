@@ -15644,6 +15644,35 @@
       "valid_for_2027": false,
       "return_verified": false,
       "notes": "DATA59: Sunday official SNCF and IDFM line 4 GTFS samples, with BreizhGo 507 for Dinan. Selected earlier bus to Rennes and later metro for >=30 min editorial interchange margins. Distinct Paris Montparnasse, Est and Nord terminals, operator-confirmed access, no published transfer minimum or operational guarantee. No fare, frequency, general minimum or 2027 guarantee."
+    },
+    {
+      "base_id": "saumur",
+      "destination_id": "arras",
+      "direction_scope": "destination_to_base",
+      "mode": "multimodal",
+      "kind": "official_composed_multimodal_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 405,
+      "duration_seconds": 24300,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "checked_at": "2026-12-11",
+      "service_date": "2026-12-20",
+      "origin_station": "Saumur",
+      "destination_station": "Arras",
+      "composition_id": "data59-multimodal-saumur-arras-2026-12-20",
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "15:55:00",
+        "arrival_local": "22:40:00",
+        "duration_min": 405,
+        "transfers": 3
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA59 final source scan SNCF run 48835788163 artifact 16551317457, IDFM artifact 16550012758 and prior TGV 7295. IC 4406, TGV 8318, metro 4 and TGV 7295, 60 min at same reviewed Saint-Pierre-des-Corps station, >=30 min at Paris terminals. Later TGV chosen to maintain editorial transfer margin, not fastest itinerary or published minimum. No fare, operation, frequency or 2027 guarantee."
     }
   ],
   "housing": [

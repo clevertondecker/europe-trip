@@ -8,7 +8,7 @@ class Data59MultimodalTest(unittest.TestCase):
     def test_chains(self):
         rows=load_rec06()["by_pair"]
         for key,minutes in [(("dinan","reims"),340),(("dinan","arras"),366),
-                            (("saint_malo","reims"),272),(("saint_malo","arras"),298)]:
+                            (("saint_malo","reims"),272),(("saint_malo","arras"),298),(("saumur","arras"),405)]:
             row=rows[key]
             self.assertEqual(row["duration_min"],minutes)
             d=validate_multimodal_composition(row)
@@ -16,7 +16,7 @@ class Data59MultimodalTest(unittest.TestCase):
             self.assertFalse(d["independent_crosscheck"])
             self.assertTrue(all(c["wait_seconds"]>=1800 for c in d["connections"]))
             self.assertEqual([l["mode"] for l in d["legs"]],["bus","rail","subway","rail"]
-                             if key[0]=="dinan" else ["rail","subway","rail"])
+                             if key[0]=="dinan" else ["rail","rail","subway","rail"] if key[0]=="saumur" else ["rail","subway","rail"])
             self.assertNotIn(key,without_data59(rows))
             for field,value in [("duration_min",minutes+1),("valid_for_2027",True),("return_verified",True),
                                 ("direction_scope","base_to_destination")]:

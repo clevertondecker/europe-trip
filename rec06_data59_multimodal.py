@@ -8,6 +8,8 @@ from rec06_data59_gtfs import DAY, CHECKED, FEEDS as RAIL_FEEDS
 
 FEEDS = {
     "sncf": RAIL_FEEDS["sncf"],
+    "sncf_final": ("https://transport.data.gouv.fr/datasets/horaires-sncf",
+                   RAIL_FEEDS["sncf"][1],48835788163,16551317457),
     "idfm": ("https://transport.data.gouv.fr/resources/80921",
              "5dde129c154fc0f94e47c5378d28cf60a66d388bde747abd3205196d0699f821",
              48834760780,16550012758),
@@ -29,6 +31,12 @@ STOPS.update({
     ("idfm","IDFM:463183"):("Gare du Nord","IDFM:71410","paris_nord"),
     ("breizhgo","40002"):("Place /Duclos","","dinan"),
     ("breizhgo","23834$3"):("Gare routière","","rennes"),
+})
+STOPS.update({
+    ("sncf_final","StopPoint:OCEINTERCITES-87487603"):("Saumur","StopArea:OCE87487603","saumur"),
+    ("sncf_final","StopPoint:OCEINTERCITES-87571240"):("Saint-Pierre-des-Corps","StopArea:OCE87571240","saint_pierre_des_corps"),
+    ("sncf_final","StopPoint:OCETGV INOUI-87571240"):("Saint-Pierre-des-Corps","StopArea:OCE87571240","saint_pierre_des_corps"),
+    ("sncf_final","StopPoint:OCETGV INOUI-87391003"):STOPS["sncf","StopPoint:OCETGV INOUI-87391003"],
 })
 def cap(feed,service,trip,route,agency,kind,calendar,origin,dest):
     source,digest,run,artifact=FEEDS[feed]
@@ -84,6 +92,28 @@ ACCESS={
     ("idfm","IDFM:463183","sncf","StopPoint:OCETGV INOUI-87271007"):
       ("paris_nord","https://www.garesetconnexions.sncf/fr/gares-services/paris-gare-du-nord/intermodalites"),
 }
+CAPTURES.update({
+    "data59-m08":cap("sncf_final","Intercités 4406",
+        "OCESN4406F1187_F:IC:FR:Line::8ba8a419-03e7-45ba-aef8-33b50dc5179b::87481002:87722025:12:2140:20270214",
+        "FR:Line::8ba8a419-03e7-45ba-aef8-33b50dc5179b:","1187","2",("000881",None,None,None,(("20261220","1"),)),
+        ("StopPoint:OCEINTERCITES-87487603",2,"15:55:00","0","0"),
+        ("StopPoint:OCEINTERCITES-87571240",3,"16:30:00","0","0")),
+    "data59-m09":cap("sncf_final","TGV INOUI 8318",
+        "OCESN8318F1187_F:OUI:FR:Line::B5CF3630-53A0-4E1C-BF67-9B0EC6B69C5E::87571000:87391003:4:1836:20270529",
+        "FR:Line::B5CF3630-53A0-4E1C-BF67-9B0EC6B69C5E:","1187","2",("005171",None,None,None,(("20261220","1"),)),
+        ("StopPoint:OCETGV INOUI-87571240",1,"17:30:00","0","0"),
+        ("StopPoint:OCETGV INOUI-87391003",3,"18:36:00","1","0")),
+    "data59-m10":cap("idfm","Métro 4","IDFM:RATP:COU_RATP_04DIHOGGAR_2026_Bagl01Clig07-22",
+        "IDFM:C01374","IDFM:Operator_100","1",("IDFM:100015","20261213","20270103","0000001",()),
+        ("IDFM:462996",9,"19:07:34","0","0"),("IDFM:463183",23,"19:24:20","0","0")),
+})
+CHAINS["saumur","arras"]=("data59-m08","data59-m09","data59-m10","data59-m07")
+ACCESS.update({
+    ("sncf_final","StopPoint:OCEINTERCITES-87571240","sncf_final","StopPoint:OCETGV INOUI-87571240"):
+        ("saint_pierre_des_corps",FEEDS["sncf_final"][0]),
+    ("sncf_final","StopPoint:OCETGV INOUI-87391003","idfm","IDFM:462996"):
+        ACCESS["sncf","StopPoint:OCETGV INOUI-87391003","idfm","IDFM:462996"],
+})
 def composition_id(a,b):
     return f"data59-multimodal-{a}-{b}-{DAY}"
 
@@ -99,7 +129,7 @@ def seconds(clock):
 def leg(cid):
     c=CAPTURES[cid]
     f=c["feed"];a,b=c["origin"],c["destination"];day=date.fromisoformat(DAY)
-    if f=="sncf":
+    if f in ("sncf","sncf_final"):
         # The shared rail validator accepts minute-exact clocks only. The
         # retained SNCF clocks are second-exact with zero seconds; do not round.
         require(a[2].endswith(":00") and b[2].endswith(":00"))
@@ -137,7 +167,7 @@ def validate_multimodal(row):
                     "connection_review","capture_origin","weekday_sample")))
         legs=[leg(cid) for cid in ids]
         require([l["mode"] for l in legs]==(["bus","rail","subway","rail"]
-                if key[0]=="dinan" else ["rail","subway","rail"]))
+                if key[0]=="dinan" else ["rail","rail","subway","rail"] if key[0]=="saumur" else ["rail","subway","rail"]))
         links=[]
         for a,b in zip(legs,legs[1:]):
             l,r=CAPTURES[a["capture_id"]],CAPTURES[b["capture_id"]]
