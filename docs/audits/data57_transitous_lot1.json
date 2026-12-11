@@ -1,0 +1,570 @@
+{
+  "schema_version": 1,
+  "source": "https://api.transitous.org/api/v6/plan",
+  "attribution": [
+    "https://transitous.org/sources/",
+    "https://www.openstreetmap.org/copyright"
+  ],
+  "zip_name": "data57-transitous-lote1-20261211-111334-69080.zip",
+  "zip_sha256": "d165d8ab7a40c591364fc850b5aa0bac49f520edccef4105b7251bef331698fb",
+  "service_date": "2026-12-20",
+  "timezone": "Europe/Paris",
+  "minimum_transfer_minutes": 20,
+  "valid_for_2027": false,
+  "promotion_count": 0,
+  "selection": "Selected Transitous candidates, elapsed first boarding to last alighting, no general minimum; original ZIP externally retained.",
+  "candidates": [
+    {
+      "origin": "saint_louis",
+      "destination": "lorrach",
+      "index": 2,
+      "sha256": "b45a7fa7d8da95c829a99d0e36eceef434953d658340ab34d1405942b51de559",
+      "minutes": 56,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96209",
+          "from": "Saint-Louis",
+          "to": "Basel SBB",
+          "departure": "09:01",
+          "arrival": "09:08"
+        },
+        {
+          "mode": "SUBURBAN",
+          "service": "087818",
+          "from": "Basel SBB",
+          "to": "Lörrach Hauptbahnhof",
+          "departure": "09:35",
+          "arrival": "09:57"
+        }
+      ]
+    },
+    {
+      "origin": "selestat",
+      "destination": "lorrach",
+      "index": 4,
+      "sha256": "9fe818f01e9b0817bd4bf7ce06f9b0de8147e49fe05f68043fbe7901b6eb9f29",
+      "minutes": 105,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96223",
+          "from": "Sélestat",
+          "to": "Basel SBB",
+          "departure": "15:12",
+          "arrival": "16:08"
+        },
+        {
+          "mode": "SUBURBAN",
+          "service": "87846",
+          "from": "Basel SBB",
+          "to": "Lörrach Hbf",
+          "departure": "16:35",
+          "arrival": "16:57"
+        }
+      ]
+    },
+    {
+      "origin": "saverne",
+      "destination": "lorrach",
+      "index": 3,
+      "sha256": "7bc69070f4a64c1451c649211a62b5912e1ef5c85d070b42c48e11ec8b0e0e7b",
+      "minutes": 190,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "830327",
+          "from": "Saverne",
+          "to": "Strasbourg",
+          "departure": "13:47",
+          "arrival": "14:12"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96223",
+          "from": "Strasbourg",
+          "to": "Basel SBB",
+          "departure": "14:51",
+          "arrival": "16:08"
+        },
+        {
+          "mode": "SUBURBAN",
+          "service": "87846",
+          "from": "Basel SBB",
+          "to": "Lörrach Hbf",
+          "departure": "16:35",
+          "arrival": "16:57"
+        }
+      ]
+    },
+    {
+      "origin": "lorrach",
+      "destination": "saint_louis",
+      "index": 1,
+      "sha256": "95c63357bb87931ea02167dfa55705d408e2375f4cfdeeec1282e396e5eece48",
+      "minutes": 57,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "SUBURBAN",
+          "service": "087847",
+          "from": "Lörrach Hauptbahnhof",
+          "to": "Basel SBB",
+          "departure": "17:02",
+          "arrival": "17:24"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96236",
+          "from": "Basel SBB",
+          "to": "Saint-Louis",
+          "departure": "17:51",
+          "arrival": "17:59"
+        }
+      ]
+    },
+    {
+      "origin": "thionville",
+      "destination": "esch",
+      "index": 4,
+      "sha256": "08ae5fbd9fcd42ff44ea046f701946c750aecd6d88e2a16d9415e323e069de3f",
+      "minutes": 59,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "88509",
+          "from": "Thionville",
+          "to": "Bettembourg",
+          "departure": "12:58",
+          "arrival": "13:10"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "06763",
+          "from": "Bettembourg, Gare",
+          "to": "Esch-sur-Alzette, Gare",
+          "departure": "13:46",
+          "arrival": "13:57"
+        }
+      ]
+    },
+    {
+      "origin": "metz",
+      "destination": "esch",
+      "index": 4,
+      "sha256": "3caab5fbd6144e9750dc7f03d7f8cad0be49ed3ff59bb3ae64f5d49c7f4ccfd6",
+      "minutes": 111,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "BUS",
+          "service": "MB",
+          "from": "MOYEN PONT",
+          "to": "REPUBLIQUE",
+          "departure": "12:06",
+          "arrival": "12:08"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "88509",
+          "from": "Metz",
+          "to": "Bettembourg",
+          "departure": "12:33",
+          "arrival": "13:10"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "06763",
+          "from": "Bettembourg, Gare",
+          "to": "Esch-sur-Alzette, Gare",
+          "departure": "13:46",
+          "arrival": "13:57"
+        }
+      ]
+    },
+    {
+      "origin": "arlon",
+      "destination": "esch",
+      "index": 0,
+      "sha256": "19e71406ce95efba79f5ed261eec129f355428ec7be552de3dfa704d0411cb2f",
+      "minutes": 118,
+      "status": "data56_overlap",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "04604",
+          "from": "Arlon, Gare",
+          "to": "Luxembourg, Gare Centrale",
+          "departure": "07:29",
+          "arrival": "07:49"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "06709",
+          "from": "Luxembourg, Gare Centrale",
+          "to": "Esch-sur-Alzette, Gare",
+          "departure": "09:00",
+          "arrival": "09:27"
+        }
+      ]
+    },
+    {
+      "origin": "esch",
+      "destination": "thionville",
+      "index": 0,
+      "sha256": "9e4511009b3ef2d953074d6ac5e929608444b6d7209d6e04acd8431c48dbf6eb",
+      "minutes": 61,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "06791",
+          "from": "Esch-sur-Alzette, Gare",
+          "to": "Bettembourg, Gare",
+          "departure": "16:02",
+          "arrival": "16:14"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "88531",
+          "from": "Bettembourg, Gare",
+          "to": "Thionville, Gare",
+          "departure": "16:51",
+          "arrival": "17:03"
+        }
+      ]
+    },
+    {
+      "origin": "thionville",
+      "destination": "arlon",
+      "index": 3,
+      "sha256": "c19c83073401d5a1396e633a73ca4dc3f802266df2859d04f0f6be578c85553a",
+      "minutes": 61,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "02814",
+          "from": "Thionville, Gare",
+          "to": "Luxembourg, Gare Centrale",
+          "departure": "12:30",
+          "arrival": "12:51"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "2136",
+          "from": "Luxembourg (LU)",
+          "to": "Arlon",
+          "departure": "13:11",
+          "arrival": "13:31"
+        }
+      ]
+    },
+    {
+      "origin": "trier",
+      "destination": "arlon",
+      "index": 0,
+      "sha256": "213828fbb3f87b334e211111b01f6de796beaed77b0e1bd7220e732d42bd7561",
+      "minutes": 115,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "05100",
+          "from": "Trier, Hauptbahnhof",
+          "to": "Luxembourg, Gare Centrale",
+          "departure": "07:36",
+          "arrival": "08:23"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "2132",
+          "from": "Luxembourg (LU)",
+          "to": "Arlon",
+          "departure": "09:11",
+          "arrival": "09:31"
+        }
+      ]
+    },
+    {
+      "origin": "liege",
+      "destination": "namur",
+      "index": 1,
+      "sha256": "ed7f7670b3d692056f3c203f9a29e58f1ef9d63db561a361912522da89ea9507",
+      "minutes": 58,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "3830",
+          "from": "Liège-Saint-Lambert",
+          "to": "Namur",
+          "departure": "07:33",
+          "arrival": "08:31"
+        }
+      ]
+    },
+    {
+      "origin": "namur",
+      "destination": "liege",
+      "index": 0,
+      "sha256": "55a66a8bee80515350e0237d6619d04159350aa31532b29260baa2c24b400779",
+      "minutes": 58,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "3813",
+          "from": "Namur",
+          "to": "Liège-Saint-Lambert",
+          "departure": "15:28",
+          "arrival": "16:26"
+        }
+      ]
+    },
+    {
+      "origin": "reims",
+      "destination": "epernay",
+      "index": 0,
+      "sha256": "daaad28169f6fe767858bcd2cf5ff5aeb20a5c5ee24911d414aabb8af9466e8c",
+      "minutes": 34,
+      "status": "existing_reference_review",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "839916",
+          "from": "Reims",
+          "to": "Épernay",
+          "departure": "09:19",
+          "arrival": "09:53"
+        }
+      ]
+    },
+    {
+      "origin": "saint_louis",
+      "destination": "lucerne",
+      "index": 0,
+      "sha256": "237aaa961d25970be76ecacf322a0f7260ccd947b0a05ce8feff6bbbfbedc3c7",
+      "minutes": 94,
+      "status": "data56_overlap",
+      "legs": [
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96267",
+          "from": "Saint-Louis (Haut-Rhin)",
+          "to": "Basel SBB",
+          "departure": "07:31",
+          "arrival": "07:38"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "2315",
+          "from": "Basel SBB",
+          "to": "Luzern",
+          "departure": "08:04",
+          "arrival": "09:05"
+        }
+      ]
+    },
+    {
+      "origin": "lorrach",
+      "destination": "lucerne",
+      "index": 0,
+      "sha256": "d4b9b47bee6da824fb9bd0638641cdd6c8648dcdb8ba2ed918e51d4241ffa9ec",
+      "minutes": 123,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "SUBURBAN",
+          "service": "087811",
+          "from": "Lörrach Hauptbahnhof",
+          "to": "Basel SBB",
+          "departure": "08:02",
+          "arrival": "08:24"
+        },
+        {
+          "mode": "LONG_DISTANCE",
+          "service": "667",
+          "from": "Basel SBB",
+          "to": "Luzern",
+          "departure": "09:04",
+          "arrival": "10:05"
+        }
+      ]
+    },
+    {
+      "origin": "lucerne",
+      "destination": "saint_louis",
+      "index": 1,
+      "sha256": "5720e6c42c2e29a637fe031859c022bdd383dfc90a23325c6fb33bc0a7cc1fc4",
+      "minutes": 95,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "LONG_DISTANCE",
+          "service": "680",
+          "from": "Luzern",
+          "to": "Basel SBB",
+          "departure": "15:54",
+          "arrival": "16:55"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "96234",
+          "from": "Basel SBB",
+          "to": "Saint-Louis",
+          "departure": "17:21",
+          "arrival": "17:29"
+        }
+      ]
+    },
+    {
+      "origin": "angers",
+      "destination": "arras",
+      "index": 2,
+      "sha256": "b19c7cc9a94db355daa30ea47df6078eb323f2ae827f8b0db1af32c0c055134f",
+      "minutes": 229,
+      "status": "existing_reference_review",
+      "legs": [
+        {
+          "mode": "TRAM",
+          "service": "C",
+          "from": "Doutre-Maine",
+          "to": "Foch-Maison Bleue",
+          "departure": "10:51",
+          "arrival": "10:57"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "7622",
+          "from": "Angers Saint-Laud",
+          "to": "Massy TGV",
+          "departure": "11:18",
+          "arrival": "12:35"
+        },
+        {
+          "mode": "REGIONAL_RAIL",
+          "service": "EPAU33",
+          "from": "Massy - Palaiseau",
+          "to": "Gare du Nord",
+          "departure": "13:01",
+          "arrival": "13:29"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "7371",
+          "from": "Paris Gare du Nord",
+          "to": "Arras",
+          "departure": "13:51",
+          "arrival": "14:40"
+        }
+      ]
+    },
+    {
+      "origin": "angers",
+      "destination": "dijon",
+      "index": 3,
+      "sha256": "61a97852fec789c610d2a14c8dd091ab8b9c6a2484e98ff5caccb3f61ff19ccc",
+      "minutes": 301,
+      "status": "existing_reference_review",
+      "legs": [
+        {
+          "mode": "BUS",
+          "service": "2",
+          "from": "Bichon",
+          "to": "Château",
+          "departure": "09:17",
+          "arrival": "09:23"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "8912",
+          "from": "Angers Saint-Laud",
+          "to": "Paris Montparnasse Hall 1 - 2",
+          "departure": "09:44",
+          "arrival": "11:09"
+        },
+        {
+          "mode": "BUS",
+          "service": "50552569",
+          "from": "Montparnasse 2 - Gare TGV",
+          "to": "Gare d'Austerlitz",
+          "departure": "11:32",
+          "arrival": "11:58"
+        },
+        {
+          "mode": "HIGHSPEED_RAIL",
+          "service": "9213",
+          "from": "Paris Gare de Lyon Hall 1 - 2",
+          "to": "Dijon",
+          "departure": "12:22",
+          "arrival": "13:57"
+        },
+        {
+          "mode": "BUS",
+          "service": "L9",
+          "from": "De Brosses",
+          "to": "Bossuet",
+          "departure": "14:17",
+          "arrival": "14:18"
+        }
+      ]
+    },
+    {
+      "origin": "freiburg",
+      "destination": "lorrach",
+      "index": 0,
+      "sha256": "35e4fa0223d40dd3d702be66c1755c660550955116d59cd782fed1a6eeef2a8d",
+      "minutes": 95,
+      "status": "data56_overlap",
+      "legs": [
+        {
+          "mode": "LONG_DISTANCE",
+          "service": "458",
+          "from": "Freiburg(Breisgau) Hbf",
+          "to": "Basel Bad Bf",
+          "departure": "07:22",
+          "arrival": "07:54"
+        },
+        {
+          "mode": "SUBURBAN",
+          "service": "087814",
+          "from": "Basel Bad Bf",
+          "to": "Lörrach Hauptbahnhof",
+          "departure": "08:47",
+          "arrival": "08:57"
+        }
+      ]
+    },
+    {
+      "origin": "lorrach",
+      "destination": "freiburg",
+      "index": 1,
+      "sha256": "91a90d2b77b606e498f9ee626f314d829740c8d5d66e6dd034ce07af20faf89c",
+      "minutes": 82,
+      "status": "candidate_only",
+      "legs": [
+        {
+          "mode": "SUBURBAN",
+          "service": "087843",
+          "from": "Lörrach Hauptbahnhof",
+          "to": "Basel Bad Bf",
+          "departure": "16:02",
+          "arrival": "16:13"
+        },
+        {
+          "mode": "LONG_DISTANCE",
+          "service": "70",
+          "from": "Basel Bad Bf",
+          "to": "Freiburg(Breisgau) Hbf",
+          "departure": "16:56",
+          "arrival": "17:24"
+        }
+      ]
+    }
+  ]
+}
