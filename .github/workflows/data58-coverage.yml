@@ -8,6 +8,8 @@ on:
       - 'data/rec06_data58_reviewed_gtfs_2026_12.json'
       - 'data/rec06_base_research_2026_11.json'
       - 'tests/test_data58_reviewed_gtfs.py'
+      - 'rec06_data58_multimodal.py'
+      - 'tests/test_data58_multimodal.py'
 permissions:
   contents: read
 jobs:
@@ -27,7 +29,7 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install -r candidate/requirements.txt
       - run: |
-          (cd candidate && python -m unittest discover -s tests -p test_data58_reviewed_gtfs.py)
+          (cd candidate && python -m unittest discover -s tests -p 'test_data58*.py')
           (cd baseline && python -m ux132_research_coverage_model > ../before.json)
           (cd candidate && python -m ux132_research_coverage_model > ../after.json)
           python candidate/tools/data57_coverage_compare.py before.json after.json --output delta.json

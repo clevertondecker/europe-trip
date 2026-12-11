@@ -146,6 +146,9 @@ def validate_capture(c, day):
 
 def validate_multimodal_composition(row):
     """Explicit documentary chains; round up display minutes."""
+    if str(row.get("composition_id", "")).startswith("data58-multimodal-"):
+        from rec06_data58_multimodal import validate_multimodal
+        return validate_multimodal(row)
     if str(row.get("composition_id", "")).startswith("data55-final-multimodal-"):
         from rec06_data55_final import validate_multimodal
         return validate_multimodal(row)

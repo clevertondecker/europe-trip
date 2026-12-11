@@ -71,11 +71,14 @@ def without_data57(rows):
 def without_data58(rows):
     """Exclude only registered DATA58 additions from frozen historical views."""
     from rec06_data58_gtfs import CHAINS, composition_id
+    from rec06_data58_multimodal import CHAINS as MULTI, composition_id as multi_id
     from directed_outing_evidence_model import pair
     def admitted(key, row):
         original = row["base_id"], row["destination_id"]
-        return (original in CHAINS and pair(*key) == pair(*original)
-                and row.get("composition_id") == composition_id(*original))
+        cid = row.get("composition_id")
+        return (pair(*key) == pair(*original)
+                and ((original in CHAINS and cid == composition_id(*original))
+                     or (original in MULTI and cid == multi_id(*original))))
     return {key: row for key, row in rows.items() if not admitted(key, row)}
 
 
