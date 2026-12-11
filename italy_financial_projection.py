@@ -8,9 +8,10 @@ from decimal import Decimal, ROUND_HALF_UP
 import re
 
 from financial_adoption_model import italy_financial_scope
-from italy_housing_model import (load_italy_housing, stay_reference, food_profile_components,
-                                 comparison_calendar_conflicts)
-from italy_honeymoon_model import load_honeymoon, ticket_sample, AIRPORT_TICKET_IDS, UNITS
+from italy_housing_model import (load_italy_housing, validate_italy_housing, stay_reference,
+                                 food_profile_components, comparison_calendar_conflicts)
+from italy_honeymoon_model import (load_honeymoon, validate_honeymoon, ticket_sample,
+                                   AIRPORT_TICKET_IDS, UNITS)
 from money_units import amount
 from unified_budget import ITALY_ESTIMATE_LABELS, normalize_italy_estimate
 
@@ -29,11 +30,15 @@ def _period_matches(offer,start,nights):
     end=start+timedelta(days=nights-1)
     status=offer["status"]
     first,last=offer["period_start"],offer["period_end"]
+    if status not in ("published_2027_season","historical_september","seasonal_undated"):
+        return False
     if first and last:
         a,b=date.fromisoformat(first),date.fromisoformat(last)
         if status=="historical_september":
+            if start.year!=end.year or a.year!=b.year:
+                return False
             try:
-                return a<=start.replace(year=a.year)<=end.replace(year=b.year)<=b
+                return a<=start.replace(year=a.year)<=end.replace(year=a.year)<=b
             except ValueError:
                 return False
         return a<=start<=end<=b
@@ -84,11 +89,13 @@ def select_lodging(housing,city,start,nights):
     """
     candidates=lodging_candidates(housing,city,start,nights)
     alternatives=[f'{prop["name"]} ({o["id"]}): €{o["nightly_eur_min"]}–{o["nightly_eur_max"]}/noite'
-                  f' · {o["period"]} · café: {o["breakfast"]}' for prop,o,_ in candidates]
+                  f' · {o["period"]} · café: {o["breakfast"]} · {o.get("source_url",prop["source_url"])}'
+                  for prop,o,_ in candidates]
     if not candidates:
         return None,"Sem oferta de casal compatível com cidade, banheiro e janela."
     signatures=[(p["id"],o["room"],o["nightly_eur_min"],o["nightly_eur_max"],
-                 o["breakfast"],o["tax"],o["mandatory_fees"],o["conditions"],o["cancellation"])
+                 o["breakfast"],o["tax"],o["mandatory_fees"],o["conditions"],o["cancellation"],
+                 o["min_nights"],o["status"],o["period"],o["period_start"],o["period_end"])
                 for p,o,_ in candidates]
     if (any(s!=signatures[0] for s in signatures)
             or candidates[0][1]["nightly_eur_min"]!=candidates[0][1]["nightly_eur_max"]):
@@ -132,6 +139,39 @@ def _ticket_period_matches(price,start,end):
     return price["status"].startswith("operator_published_")
 
 
+def _tax_period(tax,start,nights):
+    """Current validity or explicitly labelled previous-season reference."""
+    end=start+timedelta(days=nights-1)
+    first,last=(date.fromisoformat(tax[k]) if tax.get(k) else None
+                for k in ("effective_from","effective_to"))
+    if first and start<first:
+        return None
+    if last and end>last:
+        if (first and first.year==last.year==2026 and start.year==end.year==2027
+                and first<=start.replace(year=2026)<=end.replace(year=2026)<=last):
+            return "Referência histórica 2026; regra de 2027 não confirmada"
+        return None
+    return "Vigência publicada; revalidar regra e incidência em 2027"
+
+
+def _ticket_window(price,visits,start,end,counts):
+    # Exact visit dates are authoritative. Where no date is selected use the
+    # entire stage rather than invent a day or a timetable.
+    ref=price["id"]
+    mapped={"colosseum_forum":"italy_rome__1","vatican_online":"italy_rome__2",
+            "pantheon":"italy_rome__3","pompeii_express":"italy_pompeii__1"}
+    candidates=[v for v in visits if (mapped.get(ref) in v["attractions"] if ref in mapped
+                else v["destination_id"]=="italy_capri" if ref.endswith("_capri_rt") or ref=="capri_landing"
+                else False)]
+    if len(candidates)==1 and candidates[0].get("exact_date"):
+        day=date.fromisoformat(candidates[0]["exact_date"])
+        return day,day
+    if ref in {"rome_salerno","salerno_maiori","salerno_minori","salerno_amalfi"}:
+        day=start+timedelta(days=counts[0])
+        return day,day
+    return start,end
+
+
 def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
     """Resolve compatible references only; leave missing costs explicit."""
     fx=amount(eur_fx,strictly_positive=True)
@@ -141,14 +181,24 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
     days=plan["italy_days"]
     visits=[v for v in plan.get("flexible_visits",[]) if v["stage"]=="Itália"]
     counts=[snapshot[k+"_nights"] for k in ("rome","coast","naples")]
-    if (snapshot["days"]!=days or sum(counts)!=days-1
+    if (any(type(n) is not int for n in counts) or snapshot["days"]!=days or sum(counts)!=days-1
             or counts[0]<1 or counts[1]<1 or counts[2]<0):
         return _empty(plan,"Distribuição italiana incompatível com a duração ativa.")
     if comparison_calendar_conflicts(snapshot,visits,plan["departure_date"]):
         return _empty(plan,"Conflito de calendário italiano; revise a distribuição/visitas.")
     try:
-        housing=load_italy_housing() if housing is None else housing
-        honeymoon=load_honeymoon() if honeymoon is None else honeymoon
+        if housing is None:
+            housing=load_italy_housing()
+        else:
+            validate_italy_housing(housing)
+        if honeymoon is None:
+            honeymoon=load_honeymoon()
+        else:
+            validate_honeymoon(honeymoon)
+        if (snapshot["variant"] not in {s["id"] for s in honeymoon["scenarios"]}
+                or snapshot["coast_base_proposed"] not in {b["id"] for b in honeymoon["coast_bases"]}
+                or not {"economy","balanced","comfortable"}<={p["id"] for p in housing["food_profiles"]}):
+            raise ValueError("Catálogo incompatível com a proposta")
     except (OSError,ValueError,KeyError,TypeError):
         return _empty(plan,"Catálogo público de evidências indisponível ou inválido.")
     start=date.fromisoformat(plan["departure_date"])
@@ -180,11 +230,12 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
             elif offer["breakfast"]=="unknown":
                 breakfast_unknown=True
             tax=offer["tax"]
-            if ref["tax_reference_eur"] is not None and tax["per_person_night_eur"]>0:
+            tax_period=_tax_period(tax,cursor,nights) if tax is not None else None
+            if ref["tax_reference_eur"] is not None and tax_period and tax["per_person_night_eur"]>0:
                 charged=min(nights,tax["max_nights"]) if tax["max_nights"] is not None else nights
                 rows["taxes"].append(_entry(offer["id"]+":tax",tax["source_url"],tax["checked_at"],
                     "person_night",tax["per_person_night_eur"],2*charged,fx,
-                    tax.get("effective_from"),tax["status"]))
+                    {"start":tax.get("effective_from"),"end":tax.get("effective_to")},tax["status"]+" · "+tax_period))
             else:
                 taxes_notes.append(city+": taxa turística não quantificada.")
             # ITA03 fees are per-stay explicit values, not assumed zero.
@@ -196,8 +247,8 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
                         "couple_stay",value,1,fx,offer["period"],offer["conditions"]))
         cursor+=timedelta(days=nights)
 
-    # The chosen itinerary variant is the explicit profile; existing ITA03
-    # editorial meals are not a price average. Breakfasts paid by the selected
+    # The itinerary style maps to an editorial consumption assumption, not a
+    # confirmed food preference or a price average. Breakfasts paid by the selected
     # room reference are deducted once, even if unrelated mandatory fees remain.
     profile_id={"economy":"economy","balanced":"balanced","experience":"comfortable"}[snapshot["variant"]]
     profile=next(x for x in housing["food_profiles"] if x["id"]==profile_id)
@@ -250,7 +301,8 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
         p=prices[item["id"]]
         if p["id"] in AIRPORT_TICKET_IDS:
             continue
-        if not _ticket_period_matches(p,start,end) or p["unit"]=="person_each_way":
+        ticket_start,ticket_end=_ticket_window(p,visits,start,end,counts)
+        if not _ticket_period_matches(p,ticket_start,ticket_end) or p["unit"]=="person_each_way":
             pending=p["id"]+": preço desde, período incompatível ou retorno não confirmado."
             (taxes_ticket_pending if p["category"]=="tax" else ticket_pending).append(pending)
             continue
@@ -301,7 +353,7 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
     if any(activity_index.get(a,{}).get("details",{}).get("category")=="Praia" for a in selected):
         other_notes.append("Equipamento de praia: referência municipal de Maiori 2025 é contextual; não inferir quantidade nem contratar serviço.")
     if not selected:
-        attraction_component=_not_selected("Nenhuma experiência com ingresso selecionada; não representa custo zero da etapa.")
+        attraction_component=_not_selected("Nenhuma experiência selecionada; não representa custo zero da etapa.")
     else:
         attraction_component=_component(rows["attractions"],"Acessos/ingressos selecionados; "
             +("; ".join(activity_pending) if activity_pending else "revalidar condições e disponibilidade"),
@@ -311,7 +363,7 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
         "lodging":_component(rows["lodging"],"; ".join(lodging_choices+lodging_notes)+
             " · Sem confirmação de disponibilidade 2027; taxas separadas.",
             complete=not lodging_notes),
-        "food":_component(rows["food"],f"Perfil editorial {profile_id}; {included} cafés incluídos deduzidos."
+        "food":_component(rows["food"],f"Hipótese editorial {profile_id} vinculada ao estilo do roteiro; {included} cafés incluídos deduzidos."
             +(" Inclusão de outros cafés ainda desconhecida." if breakfast_unknown else ""),
             complete=not breakfast_unknown and all(v is not None for v in meals.values())),
         "intercity":_component(rows["intercity"],"Trechos entre hospedagens: "+"; ".join(transfer_notes)+". "+notes),

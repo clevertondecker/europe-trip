@@ -140,3 +140,44 @@ class ItalyProjectionTests(unittest.TestCase):
         self.assertIsNone(rows["attractions"]["amount_brl"])
         self.assertIn("Sotto i Limoni",rows["attractions"]["reason"])
         self.assertIn("pôr do sol",rows["attractions"]["reason"])
+
+
+    def test_injected_catalogues_validate_and_keep_unknown(self):
+        p=plan_for()
+        housing=load_italy_housing()
+        housing["properties"][0]["offers"][0]["nightly_eur_min"]=-1
+        self.assertEqual(researched_italy_estimate(p,6.3,housing=housing)["coverage"],"unknown")
+        honeymoon=load_honeymoon()
+        honeymoon["prices"].append(deepcopy(honeymoon["prices"][0]))
+        self.assertEqual(researched_italy_estimate(p,6.3,honeymoon=honeymoon)["coverage"],"unknown")
+
+    def test_exact_date_qualifies_ticket_not_whole_stage(self):
+        from italy_financial_projection import _ticket_window,_ticket_period_matches
+        from datetime import date
+        price=next(x for x in load_honeymoon()["prices"] if x["id"]=="capri_landing")
+        start,end=date(2027,3,29),date(2027,4,7)
+        visits=[{"destination_id":"italy_capri","attractions":[],"exact_date":"2027-04-03"}]
+        self.assertFalse(_ticket_period_matches(price,start,end))
+        self.assertTrue(_ticket_period_matches(price,*_ticket_window(price,visits,start,end,[4,5,0])))
+        visits[0]["exact_date"]="2027-03-31"
+        self.assertFalse(_ticket_period_matches(price,*_ticket_window(price,visits,start,end,[4,5,0])))
+
+    def test_tax_reference_expiration_and_historical_scope(self):
+        from italy_financial_projection import _tax_period
+        tax={"effective_from":"2026-01-01","effective_to":"2026-12-31"}
+        self.assertIn("histórica",_tax_period(tax,date(2027,9,13),5))
+        self.assertIsNone(_tax_period(tax,date(2028,9,13),5))
+        self.assertIsNone(_tax_period({"effective_from":"2027-10-01","effective_to":None},
+                                      date(2027,9,13),5))
+
+    def test_non_equivalent_conditions_prevent_stable_id_tiebreak(self):
+        housing=load_italy_housing()
+        prop=next(p for p in housing["properties"] if p["id"]=="eden_cusmano")
+        other=deepcopy(prop["offers"][0])
+        other["id"]="eden_cusmano_other"
+        other["min_nights"]=2
+        prop["offers"].append(other)
+        choice,reason=select_lodging(housing,"rome",date(2027,9,9),4)
+        self.assertIsNone(choice)
+        self.assertIn(other["id"],reason)
+        self.assertIn(prop["source_url"],reason)
