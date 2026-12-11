@@ -111,6 +111,23 @@ def select_lodging(housing,city,start,nights):
     return candidates[0],"Referência pontual única/equivalente de quarto exclusivo para casal no período documentado."+context
 
 
+def select_honeymoon_lodging(housing,city,start,nights,variant):
+    """Editorial comfort reference, not a reservation or cheapest-rate rule."""
+    candidates=lodging_candidates(housing,city,start,nights)
+    preferred=[x for x in candidates if variant in x[1].get("honeymoon_fit",{}).get("variants",[])]
+    if variant!="economy" and preferred:
+        if len(preferred)!=1:
+            return None,"Múltiplas referências de conforto compatíveis; escolha ainda necessária."
+        prop,offer,ref=preferred[0]
+        return (prop,offer,ref),("Hipótese de planejamento para lua de mel: "+offer["honeymoon_fit"]["reason"]+
+            " · "+("Tabela indicativa, não preço exato para as datas." if offer.get("evidence_kind")=="indicative_tariff_table"
+                   else "Tarifa publicada, não cotação para as datas."))
+    choice,reason=select_lodging(housing,city,start,nights)
+    if variant!="economy":
+        reason+=" · Adequação ao conforto de lua de mel ainda não documentada; não tratar como orçamento completo."
+    return choice,reason
+
+
 def _entry(ref,source,checked,unit,unit_amount,quantity,fx,period,conditions):
     total=(amount(unit_amount)*amount(quantity)*fx).quantize(CENT,rounding=ROUND_HALF_UP)
     return {"reference_id":ref,"source_url":source,"checked_at":checked,"currency":"EUR",
@@ -222,7 +239,7 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
     for city,nights in zip(cities,counts):
         if not nights:
             continue
-        choice,reason=select_lodging(housing,city,cursor,nights)
+        choice,reason=select_honeymoon_lodging(housing,city,cursor,nights,snapshot["variant"])
         if choice is None:
             lodging_notes.append(f"{city}, {nights} noites: {reason}")
             taxes_notes.append(city+": hospedagem não escolhida; taxas pendentes.")
@@ -230,10 +247,12 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
         else:
             prop,offer,ref=choice
             lodging_choices.append(f"{city}: {prop['name']} ({nights} noites). "+reason)
-            if any(o.get("evidence_kind")=="indicative_tariff_table" for _,o,_ in
-                   lodging_candidates(housing,city,cursor,nights)):
-                lodging_notes.append(city+": referência pontual parcial; alternativas indicativas de conforto "
-                                     "não incluídas no subtotal. Revisar adequação ao perfil de lua de mel.")
+            if offer.get("evidence_kind")=="indicative_tariff_table":
+                lodging_notes.append(city+": tabela indicativa, valor exato e disponibilidade pendentes.")
+            if snapshot["variant"]!="economy" and snapshot["variant"] not in offer.get("honeymoon_fit",{}).get("variants",[]):
+                lodging_notes.append(city+": referência parcial; adequação ao padrão de conforto não documentada.")
+            if offer["status"]!="published_2027_season":
+                lodging_notes.append(city+": vigência de preço em 2027 pendente.")
             url=offer.get("source_url",prop["source_url"])
             rows["lodging"].append(_entry(offer["id"],url,prop["checked_at"],"couple_night",
                 offer["nightly_eur_min"],nights,fx,offer["period"],offer["conditions"]+" · "+reason))
