@@ -152,6 +152,11 @@ def validate_italy_housing(payload):
     for profile in payload["food_profiles"]:
         if profile["id"] in ids or any(_optional_amount(profile[k]) is None for k in FOOD_FIELDS):
             raise ValueError("Hipótese alimentar inválida")
+        if "basis_notes" in profile:
+            notes=profile["basis_notes"]
+            if (not isinstance(notes,dict) or set(notes)!=set(FOOD_FIELDS)
+                    or any(not isinstance(v,str) or not v.strip() for v in notes.values())):
+                raise ValueError("Fundamentação alimentar incompleta")
         ids.add(profile["id"])
 
 
