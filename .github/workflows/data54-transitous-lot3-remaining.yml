@@ -1,0 +1,31 @@
+name: DATA54 German and regional source review
+on:
+  push:
+    branches: [data54-logistics-coverage]
+    paths:
+      - 'tools/data54_transitous_lot3_remaining.py'
+      - '.github/workflows/data54-transitous-lot3-remaining.yml'
+permissions:
+  contents: read
+jobs:
+  retain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [germany_long, germany_regional, fluo_integrated]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Retain source rows (candidate only)
+        env:
+          FEED: ${{ matrix.feed }}
+        run: python -m tools.data54_transitous_lot3_remaining --feed "$FEED" --output "data54-lot3-remaining-$FEED.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data54-lot3-remaining-${{ matrix.feed }}
+          path: data54-lot3-remaining-${{ matrix.feed }}.json
+          if-no-files-found: error

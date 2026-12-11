@@ -3,6 +3,42 @@ from copy import deepcopy
 from rec08_economic_comparison_model import load_economic_sources
 from data52_research_manifest import is_data52_admission
 
+# Exact append-only DATA54 admissions; retain historical expectations.
+DATA54_PAIRS = {("annecy", "wengen"), ("belfort", "lauterbrunnen"),
+                ("wengen", "mulhouse"), ("wengen", "strasbourg"),
+                ("wengen", "selestat"), ("wengen", "saint_louis"),
+                ("trier", "interlaken"), ("baden_baden", "amsterdam"),
+                ("baden_baden", "lauterbrunnen"), ("nancy", "lauterbrunnen"),
+                ("lauterbrunnen", "colmar"), ("lauterbrunnen", "selestat"),
+                ("lauterbrunnen", "saint_louis"), ("karlsruhe", "wengen"),
+                ("dijon", "wengen"), ("offenburg", "lauterbrunnen"),
+                ("baden_baden", "wengen"), ("selestat", "lauterbrunnen"),
+                ("selestat", "wengen"), ("saint_louis", "wengen"), ("belfort", "wengen"), ("wengen", "metz"),
+                ("wengen", "thionville"), ("lauterbrunnen", "thionville"),
+                ("oeschinen", "thionville"),
+                ("haguenau", "lauterbrunnen"),
+                ("haguenau", "wengen"),
+                ("saverne", "lauterbrunnen"),
+                ("saverne", "wengen"),
+                ("dijon", "lauterbrunnen"),
+                ("lauterbrunnen", "haguenau"),
+                ("wengen", "haguenau"),
+                ("lauterbrunnen", "saverne"),
+                ("wengen", "saverne"), ("thionville", "lauterbrunnen"),
+                ("thionville", "wengen"), ("obernai", "selestat"), ("kehl", "lauterbrunnen"), ("kehl", "wengen"),
+                ("offenburg", "wengen"), ("karlsruhe", "lauterbrunnen"),
+                ("lauterbrunnen", "offenburg"), ("wengen", "offenburg")}
+
+
+def without_data54(rows):
+    return {key: row for key, row in rows.items() if key not in DATA54_PAIRS}
+
+
+def data53_sources(research):
+    sources = deepcopy(load_economic_sources(research))
+    sources["rec06"]["by_pair"] = without_data54(sources["rec06"]["by_pair"])
+    return sources
+
 def without_data52(rows):
     return {key: row for key, row in rows.items() if not is_data52_admission(row)}
 
@@ -17,7 +53,7 @@ DATA53_PAIRS = {("colmar", "wengen"), ("metz", "lauterbrunnen"),
 
 
 def data52_sources(research):
-    sources = deepcopy(load_economic_sources(research))
+    sources = data53_sources(research)
     rows = sources["rec06"]["by_pair"]
     sources["rec06"]["by_pair"] = {k: v for k, v in rows.items() if k not in DATA53_PAIRS}
     return sources

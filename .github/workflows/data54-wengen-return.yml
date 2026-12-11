@@ -1,0 +1,24 @@
+name: DATA54 Wengen return source review
+on:
+  push:
+    branches: [data54-logistics-coverage]
+    paths:
+      - 'tools/data54_wengen_return_rows.py'
+      - '.github/workflows/data54-wengen-return.yml'
+permissions:
+  contents: read
+jobs:
+  retain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data54_wengen_return_rows --output data54-wengen-source.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data54-wengen-source
+          path: data54-wengen-source.json
+          if-no-files-found: error

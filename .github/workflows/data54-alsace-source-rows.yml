@@ -1,0 +1,31 @@
+name: DATA54 Alsace source-row review
+on:
+  push:
+    branches: [data54-logistics-coverage]
+    paths:
+      - 'tools/data54_alsace_source_rows.py'
+      - '.github/workflows/data54-alsace-source-rows.yml'
+permissions:
+  contents: read
+jobs:
+  retain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Retain exact trip rows
+        env:
+          FEED: ${{ matrix.feed }}
+        run: python -m tools.data54_alsace_source_rows --feed "$FEED" --output "data54-alsace-rows-$FEED.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data54-alsace-rows-${{ matrix.feed }}
+          path: data54-alsace-rows-${{ matrix.feed }}.json
+          if-no-files-found: error

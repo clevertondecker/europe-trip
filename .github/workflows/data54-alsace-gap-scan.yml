@@ -1,0 +1,50 @@
+name: DATA54 Alsace gap research (advisory)
+on:
+  push:
+    branches: [data54-logistics-coverage]
+    paths:
+      - 'tools/data54_alsace_gap_scan.py'
+      - '.github/workflows/data54-alsace-gap-scan.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Collect directed rail segments
+        env:
+          FEED: ${{ matrix.feed }}
+        run: python -m tools.data54_alsace_gap_scan --feed "$FEED" --output "data54-segments-$FEED.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data54-segments-${{ matrix.feed }}
+          path: data54-segments-${{ matrix.feed }}.json
+          if-no-files-found: error
+  join:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: data54-segments-*
+          path: inputs
+      - run: python -m tools.data54_alsace_gap_scan --inputs inputs --output data54-alsace-candidates.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data54-alsace-candidates
+          path: data54-alsace-candidates.json
+          if-no-files-found: error

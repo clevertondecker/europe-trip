@@ -1,0 +1,24 @@
+name: DATA54 full DELFI final source review
+on:
+  push:
+    branches: [data54-logistics-coverage]
+    paths:
+      - 'tools/data54_delfi_final_rows.py'
+      - '.github/workflows/data54-delfi-final-rows.yml'
+permissions:
+  contents: read
+jobs:
+  retain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data54_delfi_final_rows --output data54-delfi-final-rows.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data54-delfi-final-rows
+          path: data54-delfi-final-rows.json
+          if-no-files-found: error

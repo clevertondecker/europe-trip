@@ -103,7 +103,10 @@ def _validate_direct_gtfs_capture(item):
     if not isinstance(capture, dict) or set(capture) != fields:
         raise ValueError("Incomplete direct GTFS capture")
     from data52_research_manifest import validate_retained_direct
-    validate_retained_direct(capture)
+    from rec06_data54_direct import is_retained_data54_direct
+    data54_direct = is_retained_data54_direct(capture)
+    if not data54_direct:
+        validate_retained_direct(capture)
     feed = capture["feed"]
     formats = {
         "sncf": ("https://transport.data.gouv.fr/datasets/horaires-sncf",
@@ -123,6 +126,8 @@ def _validate_direct_gtfs_capture(item):
     # Exact station code bindings reviewed for this pilot, not fuzzy names.
     station_codes = {"Obernai": "87214288", "Strasbourg": "87212027",
                      "Mulhouse": "87182063"}
+    if data54_direct:
+        station_codes["Sélestat"] = "87214056"
     origin = station_codes.get(item["origin_station"])
     destination = station_codes.get(item["destination_station"])
     if (not origin or not destination or origin == destination

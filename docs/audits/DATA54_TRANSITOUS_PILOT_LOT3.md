@@ -1,0 +1,7 @@
+# DATA54 — Transitous manual batch 3
+
+Raw user ZIP `data54-transitous-lote3-20261210-203009.zip`, SHA256 `17f9b75cc591af5df9c0603c763cee9fa7a0f334ee5db018d4e89680dcd65f42`. 20 requests.tsv entries, HTTP 200 and curl exit 0, minTransferTime=20, date Sunday 2026-12-20. All 158 itineraries have scheduled motorized legs, no realTime or cancellations, and consecutive motorized gaps >=20 minutes. 18 pairs have a rail-only same-day option; 2 Kehl returns have rail+tram alternatives, not pure rail. Selection excludes access/egress walks, retains waits and intermediate walks. The attached compact JSON ledger is candidate-only, index is zero-based into itineraries. No shortest-general-route, independent cross-check, protected connection or 2027 confirmation.
+
+Priority: direct Obernai–Sélestat TER 831780 16:34–17:05 (31 min). Reuse outbound suffixes shared by Haguenau/Saverne/Thionville/Dijon and return suffixes to Haguenau/Saverne. SNCF and Swiss pinned-source retention is scoped by commercial number and Swiss line, calendar then exact endpoint and clocks. German DELFI and Strasbourg CTS legs require separate source review, not treated as covered by SNCF/Swiss. Do not promote a tram as rail. Earlier batch demonstrated that exact Swiss trip IDs change across archive versions; no automated promotion.
+
+Attribution: Transitous / MOTIS and original feed operators; https://transitous.org/sources/. 
