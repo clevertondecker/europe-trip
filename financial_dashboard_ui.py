@@ -100,7 +100,10 @@ def _row_description(report, plan, key, group, status):
     if key == "italy":
         if report.get("italy_decision_origin")=="automatic":
             detail=f'{report["italy_days"]} dias no roteiro · estimativa automática'
-            if report.get("italy_historical_fallback"):
+            if report.get("italy_estimate_blocker"):
+                from italy_financial_status import italy_status
+                detail=italy_status(report)["short"]
+            elif report.get("italy_historical_fallback"):
                 detail+=" · provisão histórica mantida"
             elif report.get("italy_estimate_coverage")!="complete":
                 detail+=" · despesas a pesquisar"
@@ -170,6 +173,8 @@ def _row_markup(report, plan, view, group, status, reference_view):
 def _render_decision_cards(report, plan, view, reference_view=None):
     from financial_review_handoff import request_review
     from financial_adoption_model import remove_adoption
+    from italy_financial_status import italy_status,open_italy_plan
+    italian=italy_status(report)
     st.markdown('<div aria-label="Distribuição financeira">' +
                 section_heading("RECURSOS DA VIAGEM", "Para onde vai o dinheiro?",
                                 "Revise as rubricas diretamente nesta distribuição.", variant="compact") +
@@ -191,9 +196,11 @@ def _render_decision_cards(report, plan, view, reference_view=None):
                 if key in ACTIONS:
                     with actions:
                         with st.container(key="fin06b2_actions_"+key,gap="small"):
-                            st.button("Revisar hipótese" if status else ACTIONS[key][1],
-                                      key="fin06b1_card_"+key, icon=ICONS[key],
-                                      on_click=request_review, args=(st.session_state,plan,key), width="stretch")
+                            recovery=key=="italy" and italian["can_open_plan"] and not status
+                            label=("Definir roteiro italiano" if italian["code"]=="missing_proposal" else "Revisar roteiro italiano") if recovery else ("Revisar hipótese" if status else ACTIONS[key][1])
+                            st.button(label,key="fin06b1_card_"+key, icon=ICONS[key],
+                                      on_click=open_italy_plan if recovery else request_review,
+                                      args=(st.session_state,) if recovery else (st.session_state,plan,key), width="stretch")
                             if status:
                                 st.button("Remover", key="fin06b1_remove_"+key,
                                           on_click=remove_adoption, args=(st.session_state,plan,key),
