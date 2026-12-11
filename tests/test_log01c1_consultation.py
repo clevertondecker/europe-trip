@@ -133,7 +133,7 @@ class ConsultationTests(unittest.TestCase):
         # reference in the historical primary route matrix (Metz/Mulhouse/Strasbourg).
         # DATA54: twenty-four new core qualified rail references; compare live consumers
         # against the independent logistics audit as well as the historical floor.
-        self.assertEqual(counts["rail_time"], 313)
+        self.assertEqual(counts["rail_time"], 314)
         self.assertEqual(counts["rail_time"], audit["totals"]["core_qualified_rail_without_primary_time"])
         self.assertEqual(counts["integral"], 78)
         # DATA50B1A also qualifies Nancy–Interlaken (no legacy nested reference).
@@ -141,8 +141,8 @@ class ConsultationTests(unittest.TestCase):
                          audit["totals"]["core_qualified_without_primary_time"] -
                          audit["totals"]["core_qualified_without_primary_time_with_nested_reference"])
         self.assertGreaterEqual(counts["recovered_legacy"], 49)
-        self.assertEqual(counts["guide"], 391)
-        self.assertEqual(counts["advisor"], 391)
+        self.assertEqual(counts["guide"], 392)
+        self.assertEqual(counts["advisor"], 392)
         self.assertEqual(audit["totals"]["comparison_projection_difference_pairs"], 0)
         self.assertEqual(counts["financial_projections_equal"],34)
         self.assertEqual(counts["guide_finance_equal"],612)

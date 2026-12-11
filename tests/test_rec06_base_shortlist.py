@@ -24,7 +24,8 @@ class Rec06Tests(unittest.TestCase):
             "https://www.morningcroissant.com/apts/a-new-and-comfortable-flat-41263",
             "https://www.morningcroissant.fr/appartement/appartement-strasbourg-34361",
         } <= refs)
-        self.assertEqual(len(data["urban"]), 3)
+        self.assertEqual(len(data["urban"]), 4)
+        self.assertEqual(sum(x["base_id"] == "selestat" for x in data["urban"]), 1)
         self.assertTrue(all(not x["valid_for_2027"] and not x["return_verified"] for x in data["by_pair"].values()))
         self.assertTrue(all(x["quote_total_eur"] is None for x in data["housing"]))
         original = deepcopy(data["by_pair"])
