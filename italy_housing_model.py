@@ -71,6 +71,17 @@ def validate_italy_housing(payload):
                     or offer["availability_confirmed"] is not False
                     or offer["reserved"] is not False):
                 raise ValueError("Referência de hospedagem inválida")
+            if "honeymoon_fit" in offer:
+                fit=offer["honeymoon_fit"]
+                if (not isinstance(fit,dict) or set(fit)!={"variants","reason"}
+                        or not isinstance(fit["variants"],list) or not fit["variants"]
+                        or len(fit["variants"])!=len(set(fit["variants"]))
+                        or not set(fit["variants"])<={"balanced","experience"}
+                        or not isinstance(fit["reason"],str) or not fit["reason"].strip()
+                        or prop["private_bath"] is not True
+                        or offer["nightly_eur_min"]!=offer["nightly_eur_max"]
+                        or offer["status"] not in SEPTEMBER_REFERENCES):
+                    raise ValueError("Referência de conforto sem documentação compatível")
             if offer.get("evidence_kind","tariff_table") not in {"tariff_table","observed_calendar","indicative_tariff_table"}:
                 raise ValueError("Tipo de evidência inválido")
             if offer.get("evidence_kind")=="indicative_tariff_table" and (
