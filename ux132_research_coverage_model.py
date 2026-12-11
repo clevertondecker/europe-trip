@@ -74,13 +74,13 @@ def project_coverage_view(coverage, base_names, destination_names):
         by_base[base].append((dest, category))
         by_destination[dest].append((base, category))
 
-    def summarize(groups, names, counterpart_names):
+    def summarize(groups, names, counterpart_names, *, by_origin):
         result = []
         for ident, entries in groups.items():
             result.append({
                 "id": ident, "name": names[ident],
                 **coverage_counts(category for _, category in entries),
-                **integral_counts(pairs[(ident, key) if groups is by_base else (key, ident)]["cell"] for key, _ in entries),
+                **integral_counts(pairs[(ident, key) if by_origin else (key, ident)]["cell"] for key, _ in entries),
                 "missing_names": sorted(
                     (counterpart_names[key] for key, category in entries
                      if category == "no_time"), key=str.casefold),
@@ -91,22 +91,30 @@ def project_coverage_view(coverage, base_names, destination_names):
     return {
         "base_count": len(base_ids),
         "destination_count": len(destination_ids),
-        "global": {**coverage["global"], **integral_counts(p["cell"] for p in pairs.values())},
+        "global": dict(coverage["global"]),
+        "integral_global": integral_counts(p["cell"] for p in pairs.values()),
         "priority": coverage_counts(
             category for base in priority for _, category in by_base[base]),
         "priority_ids": sorted(priority),
-        "bases": summarize(by_base, base_names, destination_names),
-        "destinations": summarize(by_destination, destination_names, base_names),
+        "bases": summarize(by_base, base_names, destination_names, by_origin=True),
+        "destinations": summarize(by_destination, destination_names, base_names, by_origin=False),
     }
 
 
-SORT_OPTIONS = ("Nome", "Mais lacunas", "Menor cobertura")
+INTEGRAL_LABELS = {"local": "Local", "usable_rail": "Ferrovia utilizável",
+                   "usable_integral": "Alternativa integral", "inconclusive": "Divergente ou inconclusiva",
+                   "gap": "Lacuna efetiva"}
+SORT_OPTIONS = ("Nome", "Mais lacunas", "Menor cobertura", "Mais lacunas efetivas", "Menor cobertura utilizável")
 STATUS_OPTIONS = {
     "Sem tempo pesquisado": "no_time",
     "Histórico": "historical",
     "Indicativo": "reference_only",
     "Local": "local",
     "Todas": None,
+    "Ferrovia utilizável": "usable_rail",
+    "Alternativa integral": "usable_integral",
+    "Divergente ou inconclusiva": "inconclusive",
+    "Lacuna efetiva": "gap",
 }
 
 
@@ -121,8 +129,10 @@ def filter_coverage_rows(rows, *, query="", gaps_only=False, sort="Nome"):
         name = search_key(row["name"])
         if sort == "Mais lacunas":
             return (-row["missing"], name, row["id"])
-        if sort == "Menor cobertura":
-            fraction = row["fraction"]
+        if sort == "Mais lacunas efetivas":
+            return (-row["gap"], name, row["id"])
+        if sort in ("Menor cobertura", "Menor cobertura utilizável"):
+            fraction = row["usable_fraction"] if sort == "Menor cobertura utilizável" else row["fraction"]
             return (fraction is None, fraction if fraction is not None else 0,
                     name, row["id"])
         return (name, row["id"])
@@ -144,13 +154,16 @@ def connection_rows(view, axis, ident, status="Sem tempo pesquisado"):
             continue
         cell, raw = pair["cell"], pair["row"]
         category = cell["category"]
-        if category_filter is not None and category != category_filter:
+        state = integral_coverage_state(cell)
+        if category_filter is not None and category_filter not in (category, state):
             continue
         result.append({
             "base_id": base, "destination_id": dest,
             "origin": names_b[base], "destination": names_d[dest],
             "category": category, "label": cell["label"],
-            "integral_state": integral_coverage_state(cell),
+            "integral_state": state,
+            "disputed": bool(time_evidence_disputed(cell) or cell.get("contradiction_confirmed")),
+            "integral_option": deepcopy(select_integral_option(cell)) if state == "usable_integral" else None,
             **_documentary_detail(cell, raw),
         })
     counterpart = "destination" if axis == "bases" else "origin"
