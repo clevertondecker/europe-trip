@@ -3,6 +3,7 @@ from evidence_validation import is_https_url
 from copy import deepcopy
 from ux132_coverage_shared import search_key
 from data24_coverage_model import coverage_counts, rail_coverage
+from rec10_recommendation_policy import usable_time, time_evidence_disputed, select_integral_option
 from data25_priority_rail_model import RESEARCH_BASE_IDS
 from base_research_expanded_model import load_research
 from trip01_supplemental_discovery import build_exploration_discovery
@@ -23,6 +24,44 @@ def build_coverage_view(*, research=None, discovery=None, projection_options=Non
     return view
 
 
+def integral_coverage_state(cell):
+    """Presentation of existing qualification, not a new admission policy."""
+    if cell["category"] == "local":
+        return "local"
+    disputed = time_evidence_disputed(cell) or cell.get("contradiction_confirmed")
+    if usable_time(cell) and not disputed:
+        return "usable_rail"
+    if select_integral_option(cell) is not None:
+        return "usable_integral"
+    if disputed or cell["category"] in ("historical", "reference_only"):
+        return "inconclusive"
+    return "gap"
+
+
+def integral_counts(cells):
+    from collections import Counter
+    counts = Counter(integral_coverage_state(cell) for cell in cells)
+    eligible = sum(counts.values()) - counts["local"]
+    usable = counts["usable_rail"] + counts["usable_integral"]
+    return {"usable_rail": counts["usable_rail"],
+            "usable_integral": counts["usable_integral"],
+            "inconclusive": counts["inconclusive"], "gap": counts["gap"],
+            "usable": usable, "usable_fraction": usable / eligible if eligible else None}
+
+
+def research_baseline(view):
+    """Directional baseline of the canonical outbound matrix; no inferred return."""
+    for (base, dest), pair in view["pairs"].items():
+        cell = pair["cell"]
+        state = integral_coverage_state(cell)
+        yield {"base_id": base, "destination_id": dest, "direction": "outbound",
+               "category": cell["category"], "state": state,
+               "disputed": bool(time_evidence_disputed(cell) or cell.get("contradiction_confirmed")),
+               "source_url": cell.get("source_url") or pair["row"].get("source_url"),
+               "integral_reference": deepcopy(cell.get("rec06_reference")),
+               "needs_research": state in ("inconclusive", "gap")}
+
+
 def project_coverage_view(coverage, base_names, destination_names):
     """Aggregate directed pairs using the canonical DATA24 denominator."""
     base_ids = coverage["base_ids"]
@@ -41,6 +80,7 @@ def project_coverage_view(coverage, base_names, destination_names):
             result.append({
                 "id": ident, "name": names[ident],
                 **coverage_counts(category for _, category in entries),
+                **integral_counts(pairs[(ident, key) if groups is by_base else (key, ident)]["cell"] for key, _ in entries),
                 "missing_names": sorted(
                     (counterpart_names[key] for key, category in entries
                      if category == "no_time"), key=str.casefold),
@@ -51,7 +91,7 @@ def project_coverage_view(coverage, base_names, destination_names):
     return {
         "base_count": len(base_ids),
         "destination_count": len(destination_ids),
-        "global": dict(coverage["global"]),
+        "global": {**coverage["global"], **integral_counts(p["cell"] for p in pairs.values())},
         "priority": coverage_counts(
             category for base in priority for _, category in by_base[base]),
         "priority_ids": sorted(priority),
@@ -110,6 +150,7 @@ def connection_rows(view, axis, ident, status="Sem tempo pesquisado"):
             "base_id": base, "destination_id": dest,
             "origin": names_b[base], "destination": names_d[dest],
             "category": category, "label": cell["label"],
+            "integral_state": integral_coverage_state(cell),
             **_documentary_detail(cell, raw),
         })
     counterpart = "destination" if axis == "bases" else "origin"
