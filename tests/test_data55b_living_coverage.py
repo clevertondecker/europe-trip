@@ -66,7 +66,7 @@ class LivingCoverageRegression(unittest.TestCase):
         for key in ("by_base", "records_by_base"):
             self.assertEqual(monthly[key], {k: v for k, v in full["housing_monthly_offers"][key].items() if k in selected})
         self.assertEqual(monthly["total"], len(selected))
-        self.assertEqual(monthly["qualified"], sum(map(len, monthly["by_base"].values())))
+        self.assertEqual(monthly["qualified"], sum(g["count"] for groups in monthly["by_base"].values() for g in groups))
         work = coworking_alternatives(load_round2(), "selestat")
         self.assertTrue(work)
         self.assertTrue(all(type(row["late_work_compatible"]) is bool for row in work))
