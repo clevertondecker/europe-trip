@@ -204,6 +204,11 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             st.caption("Itália: estimativa automática do roteiro; "+("provisão histórica compatível mantida." if report.get("italy_historical_fallback") else "despesas e condições pendentes na composição."))
         else:
             st.caption("Itália: hipótese aplicada para a duração atual, incluída no subtotal.")
+    if not dashboard and not summary_in_comparison and report.get("italy_contingency_brl"):
+        st.caption("Lua de mel: base fundamentada "+money_brl(report["italy_contingency_base_brl"])
+                   +f' + margem de segurança de {report["italy_contingency_pct"]}% ('
+                   +money_brl(report["italy_contingency_brl"])+"). Margem não é preço pesquisado; "
+                   "despesas sem preço continuam pendentes.")
     if not dashboard and base_country(plan["base_city"]) != "França":
         st.warning("Base fora da França: provisões herdadas de moradia, alimentação e transporte não são preços locais confirmados.")
     from financial_quote_handoff import plan_scope

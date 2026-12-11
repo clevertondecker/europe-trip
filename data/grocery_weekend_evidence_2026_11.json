@@ -779,6 +779,36 @@
       "status": "operator_menu_2026",
       "checked_at": "2026-12-08",
       "notes": "Almoço dominical anunciado; mediante reserva. Sem sobremesa ou bebidas; reconfirmar menu e horário em 2027."
+    },
+    {
+      "city": "selestat",
+      "venue": "L’Ancienne Douane",
+      "menu": "Bouchée à la reine com tagliatelle, prato principal",
+      "price_per_person": 19.9,
+      "currency": "EUR",
+      "days": [
+        "sat",
+        "sun"
+      ],
+      "source_url": "https://www.anciennedouane-restaurant.fr/selestat/selestat-la-carte/",
+      "status": "operator_menu_2026",
+      "checked_at": "2026-12-11",
+      "notes": "Carta regular, serviço sábado e domingo; não usar menu do dia restrito a segunda–sexta. Bebidas e sobremesas à parte; reconfirmar em 2027."
+    },
+    {
+      "city": "saverne",
+      "venue": "Caveau de l’Escale",
+      "menu": "Bouchée à la Reine façon Escale com arroz, prato principal",
+      "price_per_person": 19.5,
+      "currency": "EUR",
+      "days": [
+        "sat",
+        "sun"
+      ],
+      "source_url": "https://www.escale-saverne.fr/notre-carte/",
+      "status": "operator_menu_2026",
+      "checked_at": "2026-12-11",
+      "notes": "Carta regular; sábado somente jantar, domingo almoço e jantar. Bebidas e sobremesas à parte; reconfirmar em 2027."
     }
   ],
   "recurring_examples": [

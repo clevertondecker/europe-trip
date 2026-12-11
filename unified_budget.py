@@ -113,8 +113,27 @@ def normalize_italy_estimate(estimate):
     scope=estimate.get("scope")
     if not isinstance(scope,(list,tuple)) or len(scope)!=5 or scope[1]!=estimate["italy_days"]:
         raise ValueError("Escopo financeiro italiano obrigatório")
+    pct=estimate.get("contingency_pct",0)
+    if type(pct) is not int or not 0<=pct<=100:
+        raise ValueError("Percentual de margem da Itália inválido")
     return {"italy_days": estimate["italy_days"], "scope":deepcopy(scope),
-            "components": normalized, "coverage": coverage}
+            "components": normalized, "coverage": coverage,
+            **({"contingency_pct":pct} if "contingency_pct" in estimate else {})}
+
+
+def italy_contingency(estimate):
+    """Only quantified expense estimates, never unknowns or another provision.
+
+    A planning buffer is not price evidence and does not change coverage.
+    Manual/adopted or historical budgets do not acquire an automatic buffer.
+    """
+    pct=estimate.get("contingency_pct",0)
+    if type(pct) is not int or not 0<=pct<=100:
+        raise ValueError("Percentual de margem da Itália inválido")
+    base=sum((Decimal(str(v["amount_brl"])) for v in estimate["components"].values()
+              if v["amount_brl"] is not None and v["evidence_kind"]!="provision"),Decimal(0))
+    margin=(base*Decimal(pct)/100).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
+    return base,margin,pct
 
 
 
@@ -334,6 +353,7 @@ def scenario_total(scenario: dict, budget: dict, *,
     fee_delta=housing_fee_brl-included_housing_fee_brl+automatic_utilities
     italy_amount = italy_override_brl
     italy_fallback = False
+    italy_margin=Decimal(0)
     if italy_estimate is not None:
         # Only the original duration with no explicit distribution/visits is
         # compatible with the generic historical allowance. Keep its gaps visible.
@@ -343,6 +363,8 @@ def scenario_total(scenario: dict, budget: dict, *,
                         and scope[2] is None and not scope[3] and not scope[4])
         italy_amount = float(sum((Decimal(str(v["amount_brl"])) for v in italy_estimate["components"].values()
                                   if v["amount_brl"] is not None), Decimal(0)))
+        _,italy_margin,_=italy_contingency(italy_estimate)
+        italy_amount=float(Decimal(str(italy_amount))+italy_margin)
     if italy_fallback:
         italy_amount=italy_reference_amount(scenario)
     italy_delta=0. if italy_amount is None else italy_amount-italy_reference_amount(scenario)
@@ -381,6 +403,7 @@ def scenario_total(scenario: dict, budget: dict, *,
             "italy_decision_origin":italy_override_origin} if italy_override_brl is not None else {}),
         **({"italy_estimate": italy_estimate, "italy_decision_origin": "automatic",
             "italy_estimate_brl": italy_amount if not italy_fallback else 0.,
+            "italy_contingency_brl":float(italy_margin),
             "italy_historical_fallback":italy_fallback,
             "italy_reference_brl": italy_reference_amount(scenario)} if italy_estimate is not None else {}),
     }

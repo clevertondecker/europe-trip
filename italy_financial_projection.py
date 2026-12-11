@@ -91,8 +91,16 @@ def select_lodging(housing,city,start,nights):
     alternatives=[f'{prop["name"]} ({o["id"]}): €{o["nightly_eur_min"]}–{o["nightly_eur_max"]}/noite'
                   f' · {o["period"]} · café: {o["breakfast"]} · {o.get("source_url",prop["source_url"])}'
                   for prop,o,_ in candidates]
+    # Explicitly indicative operator tables are useful scenario context, but
+    # do not represent a unique point price for the stay. Keep them visible
+    # without promoting them into the canonical automatic subtotal.
+    indicative=[x for x in candidates if x[1].get("evidence_kind")=="indicative_tariff_table"]
+    candidates=[x for x in candidates if x[1].get("evidence_kind")!="indicative_tariff_table"]
+    context=(" · Tabelas indicativas (não selecionadas automaticamente): "+
+             "; ".join(f'{p["name"]} ({o["id"]}): €{o["nightly_eur_min"]}–{o["nightly_eur_max"]}/noite · {o["period"]} · {o.get("source_url",p["source_url"])}'
+                       for p,o,_ in indicative)) if indicative else ""
     if not candidates:
-        return None,"Sem oferta de casal compatível com cidade, banheiro e janela."
+        return None,"Sem oferta pontual de casal compatível com cidade, banheiro e janela."+context
     signatures=[(p["id"],o["room"],o["nightly_eur_min"],o["nightly_eur_max"],
                  o["breakfast"],o["tax"],o["mandatory_fees"],o["conditions"],o["cancellation"],
                  o["min_nights"],o["status"],o["period"],o["period_start"],o["period_end"])
@@ -100,7 +108,24 @@ def select_lodging(housing,city,start,nights):
     if (any(s!=signatures[0] for s in signatures)
             or candidates[0][1]["nightly_eur_min"]!=candidates[0][1]["nightly_eur_max"]):
         return None,"Alternativas sem preço central defensável: "+"; ".join(alternatives)
-    return candidates[0],"Referência única/equivalente de quarto exclusivo para casal no período documentado."
+    return candidates[0],"Referência pontual única/equivalente de quarto exclusivo para casal no período documentado."+context
+
+
+def select_honeymoon_lodging(housing,city,start,nights,variant):
+    """Editorial comfort reference, not a reservation or cheapest-rate rule."""
+    candidates=lodging_candidates(housing,city,start,nights)
+    preferred=[x for x in candidates if variant in x[1].get("honeymoon_fit",{}).get("variants",[])]
+    if variant!="economy" and preferred:
+        if len(preferred)!=1:
+            return None,"Múltiplas referências de conforto compatíveis; escolha ainda necessária."
+        prop,offer,ref=preferred[0]
+        return (prop,offer,ref),("Hipótese de planejamento para lua de mel: "+offer["honeymoon_fit"]["reason"]+
+            " · "+("Tabela indicativa, não preço exato para as datas." if offer.get("evidence_kind")=="indicative_tariff_table"
+                   else "Tarifa publicada, não cotação para as datas."))
+    choice,reason=select_lodging(housing,city,start,nights)
+    if variant!="economy":
+        reason+=" · Adequação ao conforto de lua de mel ainda não documentada; não tratar como orçamento completo."
+    return choice,reason
 
 
 def _entry(ref,source,checked,unit,unit_amount,quantity,fx,period,conditions):
@@ -166,7 +191,7 @@ def _ticket_window(price,visits,start,end,counts):
     if len(candidates)==1 and candidates[0].get("exact_date"):
         day=date.fromisoformat(candidates[0]["exact_date"])
         return day,day
-    if ref in {"rome_salerno","salerno_maiori","salerno_minori","salerno_amalfi"}:
+    if ref in {"rome_salerno","rome_salerno_ic_first","rome_salerno_ic_second","salerno_maiori","salerno_minori","salerno_amalfi"}:
         day=start+timedelta(days=counts[0])
         return day,day
     return start,end
@@ -214,7 +239,7 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
     for city,nights in zip(cities,counts):
         if not nights:
             continue
-        choice,reason=select_lodging(housing,city,cursor,nights)
+        choice,reason=select_honeymoon_lodging(housing,city,cursor,nights,snapshot["variant"])
         if choice is None:
             lodging_notes.append(f"{city}, {nights} noites: {reason}")
             taxes_notes.append(city+": hospedagem não escolhida; taxas pendentes.")
@@ -222,6 +247,12 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
         else:
             prop,offer,ref=choice
             lodging_choices.append(f"{city}: {prop['name']} ({nights} noites). "+reason)
+            if offer.get("evidence_kind")=="indicative_tariff_table":
+                lodging_notes.append(city+": tabela indicativa, valor exato e disponibilidade pendentes.")
+            if snapshot["variant"]!="economy" and snapshot["variant"] not in offer.get("honeymoon_fit",{}).get("variants",[]):
+                lodging_notes.append(city+": referência parcial; adequação ao padrão de conforto não documentada.")
+            if offer["status"]!="published_2027_season":
+                lodging_notes.append(city+": vigência de preço em 2027 pendente.")
             url=offer.get("source_url",prop["source_url"])
             rows["lodging"].append(_entry(offer["id"],url,prop["checked_at"],"couple_night",
                 offer["nightly_eur_min"],nights,fx,offer["period"],offer["conditions"]+" · "+reason))
@@ -258,7 +289,8 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
             quantity=days-included if key=="breakfast_per_couple" else days
             rows["food"].append(_entry("food:"+profile_id+":"+key,"data/italy_housing_references_2027.json",
                 housing["checked_at"],"couple_day",profile[key],quantity,fx,
-                "hipótese editorial",housing["food_profile_status"]))
+                "hipótese editorial",housing["food_profile_status"]+
+                (" · "+profile.get("basis_notes",{}).get(key,"") if profile.get("basis_notes",{}).get(key) else "")))
 
     # Reuse the documented FIN06C3 editorial frequency (two BIT tickets per
     # adult per Rome night), not the entire fixed Rome/Maiori example. No pass
@@ -299,6 +331,14 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
     taxes_ticket_pending=[]
     for item in sample["items"]:
         p=prices[item["id"]]
+        # The official ordinary IC fare is a planning alternative, not the
+        # promotional high-speed floor. A first-class experience profile is
+        # an explicit editorial assumption, not a purchase.
+        if p["id"]=="rome_salerno":
+            candidate=prices.get("rome_salerno_ic_first" if snapshot["variant"]=="experience"
+                                 else "rome_salerno_ic_second")
+            if candidate is not None:
+                p=candidate
         if p["id"] in AIRPORT_TICKET_IDS:
             continue
         ticket_start,ticket_end=_ticket_window(p,visits,start,end,counts)
@@ -310,7 +350,7 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
             category="attractions"
         elif p["category"]=="tax":
             category="taxes"
-        elif p["id"] in {"rome_salerno","salerno_maiori","salerno_minori","salerno_amalfi"}:
+        elif p["id"] in {"rome_salerno","rome_salerno_ic_first","rome_salerno_ic_second","salerno_maiori","salerno_minori","salerno_amalfi"}:
             category="intercity"
         else:
             category="local_transport"
@@ -373,4 +413,5 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
         "airport_transfer":_component([],"Traslados sem atribuição explícita entre Itália e aéreo; não duplicar."),
         "other":_component([], " ".join(other_notes)),
     }
-    return normalize_italy_estimate({"italy_days":days,"scope":italy_financial_scope(plan),"components":components})
+    return normalize_italy_estimate({"italy_days":days,"scope":italy_financial_scope(plan),"components":components,
+                                     "contingency_pct":20})
