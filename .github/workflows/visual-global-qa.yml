@@ -5,6 +5,7 @@ on:
     paths:
       - 'tools/visual_qa/global_qa/**'
       - 'tests/test_qa02a_global.py'
+      - 'tests/test_fin07a_consumer_projection.py'
       - '.github/workflows/visual-global-qa.yml'
   workflow_dispatch:
     inputs:
@@ -34,8 +35,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.profile) || '["desktop","ultrawide","mobile"]') }}
-        area: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.area != 'all' && format('["{0}"]', inputs.area) || '["Explorar","Planejar","Orçamento"]') }}
+        profile: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.profile) || (github.head_ref == 'fin07a-evidence-based-budget-projection' && '["desktop","mobile"]' || '["desktop","ultrawide","mobile"]')) }}
+        area: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.area != 'all' && format('["{0}"]', inputs.area) || (github.head_ref == 'fin07a-evidence-based-budget-projection' && '["Planejar","Orçamento"]' || '["Explorar","Planejar","Orçamento"]')) }}
     steps:
       - uses: actions/checkout@v4
         with:

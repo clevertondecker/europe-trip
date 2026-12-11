@@ -1703,6 +1703,18 @@ elif page == "Orçamento":
                 outing_couple_eur=0,fx_brl_per_eur=fx,use_budget_dining=True,
                 reprice_euro_components=fx_override,lodging_nights=window["nights"],
                 compare_historical_cap=False)["new_components"]["rent"] if custom else None
+            if custom and grounded_simulation:
+                from stay_financial_projection import researched_stay_estimate
+                housing_scope={**window_plan,"base_city":selected_base_id,"budget_scenario":scenario_id}
+                housing_reference=researched_stay_estimate(housing_scope,
+                    fx if fx_override else REFERENCE_EUR_BRL,chf_fx,
+                    manual_components=("groceries","dining","transport"))
+                reference_component=housing_reference["components"]["rent"]
+                if "rent" not in housing_reference["historical_fallback"]:
+                    rent_reference=reference_component["amount_brl"]
+                    if rent_reference is not None:
+                        utilities=housing_reference["components"]["utilities"]["amount_brl"] or 0
+                        rent_reference+=utilities
             adopted_housing=inherited_housing if inherited_housing is not None else render_housing_evidence(active_plan(),selected_base_id,window,fx,chf_fx,
                 french["reference_tax_provision_brl"],disabled=not custom, rent_reference=rent_reference, scenario_id=scenario_id,
                 allow_current_adoption=custom and selected_base_id==active_plan()["base_city"]

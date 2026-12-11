@@ -122,3 +122,20 @@ else:
                 if mode!="planning":
                     self.assertTrue(any("Cobertura" in t.value.columns for t in app.dataframe))
                     self.assertTrue(any("Câmbio" in t.value.columns and "Fonte" in t.value.columns for t in app.dataframe))
+
+    def test_projection_benchmark_on_public_fixture(self):
+        from statistics import median
+        from time import perf_counter
+        measured={}
+        for label,project in (("historical",current_itinerary_projection),("grounded",grounded_itinerary_projection)):
+            project(self.data,False,self.plan)
+            durations=[]
+            totals=[]
+            for _ in range(5):
+                start=perf_counter()
+                report=project(self.data,False,self.plan)
+                durations.append((perf_counter()-start)*1000)
+                totals.append(report["partial_total_brl"])
+            self.assertEqual(len(set(totals)),1)
+            measured[label]={"median_ms":round(median(durations),2),"max_ms":round(max(durations),2)}
+        print("FIN07A_BENCHMARK",measured)
