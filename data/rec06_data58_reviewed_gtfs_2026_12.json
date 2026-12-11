@@ -1,0 +1,761 @@
+{
+  "feeds": {
+    "sncf": [
+      "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
+      48825160471,
+      16544706387,
+      "cd62502c34b432542ffff9bd3cf963bff51fb9996b721e5afd50b079d898f70e"
+    ],
+    "germany_regional": [
+      "https://mobilitydatabase.org/feeds/gtfs/mdb-1089",
+      "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
+      48825160471,
+      16542704324,
+      "f9d4006c7772ace2986556b80ed96edd448cd45e228290900fbbbc57c9dce252"
+    ]
+  },
+  "stops": [
+    [
+      "sncf",
+      "StopPoint:OCETrain TER-87478164",
+      "Dinan",
+      "StopArea:OCE87478164",
+      "dinan",
+      "48.45671500",
+      "-2.05342500"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETrain TER-87478073",
+      "Dol-de-Bretagne",
+      "StopArea:OCE87478073",
+      "dol_de_bretagne",
+      "48.54425000",
+      "-1.75053600"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETGV INOUI-87478073",
+      "Dol-de-Bretagne",
+      "StopArea:OCE87478073",
+      "dol_de_bretagne",
+      "48.54425000",
+      "-1.75053600"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETGV INOUI-87471003",
+      "Rennes",
+      "StopArea:OCE87471003",
+      "rennes",
+      "48.10351700",
+      "-1.67274400"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETGV INOUI-87396002",
+      "Le Mans",
+      "StopArea:OCE87396002",
+      "le_mans",
+      "47.99561500",
+      "0.192614000"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETGV INOUI-87478107",
+      "Saint-Malo",
+      "StopArea:OCE87478107",
+      "saint_malo",
+      "48.64685900",
+      "-2.00415800"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETrain TER-87471003",
+      "Rennes",
+      "StopArea:OCE87471003",
+      "rennes",
+      "48.10351700",
+      "-1.67274400"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETrain TER-87484006",
+      "Angers Saint-Laud",
+      "StopArea:OCE87484006",
+      "angers",
+      "47.46464900",
+      "-0.55677000"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETrain TER-87478107",
+      "Saint-Malo",
+      "StopArea:OCE87478107",
+      "saint_malo",
+      "48.64685900",
+      "-2.00415800"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETrain TER-87171009",
+      "Reims",
+      "StopArea:OCE87171009",
+      "reims",
+      "49.25960200",
+      "4.023920000"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETrain TER-87171926",
+      "Champagne-Ardenne TGV",
+      "StopArea:OCE87171926",
+      "champagne_ardenne_tgv",
+      "49.21476900",
+      "3.994523000"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETGV INOUI-87171926",
+      "Champagne-Ardenne TGV",
+      "StopArea:OCE87171926",
+      "champagne_ardenne_tgv",
+      "49.21476900",
+      "3.994523000"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETGV INOUI-87342014",
+      "Arras",
+      "StopArea:OCE87342014",
+      "arras",
+      "50.28697100",
+      "2.781314000"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETGV INOUI-87393702",
+      "Massy TGV",
+      "StopArea:OCE87393702",
+      "massy_tgv",
+      "48.72575800",
+      "2.261254000"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETrain TER-87212027",
+      "Strasbourg",
+      "StopArea:OCE87212027",
+      "strasbourg",
+      "48.58511000",
+      "7.733882000"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETrain TER-85000109",
+      "Basel SBB",
+      "StopArea:OCE85000109",
+      "basel",
+      "47.54740000",
+      "7.589560000"
+    ],
+    [
+      "sncf",
+      "StopPoint:OCETrain TER-87214056",
+      "Sélestat",
+      "StopArea:OCE87214056",
+      "selestat",
+      "48.25982400",
+      "7.443157000"
+    ],
+    [
+      "germany_regional",
+      "dn0x",
+      "Basel SBB",
+      "5mh4",
+      "basel",
+      "47.547413",
+      "7.589563"
+    ],
+    [
+      "germany_regional",
+      "2vmr",
+      "Lörrach Hbf",
+      "d9fx",
+      "lorrach",
+      "47.6138",
+      "7.665303"
+    ]
+  ],
+  "captures": {
+    "data58-c01": [
+      "sncf",
+      "TER 854148",
+      "OCESN854148F1187_F:TER:FR:Line::96E1C176-FBA0-4B52-9F21-EAA3A97DB2D2::87478164:87478073:2:1906:20270425",
+      "FR:Line::96E1C176-FBA0-4B52-9F21-EAA3A97DB2D2:",
+      "1187",
+      "2",
+      [
+        "002747",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-87478164",
+        0,
+        "18:47",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETrain TER-87478073",
+        1,
+        "19:06",
+        "1",
+        "0"
+      ]
+    ],
+    "data58-c02": [
+      "sncf",
+      "TGV INOUI 8092",
+      "OCESN8092F1187_F:OUI:FR:Line::18B0FAF0-44B1-4D0A-A8AD-2E32B7602EAD::87478107:87391003:4:2206:20270530",
+      "FR:Line::18B0FAF0-44B1-4D0A-A8AD-2E32B7602EAD:",
+      "1187",
+      "2",
+      [
+        "005041",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETGV INOUI-87478073",
+        1,
+        "19:52",
+        "0",
+        "0"
+      ],
+      [
+        "StopPoint:OCETGV INOUI-87471003",
+        2,
+        "20:25",
+        "0",
+        "0"
+      ]
+    ],
+    "data58-c03": [
+      "sncf",
+      "TGV INOUI 8066",
+      "OCESN8066F1187_F:OUI:FR:Line::18B0FAF0-44B1-4D0A-A8AD-2E32B7602EAD::87471003:87391003:4:2345:20270530",
+      "FR:Line::18B0FAF0-44B1-4D0A-A8AD-2E32B7602EAD:",
+      "1187",
+      "2",
+      [
+        "004956",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETGV INOUI-87471003",
+        0,
+        "21:48",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETGV INOUI-87396002",
+        2,
+        "22:45",
+        "0",
+        "0"
+      ]
+    ],
+    "data58-c04": [
+      "sncf",
+      "TGV INOUI 8086",
+      "OCESN8086F1187_F:OUI:FR:Line::18B0FAF0-44B1-4D0A-A8AD-2E32B7602EAD::87478107:87391003:4:1805:20270110",
+      "FR:Line::18B0FAF0-44B1-4D0A-A8AD-2E32B7602EAD:",
+      "1187",
+      "2",
+      [
+        "005021",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETGV INOUI-87478107",
+        0,
+        "15:38",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETGV INOUI-87471003",
+        2,
+        "16:25",
+        "0",
+        "0"
+      ]
+    ],
+    "data58-c05": [
+      "sncf",
+      "TER 857773",
+      "OCESN857773F1187_F:TER:FR:Line::F57B7916-62C9-401B-A767-1C42EABAE2FB::87471003:87481002:7:1916:20270530",
+      "FR:Line::F57B7916-62C9-401B-A767-1C42EABAE2FB:",
+      "1187",
+      "2",
+      [
+        "007331",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-87471003",
+        0,
+        "16:56",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETrain TER-87484006",
+        4,
+        "18:33",
+        "0",
+        "0"
+      ]
+    ],
+    "data58-c06": [
+      "sncf",
+      "TER 854444",
+      "OCESN854444F1187_F:TER:FR:Line::C44D2826-606A-4A26-84A4-C2136894CD96::87478107:87471003:6:2125:20270110",
+      "FR:Line::C44D2826-606A-4A26-84A4-C2136894CD96:",
+      "1187",
+      "2",
+      [
+        "006939",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-87478107",
+        0,
+        "20:32",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETrain TER-87471003",
+        5,
+        "21:25",
+        "1",
+        "0"
+      ]
+    ],
+    "data58-c07": [
+      "sncf",
+      "TER 839722",
+      "OCESN839722F1187_F:TER:FR:Line::16d3fc7b-59da-4b5b-b50f-8ff6e11eaea4::87172254:87171926:15:1048:20270530",
+      "FR:Line::16d3fc7b-59da-4b5b-b50f-8ff6e11eaea4:",
+      "1187",
+      "2",
+      [
+        "002353",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-87171009",
+        11,
+        "10:36",
+        "0",
+        "0"
+      ],
+      [
+        "StopPoint:OCETrain TER-87171926",
+        14,
+        "10:48",
+        "1",
+        "0"
+      ]
+    ],
+    "data58-c08": [
+      "sncf",
+      "TGV INOUI 5470",
+      "OCESN5470F1187_F:OUI:FR:Line::A7628FC9-CF66-4A89-B2C2-9924DD8DCD89::87212027:87471003:9:1447:20270430",
+      "FR:Line::A7628FC9-CF66-4A89-B2C2-9924DD8DCD89:",
+      "1187",
+      "2",
+      [
+        "003097",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETGV INOUI-87171926",
+        3,
+        "11:31",
+        "0",
+        "0"
+      ],
+      [
+        "StopPoint:OCETGV INOUI-87471003",
+        8,
+        "14:47",
+        "1",
+        "0"
+      ]
+    ],
+    "data58-c09": [
+      "sncf",
+      "TGV INOUI 8087",
+      "OCESN8087F1187_F:OUI:FR:Line::18B0FAF0-44B1-4D0A-A8AD-2E32B7602EAD::87391003:87478107:4:1612:20270425",
+      "FR:Line::18B0FAF0-44B1-4D0A-A8AD-2E32B7602EAD:",
+      "1187",
+      "2",
+      [
+        "005022",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETGV INOUI-87471003",
+        2,
+        "15:30",
+        "0",
+        "0"
+      ],
+      [
+        "StopPoint:OCETGV INOUI-87478107",
+        3,
+        "16:12",
+        "1",
+        "0"
+      ]
+    ],
+    "data58-c10": [
+      "sncf",
+      "TGV INOUI 5224",
+      "OCESN5224F1187_F:OUI:FR:Line::CB8AE7F1-0F5A-4DDE-B53D-4CFE739A713F::87286005:87481002:10:1445:20270228",
+      "FR:Line::CB8AE7F1-0F5A-4DDE-B53D-4CFE739A713F:",
+      "1187",
+      "2",
+      [
+        "002869",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETGV INOUI-87342014",
+        2,
+        "10:19",
+        "0",
+        "0"
+      ],
+      [
+        "StopPoint:OCETGV INOUI-87393702",
+        6,
+        "12:03",
+        "0",
+        "0"
+      ]
+    ],
+    "data58-c11": [
+      "sncf",
+      "TGV INOUI 5470",
+      "OCESN5470F1187_F:OUI:FR:Line::A7628FC9-CF66-4A89-B2C2-9924DD8DCD89::87212027:87471003:9:1447:20270430",
+      "FR:Line::A7628FC9-CF66-4A89-B2C2-9924DD8DCD89:",
+      "1187",
+      "2",
+      [
+        "003097",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETGV INOUI-87393702",
+        6,
+        "13:12",
+        "0",
+        "0"
+      ],
+      [
+        "StopPoint:OCETGV INOUI-87471003",
+        8,
+        "14:47",
+        "1",
+        "0"
+      ]
+    ],
+    "data58-c12": [
+      "sncf",
+      "TER 96209",
+      "OCESN96209F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:85000109:6:908:20261220",
+      "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+      "1187",
+      "2",
+      [
+        "001244",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-87212027",
+        0,
+        "07:51",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETrain TER-85000109",
+        5,
+        "09:08",
+        "1",
+        "0"
+      ]
+    ],
+    "data58-c13": [
+      "sncf",
+      "TER 96236",
+      "OCESN96236F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:1909:20261220",
+      "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+      "1187",
+      "2",
+      [
+        "000161",
+        null,
+        null,
+        null,
+        [
+          [
+            "20261220",
+            "1"
+          ]
+        ]
+      ],
+      [
+        "StopPoint:OCETrain TER-85000109",
+        0,
+        "17:51",
+        "0",
+        "1"
+      ],
+      [
+        "StopPoint:OCETrain TER-87214056",
+        4,
+        "18:47",
+        "0",
+        "0"
+      ]
+    ],
+    "data58-c14": [
+      "germany_regional",
+      "S6 (GTFS lse9)",
+      "lse9",
+      "qv",
+      "4",
+      "2",
+      [
+        "1wv",
+        "20261130",
+        "20261228",
+        "1111111",
+        []
+      ],
+      [
+        "dn0x",
+        0,
+        "09:35",
+        "",
+        "1"
+      ],
+      [
+        "2vmr",
+        6,
+        "09:57",
+        "",
+        ""
+      ]
+    ],
+    "data58-c15": [
+      "germany_regional",
+      "S6 (GTFS m17h)",
+      "m17h",
+      "qv",
+      "4",
+      "2",
+      [
+        "1wv",
+        "20261130",
+        "20261228",
+        "1111111",
+        []
+      ],
+      [
+        "2vmr",
+        11,
+        "17:02",
+        "",
+        ""
+      ],
+      [
+        "dn0x",
+        17,
+        "17:24",
+        "1",
+        ""
+      ]
+    ]
+  },
+  "chains": [
+    [
+      "dinan",
+      "le_mans",
+      "destination_to_base",
+      [
+        "data58-c01",
+        "data58-c02",
+        "data58-c03"
+      ]
+    ],
+    [
+      "saint_malo",
+      "angers",
+      "destination_to_base",
+      [
+        "data58-c04",
+        "data58-c05"
+      ]
+    ],
+    [
+      "saint_malo",
+      "le_mans",
+      "destination_to_base",
+      [
+        "data58-c06",
+        "data58-c03"
+      ]
+    ],
+    [
+      "reims",
+      "saint_malo",
+      "base_to_destination",
+      [
+        "data58-c07",
+        "data58-c08",
+        "data58-c09"
+      ]
+    ],
+    [
+      "arras",
+      "saint_malo",
+      "base_to_destination",
+      [
+        "data58-c10",
+        "data58-c11",
+        "data58-c09"
+      ]
+    ],
+    [
+      "strasbourg",
+      "lorrach",
+      "base_to_destination",
+      [
+        "data58-c12",
+        "data58-c14"
+      ]
+    ],
+    [
+      "lorrach",
+      "selestat",
+      "base_to_destination",
+      [
+        "data58-c15",
+        "data58-c13"
+      ]
+    ]
+  ]
+}
