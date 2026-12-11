@@ -3,7 +3,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from collections import Counter
 from money_units import money_delta
 from unified_budget import (PARTS, LIVE_MATCH, EUR_PARTS, ITALY_COMPONENT, ITALY_ESTIMATE_LABELS,
-                            normalize_italy_estimate, normalize_stay_estimate)
+                            normalize_italy_estimate, normalize_stay_estimate, italy_contingency)
 
 SNAPSHOT_BASE = "França (moradia, compras, lazer)"
 RESERVE = "Reserva emergencial (incluída)"
@@ -120,7 +120,10 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
             raise ValueError("Estimativa italiana automática incompatível com a composição")
         subtotal=sum((_ledger_cents(v["amount_brl"]) for v in automatic_italy["components"].values()
                       if v["amount_brl"] is not None),Decimal(0))
-        if subtotal!=_ledger_cents(result["italy_estimate_brl"]):
+        italy_buffer_base,italy_buffer,italy_buffer_pct=italy_contingency(automatic_italy)
+        if italy_buffer!=_ledger_cents(result.get("italy_contingency_brl",0)):
+            raise ValueError("Margem italiana não reconciliada")
+        if subtotal+italy_buffer!=_ledger_cents(result["italy_estimate_brl"]):
             raise ValueError("Componentes italianos não reconciliados com cálculo canônico")
     source="Planilha sincronizada" if budget["source"]=="drive" else "Snapshot histórico de 2026"
     # Keep source-specific aggregation: only the exact five known local
@@ -159,6 +162,15 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
                     coverage=component["coverage"],source=component["source"],
                     documented_free=component["documented_free"],scope_days=italy_days,
                     provenance=component["provenance"])
+            if italy_buffer>0:
+                add("italy_contingency","Margem de segurança — lua de mel",None,italy_buffer,PROVISION,
+                    f"{italy_buffer_pct}% sobre parcelas italianas quantificadas; hipótese de planejamento, não preço pesquisado. "
+                    "Não cobre automaticamente despesas desconhecidas nem substitui a reserva de emergência geral.",
+                    category="italy",component="contingency",decision_origin="automatic",evidence_kind="provision",
+                    coverage="complete",source="FIN07B — premissa de planejamento",scope_days=italy_days,
+                    provenance=[{"reference_id":"fin07b_italy_contingency","currency":"BRL","unit":"quantified_subtotal",
+                        "unit_amount":float(italy_buffer_base),"quantity":italy_buffer_pct/100,"fx":1,
+                        "conditions":"Percentual de planejamento; sem confirmação de preço.","amount_brl":float(italy_buffer)}])
             if result.get("italy_historical_fallback"):
                 add("italy_historical_fallback","Itália (provisão histórica)",amount,amount,PROVISION,
                     "Sem parcelas quantificadas; referência genérica de duração compatível, não cotação.",
@@ -354,4 +366,7 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
             **({"italy_estimate_coverage":automatic_italy["coverage"],
                 "italy_reference_brl":_ledger_cents(result["italy_reference_brl"]),
                 "italy_historical_fallback":result.get("italy_historical_fallback",False),
-                "italy_comparable_to_history":False} if automatic_italy is not None else {})}
+                "italy_comparable_to_history":False,
+                "italy_contingency_brl":italy_buffer,
+                "italy_contingency_base_brl":italy_buffer_base,
+                "italy_contingency_pct":italy_buffer_pct} if automatic_italy is not None else {})}
