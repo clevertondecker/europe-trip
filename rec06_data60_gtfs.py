@@ -44,6 +44,11 @@ CHAINS = {}
 ROLES = {}
 CONNECTIONS = {}
 for a, b, role, ids, minimums in _RAW["chains"]:
+    if ((a, b) in CHAINS or not 2 <= len(ids) <= 3
+            or len(set(ids)) != len(ids) or len(minimums) != len(ids) - 1
+            or role not in ("base_to_destination", "destination_to_base")
+            or any(m is not None and (type(m) is not int or m < 0) for m in minimums)):
+        raise ValueError("Invalid DATA60 chain")
     CHAINS[a, b] = ids
     ROLES[a, b] = role
     for left, right, published in zip(ids, ids[1:], minimums):
