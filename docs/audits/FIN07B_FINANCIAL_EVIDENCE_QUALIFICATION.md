@@ -37,3 +37,12 @@ P1 Rotina: completar cesta, refeições, utilidades/consumo não cobertos; compr
 
 ## Gate A
 Inventário estático registrado. Revisão de elegibilidade em execução real, baseline de cobertura por roteiro e CI ainda pendentes. Não declarar A concluída nem substituir preços até validar adaptadores e fixture. Próxima ação: teste reprodutível de baseline e pesquisa por lacuna, preservando nulos e fontes. Nenhuma coleta externa realizada neste incremento.
+
+## Primeira rodada de pesquisa — 11/12/2026
+- Roma: Quodlibet publica tabela indicativa 2027 de EUR 175 e 255 por quarto/noite em períodos diferentes, com café. Preservada no catálogo como contexto, sem seleção automática. Nápoles: Marina Mergellina publica EUR 54–74 conforme duração e café; temporada não informada. Hotel Europa Minori: EUR 80 em setembro corroborado; divergência entre taxa anunciada pelo hotel e referência municipal permanece pendente.
+- Atrações: Museu do Papel de Amalfi EUR 4,50/adulto, ingresso padrão; Castel Sant'Angelo EUR 18 para interior opcional; Villa Romana Minori EUR 6 anunciado, mas fechamento temporário continua informado. Apenas ingresso padrão selecionado pode entrar automaticamente.
+- Mobilidade: Fiumicino–Roma zona tarifária EUR 55/veículo; COSTIERASITA EUR 10/pessoa/24h. Alternativas, não acumular com serviços concorrentes. Fontes, unidades, condições e ressalvas nos catálogos canônicos alterados.
+- Reconferências de moradia: Sélestat PAP r466201682 EUR 790/mês, EUR 1.300 caução; Saverne T2 3240749474 continua pausado e divergente; Saverne studio 3315725818 EUR 530/mês, EUR 1.000 caução. Nenhum contrato para o período confirmado.
+- TER oficial publica EUR 5,60 com Carte Fluo nos dois sentidos Sélestat–Strasbourg e EUR 5,80 nos dois sentidos Saverne–Strasbourg. Não registrar como tarifa normal; o contrato DATA26B1 ainda não aceita tarifa condicional desse tipo. Fontes: https://www.ter.sncf.com/grand-est/trajet-selestat-strasbourg e https://www.ter.sncf.com/grand-est/trajet-saverne-strasbourg, páginas inversas equivalentes.
+- Aéreo: easyJet anuncia Nápoles–Basel em setembro 2027 a partir de GBP 26,71, sem bagagem ou dia específico; fonte https://www.easyjet.com/en/cheap-flights/Naples/Basel-Mulhouse-Freiburg. Não é cotação do casal. Ofertas TAP/Lufthansa para outros meses e seguros curtos não são compatíveis com o roteiro. Sem atualização automática dessas despesas.
+- Testes novos de qualificação e cobertura pública reutilizam as fixtures FIN07A. Checkout local indisponível por DNS; execução CI necessária. Nenhum gate encerrado.
