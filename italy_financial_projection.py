@@ -91,8 +91,16 @@ def select_lodging(housing,city,start,nights):
     alternatives=[f'{prop["name"]} ({o["id"]}): €{o["nightly_eur_min"]}–{o["nightly_eur_max"]}/noite'
                   f' · {o["period"]} · café: {o["breakfast"]} · {o.get("source_url",prop["source_url"])}'
                   for prop,o,_ in candidates]
+    # Explicitly indicative operator tables are useful scenario context, but
+    # do not represent a unique point price for the stay. Keep them visible
+    # without promoting them into the canonical automatic subtotal.
+    indicative=[x for x in candidates if x[1].get("evidence_kind")=="indicative_tariff_table"]
+    candidates=[x for x in candidates if x[1].get("evidence_kind")!="indicative_tariff_table"]
+    context=(" · Tabelas indicativas (não selecionadas automaticamente): "+
+             "; ".join(f'{p["name"]} ({o["id"]}): €{o["nightly_eur_min"]}–{o["nightly_eur_max"]}/noite · {o["period"]} · {o.get("source_url",p["source_url"])}'
+                       for p,o,_ in indicative)) if indicative else ""
     if not candidates:
-        return None,"Sem oferta de casal compatível com cidade, banheiro e janela."
+        return None,"Sem oferta pontual de casal compatível com cidade, banheiro e janela."+context
     signatures=[(p["id"],o["room"],o["nightly_eur_min"],o["nightly_eur_max"],
                  o["breakfast"],o["tax"],o["mandatory_fees"],o["conditions"],o["cancellation"],
                  o["min_nights"],o["status"],o["period"],o["period_start"],o["period_end"])
@@ -100,7 +108,7 @@ def select_lodging(housing,city,start,nights):
     if (any(s!=signatures[0] for s in signatures)
             or candidates[0][1]["nightly_eur_min"]!=candidates[0][1]["nightly_eur_max"]):
         return None,"Alternativas sem preço central defensável: "+"; ".join(alternatives)
-    return candidates[0],"Referência única/equivalente de quarto exclusivo para casal no período documentado."
+    return candidates[0],"Referência pontual única/equivalente de quarto exclusivo para casal no período documentado."+context
 
 
 def _entry(ref,source,checked,unit,unit_amount,quantity,fx,period,conditions):
