@@ -19,6 +19,7 @@ from tools.data37_gtfs_candidates import (
 from tools.data37_crossfeed_candidates import calendar_metadata, stable_final_url
 from tools.data50b1_post_change_scan import SOURCES, PINNED, verified_redirect
 from tools.data55_final_gap_scan import SOURCES_ALL
+from tools.data50a_supplemental_rail import ARCHIVES, ARCHIVE_SHA256
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "docs/audits/data56_ux139_baseline_2026_12_11.json"
@@ -37,6 +38,7 @@ ALIASES = {**batch_aliases(), "dinan": ["Dinan"], "epernay": ["Épernay"],
 FEEDS = {
     **{key: (*SOURCES[key], PINNED[key]) for key in ("sncf", "swiss", "germany_long")},
     "lu": SOURCES_ALL["lu"], "sncb": SOURCES_ALL["sncb"],
+    "germany_regional": (*ARCHIVES["germany_regional"], ARCHIVE_SHA256["germany_regional"]),
 }
 WINDOWS = {"outbound": (6*3600, 12*3600), "inbound": (15*3600, 20*3600)}
 
@@ -108,7 +110,7 @@ def retain(z, candidates, stops, day):
     }
 
 
-def scan(feed, scope):
+def scan(feed, scope, *, focus=False):
     url, source, expected = FEEDS[feed]
     raw, final = download_feed(feed, source=(url, source))
     digest = hashlib.sha256(raw).hexdigest()
@@ -122,6 +124,20 @@ def scan(feed, scope):
             raise ValueError("Sample date not covered")
         stops = {r["stop_id"]: r for r in rows(z, "stops.txt")}
         mapping = endpoint_inventory(feed, stops)
+        if focus:
+            # Exact station, not Stetten, Museum or bus station. Both German
+            # and Swiss catalog station numbers occur in source metadata.
+            related = []
+            for sid, stop in stops.items():
+                label = norm(stop["stop_name"])
+                if "lorrach" in label or "loerrach" in label:
+                    related.append({k: stop.get(k) for k in ("stop_id", "stop_name", "parent_station", "stop_lat", "stop_lon", "didok", "location_type")})
+                    if (label in {"lorrachhbf", "lorrachhauptbahnhof", "lorrachbhf", "lorrachbahnhof", "lorrach", "loerrachhbf"}
+                            and batch_endpoint_allowed("lorrach", stop)
+                            and abs(float(stop["stop_lat"]) - 47.614053) <= .004
+                            and abs(float(stop["stop_lon"]) - 7.66542) <= .004):
+                        mapping[sid] = "lorrach"
+            print("DATA56_LORRACH_STOP_INVENTORY", json.dumps(related, ensure_ascii=False, separators=(",", ":")), flush=True)
         identities = set(mapping.values())
         results = {}
         all_candidates = []
@@ -160,9 +176,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--feed", choices=FEEDS, required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--focus", action="store_true", help="Lörrach and unconfirmed Swiss corridor directions")
     a = p.parse_args()
     scope = research_scope(json.loads(BASELINE.read_text(encoding="utf-8")))
-    result = scan(a.feed, scope)
+    if a.focus:
+        scope = {role: {pair for pair in pairs if "lorrach" in pair or "oeschinen" in pair or (role == "inbound" and "lucerne" in pair)} for role, pairs in scope.items()}
+    result = scan(a.feed, scope, focus=a.focus)
     a.output.write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     print("DATA56_RESULT", json.dumps({role: {"mapped": len(r["mapped_scope"]),
           "candidates": len(r["candidates"])} for role, r in result["roles"].items()}))
