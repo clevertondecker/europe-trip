@@ -63,3 +63,30 @@ Incorporação da main DATA54 (6cbd766) por merge de 47 arquivos sem conflitos d
 Reanálise E: prévia da seleção de imóvel usa o valor realmente considerado (aluguel e utilidades conhecidas), não necessariamente a antiga provisão; referência desconhecida não produz delta. Mock da indisponibilidade de Cotações aponta para o novo produtor. Benchmark focado de cinco repetições, mesmos dados públicos, registra mediana e máximo para os dois modos, sem limite inventado. Gate visual global existente acionado para Planejar/Orçamento, desktop/mobile no PR FIN07A; demais PRs mantêm a matriz anterior. Resultados pendentes.
 
 Correção de fixture revelada pela CI cancelada c9bc598: Paris tem pesquisa de transporte mas não pertence ao catálogo canônico de escolhas (18 destinos + Obernai/Lucerne); fixture usa Obernai e API de escolha real para cinco destinos válidos. Adicionado caso de seleção obsoleta indisponível, nunca custo zero. CONS01 usa o novo produtor em todos os consumidores e mantém verificação de referência histórica. Aviso principal destaca quantidade e nomes de parcelas nulas (não percentual de cobertura); subtotal anterior consultável separadamente. Nenhuma alteração nos catálogos nem mascaramento de erro de produção.
+
+
+## Medição E — fixture pública (HEAD ef56193)
+
+Metz, 70 dias (10 Itália + 60 base), cenário histórico 70k, cinco destinos selecionáveis. Não representa o roteiro privado nem uma cotação final. Valores em BRL, com reserva incluída no subtotal.
+
+| Categoria | Histórico | Fundamentado | Comparação |
+|---|---:|---:|---|
+| Aéreo | 16.920,00 | 16.920,00 | Provisão |
+| Itália | 14.636,00 | 13.104,00 | Cobertura insuficiente |
+| Moradia | 10.937,00 | 10.937,00 | Provisão + lacunas |
+| Alimentação | 13.832,00 | 9.422,97 | Parcial |
+| Transporte | 1.158,00 | 1.735,02 | Parcial |
+| Passeios | 425,88 | 856,80 | Parcial |
+| Outros | 3.700,00 | 3.700,00 | Provisão |
+| Reserva | 5.000,00 | 5.000,00 | Incluída |
+| Subtotal | 66.608,88 | 61.675,79 | Não comparável como custo final |
+
+Lacunas explícitas: atrações na Itália, transfer aeroporto na Itália, outros custos italianos, taxas/utilidades da moradia; caução desconhecida e separada. A diferença de subtotais não demonstra economia. Benchmark (5 repetições, runner CI): mediana histórica 5,52 ms, fundamentada 31,03 ms; máximos 5,61 ms e 31,07 ms. Evidência: execução 48698460619, shard 1. QA global 48698460735: 39 cenários, 180 capturas desktop/mobile, sem falhas de captura/legibilidade; 3.133 achados diagnósticos de contraste, não equivale a auditoria de acessibilidade nem aprovação humana. Regressões antigas de paridade e rótulo corrigidas em seguida; aprovação final depende da CI do novo HEAD.
+
+### FIN07B — lacunas prioritárias de pesquisa
+
+1. Moradia: preço mensal efetivamente cobrado, períodos mínimos, taxas, limpeza, utilidades, caução e adequação para trabalho remoto.
+2. Itália: hospedagem por datas, atrações, transfer aeroportuário, mobilidade entre cidades e complementos ainda desconhecidos.
+3. Passagens e seguro: cotações por data e cobertura contratual, sem inferir valores de 2027.
+4. Passeios: tarifas para ida e retorno, última milha, pernoites e elegibilidade de destinos no catálogo.
+5. Alimentação e consumo doméstico: completar escopo e evidências locais; distinguir refeições, higiene e compras.

@@ -173,7 +173,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             durability=resolve_private_status(plan,load_attractions(),store_available=_private_store() is not None)
         render_financial_dashboard(report, plan, view, reference_view=reference_view, durability=durability)
         if grounded and reference_view is not None:
-            with st.expander("Consultar projeção anterior do roteiro, sem adoções"):
+            with st.expander("Consultar referência histórica do roteiro, sem adoções"):
                 st.caption("Subtotal anterior das parcelas consideradas: "+money_brl(reference_view["total_brl"])+
                            ". Inclui as antigas provisões e referências ilustrativas; escopos diferentes, não calcular economia.")
     elif not summary_in_comparison:

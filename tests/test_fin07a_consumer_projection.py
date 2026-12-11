@@ -149,3 +149,12 @@ else:
         report=grounded_itinerary_projection(self.data,False,p)
         self.assertFalse(report["available"])
         self.assertIsNone(report["partial_total_brl"])
+        self.assertEqual(report["outing_estimate_coverage"],"unknown")
+
+
+class ProjectionSessionTests(unittest.TestCase):
+    def test_financial_mode_is_cleared_on_identity_change(self):
+        from rec03a_session import sync_identity
+        state = {"rec03a_identity":"owner-a", "fin07a_simulation_mode":"Referência histórica"}
+        sync_identity(state,"owner-b")
+        self.assertNotIn("fin07a_simulation_mode",state)

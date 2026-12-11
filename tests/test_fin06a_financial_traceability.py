@@ -10,7 +10,7 @@ from tools.audit_fin06a_financial_traceability import audit, consumer_fixture
 from attractions_model import load_attractions
 from data_model import load_data, money_brl
 from official_budget_model import official_budget_for_plan
-from route_budget_model import current_itinerary_projection
+from route_budget_model import current_itinerary_projection, grounded_itinerary_projection
 from streamlit.testing.v1 import AppTest
 
 
@@ -151,7 +151,7 @@ class FinancialConsumerParityTests(unittest.TestCase):
     def test_same_public_fixture_in_real_renderers(self):
         plan = consumer_fixture(load_attractions())
         data = load_data()
-        expected = current_itinerary_projection(data, False, plan)
+        expected = grounded_itinerary_projection(data, False, plan)
         historical = official_budget_for_plan(data, False, plan)
         subtotal = money_brl(expected["partial_total_brl"])
         rent = money_brl(next(r["amount_brl"] for r in expected["rows"] if r["key"] == "rent"))
@@ -174,10 +174,7 @@ render_budget_summary(data,plan,False)
 """,
             "Simulações (premissas equivalentes)": """
 from route_budget_ui import render_route_budget
-from route_budget_model import itinerary_cost_basis, itinerary_cost_composition
-basis = itinerary_cost_basis(data,False,plan)
-composition = itinerary_cost_composition(data,False,plan,basis)
-render_route_budget(data,False,plan,context="simulation",result=basis,composition=composition)
+render_route_budget(data,False,plan,context="simulation",grounded=True)
 """,
             "Memória de cálculo": """
 from budget_sections_ui import render_budget_details
