@@ -150,8 +150,9 @@ def _not_selected(reason):
     return {"amount_brl":None,"coverage":"not_applicable","evidence_kind":"not_applicable","reason":reason}
 
 
-def _empty(plan,reason):
+def _empty(plan,code,reason):
     return normalize_italy_estimate({"italy_days":plan["italy_days"],"scope":italy_financial_scope(plan),
+        "blocker":{"code":code,"detail":reason},
         "components":{k:_component([],reason) for k in ITALY_ESTIMATE_LABELS}})
 
 
@@ -202,15 +203,17 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
     fx=amount(eur_fx,strictly_positive=True)
     snapshot=plan.get("italy_proposal")
     if snapshot is None:
-        return _empty(plan,"Distribuição italiana ainda não definida; não inferir hospedagens.")
+        return _empty(plan,"missing_proposal","Ainda não há proposta italiana adotada: defina o estilo e a distribuição de noites no roteiro.")
     days=plan["italy_days"]
     visits=[v for v in plan.get("flexible_visits",[]) if v["stage"]=="Itália"]
-    counts=[snapshot[k+"_nights"] for k in ("rome","coast","naples")]
-    if (any(type(n) is not int for n in counts) or snapshot["days"]!=days or sum(counts)!=days-1
+    counts=[snapshot.get(k+"_nights") for k in ("rome","coast","naples")] if isinstance(snapshot,dict) else [None]*3
+    if (any(type(n) is not int for n in counts) or snapshot.get("days")!=days or sum(counts)!=days-1
             or counts[0]<1 or counts[1]<1 or counts[2]<0):
-        return _empty(plan,"Distribuição italiana incompatível com a duração ativa.")
-    if comparison_calendar_conflicts(snapshot,visits,plan["departure_date"]):
-        return _empty(plan,"Conflito de calendário italiano; revise a distribuição/visitas.")
+        return _empty(plan,"distribution_mismatch",f"A distribuição italiana salva não corresponde aos {days} dias do roteiro. Revise o total de {days-1} noites e adote a proposta novamente.")
+    conflicts=comparison_calendar_conflicts(snapshot,visits,plan["departure_date"])
+    if conflicts:
+        details="; ".join(x.replace("italy_","").replace("_"," ") for x in conflicts)
+        return _empty(plan,"calendar_conflict","Visitas incompatíveis com a distribuição italiana: "+details+". Revise períodos e datas.")
     try:
         if housing is None:
             housing=load_italy_housing()
@@ -225,7 +228,7 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
                 or not {"economy","balanced","comfortable"}<={p["id"] for p in housing["food_profiles"]}):
             raise ValueError("Catálogo incompatível com a proposta")
     except (OSError,ValueError,KeyError,TypeError):
-        return _empty(plan,"Catálogo público de evidências indisponível ou inválido.")
+        return _empty(plan,"catalog_unavailable","Catálogo italiano de preços indisponível ou incompatível. Atualize a página; se persistir, revise a instalação do aplicativo.")
     start=date.fromisoformat(plan["departure_date"])
     end=start+timedelta(days=days-1)
     rows={k:[] for k in ITALY_ESTIMATE_LABELS}

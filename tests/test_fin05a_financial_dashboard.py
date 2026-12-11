@@ -165,7 +165,13 @@ render_budget_summary(load_data(), st.session_state["test_plan"], False)
             for key in ("flight","italy","food","housing","outings"):
                 self.assertEqual(sum(b.key=="fin06b1_card_"+key for b in app.button),1)
             self.assertTrue(any(x.label=="Todas as prioridades e orientações" for x in app.expander))
-            self.assertTrue(any("componentes não quantificados" in m.value or "despesas a pesquisar" in m.value for m in app.markdown))
+            self.assertIn("Cálculo italiano bloqueado",markup)
+            self.assertTrue(any("Ainda não há proposta italiana adotada" in w.value
+                                and "A margem de segurança de 20% ainda não foi aplicada" in w.value
+                                for w in app.warning))
+            self.assertEqual(app.button(key="fin06b1_card_italy").label,"Definir roteiro italiano")
+            self.assertFalse(expected["italy_historical_fallback"])
+            self.assertIsNone(next(r["amount_brl"] for r in expected["rows"] if r["key"]=="italy_lodging"))
             scope = app.session_state["fin04a_scope"]
             self.assertEqual(sum(c.key=="fin04a_range_"+scope for c in app.checkbox),1)
             app.checkbox(key="fin04a_range_"+scope).check().run()

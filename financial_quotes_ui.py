@@ -241,7 +241,18 @@ def render_financial_quotes(data, plan, finance_live):
     if simulation_draft(st.session_state,plan):
         resume.button("Voltar à simulação em andamento",key="fin05d_resume_simulation",
                       on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
-    public, private = st.tabs(["Moradia · referências", "Minhas cotações"])
+    public, private, italy = st.tabs(["Moradia · referências", "Minhas cotações", "Lua de mel · referências"])
+    with italy:
+        from financial_adoption_model import decisions
+        from italy_financial_status_ui import render_italy_projection_status
+        try:
+            report=grounded_itinerary_projection(data,finance_live,plan,adoptions=decisions(st.session_state,plan),
+                groups=st.session_state.get("ux48_weekend_groups"))
+        except (ValueError,KeyError,TypeError):
+            st.warning("Estimativa italiana indisponível; consulte a visão financeira.")
+        else:
+            st.caption("Referências do roteiro atual, sem alterar valores ou reservas. Para testar outra distribuição, use Simulações.")
+            render_italy_projection_status(report,key="fin07c_quotes",show_amount=True,show_action=True,show_components=True)
     if st.checkbox("Consultar passagens, seguro e despesas gerais",key="fin06c3_quote_context"):
         render_trip_expense_references()
     # Load only on explicit UX38 action. Share its already authenticated

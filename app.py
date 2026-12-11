@@ -1872,7 +1872,8 @@ elif page == "Orçamento":
                         else "estimativa fundamentada" if grounded_simulation else "provisão histórica"))
                     st.caption("Moradia: "+("referência selecionada" if adopted_housing is not None
                         else "aluguel mensal hipotético" if quoted_rent is not None else "estimativa fundamentada" if grounded_simulation else "provisão histórica"))
-                    st.caption("Itália: "+("hipótese aplicada à simulação" if italy_hypothesis is not None else "estimativa fundamentada" if grounded_simulation else "provisão histórica"))
+                    italy_assumption_slot=st.empty()
+                    italy_assumption_slot.caption("Itália: cálculo a reconciliar na composição.")
                     st.caption("Câmbio: "+("hipótese aplicada" if fx_override else "referências de origem"))
                     st.caption("Reserva: "+("personalizada" if reserve_override is not None else "referência histórica"))
                     if any((flight_delta,transit_delta,rent_delta,excursions_delta)):
@@ -2039,6 +2040,8 @@ elif page == "Orçamento":
                                 target=target if custom else None, details_container=route_details_slot,
                                 summary_in_comparison=custom,use_adopted_fares=reuse_adopted,grounded=grounded_simulation)
         if custom:
+            from italy_financial_status import italy_status
+            italy_assumption_slot.caption("Itália: "+(italy_status(alternative_report)["short"] if alternative_report and alternative_report.get("available") else "estimativa indisponível"))
             from route_budget_model import grounded_itinerary_projection
             from financial_comparison_ui import render_financial_comparison
             try:

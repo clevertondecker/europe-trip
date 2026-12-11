@@ -116,8 +116,15 @@ def normalize_italy_estimate(estimate):
     pct=estimate.get("contingency_pct",0)
     if type(pct) is not int or not 0<=pct<=100:
         raise ValueError("Percentual de margem da Itália inválido")
+    blocker=estimate.get("blocker")
+    if blocker is not None and (not isinstance(blocker,dict) or set(blocker)!={"code","detail"}
+            or blocker["code"] not in ("missing_proposal","distribution_mismatch","calendar_conflict","catalog_unavailable")
+            or not isinstance(blocker["detail"],str) or not blocker["detail"].strip()
+            or coverage!="unknown" or any(v["reason"]!=blocker["detail"] for v in normalized.values())):
+        raise ValueError("Diagnóstico italiano incompatível com as parcelas")
     return {"italy_days": estimate["italy_days"], "scope":deepcopy(scope),
             "components": normalized, "coverage": coverage,
+            **({"blocker":deepcopy(blocker)} if blocker is not None else {}),
             **({"contingency_pct":pct} if "contingency_pct" in estimate else {})}
 
 

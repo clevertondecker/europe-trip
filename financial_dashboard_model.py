@@ -168,10 +168,15 @@ def _insights(report, groups):
 
     if report.get("italy_decision_origin")=="automatic":
         coverage=report.get("italy_estimate_coverage")
-        add("italy", 1 if coverage!="complete" else 3, "Revisar estimativa da Itália",
-            "Estimativa automática do roteiro; "+("há componentes não quantificados." if coverage!="complete"
-                                                else "validar preços e condições para 2027."),
-            "Confira os componentes e suas fontes; personalize a hipótese se necessário.")
+        from italy_financial_status import italy_status
+        status=italy_status(report)
+        if status["blocked"]:
+            add("italy",0,status["title"],status["detail"],status["action"])
+        else:
+            add("italy", 1 if coverage!="complete" else 3, "Revisar estimativa da Itália",
+                "Estimativa automática do roteiro; "+("há componentes não quantificados." if coverage!="complete"
+                                                    else "validar preços e condições para 2027."),
+                "Confira os componentes e suas fontes; personalize a hipótese se necessário.")
     elif not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]):
         days = report["italy_days"]
         reference = report["italy_reference_days"]
