@@ -119,9 +119,9 @@ def composition_id(origin, dest):
     return f"data52-gtfs-{origin}-{dest}-{DAY}"
 
 def is_reviewed_crossfeed(row):
-    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-", "data54-outbound-gtfs-", "data54-metz-gtfs-", "data54-lot3-gtfs-"))
+    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-", "data54-outbound-gtfs-", "data54-metz-gtfs-", "data54-lot3-gtfs-", "data54-delfi-gtfs-"))
 
-def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None):
+def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None, high_speed_trips=()):
     feeds = FEEDS if feeds is None else feeds
     stops = STOPS if stops is None else stops
     feed = capture["feed"]
@@ -131,6 +131,8 @@ def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None):
             and capture["access_method"] == "reviewed_gtfs_rows"
             and capture["frequency_templates"] == []
             and (capture["route_type"] in ("2", "102", "106")
+                 or (capture["route_type"] == "101"
+                     and (feed, capture["trip_id"], capture["route_id"], capture["agency_id"]) in high_speed_trips)
                  or (capture["route_type"] == "116" and rack_trip is not None
                      and (feed, capture["trip_id"], capture["route_id"], capture["agency_id"]) == rack_trip))
             and all(isinstance(capture[k], str) and capture[k]
@@ -155,6 +157,13 @@ def validate_crossfeed(row):
         return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,
                                   registry.composition_id, feeds=registry.FEEDS, stops=registry.STOPS,
                                   rack_trip=registry.RACK_TRIP, role="base_to_destination")
+    if str(row.get("composition_id", "")).startswith("data54-delfi-gtfs-"):
+        import rec06_data54_delfi as registry
+        key = row.get("base_id"), row.get("destination_id")
+        return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,
+                                  registry.composition_id, feeds=registry.FEEDS, stops=registry.STOPS,
+                                  rack_trip=registry.RACK_BY_CHAIN.get(key), role=registry.ROLES.get(key),
+                                  high_speed_trips=registry.HIGH_SPEED_TRIPS, through=registry.THROUGH)
     if str(row.get("composition_id", "")).startswith("data54-lot3-gtfs-"):
         import rec06_data54_lot3 as registry
         key = row.get("base_id"), row.get("destination_id")
@@ -180,7 +189,7 @@ def validate_crossfeed(row):
 
 
 def _validate_registry(row, chains, captures, rules, make_id, *, feeds=None, stops=None, rack_trip=None,
-                       role="destination_to_base"):
+                       role="destination_to_base", high_speed_trips=(), through=None):
     try:
         key = row["base_id"], row["destination_id"]
         ids = chains[key]
@@ -195,16 +204,48 @@ def _validate_registry(row, chains, captures, rules, make_id, *, feeds=None, sto
                 and not any(k in row for k in ("source_crosscheck", "legacy_reconciliation",
                                                 "connection_review", "capture_origin", "weekday_sample")))
         day = date.fromisoformat(DAY)
-        legs = []
+        legs, used_trips = [], []
+        through = through or {}
         for cid in ids:
-            c = captures[cid]
-            a, b = validate_capture(c, day, feeds=feeds, stops=stops, rack_trip=rack_trip)
-            legs.append({"capture_id": cid, "service": c["service"], "from": a[0], "to": b[0],
-                         "from_station_id": a[2], "to_station_id": b[2],
-                         "departure": c["origin"][2], "arrival": c["destination"][2],
-                         "source_url": c["source_url"], "access_method": c["access_method"],
-                         "opened_table_date": None})
-        require(len({captures[c]["trip_id"] for c in ids}) == len(ids))
+            raw_ids = through[cid] if cid in through else (cid,)
+            raw = [captures[c] for c in raw_ids]
+            require(len(raw) in (1, 2))
+            stations = [validate_capture(c, day, feeds=feeds, stops=stops, rack_trip=rack_trip,
+                                         high_speed_trips=high_speed_trips) for c in raw]
+            first, last = raw[0], raw[-1]
+            a, b = stations[0][0], stations[-1][1]
+            leg = {"capture_id": cid, "service": first["service"], "from": a[0], "to": b[0],
+                   "from_station_id": a[2], "to_station_id": b[2],
+                   "departure": first["origin"][2], "arrival": last["destination"][2],
+                   "source_url": first["source_url"], "access_method": first["access_method"],
+                   "opened_table_date": None}
+            if len(raw) == 2:
+                # Only the curated DELFI same-feed blocks are admitted, not
+                # cross-feed clock matching or short passenger transfers.
+                require(cid in through and first["feed"] == last["feed"] == "delfi"
+                        and first["route_type"] == last["route_type"] == "101"
+                        and first["service"] == last["service"]
+                        and first["calendar"] == last["calendar"]
+                        and first["block_id"] == last["block_id"] and bool(first["block_id"])
+                        and first["destination"][0] == last["origin"][0]
+                        and stations[0][1] == stations[1][0]
+                        and first["destination"][1] == first["terminal_sequence"]
+                        and last["origin"][1] == last["initial_sequence"])
+                dwell = minute(last["origin"][2]) - minute(first["destination"][2])
+                require((first["service"], first["block_id"], dwell)
+                        in (("ICE 279", "221975", 11), ("ICE 100", "220727", 16)))
+                leg["through_evidence"] = {
+                    "kind": "same_feed_same_service_block",
+                    "block_id": first["block_id"],
+                    "trip_ids": [c["trip_id"] for c in raw],
+                    "station": stations[0][1][0], "dwell_min": dwell,
+                    "operation_verified": False,
+                }
+            else:
+                require(cid not in through)
+            used_trips.extend(c["trip_id"] for c in raw)
+            legs.append(leg)
+        require(len(set(used_trips)) == len(used_trips))
         connections = []
         for lid, rid, l, r in zip(ids, ids[1:], legs, legs[1:]):
             station, binding, minimum, published = rules[(lid, rid)]
