@@ -16701,6 +16701,62 @@
         "checked_at": "2026-12-11"
       },
       "notes": "DATA62: duas publicações de horários do mesmo operador SNCF; serviço, estações, calendário e relógios exatos. Sem independência operacional, mínimo, frequência, preço ou validade 2027."
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "kehl",
+      "direction_scope": "base_to_destination",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 125,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://mobilitydatabase.org/feeds/gtfs/mdb-1089",
+      "checked_at": "2026-12-11",
+      "service_date": "2026-12-20",
+      "origin_station": "Freiburg, Hauptbahnhof",
+      "destination_station": "Kehl",
+      "composition_id": "data62-gtfs-freiburg-kehl-2026-12-20",
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "15:46",
+        "arrival_local": "17:51",
+        "duration_min": 125,
+        "transfers": 1
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA62: composição ferroviária nominal de horários oficiais. Interdição temporária Offenburg–Kehl: horário nominal, não comprova circulação nessa data. Margem de conexão editorial, sem garantia de operação, mínimo, frequência, preço ou disponibilidade em 2027."
+    },
+    {
+      "base_id": "stuttgart",
+      "destination_id": "baden_baden",
+      "direction_scope": "destination_to_base",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 105,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://mobilitydatabase.org/feeds/gtfs/mdb-1089",
+      "checked_at": "2026-12-11",
+      "service_date": "2026-12-20",
+      "origin_station": "Stuttgart Hbf",
+      "destination_station": "Baden-Baden",
+      "composition_id": "data62-gtfs-stuttgart-baden_baden-2026-12-20",
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "15:32",
+        "arrival_local": "17:17",
+        "duration_min": 105,
+        "transfers": 1
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA62: composição ferroviária nominal de horários oficiais. Alternativa regional com troca em Karlsruhe-Durlach; o trecho usado termina em Baden-Baden antes de Kehl. Não é o ICE direto mais rápido ainda sem corroboração. Margem de conexão editorial, sem garantia de operação, mínimo, frequência, preço ou disponibilidade em 2027."
     }
   ],
   "housing": [
