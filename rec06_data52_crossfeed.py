@@ -157,7 +157,8 @@ def validate_crossfeed(row):
         key = row.get("base_id"), row.get("destination_id")
         return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,
                                   registry.composition_id, feeds=registry.FEEDS, stops=registry.STOPS,
-                                  role=registry.ROLES.get(key), checked_at=registry.CHECKED)
+                                  role=registry.ROLES.get(key), checked_at=registry.CHECKED,
+                                  high_speed_trips=registry.HIGH_SPEED_TRIPS)
     if str(row.get("composition_id", "")).startswith("data55-final-gtfs-"):
         import rec06_data55_final as registry
         return _validate_registry(row, registry.RAIL_CHAINS, registry.CAPTURES, registry.RAIL_RULES,

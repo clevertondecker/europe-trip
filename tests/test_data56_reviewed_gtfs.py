@@ -11,8 +11,8 @@ from rec12c_grouped_outings_model import recover_directed_references
 class Data56ReviewedGTFSTests(unittest.TestCase):
     def test_registry_and_catalog_agree(self):
         rows = load_rec06()["by_pair"]
-        self.assertEqual(len(CHAINS), 15)
-        self.assertEqual(len(CAPTURES), 31)
+        self.assertEqual(len(CHAINS), 25)
+        self.assertEqual(len(CAPTURES), 51)
         self.assertEqual({key for key, row in rows.items()
                           if row.get("composition_id", "").startswith("data56-gtfs-")}, set(CHAINS))
         for key in CHAINS:

@@ -14,6 +14,7 @@ for cid, (feed, service, trip, route, agency, kind, calendar, origin, destinatio
                          route_type=kind, calendar=calendar, origin=origin, destination=destination,
                          frequency_templates=[], source_url=source, feed_sha256=digest, run_id=run,
                          artifact_id=artifact, access_method="reviewed_gtfs_rows", service_date=DAY)
+HIGH_SPEED_TRIPS = {("swiss", ".ojp-91-2N-Y.1.TA.146.j27", "91-2N-Y-j27-1", "11")}
 CHAINS = {}
 ROLES = {}
 CONNECTIONS = {}
