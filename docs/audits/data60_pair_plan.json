@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "source": {
+    "main": "c1c06be31ea23259a612fac2bfc8d19a065eece9",
+    "coverage_run": 48836122755,
+    "artifact_id": 16551397102,
+    "baseline_sha256": "a9b0003670960630e9ef11885d96af0cb7ce5465608bbe2380139b2f8a73b0ca"
+  },
+  "service_date": "2026-12-20",
+  "promotion_count": 0,
+  "valid_for_2027": false,
+  "pairs": [
+    {
+      "base_id": "lorrach",
+      "destination_id": "basel",
+      "role": "return",
+      "opposite_reference_min": 7,
+      "origin": "basel",
+      "destination": "lorrach"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "freiburg",
+      "role": "return",
+      "opposite_reference_min": 51,
+      "origin": "freiburg",
+      "destination": "saint_louis"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "nancy",
+      "role": "outbound",
+      "opposite_reference_min": 56,
+      "origin": "saverne",
+      "destination": "nancy"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "metz",
+      "role": "outbound",
+      "opposite_reference_min": 83,
+      "origin": "selestat",
+      "destination": "metz"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "dijon",
+      "role": "return",
+      "opposite_reference_min": 88,
+      "origin": "dijon",
+      "destination": "saint_louis"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "baden_baden",
+      "role": "return",
+      "opposite_reference_min": 96,
+      "origin": "baden_baden",
+      "destination": "mulhouse"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "freiburg",
+      "role": "return",
+      "opposite_reference_min": 105,
+      "origin": "freiburg",
+      "destination": "saverne"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "dijon",
+      "role": "return",
+      "opposite_reference_min": 107,
+      "origin": "dijon",
+      "destination": "selestat"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "esch",
+      "role": "outbound",
+      "opposite_reference_min": 115,
+      "origin": "strasbourg",
+      "destination": "esch"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "karlsruhe",
+      "role": "return",
+      "opposite_reference_min": 116,
+      "origin": "karlsruhe",
+      "destination": "mulhouse"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "basel",
+      "role": "return",
+      "opposite_reference_min": 119,
+      "origin": "basel",
+      "destination": "haguenau"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "besancon",
+      "role": "return",
+      "opposite_reference_min": 136,
+      "origin": "besancon",
+      "destination": "saint_louis"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "stuttgart",
+      "role": "return",
+      "opposite_reference_min": 141,
+      "origin": "stuttgart",
+      "destination": "selestat"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "belfort",
+      "role": "return",
+      "opposite_reference_min": 146,
+      "origin": "belfort",
+      "destination": "lorrach"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "lausanne",
+      "role": "return",
+      "opposite_reference_min": 151,
+      "origin": "lausanne",
+      "destination": "saint_louis"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "besancon",
+      "role": "return",
+      "opposite_reference_min": 155,
+      "origin": "besancon",
+      "destination": "selestat"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "saarbrucken",
+      "role": "outbound",
+      "opposite_reference_min": 162,
+      "origin": "colmar",
+      "destination": "saarbrucken"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "dijon",
+      "role": "return",
+      "opposite_reference_min": 163,
+      "origin": "dijon",
+      "destination": "saverne"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "interlaken",
+      "role": "return",
+      "opposite_reference_min": 172,
+      "origin": "interlaken",
+      "destination": "lorrach"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "lucerne",
+      "role": "return",
+      "opposite_reference_min": 174,
+      "origin": "lucerne",
+      "destination": "selestat"
+    }
+  ],
+  "station_reference_points": {
+    "selestat": [
+      48.259824,
+      7.443157
+    ],
+    "stuttgart": [
+      48.78389,
+      9.18167
+    ],
+    "besancon": [
+      47.24732708,
+      6.02200024
+    ],
+    "dijon": [
+      47.32291364,
+      5.02612791
+    ],
+    "lucerne": [
+      47.04824229,
+      8.31044046
+    ],
+    "metz": [
+      49.109466,
+      6.177052
+    ],
+    "saverne": [
+      48.744483,
+      7.362055
+    ],
+    "freiburg": [
+      47.996544,
+      7.840532
+    ],
+    "nancy": [
+      48.689857,
+      6.174579
+    ],
+    "saint_louis": [
+      47.590609,
+      7.555988
+    ],
+    "lausanne": [
+      46.5168,
+      6.6291
+    ],
+    "lorrach": [
+      47.6138,
+      7.665303
+    ],
+    "basel": [
+      47.547413,
+      7.589563
+    ],
+    "belfort": [
+      47.63336415,
+      6.85362459
+    ],
+    "interlaken": [
+      46.69,
+      7.869
+    ],
+    "mulhouse": [
+      47.742691,
+      7.34316
+    ],
+    "baden_baden": [
+      48.790325,
+      8.190831
+    ],
+    "karlsruhe": [
+      48.993515,
+      8.402181
+    ],
+    "haguenau": [
+      48.81336222,
+      7.78216819
+    ],
+    "colmar": [
+      48.073527,
+      7.347756
+    ],
+    "saarbrucken": [
+      49.241283,
+      6.991011
+    ],
+    "strasbourg": [
+      48.58511,
+      7.733882
+    ],
+    "esch": [
+      49.493911,
+      5.985087
+    ]
+  },
+  "coordinate_provenance": "DATA56/57/59 reviewed stations; Stuttgart Hbf, Lausanne and Interlaken Ost approximate station coordinates from railway station articles. Interlaken Ost only. Exact feed stop IDs must be reviewed."
+}

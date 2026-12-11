@@ -1,0 +1,29 @@
+name: DATA60 bilateral source review
+on:
+  push:
+    branches: [data60-transitous-lote4]
+    paths:
+      - 'tools/data60_bilateral_scan.py'
+      - 'docs/audits/data60_pair_plan.json'
+      - '.github/workflows/data60-source-review.yml'
+permissions:
+  contents: read
+jobs:
+  sources:
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss, germany_regional, germany_long, lu]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data60_bilateral_scan --feed "${{ matrix.feed }}" --output "data60-${{ matrix.feed }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data60-${{ matrix.feed }}
+          path: data60-${{ matrix.feed }}.json
+          if-no-files-found: error
