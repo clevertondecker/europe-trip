@@ -111,9 +111,12 @@ def validate_round2(data: dict) -> None:
             parse_iso_date(row["checked_at"])
             seen.add(base)
     seen_alternatives = set()
+    if data.get("coworking_alternatives"):
+        from base_research_expanded_model import load_research
+        alternative_bases = {c["id"] for c in load_research(include_candidates=True)["cities"]}
     for row in data.get("coworking_alternatives", []):
         key = (row["base_id"], row["name"])
-        if (key in seen_alternatives or row["base_id"] not in ids
+        if (key in seen_alternatives or row["base_id"] not in alternative_bases
                 or row["source_type"] != "provider" or not is_https_url(row["source_url"])
                 or type(row["price_eur"]) not in (int, float)
                 or not isfinite(row["price_eur"]) or row["price_eur"] <= 0

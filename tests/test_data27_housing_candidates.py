@@ -10,7 +10,9 @@ from ux132c2_living_coverage_model import build_living_view, scope_rows, documen
 
 
 DATA55_IDS = {"selestat:patisser-momo", "selestat:capucins",
-              "saverne:o-sohno", "saverne:coeur-de-ville", "saverne:cesar"}
+              "saverne:o-sohno", "saverne:coeur-de-ville", "saverne:cesar",
+              "selestat:airbnb-44378578", "selestat:airbnb-1023158054516564559",
+              "saverne:airbnb-941895315859242880", "saverne:airbnb-1447538424112264794"}
 
 
 class HousingCandidateTests(unittest.TestCase):
@@ -24,9 +26,9 @@ class HousingCandidateTests(unittest.TestCase):
         baseline = project_housing_candidates({**data, "candidates": historical})
         self.assertEqual(len(baseline["by_base"]), 5)
         self.assertTrue(all(len(rows) == 3 for rows in baseline["by_base"].values()))
-        self.assertEqual(result["documentary_candidates"], 20)
-        self.assertEqual(len(result["by_base"]["selestat"]), 2)
-        self.assertEqual(len(result["by_base"]["saverne"]), 3)
+        self.assertEqual(result["documentary_candidates"], 24)
+        self.assertEqual(len(result["by_base"]["selestat"]), 4)
+        self.assertEqual(len(result["by_base"]["saverne"]), 5)
         self.assertTrue(all(c["status"] == "preliminary" for c in new))
         self.assertEqual(result["complete_quotes_from_candidates"], 0)
         self.assertEqual(project_housing_observations(data)["documented"], len(data["quotes"]))
@@ -78,6 +80,6 @@ class HousingCandidateTests(unittest.TestCase):
             view = build_living_view(housing_observations=data)
             self.assertEqual(validate.call_count, 1)
         self.assertEqual(data, original)
-        self.assertEqual(result["candidates"]["documentary_candidates"], 20)
+        self.assertEqual(result["candidates"]["documentary_candidates"], 24)
         self.assertTrue(all(r["housing_candidate_window"] == data["hypothetical_window"]
                             for r in scope_rows(view)))

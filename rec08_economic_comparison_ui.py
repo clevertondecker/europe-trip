@@ -162,6 +162,12 @@ def render_economic_comparison(result,names=None):
                 st.write(f'{work["name"]}: €{_amount(work["price_eur"])}/pessoa/mês, sem IVA · {work["schedule"]}')
                 st.caption(work["note"] + " Alternativa documental; não comprova internet da moradia.")
                 st.markdown("[Fonte do coworking]("+work["source_url"]+")")
+            for option in row.get("coworking_alternatives", []):
+                tax = "sem IVA" if option["price_basis"] == "per_person_month_excluding_vat" else "IVA não aplicável"
+                st.write(f'{option["name"]}: €{_amount(option["price_eur"])}/pessoa/mês, {tax} · {option["schedule"]}')
+                st.caption(("Horário anunciado compatível, contratação não confirmada. " if option["late_work_compatible"]
+                            else "Expediente integral não comprovado. ") + option["note"])
+                st.markdown("[Fonte da alternativa de coworking]("+option["source_url"]+")")
             for x in h["documentary_candidates"]:
                 st.write(x["name"]+" · candidato DATA26A, não cotação.")
                 st.caption(x["amenities"]+" · "+x["advertised_internet"]+"; internet e disponibilidade não verificadas.")
