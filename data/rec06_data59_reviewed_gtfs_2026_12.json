@@ -1013,7 +1013,7 @@
     [
       "namur",
       "thionville",
-      "destination_to_base",
+      "base_to_destination",
       [
         "data59-c03",
         "data59-c04"
@@ -1037,7 +1037,7 @@
     [
       "namur",
       "esch",
-      "destination_to_base",
+      "base_to_destination",
       [
         "data59-c03",
         "data59-c07"
@@ -1061,7 +1061,7 @@
     [
       "trier",
       "thionville",
-      "destination_to_base",
+      "base_to_destination",
       [
         "data59-c09",
         "data59-c10"
@@ -1073,7 +1073,7 @@
     [
       "arlon",
       "thionville",
-      "destination_to_base",
+      "base_to_destination",
       [
         "data59-c11",
         "data59-c10"
@@ -1099,7 +1099,7 @@
     [
       "saarbrucken",
       "haguenau",
-      "destination_to_base",
+      "base_to_destination",
       [
         "data59-c15",
         "data59-c16",
@@ -1125,7 +1125,7 @@
     [
       "saarbrucken",
       "saverne",
-      "destination_to_base",
+      "base_to_destination",
       [
         "data59-c19",
         "data59-c20"
@@ -1149,7 +1149,7 @@
     [
       "haguenau",
       "selestat",
-      "destination_to_base",
+      "base_to_destination",
       [
         "data59-c23",
         "data59-c24"

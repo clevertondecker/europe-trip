@@ -15196,7 +15196,7 @@
     {
       "base_id": "namur",
       "destination_id": "thionville",
-      "direction_scope": "destination_to_base",
+      "direction_scope": "base_to_destination",
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
@@ -15252,7 +15252,7 @@
     {
       "base_id": "namur",
       "destination_id": "esch",
-      "direction_scope": "destination_to_base",
+      "direction_scope": "base_to_destination",
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
@@ -15308,7 +15308,7 @@
     {
       "base_id": "trier",
       "destination_id": "thionville",
-      "direction_scope": "destination_to_base",
+      "direction_scope": "base_to_destination",
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
@@ -15336,7 +15336,7 @@
     {
       "base_id": "arlon",
       "destination_id": "thionville",
-      "direction_scope": "destination_to_base",
+      "direction_scope": "base_to_destination",
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
@@ -15392,7 +15392,7 @@
     {
       "base_id": "saarbrucken",
       "destination_id": "haguenau",
-      "direction_scope": "destination_to_base",
+      "direction_scope": "base_to_destination",
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
@@ -15448,7 +15448,7 @@
     {
       "base_id": "saarbrucken",
       "destination_id": "saverne",
-      "direction_scope": "destination_to_base",
+      "direction_scope": "base_to_destination",
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
@@ -15504,7 +15504,7 @@
     {
       "base_id": "haguenau",
       "destination_id": "selestat",
-      "direction_scope": "destination_to_base",
+      "direction_scope": "base_to_destination",
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
