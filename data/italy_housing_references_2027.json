@@ -95,6 +95,12 @@
             "cleaning_eur": null,
             "service_eur": null,
             "other_eur": null
+          },
+          "honeymoon_fit": {
+            "variants": [
+              "balanced"
+            ],
+            "reason": "Localização na orla, ar-condicionado, janelas acústicas e café no quarto; preço da temporada anterior, confirmar 2027."
           }
         },
         {
@@ -117,6 +123,12 @@
             "cleaning_eur": null,
             "service_eur": null,
             "other_eur": null
+          },
+          "honeymoon_fit": {
+            "variants": [
+              "experience"
+            ],
+            "reason": "Vista mar, localização na orla, café no quarto e ar-condicionado; preço da temporada anterior, confirmar 2027."
           }
         }
       ],
@@ -629,6 +641,12 @@
             "cleaning_eur": null,
             "service_eur": null,
             "other_eur": null
+          },
+          "honeymoon_fit": {
+            "variants": [
+              "balanced"
+            ],
+            "reason": "Centro histórico, banheiro dentro do quarto, cama queen, café e guarda de malas; alternativa ao quarto com banheiro externo."
           }
         },
         {
@@ -660,6 +678,12 @@
             "cleaning_eur": null,
             "service_eur": null,
             "other_eur": null
+          },
+          "honeymoon_fit": {
+            "variants": [
+              "experience"
+            ],
+            "reason": "Centro histórico, cama king, banheiro interno, terraço privativo e café; tarifa sazonal publicada."
           }
         }
       ],
@@ -1642,7 +1666,7 @@
       "exclusive_room_or_unit": true,
       "private_bath": null,
       "source_url": "https://www.agriturismovillamaria.it/rates/",
-      "checked_at": "2026-12-08",
+      "checked_at": "2026-12-11",
       "features": [
         "terraço em cada quarto",
         "vista da baía",
@@ -1654,8 +1678,8 @@
           "min_nights": null,
           "availability_confirmed": false,
           "reserved": false,
-          "period_start": null,
-          "period_end": null,
+          "period_start": "2027-06-01",
+          "period_end": "2027-09-30",
           "mandatory_fees": {
             "cleaning_eur": null,
             "service_eur": null,
@@ -1663,17 +1687,26 @@
           },
           "id": "villa_maria_minori_double",
           "room": "Quarto e café para dois",
-          "nightly_eur_min": 120,
-          "nightly_eur_max": 120,
-          "status": "seasonal_undated",
-          "period": "1 junho–30 setembro, ano não indicado",
+          "nightly_eur_min": 130,
+          "nightly_eur_max": 130,
+          "status": "published_2027_season",
+          "period": "01/06–30/09/2027",
           "breakfast": "included",
-          "tax": null,
-          "conditions": "€60/pessoa/noite, convertido para casal; meia pensão €90/pessoa é alternativa, não cumulativa. IVA/serviço anunciados incluídos, taxa de cidade €2/dia sem unidade pessoal ou limite claros. Sinal de 30% do preço; não é caução adicional.",
-          "cancellation": "Reembolso se cancelado com pelo menos 15 dias de antecedência; após isso perde sinal de 30%; no-show cobra total."
+          "tax": {
+            "per_person_night_eur": 2,
+            "max_nights": null,
+            "cap_status": "unknown",
+            "source_url": "https://www.agriturismovillamaria.it/rates/",
+            "checked_at": "2026-12-11",
+            "effective_from": "2027-06-01",
+            "effective_to": "2027-09-30",
+            "status": "operator_published_2027_unverified_municipal_limit"
+          },
+          "conditions": "€65 por adulto/noite; café continental, serviço e impostos ordinários incluídos. Taxa turística anunciada €2/pessoa/dia, limite e regra municipal a confirmar. Meia pensão €95/pessoa sem bebidas, alternativa ao quarto com café; não somar. Sinal 30% do valor, não caução adicional.",
+          "cancellation": "Sem penalidade até 15 dias antes da chegada; demais condições a confirmar."
         }
       ],
-      "notes": "Banheiro privativo e acesso com malas/escadas não confirmados. Não habilitar como referência elegível até confirmar banheiro. Não presumir proximidade a pé da praia. A página oficial de quartos confirma terraços e encosta, mas não explicita banheiro privativo; não elevar elegibilidade.",
+      "notes": "Banheiro privativo e acesso com malas/escadas não confirmados. Não habilitar como referência elegível até confirmar banheiro. Não presumir proximidade a pé da praia. A página oficial de quartos confirma terraços e encosta, mas não explicita banheiro privativo; não elevar elegibilidade. Reconferência 11/12: tabela de 2027 agora explícita. Operador anuncia terraço e oferta de lua de mel; não confirma banheiro privativo nem disponibilidade. Manter contextual; não presumir benefício promocional.",
       "extra_sources": [
         "https://www.agriturismovillamaria.it/en/rooms/"
       ]
@@ -1721,6 +1754,13 @@
             "cleaning_eur": null,
             "service_eur": null,
             "other_eur": null
+          },
+          "honeymoon_fit": {
+            "variants": [
+              "balanced",
+              "experience"
+            ],
+            "reason": "Prati junto ao Vaticano, quarto com banheiro interno, ar-condicionado, limpeza diária e café no terraço; referência de conforto, não média nem cotação."
           }
         },
         {
@@ -1744,6 +1784,13 @@
             "cleaning_eur": null,
             "service_eur": null,
             "other_eur": null
+          },
+          "honeymoon_fit": {
+            "variants": [
+              "balanced",
+              "experience"
+            ],
+            "reason": "Prati junto ao Vaticano, quarto com banheiro interno, ar-condicionado, limpeza diária e café no terraço; referência de conforto, não média nem cotação."
           }
         }
       ]
