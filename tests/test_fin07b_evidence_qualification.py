@@ -143,6 +143,26 @@ class EvidenceQualificationTests(unittest.TestCase):
         self.assertEqual(plan, before)
         self.assertFalse(any(x["valid_for_2027"] for x in load_honeymoon()["prices"]))
 
+    def test_french_weekend_meals_use_base_and_exclude_dated_away_day(self):
+        from trip_plan_model import new_plan
+        for city,price in (("selestat","19.90"),("saverne","19.50")):
+            with self.subTest(city=city):
+                plan=new_plan(base=city)
+                original=deepcopy(plan)
+                a=researched_stay_estimate(plan,6.3,7.1)
+                self.assertEqual(a["components"]["dining"]["coverage"],"partial")
+                refs=a["components"]["dining"]["provenance"]
+                self.assertEqual(len(refs),2)
+                self.assertTrue(all(Decimal(str(x["unit_amount"]))==Decimal(price) for x in refs))
+                changed={**plan,"assignments":{"2027-09-25":"paris"}}
+                b=researched_stay_estimate(changed,6.3,7.1)
+                self.assertEqual(Decimal(str(a["components"]["dining"]["amount_brl"]))-
+                                 Decimal(str(b["components"]["dining"]["amount_brl"])),
+                                 Decimal(price)*2*Decimal("6.3"))
+                self.assertEqual(a["components"]["groceries"],b["components"]["groceries"])
+                self.assertEqual(plan,original)
+                self.assertNotIn("dining",a["historical_fallback"])
+
     def test_public_coverage_report_reconciles_and_is_target_independent(self):
         plan = fixture()
         data = load_data()
