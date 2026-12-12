@@ -80,7 +80,7 @@ def run(repo,output,width,height,theme,phase):
         rows={key:page.locator(".st-key-"+prefix+"italy_"+key) for key in ("amalfi","minori","maiori")}
         for row in rows.values():
             expect(row).to_be_visible()
-        rows["amalfi"].evaluate("""el=>{el.scrollIntoView({block:"start"}); const main=el.closest(\x27[data-testid="stMain"]\x27); if(main) main.scrollTop-=80;}""")
+        rows["amalfi"].evaluate("""el=>{el.scrollIntoView({block:"start"}); const main=el.closest(\x27[data-testid="stMain"]\x27); if(main) main.scrollTop-=112;}""")
         page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
         page.screenshot(path=output/"coast.png",animations="disabled")
         boxes={key:row.bounding_box() for key,row in rows.items()}
@@ -107,6 +107,17 @@ def run(repo,output,width,height,theme,phase):
                 else:
                     assert action["height"]>=43 and action["width"]>=43,(key,action)
                 assert row.evaluate("""el=>[...el.querySelectorAll('button,p')].filter(x=>x.getClientRects().length).every(x=>x.scrollWidth<=x.clientWidth+2)"""),"Clipped control or text"
+                # Check the rendered text rectangles, not the nominal widget
+                # size: a previous capture showed the divider crossing text.
+                assert row.evaluate("""el=>{
+                    const bottom=el.getBoundingClientRect().bottom;
+                    const texts=[...el.querySelectorAll('p,strong,button')].filter(x=>x.getClientRects().length);
+                    return texts.every(x=>{
+                        const range=document.createRange();
+                        range.selectNodeContents(x);
+                        return range.getBoundingClientRect().bottom<=bottom-2;
+                    });
+                }"""),"Text crosses the row divider"
             contrast=evaluate_contrast(page,root_selector='[class*="st-key-flow_review_line_"]')
             result["contrast"]=contrast
             (output/"geometry.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
