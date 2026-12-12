@@ -1,5 +1,7 @@
 # UX134 — Meus roteiros: roadmap revisado
 
+> **Adiar — confirmação no review de 12/12/2026, main 54cf7a4.** base_scenario_store.make_scenario(), scenario_comparison_model e private_city_studies já atendem estudos exploratórios, mas não equivalem a dois TripPlans completos. A escolha da cidade-base não exige migração de persistência. Não iniciar A–D nem bloquear LOG03A/REC14/FIN08. Reativar somente diante da necessidade confirmada de preservar/alternar roteiros completos independentes que a comparação atual não resolve; manter todos os gates de segurança, privacidade, CAS, concorrência, migração e IAM do roadmap original. Sem mudanças produtivas, fechamento ou merge automático.
+
 > **Backlog condicionado — decisão de 05/12/2026.** Não iniciar esta etapa, não alterar código/persistência nem mergear automaticamente. A necessidade de estudar bases não exige por si só múltiplos TripPlans completos. Reabrir somente se o usuário confirmar um caso concreto que os estudos/cenários e o plano único não atendam (por exemplo dois roteiros completos independentes, com datas, atrações e orçamento próprios, a alternar e conservar). Revalidar main, contratos, IAM e todos os gates originais antes de executar. A decisão de adiamento não elimina nenhuma proteção de privacidade, CAS, concorrência, isolamento ou migração.
 
 ## Review de prioridade (05/12/2026, main 87c6beb)
