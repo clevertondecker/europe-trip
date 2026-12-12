@@ -71,3 +71,21 @@ Auditoria REC12D1 atual: 204 ocorrências de grupo/estratégia, 98 sem lacunas d
 ### Ordem proposta
 
 P1 de apresentação: corrigir enriquecimento de composição e alerta de retorno (bug medido). P1 de requisito: limite de deslocamento explícito, separado do interesse, com estado indeterminado se faltar referência e sem impor filtro invisível. P2 de decisão: mostrar contagem <=60/90/120/180 e local com a mesma cesta e sem alterar pesos até revisão de sensibilidade; testar caso Colmar/Sélestat. P2 econômico: validar diferença entre cenário estimativo DATA47E e rubricas integrais, focar pesquisa de moradia/rotina apenas para finalistas reais. D2/D3/D4 não são pré-requisitos dessa correção; rever valor após seleção. Não realizar novas coletas nesta auditoria.
+
+## Fechamento da medição econômica — execução 49038648923
+
+HEAD c1b9e3d16ecb79868c10c78a6273bf094fb635cf; artefato 16643662362, ZIP SHA256 4c98a468a5fe45913800accbd4f470d93236e31b5490d114d777f0c135e2c815; consumer-probe.json e5a511ad232b67666cb5b9e5dc14192c4b70a40378055d5ef36b81088a5d2e69; readiness-original.json 2a4f406d71a64a50d6526094b16e99746444183358ed6fc7b8b4fe56f3fe4509; readiness-paris.json b7e61b23881307a7bbbba778f0ad55a193fad58c60288cd7cea050a5142f4f2d. ZIP recuperado, hashes conferidos e teste de integridade aprovado. Discovery original/Paris preservam hashes anteriores. Reproduz as 36 ocorrências (31 retornos, cinco idas, cinco retornos matinais), sem duplicar cenários.
+
+Cenário público padrão de 59 noites, equilibrado, casal, sem aluguel escolhido, sem premissa manual adicional. A mesma função _calculate_stay_report da interface e stay_scenario_summary preservam nulidade. Em ambos os lotes, apenas supermercado e jantar são compartilhados: EUR 2.115,22 por base; valor idêntico decorre de hipóteses comuns, não de equivalência de custo de vida. Nenhum total hipotético integral e nenhum aluguel adotado. As referências urbanas abaixo não integram o subtotal comum dos lotes, pois faltam referências nas demais bases.
+
+| Base | Amostras de moradia elegíveis FIN02/DATA47E | Faixa amostral EUR/mês | Transporte urbano EUR/59 noites |
+|---|---:|---|---:|
+| Colmar | 1 | 1.180 | 204 |
+| Sélestat | 0 | — | — |
+| Strasbourg | 9 | 805–1.800 | 336 |
+| Mulhouse | 4 | 620–1.500 | 282 |
+| Saint-Louis | 0 | — | — |
+| Saverne | 0 | — | — |
+| Metz | 2 | 990–1.700 | 275,40 |
+
+As faixas são amostras históricas qualificadas para estimativa, não média, disponibilidade ou preço final; não equivalem às contagens DATA51A. Todas as bases têm pendências de aluguel, taxas, contas/internet e passeios no cenário padrão. Sélestat, Saverne e Saint-Louis também não têm transporte urbano quantificado nele. Ausência não é zero. O cenário não reproduz a janela privada de 2027 nem valida a projeção FIN07 adotada. A seleção explícita de moradia e as premissas permanecem necessárias; não há evidência de defeito aritmético nesta auditoria. Priorizar pesquisa focal de moradia/rotina somente após shortlist, sem reabrir coleta ampla. O limite de Paris e a granularidade de proximidade continuam propostas sujeitas à aprovação, não correções de uma regra originalmente errada. Primeiro encaminhamento técnico: correção isolada do enriquecimento ferroviário (sem alterar o motor). Nenhuma alteração produtiva ou fechamento dos PRs antigos nesta auditoria.
