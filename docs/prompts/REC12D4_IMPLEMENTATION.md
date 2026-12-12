@@ -1,5 +1,7 @@
 # REC12D4 — Consolidar decisão de base na comparação existente
 
+> **Recomendação: cancelar como entrega independente — review de 12/12/2026, main 54cf7a4.** DATA51C3 já entrega comparação logística por sentido e cestas homogêneas; UX136BC/D e rec09_base_fit_ui.render_decision_summary(), ux113_comparison_panorama_ui._render_summary() integram logística, custos, moradia, rotina e pendências. O escopo principal abaixo é redundante. Resíduos de tempo, filtro e proximidade ficam nos PRs LOG03A/REC14A/B; evidência econômica no FIN08. Capacidade/pernoites, se material, no Organizar/UX48, não em novo comparador. REC12D3 #366 foi mergeado somente como prompt; não exigir D2/D3 para escolher base ou executar as correções. Não executar o plano histórico abaixo, abrir novo motor ou duplicar UI. Manter texto como histórico; fechamento do PR somente mediante decisão do mantenedor, sem merge automático.
+
 ## Gate e princípios revisados (05/12/2026)
 Reavaliar necessidade após D1–D3. Cada predecessor entrega valor na prévia REC12C; não aguardar D4 para mostrar resultados. D4 depende dos indicadores efetivamente aprovados, não de módulos novos obrigatórios. Não ativar nova política REC12B. Preserve TripPlan, orçamento, persistência, dados privados e UX48. Sem novo ranking, aba, painel redundante, motor de decisão ou arquitetura preventiva. Sincronizar main/HEAD e revisar CI/benchmark; sem merge automático.
 ## Implementação
