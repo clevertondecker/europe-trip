@@ -343,11 +343,43 @@ class SelectedCompositionPresentationTest(TestCase):
         interests,scope=public_scope(discovery,False)
         result=recommend_bases(interests,scope,discovery=discovery,research=research,
                                projection_options=options)
+        from unittest.mock import patch
+        from practical_trip_comparison_model import direction
+        original=deepcopy(result)
+        # Compare the full projection with rail presentation disabled,
+        # retaining all source metadata in the returned reference. This
+        # tests isolation of presentation, not a second selection policy.
+        def without_rail_detail(ref, selected=None, contexts=(), limits=(90,150,210), *, role=None):
+            if selected and selected.get("kind")==COMPOSED_KIND:
+                d=direction({**ref,"family":None,"provenance":None},selected,contexts,limits,role=role)
+                d["reference"]=dict(ref)
+                return d
+            return direction(ref,selected,contexts,limits,role=role)
+
+        def strip_presentation(projection):
+            value=deepcopy(projection)
+            for row in value["rows"]:
+                for cell in row["destinations"]:
+                    cell["alerts"]=[a for a in cell["alerts"] if a!="morning_return_sample"]
+                    if cell["state"]=="local":
+                        continue
+                    for role in ("outbound","inbound"):
+                        d=cell[role]
+                        d["alerts"]=[a for a in d["alerts"] if a!="morning_return_sample"]
+                        for field in ("rail_composition","sample_departure","sample_arrival"):
+                            d["details"].pop(field,None)
+            return value
+
         found={}
         for bases in (["colmar","selestat","strasbourg","mulhouse","saint_louis"],
                       ["colmar","saverne","metz"]):
             projection=project_selected_logistics(result,scope,bases,result["destinations"],
                                                    rec06_overlay=options["rec06_overlay"])
+            with patch("practical_trip_comparison_model.direction",side_effect=without_rail_detail):
+                without=project_selected_logistics(result,scope,bases,result["destinations"],
+                                                     rec06_overlay=options["rec06_overlay"])
+            self.assertEqual(strip_presentation(projection),without)
+            self.assertEqual(result,original)
             for row in projection["rows"]:
                 for cell in row["destinations"]:
                     if cell["state"]=="local":
