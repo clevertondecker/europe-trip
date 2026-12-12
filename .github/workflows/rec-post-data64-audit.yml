@@ -32,7 +32,9 @@ jobs:
           from base_research_expanded_model import load_research
           from rec06_base_research_model import current_projection_options
           from rec13a_discovery_model import project_discovery
-          from rec08_economic_comparison_model import load_economic_sources, project_economics
+          from rec08_economic_comparison_model import load_economic_sources, project_economics, scenario_housing_options
+          from rec08_economic_comparison_ui import _calculate_stay_report
+          from rec08_economic_comparison_model import stay_scenario_summary
           from practical_trip_comparison_model import project_selected_logistics
           from tools.audit_data51a_decision_readiness import public_scope
           from trip01_supplemental_discovery import build_exploration_discovery
@@ -61,6 +63,11 @@ jobs:
                                                        rec06_overlay=options["rec06_overlay"])
                   ids=[d["id"] for d in result["destinations"]]
                   economics=project_economics(bases,ids,research=research,sources=sources)
+                  housing_options=scenario_housing_options(economics)
+                  stay_report,style=_calculate_stay_report(economics,"audit",{},options=housing_options)
+                  stay=stay_scenario_summary(stay_report,style)
+                  assert stay["official_plan_modified"] is False
+                  assert all(row["housing_eur"] is None for row in stay["rows"].values())
                   for row in logistics["rows"]:
                       base=row["base_id"]
                       q=candidates[base]["qualification"]
@@ -84,7 +91,12 @@ jobs:
                               "state":paris["state"],"mandatory":paris["mandatory"]},
                           "economic_missing_components":econ["missing_components"],
                           "economic_documented_ranges_brl":econ["documented_ranges_brl"],
-                          "work_ready_housing_range_brl":econ["housing"]["work_ready_expense_range_brl"]}
+                          "work_ready_housing_range_brl":econ["housing"]["work_ready_expense_range_brl"],
+                          "stay_nights":economics["basket"]["nights"],
+                          "stay_default_style":style,
+                          "stay_default_row":stay["rows"][base],
+                          "stay_shared_categories":stay["shared_categories"],
+                          "stay_housing_sensitivity":stay["housing_sensitivity"][base]}
                       for c in cells:
                           for role in ("outbound","inbound"):
                               d=c[role]
