@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "baseline": {
+    "commit": "0517025379f99930e20cefb725204c672c4dc870",
+    "run": 49031828216,
+    "artifact": 16641192041,
+    "zip_sha256": "00aa6cc50e7d05742d85d97c77c66025444b98af0bfd987b400cd15f9130d9c4",
+    "after_sha256": "0f406046f3d0cb4b5e0df1e63263f84ae956b6771d5389b74c03620d390736ae",
+    "signature_sha256": "95a942f360a29cb0baa6c0500286920c8651ff7e3c4a0ff7e9a4faaf836c58d6",
+    "signature_pairs": 2006,
+    "eligible": 1972
+  },
+  "initial_audit": {
+    "head": "19c518160c07995f9bcf52940e8d5b977540e442",
+    "run": 49035373192,
+    "artifact": 16643230798,
+    "zip_sha256": "db46b64f3f46e849ee5f75286acf39ca3fef115b762b8646e63eb67cb7b21de0",
+    "current_sha256": "0f406046f3d0cb4b5e0df1e63263f84ae956b6771d5389b74c03620d390736ae",
+    "sufficiency_sha256": "2549a86c56a2b64d667b8f8433444880b5471b1d38514375f76b2e10192eeed1",
+    "status": "historical_before_provenance_gate"
+  },
+  "reproduction": "Immutable Git baseline and signature check; no dependency on expired Actions source archives."
+}
