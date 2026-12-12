@@ -29,6 +29,7 @@ class NominalCorridor(unittest.TestCase):
             self.assertTrue(exact_equal(row,build_row(key)))
             self.assertEqual(row["duration_min"],EXPECTED[":".join(key)])
             self.assertEqual(row["service_date"],DAY)
+            self.assertEqual(row["direction_scope"],"base_to_destination")
             detail = composed_rail_detail(row)
             self.assertEqual(detail["service_date"],DAY)
             self.assertTrue(all(c["wait_min"]>=20 for c in detail["connections"]))

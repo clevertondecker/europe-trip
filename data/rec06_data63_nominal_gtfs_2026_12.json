@@ -773,7 +773,7 @@
     [
       "offenburg",
       "selestat",
-      "destination_to_base",
+      "base_to_destination",
       [
         "data63-nominal-c3",
         "data63-nominal-c4"
@@ -799,7 +799,7 @@
     [
       "baden_baden",
       "selestat",
-      "destination_to_base",
+      "base_to_destination",
       [
         "data63-nominal-c8",
         "data63-nominal-c9"
@@ -823,7 +823,7 @@
     [
       "karlsruhe",
       "selestat",
-      "destination_to_base",
+      "base_to_destination",
       [
         "data63-nominal-c12",
         "data63-nominal-c9"
@@ -847,7 +847,7 @@
     [
       "offenburg",
       "saverne",
-      "destination_to_base",
+      "base_to_destination",
       [
         "data63-nominal-c14",
         "data63-nominal-c15"
@@ -873,7 +873,7 @@
     [
       "baden_baden",
       "saverne",
-      "destination_to_base",
+      "base_to_destination",
       [
         "data63-nominal-c8",
         "data63-nominal-c17"
@@ -897,7 +897,7 @@
     [
       "karlsruhe",
       "saverne",
-      "destination_to_base",
+      "base_to_destination",
       [
         "data63-nominal-c12",
         "data63-nominal-c17"

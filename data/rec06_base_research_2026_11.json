@@ -17266,7 +17266,7 @@
     {
       "base_id": "offenburg",
       "destination_id": "selestat",
-      "direction_scope": "destination_to_base",
+      "direction_scope": "base_to_destination",
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
@@ -17322,7 +17322,7 @@
     {
       "base_id": "baden_baden",
       "destination_id": "selestat",
-      "direction_scope": "destination_to_base",
+      "direction_scope": "base_to_destination",
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
@@ -17378,7 +17378,7 @@
     {
       "base_id": "karlsruhe",
       "destination_id": "selestat",
-      "direction_scope": "destination_to_base",
+      "direction_scope": "base_to_destination",
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
@@ -17434,7 +17434,7 @@
     {
       "base_id": "offenburg",
       "destination_id": "saverne",
-      "direction_scope": "destination_to_base",
+      "direction_scope": "base_to_destination",
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
@@ -17490,7 +17490,7 @@
     {
       "base_id": "baden_baden",
       "destination_id": "saverne",
-      "direction_scope": "destination_to_base",
+      "direction_scope": "base_to_destination",
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
@@ -17546,7 +17546,7 @@
     {
       "base_id": "karlsruhe",
       "destination_id": "saverne",
-      "direction_scope": "destination_to_base",
+      "direction_scope": "base_to_destination",
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
