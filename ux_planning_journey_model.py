@@ -110,6 +110,15 @@ def review_agenda(rows, board, stage):
     by_id={r["id"]:r for r in board}
     periods=period_options(stage)
     entries=[]
+    # Groups remain atomic agenda blocks; preserve their recorded sequence.
+    group_first={}
+    if stage==FRANCE_STAGE:
+        for timing in board:
+            group=timing.get("group_id")
+            days=timing.get("individual_dates",[])
+            if group and days:
+                day=min(days)
+                group_first[group]=min(day,group_first.get(group,day))
     for row in rows:
         if row["stage"]!=stage:
             continue
@@ -132,16 +141,16 @@ def review_agenda(rows, board, stage):
                     heading+=" a "+review_day(group_dates[-1])
             elif group_period:
                 heading+=" · "+group_period
-            order=(0 if group_dates else 1 if group_period else 2,0,
-                   (group_dates or [""])[0],group_id)
+            first=group_dates[0] if group_dates else group_first.get(group_id,"")
+            order=(0 if first else 1 if group_period else 2,first,0,group_id)
         else:
             heading=None
             group_key=("individual",None)
-            order=(3,0,"")
+            order=(0 if dates else 1 if period else 2,(dates or [""])[0],1,row["name"].casefold(),row["id"])
         flexible=bool(period or group_period or group_dates)
+        within=(timing.get("group_sequence") or 0,) if stage==FRANCE_STAGE and group_id else (not bool(dates),(dates or [""])[0])
         entries.append({"row":row,"timing":timing,"heading":heading,"group_key":group_key,
                         "day":" · ".join(map(review_day,dates)) if dates else "Flexível" if flexible else "A organizar",
                         "action":"Ajustar dia" if dates else "Definir dia" if flexible else "Organizar",
-                        "sort":(order,not bool(dates),(dates or [""])[0],
-                                timing.get("group_sequence") or 0,row["name"].casefold(),row["id"])})
+                        "sort":(order,within,row["name"].casefold(),row["id"])})
     return sorted(entries,key=lambda entry:entry["sort"])

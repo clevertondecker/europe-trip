@@ -265,7 +265,7 @@ def _workspace_edit(destination_id):
     st.session_state["flow_journey_workspace_edit"]=destination_id
 
 
-def _workspace_organize(destination_id, stage):
+def _workspace_organize(destination_id, stage, *, date_mode=False):
     from itinerary_flow_ui import _organize_destination_changed
     _workspace_cancel_edit()
     _show("organize")
@@ -278,6 +278,12 @@ def _workspace_organize(destination_id, stage):
     from ux129_visit_focus import _clear_widgets
     _clear_widgets(state)
     _organize_destination_changed()
+    if date_mode:
+        from ux129_visit_focus import DRAFTS
+        draft=state.get(DRAFTS,{}).get((stage,destination_id))
+        if isinstance(draft,dict):
+            draft["flow_organize_mode"]="Definir data"
+        state["flow_organize_mode"]="Definir data"
 
 
 def _workspace_base(plan):
@@ -290,32 +296,6 @@ def _workspace_cards(plan,catalog,view):
     from itinerary_flow_model import get_choice
     from itinerary_flow_ui import _edit_destination, _navigate, _period_label
     from ux_planning_journey_model import review_agenda
-    # Only the two-column agenda row is constrained; the editor retains its
-    # canonical full width. Native horizontal containers wrap title/actions.
-    st.html("""<style>
-    [class*="st-key-flow_review_line_"] {
-        border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
-        padding: .35rem 0;
-    }
-    [class*="st-key-flow_review_line_"] [data-testid="stHorizontalBlock"] {
-        flex-wrap: nowrap !important; gap: .55rem !important;
-    }
-    [class*="st-key-flow_review_line_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
-        flex: 0 0 6.4rem !important; width: 6.4rem !important; min-width: 0 !important;
-    }
-    [class*="st-key-flow_review_line_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
-        flex: 1 1 0 !important; width: auto !important; min-width: 0 !important;
-    }
-    [class*="st-key-flow_review_line_"] [data-testid="stMarkdownContainer"] p {
-        overflow-wrap: anywhere;
-    }
-    @media (max-width: 600px) {
-        [class*="st-key-flow_review_line_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
-            flex-basis: 4.9rem !important; width: 4.9rem !important;
-        }
-        [class*="st-key-flow_review_line_"] button { min-height: 44px; }
-    }
-    </style>""")
     places={r["id"]:r for r in _discovery()["destinations"]}
     primary_places={r["id"]:r for r in catalog["destinations"]}
     stages=tuple(sorted(STAGES,key=lambda stage:stage!=st.session_state.get("flow_journey_stage_hint")))
@@ -361,11 +341,12 @@ def _workspace_cards(plan,catalog,view):
                     day,content=st.columns([1,5],gap="small",vertical_alignment="top")
                     day.markdown("**"+entry["day"]+"**")
                     with content:
-                        with st.container(horizontal=True,gap="small",vertical_alignment="center"):
-                            with st.container(width="content"):
+                        with st.container(horizontal=True,gap="xxsmall",vertical_alignment="center",key="flow_review_actions_"+key):
+                            with st.container(width="content",key="flow_review_name_"+key):
                                 st.markdown("**"+row["name"]+"**")
                             st.button(entry["action"],key="flow_workspace_organize_"+key,
-                                      on_click=_workspace_organize,args=(key,stage))
+                                      on_click=_workspace_organize,args=(key,stage),
+                                      kwargs={"date_mode":entry["action"]!="Organizar"},width="content")
                             with st.popover("Detalhes",key="flow_review_details_"+key):
                                 st.button("Editar passeio",key="flow_workspace_edit_"+key,
                                           on_click=_workspace_edit,args=(key,))
@@ -389,7 +370,8 @@ def _workspace_cards(plan,catalog,view):
                                                       on_click=_navigate,args=("Meu roteiro","Itália"))
                                     except (ValueError,KeyError):
                                         st.caption("Referências de logística ou custos ainda indisponíveis.")
-                        st.markdown(" · ".join(names.get(a,a) for a in row["attractions"]) or "Atrações a escolher")
+                        with st.container(key="flow_review_experiences_"+key):
+                            st.markdown(" · ".join(names.get(a,a) for a in row["attractions"]) or "Atrações a escolher")
                 if focus==key:
                     _edit_destination(row,catalog,force_expanded=True)
                     st.button("Cancelar edição",key="flow_workspace_cancel_"+key,on_click=_workspace_cancel_edit)
