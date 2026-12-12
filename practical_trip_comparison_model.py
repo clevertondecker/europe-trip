@@ -4,7 +4,8 @@ from datetime import date
 from pathlib import Path
 import json
 
-from rec06_base_research_model import load_rec06
+from rec06_base_research_model import load_rec06, composed_rail_detail
+from rec06_composed_rail import COMPOSED_KIND
 from rec06_composed_rail import STATION_BINDINGS
 from directed_outing_evidence_model import pair, qualified, describe, semantic_blockers
 
@@ -92,7 +93,7 @@ def compact_observation(row):
         "destination_station", "mode", "kind", "notes")}
 
 
-def direction(ref, selected=None, contexts=(), limits=LIMITS):
+def direction(ref, selected=None, contexts=(), limits=LIMITS, *, role=None):
     """Classify one selected direction; an attachment is not a selection."""
     status = ref["status"]
     minutes = ref.get("minutes")
@@ -118,12 +119,23 @@ def direction(ref, selected=None, contexts=(), limits=LIMITS):
         from rec06_data52_multimodal import KIND, validate_multimodal_composition
         if selected.get("kind") == KIND and qualified(ref):
             extra["multimodal_composition"] = validate_multimodal_composition(selected)
-        if qualified(ref) and str(selected.get("composition_id", "")).startswith("data53-gtfs-"):
-            from rec06_base_research_model import composed_rail_detail
+        # REC11 matrix references expose the selected family and kind;
+        # sparse recovery exposes the actual projection provenance. An
+        # attached REC06 record with identical minutes/URL is not enough.
+        selected_rail = (
+            (ref["status"] == "indicative" and ref.get("family") == "rec06_rail"
+             and ref.get("kind") == COMPOSED_KIND)
+            or (ref["status"] == "recovered_reference"
+                and ref.get("provenance") == "rec06_rail_reference")
+        )
+        if (qualified(ref) and selected_rail and selected.get("kind") == COMPOSED_KIND
+                and ref.get("mode") == "rail"
+                and all(ref.get(field) and ref[field] == selected.get(field)
+                        for field in ("service_date", "origin_station", "destination_station"))):
             extra["rail_composition"] = composed_rail_detail(selected)
             extra["sample_departure"] = sample["departure_local"]
             extra["sample_arrival"] = sample["arrival_local"]
-            if sample["departure_local"] < "12:00":
+            if role == "inbound" and sample["departure_local"][:5] < "12:00":
                 alerts.add("morning_return_sample")
         if (qualified(ref) and "oeschinen" in pair(ref["origin_id"], ref["destination_id"])
                 and "Kandersteg" in (selected.get("origin_station"), selected.get("destination_station"))):
@@ -230,7 +242,7 @@ def outing(cell, selected, contexts, limits=LIMITS):
     for role in ("outbound", "inbound"):
         ref = cell[role]
         key = pair(ref["origin_id"], ref["destination_id"])
-        directions.append(direction(ref, selected.get(key), contexts.get(key, ()), limits))
+        directions.append(direction(ref, selected.get(key), contexts.get(key, ()), limits, role=role))
     go, back = directions
     a, b = (x["state"] == "classified" for x in directions)
     alerts = set(go["alerts"]) | set(back["alerts"])
@@ -496,3 +508,59 @@ def project_selected_logistics(recommendation, scope, base_ids, destinations, *,
             "comparisons":summaries,"stability":stability(summaries,scenarios),
             "baskets":common_baskets(rows),"official_plan_modified":False,
             "ranking_available":False,"valid_for_2027":False}
+
+
+def time_limit_status(directions, limit):
+    """A per-direction documentary limit, never an operational itinerary."""
+    if type(limit) is not int or not 1 <= limit <= 1440 or not directions:
+        raise ValueError("Limite de deslocamento inválido")
+    outcomes = []
+    for d in directions:
+        if (d["state"] != "classified" or not d["scope_family"]
+                or d["semantics"] == "unknown"
+                or "station_identity_incomplete" in d["alerts"]
+                or "material_context_divergence" in d["alerts"]
+                or d["reference"].get("scope") == "city_level_ambiguous"):
+            outcomes.append("unknown")
+            continue
+        # A retained contextual observation crossing the requested threshold
+        # can be material even within one of the existing effort bands.
+        above = d["minutes"] > limit
+        if any((item["observation"]["duration_min"] > limit) != above
+               for item in d["context"]):
+            outcomes.append("unknown")
+        else:
+            outcomes.append("above" if above else "within")
+    if "above" in outcomes:
+        return "not_met"
+    return "indeterminate" if "unknown" in outcomes else "met"
+
+
+def project_destination_time_limit(recommendation, base_ids, destination_id, limit, *,
+                                   include_return=True, projection_options=None,
+                                   lookup=None, evidence=None):
+    """Read one confirmed destination only; no new matrix or ranking."""
+    from functools import partial
+    from rec06_base_research_model import current_projection_options
+    from rec12c_grouped_outings_model import project_independent_references, recover_directed_references
+    options = current_projection_options() if projection_options is None else projection_options
+    selected, contexts = (read_internal_evidence(options.get("rec06_overlay"))
+                          if evidence is None else evidence)
+    refs = project_independent_references(
+        recommendation, base_ids, destination_ids=[destination_id],
+        include_return=include_return, lookup=lookup or partial(
+            recover_directed_references, projection_options=options))
+    rows = {}
+    for base in base_ids:
+        go, back = pair(base,destination_id), pair(destination_id,base)
+        if go[0] == go[1]:
+            rows[base] = {"status":"indeterminate","local":True,"outbound":None,"inbound":None}
+            continue
+        roles = {"outbound":go, **({"inbound":back} if include_return else {})}
+        directions = {role:direction(describe(refs[key]), selected.get(key),
+                                     contexts.get(key,()), role=role)
+                      for role,key in roles.items()}
+        rows[base] = {"status":time_limit_status(list(directions.values()),limit),
+                      "local":False,"outbound":directions["outbound"],
+                      "inbound":directions.get("inbound")}
+    return rows

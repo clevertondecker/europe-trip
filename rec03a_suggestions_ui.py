@@ -15,7 +15,7 @@ from ux502_destination_interests_model import (
     empty_interests, ordered_interests, LABELS,
 )
 from rec03a_session import (SCOPE, DRAFT, ACTIVITY, ACTIVITIES, MANUAL, SUGGESTED,
-                            request_navigation, reconcile_session_scope)
+                            request_navigation, reconcile_session_scope, reconcile_time_limit, clear_time_limit)
 from ux_shared_ui_presentation import page_header, section_heading
 from ux_widget_state import remember as _remember, restore_widget as _restore_widget, navigation_widget_state
 
@@ -233,6 +233,7 @@ def _scope_select(ids, interests, discovery):
     if not ids:
         return
     st.session_state[SCOPE] = confirm_scope(interests, list(ids), discovery)
+    reconcile_time_limit(st.session_state, st.session_state[SCOPE])
     st.session_state.pop(DRAFT, None)
     st.session_state.pop("rec03a_edit_scope", None)
     st.session_state.pop("rec03a_page", None)
@@ -406,7 +407,7 @@ def highlight_explanation(candidate):
     return None
 
 
-def _card(candidate, result, names, cities, official, options, discovery_row=None):
+def _card(candidate, result, names, cities, official, options, discovery_row=None, time_limit=None):
     """Compact choice card; documentary details stay available on demand."""
     from rec03b_handoff_ui import render_card_choice
 
@@ -425,6 +426,8 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
             official_supported=base in BASES,
             compact=candidate.get("logistics") is not None,
         ),unsafe_allow_html=True)
+        if time_limit is not None:
+            st.caption(_time_limit_label(time_limit))
         from ux98_base_insights_presentation import project_base_insights, logistics_card_facts
         from ux99_base_cards_presentation import insight_panels
         facts = logistics_card_facts(candidate, names, cities,
@@ -669,6 +672,7 @@ def _catalog_filter_changed(key):
 def _clear_catalog_filters():
     _invalidate_discovery_widgets()
     state = st.session_state
+    clear_time_limit(state)
     for key, default in (("rec03a_catalog_mode", _CATALOG_MODES[0]),
                          ("rec03a_country", None), ("rec03a_city", None),
                          ("rec03a_category", "Todas"), ("rec03a_discovery_group", "all"),
@@ -797,6 +801,71 @@ def catalog_page(filtered, size=4):
     return filtered[(page-1)*size:page*size]
 
 
+def _time_limit_changed(key):
+    _remember(key, key+"_shadow")
+    st.session_state["rec03a_page_shadow"] = 1
+    st.session_state.pop("rec03a_page",None)
+
+
+def _time_limit_widget(key, default, valid):
+    _restore_widget(key,key+"_shadow",default,valid)
+    return {"key":key,"on_change":_time_limit_changed,"args":(key,)}
+
+
+def _time_limit_controls(result,names):
+    ids=[d["id"] for d in result["destinations"]]
+    with st.expander("Limite de deslocamento (opcional)",expanded=False):
+        destination=st.selectbox("Destino com limite de tempo",[None,*ids],
+            format_func=lambda d: names[d] if d is not None else "Sem limite",
+            **_time_limit_widget("rec03a_time_limit_destination",None,lambda v:v in [None,*ids]))
+        if destination is not None:
+            st.number_input("Tempo máximo por sentido (min)",min_value=1,max_value=1440,step=1,
+                **_time_limit_widget("rec03a_time_limit_minutes",180,
+                                     lambda v:type(v) is int and 1<=v<=1440))
+            st.radio("Sentidos considerados",("both","outbound"),
+                format_func=lambda x:"Ida e retorno" if x=="both" else "Somente ida",
+                horizontal=True,**_time_limit_widget("rec03a_time_limit_role","both",
+                                                     lambda v:v in ("both","outbound")))
+            st.caption("Nas sugestões, ocultamos apenas cidades que não atendem às referências. "
+                       "As indeterminadas e o catálogo completo continuam disponíveis.")
+
+
+def _active_time_limit(result,names,bases,projection_options):
+    state=st.session_state
+    destination=state.get("rec03a_time_limit_destination_shadow")
+    if destination not in {d["id"] for d in result["destinations"]}:
+        return None
+    minutes=state.get("rec03a_time_limit_minutes_shadow",180)
+    both=state.get("rec03a_time_limit_role_shadow","both")=="both"
+    label=names[destination]+" · até "+format_minutes(minutes)+" por sentido · "+(
+        "ida e retorno" if both else "somente ida")
+    st.caption("Limite ativo: "+label+". Referências indicativas; não garantem duração ou disponibilidade em 2027.")
+    if not bases:
+        return {}
+    try:
+        from practical_trip_comparison_model import project_destination_time_limit
+        return project_destination_time_limit(result,bases,destination,minutes,
+                    include_return=both,projection_options=projection_options)
+    except Exception:
+        _LOG.exception("REC14A time limit unavailable")
+        st.info("Filtro de deslocamento indisponível; sugestões e seleção manual preservadas.")
+        return None
+
+
+def _time_limit_label(row):
+    if row["local"]:
+        return "Limite: indeterminado · acesso local a verificar"
+    parts=[]
+    for role,label in (("outbound","Ida"),("inbound","Retorno")):
+        d=row[role]
+        if d is not None:
+            parts.append(label+": "+(format_minutes(d["minutes"])
+                          if d["minutes"] is not None else "sem referência"))
+    status={"met":"Atende às referências","not_met":"Não atende às referências",
+            "indeterminate":"Indeterminado"}[row["status"]]
+    return "Limite: "+status+" · "+" · ".join(parts)
+
+
 def render_suggestions(*,plan,discovery=None,research=None):
     st.markdown(page_header(
         "Comparar cidades-base", "NOSSA EUROPA 2027 · EXPLORAR",
@@ -825,9 +894,10 @@ def render_suggestions(*,plan,discovery=None,research=None):
             return
         research=research if research is not None else load_research(include_candidates=True)
         from rec06_base_research_model import current_projection_options
+        projection_options=current_projection_options()
         result=recommend_bases(interests,checked["scope"],
                                discovery=discovery,research=research,
-                               projection_options=current_projection_options())
+                               projection_options=projection_options)
         cities={x["id"]:x for x in research["cities"]}
     except ImportError:
         _LOG.exception("REC03A incompatible module version")
@@ -894,6 +964,12 @@ def render_suggestions(*,plan,discovery=None,research=None):
         render_grouped_outing_preview(result, names, selected)
         from rec13a_discovery_model import project_discovery, research_summary, GAP_LABELS, GROUPS, VISIBLE_GROUPS
         potential = project_discovery(result)
+        _time_limit_controls(result,names)
+        time_limits = _active_time_limit(result,names,options,projection_options)
+        if time_limits is not None:
+            st.caption(" · ".join(f"{sum(r['status']==status for r in time_limits.values())} {label}"
+                for status,label in (("met","atendem"),("not_met","não atendem"),
+                                     ("indeterminate","indeterminadas"))))
         browsing, filtered = render_catalog_filters(result["candidates"], cities)
         if browsing:
             _invalidate_discovery_widgets()
@@ -907,7 +983,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
                         for column,candidate in zip(columns,visible[offset:offset+2]):
                             with column:
                                 _card(candidate,result,names,cities,plan["base_city"],options,
-                                      potential["by_base"][candidate["base_id"]])
+                                      potential["by_base"][candidate["base_id"]],
+                                      time_limit=(time_limits or {}).get(candidate["base_id"]))
             else:
                 st.info("Nenhuma cidade corresponde aos filtros.")
         else:
@@ -952,6 +1029,11 @@ def render_suggestions(*,plan,discovery=None,research=None):
                         if destination_filter in gaps_by_dest else None)
             ordered = [base for group in groups for base in sections[group]
                        if matching is None or base in matching]
+            if time_limits is not None:
+                before=len(ordered)
+                ordered=[base for base in ordered if time_limits[base]["status"]!="not_met"]
+                st.caption(f"{before-len(ordered)} cidade(s) ocultadas neste recorte pelo limite ativo; "
+                           "consulte Todas as cidades para selecioná-las manualmente.")
             st.caption(f"{len(ordered)} cidade(s) neste recorte.")
             if not ordered:
                 st.info("Nenhuma candidata neste recorte. Todas as cidades continuam disponíveis no catálogo.")
@@ -966,7 +1048,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
                             for column,base in zip(columns,ids[offset:offset+2]):
                                 with column:
                                     _card(by_id[base],result,names,cities,plan["base_city"],options,
-                                          potential["by_base"][base])
+                                          potential["by_base"][base],
+                                          time_limit=(time_limits or {}).get(base))
             if remaining:
                 st.caption("Potencial indeterminado ou baixa compatibilidade observada: consulte Todas as cidades. A seleção manual permanece disponível.")
     else:
@@ -974,6 +1057,10 @@ def render_suggestions(*,plan,discovery=None,research=None):
         st.markdown("#### Comparar minhas cidades")
         render_selection_toolbar(options,cities,navigation="compare")
         selected=selected_card_bases(st.session_state,options)
+        time_limits = _active_time_limit(result,names,selected,projection_options)
+        if time_limits is not None:
+            for base,row in time_limits.items():
+                st.caption(cities[base]["name"]+" · "+_time_limit_label(row))
         review_slot=None
         if 2<=len(selected)<=5:
             from ux87_inline_base_comparison_ui import render_inline_comparison

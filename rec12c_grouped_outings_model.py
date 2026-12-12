@@ -449,7 +449,8 @@ def project_grouped_outings(result, base_ids, *, recover=False, group_id=None, l
     return {**preview, "base_ids": [candidates[b]["base_id"] for b in requested], "rows": rows}
 
 
-def project_independent_references(result, base_ids, *, lookup=None):
+def project_independent_references(result, base_ids, *, lookup=None,
+                                   destination_ids=None, include_return=True):
     """Exact independent directed references for the live confirmed scope.
 
     Keep all recommendation candidates for source precedence even if only
@@ -460,7 +461,13 @@ def project_independent_references(result, base_ids, *, lookup=None):
     bases = [canonical_destination_id(b) for b in base_ids]
     if not bases or len(set(bases)) != len(bases) or not set(bases) <= candidates.keys():
         raise ValueError("Seleção de cidades incompatível com a recomendação")
-    keys = {(a,z) for b in bases for d in scope for a,z in ((b,d),(d,b))}
+    destinations = list(scope) if destination_ids is None else [
+        canonical_destination_id(d) for d in destination_ids]
+    if not destinations or len(set(destinations)) != len(destinations) or not set(destinations) <= scope.keys():
+        raise ValueError("Destinos incompatíveis com o escopo confirmado")
+    keys = {(b,d) for b in bases for d in destinations}
+    if include_return:
+        keys.update((d,b) for b in bases for d in destinations)
     outside = outside_matrix_pairs(keys,candidates,scope)
     recovered = (lookup or recover_directed_references)(outside) if outside else {}
     if not set(recovered) <= outside:
