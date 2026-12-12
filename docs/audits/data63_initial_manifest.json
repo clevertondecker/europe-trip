@@ -93,5 +93,10 @@
   "backup": {
     "filename": "DATA63-initial-evidence-backup.zip",
     "sha256": "b0cde56c78ccfca9237e931d2159db78d1a9cebb6d1c44f3d03b4d04429a39ed"
+  },
+  "complete_backup": {
+    "filename": "DATA63-evidence-backup.zip",
+    "sha256": "8b76f840659c75a3f7400d8c594ef5bbc1619da202e600b0a947873b5b95b6c4",
+    "extract_count": 8
   }
 }

@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-12",
+  "initial_run": 48977615764,
+  "supplement_run": 48978708698,
+  "coverage_run": 48979444901,
+  "coverage_artifact": 16619301495,
+  "coverage_after_sha256": "384cf1924adb351e347308c508c6662feedcccb9838aee99e50ae4a72cbaf7b2",
+  "scope_count": 32,
+  "decisions": [
+    {
+      "origin": "selestat",
+      "destination": "kehl",
+      "status": "admitted_documentary_sample",
+      "duration_min": 73,
+      "composition_id": "data63-gtfs-selestat-kehl-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "kehl",
+      "destination": "selestat",
+      "status": "admitted_documentary_sample",
+      "duration_min": 52,
+      "composition_id": "data63-gtfs-kehl-selestat-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "selestat",
+      "destination": "offenburg",
+      "status": "pending_better_nominal_corridor",
+      "candidate_min": 193,
+      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
+      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+    },
+    {
+      "origin": "offenburg",
+      "destination": "selestat",
+      "status": "pending_better_nominal_corridor",
+      "candidate_min": 165,
+      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
+      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+    },
+    {
+      "origin": "selestat",
+      "destination": "baden_baden",
+      "status": "pending_better_nominal_corridor",
+      "candidate_min": 209,
+      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
+      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+    },
+    {
+      "origin": "baden_baden",
+      "destination": "selestat",
+      "status": "pending_better_nominal_corridor",
+      "candidate_min": 181,
+      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
+      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+    },
+    {
+      "origin": "selestat",
+      "destination": "karlsruhe",
+      "status": "pending_better_nominal_corridor",
+      "candidate_min": 201,
+      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
+      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+    },
+    {
+      "origin": "karlsruhe",
+      "destination": "selestat",
+      "status": "pending_better_nominal_corridor",
+      "candidate_min": 195,
+      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
+      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+    },
+    {
+      "origin": "saverne",
+      "destination": "kehl",
+      "status": "admitted_documentary_sample",
+      "duration_min": 97,
+      "composition_id": "data63-gtfs-saverne-kehl-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "kehl",
+      "destination": "saverne",
+      "status": "admitted_documentary_sample",
+      "duration_min": 74,
+      "composition_id": "data63-gtfs-kehl-saverne-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "saverne",
+      "destination": "offenburg",
+      "status": "pending_better_nominal_corridor",
+      "candidate_min": 307,
+      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
+      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+    },
+    {
+      "origin": "offenburg",
+      "destination": "saverne",
+      "status": "pending_better_nominal_corridor",
+      "candidate_min": 306,
+      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
+      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+    },
+    {
+      "origin": "saverne",
+      "destination": "baden_baden",
+      "status": "pending_better_nominal_corridor",
+      "candidate_min": 323,
+      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
+      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+    },
+    {
+      "origin": "baden_baden",
+      "destination": "saverne",
+      "status": "pending_better_nominal_corridor",
+      "candidate_min": 322,
+      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
+      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+    },
+    {
+      "origin": "saverne",
+      "destination": "karlsruhe",
+      "status": "pending_better_nominal_corridor",
+      "candidate_min": 315,
+      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
+      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+    },
+    {
+      "origin": "karlsruhe",
+      "destination": "saverne",
+      "status": "pending_better_nominal_corridor",
+      "candidate_min": 313,
+      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
+      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+    },
+    {
+      "origin": "saint_louis",
+      "destination": "kehl",
+      "status": "admitted_documentary_sample",
+      "duration_min": 122,
+      "composition_id": "data63-gtfs-saint_louis-kehl-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "kehl",
+      "destination": "saint_louis",
+      "status": "admitted_documentary_sample",
+      "duration_min": 126,
+      "composition_id": "data63-gtfs-kehl-saint_louis-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "saint_louis",
+      "destination": "offenburg",
+      "status": "admitted_documentary_sample",
+      "duration_min": 104,
+      "composition_id": "data63-gtfs-saint_louis-offenburg-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "offenburg",
+      "destination": "saint_louis",
+      "status": "admitted_documentary_sample",
+      "duration_min": 104,
+      "composition_id": "data63-gtfs-offenburg-saint_louis-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "saint_louis",
+      "destination": "baden_baden",
+      "status": "admitted_documentary_sample",
+      "duration_min": 120,
+      "composition_id": "data63-gtfs-saint_louis-baden_baden-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "baden_baden",
+      "destination": "saint_louis",
+      "status": "admitted_documentary_sample",
+      "duration_min": 120,
+      "composition_id": "data63-gtfs-baden_baden-saint_louis-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "saint_louis",
+      "destination": "karlsruhe",
+      "status": "admitted_documentary_sample",
+      "duration_min": 135,
+      "composition_id": "data63-gtfs-saint_louis-karlsruhe-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "karlsruhe",
+      "destination": "saint_louis",
+      "status": "admitted_documentary_sample",
+      "duration_min": 134,
+      "composition_id": "data63-gtfs-karlsruhe-saint_louis-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "saint_louis",
+      "destination": "haguenau",
+      "status": "admitted_documentary_sample",
+      "duration_min": 138,
+      "composition_id": "data63-gtfs-saint_louis-haguenau-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "haguenau",
+      "destination": "saint_louis",
+      "status": "admitted_documentary_sample",
+      "duration_min": 118,
+      "composition_id": "data63-gtfs-haguenau-saint_louis-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "saverne",
+      "destination": "lorrach",
+      "status": "admitted_documentary_sample",
+      "duration_min": 219,
+      "composition_id": "data63-gtfs-saverne-lorrach-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "lorrach",
+      "destination": "saverne",
+      "status": "admitted_documentary_sample",
+      "duration_min": 191,
+      "composition_id": "data63-gtfs-lorrach-saverne-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    },
+    {
+      "origin": "saint_louis",
+      "destination": "paris",
+      "status": "retain_existing_reference",
+      "existing_min": 185,
+      "candidate_min": 214,
+      "reason": "Sampled alternatives do not establish a <=180-minute service. SNCF Connect Saturday 28 Nov shows 185 min best outbound with short published connections; different date; preserve prior reference pending review.",
+      "next_action": "Investigate official dated commercial service within target if available; do not shorten editorial transfer artificially."
+    },
+    {
+      "origin": "paris",
+      "destination": "saint_louis",
+      "status": "retain_existing_reference",
+      "existing_min": 217,
+      "candidate_min": 215,
+      "reason": "Sampled alternatives do not establish a <=180-minute service. SNCF Connect Saturday 28 Nov shows 185 min best outbound with short published connections; different date; preserve prior reference pending review.",
+      "next_action": "Investigate official dated commercial service within target if available; do not shorten editorial transfer artificially."
+    },
+    {
+      "origin": "riquewihr",
+      "destination": "saint_louis",
+      "status": "pending_regular_same_date",
+      "reason": "Official Fluo 816 page shows Saturday 12 Dec; Christmas extra timetable is temporary. No regular exact same-day bus–rail chain reviewed.",
+      "next_action": "Use regular 816 calendar and matching TER Colmar→Saint-Louis, exact bus/rail station interchange."
+    },
+    {
+      "origin": "haut_koenigsbourg",
+      "destination": "saint_louis",
+      "status": "admitted_documentary_sample",
+      "duration_min": 115,
+      "composition_id": "data63-multimodal-haut_koenigsbourg-saint_louis-2026-12-20",
+      "service_date": "2026-12-20",
+      "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
+    }
+  ]
+}
