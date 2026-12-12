@@ -50,6 +50,29 @@ def projection_signature(snapshot):
     return pairs
 
 
+def signature_digest(snapshot):
+    rows = [list(key)+list(value) for key,value in sorted(projection_signature(snapshot).items())]
+    return sha256(json.dumps(rows,ensure_ascii=True,separators=(",",":")).encode()).hexdigest()
+
+
+def live_provenance(snapshot):
+    """Reuse the selected_duration contract, including sparse exact returns."""
+    from ux132_research_coverage_model import build_coverage_view, research_baseline
+    from rec06_base_research_model import current_projection_options
+    from directed_outing_evidence_model import pair
+    view = build_coverage_view(projection_options=current_projection_options())
+    if projection_signature({"pairs":list(research_baseline(view))}) != projection_signature(snapshot):
+        raise ValueError("Live selection differs from supplied projection")
+    result = {}
+    for key, item in view["pairs"].items():
+        reverse = pair(*key[::-1])
+        other = view["reverse_pairs"].get(reverse)
+        result[key] = (item["cell"].get("selected_duration"),
+            other["cell"].get("selected_duration") if other is not None
+            else view["recovered_returns"].get(reverse))
+    return result
+
+
 def _clock(value):
     """Accept exact local HH:MM or HH:MM:SS, retaining source precision."""
     t = time.fromisoformat(value)
@@ -59,10 +82,14 @@ def _clock(value):
     return (t.hour * 60 + t.minute) * 60 + t.second
 
 
-def selected_sample(row, catalog, *, inbound=False):
+def selected_sample(row, catalog, *, inbound=False, provenance=None):
     """Bind an actual retained sample to the selected reference, not another time."""
     state = row["return_state" if inbound else "state"]
-    if state not in GOOD:
+    if state not in GOOD or not provenance:
+        return None
+    if provenance.get("provenance") not in ("rec06_rail_reference","rec06_nonrail"):
+        return None
+    if not (provenance.get("qualified") is True or provenance.get("projection_qualified") is True):
         return None
     key = row["base_id"], row["destination_id"]
     if inbound:
@@ -89,6 +116,11 @@ def selected_sample(row, catalog, *, inbound=False):
         source = option.get("source_url")
         if option != record:
             return None
+    # Require the selected provenance itself, not an attached REC06 candidate.
+    if (provenance.get("minutes") != minutes or
+            any(provenance.get(k) != record.get(k) for k in
+                ("source_url","service_date","duration_kind","origin_station","destination_station"))):
+        return None
     sample = record.get("service_sample") or {}
     day = record.get("service_date")
     if (not day or sample.get("date") != day or not source
@@ -112,9 +144,9 @@ def selected_sample(row, catalog, *, inbound=False):
             "source_url": source, "mode": record.get("mode")}
 
 
-def sample_window(row, catalog):
-    go = selected_sample(row, catalog)
-    back = selected_sample(row, catalog, inbound=True)
+def sample_window(row, catalog, provenance=(None,None)):
+    go = selected_sample(row, catalog, provenance=provenance[0])
+    back = selected_sample(row, catalog, inbound=True, provenance=provenance[1])
     if not go or not back:
         return {"state": "missing_exact_selected_samples"}
     if go["date"] != back["date"]:
@@ -146,7 +178,7 @@ def threshold_counts(rows, limit):
             "unresolved_headroom": len(possible)-len(known)}
 
 
-def audit(snapshot, catalog_rows, *, focus=FOCUS):
+def audit(snapshot, catalog_rows, *, focus=FOCUS, provenance=None):
     signature = projection_signature(snapshot)
     catalog = {(r["base_id"], r["destination_id"]): r for r in catalog_rows}
     if len(catalog) != len(catalog_rows):
@@ -157,9 +189,11 @@ def audit(snapshot, catalog_rows, *, focus=FOCUS):
         if row["state"] == "local":
             continue
         a, b = signature[base, dest][2:]
+        selected = (provenance or {}).get((base,dest),(None,None))
         by_base[base].append({"destination_id": dest, "outbound_min": a, "return_min": b,
+                             "outbound_provenance": selected[0], "return_provenance": selected[1],
                              "outbound_state": row["state"], "return_state": row["return_state"],
-                             "sample_window": sample_window(row, catalog) if a is not None and b is not None
+                             "sample_window": sample_window(row, catalog, selected) if a is not None and b is not None
                              else {"state": "not_documentary_bilateral"}})
     summaries = {}
     for base, rows in sorted(by_base.items()):
@@ -173,6 +207,9 @@ def audit(snapshot, catalog_rows, *, focus=FOCUS):
             "paris":paris,
             "nominal_window_candidates": [r["destination_id"] for r in rows
                  if r["sample_window"]["state"] == "nominal_window_meets_editorial_test"],
+            "nominal_short_window_candidates": [r["destination_id"] for r in rows
+                 if r["sample_window"]["state"] == "nominal_window_meets_editorial_test"
+                 and max(r["outbound_min"],r["return_min"])<=120],
             "destinations":rows}
     if not set(focus) <= summaries.keys():
         raise ValueError("Missing focus base")
@@ -201,7 +238,8 @@ def audit(snapshot, catalog_rows, *, focus=FOCUS):
                                              "roles":[], "admission":False})
                 task["roles"].append({"base_id":base,"destination_id":dest,"direction":direction,
                     "reason":"mandatory_paris_missing_direction" if dest==PARIS else "known_opposite_within_120",
-                    "opposite_min":opposite})
+                    "opposite_min":opposite,
+                    "missing_state":row["outbound_state" if direction=="outbound" else "return_state"]})
     comparisons = []
     for left,right in combinations(focus,2):
         a,b = summaries[left],summaries[right]
@@ -232,6 +270,8 @@ def main():
     p.add_argument("projection",type=Path)
     p.add_argument("--catalog",type=Path,default=Path("data/rec06_base_research_2026_11.json"))
     p.add_argument("--reference",type=Path)
+    p.add_argument("--expected-signature")
+    p.add_argument("--live-provenance",action="store_true")
     args=p.parse_args()
     payload=args.projection.read_bytes()
     snapshot=json.loads(payload)
@@ -239,7 +279,13 @@ def main():
         reference=args.reference.read_bytes()
         if projection_signature(snapshot)!=projection_signature(json.loads(reference)):
             raise ValueError("Projection changed since validated baseline; reconcile before audit")
-    result=audit(snapshot,json.loads(args.catalog.read_text(encoding="utf-8"))["routes"])
+    digest=signature_digest(snapshot)
+    if args.expected_signature and digest != args.expected_signature:
+        raise ValueError("Projection signature differs from frozen DATA63 evidence")
+    selected=live_provenance(snapshot) if args.live_provenance else None
+    result=audit(snapshot,json.loads(args.catalog.read_text(encoding="utf-8"))["routes"],provenance=selected)
+    result["projection_signature_sha256"]=digest
+    result["live_provenance_checked"]=args.live_provenance
     result["projection_sha256"]=sha256(payload).hexdigest()
     if args.reference:
         result["reference_sha256"]=sha256(reference).hexdigest()
