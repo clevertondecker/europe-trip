@@ -1,0 +1,81 @@
+name: Visual QA — compact review agenda
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ux_planning_journey_ui.py'
+      - 'ux_planning_journey_model.py'
+      - 'tools/visual_qa/review_agenda_capture.py'
+      - '.github/workflows/visual-review-agenda.yml'
+permissions:
+  contents: read
+jobs:
+  paired:
+    if: github.head_ref == 'ux139-compact-review-agenda'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [{name: desktop, width: 1440, height: 1000}, {name: ultrawide, width: 2560, height: 1080}, {name: mobile, width: 390, height: 844}]
+        theme: [light, dark]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: |
+          python -m pip install -r requirements.txt playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Capture identical fixture on base and candidate
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          WIDTH: ${{ matrix.viewport.width }}
+          HEIGHT: ${{ matrix.viewport.height }}
+          THEME: ${{ matrix.theme }}
+        run: |
+          set -euo pipefail
+          candidate="$PWD"
+          baseline="$RUNNER_TEMP/review-base"
+          out="$RUNNER_TEMP/review-agenda"
+          mkdir -p "$out"
+          git worktree add --detach "$baseline" "$BASE_SHA"
+          # Overlay QA-only code, never the baseline production UI.
+          for f in tools/visual_qa/global_qa/fixtures.py tools/visual_qa/global_qa/app_entry.py tools/visual_qa/review_agenda_capture.py; do
+            cp "$candidate/$f" "$baseline/$f"
+          done
+          printf 'base=%s\nhead=%s\n' "$BASE_SHA" "$(git rev-parse HEAD)" > "$out/provenance.txt"
+          ns="review-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          py="$(command -v python)"
+          status=0
+          for phase in before after; do
+            checkout="$candidate"
+            if [[ "$phase" == before ]]; then checkout="$baseline"; fi
+            (cd "$checkout"; sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$py" -m tools.visual_qa.review_agenda_capture --repo "$checkout" --output "$out/$phase" --width "$WIDTH" --height "$HEIGHT" --theme "$THEME" --phase "$phase") || status=1
+          done
+          test "$status" = 0
+          "$py" - "$out" <<'PY'
+          import json, sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          before,after=(json.loads((root/phase/"geometry.json").read_text()) for phase in ("before","after"))
+          ratio=after["coast_span"]/before["boxes"]["amalfi"]["height"]
+          print(f"Three compact rows / one previous card: {ratio:.2f}")
+          (root/"density.txt").write_text(f"Three compact rows / one previous card: {ratio:.2f}\n")
+          assert ratio <= 1.6, f"Agenda is not compact enough: {ratio:.2f}"
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-agenda-${{ matrix.viewport.name }}-${{ matrix.theme }}
+          path: ${{ runner.temp }}/review-agenda/
+          if-no-files-found: error
+          retention-days: 14
