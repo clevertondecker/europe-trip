@@ -295,3 +295,77 @@ class LiveScopeTest(TestCase):
             with self.assertRaises(ValueError):
                 project_selected_logistics(result,{**scope,"destination_ids":[]},bases,
                     result["destinations"],rec06_overlay=self.overlay)
+
+
+class SelectedCompositionPresentationTest(TestCase):
+    def test_selection_gate_and_return_clock(self):
+        from practical_trip_comparison_model import direction
+        from rec06_composed_rail import COMPOSED_KIND
+        from unittest.mock import patch
+        row = {"base_id":"a","destination_id":"b","kind":COMPOSED_KIND,
+               "composition_id":"data63-example","source_url":"https://example.org/route",
+               "duration_min":90,"duration_kind":"composed_schedule_elapsed",
+               "origin_station":"a","destination_station":"b","service_date":"2026-12-08",
+               "service_sample":{"departure_local":"11:59:59","arrival_local":"13:29:59"}}
+        ref=reference("a","b",90,"composed_schedule_elapsed",family="rec06_rail",kind=COMPOSED_KIND)
+        with patch("practical_trip_comparison_model.composed_rail_detail",return_value={"legs":[]}) as detail:
+            inbound=direction(ref,row,role="inbound")
+            self.assertIn("rail_composition",inbound["details"])
+            self.assertIn("morning_return_sample",inbound["alerts"])
+            self.assertNotIn("morning_return_sample",direction(ref,row,role="outbound")["alerts"])
+            noon={**row,"service_sample":{"departure_local":"12:00:00","arrival_local":"13:30:00"}}
+            self.assertNotIn("morning_return_sample",direction(ref,noon,role="inbound")["alerts"])
+            recovered={**ref,"status":"recovered_reference","projection_qualified":True,
+                       "provenance":"rec06_rail_reference"}
+            self.assertIn("rail_composition",direction(recovered,row,role="inbound")["details"])
+            for invalid in ({**ref,"family":"other_rail_projection"},
+                            {**ref,"kind":"historical"},
+                            {**ref,"service_date":"2026-12-09"},
+                            {**ref,"origin_station":"other"},
+                            {**ref,"destination_station":None},
+                            {**ref,"source_url":"https://example.org/other"},
+                            {**recovered,"provenance":"legacy_historical"},
+                            {**recovered,"projection_qualified":False}):
+                d=direction(invalid,row,role="inbound")
+                self.assertNotIn("rail_composition",d["details"])
+                self.assertNotIn("morning_return_sample",d["alerts"])
+            self.assertEqual(detail.call_count,4)
+
+    def test_public_scope_enriches_confirmed_occurrences(self):
+        from rec06_base_research_model import current_projection_options
+        from rec06_composed_rail import COMPOSED_KIND
+        from directed_outing_evidence_model import pair
+        discovery=build_exploration_discovery()
+        research=load_research(include_candidates=True)
+        options=current_projection_options()
+        catalog=options["rec06_overlay"]["by_pair"]
+        by_pair={pair(*k):v for k,v in catalog.items()}
+        interests,scope=public_scope(discovery,False)
+        result=recommend_bases(interests,scope,discovery=discovery,research=research,
+                               projection_options=options)
+        found={}
+        for bases in (["colmar","selestat","strasbourg","mulhouse","saint_louis"],
+                      ["colmar","saverne","metz"]):
+            projection=project_selected_logistics(result,scope,bases,result["destinations"],
+                                                   rec06_overlay=options["rec06_overlay"])
+            for row in projection["rows"]:
+                for cell in row["destinations"]:
+                    if cell["state"]=="local":
+                        continue
+                    for role in ("outbound","inbound"):
+                        d=cell[role]
+                        ref=d["reference"]
+                        record=by_pair.get(pair(ref["origin_id"],ref["destination_id"]))
+                        if not record or record["kind"]!=COMPOSED_KIND or record["composition_id"].startswith("data53-gtfs-"):
+                            continue
+                        if d["state"]!="classified" or any(record.get(a)!=ref.get(b) for a,b in (
+                            ("source_url","source_url"),("duration_min","minutes"),("duration_kind","duration_kind"))):
+                            continue
+                        self.assertIn("rail_composition",d["details"],record["composition_id"])
+                        self.assertFalse(d["valid_for_2027"])
+                        found[row["base_id"],cell["destination_id"],role]=(
+                            record["composition_id"],"morning_return_sample" in d["alerts"])
+        self.assertEqual(len(found),36)
+        self.assertEqual(sum(k[2]=="inbound" for k in found),31)
+        self.assertEqual(sum(v[1] for v in found.values()),5)
+        self.assertTrue(all(k[2]=="inbound" for k,v in found.items() if v[1]))
