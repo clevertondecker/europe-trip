@@ -39,3 +39,11 @@ class Data63Reviewed(unittest.TestCase):
         with self.assertRaises(ValueError):
             composed_rail_detail(bad)
         self.assertEqual(without_data63({("saverne","lorrach"):bad}),{("saverne","lorrach"):bad})
+
+    def test_global_capture_namespace(self):
+        from tools.research_opportunities import _blocks
+        from rec06_composed_rail import COMPOSED_KIND
+        from rec06_data63_gtfs import CAPTURES
+        self.assertTrue(all(cid.startswith("data63-") for cid in CAPTURES))
+        self.assertTrue(_blocks([composed_rail_detail(row) for row in load_rec06()["by_pair"].values()
+                                 if row["kind"] == COMPOSED_KIND]))

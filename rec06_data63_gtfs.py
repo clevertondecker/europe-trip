@@ -19,6 +19,8 @@ def endpoint(feed, p):
 
 CAPTURES = {}
 for cid,(f,service,trip,route,agency,kind,cal,a,b) in _RAW["captures"].items():
+    if not cid.startswith("data63-"):
+        raise ValueError("DATA63 capture namespace")
     source,digest,run,artifact = FEEDS[f]
     CAPTURES[cid] = dict(feed=f,service=service,trip_id=trip,route_id=route,agency_id=agency,route_type=kind,
         calendar=cal,origin=endpoint(f,a),destination=endpoint(f,b),frequency_templates=[],source_url=source,feed_sha256=digest,
