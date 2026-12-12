@@ -1,0 +1,61 @@
+name: DATA63 evidence and coverage
+on:
+  push:
+    branches: [data63-priority-base-connectivity]
+    paths:
+      - '.github/workflows/data63-evidence.yml'
+      - 'rec06_data63*.py'
+      - 'rec06_data52_crossfeed.py'
+      - 'rec06_data52_multimodal.py'
+      - 'data/rec06_data63*.json'
+      - 'data/rec06_base_research_2026_11.json'
+      - 'tools/data63_replay.py'
+      - 'tools/data63_nominal_replay.py'
+      - 'tools/data61a_replay_artifacts.py'
+      - 'docs/audits/data63_initial_manifest.json'
+      - 'tests/test_data63*.py'
+      - 'tools/data52_test_cohort.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: e744c0cdf650b850d97d14bcc1970a538f2f6bdd
+          path: baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r candidate/requirements.txt
+      - name: Replay and compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          for id in 16617633454 16617514148 16617674223 16618355682 16618740755 16618371794 16618446435 16618566901 16619566349 16618994118 16618778747; do
+            gh api "repos/$REPOSITORY/actions/artifacts/$id/zip" > "evidence/github-actions-artifact-$id.zip"
+          done
+          (cd candidate && python -m tools.data63_replay ../evidence)
+          (cd candidate && python -m tools.data63_nominal_replay ../evidence)
+          (cd candidate && python -m unittest discover -s tests -p 'test_data63*.py')
+          (cd baseline && python -m ux132_research_coverage_model > ../before.json)
+          (cd candidate && python -m ux132_research_coverage_model > ../after.json)
+          python candidate/tools/data57_coverage_compare.py before.json after.json --output delta.json
+          python -c 'import json; d=json.load(open("delta.json")); assert d["delta"]["eligible"] == 0 and all(x["before"] not in ("usable_rail","usable_integral") and x["after"] in ("usable_rail","usable_integral") for x in d["changes"]), d'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data63-coverage
+          path: |
+            before.json
+            after.json
+            delta.json
+          if-no-files-found: error

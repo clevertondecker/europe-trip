@@ -118,6 +118,22 @@ def without_data61(rows):
     return {key: row for key, row in rows.items() if not admitted(key, row)}
 
 
+def without_data63(rows):
+    """Only exact DATA63 admissions are outside the historical cohort."""
+    from rec06_data63_gtfs import CHAINS, build_row
+    from rec06_data63_nominal import CHAINS as NOMINAL, build_row as build_nominal
+    from rec06_data62_direct import exact_equal
+    from rec06_data63_multimodal import KEY, build_row as build_multimodal
+    from directed_outing_evidence_model import pair
+    def admitted(key,row):
+        if key in CHAINS:
+            return exact_equal(row,build_row(key))
+        if key in NOMINAL:
+            return exact_equal(row,build_nominal(key))
+        return pair(*key)==pair(*KEY) and exact_equal(row,build_multimodal())
+    return {key:row for key,row in rows.items() if not admitted(key,row)}
+
+
 def without_data62(rows):
     """Isolate only registered DATA62 direct and composed admissions in historical checkpoints."""
     from rec06_data62_direct import is_admission
@@ -133,7 +149,7 @@ def without_data62(rows):
 
 def data53_sources(research):
     sources = deepcopy(load_economic_sources(research))
-    sources["rec06"]["by_pair"] = without_data54(without_data55(without_data56(without_data57(without_data58(without_data59(without_data60(without_data61(without_data62(sources["rec06"]["by_pair"])))))))))
+    sources["rec06"]["by_pair"] = without_data54(without_data55(without_data56(without_data57(without_data58(without_data59(without_data60(without_data61(without_data62(without_data63(sources["rec06"]["by_pair"]))))))))))
     return sources
 
 def without_data52(rows):

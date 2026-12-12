@@ -119,7 +119,7 @@ def composition_id(origin, dest):
     return f"data52-gtfs-{origin}-{dest}-{DAY}"
 
 def is_reviewed_crossfeed(row):
-    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-", "data54-outbound-gtfs-", "data54-metz-gtfs-", "data54-lot3-gtfs-", "data54-delfi-gtfs-", "data55-regional-gtfs-", "data55-final-gtfs-", "data56-gtfs-", "data57-gtfs-", "data58-gtfs-", "data59-gtfs-", "data60-gtfs-", "data61-gtfs-", "data62-gtfs-"))
+    return str(row.get("composition_id", "")).startswith(("data52-gtfs-", "data53-gtfs-", "data54-gtfs-", "data54-outbound-gtfs-", "data54-metz-gtfs-", "data54-lot3-gtfs-", "data54-delfi-gtfs-", "data55-regional-gtfs-", "data55-final-gtfs-", "data56-gtfs-", "data57-gtfs-", "data58-gtfs-", "data59-gtfs-", "data60-gtfs-", "data61-gtfs-", "data62-gtfs-", "data63-gtfs-"))
 
 def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None, high_speed_trips=(), interregional_trips=()):
     feeds = FEEDS if feeds is None else feeds
@@ -154,6 +154,15 @@ def validate_capture(capture, day, *, feeds=None, stops=None, rack_trip=None, hi
 
 def validate_crossfeed(row):
     """Bind a REC06 row to the exact reviewed sample; fail closed."""
+    if str(row.get("composition_id", "")).startswith("data63-gtfs-"):
+        import rec06_data63_gtfs as registry
+        import rec06_data63_nominal as nominal
+        key = row.get("base_id"), row.get("destination_id")
+        if key in nominal.CHAINS:
+            registry = nominal
+        return _validate_registry(row, registry.CHAINS, registry.CAPTURES, registry.CONNECTIONS,
+                                  registry.composition_id, feeds=registry.FEEDS, stops=registry.STOPS,
+                                  role=registry.ROLES.get(key), checked_at=registry.CHECKED, service_date=registry.DAY)
     if str(row.get("composition_id", "")).startswith("data62-gtfs-"):
         import rec06_data62_gtfs as registry
         key = row.get("base_id"), row.get("destination_id")
@@ -246,7 +255,7 @@ def validate_crossfeed(row):
 
 
 def _validate_registry(row, chains, captures, rules, make_id, *, feeds=None, stops=None, rack_trip=None,
-                       role="destination_to_base", high_speed_trips=(), through=None, checked_at=CHECKED, interregional_trips=()):
+                       role="destination_to_base", high_speed_trips=(), through=None, checked_at=CHECKED, interregional_trips=(), service_date=DAY):
     try:
         key = row["base_id"], row["destination_id"]
         ids = chains[key]
@@ -254,13 +263,13 @@ def _validate_registry(row, chains, captures, rules, make_id, *, feeds=None, sto
                 and row["direction_scope"] == role
                 and row["mode"] == "rail" and row["kind"] == "official_composed_rail_schedule"
                 and row["duration_kind"] == "composed_schedule_elapsed"
-                and row["service_date"] == DAY and row["checked_at"] == checked_at
+                and row["service_date"] == service_date and row["checked_at"] == checked_at
                 and row["valid_for_2027"] is False and row["return_verified"] is False
                 and row["average_min"] is None and row["price_range_eur"] is None
                 and row["price_scope"] is None
                 and not any(k in row for k in ("source_crosscheck", "legacy_reconciliation",
                                                 "connection_review", "capture_origin", "weekday_sample")))
-        day = date.fromisoformat(DAY)
+        day = date.fromisoformat(service_date)
         legs, used_trips = [], []
         through = through or {}
         for cid in ids:
@@ -320,12 +329,12 @@ def _validate_registry(row, chains, captures, rules, make_id, *, feeds=None, sto
                 and row["destination_station"] == last["to"]
                 and row["source_url"] == first["source_url"]
                 and type(row["duration_min"]) is int and row["duration_min"] == elapsed
-                and row["service_sample"] == {"date": DAY, "departure_local": first["departure"],
+                and row["service_sample"] == {"date": service_date, "departure_local": first["departure"],
                   "arrival_local": last["arrival"], "duration_min": elapsed, "transfers": len(legs)-1}
                 and type(row["service_sample"]["duration_min"]) is int
                 and type(row["service_sample"]["transfers"]) is int)
         return {"id": row["composition_id"], "base_id": key[0], "destination_id": key[1],
-                "service_date": DAY, "review_status": "reviewed_crossfeed_gtfs_rows",
+                "service_date": service_date, "review_status": "reviewed_crossfeed_gtfs_rows",
                 "independent_crosscheck": False, "operation_verified": False,
                 "legs": deepcopy(legs), "connections": deepcopy(connections)}
     except (KeyError, TypeError, AttributeError, IndexError) as exc:

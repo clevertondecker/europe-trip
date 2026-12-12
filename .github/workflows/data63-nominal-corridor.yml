@@ -1,0 +1,58 @@
+name: DATA63 nominal corridor alternate date
+on:
+  push:
+    branches: [data63-priority-base-connectivity]
+    paths:
+      - '.github/workflows/data63-nominal-corridor.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, germany_regional, germany_long]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Scan exact corridor on alternate Sunday
+        env:
+          FEED: ${{ matrix.feed }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from datetime import date
+          from pathlib import Path
+          from tools import data63_corridor_supplement as scan
+          # Reuse reviewed archive pins, endpoint checks, retention and direct observer.
+          # A new date is a distinct hypothesis, not a repeat of the 20 Dec scan.
+          scan.initial.DAY = date(2026, 12, 13)
+          edges = {
+              ("selestat", "strasbourg"), ("saverne", "strasbourg"),
+              ("strasbourg", "kehl"), ("strasbourg", "offenburg"),
+              ("kehl", "offenburg"), ("strasbourg", "baden_baden"),
+              ("strasbourg", "karlsruhe"), ("offenburg", "baden_baden"),
+              ("offenburg", "karlsruhe"), ("baden_baden", "karlsruhe"),
+              ("strasbourg", "saint_louis"), ("strasbourg", "paris"),
+              ("mulhouse", "paris"), ("mulhouse", "saint_louis"),
+              ("colmar", "saint_louis"),
+          }
+          scan.SCOPE = edges | {(b, a) for a, b in edges}
+          feed = os.environ["FEED"]
+          result = scan.run(feed)
+          assert result["service_date"] == "2026-12-13"
+          assert result["promotion_count"] == 0 and result["valid_for_2027"] is False
+          assert all((c["base_id"], c["destination_id"]) in scan.SCOPE for c in result["segments"])
+          result["limitations"].append("Alternate Sunday, raw candidate evidence only; review actual rail mode and 20-minute editorial transfers before admission.")
+          Path(f"data63-nominal-{feed}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+          print("DATA63_NOMINAL", feed, len(result["segments"]), len(result["mapped_scope"]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data63-nominal-${{ matrix.feed }}
+          path: data63-nominal-${{ matrix.feed }}.json
+          if-no-files-found: error
