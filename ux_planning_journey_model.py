@@ -94,3 +94,54 @@ def clear_workflow_context(state):
     for key in list(state.keys()):
         if isinstance(key,str) and key.startswith(("workflow_","ux37_return_")):
             state.pop(key,None)
+
+
+def review_day(value):
+    """Locale-independent short date, without changing the canonical ISO day."""
+    from datetime import date
+    months=("jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez")
+    day=date.fromisoformat(value)
+    return f"{day.day:02d} {months[day.month-1]}"
+
+
+def review_agenda(rows, board, stage):
+    """Read-only ordered entries; never infer an individual day from a group."""
+    from itinerary_flow_model import period_options
+    by_id={r["id"]:r for r in board}
+    periods=period_options(stage)
+    entries=[]
+    for row in rows:
+        if row["stage"]!=stage:
+            continue
+        timing=by_id[row["id"]]
+        dates=sorted(timing["individual_dates"])
+        period=timing["individual_period"]
+        group_dates=sorted(timing["group_dates"])
+        group_period=timing["group_period"]
+        group_id=timing["group_id"]
+        if stage==ITALY_STAGE:
+            heading=period or ("Com data" if dates else "A organizar")
+            group_key=("period",heading)
+            order=(0,periods.index(period) if period in periods else len(periods),"") if period else (1 if dates else 2,0,"")
+        elif group_id:
+            heading=timing["group_name"] or "Viagem em grupo"
+            group_key=("group",group_id)
+            if group_dates:
+                heading+=" · "+review_day(group_dates[0])
+                if group_dates[-1]!=group_dates[0]:
+                    heading+=" a "+review_day(group_dates[-1])
+            elif group_period:
+                heading+=" · "+group_period
+            order=(0 if group_dates else 1 if group_period else 2,0,
+                   (group_dates or [""])[0],group_id)
+        else:
+            heading=None
+            group_key=("individual",None)
+            order=(3,0,"")
+        flexible=bool(period or group_period or group_dates)
+        entries.append({"row":row,"timing":timing,"heading":heading,"group_key":group_key,
+                        "day":" · ".join(map(review_day,dates)) if dates else "Flexível" if flexible else "A organizar",
+                        "action":"Ajustar dia" if dates else "Definir dia" if flexible else "Organizar",
+                        "sort":(order,not bool(dates),(dates or [""])[0],
+                                timing.get("group_sequence") or 0,row["name"].casefold(),row["id"])})
+    return sorted(entries,key=lambda entry:entry["sort"])
