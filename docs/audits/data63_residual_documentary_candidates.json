@@ -1,0 +1,458 @@
+{
+  "schema_version": 1,
+  "retrieved_on": "2026-12-12",
+  "purpose": "Residual documentary research; not production catalogue or replay evidence. Dynamic timetable pages must be preserved and reviewed under the existing admission contract before promotion. Durations are composed samples, not minima or 2027 guarantees.",
+  "sources": {
+    "ss": "https://www.sncf-connect.com/fr-lu/train/horaires/selestat/strasbourg",
+    "vs": "https://www.sncf-connect.com/train/horaires/saverne/strasbourg",
+    "os": "https://www.sncf-connect.com/de-de/bahn/abfahrtszeiten/offenburg/strassburg",
+    "so": "https://www.sncf-connect.com/en-en/train/timetables/strasbourg/offenburg",
+    "sb": "https://www.sncf-connect.com/train/horaires/strasbourg/baden-baden",
+    "bs": "https://www.sncf-connect.com/train/horaires/baden-baden/strasbourg",
+    "sk": "https://www.sncf-connect.com/train/horaires/strasbourg/karlsruhe",
+    "ks": "https://www.sncf-connect.com/train/horaires/karlsruhe/strasbourg",
+    "sv": "https://www.sncf-connect.com/fr-be/train/horaires/strasbourg/saverne",
+    "sse": "https://www.sncf-connect.com/train/horaires/strasbourg/selestat",
+    "bus": "https://services.fluo.grandest.fr/fr/schedules/line/30671",
+    "colmar": "https://www.sncf-connect.com/fr-ch/train/horaires/colmar/saint-louis",
+    "paris": "https://www.sncf-connect.com/train/horaires/paris/saint-louis",
+    "outparis": "https://www.sncf-connect.com/train/horaires/saint-louis/paris"
+  },
+  "rail_candidates": [
+    {
+      "origin": "selestat",
+      "destination": "offenburg",
+      "service_date": "2026-12-13",
+      "duration_min": 74,
+      "transfer_min": [
+        18
+      ],
+      "legs": [
+        {
+          "origin": "selestat",
+          "destination": "strasbourg",
+          "departure": "07:38",
+          "arrival": "08:04",
+          "service": "TER 32352",
+          "source": "ss"
+        },
+        {
+          "origin": "strasbourg",
+          "destination": "offenburg",
+          "departure": "08:22",
+          "arrival": "08:52",
+          "service": "TER 87413",
+          "source": "so"
+        }
+      ],
+      "status": "candidate_not_admitted"
+    },
+    {
+      "origin": "saverne",
+      "destination": "offenburg",
+      "service_date": "2026-12-13",
+      "duration_min": 93,
+      "transfer_min": [
+        19
+      ],
+      "legs": [
+        {
+          "origin": "saverne",
+          "destination": "strasbourg",
+          "departure": "07:19",
+          "arrival": "08:03",
+          "service": "TER 32009",
+          "source": "vs"
+        },
+        {
+          "origin": "strasbourg",
+          "destination": "offenburg",
+          "departure": "08:22",
+          "arrival": "08:52",
+          "service": "TER 87413",
+          "source": "so"
+        }
+      ],
+      "status": "candidate_not_admitted"
+    },
+    {
+      "origin": "selestat",
+      "destination": "baden_baden",
+      "service_date": "2026-12-13",
+      "duration_min": 110,
+      "transfer_min": [
+        18,
+        10
+      ],
+      "legs": [
+        {
+          "origin": "selestat",
+          "destination": "strasbourg",
+          "departure": "07:38",
+          "arrival": "08:04",
+          "service": "TER 32352",
+          "source": "ss"
+        },
+        {
+          "origin": "strasbourg",
+          "destination": "offenburg",
+          "departure": "08:22",
+          "arrival": "08:52",
+          "service": "TER 87413",
+          "source": "so"
+        },
+        {
+          "origin": "offenburg",
+          "destination": "baden_baden",
+          "departure": "09:02",
+          "arrival": "09:28",
+          "service": "DB 4710",
+          "source": "sb"
+        }
+      ],
+      "status": "candidate_not_admitted"
+    },
+    {
+      "origin": "saverne",
+      "destination": "baden_baden",
+      "service_date": "2026-12-13",
+      "duration_min": 129,
+      "transfer_min": [
+        19,
+        10
+      ],
+      "legs": [
+        {
+          "origin": "saverne",
+          "destination": "strasbourg",
+          "departure": "07:19",
+          "arrival": "08:03",
+          "service": "TER 32009",
+          "source": "vs"
+        },
+        {
+          "origin": "strasbourg",
+          "destination": "offenburg",
+          "departure": "08:22",
+          "arrival": "08:52",
+          "service": "TER 87413",
+          "source": "so"
+        },
+        {
+          "origin": "offenburg",
+          "destination": "baden_baden",
+          "departure": "09:02",
+          "arrival": "09:28",
+          "service": "DB 4710",
+          "source": "sb"
+        }
+      ],
+      "status": "candidate_not_admitted"
+    },
+    {
+      "origin": "selestat",
+      "destination": "karlsruhe",
+      "service_date": "2026-12-13",
+      "duration_min": 124,
+      "transfer_min": [
+        56
+      ],
+      "legs": [
+        {
+          "origin": "selestat",
+          "destination": "strasbourg",
+          "departure": "08:19",
+          "arrival": "08:39",
+          "service": "TER 96210",
+          "source": "ss"
+        },
+        {
+          "origin": "strasbourg",
+          "destination": "karlsruhe",
+          "departure": "09:35",
+          "arrival": "10:23",
+          "service": "DB SNCF 9587",
+          "source": "sk"
+        }
+      ],
+      "status": "candidate_not_admitted"
+    },
+    {
+      "origin": "saverne",
+      "destination": "karlsruhe",
+      "service_date": "2026-12-13",
+      "duration_min": 124,
+      "transfer_min": [
+        32
+      ],
+      "legs": [
+        {
+          "origin": "saverne",
+          "destination": "strasbourg",
+          "departure": "08:19",
+          "arrival": "09:03",
+          "service": "TER 32055",
+          "source": "vs"
+        },
+        {
+          "origin": "strasbourg",
+          "destination": "karlsruhe",
+          "departure": "09:35",
+          "arrival": "10:23",
+          "service": "DB SNCF 9587",
+          "source": "sk"
+        }
+      ],
+      "status": "candidate_not_admitted"
+    },
+    {
+      "origin": "offenburg",
+      "destination": "selestat",
+      "service_date": "2026-12-13",
+      "duration_min": 64,
+      "transfer_min": [
+        17
+      ],
+      "legs": [
+        {
+          "origin": "offenburg",
+          "destination": "strasbourg",
+          "departure": "17:05",
+          "arrival": "17:34",
+          "service": "TER 87448",
+          "source": "os"
+        },
+        {
+          "origin": "strasbourg",
+          "destination": "selestat",
+          "departure": "17:51",
+          "arrival": "18:09",
+          "service": "TER 96233",
+          "source": "sse"
+        }
+      ],
+      "status": "candidate_not_admitted"
+    },
+    {
+      "origin": "offenburg",
+      "destination": "saverne",
+      "service_date": "2026-12-13",
+      "duration_min": 69,
+      "transfer_min": [
+        15
+      ],
+      "legs": [
+        {
+          "origin": "offenburg",
+          "destination": "strasbourg",
+          "departure": "17:05",
+          "arrival": "17:34",
+          "service": "TER 87448",
+          "source": "os"
+        },
+        {
+          "origin": "strasbourg",
+          "destination": "saverne",
+          "departure": "17:49",
+          "arrival": "18:14",
+          "service": "TER 30332",
+          "source": "sv"
+        }
+      ],
+      "status": "candidate_not_admitted"
+    },
+    {
+      "origin": "baden_baden",
+      "destination": "selestat",
+      "service_date": "2026-12-13",
+      "duration_min": 101,
+      "transfer_min": [
+        10,
+        17
+      ],
+      "legs": [
+        {
+          "origin": "baden_baden",
+          "destination": "offenburg",
+          "departure": "16:28",
+          "arrival": "16:55",
+          "service": "DB 4731",
+          "source": "bs"
+        },
+        {
+          "origin": "offenburg",
+          "destination": "strasbourg",
+          "departure": "17:05",
+          "arrival": "17:34",
+          "service": "TER 87448",
+          "source": "os"
+        },
+        {
+          "origin": "strasbourg",
+          "destination": "selestat",
+          "departure": "17:51",
+          "arrival": "18:09",
+          "service": "TER 96233",
+          "source": "sse"
+        }
+      ],
+      "status": "candidate_not_admitted"
+    },
+    {
+      "origin": "baden_baden",
+      "destination": "saverne",
+      "service_date": "2026-12-13",
+      "duration_min": 106,
+      "transfer_min": [
+        10,
+        15
+      ],
+      "legs": [
+        {
+          "origin": "baden_baden",
+          "destination": "offenburg",
+          "departure": "16:28",
+          "arrival": "16:55",
+          "service": "DB 4731",
+          "source": "bs"
+        },
+        {
+          "origin": "offenburg",
+          "destination": "strasbourg",
+          "departure": "17:05",
+          "arrival": "17:34",
+          "service": "TER 87448",
+          "source": "os"
+        },
+        {
+          "origin": "strasbourg",
+          "destination": "saverne",
+          "departure": "17:49",
+          "arrival": "18:14",
+          "service": "TER 30332",
+          "source": "sv"
+        }
+      ],
+      "status": "candidate_not_admitted"
+    },
+    {
+      "origin": "karlsruhe",
+      "destination": "selestat",
+      "service_date": "2026-12-13",
+      "duration_min": 94,
+      "transfer_min": [
+        36
+      ],
+      "legs": [
+        {
+          "origin": "karlsruhe",
+          "destination": "strasbourg",
+          "departure": "17:35",
+          "arrival": "18:15",
+          "service": "DB SNCF 9572",
+          "source": "ks"
+        },
+        {
+          "origin": "strasbourg",
+          "destination": "selestat",
+          "departure": "18:51",
+          "arrival": "19:09",
+          "service": "TER 96235",
+          "source": "sse"
+        }
+      ],
+      "status": "candidate_not_admitted"
+    },
+    {
+      "origin": "karlsruhe",
+      "destination": "saverne",
+      "service_date": "2026-12-13",
+      "duration_min": 99,
+      "transfer_min": [
+        33
+      ],
+      "legs": [
+        {
+          "origin": "karlsruhe",
+          "destination": "strasbourg",
+          "departure": "17:35",
+          "arrival": "18:15",
+          "service": "DB SNCF 9572",
+          "source": "ks"
+        },
+        {
+          "origin": "strasbourg",
+          "destination": "saverne",
+          "departure": "18:48",
+          "arrival": "19:14",
+          "service": "TER 30328",
+          "source": "sv"
+        }
+      ],
+      "status": "candidate_not_admitted"
+    }
+  ],
+  "multimodal_candidate": {
+    "origin": "riquewihr_poste",
+    "destination": "saint_louis",
+    "service_date": "2026-12-12",
+    "duration_min": 101,
+    "transfer_min": [
+      32
+    ],
+    "legs": [
+      {
+        "origin": "riquewihr_poste",
+        "destination": "colmar_gare_sncf",
+        "departure": "15:19",
+        "arrival": "15:51",
+        "service": "Fluo 816",
+        "source": "bus"
+      },
+      {
+        "origin": "colmar_gare_sncf",
+        "destination": "saint_louis",
+        "departure": "16:23",
+        "arrival": "17:00",
+        "service": "TER 96225",
+        "source": "colmar"
+      }
+    ],
+    "status": "candidate_not_admitted"
+  },
+  "paris_candidate": {
+    "origin": "paris_est",
+    "destination": "saint_louis",
+    "service_date": "2026-12-13",
+    "duration_min": 185,
+    "transfer_min": [
+      10
+    ],
+    "legs": [
+      {
+        "origin": "paris_est",
+        "destination": "strasbourg",
+        "departure": "17:25",
+        "arrival": "19:11",
+        "service": "TGV 12131 / 9531",
+        "source": "paris"
+      },
+      {
+        "origin": "strasbourg",
+        "destination": "saint_louis",
+        "departure": "19:21",
+        "arrival": "20:30",
+        "service": "TER 96247",
+        "source": "paris"
+      }
+    ],
+    "status": "candidate_not_admitted"
+  },
+  "notes": [
+    "10-minute Offenburg interchange in Baden-Baden chains is published by SNCF as a through itinerary; other cross-page interchanges are at least 15 minutes; not a protected booking.",
+    "Strasbourg–Karlsruhe direct service avoids Basel and Offenburg transfer.",
+    "Fluo shows Saturday dated timetable, special Christmas direct departures are distinct and weekdays only; regular PDF link returned 404, season-independent calendar not confirmed. No assertion of 2027 operation.",
+    "Paris return candidate 185 min is shorter than 217 existing but exceeds 180 target; 10-minute connection sold by SNCF, not automatically eligible under editorial margin. Outbound 185 min maintained.",
+    "No new Transitous calls. Preserve existing ledger status until evidence retention and replay/coverage checks."
+  ]
+}
