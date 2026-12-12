@@ -3,7 +3,7 @@
   "service_date": "2026-12-13",
   "checked_at": "2026-12-12",
   "run_id": 48980353540,
-  "status": "raw_rows_checked_pending_production_admission",
+  "status": "historical_candidates_not_runtime_evidence",
   "artifacts": {
     "sncf": {
       "id": 16618778747,
@@ -32,7 +32,7 @@
     "arrival_min"
   ],
   "captures": {
-    "data63-nominal-c1": [
+    "data63-candidate-nominal-c1": [
       "sncf",
       "OCESN20100F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87182139:87212027:5:1126:20261220",
       "StopPoint:OCETrain TER-87214056",
@@ -42,7 +42,7 @@
       659,
       686
     ],
-    "data63-nominal-c2": [
+    "data63-candidate-nominal-c2": [
       "germany_regional",
       "1520z",
       "8sir",
@@ -52,7 +52,7 @@
       712,
       742
     ],
-    "data63-nominal-c3": [
+    "data63-candidate-nominal-c3": [
       "germany_regional",
       "emez",
       "4uy7",
@@ -62,7 +62,7 @@
       1025,
       1054
     ],
-    "data63-nominal-c4": [
+    "data63-candidate-nominal-c4": [
       "sncf",
       "OCESN20103F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:87182063:4:1851:20261220",
       "StopPoint:OCETrain TER-87212027",
@@ -72,7 +72,7 @@
       1076,
       1096
     ],
-    "data63-nominal-c5": [
+    "data63-candidate-nominal-c5": [
       "sncf",
       "OCESN96206F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:739:20261220",
       "StopPoint:OCETrain TER-87214056",
@@ -82,7 +82,7 @@
       439,
       459
     ],
-    "data63-nominal-c6": [
+    "data63-candidate-nominal-c6": [
       "sncf",
       "OCESN87413F1187_F:TER:FR:Line::7BA6A09D-4D2A-4474-992B-817EEBF7B17F::87212027:80143099:7:852:20270531",
       "StopPoint:OCETrain TER-87212027",
@@ -92,7 +92,7 @@
       502,
       532
     ],
-    "data63-nominal-c7": [
+    "data63-candidate-nominal-c7": [
       "germany_long",
       "jt1f",
       "4uy7",
@@ -102,7 +102,7 @@
       557,
       572
     ],
-    "data63-nominal-c8": [
+    "data63-candidate-nominal-c8": [
       "germany_regional",
       "n7i3",
       "9fej",
@@ -112,7 +112,7 @@
       924,
       959
     ],
-    "data63-nominal-c9": [
+    "data63-candidate-nominal-c9": [
       "sncf",
       "OCESN96227F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:85000109:6:1738:20261220",
       "StopPoint:OCETrain TER-87212027",
@@ -122,7 +122,7 @@
       981,
       999
     ],
-    "data63-nominal-c10": [
+    "data63-candidate-nominal-c10": [
       "sncf",
       "OCESN20104F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:1215:20261220",
       "StopPoint:OCETrain TER-87214056",
@@ -132,7 +132,7 @@
       713,
       735
     ],
-    "data63-nominal-c11": [
+    "data63-candidate-nominal-c11": [
       "sncf",
       "OCESN9591F1187_F:ICE:FR:Line::B51875E3-EFE6-4B17-ABCB-659C9BC47E5D::87113001:80077990:10:1902:20270531",
       "StopPoint:OCEICE-87212027",
@@ -142,7 +142,7 @@
       789,
       830
     ],
-    "data63-nominal-c12": [
+    "data63-candidate-nominal-c12": [
       "germany_regional",
       "n7i3",
       "dcsk",
@@ -152,7 +152,7 @@
       911,
       959
     ],
-    "data63-nominal-c13": [
+    "data63-candidate-nominal-c13": [
       "sncf",
       "OCESN2587F1187_F:OUI:FR:Line::7B49D18D-9775-42E3-9A17-CD0356432A4F::87113001:87212027:7:1114:20261213",
       "StopPoint:OCETGV INOUI-87212225",
@@ -162,7 +162,7 @@
       651,
       674
     ],
-    "data63-nominal-c14": [
+    "data63-candidate-nominal-c14": [
       "germany_regional",
       "1e521",
       "4uy7",
@@ -172,7 +172,7 @@
       1205,
       1234
     ],
-    "data63-nominal-c15": [
+    "data63-candidate-nominal-c15": [
       "sncf",
       "OCESN832054F1187_F:TER:FR:Line::04343a9d-34d6-4020-b500-2501e4609400::87214056:87215012:24:2157:20270530",
       "StopPoint:OCETrain TER-87212027",
@@ -182,7 +182,7 @@
       1254,
       1297
     ],
-    "data63-nominal-c16": [
+    "data63-candidate-nominal-c16": [
       "germany_regional",
       "f709",
       "4uy7",
@@ -192,7 +192,7 @@
       782,
       808
     ],
-    "data63-nominal-c17": [
+    "data63-candidate-nominal-c17": [
       "sncf",
       "OCESN839174F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87212027:87113001:14:2133:20270530",
       "StopPoint:OCETrain TER-87212027",
@@ -202,7 +202,7 @@
       979,
       1001
     ],
-    "data63-nominal-c18": [
+    "data63-candidate-nominal-c18": [
       "germany_regional",
       "vtbd",
       "8sir",
@@ -222,8 +222,8 @@
         26
       ],
       "capture_ids": [
-        "data63-nominal-c1",
-        "data63-nominal-c2"
+        "data63-candidate-nominal-c1",
+        "data63-candidate-nominal-c2"
       ]
     },
     {
@@ -234,8 +234,8 @@
         22
       ],
       "capture_ids": [
-        "data63-nominal-c3",
-        "data63-nominal-c4"
+        "data63-candidate-nominal-c3",
+        "data63-candidate-nominal-c4"
       ]
     },
     {
@@ -247,9 +247,9 @@
         25
       ],
       "capture_ids": [
-        "data63-nominal-c5",
-        "data63-nominal-c6",
-        "data63-nominal-c7"
+        "data63-candidate-nominal-c5",
+        "data63-candidate-nominal-c6",
+        "data63-candidate-nominal-c7"
       ]
     },
     {
@@ -260,8 +260,8 @@
         22
       ],
       "capture_ids": [
-        "data63-nominal-c8",
-        "data63-nominal-c9"
+        "data63-candidate-nominal-c8",
+        "data63-candidate-nominal-c9"
       ]
     },
     {
@@ -272,8 +272,8 @@
         54
       ],
       "capture_ids": [
-        "data63-nominal-c10",
-        "data63-nominal-c11"
+        "data63-candidate-nominal-c10",
+        "data63-candidate-nominal-c11"
       ]
     },
     {
@@ -284,8 +284,8 @@
         22
       ],
       "capture_ids": [
-        "data63-nominal-c12",
-        "data63-nominal-c9"
+        "data63-candidate-nominal-c12",
+        "data63-candidate-nominal-c9"
       ]
     },
     {
@@ -296,8 +296,8 @@
         38
       ],
       "capture_ids": [
-        "data63-nominal-c13",
-        "data63-nominal-c2"
+        "data63-candidate-nominal-c13",
+        "data63-candidate-nominal-c2"
       ]
     },
     {
@@ -308,8 +308,8 @@
         20
       ],
       "capture_ids": [
-        "data63-nominal-c14",
-        "data63-nominal-c15"
+        "data63-candidate-nominal-c14",
+        "data63-candidate-nominal-c15"
       ]
     },
     {
@@ -321,9 +321,9 @@
         40
       ],
       "capture_ids": [
-        "data63-nominal-c13",
-        "data63-nominal-c2",
-        "data63-nominal-c16"
+        "data63-candidate-nominal-c13",
+        "data63-candidate-nominal-c2",
+        "data63-candidate-nominal-c16"
       ]
     },
     {
@@ -334,8 +334,8 @@
         20
       ],
       "capture_ids": [
-        "data63-nominal-c8",
-        "data63-nominal-c17"
+        "data63-candidate-nominal-c8",
+        "data63-candidate-nominal-c17"
       ]
     },
     {
@@ -346,8 +346,8 @@
         30
       ],
       "capture_ids": [
-        "data63-nominal-c13",
-        "data63-nominal-c18"
+        "data63-candidate-nominal-c13",
+        "data63-candidate-nominal-c18"
       ]
     },
     {
@@ -358,8 +358,8 @@
         20
       ],
       "capture_ids": [
-        "data63-nominal-c12",
-        "data63-nominal-c17"
+        "data63-candidate-nominal-c12",
+        "data63-candidate-nominal-c17"
       ]
     }
   ],
@@ -399,7 +399,173 @@
   },
   "limitations": [
     "Raw rows checked locally against pinned source archives: route_type 2, no OCECar/CTE, exact stop sequence/clock and permissions, active same-day calendar, no frequency templates or retained transfers/pathways. Cross-feed station coordinates within 100m; same-feed platform parent identity reviewed. Samples not global minima, actual operation or 2027 guarantees.",
-    "Production validator currently pins 20 Dec. Must support explicit alternate date without relaxing historic contracts, replay exact captures and measure coverage before merge.",
+    "Historical pre-admission limitation resolved: final registry uses the explicit alternate date; production replay and coverage passed in run 49031828216. Candidate IDs are distinct from admitted IDs.",
     "Paris bounded alternatives 214/215 min; retain current 185/217, no <=180 sample. Riquewihr candidate 101 min requires preserved regular bus calendar and matching rail evidence."
+  ],
+  "final_registry": "data/rec06_data63_nominal_gtfs_2026_12.json",
+  "final_validation": 49031828216,
+  "capture_reconciliation": [
+    {
+      "candidate_id": "data63-candidate-nominal-c1",
+      "admitted_capture_id": "data63-nominal-c1",
+      "relation": "same_source_trip_and_endpoints",
+      "candidate_feed": "sncf",
+      "candidate_trip_id": "OCESN20100F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87182139:87212027:5:1126:20261220",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN20100F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87182139:87212027:5:1126:20261220"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c2",
+      "admitted_capture_id": "data63-nominal-c2",
+      "relation": "same_source_trip_and_endpoints",
+      "candidate_feed": "germany_regional",
+      "candidate_trip_id": "1520z",
+      "admitted_feed": "germany_regional",
+      "admitted_trip_id": "1520z"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c3",
+      "admitted_capture_id": "data63-nominal-c3",
+      "relation": "replaced_by_alternate_source_capture",
+      "candidate_feed": "germany_regional",
+      "candidate_trip_id": "emez",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN87448F1187_F:TER:FR:Line::7BA6A09D-4D2A-4474-992B-817EEBF7B17F::80143099:87212027:7:1734:20270531"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c4",
+      "admitted_capture_id": "data63-nominal-c4",
+      "relation": "same_source_trip_and_endpoints",
+      "candidate_feed": "sncf",
+      "candidate_trip_id": "OCESN20103F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:87182063:4:1851:20261220",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN20103F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:87182063:4:1851:20261220"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c5",
+      "admitted_capture_id": "data63-nominal-c5",
+      "relation": "same_source_trip_and_endpoints",
+      "candidate_feed": "sncf",
+      "candidate_trip_id": "OCESN96206F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:739:20261220",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN96206F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:739:20261220"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c6",
+      "admitted_capture_id": "data63-nominal-c6",
+      "relation": "same_source_trip_and_endpoints",
+      "candidate_feed": "sncf",
+      "candidate_trip_id": "OCESN87413F1187_F:TER:FR:Line::7BA6A09D-4D2A-4474-992B-817EEBF7B17F::87212027:80143099:7:852:20270531",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN87413F1187_F:TER:FR:Line::7BA6A09D-4D2A-4474-992B-817EEBF7B17F::87212027:80143099:7:852:20270531"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c7",
+      "admitted_capture_id": "data63-nominal-c7",
+      "relation": "same_source_trip_and_endpoints",
+      "candidate_feed": "germany_long",
+      "candidate_trip_id": "jt1f",
+      "admitted_feed": "germany_long",
+      "admitted_trip_id": "jt1f"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c8",
+      "admitted_capture_id": "data63-nominal-c8",
+      "relation": "replaced_by_alternate_source_capture",
+      "candidate_feed": "germany_regional",
+      "candidate_trip_id": "n7i3",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN9580F1187_F:ICE:FR:Line::884A662A-9CC9-4133-94A5-88B4AE5206FD::80110684:87751008:13:2147:20270228"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c9",
+      "admitted_capture_id": "data63-nominal-c9",
+      "relation": "same_source_trip_and_endpoints",
+      "candidate_feed": "sncf",
+      "candidate_trip_id": "OCESN96227F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:85000109:6:1738:20261220",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN96227F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:85000109:6:1738:20261220"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c10",
+      "admitted_capture_id": "data63-nominal-c10",
+      "relation": "same_source_trip_and_endpoints",
+      "candidate_feed": "sncf",
+      "candidate_trip_id": "OCESN20104F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:1215:20261220",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN20104F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:1215:20261220"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c11",
+      "admitted_capture_id": "data63-nominal-c11",
+      "relation": "same_source_trip_and_endpoints",
+      "candidate_feed": "sncf",
+      "candidate_trip_id": "OCESN9591F1187_F:ICE:FR:Line::B51875E3-EFE6-4B17-ABCB-659C9BC47E5D::87113001:80077990:10:1902:20270531",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN9591F1187_F:ICE:FR:Line::B51875E3-EFE6-4B17-ABCB-659C9BC47E5D::87113001:80077990:10:1902:20270531"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c12",
+      "admitted_capture_id": "data63-nominal-c12",
+      "relation": "replaced_by_alternate_source_capture",
+      "candidate_feed": "germany_regional",
+      "candidate_trip_id": "n7i3",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN9580F1187_F:ICE:FR:Line::884A662A-9CC9-4133-94A5-88B4AE5206FD::80110684:87751008:13:2147:20270228"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c13",
+      "admitted_capture_id": "data63-nominal-c13",
+      "relation": "same_source_trip_and_endpoints",
+      "candidate_feed": "sncf",
+      "candidate_trip_id": "OCESN2587F1187_F:OUI:FR:Line::7B49D18D-9775-42E3-9A17-CD0356432A4F::87113001:87212027:7:1114:20261213",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN2587F1187_F:OUI:FR:Line::7B49D18D-9775-42E3-9A17-CD0356432A4F::87113001:87212027:7:1114:20261213"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c14",
+      "admitted_capture_id": "data63-nominal-c14",
+      "relation": "replaced_by_alternate_source_capture",
+      "candidate_feed": "germany_regional",
+      "candidate_trip_id": "1e521",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN87460F1187_F:TER:FR:Line::7BA6A09D-4D2A-4474-992B-817EEBF7B17F::80143099:87212027:7:2034:20270531"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c15",
+      "admitted_capture_id": "data63-nominal-c15",
+      "relation": "same_source_trip_and_endpoints",
+      "candidate_feed": "sncf",
+      "candidate_trip_id": "OCESN832054F1187_F:TER:FR:Line::04343a9d-34d6-4020-b500-2501e4609400::87214056:87215012:24:2157:20270530",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN832054F1187_F:TER:FR:Line::04343a9d-34d6-4020-b500-2501e4609400::87214056:87215012:24:2157:20270530"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c16",
+      "admitted_capture_id": "data63-nominal-c16",
+      "relation": "same_source_trip_and_endpoints",
+      "candidate_feed": "germany_regional",
+      "candidate_trip_id": "f709",
+      "admitted_feed": "germany_regional",
+      "admitted_trip_id": "f709"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c17",
+      "admitted_capture_id": "data63-nominal-c17",
+      "relation": "same_source_trip_and_endpoints",
+      "candidate_feed": "sncf",
+      "candidate_trip_id": "OCESN839174F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87212027:87113001:14:2133:20270530",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN839174F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87212027:87113001:14:2133:20270530"
+    },
+    {
+      "candidate_id": "data63-candidate-nominal-c18",
+      "admitted_capture_id": "data63-nominal-c18",
+      "relation": "replaced_by_alternate_source_capture",
+      "candidate_feed": "germany_regional",
+      "candidate_trip_id": "vtbd",
+      "admitted_feed": "sncf",
+      "admitted_trip_id": "OCESN9573F1187_F:ICE:FR:Line::13365D41-4A66-4DF8-B277-1860172D9735::87113001:80290346:4:1304:20270531"
+    }
   ]
 }

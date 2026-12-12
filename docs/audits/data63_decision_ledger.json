@@ -3,9 +3,9 @@
   "reviewed_at": "2026-12-12",
   "initial_run": 48977615764,
   "supplement_run": 48978708698,
-  "coverage_run": 48979444901,
-  "coverage_artifact": 16619301495,
-  "coverage_after_sha256": "384cf1924adb351e347308c508c6662feedcccb9838aee99e50ae4a72cbaf7b2",
+  "coverage_run": 49031828216,
+  "coverage_artifact": 16641192041,
+  "coverage_after_sha256": "0f406046f3d0cb4b5e0df1e63263f84ae956b6771d5389b74c03620d390736ae",
   "scope_count": 32,
   "decisions": [
     {
@@ -29,56 +29,93 @@
     {
       "origin": "selestat",
       "destination": "offenburg",
-      "status": "proposed_reviewed_nominal_sample_pending_ci",
-      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "status": "admitted_documentary_sample",
+      "reason": "Alternate Sunday exact GTFS source rows, station identities, calendar and margins replayed successfully in run 49031828216. Admitted to branch; no Basel detour; not minimum or 2027 guarantee.",
       "duration_min": 83,
       "composition_id": "data63-gtfs-selestat-offenburg-2026-12-13",
-      "service_date": "2026-12-13"
+      "service_date": "2026-12-13",
+      "evidence_run": 49031828216,
+      "direction_scope": "base_to_destination",
+      "capture_ids": [
+        "data63-nominal-c1",
+        "data63-nominal-c2"
+      ]
     },
     {
       "origin": "offenburg",
       "destination": "selestat",
-      "status": "proposed_reviewed_nominal_sample_pending_ci",
-      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "status": "admitted_documentary_sample",
+      "reason": "Alternate Sunday exact GTFS source rows, station identities, calendar and margins replayed successfully in run 49031828216. Admitted to branch; no Basel detour; not minimum or 2027 guarantee.",
       "duration_min": 71,
       "composition_id": "data63-gtfs-offenburg-selestat-2026-12-13",
-      "service_date": "2026-12-13"
+      "service_date": "2026-12-13",
+      "evidence_run": 49031828216,
+      "direction_scope": "base_to_destination",
+      "capture_ids": [
+        "data63-nominal-c3",
+        "data63-nominal-c4"
+      ]
     },
     {
       "origin": "selestat",
       "destination": "baden_baden",
-      "status": "proposed_reviewed_nominal_sample_pending_ci",
-      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "status": "admitted_documentary_sample",
+      "reason": "Alternate Sunday exact GTFS source rows, station identities, calendar and margins replayed successfully in run 49031828216. Admitted to branch; no Basel detour; not minimum or 2027 guarantee.",
       "duration_min": 133,
       "composition_id": "data63-gtfs-selestat-baden_baden-2026-12-13",
-      "service_date": "2026-12-13"
+      "service_date": "2026-12-13",
+      "evidence_run": 49031828216,
+      "direction_scope": "base_to_destination",
+      "capture_ids": [
+        "data63-nominal-c5",
+        "data63-nominal-c6",
+        "data63-nominal-c7"
+      ]
     },
     {
       "origin": "baden_baden",
       "destination": "selestat",
-      "status": "proposed_reviewed_nominal_sample_pending_ci",
-      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "status": "admitted_documentary_sample",
+      "reason": "Alternate Sunday exact GTFS source rows, station identities, calendar and margins replayed successfully in run 49031828216. Admitted to branch; no Basel detour; not minimum or 2027 guarantee.",
       "duration_min": 75,
       "composition_id": "data63-gtfs-baden_baden-selestat-2026-12-13",
-      "service_date": "2026-12-13"
+      "service_date": "2026-12-13",
+      "evidence_run": 49031828216,
+      "direction_scope": "base_to_destination",
+      "capture_ids": [
+        "data63-nominal-c8",
+        "data63-nominal-c9"
+      ]
     },
     {
       "origin": "selestat",
       "destination": "karlsruhe",
-      "status": "proposed_reviewed_nominal_sample_pending_ci",
-      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "status": "admitted_documentary_sample",
+      "reason": "Alternate Sunday exact GTFS source rows, station identities, calendar and margins replayed successfully in run 49031828216. Admitted to branch; no Basel detour; not minimum or 2027 guarantee.",
       "duration_min": 117,
       "composition_id": "data63-gtfs-selestat-karlsruhe-2026-12-13",
-      "service_date": "2026-12-13"
+      "service_date": "2026-12-13",
+      "evidence_run": 49031828216,
+      "direction_scope": "base_to_destination",
+      "capture_ids": [
+        "data63-nominal-c10",
+        "data63-nominal-c11"
+      ]
     },
     {
       "origin": "karlsruhe",
       "destination": "selestat",
-      "status": "proposed_reviewed_nominal_sample_pending_ci",
-      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "status": "admitted_documentary_sample",
+      "reason": "Alternate Sunday exact GTFS source rows, station identities, calendar and margins replayed successfully in run 49031828216. Admitted to branch; no Basel detour; not minimum or 2027 guarantee.",
       "duration_min": 88,
       "composition_id": "data63-gtfs-karlsruhe-selestat-2026-12-13",
-      "service_date": "2026-12-13"
+      "service_date": "2026-12-13",
+      "evidence_run": 49031828216,
+      "direction_scope": "base_to_destination",
+      "capture_ids": [
+        "data63-nominal-c12",
+        "data63-nominal-c9"
+      ]
     },
     {
       "origin": "saverne",
@@ -101,56 +138,93 @@
     {
       "origin": "saverne",
       "destination": "offenburg",
-      "status": "proposed_reviewed_nominal_sample_pending_ci",
-      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "status": "admitted_documentary_sample",
+      "reason": "Alternate Sunday exact GTFS source rows, station identities, calendar and margins replayed successfully in run 49031828216. Admitted to branch; no Basel detour; not minimum or 2027 guarantee.",
       "duration_min": 91,
       "composition_id": "data63-gtfs-saverne-offenburg-2026-12-13",
-      "service_date": "2026-12-13"
+      "service_date": "2026-12-13",
+      "evidence_run": 49031828216,
+      "direction_scope": "base_to_destination",
+      "capture_ids": [
+        "data63-nominal-c13",
+        "data63-nominal-c2"
+      ]
     },
     {
       "origin": "offenburg",
       "destination": "saverne",
-      "status": "proposed_reviewed_nominal_sample_pending_ci",
-      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "status": "admitted_documentary_sample",
+      "reason": "Alternate Sunday exact GTFS source rows, station identities, calendar and margins replayed successfully in run 49031828216. Admitted to branch; no Basel detour; not minimum or 2027 guarantee.",
       "duration_min": 92,
       "composition_id": "data63-gtfs-offenburg-saverne-2026-12-13",
-      "service_date": "2026-12-13"
+      "service_date": "2026-12-13",
+      "evidence_run": 49031828216,
+      "direction_scope": "base_to_destination",
+      "capture_ids": [
+        "data63-nominal-c14",
+        "data63-nominal-c15"
+      ]
     },
     {
       "origin": "saverne",
       "destination": "baden_baden",
-      "status": "proposed_reviewed_nominal_sample_pending_ci",
-      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "status": "admitted_documentary_sample",
+      "reason": "Alternate Sunday exact GTFS source rows, station identities, calendar and margins replayed successfully in run 49031828216. Admitted to branch; no Basel detour; not minimum or 2027 guarantee.",
       "duration_min": 157,
       "composition_id": "data63-gtfs-saverne-baden_baden-2026-12-13",
-      "service_date": "2026-12-13"
+      "service_date": "2026-12-13",
+      "evidence_run": 49031828216,
+      "direction_scope": "base_to_destination",
+      "capture_ids": [
+        "data63-nominal-c13",
+        "data63-nominal-c2",
+        "data63-nominal-c16"
+      ]
     },
     {
       "origin": "baden_baden",
       "destination": "saverne",
-      "status": "proposed_reviewed_nominal_sample_pending_ci",
-      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "status": "admitted_documentary_sample",
+      "reason": "Alternate Sunday exact GTFS source rows, station identities, calendar and margins replayed successfully in run 49031828216. Admitted to branch; no Basel detour; not minimum or 2027 guarantee.",
       "duration_min": 77,
       "composition_id": "data63-gtfs-baden_baden-saverne-2026-12-13",
-      "service_date": "2026-12-13"
+      "service_date": "2026-12-13",
+      "evidence_run": 49031828216,
+      "direction_scope": "base_to_destination",
+      "capture_ids": [
+        "data63-nominal-c8",
+        "data63-nominal-c17"
+      ]
     },
     {
       "origin": "saverne",
       "destination": "karlsruhe",
-      "status": "proposed_reviewed_nominal_sample_pending_ci",
-      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "status": "admitted_documentary_sample",
+      "reason": "Alternate Sunday exact GTFS source rows, station identities, calendar and margins replayed successfully in run 49031828216. Admitted to branch; no Basel detour; not minimum or 2027 guarantee.",
       "duration_min": 92,
       "composition_id": "data63-gtfs-saverne-karlsruhe-2026-12-13",
-      "service_date": "2026-12-13"
+      "service_date": "2026-12-13",
+      "evidence_run": 49031828216,
+      "direction_scope": "base_to_destination",
+      "capture_ids": [
+        "data63-nominal-c13",
+        "data63-nominal-c18"
+      ]
     },
     {
       "origin": "karlsruhe",
       "destination": "saverne",
-      "status": "proposed_reviewed_nominal_sample_pending_ci",
-      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "status": "admitted_documentary_sample",
+      "reason": "Alternate Sunday exact GTFS source rows, station identities, calendar and margins replayed successfully in run 49031828216. Admitted to branch; no Basel detour; not minimum or 2027 guarantee.",
       "duration_min": 90,
       "composition_id": "data63-gtfs-karlsruhe-saverne-2026-12-13",
-      "service_date": "2026-12-13"
+      "service_date": "2026-12-13",
+      "evidence_run": 49031828216,
+      "direction_scope": "base_to_destination",
+      "capture_ids": [
+        "data63-nominal-c12",
+        "data63-nominal-c17"
+      ]
     },
     {
       "origin": "saint_louis",
@@ -266,8 +340,8 @@
       "status": "retain_existing_reference",
       "existing_min": 185,
       "candidate_min": 214,
-      "reason": "Sampled alternatives do not establish a <=180-minute service. SNCF Connect Saturday 28 Nov shows 185 min best outbound with short published connections; different date; preserve prior reference pending review.",
-      "next_action": "Investigate official dated commercial service within target if available; do not shorten editorial transfer artificially."
+      "reason": "Existing 185-minute reference retained. GTFS alternative 214 minutes does not meet the 180-minute target; commercial 185-minute observation does not establish improvement. No replacement admitted.",
+      "closure": "closed_no_change"
     },
     {
       "origin": "paris",
@@ -275,15 +349,16 @@
       "status": "retain_existing_reference",
       "existing_min": 217,
       "candidate_min": 215,
-      "reason": "Sampled alternatives do not establish a <=180-minute service. SNCF Connect Saturday 28 Nov shows 185 min best outbound with short published connections; different date; preserve prior reference pending review.",
-      "next_action": "Investigate official dated commercial service within target if available; do not shorten editorial transfer artificially."
+      "reason": "Existing 217-minute reference retained. GTFS alternative 215 minutes does not meet the 180-minute target; commercial candidate 185 minutes with 10-minute connection does not meet editorial margin. No replacement admitted.",
+      "closure": "closed_no_change"
     },
     {
       "origin": "riquewihr",
       "destination": "saint_louis",
       "status": "pending_regular_same_date",
       "reason": "Documentary candidate 101 min on 12 Dec with 32-min connection; exact regular calendar/source and same-date rail capture not retained under replay contract; no promotion.",
-      "next_action": "Use regular 816 calendar and matching TER Colmar→Saint-Louis, exact bus/rail station interchange."
+      "next_action": "Only revisit if decision-relevant: preserve regular Fluo 816 calendar, exact interchange and matching same-date TER Colmar–Saint-Louis evidence.",
+      "closure": "deferred_unadmitted"
     },
     {
       "origin": "haut_koenigsbourg",
@@ -295,5 +370,82 @@
       "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
     }
   ],
-  "nominal_run": 48980353540
+  "nominal_run": 48980353540,
+  "intermediate_coverage": {
+    "run_id": 48979444901,
+    "artifact_id": 16619301495,
+    "after_sha256": "384cf1924adb351e347308c508c6662feedcccb9838aee99e50ae4a72cbaf7b2"
+  },
+  "final_coverage": {
+    "validated_head": "95dc74c929ecc52b16497120d3e00817fbb80d7a",
+    "run_id": 49031828216,
+    "artifact_id": 16641192041,
+    "zip_sha256": "00aa6cc50e7d05742d85d97c77c66025444b98af0bfd987b400cd15f9130d9c4",
+    "before_sha256": "70e8fd9984a0aecf5fe4a15df5e6e754df2ac44439d7ce150b8100d1d5a35662",
+    "after_sha256": "0f406046f3d0cb4b5e0df1e63263f84ae956b6771d5389b74c03620d390736ae",
+    "delta_sha256": "d1f2951ec0ccca479b62b0990dde8a7c54059ee2083d83c58efcce9dad8b0331",
+    "before": {
+      "catalog": 530,
+      "outbound": 999,
+      "return": 683,
+      "bilateral": 557,
+      "eligible": 1972
+    },
+    "after": {
+      "catalog": 559,
+      "outbound": 1027,
+      "return": 712,
+      "bilateral": 586,
+      "eligible": 1972
+    },
+    "regressions": 0,
+    "by_base": {
+      "selestat": {
+        "before": [
+          31,
+          29,
+          28
+        ],
+        "after": [
+          35,
+          33,
+          32
+        ]
+      },
+      "saverne": {
+        "before": [
+          28,
+          25,
+          25
+        ],
+        "after": [
+          33,
+          30,
+          30
+        ]
+      },
+      "saint_louis": {
+        "before": [
+          29,
+          23,
+          22
+        ],
+        "after": [
+          34,
+          29,
+          28
+        ]
+      }
+    },
+    "by_base_fields": [
+      "outbound",
+      "return",
+      "bilateral"
+    ],
+    "tests": 6,
+    "rail_captures": 44,
+    "rail_chains": 28,
+    "multimodal_rail_continuations": 1,
+    "source_extracts": 11
+  }
 }

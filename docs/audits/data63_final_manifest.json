@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "validated_head": "95dc74c929ecc52b16497120d3e00817fbb80d7a",
+  "collection_run": 48980353540,
+  "coverage_run": 49031828216,
+  "files": [
+    {
+      "artifact_id": 16619566349,
+      "filename": "github-actions-artifact-16619566349.zip",
+      "sha256": "f0ae917a480312034470add682ce6b44e2e06495235f53d6f876abf72201f018",
+      "bytes": 15527
+    },
+    {
+      "artifact_id": 16618994118,
+      "filename": "github-actions-artifact-16618994118.zip",
+      "sha256": "141295b95de9d2159b9f730621176aa19f2c93cb21a8008489a456caa350d417",
+      "bytes": 6531
+    },
+    {
+      "artifact_id": 16618778747,
+      "filename": "github-actions-artifact-16618778747.zip",
+      "sha256": "c7114d369a0446a054a017a98577dcdeed2b8bca23e4e0446142ee069e8a4c9c",
+      "bytes": 36910
+    },
+    {
+      "artifact_id": 16641192041,
+      "filename": "github-actions-artifact-16641192041.zip",
+      "sha256": "00aa6cc50e7d05742d85d97c77c66025444b98af0bfd987b400cd15f9130d9c4",
+      "bytes": 626074
+    }
+  ],
+  "coverage_file_hashes": {
+    "before.json": "70e8fd9984a0aecf5fe4a15df5e6e754df2ac44439d7ce150b8100d1d5a35662",
+    "delta.json": "d1f2951ec0ccca479b62b0990dde8a7c54059ee2083d83c58efcce9dad8b0331",
+    "after.json": "0f406046f3d0cb4b5e0df1e63263f84ae956b6771d5389b74c03620d390736ae"
+  },
+  "supplemental_backup": {
+    "filename": "DATA63-nominal-final-evidence-backup.zip",
+    "sha256": "346bec012d06649be62e91a84ed8dda3cfafda2bae7c6550acff8a2d35a25f7c",
+    "bytes": 682337,
+    "extract_count": 3,
+    "coverage_archive_count": 1,
+    "retention": "Private downloadable backup prepared; recipient long-term storage not independently verified. Keep with DATA63-evidence-backup.zip (8 previous extracts). Do not commit source ZIPs."
+  }
+}
