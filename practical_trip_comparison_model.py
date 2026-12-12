@@ -4,7 +4,8 @@ from datetime import date
 from pathlib import Path
 import json
 
-from rec06_base_research_model import load_rec06
+from rec06_base_research_model import load_rec06, composed_rail_detail
+from rec06_composed_rail import COMPOSED_KIND
 from rec06_composed_rail import STATION_BINDINGS
 from directed_outing_evidence_model import pair, qualified, describe, semantic_blockers
 
@@ -92,7 +93,7 @@ def compact_observation(row):
         "destination_station", "mode", "kind", "notes")}
 
 
-def direction(ref, selected=None, contexts=(), limits=LIMITS):
+def direction(ref, selected=None, contexts=(), limits=LIMITS, *, role=None):
     """Classify one selected direction; an attachment is not a selection."""
     status = ref["status"]
     minutes = ref.get("minutes")
@@ -118,12 +119,23 @@ def direction(ref, selected=None, contexts=(), limits=LIMITS):
         from rec06_data52_multimodal import KIND, validate_multimodal_composition
         if selected.get("kind") == KIND and qualified(ref):
             extra["multimodal_composition"] = validate_multimodal_composition(selected)
-        if qualified(ref) and str(selected.get("composition_id", "")).startswith("data53-gtfs-"):
-            from rec06_base_research_model import composed_rail_detail
+        # REC11 matrix references expose the selected family and kind;
+        # sparse recovery exposes the actual projection provenance. An
+        # attached REC06 record with identical minutes/URL is not enough.
+        selected_rail = (
+            (ref["status"] == "indicative" and ref.get("family") == "rec06_rail"
+             and ref.get("kind") == COMPOSED_KIND)
+            or (ref["status"] == "recovered_reference"
+                and ref.get("provenance") == "rec06_rail_reference")
+        )
+        if (qualified(ref) and selected_rail and selected.get("kind") == COMPOSED_KIND
+                and ref.get("mode") == "rail"
+                and all(ref.get(field) and ref[field] == selected.get(field)
+                        for field in ("service_date", "origin_station", "destination_station"))):
             extra["rail_composition"] = composed_rail_detail(selected)
             extra["sample_departure"] = sample["departure_local"]
             extra["sample_arrival"] = sample["arrival_local"]
-            if sample["departure_local"] < "12:00":
+            if role == "inbound" and sample["departure_local"][:5] < "12:00":
                 alerts.add("morning_return_sample")
         if (qualified(ref) and "oeschinen" in pair(ref["origin_id"], ref["destination_id"])
                 and "Kandersteg" in (selected.get("origin_station"), selected.get("destination_station"))):
@@ -230,7 +242,7 @@ def outing(cell, selected, contexts, limits=LIMITS):
     for role in ("outbound", "inbound"):
         ref = cell[role]
         key = pair(ref["origin_id"], ref["destination_id"])
-        directions.append(direction(ref, selected.get(key), contexts.get(key, ()), limits))
+        directions.append(direction(ref, selected.get(key), contexts.get(key, ()), limits, role=role))
     go, back = directions
     a, b = (x["state"] == "classified" for x in directions)
     alerts = set(go["alerts"]) | set(back["alerts"])

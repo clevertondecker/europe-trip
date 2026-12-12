@@ -89,23 +89,25 @@ class Data53CrossfeedTest(TestCase):
         from practical_trip_comparison_model import direction
         from practical_trip_comparison_ui import _direction_html, _render_rail_composition
         rows = load_rec06()["by_pair"]
-        def project(pair):
+        def project(pair, role="inbound"):
             row=rows[pair]
             ref={"origin_id":pair[0], "destination_id":pair[1], "status":"indicative",
                  "minutes":row["duration_min"], "source_url":row["source_url"],
                  "origin_station":row["origin_station"], "destination_station":row["destination_station"],
                  "duration_kind":row["duration_kind"], "service_date":row["service_date"],
-                 "mode":"rail", "scope":"station_named_in_route_page"}
-            return direction(ref,row)
+                 "mode":"rail", "scope":"station_named_in_route_page",
+                 "family":"rec06_rail", "kind":row["kind"]}
+            return direction(ref,row,role=role)
         early=project(("bruges_be","colmar"))
         late=project(("bruges_be","metz"))
         self.assertIn("morning_return_sample",early["alerts"])
+        self.assertNotIn("morning_return_sample",project(("bruges_be","colmar"),"outbound")["alerts"])
         self.assertNotIn("morning_return_sample",late["alerts"])
         self.assertIn("11:11",_direction_html(early,"inbound"))
         self.assertIn("amostra matinal",_direction_html(early,"inbound"))
         self.assertNotIn("amostra matinal",_direction_html(late,"inbound"))
         for pair, role in ((("colmar","oeschinen"),"outbound"), (("oeschinen","colmar"),"inbound")):
-            selected=project(pair)
+            selected=project(pair,role)
             self.assertIn("kandersteg_station_not_lake",selected["alerts"])
             self.assertIn("não o lago",_direction_html(selected,role))
         self.assertEqual(early["details"]["sample_arrival"],"18:51")
