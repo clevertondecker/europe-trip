@@ -1,5 +1,7 @@
 # REC12D2 — Comparar esforço estrutural e indicativo
 
+> **Adiar — review arquitetural de 12/12/2026, main 54cf7a4.** #446 registra 32 candidatos a revisão semântica conjunta; gate semantic_pilot_only, assessment not_performed, implementation_authorized=false. REC12C já mostra hipóteses, trechos e referências individuais; DATA51C3 fornece comparação direcional individual. Não implementar comparação de estratégias apenas para completar roadmap. Retomar exclusivamente se uma hipótese de agrupamento da cesta real de duas a cinco finalistas puder inverter a decisão, com piloto semântico limitado e autorização explícita. D2 não bloqueia LOG03A, REC14A/B, FIN08, escolha da base nem organização existente. Se retomado, preservar os critérios de compatibilidade, nulidade, direção e escopo abaixo; integrar somente ao REC12C, sem otimizador, novo painel ou coleta ampla. Não fechar ou mergear automaticamente.
+
 ## Gate
 D1 aprovada/mergeada e decisão explícita de avançar após auditoria. Usar contratos reais de D1; se evidências não sustentarem ganho de decisão, reduzir ou adiar.
 ## Princípios vigentes (review de 05/12/2026)
