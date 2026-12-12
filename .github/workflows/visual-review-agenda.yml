@@ -76,7 +76,8 @@ jobs:
           PY
       - name: Print captured server diagnostics on failure
         if: failure()
-        run: find "$RUNNER_TEMP/review-agenda" -name 'server-*.log' -exec tail -n 100 {} \\;
+        run: |
+          find "$RUNNER_TEMP/review-agenda" -type f -name 'server-*.log' -print -exec tail -n 100 {} +
       - uses: actions/upload-artifact@v4
         if: always()
         with:
