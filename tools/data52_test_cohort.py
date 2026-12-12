@@ -121,12 +121,15 @@ def without_data61(rows):
 def without_data63(rows):
     """Only exact DATA63 admissions are outside the historical cohort."""
     from rec06_data63_gtfs import CHAINS, build_row
+    from rec06_data63_nominal import CHAINS as NOMINAL, build_row as build_nominal
     from rec06_data62_direct import exact_equal
     from rec06_data63_multimodal import KEY, build_row as build_multimodal
     from directed_outing_evidence_model import pair
     def admitted(key,row):
         if key in CHAINS:
             return exact_equal(row,build_row(key))
+        if key in NOMINAL:
+            return exact_equal(row,build_nominal(key))
         return pair(*key)==pair(*KEY) and exact_equal(row,build_multimodal())
     return {key:row for key,row in rows.items() if not admitted(key,row)}
 

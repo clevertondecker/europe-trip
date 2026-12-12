@@ -42,14 +42,14 @@ def archive_manifest():
     return manifest
 
 
-def read_artifact(directory, artifact, checksum):
+def read_artifact(directory, artifact, checksum, *, service_date="2026-12-20"):
     path = directory / f"github-actions-artifact-{artifact}.zip"
     require(sha256(path.read_bytes()).hexdigest() == checksum, f"{artifact}: ZIP SHA256 mismatch")
     with zipfile.ZipFile(path) as z:
         names = [n for n in z.namelist() if n.endswith(".json")]
         require(len(names) == 1, f"{artifact}: unexpected extract layout")
         result = json.loads(z.read(names[0]))
-    require(result["service_date"] == "2026-12-20" and result["promotion_count"] == 0
+    require(result["service_date"] == service_date and result["promotion_count"] == 0
             and result["valid_for_2027"] is False, f"{artifact}: source metadata")
     return result
 
@@ -76,17 +76,17 @@ def pairs(data):
                     yield trip, routes[trip["route_id"]], a, b
 
 
-def calendar(data, sid):
+def calendar(data, sid, *, day=DAY):
     raw = data.get("source_rows", data)
     items = [c for c in raw["calendar"] if c["service_id"] == sid]
     require(len(items) <= 1, f"{sid}: ambiguous calendar")
     c = items[0] if items else None
     exceptions = [[x["date"].strip(), x["exception_type"]] for x in raw["calendar_dates"]
-                  if x["service_id"] == sid and x["date"].strip() == DAY]
+                  if x["service_id"] == sid and x["date"].strip() == day]
     require(len(exceptions) <= 1, f"{sid}: ambiguous date exceptions")
     result = [sid, c["start_date"].strip() if c else None, c["end_date"].strip() if c else None,
               "".join(c[k] for k in WEEK) if c else None, exceptions]
-    active = exceptions == [[DAY, "1"]] if exceptions else bool(c and result[1] <= DAY <= result[2] and result[3][6] == "1")
+    active = exceptions == [[day, "1"]] if exceptions else bool(c and result[1] <= day <= result[2] and result[3][date.fromisoformat(f"{day[:4]}-{day[4:6]}-{day[6:]}").weekday()] == "1")
     return result, active
 
 
@@ -98,9 +98,9 @@ def endpoint(row, clock_field, seconds):
     return [row["stop_id"], int(row["stop_sequence"]), clock, row.get("pickup_type", ""), row.get("drop_off_type", "")]
 
 
-def verify_capture(data, trip_id, route_id, agency_id, route_type, expected_calendar, origin, destination, *, seconds=False):
+def verify_capture(data, trip_id, route_id, agency_id, route_type, expected_calendar, origin, destination, *, seconds=False, day=DAY):
     sid = expected_calendar[0]
-    actual_calendar, active = calendar(data, sid)
+    actual_calendar, active = calendar(data, sid, day=day)
     require(active and actual_calendar == expected_calendar, f"{trip_id}: calendar mismatch")
     raw = data.get("source_rows", data)
     require(not any(f["trip_id"] == trip_id for f in raw.get("frequencies", [])), f"{trip_id}: frequency template")

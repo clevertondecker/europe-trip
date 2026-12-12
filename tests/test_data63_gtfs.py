@@ -30,7 +30,8 @@ class Data63Reviewed(unittest.TestCase):
             if "kehl" in key:
                 self.assertIn("não confirma circulação",row["notes"])
         from rec06_data63_multimodal import KEY
-        self.assertEqual(without_data63(rows),{k:v for k,v in rows.items() if k not in CHAINS and k != KEY})
+        from rec06_data63_nominal import CHAINS as NOMINAL
+        self.assertEqual(without_data63(rows),{k:v for k,v in rows.items() if k not in CHAINS and k not in NOMINAL and k != KEY})
 
     def test_mutations(self):
         row=build_row(("saverne","lorrach"))

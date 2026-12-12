@@ -29,50 +29,56 @@
     {
       "origin": "selestat",
       "destination": "offenburg",
-      "status": "pending_better_nominal_corridor",
-      "candidate_min": 193,
-      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
-      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+      "status": "proposed_reviewed_nominal_sample_pending_ci",
+      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "duration_min": 83,
+      "composition_id": "data63-gtfs-selestat-offenburg-2026-12-13",
+      "service_date": "2026-12-13"
     },
     {
       "origin": "offenburg",
       "destination": "selestat",
-      "status": "pending_better_nominal_corridor",
-      "candidate_min": 165,
-      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
-      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+      "status": "proposed_reviewed_nominal_sample_pending_ci",
+      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "duration_min": 71,
+      "composition_id": "data63-gtfs-offenburg-selestat-2026-12-13",
+      "service_date": "2026-12-13"
     },
     {
       "origin": "selestat",
       "destination": "baden_baden",
-      "status": "pending_better_nominal_corridor",
-      "candidate_min": 209,
-      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
-      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+      "status": "proposed_reviewed_nominal_sample_pending_ci",
+      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "duration_min": 133,
+      "composition_id": "data63-gtfs-selestat-baden_baden-2026-12-13",
+      "service_date": "2026-12-13"
     },
     {
       "origin": "baden_baden",
       "destination": "selestat",
-      "status": "pending_better_nominal_corridor",
-      "candidate_min": 181,
-      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
-      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+      "status": "proposed_reviewed_nominal_sample_pending_ci",
+      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "duration_min": 75,
+      "composition_id": "data63-gtfs-baden_baden-selestat-2026-12-13",
+      "service_date": "2026-12-13"
     },
     {
       "origin": "selestat",
       "destination": "karlsruhe",
-      "status": "pending_better_nominal_corridor",
-      "candidate_min": 201,
-      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
-      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+      "status": "proposed_reviewed_nominal_sample_pending_ci",
+      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "duration_min": 117,
+      "composition_id": "data63-gtfs-selestat-karlsruhe-2026-12-13",
+      "service_date": "2026-12-13"
     },
     {
       "origin": "karlsruhe",
       "destination": "selestat",
-      "status": "pending_better_nominal_corridor",
-      "candidate_min": 195,
-      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
-      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+      "status": "proposed_reviewed_nominal_sample_pending_ci",
+      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "duration_min": 88,
+      "composition_id": "data63-gtfs-karlsruhe-selestat-2026-12-13",
+      "service_date": "2026-12-13"
     },
     {
       "origin": "saverne",
@@ -95,50 +101,56 @@
     {
       "origin": "saverne",
       "destination": "offenburg",
-      "status": "pending_better_nominal_corridor",
-      "candidate_min": 307,
-      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
-      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+      "status": "proposed_reviewed_nominal_sample_pending_ci",
+      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "duration_min": 91,
+      "composition_id": "data63-gtfs-saverne-offenburg-2026-12-13",
+      "service_date": "2026-12-13"
     },
     {
       "origin": "offenburg",
       "destination": "saverne",
-      "status": "pending_better_nominal_corridor",
-      "candidate_min": 306,
-      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
-      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+      "status": "proposed_reviewed_nominal_sample_pending_ci",
+      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "duration_min": 92,
+      "composition_id": "data63-gtfs-offenburg-saverne-2026-12-13",
+      "service_date": "2026-12-13"
     },
     {
       "origin": "saverne",
       "destination": "baden_baden",
-      "status": "pending_better_nominal_corridor",
-      "candidate_min": 323,
-      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
-      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+      "status": "proposed_reviewed_nominal_sample_pending_ci",
+      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "duration_min": 157,
+      "composition_id": "data63-gtfs-saverne-baden_baden-2026-12-13",
+      "service_date": "2026-12-13"
     },
     {
       "origin": "baden_baden",
       "destination": "saverne",
-      "status": "pending_better_nominal_corridor",
-      "candidate_min": 322,
-      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
-      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+      "status": "proposed_reviewed_nominal_sample_pending_ci",
+      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "duration_min": 77,
+      "composition_id": "data63-gtfs-baden_baden-saverne-2026-12-13",
+      "service_date": "2026-12-13"
     },
     {
       "origin": "saverne",
       "destination": "karlsruhe",
-      "status": "pending_better_nominal_corridor",
-      "candidate_min": 315,
-      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
-      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+      "status": "proposed_reviewed_nominal_sample_pending_ci",
+      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "duration_min": 92,
+      "composition_id": "data63-gtfs-saverne-karlsruhe-2026-12-13",
+      "service_date": "2026-12-13"
     },
     {
       "origin": "karlsruhe",
       "destination": "saverne",
-      "status": "pending_better_nominal_corridor",
-      "candidate_min": 313,
-      "reason": "Bounded rail candidate via Basel SBB is a geographically circuitous alternative, not representative of the Strasbourg–Kehl–Offenburg corridor. Kehl–Offenburg retained SNCF legs include OCECar/CTE replacement coach despite route_type=2. Do not admit as rail or use temporary disruption as structural veto.",
-      "next_action": "Seek representative nominal Europabahn schedule and same-date segments. Retain candidate as advisory only; not a global minimum."
+      "status": "proposed_reviewed_nominal_sample_pending_ci",
+      "reason": "Alternate Sunday exact source rows reviewed; final replay and coverage CI pending. No Basel detour; not minimum or 2027 guarantee.",
+      "duration_min": 90,
+      "composition_id": "data63-gtfs-karlsruhe-saverne-2026-12-13",
+      "service_date": "2026-12-13"
     },
     {
       "origin": "saint_louis",
@@ -270,7 +282,7 @@
       "origin": "riquewihr",
       "destination": "saint_louis",
       "status": "pending_regular_same_date",
-      "reason": "Official Fluo 816 page shows Saturday 12 Dec; Christmas extra timetable is temporary. No regular exact same-day bus–rail chain reviewed.",
+      "reason": "Documentary candidate 101 min on 12 Dec with 32-min connection; exact regular calendar/source and same-date rail capture not retained under replay contract; no promotion.",
       "next_action": "Use regular 816 calendar and matching TER Colmar→Saint-Louis, exact bus/rail station interchange."
     },
     {
@@ -282,5 +294,6 @@
       "service_date": "2026-12-20",
       "reason": "Exact retained source and reviewed interchange; replay and coverage 48979444901 passed; not a minimum or operational guarantee."
     }
-  ]
+  ],
+  "nominal_run": 48980353540
 }
