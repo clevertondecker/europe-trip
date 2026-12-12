@@ -307,7 +307,8 @@ class SelectedCompositionPresentationTest(TestCase):
                "duration_min":90,"duration_kind":"composed_schedule_elapsed",
                "origin_station":"a","destination_station":"b","service_date":"2026-12-08",
                "service_sample":{"departure_local":"11:59:59","arrival_local":"13:29:59"}}
-        ref=reference("a","b",90,"composed_schedule_elapsed",family="rec06_rail",kind=COMPOSED_KIND)
+        ref={**reference("a","b",90,"composed_schedule_elapsed"),
+             "family":"rec06_rail","kind":COMPOSED_KIND}
         with patch("practical_trip_comparison_model.composed_rail_detail",return_value={"legs":[]}) as detail:
             inbound=direction(ref,row,role="inbound")
             self.assertIn("rail_composition",inbound["details"])
