@@ -89,3 +89,134 @@ Cenário público padrão de 59 noites, equilibrado, casal, sem aluguel escolhid
 | Metz | 2 | 990–1.700 | 275,40 |
 
 As faixas são amostras históricas qualificadas para estimativa, não média, disponibilidade ou preço final; não equivalem às contagens DATA51A. Todas as bases têm pendências de aluguel, taxas, contas/internet e passeios no cenário padrão. Sélestat, Saverne e Saint-Louis também não têm transporte urbano quantificado nele. Ausência não é zero. O cenário não reproduz a janela privada de 2027 nem valida a projeção FIN07 adotada. A seleção explícita de moradia e as premissas permanecem necessárias; não há evidência de defeito aritmético nesta auditoria. Priorizar pesquisa focal de moradia/rotina somente após shortlist, sem reabrir coleta ampla. O limite de Paris e a granularidade de proximidade continuam propostas sujeitas à aprovação, não correções de uma regra originalmente errada. Primeiro encaminhamento técnico: correção isolada do enriquecimento ferroviário (sem alterar o motor). Nenhuma alteração produtiva ou fechamento dos PRs antigos nesta auditoria.
+
+
+## Review arquitetural final — 12/12/2026 (main 54cf7a4)
+
+**Simplificar e encerrar a auditoria.** Os dois workflows do HEAD 1c6966c passaram (49038789068 e 49038789091). Não manter workflow especializado permanente para uma investigação pontual. O script exato de reprodução já executado é preservado abaixo; usa ferramentas existentes, sem novos módulos produtivos ou CI próprio. O histórico de Git mantém o workflow e os artefatos originais identificados. Reexecutar sob demanda na revisão da LOG03A, não em todo PR. A CI regular e os testes proporcionais de cada correção permanecem obrigatórios.
+
+### Confirmação da proveniência
+
+Cruzamento do consumer-probe.json do artefato 16643662362 com sufficiency.json do DATA64 (16642809579): 36/36 ocorrências têm proveniência selecionada rec06_rail_reference, qualified ou projection_qualified true, duração e data da amostra coincidentes. A tupla ordenada por composition_id [id,origem,destino,URL,minutos,duration_kind,data,estação origem,estação destino] tem SHA256 fa4fba5096ec65ff443ce8d327e9b9fa487d8ba9dcdb0f9cc4df95c0c2c36974 tanto na projeção selecionada quanto nos 36 registros oficiais do catálogo REC06 em main 54cf7a4 (JSON compacto UTF-8, sem escape ASCII). São 31 retornos e 5 idas, 5 retornos matinais, sem dupla contagem dos cenários. No consumidor atual, selected_provenance e _candidate_reference/recover_directed_references já distinguem seleção; não criar outra camada de validação. A LOG03A ainda deve verificar o vínculo no caminho real e testar colisões; a conferência não valida operação 2027.
+
+### Decisão de produto, defeito e lacunas
+
+- Defeito concreto: detalhe ferroviário condicionado ao prefixo DATA53 e alerta matinal sem papel explícito; corrigir #447. Não mexer em duração/qualificação.
+- Decisão de produto: Paris imperdível não é teto de deslocamento. #448 só filtro de sessão, um destino e um limite, caso filtros existentes não atendam. Não alterar REC10/REC13A.
+- Apresentação: #449 reorganizar distribuição existente (practical_trip_comparison_ui.distribution, distribution_html, _profile; ux136d_summary_presentation.logistics_facts; rec09_base_fit_ui.render_decision_summary), sem alterar fórmula/ordem. Auditoria offline já tem proximity_sensitivity; não investir em experimentos adicionais sem evidência de decisão prejudicada.
+- Lacuna de dados: #450 reaproveitar FIN02/REC08/DATA47E/FIN07; duas a cinco finalistas confirmadas, apartamento inteiro privativo e condições para trabalho de duas pessoas. Não aguardar REC14 se a shortlist já estiver definida. Não criar nova arquitetura financeira. Dados de moradia, rotina e passeios que podem inverter a escolha têm prioridade; lacunas não materiais ficam pendentes.
+- #365 adiar: gate D2 semantic_pilot_only, sem autorização de implementação. #366 é documento mergeado; capacidade residual só se mudar escolha, ou incorporar ao Organizar/UX48 (available_weekends, planning_constraints, eligible_weekends), sem novo painel pré-escolha. #367 recomendar cancelamento: DATA51C3/UX136BC/D e REC08/09 já compõem comparação. #287 adiar: base_scenario_store.make_scenario (exploratory_only), scenario_comparison_model e private_city_studies atendem estudos, não dois TripPlans completos; reativar só por necessidade independente. Não fechar PRs automaticamente.
+
+### Fluxo e condição de parada
+
+Lista de desejos → Descobrir → Minha comparação (Resumo/Logística/Custos/Rotina) → confirmar base → Organizar → revisar/salvar/orçamento. Preservar esta jornada. Corrigir LOG03A primeiro; em paralelo FIN08 quando shortlist definida. REC14A e REC14B são independentes entre si e de LOG03A salvo conflito concreto; entregar apenas se reduzirem uma dificuldade real de decisão. Após comparação de finalistas com requisitos e custos explícitos, apresentar trade-offs e permitir escolha razoável. Não condicionar a escolha à completude de todas as referências, rankings robustos ou perfeição do backlog. Horários e reservas concretos serão verificados na viagem. Nenhum código produtivo, dados, política ou plano privado alterado neste review.
+
+### Reprodução pontual (histórica)
+
+Checkout do HEAD c1b9e3d16ecb79868c10c78a6273bf094fb635cf, dependências de requirements.txt instaladas, executar na raiz em Bash. Para diagnóstico atual, executar na main e comparar diferenças explicitamente; não atualizar baselines históricos silenciosamente.
+
+```bash
+set -euo pipefail
+mkdir -p audit
+python -m tools.audit_rec13a_discovery > audit/discovery-original.json
+python -m tools.audit_rec13a_discovery --paris-mandatory > audit/discovery-paris.json
+python -m tools.audit_data51a_decision_readiness --format summary > audit/readiness-original.json
+python -m tools.audit_data51a_decision_readiness --paris-mandatory --format summary > audit/readiness-paris.json
+python - <<'PY'
+import json
+from pathlib import Path
+from base_recommendation_model import recommend_bases
+from base_research_expanded_model import load_research
+from rec06_base_research_model import current_projection_options
+from rec13a_discovery_model import project_discovery
+from rec08_economic_comparison_model import load_economic_sources, project_economics, scenario_housing_options
+from rec08_economic_comparison_ui import _calculate_stay_report
+from rec08_economic_comparison_model import stay_scenario_summary
+from practical_trip_comparison_model import project_selected_logistics
+from tools.audit_data51a_decision_readiness import public_scope
+from trip01_supplemental_discovery import build_exploration_discovery
+from directed_outing_evidence_model import pair
+from rec10_recommendation_policy import proximity_units
+discovery=build_exploration_discovery()
+research=load_research(include_candidates=True)
+options=current_projection_options()
+catalog=options["rec06_overlay"]["by_pair"]
+sources=load_economic_sources(research)
+groups=[["colmar","selestat","strasbourg","mulhouse","saint_louis"],
+        ["colmar","saverne","metz"]]
+all_results={}
+for scenario in ("original","paris"):
+    interests,scope=public_scope(discovery,scenario=="paris")
+    result=recommend_bases(interests,scope,discovery=discovery,research=research,
+                           projection_options=options)
+    projected=project_discovery(result)
+    candidates={c["base_id"]:c for c in result["candidates"]}
+    assert len(candidates)==34 and len(result["destinations"])==13
+    assert result["global_ranking"] is False
+    details={}
+    missing_compositions=[]
+    for bases in groups:
+        logistics=project_selected_logistics(result,scope,bases,result["destinations"],
+                                             rec06_overlay=options["rec06_overlay"])
+        ids=[d["id"] for d in result["destinations"]]
+        economics=project_economics(bases,ids,research=research,sources=sources)
+        housing_options=scenario_housing_options(economics)
+        stay_report,style=_calculate_stay_report(economics,"audit",{},options=housing_options)
+        stay=stay_scenario_summary(stay_report,style)
+        assert stay["official_plan_modified"] is False
+        assert all(row["housing_eur"] is None for row in stay["rows"].values())
+        for row in logistics["rows"]:
+            base=row["base_id"]
+            q=candidates[base]["qualification"]
+            cells=[c for c in row["destinations"] if c["state"]!="local"]
+            def minutes(c,role):
+                d=c[role]
+                return d["minutes"] if d and d["state"]=="classified" else None
+            def within(c,t,bilateral):
+                a,b=minutes(c,"outbound"),minutes(c,"inbound")
+                return a is not None and a<=t and (not bilateral or b is not None and b<=t)
+            paris=next(c for c in cells if c["destination_id"]=="paris")
+            econ=economics["cities"][base] if "cities" in economics else economics["rows"][base]
+            details[base]={"strict_category":q["category"],"group":projected["by_base"][base]["group"],
+                "assessed":q["assessed"],"assessed_weighted":q["assessed_weighted"],
+                "proximity_assessed":q["proximity_assessed"],"proximity_scope":q["proximity_scope"],
+                "mandatory_pending":q["must_pending_ids"],"mandatory_long":q["must_long_ids"],
+                "nonlocal_scope":len(cells),
+                "thresholds":{str(t):{"outbound":sum(within(c,t,False) for c in cells),
+                    "bilateral_documentary":sum(within(c,t,True) for c in cells)} for t in (60,90,120,180)},
+                "paris":{"outbound":minutes(paris,"outbound"),"return":minutes(paris,"inbound"),
+                    "state":paris["state"],"mandatory":paris["mandatory"]},
+                "economic_missing_components":econ["missing_components"],
+                "economic_documented_ranges_brl":econ["documented_ranges_brl"],
+                "work_ready_housing_range_brl":econ["housing"]["work_ready_expense_range_brl"],
+                "stay_nights":economics["basket"]["nights"],
+                "stay_default_style":style,
+                "stay_default_row":stay["rows"][base],
+                "stay_shared_categories":stay["shared_categories"],
+                "stay_housing_sensitivity":stay["housing_sensitivity"][base]}
+            for c in cells:
+                for role in ("outbound","inbound"):
+                    d=c[role]
+                    ref=d["reference"]
+                    k=pair(ref["origin_id"],ref["destination_id"])
+                    record=catalog.get(k)
+                    if (d["state"]=="classified" and record and record.get("kind")=="official_composed_rail_schedule"
+                        and all(record.get(a)==ref.get(b) for a,b in (
+                            ("source_url","source_url"),("duration_min","minutes"),
+                            ("duration_kind","duration_kind"))) and not d["details"].get("rail_composition")):
+                        item={"base":base,"destination":c["destination_id"],"role":role,
+                              "composition_id":record["composition_id"],"sample":record["service_sample"]}
+                        if item not in missing_compositions:
+                            missing_compositions.append(item)
+    all_results[scenario]={"scope":result["destinations"],"focus":details,
+        "discovery_counts":{k:len(v) for k,v in projected["groups"].items()},
+        "selected_composition_detail_missing":missing_compositions,
+        "proximity_units":{str(t):proximity_units(t) for t in (30,60,90,120,150,180)},
+        "operational_confirmation":False,"private_scope_used":False}
+    print("REC_AUDIT",scenario,json.dumps(details,ensure_ascii=False,default=str))
+    print("REC_COMPOSITIONS",scenario,len(missing_compositions),json.dumps(missing_compositions[:8],ensure_ascii=False))
+Path("audit/consumer-probe.json").write_text(json.dumps(all_results,ensure_ascii=False,indent=2,default=str))
+PY
+```
+
+O comando acima é o corpo do workflow já executado; o review não realizou uma nova execução local do projeto. O workflow específico foi removido do diff. A verificação de proveniência cruzada utiliza os dois relatórios históricos acima e o catálogo REC06, sem dependência de rede para executar os modelos. Se os artefatos expirarem, reproduzir os respectivos HEADs; não tratar artefato ausente como validado.
