@@ -1,0 +1,405 @@
+{
+  "schema_version": 1,
+  "service_date": "2026-12-13",
+  "checked_at": "2026-12-12",
+  "run_id": 48980353540,
+  "status": "raw_rows_checked_pending_production_admission",
+  "artifacts": {
+    "sncf": {
+      "id": 16618778747,
+      "zip_sha256": "c7114d369a0446a054a017a98577dcdeed2b8bca23e4e0446142ee069e8a4c9c",
+      "segments": 499
+    },
+    "germany_regional": {
+      "id": 16619566349,
+      "zip_sha256": "f0ae917a480312034470add682ce6b44e2e06495235f53d6f876abf72201f018",
+      "segments": 310
+    },
+    "germany_long": {
+      "id": 16618994118,
+      "zip_sha256": "141295b95de9d2159b9f730621176aa19f2c93cb21a8008489a456caa350d417",
+      "segments": 112
+    }
+  },
+  "capture_fields": [
+    "feed",
+    "trip_id",
+    "origin_stop_id",
+    "destination_stop_id",
+    "origin_stop_sequence",
+    "destination_stop_sequence",
+    "departure_min",
+    "arrival_min"
+  ],
+  "captures": {
+    "data63-nominal-c1": [
+      "sncf",
+      "OCESN20100F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87182139:87212027:5:1126:20261220",
+      "StopPoint:OCETrain TER-87214056",
+      "StopPoint:OCETrain TER-87212027",
+      3,
+      4,
+      659,
+      686
+    ],
+    "data63-nominal-c2": [
+      "germany_regional",
+      "1520z",
+      "8sir",
+      "4uy7",
+      0,
+      7,
+      712,
+      742
+    ],
+    "data63-nominal-c3": [
+      "germany_regional",
+      "emez",
+      "4uy7",
+      "8sir",
+      0,
+      7,
+      1025,
+      1054
+    ],
+    "data63-nominal-c4": [
+      "sncf",
+      "OCESN20103F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:87182063:4:1851:20261220",
+      "StopPoint:OCETrain TER-87212027",
+      "StopPoint:OCETrain TER-87214056",
+      0,
+      1,
+      1076,
+      1096
+    ],
+    "data63-nominal-c5": [
+      "sncf",
+      "OCESN96206F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:739:20261220",
+      "StopPoint:OCETrain TER-87214056",
+      "StopPoint:OCETrain TER-87212027",
+      4,
+      5,
+      439,
+      459
+    ],
+    "data63-nominal-c6": [
+      "sncf",
+      "OCESN87413F1187_F:TER:FR:Line::7BA6A09D-4D2A-4474-992B-817EEBF7B17F::87212027:80143099:7:852:20270531",
+      "StopPoint:OCETrain TER-87212027",
+      "StopPoint:OCETrain TER-80143099",
+      0,
+      6,
+      502,
+      532
+    ],
+    "data63-nominal-c7": [
+      "germany_long",
+      "jt1f",
+      "4uy7",
+      "9fej",
+      4,
+      5,
+      557,
+      572
+    ],
+    "data63-nominal-c8": [
+      "germany_regional",
+      "n7i3",
+      "9fej",
+      "8sir",
+      3,
+      5,
+      924,
+      959
+    ],
+    "data63-nominal-c9": [
+      "sncf",
+      "OCESN96227F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:85000109:6:1738:20261220",
+      "StopPoint:OCETrain TER-87212027",
+      "StopPoint:OCETrain TER-87214056",
+      0,
+      1,
+      981,
+      999
+    ],
+    "data63-nominal-c10": [
+      "sncf",
+      "OCESN20104F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:1215:20261220",
+      "StopPoint:OCETrain TER-87214056",
+      "StopPoint:OCETrain TER-87212027",
+      4,
+      5,
+      713,
+      735
+    ],
+    "data63-nominal-c11": [
+      "sncf",
+      "OCESN9591F1187_F:ICE:FR:Line::B51875E3-EFE6-4B17-ABCB-659C9BC47E5D::87113001:80077990:10:1902:20270531",
+      "StopPoint:OCEICE-87212027",
+      "StopPoint:OCEICE-80142281",
+      1,
+      2,
+      789,
+      830
+    ],
+    "data63-nominal-c12": [
+      "germany_regional",
+      "n7i3",
+      "dcsk",
+      "8sir",
+      2,
+      5,
+      911,
+      959
+    ],
+    "data63-nominal-c13": [
+      "sncf",
+      "OCESN2587F1187_F:OUI:FR:Line::7B49D18D-9775-42E3-9A17-CD0356432A4F::87113001:87212027:7:1114:20261213",
+      "StopPoint:OCETGV INOUI-87212225",
+      "StopPoint:OCETGV INOUI-87212027",
+      5,
+      6,
+      651,
+      674
+    ],
+    "data63-nominal-c14": [
+      "germany_regional",
+      "1e521",
+      "4uy7",
+      "8sir",
+      0,
+      7,
+      1205,
+      1234
+    ],
+    "data63-nominal-c15": [
+      "sncf",
+      "OCESN832054F1187_F:TER:FR:Line::04343a9d-34d6-4020-b500-2501e4609400::87214056:87215012:24:2157:20270530",
+      "StopPoint:OCETrain TER-87212027",
+      "StopPoint:OCETrain TER-87212225",
+      10,
+      20,
+      1254,
+      1297
+    ],
+    "data63-nominal-c16": [
+      "germany_regional",
+      "f709",
+      "4uy7",
+      "9fej",
+      15,
+      20,
+      782,
+      808
+    ],
+    "data63-nominal-c17": [
+      "sncf",
+      "OCESN839174F1187_F:TER:FR:Line::9d60af5b-0820-49a1-8134-9d94f2d2e92a::87212027:87113001:14:2133:20270530",
+      "StopPoint:OCETrain TER-87212027",
+      "StopPoint:OCETrain TER-87212225",
+      0,
+      1,
+      979,
+      1001
+    ],
+    "data63-nominal-c18": [
+      "germany_regional",
+      "vtbd",
+      "8sir",
+      "dcsk",
+      0,
+      2,
+      704,
+      743
+    ]
+  },
+  "chains": [
+    {
+      "origin": "selestat",
+      "destination": "offenburg",
+      "duration_min": 83,
+      "waits_min": [
+        26
+      ],
+      "capture_ids": [
+        "data63-nominal-c1",
+        "data63-nominal-c2"
+      ]
+    },
+    {
+      "origin": "offenburg",
+      "destination": "selestat",
+      "duration_min": 71,
+      "waits_min": [
+        22
+      ],
+      "capture_ids": [
+        "data63-nominal-c3",
+        "data63-nominal-c4"
+      ]
+    },
+    {
+      "origin": "selestat",
+      "destination": "baden_baden",
+      "duration_min": 133,
+      "waits_min": [
+        43,
+        25
+      ],
+      "capture_ids": [
+        "data63-nominal-c5",
+        "data63-nominal-c6",
+        "data63-nominal-c7"
+      ]
+    },
+    {
+      "origin": "baden_baden",
+      "destination": "selestat",
+      "duration_min": 75,
+      "waits_min": [
+        22
+      ],
+      "capture_ids": [
+        "data63-nominal-c8",
+        "data63-nominal-c9"
+      ]
+    },
+    {
+      "origin": "selestat",
+      "destination": "karlsruhe",
+      "duration_min": 117,
+      "waits_min": [
+        54
+      ],
+      "capture_ids": [
+        "data63-nominal-c10",
+        "data63-nominal-c11"
+      ]
+    },
+    {
+      "origin": "karlsruhe",
+      "destination": "selestat",
+      "duration_min": 88,
+      "waits_min": [
+        22
+      ],
+      "capture_ids": [
+        "data63-nominal-c12",
+        "data63-nominal-c9"
+      ]
+    },
+    {
+      "origin": "saverne",
+      "destination": "offenburg",
+      "duration_min": 91,
+      "waits_min": [
+        38
+      ],
+      "capture_ids": [
+        "data63-nominal-c13",
+        "data63-nominal-c2"
+      ]
+    },
+    {
+      "origin": "offenburg",
+      "destination": "saverne",
+      "duration_min": 92,
+      "waits_min": [
+        20
+      ],
+      "capture_ids": [
+        "data63-nominal-c14",
+        "data63-nominal-c15"
+      ]
+    },
+    {
+      "origin": "saverne",
+      "destination": "baden_baden",
+      "duration_min": 157,
+      "waits_min": [
+        38,
+        40
+      ],
+      "capture_ids": [
+        "data63-nominal-c13",
+        "data63-nominal-c2",
+        "data63-nominal-c16"
+      ]
+    },
+    {
+      "origin": "baden_baden",
+      "destination": "saverne",
+      "duration_min": 77,
+      "waits_min": [
+        20
+      ],
+      "capture_ids": [
+        "data63-nominal-c8",
+        "data63-nominal-c17"
+      ]
+    },
+    {
+      "origin": "saverne",
+      "destination": "karlsruhe",
+      "duration_min": 92,
+      "waits_min": [
+        30
+      ],
+      "capture_ids": [
+        "data63-nominal-c13",
+        "data63-nominal-c18"
+      ]
+    },
+    {
+      "origin": "karlsruhe",
+      "destination": "saverne",
+      "duration_min": 90,
+      "waits_min": [
+        20
+      ],
+      "capture_ids": [
+        "data63-nominal-c12",
+        "data63-nominal-c17"
+      ]
+    }
+  ],
+  "station_links": {
+    "strasbourg": [
+      [
+        "sncf",
+        "StopPoint:OCETrain TER-87212027"
+      ],
+      [
+        "sncf",
+        "StopPoint:OCEICE-87212027"
+      ],
+      [
+        "sncf",
+        "StopPoint:OCETGV INOUI-87212027"
+      ],
+      [
+        "germany_regional",
+        "8sir"
+      ]
+    ],
+    "offenburg": [
+      [
+        "sncf",
+        "StopPoint:OCETrain TER-80143099"
+      ],
+      [
+        "germany_regional",
+        "4uy7"
+      ],
+      [
+        "germany_long",
+        "4uy7"
+      ]
+    ]
+  },
+  "limitations": [
+    "Raw rows checked locally against pinned source archives: route_type 2, no OCECar/CTE, exact stop sequence/clock and permissions, active same-day calendar, no frequency templates or retained transfers/pathways. Cross-feed station coordinates within 100m; same-feed platform parent identity reviewed. Samples not global minima, actual operation or 2027 guarantees.",
+    "Production validator currently pins 20 Dec. Must support explicit alternate date without relaxing historic contracts, replay exact captures and measure coverage before merge.",
+    "Paris bounded alternatives 214/215 min; retain current 185/217, no <=180 sample. Riquewihr candidate 101 min requires preserved regular bus calendar and matching rail evidence."
+  ]
+}
