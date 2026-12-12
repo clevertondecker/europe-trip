@@ -50,6 +50,14 @@ def replay(directory):
                               or x.get("to_stop_id") in {stop,parent}]
                 require(not relevant,"Unreviewed transfer rule")
     print(f"DATA63_REPLAY {len(_RAW['captures'])} captures, {len(CHAINS)} chains, {len(data)} source extracts")
+    from rec06_data63_multimodal import RAIL, build_detail
+    f,service,trip,route,agency,kind,cal,a,b=RAIL
+    verify_capture(data[f],trip,route,agency,kind,cal,a,b)
+    t=next(x for x in data[f]["source_rows"]["trips"] if x["trip_id"]==trip)
+    require(t["trip_headsign"]==service,"L500 continuation service")
+    require(build_detail()["duration_seconds"]==6900,"Seasonal continuation duration")
+    print("DATA63_MULTIMODAL_REPLAY: exact rail continuation; published L500 table reused from DATA52 (page 1 reviewed)")
+
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)

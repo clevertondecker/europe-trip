@@ -17205,6 +17205,35 @@
       "valid_for_2027": false,
       "return_verified": false,
       "notes": "DATA63: amostra dominical nominal SNCF/DELFI via Basel SBB; margem editorial de conexão. Não é mínimo, garantia de operação, frequência, preço ou disponibilidade em 2027."
+    },
+    {
+      "base_id": "haut_koenigsbourg",
+      "destination_id": "saint_louis",
+      "direction_scope": "destination_to_base",
+      "mode": "multimodal",
+      "kind": "official_composed_multimodal_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 115,
+      "duration_seconds": 6900,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+      "checked_at": "2026-12-12",
+      "service_date": "2026-12-20",
+      "origin_station": "Château",
+      "destination_station": "Saint-Louis",
+      "composition_id": "data63-multimodal-haut_koenigsbourg-saint_louis-2026-12-20",
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "15:35:00",
+        "arrival_local": "17:30:00",
+        "duration_min": 115,
+        "transfers": 1
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA63: Fluo 500, tabela sazonal de inverno p. 1 (20/12/2026, dia laranja) e TER 96227, conexão em Sélestat Gare SNCF de 36 min, margem editorial de 30 min; não confirma operação, mínimo, frequência, preço ou disponibilidade em 2027."
     }
   ],
   "housing": [

@@ -6,6 +6,7 @@ on:
       - '.github/workflows/data63-evidence.yml'
       - 'rec06_data63*.py'
       - 'rec06_data52_crossfeed.py'
+      - 'rec06_data52_multimodal.py'
       - 'data/rec06_data63*.json'
       - 'data/rec06_base_research_2026_11.json'
       - 'tools/data63_replay.py'

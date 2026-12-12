@@ -29,7 +29,8 @@ class Data63Reviewed(unittest.TestCase):
             self.assertFalse(row["return_verified"])
             if "kehl" in key:
                 self.assertIn("não confirma circulação",row["notes"])
-        self.assertEqual(without_data63(rows),{k:v for k,v in rows.items() if k not in CHAINS})
+        from rec06_data63_multimodal import KEY
+        self.assertEqual(without_data63(rows),{k:v for k,v in rows.items() if k not in CHAINS and k != KEY})
 
     def test_mutations(self):
         row=build_row(("saverne","lorrach"))
@@ -50,3 +51,17 @@ class Data63Reviewed(unittest.TestCase):
         self.assertTrue(all(cid.startswith("data63-") for cid in CAPTURES))
         self.assertTrue(_blocks([composed_rail_detail(row) for row in load_rec06()["by_pair"].values()
                                  if row["kind"] == COMPOSED_KIND]))
+
+    def test_seasonal_multimodal_return(self):
+        from rec06_data63_multimodal import KEY, build_row as build_multi
+        from rec06_data52_multimodal import validate_multimodal_composition
+        row=load_rec06()["by_pair"][KEY]
+        self.assertTrue(exact_equal(row,build_multi()))
+        self.assertEqual(row["duration_min"],115)
+        detail=validate_multimodal_composition(row)
+        self.assertEqual([l["mode"] for l in detail["legs"]],["bus","rail"])
+        self.assertEqual(detail["connections"][0]["wait_seconds"],2160)
+        self.assertFalse(detail["operation_verified"])
+        for field,value in (("duration_seconds",6900.0),("service_date","2027-09-19"),("valid_for_2027",True)):
+            with self.subTest(field=field),self.assertRaises(ValueError):
+                validate_multimodal_composition({**row,field:value})
