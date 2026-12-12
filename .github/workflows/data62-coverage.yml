@@ -1,0 +1,41 @@
+name: DATA62 coverage reconciliation
+on:
+  push:
+    branches: [data62-direct-service-recovery]
+    paths:
+      - '.github/workflows/data62-coverage.yml'
+      - 'rec06_data62*.py'
+      - 'data/rec06_base_research_2026_11.json'
+      - 'tests/test_data62*.py'
+      - 'tools/data52_test_cohort.py'
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: 0fa98e88fdf29f51efe5817ce7aa4becba4d2da4
+          path: baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r candidate/requirements.txt
+      - run: |
+          (cd candidate && python -m unittest discover -s tests -p 'test_data62*.py')
+          (cd baseline && python -m ux132_research_coverage_model > ../before.json)
+          (cd candidate && python -m ux132_research_coverage_model > ../after.json)
+          python candidate/tools/data57_coverage_compare.py before.json after.json --output delta.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data62-coverage
+          path: |
+            before.json
+            after.json
+            delta.json
+          if-no-files-found: error

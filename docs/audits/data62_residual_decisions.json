@@ -1,0 +1,360 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-12",
+  "source_run": 48860513713,
+  "dates": [
+    "2026-12-20",
+    "2027-01-10"
+  ],
+  "count_definition": "Per-feed raw direct observations; zero includes unobserved or date not covered, not no service. Seven feeds reviewed; no new external requests in closure.",
+  "admitted_physical_pairs": [
+    [
+      "beaune",
+      "dijon"
+    ],
+    [
+      "epernay",
+      "reims"
+    ],
+    [
+      "paris",
+      "reims"
+    ],
+    [
+      "saverne",
+      "nancy"
+    ],
+    [
+      "freiburg",
+      "kehl"
+    ],
+    [
+      "stuttgart",
+      "baden_baden"
+    ]
+  ],
+  "residual": [
+    {
+      "origin": "paris",
+      "destination": "arras",
+      "decision": "not_admitted",
+      "status": "single_source",
+      "direct_observations_by_feed_and_date": {
+        "sncf": [
+          12,
+          13
+        ]
+      },
+      "reason": "SNCF only; previous MaxRadar 7189 match has unproven source relationship.",
+      "next_action": "Specific published service/date and proven source relation."
+    },
+    {
+      "origin": "paris",
+      "destination": "le_mans",
+      "decision": "not_admitted",
+      "status": "single_source",
+      "direct_observations_by_feed_and_date": {
+        "sncf": [
+          22,
+          22
+        ]
+      },
+      "reason": "SNCF only; distinguish Montparnasse halls; no matching second publication.",
+      "next_action": "Specific published train/date and station."
+    },
+    {
+      "origin": "paris",
+      "destination": "lille",
+      "decision": "not_admitted",
+      "status": "single_source",
+      "direct_observations_by_feed_and_date": {
+        "sncf": [
+          14,
+          17
+        ]
+      },
+      "reason": "SNCF only; Lille Flandres and Lille Europe distinct.",
+      "next_action": "Specific second publication for same station/train/date."
+    },
+    {
+      "origin": "freiburg",
+      "destination": "offenburg",
+      "decision": "not_admitted",
+      "status": "identity_unresolved",
+      "direct_observations_by_feed_and_date": {
+        "fluo_integrated": [
+          0,
+          1
+        ],
+        "swiss": [
+          16,
+          16
+        ],
+        "germany_long": [
+          16,
+          0
+        ],
+        "sncf": [
+          0,
+          1
+        ],
+        "germany_regional": [
+          31,
+          0
+        ]
+      },
+      "reason": "16 matching clock pairs on 20 December Swiss/DELFI regional; RE7 operator aligns but DELFI lacks commercial train number; January SNCF/Fluo clocks differ.",
+      "next_action": "Exact train identity linkage, not clocks alone."
+    },
+    {
+      "origin": "stuttgart",
+      "destination": "karlsruhe",
+      "decision": "not_admitted",
+      "status": "clocks_differ",
+      "direct_observations_by_feed_and_date": {
+        "fluo_integrated": [
+          0,
+          5
+        ],
+        "germany_long": [
+          13,
+          0
+        ],
+        "sncf": [
+          0,
+          5
+        ],
+        "germany_regional": [
+          23,
+          0
+        ]
+      },
+      "reason": "No exact matching clocks across publications on the same date.",
+      "next_action": "Same dated service and station, verify Hbf."
+    },
+    {
+      "origin": "cologne",
+      "destination": "aachen",
+      "decision": "not_admitted",
+      "status": "clocks_differ",
+      "direct_observations_by_feed_and_date": {
+        "germany_long": [
+          10,
+          0
+        ],
+        "germany_regional": [
+          37,
+          0
+        ]
+      },
+      "reason": "Long and regional samples no exact clock match; missing train numbers.",
+      "next_action": "Exact commercial identity and clocks."
+    },
+    {
+      "origin": "cologne",
+      "destination": "liege",
+      "decision": "not_admitted",
+      "status": "clocks_differ",
+      "direct_observations_by_feed_and_date": {
+        "germany_long": [
+          10,
+          0
+        ],
+        "germany_regional": [
+          6,
+          0
+        ]
+      },
+      "reason": "No matching clock pair; do not treat ICE route name as train number.",
+      "next_action": "Exact dated cross-border service."
+    },
+    {
+      "origin": "brussels",
+      "destination": "lille",
+      "decision": "not_admitted",
+      "status": "clocks_differ",
+      "direct_observations_by_feed_and_date": {
+        "fluo_integrated": [
+          2,
+          2
+        ],
+        "sncf": [
+          10,
+          10
+        ]
+      },
+      "reason": "Fluo and SNCF clocks differ for sampled dates; Lille Europe/Flandres distinct.",
+      "next_action": "Same exact commercial service and stations."
+    },
+    {
+      "origin": "brussels",
+      "destination": "liege",
+      "decision": "not_admitted",
+      "status": "clocks_differ",
+      "direct_observations_by_feed_and_date": {
+        "sncb": [
+          93,
+          93
+        ],
+        "germany_long": [
+          16,
+          0
+        ],
+        "germany_regional": [
+          7,
+          0
+        ]
+      },
+      "reason": "No matching exact clock pair; Brussels Nord/Midi/Central distinct.",
+      "next_action": "Match exact departure station and dated train."
+    },
+    {
+      "origin": "brussels",
+      "destination": "namur",
+      "decision": "not_admitted",
+      "status": "single_source",
+      "direct_observations_by_feed_and_date": {
+        "sncb": [
+          96,
+          48
+        ]
+      },
+      "reason": "SNCB only; multiple Brussels stops are not unique trains.",
+      "next_action": "Second timetable for same service and station."
+    },
+    {
+      "origin": "brussels",
+      "destination": "aachen",
+      "decision": "not_admitted",
+      "status": "clocks_differ",
+      "direct_observations_by_feed_and_date": {
+        "germany_long": [
+          16,
+          0
+        ],
+        "germany_regional": [
+          6,
+          0
+        ]
+      },
+      "reason": "No matching exact clock pair.",
+      "next_action": "Exact commercial train and station clocks."
+    },
+    {
+      "origin": "luxembourg_city",
+      "destination": "trier",
+      "decision": "not_admitted",
+      "status": "single_source",
+      "direct_observations_by_feed_and_date": {
+        "lu": [
+          16,
+          16
+        ]
+      },
+      "reason": "CFL only; repeating on two Sundays is not cross-source corroboration.",
+      "next_action": "CFL/DB dated timetable for same service."
+    },
+    {
+      "origin": "ghent",
+      "destination": "lille",
+      "decision": "not_admitted",
+      "status": "no_complete_candidate",
+      "direct_observations_by_feed_and_date": {},
+      "reason": "No direct or complete bounded composition in seven feeds; not evidence of no transport.",
+      "next_action": "Review Ghent-Sint-Pieters/Kortrijk/Lille connection separately if decision-relevant."
+    },
+    {
+      "origin": "basel",
+      "destination": "lorrach",
+      "decision": "not_admitted",
+      "status": "single_source",
+      "direct_observations_by_feed_and_date": {
+        "germany_regional": [
+          16,
+          0
+        ]
+      },
+      "reason": "S6 Basel SBB–Lörrach Hbf in regional feed only; Basel Bad Bf is not Basel SBB.",
+      "next_action": "Exact S6 publication and stop mapping."
+    },
+    {
+      "origin": "saverne",
+      "destination": "lorrach",
+      "decision": "not_admitted",
+      "status": "no_complete_candidate",
+      "direct_observations_by_feed_and_date": {},
+      "reason": "DATA57 partial SNCF legs; last S6 not reproduced in previous archive; no complete candidate in new bounded scan.",
+      "next_action": "Cross-feed Basel SBB–Lörrach chain, exact interchange."
+    },
+    {
+      "origin": "liege",
+      "destination": "namur",
+      "decision": "not_admitted",
+      "status": "single_source",
+      "direct_observations_by_feed_and_date": {
+        "sncb": [
+          24,
+          24
+        ]
+      },
+      "reason": "SNCB only; previous page evidence other date or before timetable change.",
+      "next_action": "Second exact dated timetable."
+    },
+    {
+      "origin": "saint_malo",
+      "destination": "rennes",
+      "decision": "not_admitted",
+      "status": "single_source",
+      "direct_observations_by_feed_and_date": {
+        "sncf": [
+          11,
+          11
+        ]
+      },
+      "reason": "SNCF only; previous SNCF Connect clocks not target date.",
+      "next_action": "Same dated TGV/TER publication."
+    },
+    {
+      "origin": "saumur",
+      "destination": "angers",
+      "decision": "not_admitted",
+      "status": "single_source",
+      "direct_observations_by_feed_and_date": {
+        "sncf": [
+          11,
+          11
+        ]
+      },
+      "reason": "SNCF only; earlier commercial page did not establish target-day clocks.",
+      "next_action": "Same dated service from Saumur to Angers Saint-Laud."
+    },
+    {
+      "origin": "baden_baden",
+      "destination": "kehl",
+      "decision": "not_admitted",
+      "status": "single_source",
+      "direct_observations_by_feed_and_date": {
+        "germany_regional": [
+          2,
+          0
+        ]
+      },
+      "reason": "Nominal RB45 direct; temporary closure not a veto; January outside pinned German feed calendar and commercial number not established.",
+      "next_action": "Representative date and exact second source."
+    },
+    {
+      "origin": "karlsruhe",
+      "destination": "kehl",
+      "decision": "not_admitted",
+      "status": "single_source",
+      "direct_observations_by_feed_and_date": {
+        "germany_regional": [
+          2,
+          0
+        ]
+      },
+      "reason": "Nominal RB45 from Karlsruhe Hbf; closure not a veto; January not covered and no corroboration.",
+      "next_action": "Exact second source for same nominal service."
+    }
+  ]
+}

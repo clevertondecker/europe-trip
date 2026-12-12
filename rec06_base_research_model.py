@@ -95,6 +95,10 @@ def _validate_direct_gtfs_capture(item):
     trip/stop identifiers and archive provenance; calendar membership and
     stop times were extracted by the read-only DATA37 collector.
     """
+    if "data62_capture_id" in item:
+        from rec06_data62_direct import validate_observation
+        validate_observation(item)
+        return
     capture = item.get("gtfs_capture")
     fields = {"feed", "archive_sha256", "retrieved_at", "run_id", "artifact_id",
               "trip_id", "calendar_service_id", "origin_stop_id", "destination_stop_id",
@@ -164,6 +168,11 @@ def _validate_direct_gtfs_capture(item):
 def _validate_source_crosscheck(row):
     """Validate explicit source observations; do not infer concordance from URLs."""
     review = row.get("source_crosscheck")
+    if ("data62_direct_review_id" in row
+            or isinstance(review, dict) and isinstance(review.get("observations"), list)
+            and any(isinstance(o, dict) and "data62_capture_id" in o for o in review["observations"])):
+        from rec06_data62_direct import validate_review
+        validate_review(row)
     if review is None:
         return
     if not isinstance(review, dict) or review.get("status") not in ("pending", "corroborated"):

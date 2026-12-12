@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "new_extracts": [
+    {
+      "feed": "lu",
+      "artifact_id": 16562674115,
+      "run_id": 48860513713,
+      "zip_sha256": "9492ad6536f1a4a8ee58cbcadea6cf85f9d476ffad17c7e43d230af75780df15",
+      "feed_sha256": "ea3aa1ae63157246b275a350368951255ed5788feeb0ccdd90d78a767b23a9e1",
+      "source_url": "https://data.public.lu/fr/datasets/horaires-et-arrets-des-transport-publics-gtfs/",
+      "retrieved_at": "2026-12-11T19:39:44.304894+00:00"
+    },
+    {
+      "feed": "fluo_integrated",
+      "artifact_id": 16562654394,
+      "run_id": 48860513713,
+      "zip_sha256": "63f0c157d8de34fd978aadf3a79529f85c19cf8e514c29026403eb55c681a0ba",
+      "feed_sha256": "1ce350b0ab9dde38921550117a6ae88ad63010faae90ac2a59a5a38ec54536fb",
+      "source_url": "https://transport.data.gouv.fr/resources/83634",
+      "retrieved_at": "2026-12-11T19:40:44.770943+00:00"
+    },
+    {
+      "feed": "sncb",
+      "artifact_id": 16561694322,
+      "run_id": 48860513713,
+      "zip_sha256": "31e1fe03553e787b1fa002d10a7f636fa3819f0330f56cba24d955650fbe540a",
+      "feed_sha256": "f92baf77c73552fa4d6b78a3dc1e264f29f6aa47f3ea548212fe97adfb3f9ab1",
+      "source_url": "https://mobilitydatabase.org/feeds/gtfs/mdb-3677",
+      "retrieved_at": "2026-12-11T19:40:04.387913+00:00"
+    },
+    {
+      "feed": "swiss",
+      "artifact_id": 16561444095,
+      "run_id": 48860513713,
+      "zip_sha256": "6b7079d64b3d06f4b4a59e409b41c1487253b4353863354d852eb3e2c2de90e5",
+      "feed_sha256": "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736",
+      "source_url": "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
+      "retrieved_at": "2026-12-11T19:43:24.564792+00:00"
+    },
+    {
+      "feed": "germany_long",
+      "artifact_id": 16561259642,
+      "run_id": 48860513713,
+      "zip_sha256": "41b9302a8305d16ce79e04d1a2925e26bad9270e3b54464919f1f1cea5ddea7b",
+      "feed_sha256": "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
+      "source_url": "https://mobilitydatabase.org/feeds/gtfs/mdb-768",
+      "retrieved_at": "2026-12-11T19:39:41.709731+00:00"
+    },
+    {
+      "feed": "sncf",
+      "artifact_id": 16561243752,
+      "run_id": 48860513713,
+      "zip_sha256": "8c292f62737830216e0365fa805ada5444dec64ff734a455bf50658f4f84d4be",
+      "feed_sha256": "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
+      "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "retrieved_at": "2026-12-11T19:39:59.473966+00:00"
+    },
+    {
+      "feed": "germany_regional",
+      "artifact_id": 16561049991,
+      "run_id": 48860513713,
+      "zip_sha256": "eb4ebcc7298b86c867675fcb9f1030f32510a373cc1942f7dd0e22ec41287724",
+      "feed_sha256": "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
+      "source_url": "https://mobilitydatabase.org/feeds/gtfs/mdb-1089",
+      "retrieved_at": "2026-12-11T19:39:56.124288+00:00"
+    }
+  ],
+  "reused_extracts": [
+    {
+      "artifact_id": 16556920433,
+      "zip_sha256": "4268803e5a1abb2db3c96837f8ff2fb2e2195142327b625c8e6d69a7fcee2cd8",
+      "run_id": 48846180667
+    },
+    {
+      "artifact_id": 16557246255,
+      "zip_sha256": "db984fd223fd760e2742d1cd162df019582cb225f559a9b4c335c5f99b88663e",
+      "run_id": 48846180667
+    },
+    {
+      "artifact_id": 16556316375,
+      "zip_sha256": "e76eb49d19636dbb159d5edba7a3127c5e4d94c45e31e785bfbd5a3facc20c24",
+      "run_id": 48846180667
+    }
+  ],
+  "backup": {
+    "filename": "DATA62-evidence-backup.zip",
+    "sha256": "086e2bfc8a34a70ffae67702c3d50bc308d4a173db10aabc97ddf549256f08ee",
+    "extracts": 10
+  }
+}

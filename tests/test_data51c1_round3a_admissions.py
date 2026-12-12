@@ -7,6 +7,7 @@ from unittest.mock import patch
 from rec06_base_research_model import load_rec06, composed_rail_detail
 from tools.audit_data51a_decision_readiness import run_audit, load_economic_sources
 from tools.audit_data51c1_directed_logistics import audit
+from tools.data52_test_cohort import without_data62
 
 ROOT = Path(__file__).resolve().parents[1] / "docs/audits"
 
@@ -16,7 +17,7 @@ class Data51c1Round3ATest(TestCase):
         ledger = json.loads((ROOT / "data51c1_round1_attempts_2026_12.json").read_text())
         ledger = {"attempts": ledger["attempts"][:93], "closed_rounds": [1, 2]}
         expected = {("freiburg", "metz"): 220, ("freiburg", "selestat"): 123}
-        live = load_rec06()["by_pair"]
+        live = without_data62(load_rec06()["by_pair"])
         self.assertEqual(len(manifest["admissions"]), 1)
         self.assertEqual(len(manifest["contextual_valid_compositions"]), 1)
         for item in manifest["admissions"] + manifest["contextual_valid_compositions"]:
@@ -30,12 +31,17 @@ class Data51c1Round3ATest(TestCase):
             self.assertFalse(row["valid_for_2027"] or row["return_verified"] or detail["operation_verified"])
         for dest in ("kehl", "offenburg", "mulhouse", "colmar"):
             self.assertNotIn(("freiburg", dest), live)
-        def old_sources(research):
+        def current_sources(research):
             sources = deepcopy(load_economic_sources(research))
+            sources["rec06"]["by_pair"] = without_data62(sources["rec06"]["by_pair"])
+            return sources
+        def old_sources(research):
+            sources = current_sources(research)
             for key in expected:
                 del sources["rec06"]["by_pair"][key]
             return sources
-        current = run_audit(revision="data51c1-round3a", paris_mandatory=True)
+        with patch("tools.audit_data51a_decision_readiness.load_economic_sources", side_effect=current_sources):
+            current = run_audit(revision="data51c1-round3a", paris_mandatory=True)
         with patch("tools.audit_data51a_decision_readiness.load_economic_sources", side_effect=old_sources):
             previous = run_audit(revision=manifest["baseline"], paris_mandatory=True)
         before = audit(previous, {"attempts": ledger["attempts"][:87], "closed_rounds": [1, 2]})
