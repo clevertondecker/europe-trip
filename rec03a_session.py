@@ -103,10 +103,23 @@ def apply_navigation(state):
     return target
 
 
+def clear_time_limit(state):
+    for key in list(state.keys()):
+        if isinstance(key,str) and key.startswith("rec03a_time_limit_"):
+            state.pop(key,None)
+
+
+def reconcile_time_limit(state, scope):
+    destination = state.get("rec03a_time_limit_destination_shadow")
+    if destination is not None and destination not in (scope or {}).get("destination_ids", ()):
+        clear_time_limit(state)
+
+
 def reconcile_session_scope(state, interests, discovery):
     checked = reconcile_scope(interests, state.get(SCOPE), discovery)
     previous=state.get(SCOPE)
     state[SCOPE] = checked["scope"]
+    reconcile_time_limit(state, checked["scope"])
     if previous is not None and previous != checked["scope"]:
         # Restore previous advanced filters, but NEVER an old approval.
         saved=state.get("ux114_saved_workspace")

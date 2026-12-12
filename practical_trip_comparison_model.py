@@ -508,3 +508,68 @@ def project_selected_logistics(recommendation, scope, base_ids, destinations, *,
             "comparisons":summaries,"stability":stability(summaries,scenarios),
             "baskets":common_baskets(rows),"official_plan_modified":False,
             "ranking_available":False,"valid_for_2027":False}
+
+
+def time_limit_direction(d, limit):
+    """Explain why one documentary direction can or cannot meet a limit."""
+    if d["state"] != "classified":
+        return "unknown", "sem referência qualificada"
+    if ("station_identity_incomplete" in d["alerts"]
+            or d["reference"].get("scope") == "city_level_ambiguous"):
+        return "unknown", "estações não reconciliadas"
+    if not d["scope_family"] or d["semantics"] == "unknown":
+        return "unknown", "escopo ou tipo de referência incerto"
+    above = d["minutes"] > limit
+    # A contextual observation can cross this particular limit without
+    # crossing an existing effort band. Context is not another selection.
+    if ("material_context_divergence" in d["alerts"]
+            or any((value["duration_min"] > limit) != above
+                   for item in d["context"]
+                   for value in (item["observation"], item.get("original"))
+                   if value and type(value.get("duration_min")) is int)):
+        return "unknown", "referências divergentes"
+    return ("above", "acima do limite") if above else ("within", "dentro do limite")
+
+
+def time_limit_status(directions, limit):
+    """A per-direction documentary limit, never an operational itinerary."""
+    if type(limit) is not int or not 1 <= limit <= 1440 or not directions:
+        raise ValueError("Limite de deslocamento inválido")
+    outcomes = [time_limit_direction(d,limit)[0] for d in directions]
+    if "above" in outcomes:
+        return "not_met"
+    return "indeterminate" if "unknown" in outcomes else "met"
+
+
+def project_destination_time_limit(recommendation, base_ids, destination_id, limit, *,
+                                   include_return=True, projection_options=None,
+                                   lookup=None, evidence=None):
+    """Read one confirmed destination only; no new matrix or ranking."""
+    from functools import partial
+    from rec06_base_research_model import current_projection_options
+    from rec12c_grouped_outings_model import project_independent_references, recover_directed_references
+    if type(limit) is not int or not 1 <= limit <= 1440:
+        raise ValueError("Limite de deslocamento inválido")
+    options = current_projection_options() if projection_options is None else projection_options
+    selected, contexts = (read_internal_evidence(options.get("rec06_overlay"))
+                          if evidence is None else evidence)
+    refs = project_independent_references(
+        recommendation, base_ids, destination_ids=[destination_id],
+        include_return=include_return, lookup=lookup or partial(
+            recover_directed_references, projection_options=options))
+    rows = {}
+    for base in base_ids:
+        go, back = pair(base,destination_id), pair(destination_id,base)
+        if go[0] == go[1]:
+            rows[base] = {"status":"indeterminate","local":True,"outbound":None,"inbound":None}
+            continue
+        roles = {"outbound":go, **({"inbound":back} if include_return else {})}
+        directions = {role:direction(describe(refs[key]), selected.get(key),
+                                     contexts.get(key,()), role=role)
+                      for role,key in roles.items()}
+        rows[base] = {"status":time_limit_status(list(directions.values()),limit),
+                      "local":False,"outbound":directions["outbound"],
+                      "inbound":directions.get("inbound"),
+                      "direction_outcomes":{role:time_limit_direction(d,limit)
+                                            for role,d in directions.items()}}
+    return rows
