@@ -3,7 +3,7 @@ from copy import deepcopy
 from functools import partial
 from unittest import TestCase
 from unittest.mock import Mock
-from practical_trip_comparison_model import direction, time_limit_status, project_destination_time_limit
+from practical_trip_comparison_model import direction, time_limit_direction, time_limit_status, project_destination_time_limit
 from rec12c_grouped_outings_model import recover_directed_references
 from rec06_base_research_model import current_projection_options
 from base_recommendation_model import recommend_bases
@@ -35,6 +35,9 @@ class DestinationTimeLimitTest(TestCase):
         disputed=reference(180)
         disputed["context"]=[{"observation":{"duration_min":181}}]
         self.assertEqual(time_limit_status([disputed],180),"indeterminate")
+        disputed["context"]=[{"observation":{"duration_min":179},"original":{"duration_min":181}}]
+        self.assertEqual(time_limit_status([disputed],180),"indeterminate")
+        self.assertEqual(time_limit_direction(disputed,180),("unknown","referências divergentes"))
         disputed["context"]=[]
         disputed["alerts"].append("material_context_divergence")
         self.assertEqual(time_limit_status([disputed],180),"indeterminate")
@@ -63,6 +66,12 @@ class DestinationTimeLimitTest(TestCase):
             include_return=False,projection_options=options,lookup=no_lookup)
         no_lookup.assert_not_called()
         self.assertTrue(all(r["inbound"] is None for r in one.values()))
+        # DATA64: the 185-minute city-level outbound has unreconciled
+        # stations; only the selected 217-minute inbound supports failure.
+        self.assertEqual(one["saint_louis"]["status"],"indeterminate")
+        self.assertEqual(one["saint_louis"]["direction_outcomes"]["outbound"],
+                         ("unknown","estações não reconciliadas"))
+        self.assertEqual(rows["saint_louis"]["direction_outcomes"]["inbound"][0],"above")
         self.assertEqual(result,original)
         self.assertEqual(project_discovery(result),potential)
         local=project_destination_time_limit(result,["colmar"],"colmar",180,

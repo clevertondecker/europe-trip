@@ -815,9 +815,17 @@ def _time_limit_widget(key, default, valid):
 def _time_limit_controls(result,names):
     ids=[d["id"] for d in result["destinations"]]
     with st.expander("Limite de deslocamento (opcional)",expanded=False):
+        key="rec03a_time_limit_destination"
+        widget=_time_limit_widget(key,None,lambda v:v in [None,*ids])
+        # A changed option set can remount a selectbox. Explicitly seed
+        # its value before mounting, including when the old widget value
+        # equals the shadow, so a still-valid destination is retained.
+        if st.session_state.get(key+"_options") != tuple(ids):
+            st.session_state[key]=st.session_state[key+"_shadow"]
+            st.session_state[key+"_options"]=tuple(ids)
         destination=st.selectbox("Destino com limite de tempo",[None,*ids],
             format_func=lambda d: names[d] if d is not None else "Sem limite",
-            **_time_limit_widget("rec03a_time_limit_destination",None,lambda v:v in [None,*ids]))
+            **widget)
         if destination is not None:
             st.number_input("Tempo máximo por sentido (min)",min_value=1,max_value=1440,step=1,
                 **_time_limit_widget("rec03a_time_limit_minutes",180,
@@ -836,7 +844,11 @@ def _active_time_limit(result,names,bases,projection_options):
     if destination not in {d["id"] for d in result["destinations"]}:
         return None
     minutes=state.get("rec03a_time_limit_minutes_shadow",180)
-    both=state.get("rec03a_time_limit_role_shadow","both")=="both"
+    role=state.get("rec03a_time_limit_role_shadow","both")
+    if type(minutes) is not int or not 1<=minutes<=1440 or role not in ("both","outbound"):
+        st.info("Limite inválido; revise o filtro em Explorar alternativas. Seleção preservada.")
+        return None
+    both=role=="both"
     label=names[destination]+" · até "+format_minutes(minutes)+" por sentido · "+(
         "ida e retorno" if both else "somente ida")
     st.caption("Limite ativo: "+label+". Referências indicativas; não garantem duração ou disponibilidade em 2027.")
@@ -859,8 +871,9 @@ def _time_limit_label(row):
     for role,label in (("outbound","Ida"),("inbound","Retorno")):
         d=row[role]
         if d is not None:
-            parts.append(label+": "+(format_minutes(d["minutes"])
-                          if d["minutes"] is not None else "sem referência"))
+            outcome,reason=row["direction_outcomes"][role]
+            value=format_minutes(d["minutes"]) if d["minutes"] is not None else "sem referência"
+            parts.append(label+": "+value+(" ("+reason+")" if outcome=="unknown" else ""))
     status={"met":"Atende às referências","not_met":"Não atende às referências",
             "indeterminate":"Indeterminado"}[row["status"]]
     return "Limite: "+status+" · "+" · ".join(parts)
@@ -967,7 +980,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
         _time_limit_controls(result,names)
         time_limits = _active_time_limit(result,names,options,projection_options)
         if time_limits is not None:
-            st.caption(" · ".join(f"{sum(r['status']==status for r in time_limits.values())} {label}"
+            st.caption("Todas as bases · "+" · ".join(f"{sum(r['status']==status for r in time_limits.values())} {label}"
                 for status,label in (("met","atendem"),("not_met","não atendem"),
                                      ("indeterminate","indeterminadas"))))
         browsing, filtered = render_catalog_filters(result["candidates"], cities)
