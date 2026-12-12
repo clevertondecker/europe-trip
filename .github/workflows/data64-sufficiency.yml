@@ -1,0 +1,52 @@
+name: DATA64 sufficiency audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/data64_sufficiency.py'
+      - 'tests/test_data64_sufficiency.py'
+      - 'docs/audits/DATA64*'
+      - '.github/workflows/data64-sufficiency.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Reproduce canonical projection and audit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_data64_sufficiency.py'
+          mkdir audit
+          gh api "repos/$REPOSITORY/actions/artifacts/16641192041/zip" > audit/reference.zip
+          echo '00aa6cc50e7d05742d85d97c77c66025444b98af0bfd987b400cd15f9130d9c4  audit/reference.zip' | sha256sum -c -
+          unzip -p audit/reference.zip after.json > audit/reference.json
+          echo '0f406046f3d0cb4b5e0df1e63263f84ae956b6771d5389b74c03620d390736ae  audit/reference.json' | sha256sum -c -
+          python -m ux132_research_coverage_model > audit/current.json
+          python -m tools.data64_sufficiency audit/current.json --reference audit/reference.json > audit/sufficiency.json
+          python - <<'PY'
+          import json
+          d=json.load(open("audit/sufficiency.json"))
+          print("DATA64_GLOBAL", d["global"])
+          for b in d["focus"]:
+              row=d["bases"][b]
+              print("DATA64_BASE", b, row["eligible"], row["bilateral"], row["thresholds"], "nominal windows",row["nominal_window_candidates"])
+          print("DATA64_TARGETS",json.dumps(d["targeted_gap_hypotheses"],ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data64-sufficiency
+          path: |
+            audit/current.json
+            audit/sufficiency.json
+          if-no-files-found: error
