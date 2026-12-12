@@ -51,10 +51,12 @@ def projection_signature(snapshot):
 
 
 def _clock(value):
+    """Accept exact local HH:MM or HH:MM:SS, retaining source precision."""
     t = time.fromisoformat(value)
-    if t.tzinfo is not None or t.second or t.microsecond or t.isoformat(timespec="minutes") != value:
-        raise ValueError("Expected local minute clock")
-    return t.hour * 60 + t.minute
+    if (t.tzinfo is not None or t.microsecond
+            or value not in (t.isoformat(timespec="minutes"), t.isoformat(timespec="seconds"))):
+        raise ValueError("Expected local minute or second clock")
+    return (t.hour * 60 + t.minute) * 60 + t.second
 
 
 def selected_sample(row, catalog, *, inbound=False):
@@ -97,9 +99,15 @@ def selected_sample(row, catalog, *, inbound=False):
             or not record.get("origin_station") or not record.get("destination_station")):
         return None
     dep, arr = _clock(sample["departure_local"]), _clock(sample["arrival_local"])
-    if arr-dep != minutes:
+    elapsed = arr-dep
+    exact_seconds = record.get("duration_seconds")
+    # Existing multimodal compositions round displayed duration upwards.
+    if (elapsed <= 0 or (elapsed+59)//60 != minutes
+            or (exact_seconds is not None and
+                (type(exact_seconds) is not int or exact_seconds != elapsed))
+            or (exact_seconds is None and elapsed != minutes*60)):
         return None
-    return {"date": day, "departure_min": dep, "arrival_min": arr,
+    return {"date": day, "departure_seconds": dep, "arrival_seconds": arr,
             "origin_station": record["origin_station"], "destination_station": record["destination_station"],
             "source_url": source, "mode": record.get("mode")}
 
@@ -117,12 +125,14 @@ def sample_window(row, catalog):
             or go["destination_station"] != back["origin_station"]):
         return {"state": "station_labels_not_exactly_reversed"}
     # Equal labels alone are not proven physical identity across feeds.
-    visit = back["departure_min"]-go["arrival_min"]
+    visit = back["departure_seconds"]-go["arrival_seconds"]
     return {"state": "nominal_window_meets_editorial_test" if
-            360 <= go["departure_min"] <= 720 and 900 <= back["departure_min"] <= 1320
-            and back["arrival_min"] <= 1440 and visit >= MIN_VISIT_MIN
+            360*60 <= go["departure_seconds"] <= 720*60
+            and 900*60 <= back["departure_seconds"] <= 1320*60
+            and back["arrival_seconds"] <= 1440*60 and visit >= MIN_VISIT_MIN*60
             else "nominal_window_not_demonstrated",
-            "date": go["date"], "station_label_match_only": True, "visit_window_min": visit,
+            "date": go["date"], "station_label_match_only": True,
+            "visit_window_seconds": visit, "visit_window_min": visit//60,
             "outbound": go, "inbound": back, "operation_verified": False}
 
 

@@ -51,3 +51,31 @@ class Data64(unittest.TestCase):
         self.assertEqual(sample_window(r,catalog)["state"],"different_sample_dates")
         r["rail_reference"]["minimum"]=61
         self.assertIsNone(selected_sample(r,catalog))
+
+    def test_second_precision_and_rounding(self):
+        r=row(60,60)
+        a=sample("a","b","08:00:00","08:59:30",60)
+        a["duration_seconds"]=3570
+        b=sample("b","a","15:00:30","16:00:30",60)
+        b["duration_seconds"]=3600
+        r["rail_reference"].update(source_url=a["source_url"],rec06_reference=a)
+        r["return_reference"]["rail"].update(source_url=b["source_url"],rec06_reference=b)
+        catalog={("a","b"):a,("b","a"):b}
+        w=sample_window(r,catalog)
+        self.assertEqual(w["state"],"nominal_window_meets_editorial_test")
+        self.assertEqual(w["visit_window_seconds"],21660)
+        self.assertEqual(w["outbound"]["arrival_seconds"],32370)
+        a["duration_seconds"]=3569
+        self.assertIsNone(selected_sample(r,catalog))
+        del a["duration_seconds"]
+        self.assertIsNone(selected_sample(r,catalog))
+
+    def test_window_not_rounded_up(self):
+        r=row(60,60)
+        a=sample("a","b","10:00:00","11:00:00",60)
+        b=sample("b","a","14:59:59","15:59:59",60)
+        r["rail_reference"].update(source_url=a["source_url"],rec06_reference=a)
+        r["return_reference"]["rail"].update(source_url=b["source_url"],rec06_reference=b)
+        w=sample_window(r,{("a","b"):a,("b","a"):b})
+        self.assertEqual(w["state"],"nominal_window_not_demonstrated")
+        self.assertEqual(w["visit_window_seconds"],14399)
