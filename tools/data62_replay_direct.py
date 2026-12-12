@@ -53,6 +53,7 @@ def replay(directory):
                     == (name,parent,lat,lon), f"{cid}: exact station row")
     print(f"DATA62_REPLAY {len(RAW)} captures, {len(archives)} retained extracts")
     replay_compositions(directory)
+    verify_collection_manifest(directory)
 
 
 def replay_compositions(directory):
@@ -67,6 +68,9 @@ def replay_compositions(directory):
         data = archives[feed]
         cal,a,b = json.loads(json.dumps([cal,a,b]))
         verify_capture(data,trip,route,agency,kind,cal,a,b)
+        matches = [r for r in data["source_rows"]["routes"] if r["route_id"] == route]
+        require(len(matches) == 1 and service == f"{matches[0]['route_short_name']} (GTFS {trip})",
+                f"{cid}: line label does not match retained GTFS")
         for point in (a,b):
             raw = next(x for x in data["source_rows"]["stops"] if x["stop_id"] == point[0])
             name,parent,_,lat,lon = _STOP_ROWS[feed,point[0]]
@@ -81,6 +85,30 @@ def replay_compositions(directory):
         require(not rules, "Unexpected applicable transfer rule; review before admission")
     print(f"DATA62_COMPOSITION_REPLAY {len(RAW)} captures, {len(archives)} retained extracts")
 
+
+
+def verify_collection_manifest(directory):
+    path = Path(__file__).resolve().parents[1] / "docs/audits/data62_collection_manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    found = set()
+    direct, composed = 0, 0
+    for entry in manifest["new_extracts"]:
+        artifact = entry["artifact_id"]
+        p = directory / f"github-actions-artifact-{artifact}.zip"
+        require(sha256(p.read_bytes()).hexdigest() == entry["zip_sha256"], "DATA62 collection ZIP")
+        with zipfile.ZipFile(p) as z:
+            names = [n for n in z.namelist() if n.endswith(".json")]
+            require(len(names) == 1, "DATA62 collection layout")
+            data = json.loads(z.read(names[0]))
+        require(data["feed"] == entry["feed"] and data["sha256"] == entry["feed_sha256"]
+                and data["source_url"] == entry["source_url"] and data["retrieved_at"] == entry["retrieved_at"]
+                and data["promotion_count"] == 0 and data["valid_for_2027"] is False, "DATA62 collection provenance")
+        for sample in data["samples"]:
+            direct += len(sample["direct_samples"])
+            composed += len(sample["composed_candidates"])
+            found.update((r["base_id"],r["destination_id"]) for r in sample["direct_samples"] + sample["composed_candidates"])
+    require((direct, composed, len(found)) == (1013, 8, 22), "DATA62 collection counts")
+    print(f"DATA62_COLLECTION {direct} direct, {composed} composed candidates, {len(found)} physical pairs, 7 extracts")
 
 
 if __name__ == "__main__":

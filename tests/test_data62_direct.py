@@ -7,7 +7,7 @@ from rec06_base_research_model import _validate_source_crosscheck, _validate_exp
 
 class Data62DirectTests(unittest.TestCase):
     def test_exact_reviewed_services(self):
-        expected = {"data62-direct-epernay-reims": 34, "data62-direct-paris-reims": 46, "data62-direct-saverne-nancy": 59, "data62-direct-beaune-dijon": 18}
+        expected = {"data62-direct-epernay-reims": 34, "data62-direct-paris-reims": 46, "data62-direct-saverne-nancy": 60, "data62-direct-beaune-dijon": 18}
         self.assertEqual(set(REVIEWS), set(expected))
         for review_id, minutes in expected.items():
             row = build_row(review_id)
@@ -59,3 +59,24 @@ class Data62DirectTests(unittest.TestCase):
         key = next(iter(expected))
         unrelated = {**expected[key], "data62_direct_review_id": "unrelated"}
         self.assertEqual(without_data62({key: unrelated}), {key: unrelated})
+
+    def test_strict_json_types(self):
+        from rec06_data62_direct import validate_observation
+        row = build_row("data62-direct-saverne-nancy")
+        self.assertEqual(row["service_sample"]["departure_local"], "08:49")
+        for field, value in (("duration_min", 60.0), ("valid_for_2027", 0), ("return_verified", 0)):
+            bad = {**row, field: value}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_review(bad)
+            self.assertFalse(is_admission(bad))
+        for field, value in (("transfers", False), ("duration_min", 60.0)):
+            bad = copy.deepcopy(row)
+            obs = bad["source_crosscheck"]["observations"][0]
+            obs[field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_observation(obs)
+        bad = copy.deepcopy(row)
+        obs = bad["source_crosscheck"]["observations"][0]
+        obs["gtfs_capture"]["origin_stop_sequence"] = 2.0
+        with self.assertRaises(ValueError):
+            validate_observation(obs)

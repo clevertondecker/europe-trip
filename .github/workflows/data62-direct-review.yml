@@ -10,6 +10,9 @@ on:
       - 'tests/test_data62_gtfs.py'
       - 'tests/test_data62_direct.py'
       - 'rec06_base_research_model.py'
+      - 'docs/audits/data62_collection_manifest.json'
+      - 'docs/audits/data62_residual_decisions.json'
+      - 'data/rec06_base_research_2026_11.json'
 permissions:
   contents: read
   actions: read
@@ -29,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p evidence
-          for id in 16556920433 16557246255 16561243752 16562654394 16561444095 16561049991 16556316375; do
+          for id in 16556920433 16557246255 16561243752 16562654394 16561444095 16561049991 16556316375 16562674115 16561694322 16561259642; do
             gh api "repos/$REPOSITORY/actions/artifacts/$id/zip" > "evidence/github-actions-artifact-$id.zip"
           done
           python -m tools.data62_replay_direct evidence

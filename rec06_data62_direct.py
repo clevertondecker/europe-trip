@@ -75,13 +75,13 @@ RAW = {
     "data62-beaune-swiss": ("swiss_data62", "17762", ".ojp-91-K7.1.TA.160.j27", "91-K7-j27-1", "87_LEX", "106",
         ("TA+jug00", "20261213", "20271211", "1111111", ()),
         ("8771354", 9, "16:56", "0", "0"), ("8771304", 10, "17:14", "0", "0")),
-    "data62-saverne-sncf": ("sncf_data62", "835050", "OCESN835050F1187_F:TER:FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5::87212027:87141002:7:1948:20270530",
-        "FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5:", "1187", "2", ("005464", None, None, None, (("20261220", "1"),)),
-        ("StopPoint:OCETrain TER-87212225", 2, "18:49", "0", "0"),
-        ("StopPoint:OCETrain TER-87141002", 6, "19:48", "1", "0")),
-    "data62-saverne-fluo": ("fluo_integrated", "835050", "SNCF:OCESN835050F12750985:2624665", "SNCF::2C079CBF-7595-43CE-832C-579C8E86D6E5:", "SNCF", "2",
-        ("REGEN_999", None, None, None, (("20261220", "1"),)),
-        ("SNCF:OCETrainTER87212225", 3, "18:49", "0", "0"), ("SNCF:OCETrainTER87141002", 7, "19:48", "1", "0")),
+    "data62-saverne-sncf": ("sncf_data62", "835014", "OCESN835014F1187_F:TER:FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5::87212027:87141002:7:949:20270530",
+        "FR:Line::2C079CBF-7595-43CE-832C-579C8E86D6E5:", "1187", "2", ("005449", None, None, None, (("20261220", "1"),)),
+        ("StopPoint:OCETrain TER-87212225", 2, "08:49", "0", "0"),
+        ("StopPoint:OCETrain TER-87141002", 6, "09:49", "1", "0")),
+    "data62-saverne-fluo": ("fluo_integrated", "835014", "SNCF:OCESN835014F13487515:2624665", "SNCF::2C079CBF-7595-43CE-832C-579C8E86D6E5:", "SNCF", "2",
+        ("REGEN_1023", None, None, None, (("20261220", "1"),)),
+        ("SNCF:OCETrainTER87212225", 3, "08:49", "0", "0"), ("SNCF:OCETrainTER87141002", 7, "09:49", "1", "0")),
     "data62-epernay-sncf": ("sncf", "839941", "OCESN839941F1187_F:TER:FR:Line::F5BCEFBC-8297-4542-9B8C-14358B248111::87171553:87171009:8:1836:20270531",
         "FR:Line::F5BCEFBC-8297-4542-9B8C-14358B248111:", "1187", "2", ("005976", None, None, None, (("20261220", "1"),)),
         ("StopPoint:OCETrain TER-87171553", 0, "18:02", "0", "1"),
@@ -168,11 +168,22 @@ def _observations(review_id):
     return result
 
 
+def exact_equal(actual, expected):
+    """JSON equality without Python bool/int or float/int coercion."""
+    if type(actual) is not type(expected):
+        return False
+    if isinstance(expected, dict):
+        return actual.keys() == expected.keys() and all(exact_equal(actual[k], v) for k, v in expected.items())
+    if isinstance(expected, (list, tuple)):
+        return len(actual) == len(expected) and all(exact_equal(a, b) for a, b in zip(actual, expected))
+    return actual == expected
+
+
 def validate_observation(item):
     try:
         cid = item["data62_capture_id"]
         matches = [o for rid in REVIEWS for o in _observations(rid) if o["data62_capture_id"] == cid]
-        require(len(matches) == 1 and item == matches[0])
+        require(len(matches) == 1 and exact_equal(item, matches[0]))
     except (KeyError, TypeError, IndexError) as exc:
         raise ValueError("Invalid DATA62 direct observation") from exc
 
@@ -197,13 +208,13 @@ def build_row(review_id):
 def validate_review(row):
     try:
         expected = build_row(row["data62_direct_review_id"])
-        require(row == expected)
+        require(exact_equal(row, expected))
     except (KeyError, TypeError, IndexError) as exc:
         raise ValueError("Invalid DATA62 direct review binding") from exc
 
 
 def is_admission(row):
     try:
-        return row == build_row(row["data62_direct_review_id"])
+        return exact_equal(row, build_row(row["data62_direct_review_id"]))
     except (KeyError, TypeError, ValueError, IndexError):
         return False
