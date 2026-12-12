@@ -15,8 +15,8 @@ def replay(directory):
         feed=e["feed"]
         require(feed not in data,"Duplicate feed")
         d=read_artifact(directory,e["artifact_id"],e["zip_sha256"])
-        require(d["feed"]==feed and d["source_url"]==e["source_url"] and d["sha256"]==e["feed_sha256"],"Feed identity")
-        require(sum(len(v["candidates"]) for v in d["roles"].values())==e["candidates"]
+        require(d["feed"]==feed.removesuffix("_supp") and d["source_url"]==e["source_url"] and d["sha256"]==e["feed_sha256"],"Feed identity")
+        require(sum(len(v["candidates"]) for v in d.get("roles",{}).values())==e["candidates"]
                 and len(d["segments"])==e["segments"],"Collection counts")
         data[feed]=d
     for f,(source,digest,run,artifact,checksum) in _RAW["feeds"].items():
@@ -29,6 +29,7 @@ def replay(directory):
         stops[f,sid]=(parent,place)
     for cid,(f,service,trip,route,agency,kind,cal,a,b) in _RAW["captures"].items():
         verify_capture(data[f],trip,route,agency,kind,cal,a,b)
+        require("OCECar" not in a[0] and "OCECar" not in b[0] and ":CTE:" not in trip, "Coach or replacement bus cannot be rail")
         r=next(x for x in data[f]["source_rows"]["routes"] if x["route_id"]==route)
         t=next(x for x in data[f]["source_rows"]["trips"] if x["trip_id"]==trip)
         require(service==(t["trip_headsign"] if f=="sncf" else f"{r['route_short_name']} (GTFS {trip})"),"Service label")

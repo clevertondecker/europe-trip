@@ -11,7 +11,10 @@ class Data63Reviewed(unittest.TestCase):
         rows=load_rec06()["by_pair"]
         expected={("saint_louis","haguenau"):138,("saint_louis","kehl"):122,("saverne","kehl"):97,
                   ("selestat","kehl"):73,("haguenau","saint_louis"):118,("kehl","saint_louis"):126,
-                  ("kehl","saverne"):74,("kehl","selestat"):52,("saverne","lorrach"):219,("lorrach","saverne"):191}
+                  ("kehl","saverne"):74,("kehl","selestat"):52,("saverne","lorrach"):219,("lorrach","saverne"):191,
+                  ("saint_louis","offenburg"):104,("offenburg","saint_louis"):104,
+                  ("saint_louis","baden_baden"):120,("baden_baden","saint_louis"):120,
+                  ("saint_louis","karlsruhe"):135,("karlsruhe","saint_louis"):134}
         self.assertEqual(set(CHAINS),set(expected))
         for key,minutes in expected.items():
             row=rows[key]

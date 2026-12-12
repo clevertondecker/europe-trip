@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir evidence
-          for id in 16617633454 16617514148 16617674223 16618355682; do
+          for id in 16617633454 16617514148 16617674223 16618355682 16618740755 16618371794 16618446435 16618566901; do
             gh api "repos/$REPOSITORY/actions/artifacts/$id/zip" > "evidence/github-actions-artifact-$id.zip"
           done
           (cd candidate && python -m tools.data63_replay ../evidence)

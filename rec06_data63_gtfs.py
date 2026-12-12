@@ -12,10 +12,12 @@ FEEDS = {k:tuple(v[:4]) for k,v in _RAW["feeds"].items()}
 STOPS = {(f,sid):(label,parent,place) for f,sid,label,parent,place,_,_ in _RAW["stops"]}
 COORDS = {(f,sid):(lat,lon) for f,sid,_,_,_,lat,lon in _RAW['stops']}
 LINKS = {('sncf','StopPoint:OCETrain TER-85000109','germany_regional','dn0x'),
-         ('germany_regional','dn0x','sncf','StopPoint:OCETrain TER-85000109')}
+         ('germany_regional','dn0x','sncf','StopPoint:OCETrain TER-85000109'),
+         ('sncf','StopPoint:OCETrain TER-85000109','germany_long_supp','dn0x'),
+         ('germany_long_supp','dn0x','sncf','StopPoint:OCETrain TER-85000109')}
 
 def endpoint(feed, p):
-    return [*p[:3], p[3] or '0', p[4] or '0'] if feed == 'germany_regional' else p
+    return [*p[:3], p[3] or '0', p[4] or '0'] if feed in ('germany_regional','germany_long_supp') else p
 
 CAPTURES = {}
 for cid,(f,service,trip,route,agency,kind,cal,a,b) in _RAW["captures"].items():
@@ -65,5 +67,5 @@ def build_row(key):
         destination_station=STOPS[last["feed"],last["destination"][0]][0],composition_id=composition_id(*key),
         service_sample=dict(date=DAY,departure_local=dep,arrival_local=arr,duration_min=elapsed,transfers=len(ids)-1),
         valid_for_2027=False,return_verified=False,
-        notes=("DATA63: amostra dominical nominal SNCF/DELFI via Strasbourg e Basel SBB; margem editorial de conexão. " if "lorrach" in key else "DATA63: amostra dominical nominal SNCF via Strasbourg; margem editorial de conexão. ")+note+
+        notes=("DATA63: amostra dominical nominal SNCF/DELFI via Strasbourg e Basel SBB; margem editorial de conexão. " if "lorrach" in key else "DATA63: amostra dominical nominal SNCF/DELFI via Basel SBB; margem editorial de conexão. " if "saint_louis" in key and any(p in key for p in ("offenburg","baden_baden","karlsruhe")) else "DATA63: amostra dominical nominal SNCF via Strasbourg; margem editorial de conexão. ")+note+
             "Não é mínimo, garantia de operação, frequência, preço ou disponibilidade em 2027.")
