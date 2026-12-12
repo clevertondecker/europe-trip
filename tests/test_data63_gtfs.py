@@ -1,0 +1,41 @@
+"""Validate DATA63 live catalog, exact evidence and scope."""
+import unittest
+from copy import deepcopy
+from rec06_base_research_model import load_rec06, composed_rail_detail
+from rec06_data63_gtfs import CHAINS, build_row
+from rec06_data62_direct import exact_equal
+from tools.data52_test_cohort import without_data63
+
+class Data63Reviewed(unittest.TestCase):
+    def test_live(self):
+        rows=load_rec06()["by_pair"]
+        expected={("saint_louis","haguenau"):138,("saint_louis","kehl"):122,("saverne","kehl"):97,
+                  ("selestat","kehl"):73,("haguenau","saint_louis"):118,("kehl","saint_louis"):126,
+                  ("kehl","saverne"):74,("kehl","selestat"):52,("saverne","lorrach"):219,("lorrach","saverne"):191}
+        self.assertEqual(set(CHAINS),set(expected))
+        for key,minutes in expected.items():
+            row=rows[key]
+            self.assertTrue(exact_equal(row,build_row(key)))
+            self.assertEqual(row["duration_min"],minutes)
+            detail=composed_rail_detail(row)
+            self.assertFalse(detail["operation_verified"])
+            self.assertFalse(detail["independent_crosscheck"])
+            self.assertEqual(len(detail["connections"]),len(CHAINS[key])-1)
+            self.assertTrue(all(c["wait_min"]>=20 for c in detail["connections"]))
+            self.assertFalse(row["valid_for_2027"])
+            self.assertFalse(row["return_verified"])
+            if "kehl" in key:
+                self.assertIn("não confirma circulação",row["notes"])
+        self.assertEqual(without_data63(rows),{k:v for k,v in rows.items() if k not in CHAINS})
+
+    def test_mutations(self):
+        row=build_row(("saverne","lorrach"))
+        for field,value in (("base_id","lorrach"),("direction_scope","destination_to_base"),("duration_min",219.0),
+                            ("service_date","2026-12-27"),("origin_station","Basel SBB"),("valid_for_2027",0)):
+            with self.subTest(field=field),self.assertRaises(ValueError):
+                composed_rail_detail({**row,field:value})
+        bad=deepcopy(row)
+        bad["service_sample"]["transfers"]=2.0
+        with self.assertRaises(ValueError):
+            composed_rail_detail(bad)
+        self.assertEqual(without_data63({("saverne","lorrach"):bad}),{("saverne","lorrach"):bad})
