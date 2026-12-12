@@ -24,9 +24,6 @@ if not state.get("_qa02_initialized"):
     state["ux502_interests"] = wishes
     if os.environ["QA02_FIXTURE"]=="grouped":
         state["ux48_weekend_groups"]=build_group_fixture(plan)
-    if os.environ["QA02_FIXTURE"]=="review":
-        from tools.visual_qa.global_qa.fixtures import build_review_groups
-        state["ux48_weekend_groups"]=build_review_groups(plan)
     count=int(st.query_params.get("qa02_bases","2"))
     if count not in (2,3,5): raise ValueError("Invalid QA comparison size")
     state["_qa02_base_count"]=count

@@ -5,7 +5,9 @@ on:
     paths:
       - 'ux_planning_journey_ui.py'
       - 'ux_planning_journey_model.py'
-      - 'tools/visual_qa/review_agenda_capture.py'
+      - 'tools/visual_qa/review_agenda*.py'
+      - 'tests/test_ux139_review_agenda.py'
+      - 'assets/styles.css'
       - '.github/workflows/visual-review-agenda.yml'
 permissions:
   contents: read
@@ -46,7 +48,7 @@ jobs:
           mkdir -p "$out"
           git worktree add --detach "$baseline" "$BASE_SHA"
           # Overlay QA-only code, never the baseline production UI.
-          for f in tools/visual_qa/global_qa/fixtures.py tools/visual_qa/global_qa/app_entry.py tools/visual_qa/review_agenda_capture.py; do
+          for f in tools/visual_qa/review_agenda_fixture.py tools/visual_qa/review_agenda_entry.py tools/visual_qa/review_agenda_capture.py; do
             cp "$candidate/$f" "$baseline/$f"
           done
           printf 'base=%s\nhead=%s\n' "$BASE_SHA" "$(git rev-parse HEAD)" > "$out/provenance.txt"
@@ -70,7 +72,7 @@ jobs:
           ratio=after["coast_span"]/before["boxes"]["amalfi"]["height"]
           print(f"Three compact rows / one previous card: {ratio:.2f}")
           (root/"density.txt").write_text(f"Three compact rows / one previous card: {ratio:.2f}\n")
-          assert ratio <= 1.6, f"Agenda is not compact enough: {ratio:.2f}"
+          assert ratio <= 1.25, f"Agenda is not compact enough: {ratio:.2f}"
           PY
       - uses: actions/upload-artifact@v4
         if: always()
