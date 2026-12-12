@@ -74,6 +74,9 @@ jobs:
           (root/"density.txt").write_text(f"Three compact rows / one previous card: {ratio:.2f}\n")
           assert ratio <= 1.25, f"Agenda is not compact enough: {ratio:.2f}"
           PY
+      - name: Print captured server diagnostics on failure
+        if: failure()
+        run: find "$RUNNER_TEMP/review-agenda" -name 'server-*.log' -exec tail -n 100 {} \\;
       - uses: actions/upload-artifact@v4
         if: always()
         with:

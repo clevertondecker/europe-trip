@@ -21,7 +21,7 @@ def build_review_fixture():
         plan=upsert_choice(plan,catalog,key,[a["id"] for a in choices[key]["attractions"][:2]],period)
         if day:
             plan=schedule_italy_day(plan,catalog,key,day)
-    preferred=("paris","strasbourg","basel","obernai","freiburg","nancy","metz","lille","luxembourg")
+    preferred=("strasbourg","basel","obernai","freiburg","nancy","metz","luxembourg")
     european=[d for d in choices.values() if d["stage"]==FRANCE_STAGE and d["attractions"] and d["id"]!="colmar"]
     european.sort(key=lambda d:(preferred.index(d["id"]) if d["id"] in preferred else len(preferred),d["id"]))
     for d in european[:9]:
@@ -41,8 +41,15 @@ def build_review_groups(plan):
     from ux48_weekend_groups_model import empty_groups, eligible_weekends, create_group, validate_groups
     catalog=load_attractions()
     draft=empty_groups(plan)
-    ids=["paris","strasbourg"]
-    first=next(r["start"] for r in eligible_weekends(draft,plan,catalog,destinations=ids,nights=1) if r["eligible"])
+    ids=["strasbourg","basel"]
+    from itinerary_flow_model import selected_rows, FRANCE_STAGE
+    selected={r["id"] for r in selected_rows(plan,catalog) if r["stage"]==FRANCE_STAGE}
+    if not set(ids)<=selected:
+        raise RuntimeError("Review group destinations must be selected: "+str(selected))
+    options=eligible_weekends(draft,plan,catalog,destinations=ids,nights=1)
+    first=next((r["start"] for r in options if r["eligible"]),None)
+    if first is None:
+        raise RuntimeError("No valid review group weekend: "+str(options))
     draft=create_group(draft,plan,catalog,name="Viagem em grupo · QA",destinations=ids,start_date=first,nights=1)
     draft["groups"][0]["id"]="weekend-ux139-review"
     return validate_groups(draft,plan,catalog)

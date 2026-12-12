@@ -61,8 +61,13 @@ def run(repo,output,width,height,theme,phase):
         context.route("**/*",lambda route:route.continue_() if route.request.url.startswith(url+"/") else route.abort())
         page=context.new_page()
         page.set_default_timeout(60_000)
-        page.goto(url,wait_until="domcontentloaded")
-        expect(page.locator(".st-key-ux64_sidebar_nav_0 button")).to_have_count(1,timeout=120_000)
+        page.goto(url+"/",wait_until="domcontentloaded")
+        try:
+            expect(page.locator(".st-key-ux64_sidebar_nav_0 button")).to_have_count(1,timeout=120_000)
+        except Exception:
+            page.screenshot(path=output/"startup-failure.png")
+            print((output/("server-"+theme+".log")).read_text(encoding="utf-8",errors="replace"))
+            raise
         settled(page)
         open_scenario(page,scenario)
         close_mobile_sidebar(page)
@@ -75,11 +80,12 @@ def run(repo,output,width,height,theme,phase):
         rows={key:page.locator(".st-key-"+prefix+"italy_"+key) for key in ("amalfi","minori","maiori")}
         for row in rows.values():
             expect(row).to_be_visible()
-        rows["amalfi"].evaluate("(el)=>el.scrollIntoView({block: \"center\"})")
+        rows["amalfi"].evaluate("""el=>{el.scrollIntoView({block:"start"}); const main=el.closest(\x27[data-testid="stMain"]\x27); if(main) main.scrollTop-=80;}""")
         page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
         page.screenshot(path=output/"coast.png",animations="disabled")
         boxes={key:row.bounding_box() for key,row in rows.items()}
         result={"phase":phase,"width":width,"height":height,"theme":theme,"boxes":boxes}
+        (output/"geometry.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
         if phase=="after":
             for key,label in (("amalfi","17 set"),("minori","18 set"),("maiori","Flexível")):
                 expect(rows[key].get_by_text(label,exact=True)).to_be_visible()
