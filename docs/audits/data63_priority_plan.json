@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "e744c0cdf650b850d97d14bcc1970a538f2f6bdd",
+  "coverage_artifact": 16596719906,
+  "baseline_after_sha256": "70e8fd9984a0aecf5fe4a15df5e6e754df2ac44439d7ce150b8100d1d5a35662",
+  "global": {
+    "outbound": 999,
+    "return": 683,
+    "bilateral": 557,
+    "eligible": 1972,
+    "catalog": 530
+  },
+  "bases": {
+    "selestat": [
+      31,
+      29,
+      28
+    ],
+    "saverne": [
+      28,
+      25,
+      25
+    ],
+    "saint_louis": [
+      29,
+      23,
+      22
+    ]
+  },
+  "pairs": [
+    {
+      "origin": "selestat",
+      "destination": "kehl",
+      "role": "outbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "kehl",
+      "destination": "selestat",
+      "role": "inbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "selestat",
+      "destination": "offenburg",
+      "role": "outbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "offenburg",
+      "destination": "selestat",
+      "role": "inbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "selestat",
+      "destination": "baden_baden",
+      "role": "outbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "baden_baden",
+      "destination": "selestat",
+      "role": "inbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "selestat",
+      "destination": "karlsruhe",
+      "role": "outbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "karlsruhe",
+      "destination": "selestat",
+      "role": "inbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "saverne",
+      "destination": "kehl",
+      "role": "outbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "kehl",
+      "destination": "saverne",
+      "role": "inbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "saverne",
+      "destination": "offenburg",
+      "role": "outbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "offenburg",
+      "destination": "saverne",
+      "role": "inbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "saverne",
+      "destination": "baden_baden",
+      "role": "outbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "baden_baden",
+      "destination": "saverne",
+      "role": "inbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "saverne",
+      "destination": "karlsruhe",
+      "role": "outbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "karlsruhe",
+      "destination": "saverne",
+      "role": "inbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "saint_louis",
+      "destination": "kehl",
+      "role": "outbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "kehl",
+      "destination": "saint_louis",
+      "role": "inbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "saint_louis",
+      "destination": "offenburg",
+      "role": "outbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "offenburg",
+      "destination": "saint_louis",
+      "role": "inbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "saint_louis",
+      "destination": "baden_baden",
+      "role": "outbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "baden_baden",
+      "destination": "saint_louis",
+      "role": "inbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "saint_louis",
+      "destination": "karlsruhe",
+      "role": "outbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "karlsruhe",
+      "destination": "saint_louis",
+      "role": "inbound",
+      "reason": "German cross-border decision gap"
+    },
+    {
+      "origin": "saint_louis",
+      "destination": "haguenau",
+      "role": "outbound",
+      "reason": "Nearby bilateral gap; new corridor decomposition"
+    },
+    {
+      "origin": "haguenau",
+      "destination": "saint_louis",
+      "role": "inbound",
+      "reason": "Nearby bilateral gap; new corridor decomposition"
+    },
+    {
+      "origin": "saverne",
+      "destination": "lorrach",
+      "role": "outbound",
+      "reason": "Nearby bilateral gap; new corridor decomposition"
+    },
+    {
+      "origin": "lorrach",
+      "destination": "saverne",
+      "role": "inbound",
+      "reason": "Nearby bilateral gap; new corridor decomposition"
+    }
+  ],
+  "improvements": [
+    {
+      "origin": "saint_louis",
+      "destination": "paris",
+      "role": "outbound",
+      "baseline_min": 185
+    },
+    {
+      "origin": "paris",
+      "destination": "saint_louis",
+      "role": "inbound",
+      "baseline_min": 217
+    }
+  ],
+  "local_returns": [
+    {
+      "origin": "riquewihr",
+      "destination": "saint_louis",
+      "via": "colmar",
+      "line": "816"
+    },
+    {
+      "origin": "haut_koenigsbourg",
+      "destination": "saint_louis",
+      "via": "selestat",
+      "line": "500",
+      "seasonal": true
+    }
+  ],
+  "promotion_count": 0,
+  "valid_for_2027": false
+}
