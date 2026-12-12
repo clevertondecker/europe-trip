@@ -109,6 +109,7 @@ def run(repo,output,width,height,theme,phase):
                 assert row.evaluate("""el=>[...el.querySelectorAll('button,p')].filter(x=>x.getClientRects().length).every(x=>x.scrollWidth<=x.clientWidth+2)"""),"Clipped control or text"
             contrast=evaluate_contrast(page,root_selector='[class*="st-key-flow_review_line_"]')
             result["contrast"]=contrast
+            (output/"geometry.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
             assert contrast["measured"] and not contrast["issues"],contrast
             # Real edit and cancel via the native details popover.
             rows["amalfi"].get_by_role("button",name="Detalhes",exact=True).click()
@@ -126,7 +127,13 @@ def run(repo,output,width,height,theme,phase):
             save_date=page.locator(".st-key-flow_organize_save_date").get_by_role("button",name="Definir data",exact=True)
             expect(save_date).to_have_count(1)
             expect(save_date).to_be_visible()
-            expect(page.locator(".st-key-flow_organize_date_Itália").locator("input").filter(visible=True)).to_be_visible()
+            # Streamlit sanitizes non-ASCII widget keys and may use segmented
+            # date fields instead of a single input. Locate the native widget
+            # by its stable test ID and actual user-facing label.
+            editor=page.locator(".st-key-ux129_focused_italy_amalfi")
+            date_widget=editor.get_by_test_id("stDateInput").filter(has=page.get_by_text("Data proposta",exact=True))
+            expect(date_widget).to_have_count(1)
+            expect(date_widget).to_be_visible()
             back=page.locator(".st-key-flow_journey_skip_dates").get_by_role("button",name="Revisar e salvar sem definir outras datas",exact=True)
             expect(back).to_have_count(1)
             back.click()
