@@ -344,7 +344,7 @@ def _manual_save(plan,catalog,status):
     st.rerun()
 
 
-def render_primary_private_save(plan,catalog,*,compact=False):
+def render_primary_private_save(plan,catalog,*,compact=False,save_label="Salvar minha viagem"):
     """Only primary private save control; used by the global sidebar."""
     available=_private_store() is not None
     status=resolve_private_status(plan,catalog,store_available=available)
@@ -359,7 +359,7 @@ def render_primary_private_save(plan,catalog,*,compact=False):
     else:
         st.caption(status["hint"])
     if status["can_save"]:
-        if st.button("Salvar minha viagem",key="ux75_private_save_now",
+        if st.button(save_label,key="ux75_private_save_now",
                      type="primary",width="stretch"):
             _manual_save(plan,catalog,status)
     if not available:

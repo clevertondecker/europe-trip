@@ -265,7 +265,7 @@ def _workspace_edit(destination_id):
     st.session_state["flow_journey_workspace_edit"]=destination_id
 
 
-def _workspace_organize(destination_id, stage):
+def _workspace_organize(destination_id, stage, *, date_mode=False):
     from itinerary_flow_ui import _organize_destination_changed
     _workspace_cancel_edit()
     _show("organize")
@@ -278,6 +278,12 @@ def _workspace_organize(destination_id, stage):
     from ux129_visit_focus import _clear_widgets
     _clear_widgets(state)
     _organize_destination_changed()
+    if date_mode:
+        from ux129_visit_focus import DRAFTS
+        draft=state.get(DRAFTS,{}).get((stage,destination_id))
+        if isinstance(draft,dict):
+            draft["flow_organize_mode"]="Definir data"
+        state["flow_organize_mode"]="Definir data"
 
 
 def _workspace_base(plan):
@@ -289,81 +295,83 @@ def _workspace_base(plan):
 def _workspace_cards(plan,catalog,view):
     from itinerary_flow_model import get_choice
     from itinerary_flow_ui import _edit_destination, _navigate, _period_label
-    by_id={r["id"]:r for r in view["board"]}
+    from ux_planning_journey_model import review_agenda
     places={r["id"]:r for r in _discovery()["destinations"]}
     primary_places={r["id"]:r for r in catalog["destinations"]}
     stages=tuple(sorted(STAGES,key=lambda stage:stage!=st.session_state.get("flow_journey_stage_hint")))
     for stage in stages:
-        rows=[r for r in view["rows"] if r["stage"]==stage]
+        entries=review_agenda(view["rows"],view["board"],stage)
         days=plan["italy_days"] if stage==ITALY_STAGE else plan["total_days"]-plan["italy_days"]
-        organized=sum(by_id[r["id"]]["organized"] for r in rows)
+        organized=sum(e["timing"]["organized"] for e in entries)
         st.markdown("##### "+LABELS_STAGE[stage])
-        st.caption(f"{days} dias · {len(rows)} incluídos · {organized} organizados"+
+        st.caption(f"{days} dias · {len(entries)} incluídos · {organized} organizados"+
                    (" · Base: "+_workspace_base(plan) if stage==FRANCE_STAGE else ""))
         if stage==ITALY_STAGE:
             from ita04_stage_navigation import open_italian_task
             st.button("Revisar proposta italiana" if plan.get("italy_proposal") else "Configurar lua de mel",
                       key="flow_workspace_italy",on_click=open_italian_task,
                       args=(st.session_state,"Configurar lua de mel"))
-        if not rows:
+        if not entries:
             st.info("Nenhum destino incluído nesta etapa.")
             if stage==FRANCE_STAGE:
                 st.button("Explorar destinos",key="flow_workspace_empty_france",on_click=_discover)
-        q=st.text_input("Buscar destino nesta etapa",key="flow_journey_workspace_search_"+stage) if len(rows)>8 else ""
-        visible=[r for r in rows if q.casefold() in r["name"].casefold()]
+        q=st.text_input("Buscar destino nesta etapa",key="flow_journey_workspace_search_"+stage) if len(entries)>8 else ""
+        visible=[e for e in entries if q.casefold() in e["row"]["name"].casefold()]
         limit=st.session_state.get("flow_journey_workspace_limit_"+stage,8)
         focus=st.session_state.get("flow_journey_workspace_edit")
-        visible.sort(key=lambda r:r["id"]!=focus)
-        for row in visible[:limit]:
-            key=row["id"]
-            timing=by_id[key]
-            place=places.get(key,{})
-            photo_place={**primary_places.get(key,{}),**place}
-            if not photo_place.get("photo"):
-                photo_place["photo"]=primary_places.get(key,{}).get("photo")
-            choice=get_choice(catalog,key)
-            names={a["id"]:a["name"] for a in choice["attractions"]}
-            with st.container(border=True,key="flow_workspace_card_"+key):
-                # Management first; the licensed photo stays available in details.
-                with st.container(gap="xxsmall"):
-                    st.markdown("**"+row["name"]+"**")
-                    st.caption((timing["country"] or ("Itália" if stage==ITALY_STAGE else "País a verificar"))+
-                               " · "+("Organizado" if timing["organized"] else "A organizar"))
-                    st.write(" · ".join(names.get(a,a) for a in row["attractions"]) or "Atrações a escolher")
-                    if timing["individual_period"]:
-                        st.caption("Período individual: "+_period_label(timing["individual_period"]))
-                    if timing["individual_dates"]:
-                        st.caption("Data individual: "+", ".join(timing["individual_dates"]))
-                    if timing["group_name"]:
-                        st.caption("Viagem: "+timing["group_name"])
-                    if timing["group_period"]:
-                        st.caption("Período da viagem: "+_period_label(timing["group_period"]))
-                    if timing["group_dates"]:
-                        dates=timing["group_dates"]
-                        st.caption("Intervalo da viagem: "+dates[0]+" a "+dates[-1])
-                    if not timing["individual_dates"]:
-                        st.caption("Dia individual a definir")
-                    a,b=st.columns(2)
-                    a.button("Editar passeio",key="flow_workspace_edit_"+key,on_click=_workspace_edit,args=(key,),width="stretch")
-                    b.button("Organizar",key="flow_workspace_organize_"+key,on_click=_workspace_organize,args=(key,stage),width="stretch")
-                with st.expander("Foto e fonte · "+row["name"],expanded=False):
-                    _workspace_photo(key,row["name"],photo_place)
-                if st.checkbox("Consultar logística e custos",key="flow_journey_workspace_logistics_"+key):
-                    from attractions_model import load_base_routes
-                    from ux47_destination_card_model import destination_card_view
-                    try:
-                        routes=load_base_routes() if stage==FRANCE_STAGE else None
-                        details=destination_card_view(plan,catalog,routes,row)
-                        st.caption(details["transport"])
-                        st.caption(details["cost"])
-                        st.caption(details["data_basis"])
-                        if stage==ITALY_STAGE:
-                            from itinerary_flow_ui import _navigate
-                            st.button("Consultar proposta e logística da Itália",
-                                      key="flow_workspace_italy_research_"+key,
-                                      on_click=_navigate,args=("Meu roteiro","Itália"))
-                    except (ValueError,KeyError):
-                        st.caption("Referências de logística ou custos ainda indisponíveis.")
+        # Do not reorder a chronological agenda when an editor is opened.
+        shown=visible[:limit]
+        if focus and not any(e["row"]["id"]==focus for e in shown):
+            shown=[e for i,e in enumerate(visible) if i<limit or e["row"]["id"]==focus]
+        previous=None
+        with st.container(gap="xxsmall",key="flow_review_agenda_"+stage):
+            for entry in shown:
+                row,timing=entry["row"],entry["timing"]
+                key=row["id"]
+                if entry["group_key"]!=previous and entry["heading"]:
+                    st.markdown("**"+_period_label(entry["heading"])+"**")
+                previous=entry["group_key"]
+                place=places.get(key,{})
+                photo_place={**primary_places.get(key,{}),**place}
+                if not photo_place.get("photo"):
+                    photo_place["photo"]=primary_places.get(key,{}).get("photo")
+                choice=get_choice(catalog,key)
+                names={a["id"]:a["name"] for a in choice["attractions"]}
+                with st.container(gap="xxsmall",key="flow_review_line_"+key):
+                    day,content=st.columns([1,5],gap="small",vertical_alignment="top")
+                    day.markdown("**"+entry["day"]+"**")
+                    with content:
+                        with st.container(horizontal=True,gap="xxsmall",vertical_alignment="center",key="flow_review_actions_"+key):
+                            with st.container(width="content",key="flow_review_name_"+key):
+                                st.markdown("**"+row["name"]+"**")
+                            st.button(entry["action"],key="flow_workspace_organize_"+key,
+                                      on_click=_workspace_organize,args=(key,stage),
+                                      kwargs={"date_mode":entry["action"]!="Organizar"},width="content")
+                            with st.popover("Detalhes",key="flow_review_details_"+key):
+                                st.button("Editar passeio",key="flow_workspace_edit_"+key,
+                                          on_click=_workspace_edit,args=(key,))
+                                if timing["individual_period"] and stage!=ITALY_STAGE:
+                                    st.caption("Período individual: "+_period_label(timing["individual_period"]))
+                                st.caption(timing["country"] or ("Itália" if stage==ITALY_STAGE else "País a verificar"))
+                                if st.checkbox("Foto e fonte",key="flow_journey_workspace_photo_"+key):
+                                    _workspace_photo(key,row["name"],photo_place)
+                                if st.checkbox("Logística e custos",key="flow_journey_workspace_logistics_"+key):
+                                    from attractions_model import load_base_routes
+                                    from ux47_destination_card_model import destination_card_view
+                                    try:
+                                        routes=load_base_routes() if stage==FRANCE_STAGE else None
+                                        details=destination_card_view(plan,catalog,routes,row)
+                                        st.caption(details["transport"])
+                                        st.caption(details["cost"])
+                                        st.caption(details["data_basis"])
+                                        if stage==ITALY_STAGE:
+                                            st.button("Consultar proposta e logística da Itália",
+                                                      key="flow_workspace_italy_research_"+key,
+                                                      on_click=_navigate,args=("Meu roteiro","Itália"))
+                                    except (ValueError,KeyError):
+                                        st.caption("Referências de logística ou custos ainda indisponíveis.")
+                        with st.container(key="flow_review_experiences_"+key):
+                            st.markdown(" · ".join(names.get(a,a) for a in row["attractions"]) or "Atrações a escolher")
                 if focus==key:
                     _edit_destination(row,catalog,force_expanded=True)
                     st.button("Cancelar edição",key="flow_workspace_cancel_"+key,on_click=_workspace_cancel_edit)
@@ -372,13 +380,25 @@ def _workspace_cards(plan,catalog,view):
                       on_click=lambda s=stage:st.session_state.update(
                           {"flow_journey_workspace_limit_"+s:st.session_state.get("flow_journey_workspace_limit_"+s,8)+8}))
         if visible:
-            st.caption(f"Exibindo {min(len(visible),limit)} de {len(visible)} destinos")
+            st.caption(f"Exibindo {len(shown)} de {len(visible)} destinos")
+        elif q:
+            st.caption("Nenhum destino encontrado com esse filtro.")
 
 
 def render_review(plan,catalog,view,*,global_continuity=False):
     from continuity_ui import render_primary_private_save,render_continuity_panel
     st.markdown("#### Revisar e salvar meu rascunho")
     st.caption(f'{plan["italy_days"]} dias de lua de mel · {plan["total_days"]-plan["italy_days"]} dias de temporada europeia · Base oficial de referência: {_workspace_base(plan)}. Nenhuma reserva confirmada.')
+    if not global_continuity:
+        render_primary_private_save(plan,catalog,compact=True,save_label="Salvar rascunho")
+    else:
+        from continuity_ui import resolve_private_status, _private_store
+        status=resolve_private_status(plan,catalog,store_available=_private_store() is not None)
+        if status["saved"]:
+            st.success("Rascunho salvo · confirmado pelo servidor")
+        else:
+            st.caption(status["label"]+" · "+status["hint"]+
+                       (" Use Salvar minha viagem no painel Minha viagem." if status["can_save"] else ""))
     if not view["rows"]:
         st.info("Nenhum destino incluído. Você pode manter sua lista de desejos sem inventar passeios.")
     _workspace_cards(plan,catalog,view)
@@ -397,8 +417,6 @@ def render_review(plan,catalog,view,*,global_continuity=False):
                "Salvar registra decisões, não confirma reservas.")
     # Finishing a useful draft does not require selecting days or opening
     # research assistants. Keep the canonical cloud save in the primary path.
-    if not global_continuity:
-        render_primary_private_save(plan,catalog)
     st.button("Organizar períodos e datas (opcional)",key="flow_journey_review_organize",
               on_click=_show,args=("organize",),disabled=not bool(view["rows"]))
     # The existing recovery panel is itself an expander. Keep it at the same
