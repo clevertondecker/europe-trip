@@ -1,0 +1,29 @@
+name: DATA63 priority rail corridor research
+on:
+  push:
+    branches: [data63-priority-base-connectivity]
+    paths:
+      - '.github/workflows/data63-corridor-research.yml'
+      - 'tools/data63_priority_scan.py'
+      - 'docs/audits/data63_priority_plan.json'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss, germany_regional, germany_long]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data63_priority_scan --feed ${{ matrix.feed }} --output data63-${{ matrix.feed }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data63-${{ matrix.feed }}
+          path: data63-${{ matrix.feed }}.json
+          if-no-files-found: error
