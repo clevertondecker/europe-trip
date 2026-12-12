@@ -1,0 +1,28 @@
+name: DATA63 missing corridor edges
+on:
+  push:
+    branches: [data63-priority-base-connectivity]
+    paths:
+      - '.github/workflows/data63-corridor-supplement.yml'
+      - 'tools/data63_corridor_supplement.py'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss, germany_regional, germany_long]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.data63_corridor_supplement --feed ${{ matrix.feed }} --output data63-supplement-${{ matrix.feed }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data63-supplement-${{ matrix.feed }}
+          path: data63-supplement-${{ matrix.feed }}.json
+          if-no-files-found: error

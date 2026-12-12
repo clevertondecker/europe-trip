@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "extracts": [
+    {
+      "feed": "sncf",
+      "artifact_id": 16617633454,
+      "run_id": 48977615764,
+      "zip_sha256": "e628954716a5fe267a2407dead81a2b6e2b16951aa48d583d03dbfaa392d972c",
+      "feed_sha256": "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
+      "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "service_date": "2026-12-20",
+      "candidates": 9,
+      "segments": 480
+    },
+    {
+      "feed": "swiss",
+      "artifact_id": 16617514148,
+      "run_id": 48977615764,
+      "zip_sha256": "dfd0cfd71b8639de4b57e4d59a88173a793263aa370c5aa8aabc01d475575081",
+      "feed_sha256": "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736",
+      "source_url": "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
+      "service_date": "2026-12-20",
+      "candidates": 4,
+      "segments": 559
+    },
+    {
+      "feed": "germany_regional",
+      "artifact_id": 16617674223,
+      "run_id": 48977615764,
+      "zip_sha256": "776d7c7d42f07dc9640e6b0353e981faafe26562e92e0c1f7bfa80baa932f8bc",
+      "feed_sha256": "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
+      "source_url": "https://mobilitydatabase.org/feeds/gtfs/mdb-1089",
+      "service_date": "2026-12-20",
+      "candidates": 0,
+      "segments": 229
+    },
+    {
+      "feed": "germany_long",
+      "artifact_id": 16618355682,
+      "run_id": 48977615764,
+      "zip_sha256": "beb8df4c8dd89c26760784eb344404c4c3219c516e93b78fa4cd18984ca89002",
+      "feed_sha256": "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
+      "source_url": "https://mobilitydatabase.org/feeds/gtfs/mdb-768",
+      "service_date": "2026-12-20",
+      "candidates": 0,
+      "segments": 115
+    }
+  ],
+  "backup": {
+    "filename": "DATA63-initial-evidence-backup.zip",
+    "sha256": "b0cde56c78ccfca9237e931d2159db78d1a9cebb6d1c44f3d03b4d04429a39ed"
+  }
+}
