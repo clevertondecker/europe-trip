@@ -260,7 +260,15 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
                 start=date.fromisoformat(signature[3])
                 lunch_dates=tuple((start+timedelta(days=i)).isoformat()
                                   for i in range(max(2,signature[4]+1)))
+        regular_context=[]
+        if not local and dest not in shared_destinations:
+            for direction,pair in (("outbound",(base,dest)),("inbound",(dest,base))):
+                for ref in regular.get(pair,[]):
+                    regular_context.append({**ref,"direction":direction,
+                        "included_in_budget":bool(chosen[direction] and
+                            all(chosen[direction].get(k)==v for k,v in ref.items()))})
         decisions[dest]={"lunch_dates":lunch_dates,"lunch_group_window":lunch_group_window,
+                         "regular_direction_context":tuple(regular_context),
                          "grouping_unresolved":grouped,"dates_incompatible":incompatible_dates,"direction_reasons":reasons,
                          "direction_days":dict(zip(("outbound","inbound"),days)),
                          "direction_origins":{k:v["decision_origin"] if v else "unknown" for k,v in chosen.items()},

@@ -220,6 +220,9 @@ class Fin10GroupFinancialTests(unittest.TestCase):
         direct=self.project()
         self.assertFalse(any(r.get("reference",{}).get("basis")=="observed_regular"
                              for r in direct["breakdown"]))
+        context=direct["destination_details"]["interlaken"]["financial_selection"]["regular_direction_context"]
+        self.assertEqual(len(context),2)
+        self.assertFalse(any(r["included_in_budget"] for r in context))
         # A scheduled single destination has a real occurrence in either direction.
         plan={**self.plan,"assignments":{"2027-10-09":"interlaken"}}
         report=self.project(plan=plan)
@@ -229,6 +232,8 @@ class Fin10GroupFinancialTests(unittest.TestCase):
         self.assertEqual(len(legs),1)
         self.assertEqual(legs[0]["direction"],"outbound")
         self.assertEqual(D(str(legs[0]["amount_brl"])),D("1121.80"))
+        context=report["destination_details"]["interlaken"]["financial_selection"]["regular_direction_context"]
+        self.assertEqual([r["direction"] for r in context if r["included_in_budget"]],["outbound"])
 
     def test_independent_editorial_order_does_not_change_scope(self):
         self.plan["assignments"]={"2027-10-09":"lauterbrunnen","2027-10-10":"wengen"}
