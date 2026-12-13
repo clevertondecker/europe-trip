@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "tariffs": [
+    {
+      "id": "selestat:pap-208002658",
+      "base_id": "selestat",
+      "name": "PAP 208002658",
+      "source_url": "https://www.papvacances.fr/annonce/location-gite-selestat-67600-r208002658",
+      "checked_at": "2026-12-12",
+      "bands": [
+        {
+          "start": "2027-08-28",
+          "end": "2027-11-28",
+          "weekly_eur": 440,
+          "nightly_eur": 125,
+          "min_nights": 3
+        }
+      ],
+      "cleaning_eur": 45,
+      "tax_per_person_night_eur": 1.1,
+      "deposit_eur": 100,
+      "limitations": "A página também contém condições de 2023: aquecimento em estação fria EUR 6/noite ou 35/semana, sem vigência 2027 comprovada; não somado. Serviço, vigência do tributo por categoria e permanência contínua a confirmar. Adiantamento anunciado de EUR 100 não reembolsável no texto antigo não é caução adicional."
+    },
+    {
+      "id": "colmar:pap-208701124",
+      "base_id": "colmar",
+      "name": "PAP 208701124",
+      "source_url": "https://www.papvacances.fr/annonce/location-gite-colmar-68000-r208701124",
+      "checked_at": "2026-12-12",
+      "bands": [
+        {
+          "start": "2027-07-03",
+          "end": "2027-09-25",
+          "weekly_eur": 700,
+          "nightly_eur": 100,
+          "min_nights": 7
+        },
+        {
+          "start": "2027-09-25",
+          "end": "2027-11-20",
+          "weekly_eur": 490,
+          "nightly_eur": 80,
+          "min_nights": 3
+        }
+      ],
+      "cleaning_eur": 0,
+      "tax_per_person_night_eur": 1.85,
+      "deposit_eur": null,
+      "limitations": "Limpeza e enxoval anunciados incluídos; caução, aquecimento, serviço, vigência do tributo por categoria e permanência a confirmar."
+    },
+    {
+      "id": "haguenau:pap-209403708",
+      "base_id": "haguenau",
+      "name": "PAP 209403708 — possível alias Chez Xavier",
+      "source_url": "https://www.papvacances.fr/annonce/location-appartement-haguenau-67500-r209403708",
+      "checked_at": "2026-12-12",
+      "bands": [
+        {
+          "start": "2027-01-01",
+          "end": "2027-12-31",
+          "weekly_eur": 294,
+          "nightly_eur": 42,
+          "min_nights": 3
+        }
+      ],
+      "duration_pricing": {
+        "weekly_totals_eur": [
+          294,
+          500,
+          650,
+          820
+        ],
+        "extra_week_eur": 205,
+        "max_months": 3
+      },
+      "cleaning_eur": 40,
+      "tax_per_person_night_eur": 3,
+      "deposit_eur": 400,
+      "limitations": "Anúncio publicado 10/05/2025–02/01/2028; projeção restrita a 2027. Contas e Wi-Fi anunciados incluídos; adicional de aquecimento EUR 40/mês novembro–março, cobrança fracionada não informada. Quarto/cama adicional EUR 40/semana se utilizado; jardim/terraço compartilhados, privacidade interna, dois postos e disponibilidade a confirmar. Provável mesma unidade Chez Xavier; não contar como segunda amostra nem adotar automaticamente."
+    }
+  ],
+  "planning_alternatives": [
+    {
+      "base_id": "selestat",
+      "id": "patissier-momo",
+      "source_url": "https://www.le-gite-du-patissier.fr/tarifs/",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 400,
+      "nightly_eur": 75,
+      "cleaning_eur": 40,
+      "tax_person_night_eur": 1.76,
+      "heating_cold_night_eur": 4,
+      "other_eur": 18,
+      "deposit_eur": 300,
+      "limitations": "Tabela desde janeiro 2026; novembro EUR380, usa EUR400 para toda janela como aproximação prudente. Sábados e dois postos a confirmar; enxoval de um casal."
+    },
+    {
+      "base_id": "selestat",
+      "id": "patissier-nenette",
+      "source_url": "https://www.le-gite-du-patissier.fr/tarifs/",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 510,
+      "nightly_eur": 100,
+      "cleaning_eur": 40,
+      "tax_person_night_eur": 1.76,
+      "heating_cold_night_eur": 4,
+      "other_eur": 18,
+      "deposit_eur": 300,
+      "limitations": "Tabela desde janeiro 2026; novembro EUR490, usa EUR510; imóvel distinto do Momo, mesmo operador. Sábados e postos a confirmar."
+    },
+    {
+      "base_id": "colmar",
+      "id": "bas-schwendi",
+      "source_url": "https://www.gitescolmar.com/fran%C3%A7ais/g%C3%AEte-bas-schwendi/",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 600,
+      "nightly_eur": 95,
+      "cleaning_eur": null,
+      "tax_person_night_eur": null,
+      "heating_cold_night_eur": null,
+      "other_eur": null,
+      "deposit_eur": null,
+      "limitations": "33 m², quarto separado, cozinha, banheiro, Wi-Fi, lavadora. Terraço comum opcional. Ano, encargos e estadia longa a confirmar."
+    },
+    {
+      "base_id": "colmar",
+      "id": "haut-schwendi",
+      "source_url": "https://www.gitescolmar.com/fran%C3%A7ais/g%C3%AEte-haut-schwendi-1/",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 600,
+      "nightly_eur": 95,
+      "cleaning_eur": null,
+      "tax_person_night_eur": null,
+      "heating_cold_night_eur": null,
+      "other_eur": null,
+      "deposit_eur": null,
+      "limitations": "38 m², quarto separado, cozinha, banheiro, Wi-Fi, lavadora. Unidade distinta, mesmo operador; ano, encargos e estadia longa a confirmar."
+    },
+    {
+      "base_id": "mulhouse",
+      "id": "loft-musiciens",
+      "source_url": "https://beatricefauroux.wixsite.com/gite-loft-mulhouse/tarifs",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 700,
+      "nightly_eur": 100,
+      "cleaning_eur": null,
+      "tax_person_night_eur": null,
+      "heating_cold_night_eur": 0,
+      "other_eur": null,
+      "deposit_eur": 300,
+      "limitations": "EUR2100/mês anunciado, hipótese de cobrança de meses completos (ou semanas se menor). Apartamento 4 estrelas, cozinha, lavadora, Wi-Fi e contas em uso normal incluídos. Casal usa um quarto; outros quartos têm suplemento. Ano, duração, dois postos, limpeza e tributo a confirmar.",
+      "monthly_eur": 2100
+    },
+    {
+      "base_id": "metz",
+      "id": "cocon-blanc",
+      "source_url": "https://www.mosl.fr/fr/decouvrir-la-moselle/destination/dormir/f838175602_le-cocon-blanc-metz",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 525,
+      "nightly_eur": 95,
+      "cleaning_eur": null,
+      "tax_person_night_eur": null,
+      "heating_cold_night_eur": null,
+      "other_eur": null,
+      "deposit_eur": 300,
+      "limitations": "48 m², dois quartos para casal, Wi-Fi, roupa de cama e lavadora, 450 m da estação. Faixa publicada EUR385–525/semana; extremo alto como substituição, sem data de tarifa ou duração garantida. Encargos de consumo não comprovados nesta ficha."
+    },
+    {
+      "base_id": "metz",
+      "id": "jardins-piscine",
+      "source_url": "https://metzresidence.com/les-gites/",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 475,
+      "nightly_eur": 85,
+      "cleaning_eur": null,
+      "tax_person_night_eur": null,
+      "heating_cold_night_eur": 0,
+      "other_eur": null,
+      "deposit_eur": null,
+      "limitations": "45 m², quarto separado, banheiro privativo, cozinha, Wi-Fi e contas incluídas; jardim/piscina de uso comum. Pontos médios de EUR400–550/semana e EUR60–110/noite, ano e duração não informados."
+    },
+    {
+      "base_id": "strasbourg",
+      "id": "pied-du-dome",
+      "source_url": "https://www.visitstrasbourg.fr/fiche-sit/F223009054_meuble-au-pied-du-dome-2-pieces-strasbourg/",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 450,
+      "nightly_eur": 95,
+      "cleaning_eur": null,
+      "tax_person_night_eur": null,
+      "heating_cold_night_eur": null,
+      "other_eur": null,
+      "deposit_eur": null,
+      "limitations": "Dois cômodos, quarto separado, cozinha compacta, banheiro, Wi-Fi, lavadora e enxoval incluído, 1 km da estação. Tarifa sem ano indicado; dois postos e disponibilidade a confirmar."
+    },
+    {
+      "base_id": "strasbourg",
+      "id": "saint-fiacre",
+      "source_url": "https://www.citybreaklesaintfiacre.fr/tarifs/",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 659,
+      "nightly_eur": null,
+      "cleaning_eur": null,
+      "tax_person_night_eur": 1.1,
+      "heating_cold_night_eur": null,
+      "other_eur": null,
+      "deposit_eur": null,
+      "limitations": "Tabela 2026: EUR535–659/semana no outono; usa EUR659 como estresse de substituição, sem inferir diária. Semana sábado–sábado; outra duração sob consulta. Apartamento privativo; encargos e dois postos a confirmar."
+    }
+  ]
+}

@@ -281,6 +281,36 @@ def render_financial_dashboard(report, plan, view, *, reference_view=None, durab
     _render_primary_priority(report,view)
     if report.get("projection_mode")=="grounded":
         st.caption("Parcelas automáticas, adoções e provisões coexistem apenas quando não se sobrepõem. Valores sem evidência ficam a pesquisar; um subtotal menor não comprova economia.")
+    if report.get("projection_mode")=="grounded":
+        from financial_dashboard_model import planning_reserve_summary
+        try:
+            envelope=planning_reserve_summary(report,plan)
+        except (OSError,ValueError,KeyError,TypeError,ArithmeticError):
+            envelope=None
+        if envelope:
+            with st.expander("Quanto reservar para a viagem?",expanded=False):
+                st.caption("Envelope indicativo, derivado do ledger; não é teto nem despesa adicional. "
+                           "As faixas alteram apenas o planejamento de caixa.")
+                for label,key in (("Custo econômico indicativo","economy_brl"),
+                                  ("Custo provável indicativo","likely_brl"),
+                                  ("Custo conservador parcial","conservative_brl"),
+                                  ("Reserva financeira indicativa","recommended_brl"),
+                                  ("Caução reembolsável separada","deposit_brl"),
+                                  ("Caixa com caução conhecida","cash_with_known_deposit_brl")):
+                    value=envelope[key]
+                    st.write(label+": "+("A pesquisar" if value is None else money_brl(value)))
+                st.caption("Subtotal canônico com reservas já incluídas: "+money_brl(envelope["ledger_total_brl"])+
+                           " · Complemento provisório de passeios: "+money_brl(envelope["pending_outings_provision_brl"])+
+                           " · Reserva geral: "+money_brl(envelope["general_reserve_brl"])+
+                           " · Margem italiana restante: "+money_brl(envelope["italy_margin_remaining_brl"])+
+                           " · Risco de alocação de taxas: "+money_brl(envelope["tax_allocation_risk_brl"]))
+                if envelope["italy"]:
+                    italy=envelope["italy"]
+                    st.caption("Hospedagem italiana (com tributos conhecidos): "+
+                               " / ".join(money_brl(italy[k]) for k in ("economy_brl","likely_brl","conservative_brl"))+
+                               " · "+italy["limitations"])
+                for issue in envelope["issues"]:
+                    st.caption(issue)
     _render_decision_cards(report,plan,view,reference_view)
     _render_compact_priorities(report,view)
     with st.expander("As duas etapas da viagem"):

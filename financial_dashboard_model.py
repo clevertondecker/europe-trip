@@ -155,7 +155,8 @@ def _insights(report, groups):
                 "Consulte Cotações para a cidade e período deste relatório.")
         elif "Provisão" in rent_state:
             add("housing", 2, "Validar a moradia",
-                "O aluguel ainda inclui provisão de referência; taxas e condições podem mudar o valor." + deposit_note,
+                "O aluguel ainda inclui provisão de referência, não uma cotação da cidade para estas datas; "
+                "o valor pode subestimar a despesa real. Taxas e condições também precisam ser confirmadas." + deposit_note,
                 "Consulte Cotações para a cidade e período deste relatório.")
         else:
             expense_pending = conditions or housing["missing"] or any(
@@ -204,3 +205,83 @@ def _insights(report, groups):
             "Compare itinerários completos; revise Variação em voos (R$) em Alterações adicionais às outras verbas.")
 
     return tuple(item[4] for item in sorted(items)[:4])
+
+
+def planning_reserve_summary(report,plan):
+    """Complementary cash envelope from the same reconciled ledger.
+    
+    Existing reserve is excluded from expenses then included once. Italy
+    contingency absorbs its lodging upside before adding any extra. A missing
+    outing price never becomes zero: use the inherited outing allowance as
+    a provisional floor, reduced by already priced outings.
+    """
+    if report.get("projection_mode")!="grounded" or not report.get("available") or not report.get("rows"):
+        return None
+    rows={r["key"]:r for r in report["rows"]}
+    base_total=money_delta(report["partial_total_brl"])
+    general_reserve=money_delta(report["reserve_brl"])
+    italy_margin=money_delta(report.get("italy_contingency_brl",0))
+    likely=base_total-general_reserve-italy_margin
+    pending_outings=ZERO
+    if report.get("pending") or not report.get("destination_ids"):
+        pending_outings=max(ZERO,money_delta(report.get("removed_outing_amount_brl",0))-
+                            money_delta(report.get("known_outings_brl") or 0))
+    likely+=pending_outings
+    issues=[]
+    housing=None
+    rent=rows.get("rent",{})
+    if rent.get("decision_origin")=="automatic" and rent.get("amount_brl") is not None:
+        from stay_financial_projection import housing_planning_summary
+        from rec08_economic_comparison_model import housing_window
+        from base_research_expanded_model import load_research
+        from data26a_housing_evidence_model import project_housing_evidence
+        from rec06_base_research_model import load_rec06
+        from housing_finance_model import housing_finance_options
+        window=housing_window(plan)
+        research=load_research(include_candidates=True)
+        evidence=project_housing_evidence(research=research)
+        ref=housing_planning_summary(plan["base_city"],window,
+            housing_finance_options(window,research,evidence,load_rec06()),evidence,report["fx_eur"],report["fx_chf"])
+        gross=sum((money_delta(rows[k]["amount_brl"]) for k in ("rent","housing_fees","utilities")
+                   if k in rows and rows[k]["amount_brl"] is not None),ZERO)
+        # Do not attach a fresh public estimate to an edited or stale ledger.
+        if ref and ref["expense_brl"]==gross and ref.get("band_brl"):
+            housing=ref
+    if not housing:
+        issues.append("Moradia: sem faixa automática reconciliada; manter escolha manual ou investigar fallback histórico.")
+    elif not housing["rent_dispersion_supported"]:
+        issues.append("Moradia: faixa de encargos não cobre indisponibilidade do imóvel.")
+    from italy_financial_projection import italy_lodging_planning_summary
+    italy=italy_lodging_planning_summary(report,plan)
+    if not italy or italy["missing_ranges"]:
+        issues.append("Itália: faixa de hospedagem incompleta ou escolha manual; não presumir custo zero.")
+    else:
+        issues.append("Itália: alternativas limitadas, reajustes e encargos ainda possíveis.")
+    housing_up=max(ZERO,housing["band_brl"]["conservative"]-housing["expense_brl"]) if housing else ZERO
+    housing_down=max(ZERO,housing["expense_brl"]-housing["band_brl"]["economy"]) if housing else ZERO
+    italy_up=max(ZERO,italy["conservative_brl"]-italy["likely_brl"]) if italy else ZERO
+    italy_down=max(ZERO,italy["likely_brl"]-italy["economy_brl"]) if italy else ZERO
+    # Historical general fees are not decomposed. Restore the provisional
+    # tourism-tax allocation only in the stress envelope, not the ledger.
+    credit=rows.get("covered_fees",{})
+    credit_risk=(max(ZERO,-money_delta(credit["amount_brl"]))
+                 if credit.get("origin")=="Conciliação de planejamento" and credit.get("amount_brl") is not None else ZERO)
+    conservative=likely+housing_up+italy_up+credit_risk
+    recommended=conservative+general_reserve+max(ZERO,italy_margin-italy_up)
+    deposit=report.get("deposit_brl")
+    if housing and housing["conservative_deposit_brl"] is not None:
+        deposit=max(money_delta(deposit or 0),housing["conservative_deposit_brl"])
+    if deposit is None:
+        issues.append("Caução: valor desconhecido, disponibilidade de caixa ainda a confirmar.")
+    if pending_outings:
+        issues.append("Passeios: complemento da provisão histórica, não preço dos trechos pendentes.")
+    issues.append("Câmbio: valores na hipótese atual; simule EUR e CHF mais altos na tela de Simulações. "
+                  "Passagens, pernoites, última milha e despesas sem preço podem elevar o total.")
+    return {"ledger_total_brl":base_total,"economy_brl":max(ZERO,likely-housing_down-italy_down),
+            "likely_brl":likely,"conservative_brl":conservative,
+            "recommended_brl":recommended,"deposit_brl":deposit,
+            "cash_with_known_deposit_brl":recommended+money_delta(deposit) if deposit is not None else None,
+            "pending_outings_provision_brl":pending_outings,"general_reserve_brl":general_reserve,
+            "italy_margin_remaining_brl":max(ZERO,italy_margin-italy_up),
+            "tax_allocation_risk_brl":credit_risk,"housing":housing,"italy":italy,
+            "issues":issues,"complete":False}

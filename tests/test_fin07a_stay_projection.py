@@ -46,7 +46,7 @@ class StayProjectionTests(unittest.TestCase):
             self.assertEqual(result["scope"]["base_id"],base)
             self.assertEqual(result["components"]["groceries"]["amount_brl"],5567.37)
             self.assertEqual(result["components"]["transport"]["coverage"],"partial")
-            self.assertIsNone(result["components"]["housing_fees"]["amount_brl"])
+            self.assertGreater(result["components"]["housing_fees"]["amount_brl"],0)
         foreign=researched_stay_estimate({**self.plan,"base_city":"freiburg"},6.3,7.1)
         self.assertIsNone(foreign["components"]["groceries"]["amount_brl"])
         self.assertNotIn("groceries",foreign["historical_fallback"])
@@ -116,16 +116,16 @@ class StayProjectionTests(unittest.TestCase):
             rent,fees,utilities,deposit=_housing(p,housing_window(p),6.3,7.1)
             self.assertEqual(rent["amount_brl"],12600)
             self.assertEqual(utilities["amount_brl"],126)
-            self.assertIsNone(fees["amount_brl"])
-            self.assertIn("cleaning_fee",fees["reason"])
+            self.assertEqual(fees["amount_brl"],1134)
+            self.assertIn("cleaning_fee",[p["unit"] for p in fees["provenance"]])
             self.assertEqual(deposit["amount_brl"],3150)
             report=current_itinerary_projection(self.data,False,p,use_researched_stay=True,eur_fx=6.3)
         ledger={x["key"]:x for x in report["rows"]}
         self.assertEqual(ledger["rent"]["amount_brl"],Decimal("12600"))
         self.assertEqual(ledger["utilities"]["amount_brl"],Decimal("126"))
-        self.assertIsNone(ledger["housing_fees"]["amount_brl"])
+        self.assertEqual(ledger["housing_fees"]["amount_brl"],Decimal("1134"))
         self.assertEqual(report["deposit_brl"],Decimal("3150"))
-        self.assertNotIn("covered_fees",ledger)
+        self.assertEqual(ledger["covered_fees"]["amount_brl"],Decimal("-189.00"))
         self.assertEqual(sum(x["amount_brl"] for x in ledger.values() if x["amount_brl"] is not None),
                          report["partial_total_brl"])
 
@@ -138,7 +138,11 @@ from data_model import load_data
 from trip_plan_model import new_plan
 data=load_data()
 plan=new_plan(base="metz")
-basis,kw=itinerary_projection_inputs(data,False,plan,use_researched_stay=True)
+from unittest.mock import patch
+from stay_financial_projection import _unknown
+unknown=_unknown("Encargos sem evidência na fixture")
+with patch("stay_financial_projection._housing",return_value=(unknown,unknown,unknown,None)):
+    basis,kw=itinerary_projection_inputs(data,False,plan,use_researched_stay=True)
 render_route_budget(data,False,plan,result=basis,composition=kw["composition"],target=70000)
 """
         app=AppTest.from_string(script,default_timeout=120).run()

@@ -1,7 +1,7 @@
 """FIN02 read-only adapters; pricing and booking evidence retain original scope."""
-from datetime import date
+from datetime import date, timedelta
 from hashlib import sha256
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from math import isfinite
 import json
 
@@ -440,3 +440,371 @@ def housing_reconciliation_limit(hypothesis, tax_provision_brl):
     if tax_provision_brl is None:
         return 0.
     return max(0.,min(float(tax_provision_brl),hypothesis["reconcilable_fee_brl"]))
+
+
+# FIN08: published seasonal tariff context, never an adoptable FIN02 offer.
+def load_seasonal_housing_tariffs():
+    from pathlib import Path
+    from evidence_validation import is_https_url, parse_iso_date
+    payload=json.loads((Path(__file__).resolve().parent/"data"/"housing_seasonal_tariffs_2027.json").read_text(encoding="utf-8"))
+    if set(payload)-{"planning_alternatives"}!={"schema_version","tariffs"} or payload["schema_version"]!=1:
+        raise ValueError("Catálogo sazonal incompatível")
+    seen=set()
+    for row in payload["tariffs"]:
+        if (set(row)-{"duration_pricing"}!={"id","base_id","name","source_url","checked_at","bands","cleaning_eur",
+                       "tax_per_person_night_eur","deposit_eur","limitations"}
+                or row["id"] in seen or not row["id"].startswith(row["base_id"]+":")
+                or not is_https_url(row["source_url"]) or not row["limitations"] or not row["bands"]):
+            raise ValueError("Referência sazonal inválida")
+        seen.add(row["id"])
+        checked=parse_iso_date(row["checked_at"])
+        last=None
+        for band in row["bands"]:
+            a,b=map(parse_iso_date,(band["start"],band["end"]))
+            if (set(band)!={"start","end","weekly_eur","nightly_eur","min_nights"}
+                    or a.year!=2027 or b.year!=2027 or checked>a or a>=b or last and a<last
+                    or type(band["min_nights"]) is not int or band["min_nights"]<1
+                    or any(type(band[k]) not in (int,float) or not isfinite(band[k]) or band[k]<=0
+                           for k in ("weekly_eur","nightly_eur"))):
+                raise ValueError("Faixa sazonal inválida")
+            last=b
+        duration=row.get("duration_pricing")
+        if duration is not None:
+            if (not isinstance(duration,dict) or set(duration)!={"weekly_totals_eur","extra_week_eur","max_months"}
+                    or not isinstance(duration["weekly_totals_eur"],list)
+                    or len(duration["weekly_totals_eur"])!=4
+                    or any(type(v) not in (int,float) or not isfinite(v) or v<=0
+                           for v in [*duration["weekly_totals_eur"],duration["extra_week_eur"]])
+                    or sorted(duration["weekly_totals_eur"])!=duration["weekly_totals_eur"]
+                    or type(duration["max_months"]) is not int or not 1<=duration["max_months"]<=12):
+                raise ValueError("Tarifa por duração inválida")
+        for k in ("cleaning_eur","tax_per_person_night_eur","deposit_eur"):
+            v=row[k]
+            if v is None and k=="deposit_eur":
+                continue
+            if type(v) not in (int,float) or not isfinite(v) or v<0:
+                raise ValueError("Encargo sazonal inválido")
+    return payload["tariffs"]
+
+
+def _replacement_housing_context(base,window):
+    """Documentary substitution stress, not a comparable monthly sample."""
+    from pathlib import Path
+    payload=json.loads((Path(__file__).resolve().parent/"data"/"housing_seasonal_tariffs_2027.json").read_text(encoding="utf-8"))
+    start=date.fromisoformat(window["checkin"])
+    nights=window["nights"]
+    months={(start+timedelta(days=i)).month for i in range(nights)}
+    cold=sum((start+timedelta(days=i)).month in (10,11,12,1,2,3) for i in range(nights))
+    weeks,remainder=divmod(nights,7)
+    result=[]
+    for r in payload.get("planning_alternatives",[]):
+        if r["base_id"]!=base or not months<=set(r["months"]):
+            continue
+        # September early-season Pâtissier prices differ; no extrapolation.
+        if r["id"].startswith("patissier-") and start.month==9 and start.day<15:
+            continue
+        D=lambda v:Decimal(str(v))
+        if remainder and r["nightly_eur"] is None:
+            continue
+        rent=D(r["weekly_eur"])*weeks+D(r["nightly_eur"] or 0)*remainder
+        if r.get("monthly_eur") is not None:
+            from rec08_economic_comparison_model import _add_months
+            end=date.fromisoformat(window["checkout"])
+            billing=1
+            while _add_months(start,billing)<end:
+                billing+=1
+            rent=min(rent,D(r["monthly_eur"])*billing)
+        # Unknown charges: use the same existing researched proxies, not zero.
+        cleaning=D(r["cleaning_eur"] if r["cleaning_eur"] is not None else 150)
+        tax=D(r["tax_person_night_eur"] if r["tax_person_night_eur"] is not None else 3)*2*nights
+        heating=(D(r["heating_cold_night_eur"])*cold if r["heating_cold_night_eur"] is not None
+                 else D(1521)*(nights+D("0.5")*cold)/365)
+        other=D(r["other_eur"] if r["other_eur"] is not None else 0)
+        result.append({**r,"rent_eur":rent,"expense_eur":rent+cleaning+tax+heating+other})
+    return result
+
+
+def seasonal_housing_context(base_ids, window, *, eur_fx, chf_fx):
+    """Read-only illustration; dates are exclusive at checkout.
+    
+    Whole weeks plus residual nights is an explicit billing assumption.
+    Do not extrapolate across bands or infer discounts or tax caps.
+    """
+    start,end=map(date.fromisoformat,(window["checkin"],window["checkout"]))
+    nights=(end-start).days
+    if (type(window["nights"]) is not int or nights!=window["nights"]
+            or not 1<=nights<=100 or window.get("travelers")!=2):
+        raise ValueError("Janela sazonal incompatível")
+    rows=[]
+    for row in load_seasonal_housing_tariffs():
+        if row["base_id"] not in base_ids:
+            continue
+        bands=row["bands"]
+        matching=[b for b in bands if date.fromisoformat(b["start"])<=start
+                  and end<=date.fromisoformat(b["end"]) and nights>=b["min_nights"]]
+        rent=tourist=subtotal=None
+        reason="Janela fora de uma única faixa publicada ou mínimo não atendido; não extrapolar."
+        if len(matching)==1:
+            band=matching[0]
+            weeks,remainder=divmod(nights,7)
+            duration=row.get("duration_pricing")
+            if duration is None:
+                rent=Decimal(str(band["weekly_eur"]))*weeks+Decimal(str(band["nightly_eur"]))*remainder
+                reason="Hipótese: semanas completas + noites restantes à tarifa diária."
+            else:
+                from rec08_economic_comparison_model import _add_months
+                if end>_add_months(start,duration["max_months"]):
+                    reason="Janela superior à duração máxima anunciada."
+                elif remainder or not weeks:
+                    reason="Tarifa longa publicada por semanas completas; dias restantes não cotados."
+                else:
+                    totals=duration["weekly_totals_eur"]
+                    rent=Decimal(str(totals[min(weeks,4)-1]))+Decimal(str(duration["extra_week_eur"]))*max(weeks-4,0)
+                    reason="Hipótese de tarifa regressiva publicada por semanas completas; sem extrapolar diárias."
+            if rent is not None:
+                tourist=Decimal(str(row["tax_per_person_night_eur"]))*2*nights
+                subtotal=rent+Decimal(str(row["cleaning_eur"]))+tourist
+                reason+=" Tributo anunciado para todas as noites, sem confirmação de limite."
+        rows.append({**{k:row[k] for k in ("id","base_id","name","source_url","checked_at","cleaning_eur","deposit_eur")},
+                     "nights":nights,
+                     "tariffs":"; ".join(f"{b['start']} a {b['end']} (saída): EUR {b['weekly_eur']}/semana, "
+                                         f"{b['nightly_eur']}/noite, mínimo {b['min_nights']} noites" for b in bands)
+                               + (" · Faixas de 1/2/3/4 semanas: EUR "+"/".join(str(v) for v in row["duration_pricing"]["weekly_totals_eur"])
+                                  +f"; semana adicional EUR {row['duration_pricing']['extra_week_eur']}" if row.get("duration_pricing") else ""),
+                     "duration_pricing":row.get("duration_pricing"),
+                     "rent_eur":rent,"tourist_tax_eur":tourist,"partial_expense_eur":subtotal,
+                     "partial_expense_brl":_brl(float(subtotal),"EUR",eur_fx,chf_fx) if subtotal is not None else None,
+                     "reason":reason+" "+row["limitations"],"confirmed_total_eur":None,
+                     "availability_confirmed":False,"adoptable":False})
+    return rows
+
+
+def planning_housing_groups(base_ids, window, rows, evidence):
+    """Same-scope documentary rent scenarios using existing FIN02 adapters.
+
+    No new quote or adoption path. Use rounded-up rolling monthly periods
+    as a conservative planning assumption, not a landlord billing rule.
+    Separate bedroom counts, platforms, price units and utility inclusions.
+    """
+    from collections import defaultdict
+    from rec08_economic_comparison_model import _add_months
+    start,end=map(date.fromisoformat,(window["checkin"],window["checkout"]))
+    if (window.get("travelers")!=2 or (end-start).days!=window["nights"]
+            or not 1<=window["nights"]<=100):
+        raise ValueError("Janela de planejamento inválida")
+    months=1
+    while _add_months(start,months)<end:
+        months+=1
+    groups=defaultdict(list)
+    seen=set()
+    for base in sorted(set(base_ids)):
+        records=evidence["monthly_offers"]["records_by_base"].get(base,[])
+        qualified={listing_key(x["source_url"]):x for x in records
+                   if x.get("bedrooms",0)>=1 and x.get("source_status")=="individual_rechecked"
+                   and monthly_reference_terms(x,window)["applicable"]
+                   and not x.get("price_terms") and not x.get("seasonal_surcharges")
+                   and x.get("other_fee") is None}
+        for row in rows:
+            key=listing_key(row.get("source_url"))
+            source=qualified.get(key)
+            if (row["base_id"]!=base or (base,key) in seen or source is None
+                    or row["kind"] not in ("monthly_data47b","historical_rec06")
+                    or not row["applicable"] or row["currency"]!="EUR"
+                    or row["amount"] is None or row["unit"] not in ("month","30_nights")):
+                continue
+            utilities=tuple(source["utilities"][k] for k in ("water","electricity","heating","internet"))
+            # Unknown inclusion cannot create a comparable group. Internet
+            # explicitly excluded is not a usable remote-work reference.
+            if None in utilities or utilities[-1] is not True:
+                continue
+            included=tuple(k for k,v in zip(("water","electricity","heating","internet"),utilities) if v)
+            quantity=months if row["unit"]=="month" else Decimal(window["nights"])/30
+            cost=Decimal(str(row["amount"]))*quantity
+            cost=cost.quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
+            groups[(base,source["platform"],source["bedrooms"],row["unit"],included)].append(
+                {"id":row["id"],"source_url":row["source_url"],"checked_at":source.get("source_rechecked_at") or row["checked_at"],
+                 "name":row["name"],"rent_eur":cost,"monthly_eur":row["amount"],
+                 "quantity":quantity,"cleaning_eur":row["components"].get("cleaning_fee"),
+                 "deposit_eur":row["deposit"],
+                 "conditions":"; ".join(row["limitations"])+" "+source["notes"]})
+            seen.add((base,key))
+    result=[]
+    for (base,platform,bedrooms,unit,included),samples in groups.items():
+        samples.sort(key=lambda x:(x["rent_eur"],x["id"]))
+        n=len(samples)
+        middle=samples[(n-1)//2:n//2+1]
+        central=sum((s["rent_eur"] for s in middle),Decimal(0))/len(middle)
+        result.append({"base_id":base,"platform":platform,"bedrooms":bedrooms,"unit":unit,
+                       "utilities_included":included,"count":n,"samples":samples,
+                       "central_eur":central,"min_eur":samples[0]["rent_eur"],
+                       "max_eur":samples[-1]["rent_eur"],"central_samples":middle,
+                       "billing_months":months if unit=="month" else None,
+                       "confidence":"limited" if n<5 else "documentary_sample",
+                       "cleaning_documented_count":sum(s["cleaning_eur"] is not None for s in samples),
+                       "deposit_documented_count":sum(s["deposit_eur"] is not None for s in samples),
+                       "confirmed_total_eur":None,"adoptable":False})
+    return sorted(result,key=lambda g:(g["base_id"],-len(g["utilities_included"]),
+                    g["bedrooms"],-g["count"],g["platform"],g["unit"],g["utilities_included"]))
+
+
+def planning_housing_reference(base,window,rows,evidence,*,eur_fx,chf_fx):
+    """Choose a transparent planning reference, not a property or market mean.
+
+    Prefer a group with all core utilities, one bedroom, and the largest
+    like-for-like sample. When the scope is sparse, a dated seasonal tariff
+    is preferred to an incomplete monthly asking price. No price-based ranking.
+    """
+    groups=planning_housing_groups([base],window,rows,evidence)
+    full=[g for g in groups if len(g["utilities_included"])==4]
+    seasonal=[r for r in seasonal_housing_context([base],window,eur_fx=eur_fx,chf_fx=chf_fx)
+              if r["rent_eur"] is not None]
+    if len(seasonal)==1 and not any(g["count"]>=3 for g in full):
+        return {"kind":"seasonal","row":seasonal[0],"groups":groups}
+    if full:
+        group=full[0]
+    elif len(seasonal)==1:
+        return {"kind":"seasonal","row":seasonal[0],"groups":groups}
+    elif groups:
+        group=groups[0]
+    else:
+        return None
+    # A tie on suitability is unresolved, not a reason to select cheaper.
+    rank=lambda g:(len(g["utilities_included"]),g["bedrooms"],g["count"])
+    if sum(rank(g)==rank(group) for g in groups)>1:
+        return None
+    return {"kind":"monthly","group":group,"groups":groups}
+
+
+# Planning references, not supplier quotes. Documented ranges from the source
+# audit are kept here beside the existing FIN02 planning adapter.
+_SERVICE_URL="https://www.morningcroissant.fr/page/frais-de-service"
+_PAP_SERVICE_URL="https://www.papvacances.fr/tarifs"
+_ENERGY_URL="https://www.totalenergies.fr/particuliers/electricite/tout-savoir-electricite/consommation-electricite"
+_ENERGY_HIGH_URL="https://www.lesfurets.com/energie/guide/facture-moyenne-electricite-appartement"
+_INSURANCE_URL="https://www.lesfurets.com/assurance-habitation/contrat/prix"
+
+
+def planning_housing_band(planning,window):
+    """Complementary planning range. One central amount drives FIN07.
+    
+    Existing min/central/max are descriptive, not guaranteed market prices.
+    Small samples use observed interior dispersion or a documented
+    replacement stress. No new scenario ledger and no implied probability.
+    """
+    from statistics import median
+    D=lambda v:Decimal(str(v))
+    cents=lambda v:v.quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
+    nights=window["nights"]
+    start=date.fromisoformat(window["checkin"])
+    cold=sum((start+timedelta(days=i)).month in (10,11,12,1,2,3) for i in range(nights))
+    # Published 50 m² / two occupants: EUR 485–775 annually, excluding
+    # subscription; second source EUR 1521 including subscription.
+    # Conservative proxy for autumn: 1521 annual profile, with a 50%
+    # uplift on cold nights (explicit stress assumption, not tariff).
+    energy=[D(485)*nights/365,D(775)*(nights+D("0.5")*cold)/365,
+            D(1521)*(nights+D("0.5")*cold)/365]
+    service=[D(0)]*3
+    insurance=[D(0)]*3
+    if planning["kind"]=="seasonal":
+        r=planning["row"]
+        rent=[D(r["rent_eur"])]*3
+        cleaning=[D(r["cleaning_eur"])]*3
+        tax=[D(r["tourist_tax_eur"])]*3
+        deposit=[r["deposit_eur"]]*3
+        # PAP: pagamento direto sem taxa ou reserva com 6% para o viajante.
+        # O ponto central de 3% é premissa de planejamento, não taxa contratual.
+        if "papvacances.fr/" in r["source_url"]:
+            service=[D(0),rent[1]*D("0.03"),rent[2]*D("0.06")]
+        if r["base_id"]=="selestat":
+            # Pâtissier publica EUR4/dia out–abr; anúncio PAP histórico EUR6/dia.
+            # Use o maior proxy, nunca dois encargos de aquecimento simultâneos.
+            energy[1]=max(energy[1],D(4)*cold)
+            energy[2]=max(energy[2],D(6)*cold)
+        if r.get("duration_pricing") and r["base_id"]=="haguenau":
+            # Published supplement EUR40/month Nov–Mar; partial month
+            # billed in full in central/conservative planning.
+            winter={(day.year,day.month) for i in range(nights)
+                    if (day:=start+timedelta(days=i)).month in (11,12,1,2,3)}
+            energy=[D(40)*sum((start+timedelta(days=i)).month in (11,12,1,2,3)
+                              for i in range(nights))/30,D(40)*len(winter),D(40)*len(winter)]
+        count=1
+        note=("Tarifa sazonal individual; aluguel fixo na faixa. Limpeza e tributo anunciados; "
+              "PAP: serviço de 0% a 6% sobre aluguel (3% como ponto central); modalidade e base de incidência a confirmar. "
+              "Seguro e demais condições pendentes. Energia estimada, não medida; Sélestat usa também proxy local de aquecimento.")
+    else:
+        g=planning["group"]
+        samples=g["samples"]; count=len(samples)
+        center=D(g["central_eur"])
+        ordered=[D(s["rent_eur"]) for s in samples]
+        # Interpolate quartiles, including two or three observations. These
+        # are descriptive sample anchors, not population confidence intervals.
+        def quartile(q):
+            pos=D(count-1)*D(q)
+            lo=int(pos)
+            hi=min(lo+1,count-1)
+            return ordered[lo]+(ordered[hi]-ordered[lo])*(pos-lo)
+        rent=[min(quartile("0.25"),center),center,max(quartile("0.75"),center)]
+        known=[D(s["cleaning_eur"]) for s in samples if s["cleaning_eur"] is not None]
+        # Existing PAP and MorningCroissant observations EUR45–150;
+        # when incomplete, use them as explicitly cross-property proxies.
+        if len(known)<count:
+            known.extend([D(45),D(150)])
+        cleaning=[min(known),D(median(known)),max(known)]
+        if g["platform"]=="morningcroissant":
+            periods=D(g["billing_months"]) if g["billing_months"] else D(nights)/30
+            caps=[max(D(149),v/periods) for v in rent]
+            service=[D(149),(D(149)+caps[1])/2,caps[2]]
+        # Tourist tax depends on the legal contract; economy assumes exempt,
+        # central/upper use actual PAP observations 1.85/3 per adult/night.
+        tax=[D(0),D("1.85")*2*nights,D(3)*2*nights]
+        insurance=[D(0),D(139),D(139)]  # published annual furnished tenant mean; no prorata assumed
+        if {"electricity","heating"}<=set(g["utilities_included"]):
+            energy=[D(0)]*3
+        known_deposits=[D(s["deposit_eur"]) for s in samples if s["deposit_eur"] is not None]
+        deposit=([min(known_deposits),D(median(known_deposits)),max(known_deposits)]
+                 if known_deposits else [None]*3)
+        note=("Aluguel temporário; cobrança por períodos inteiros ou 30 noites conforme modalidade. "
+              "Serviço, tributo e seguro são premissas contratuais, não preços confirmados. "
+              "Limpeza ausente usa proxy de anúncios; energia usa perfis anuais com estresse de outono. "
+              "Água, internet, limites e demais encargos não comprovados continuam pendentes.")
+    values={}
+    for i,key in enumerate(("economy","likely","conservative")):
+        fees=cents(cleaning[i]+tax[i]+service[i]+insurance[i])
+        utilities=cents(energy[i])
+        values[key]={"rent_eur":cents(rent[i]),"cleaning_eur":cents(cleaning[i]),
+                     "tax_eur":cents(tax[i]),"service_eur":cents(service[i]),
+                     "insurance_eur":cents(insurance[i]),"fees_eur":fees,
+                     "utilities_eur":utilities,"expense_eur":cents(rent[i])+fees+utilities,
+                     "deposit_eur":None if deposit[i] is None else cents(D(deposit[i]))}
+    base=planning["row"]["base_id"] if planning["kind"]=="seasonal" else planning["group"]["base_id"]
+    alternatives=_replacement_housing_context(base,window)
+    # Keep the central estimate and decomposition unchanged. Replacement
+    # accommodation has different charges; stress the TOTAL, not both totals.
+    replacement=None
+    if alternatives:
+        upper=sorted(a["expense_eur"] for a in alternatives)
+        # Interior upper quartile, not the highest listing as a market price.
+        pos=D(len(upper)-1)*D("0.75")
+        lo=int(pos)
+        stress=cents(upper[lo]+(upper[min(lo+1,len(upper)-1)]-upper[lo])*(pos-lo))
+        replacement={"expense_eur":stress,"count":len(alternatives),
+                     "sources":[a["source_url"] for a in alternatives]}
+        if stress>values["conservative"]["expense_eur"]:
+            # Record a substitution allowance as a complementary rent uplift;
+            # it is the difference in TOTAL cost, not a quoted nightly rate.
+            uplift=stress-values["conservative"]["expense_eur"]
+            values["conservative"]["rent_eur"]+=uplift
+            values["conservative"]["expense_eur"]+=uplift
+            note+=" Conservador inclui diferença de custo de substituição por tarifa semanal; não é aumento confirmado do aluguel."
+        known_deposits=[D(a["deposit_eur"]) for a in alternatives if a["deposit_eur"] is not None]
+        current=values["conservative"]["deposit_eur"]
+        if known_deposits:
+            values["conservative"]["deposit_eur"]=max(known_deposits+([current] if current is not None else []))
+    supported=(count>=2 and rent[0]!=rent[2]) or (replacement is not None and replacement["expense_eur"]>values["likely"]["expense_eur"])
+    if not supported:
+        note+=" Amostra sem dispersão de aluguel verificável; o extremo superior cobre apenas encargos, não indisponibilidade do imóvel."
+    return {"scenarios":values,"count":count,"confidence":"low" if count<3 else "limited",
+            "replacement":replacement,"rent_dispersion_supported":supported,
+            "reason":note,"sources":[_SERVICE_URL,_PAP_SERVICE_URL,_ENERGY_URL,_ENERGY_HIGH_URL,_INSURANCE_URL]+
+                ([a["source_url"] for a in alternatives]),
+            "confirmed":False}

@@ -181,3 +181,26 @@ class ItalyProjectionTests(unittest.TestCase):
         self.assertIsNone(choice)
         self.assertIn(other["id"],reason)
         self.assertIn(prop["source_url"],reason)
+
+    def test_fin08_comfort_across_published_season_boundary(self):
+        p=plan_for(15,"maiori",5)
+        p["departure_date"]="2027-09-08"
+        rows=researched_italy_estimate(p,6.3)["components"]
+        lodging={x["reference_id"]:x for x in rows["lodging"]["provenance"]}
+        self.assertEqual(lodging["quodlibet_rome_double_mid"]["quantity"],1)
+        self.assertEqual(lodging["quodlibet_rome_double_high"]["quantity"],4)
+        self.assertEqual(lodging["quodlibet_rome_double_mid"]["unit_amount"],175)
+        self.assertEqual(lodging["quodlibet_rome_double_high"]["unit_amount"],255)
+        self.assertEqual(sum(x["quantity"] for x in lodging.values()),14)
+        tax=[x for x in rows["taxes"]["provenance"] if x["reference_id"].startswith("quodlibet_rome")]
+        self.assertEqual(len(tax),1)
+        self.assertEqual(tax[0]["quantity"],10)
+
+    def test_fin08_naples_nominal_rate_not_discount_floor(self):
+        p=plan_for()
+        p["italy_proposal"]=flexible_proposal_snapshot(load_honeymoon(),"balanced",
+            rome_nights=4,coast_nights=4,naples_nights=1,coast_base="maiori",reset_editorial=True)
+        rows=researched_italy_estimate(p,6.3)["components"]
+        medea=next(x for x in rows["lodging"]["provenance"] if x["reference_id"]=="medea_naples_double")
+        self.assertEqual(medea["unit_amount"],136)
+        self.assertFalse(any(x["reference_id"]=="medea_naples_double:tax" for x in rows["taxes"]["provenance"]))

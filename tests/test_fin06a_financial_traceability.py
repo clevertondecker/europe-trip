@@ -191,8 +191,13 @@ _render_housing(data,plan,False,None)
             with patch("budget_sections_ui.render_quotes_details"):
                 app = AppTest.from_string(common + script, default_timeout=120).run()
             self.assertFalse(app.exception, [e.message for e in app.exception])
-            label = ("Provisão de moradia do roteiro atual" if name == "Cotações"
-                     else "Subtotal das despesas consideradas")
+            rent_row = next(r for r in expected["rows"] if r["key"] == "rent")
+            if name == "Cotações":
+                label = ("Estimativa de moradia do roteiro atual"
+                         if rent_row.get("decision_origin") == "automatic"
+                         else "Provisão de moradia do roteiro atual")
+            else:
+                label = "Subtotal das despesas consideradas"
             metric = next(m.value for m in app.metric if m.label == label)
             self.assertEqual(metric, rent if name == "Cotações" else subtotal)
             observed[name] = {"metric": label, "value": metric,

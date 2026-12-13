@@ -25,8 +25,8 @@ class TripExpensesTests(unittest.TestCase):
 
     def test_menu_units_and_revised_comfort_profile(self):
         h=load_italy_housing()
-        self.assertEqual(len(h["properties"]),30)
-        self.assertTrue({"quodlibet_rome", "marina_mergellina"} <= {p["id"] for p in h["properties"]})
+        self.assertEqual(len(h["properties"]),31)
+        self.assertTrue({"quodlibet_rome", "marina_mergellina", "medea_naples"} <= {p["id"] for p in h["properties"]})
         menu=next(x for x in h["food_evidence"] if x["name"]=="Enjoy Bistrot")
         self.assertIn(("person_cover",2.5),[(i["unit"],i["eur"]) for i in menu["items"]])
         self.assertIn(("shared_bottle",3),[(i["unit"],i["eur"]) for i in menu["items"]])

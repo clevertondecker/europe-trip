@@ -87,6 +87,61 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                                format_func=lambda x:names[x],key=ns+"compare",
                                placeholder="Selecione as cidades para comparar")
         scope=set(compare)|{base_id}
+        from housing_finance_model import seasonal_housing_context, planning_housing_groups
+        from data26a_housing_evidence_model import project_housing_evidence
+        from stay_financial_projection import housing_planning_summary
+        evidence=project_housing_evidence(research=research)
+        summary=[]
+        for city in sorted(scope):
+            ref=housing_planning_summary(city,window,rows,evidence,eur_fx,chf_fx)
+            if not ref:
+                summary.append({"Cidade":names[city],"Provável":"A pesquisar","Confiança":"Sem referência qualificada"})
+                continue
+            band=ref["band_brl"] or {}
+            def money(v):
+                return money_brl(v) if v is not None else "A pesquisar"
+            summary.append({"Cidade":names[city],"Econômica":money(band.get("economy")),
+                            "Provável":money(ref["expense_brl"]),"Conservadora":money(band.get("conservative")),
+                            "Caução conservadora (fora da despesa)":money(ref["conservative_deposit_brl"]),
+                            "Confiança":ref["basis"]})
+        if summary:
+            st.markdown("**Quanto reservar para hospedagem?**")
+            st.caption("Referência pública automática, sem hipóteses manuais. O provável usa o mesmo produtor do orçamento; "
+                       "econômica e conservadora são alternativas de planejamento, não despesas adicionais. "
+                       "Valores brutos de moradia antes da alocação da taxa turística histórica. Encargos não comprovados ainda podem variar.")
+            st.dataframe(summary,hide_index=True,width="stretch")
+        groups=planning_housing_groups(scope,window,rows,evidence)
+        if groups:
+            st.markdown("**Faixas de aluguel — amostras comparáveis**")
+            st.caption("Somente aluguel/encargos anunciados, sem taxas adicionais ou caução. "
+                       "Mensalidade inteira arredondada para cima é uma hipótese. Faixas não são previsões de mercado; "
+                       "o aluguel central pode integrar a estimativa automática; não somar alternativas.")
+            st.dataframe([{"Cidade":names[g["base_id"]],"Quartos":g["bedrooms"],
+                           "Amostras":g["count"],"Contas incluídas":", ".join(g["utilities_included"]),
+                           "Plataforma":g["platform"],"Cobrança":str(g["billing_months"])+" mês(es)" if g["billing_months"] else "por 30 noites",
+                           "Menor (EUR)":str(g["min_eur"]) if g["count"]>=2 else None,
+                           "Referência central (EUR)":str(g["central_eur"]),
+                           "Maior (EUR)":str(g["max_eur"]) if g["count"]>=2 else None,
+                           "Limitação":"Amostra única" if g["count"]==1 else "Amostra pequena" if g["count"]<5 else "Amostra documental",
+                           "Limpeza por alternativa (EUR)":"; ".join(f'{s["name"]}: '+("?" if s["cleaning_eur"] is None else str(s["cleaning_eur"])) for s in g["samples"]),
+                           "Caução por alternativa (EUR)":"; ".join(f'{s["name"]}: '+("?" if s["deposit_eur"] is None else str(s["deposit_eur"])) for s in g["samples"]),
+                           "Fontes":"; ".join(s["source_url"] for s in g["samples"])}
+                          for g in groups],hide_index=True,width="stretch")
+        if any(g["platform"]=="morningcroissant" for g in groups):
+            st.caption("MorningCroissant: [taxa de serviço anunciada](https://www.morningcroissant.fr/page/frais-de-service) "
+                       "entre €149 e um mês de aluguel; valor individual a confirmar. Caução não é despesa.")
+        seasonal = seasonal_housing_context(scope, window, eur_fx=eur_fx, chf_fx=chf_fx)
+        if seasonal:
+            st.markdown("**Tarifas sazonais publicadas — cenário ilustrativo**")
+            st.caption("Subtotal hipotético para a janela, não cotação nem adoção. "
+                       "Cauções fora da despesa; taxas e condições incompletas. O aluguel pode integrar a estimativa automática; não somar novamente.")
+            st.dataframe([{"Cidade": names[r["base_id"]], "Imóvel": r["name"],
+                           "Tarifas publicadas": r["tariffs"],
+                           "Subtotal parcial (EUR)": str(r["partial_expense_eur"]) if r["partial_expense_eur"] is not None else "Pendente",
+                           "Subtotal parcial (R$)": money_brl(r["partial_expense_brl"]) if r["partial_expense_brl"] is not None else "Pendente",
+                           "Caução (EUR)": str(r["deposit_eur"]) if r["deposit_eur"] is not None else "Desconhecida",
+                           "Condições": r["reason"], "Fonte": r["source_url"], "Consulta": r["checked_at"]}
+                          for r in seasonal], hide_index=True, width="stretch")
         visible=[x for x in rows if x["base_id"] in scope]
         if not visible:
             st.session_state.pop(ACTIVE,None)
