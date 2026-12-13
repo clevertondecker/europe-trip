@@ -77,3 +77,20 @@ class LodgingCityTests(unittest.TestCase):
                                    self.report, self.catalog)
         self.assertIsNotNone(result)
         self.assertEqual(result["total"], Decimal("100.01"))
+
+    def test_documentary_range_may_exclude_applied_price(self):
+        self.report["italy_days"] = 2
+        for value, daily, label in ((900, 150, "acima"), (300, 50, "abaixo")):
+            with self.subTest(value=value):
+                result = lodging_city_view(self.item(str(value), [entry("r", 1, daily, value)]),
+                                           self.report, self.catalog)
+                self.assertEqual(result["low"], Decimal("480.00"))
+                self.assertEqual(result["high"], Decimal("720.00"))
+                self.assertEqual(result["total"], Decimal(value))
+                self.assertIn("Valor considerado "+label, lodging_city_markup(result))
+                self.assertIn("não cenários econômico/conservador", lodging_city_markup(result))
+
+    def test_adopted_row_never_reconstructed(self):
+        item = self.item()
+        item["row"]["decision_origin"] = "adopted"
+        self.assertIsNone(lodging_city_view(item, self.report, self.catalog))

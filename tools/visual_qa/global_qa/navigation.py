@@ -231,7 +231,7 @@ def verify_italy_simulation_edit(page, *, on_disclosure=None):
         on_disclosure("expanded",detail.locator(":scope > summary"))
     detail.locator(":scope > summary").click()
     expect(detail).not_to_have_attribute("open","")
-    samples=section.locator(":scope > summary").filter(has_text="Referências de bilhetes e fontes (amostras, não despesas adicionais)")
+    samples=section.locator("summary").filter(has_text="Referências de bilhetes e fontes (amostras, não despesas adicionais)")
     expect(samples).to_have_count(1)
     expect(samples.locator("..")).not_to_have_attribute("open","")
     samples.click()

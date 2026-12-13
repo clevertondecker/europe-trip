@@ -256,7 +256,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
             saved={k:v for k,v in saved.items() if not k.startswith("fin03b_apply_")}
         allocations={}
         st.markdown("**Traslados e demais custos**")
-        st.caption("Informe em qual rubrica cada traslado está incluído. Não conte a mesma despesa duas vezes.")
+        st.caption("Informe em qual rubrica cada traslado está incluído. Atribuir a Passagens é sua declaração de cobertura, não uma validação automática da verba aérea. Não conte a mesma despesa duas vezes.")
         for row in sample["items"]:
             if row["id"] not in AIRPORT_TICKET_IDS:
                 continue

@@ -1,6 +1,6 @@
 """UX141: read-only presentation of the already reconciled Italian group."""
 from decimal import Decimal, ROUND_HALF_UP
-from formatting import html_safe, eur
+from formatting import html_safe, eur, brl
 import streamlit as st
 from data_model import money_brl
 from financial_dashboard_model import ZERO
@@ -98,6 +98,7 @@ def _value_label(item):
 def lodging_city_view(item, report, housing):
     """Explain applied room-only parcels; ranges are contextual, not ledger inputs."""
     if (not report or report.get("italy_decision_origin") != "automatic"
+            or item["row"].get("decision_origin") != "automatic"
             or item["value"] is None or item["value"] < ZERO):
         return None
     entries = item["row"].get("provenance") or ()
@@ -126,15 +127,15 @@ def lodging_city_view(item, report, housing):
             city["value"] += value
             band = offer.get("planning_range")
             segment = {"property": prop["name"], "daily": daily, "nights": int(nights),
-                       "value": value, "period": entry.get("period"), "band": band,
+                       "value": value, "period": entry.get("period"), "band": band, "fx": fx,
                        "source": entry.get("source_url")}
             if band:
                 lo = Decimal(str(band["economy_eur"]))
                 hi = Decimal(str(band["conservative_eur"]))
                 if not lo.is_finite() or not hi.is_finite() or not 0 <= lo <= hi:
                     return None
-                # Same reference scenarios as the existing planning envelope,
-                # excluding taxes (which belong to their own ledger row).
+                # Raw substitution references only, NOT the FIN09D expense envelope.
+                # Taxes remain in their own ledger row.
                 city["low"] += cents(lo * nights * fx)
                 city["high"] += cents(hi * nights * fx)
             else:
@@ -167,8 +168,14 @@ def lodging_city_markup(view):
     scale = max((max(c["value"], c["high"] or ZERO) for c in cities), default=ZERO)
     parts = ['<div class="ux143-lodging-cities">', p("Hospedagem por cidade · quartos para o casal, sem taxas separadas.")]
     if view["complete"]:
-        parts.append(p("Faixa indicativa da hospedagem: " + money(view["low"]) + " – " + money(view["high"])))
-        parts.append(p("Diferença para o cenário superior indicado: " + money(max(ZERO, view["high"] - view["total"])) + ". Não é teto."))
+        parts.append(p("Faixa indicativa de substituição (quartos): " + money(view["low"]) + " – " + money(view["high"])))
+        delta = view["high"] - view["total"]
+        if delta > ZERO:
+            parts.append(p("Limite superior das alternativas: " + money(delta) + " acima do valor considerado."))
+        elif delta < ZERO:
+            parts.append(p("Valor considerado: " + money(-delta) + " acima do limite superior das alternativas."))
+        else:
+            parts.append(p("Valor considerado igual ao limite superior das alternativas."))
     else:
         parts.append(p("Faixa total incompleta; não representa todas as noites e referências do roteiro."))
     for c in cities:
@@ -180,9 +187,13 @@ def lodging_city_markup(view):
                      + html_safe(label) + '</strong><strong class="ux137f-money" style="white-space:nowrap">'
                      + html_safe(money(c["value"])) + '</strong></div>')
         if share is not None:
-            parts.append(p(f"{share:.1f}% da hospedagem considerada".replace(".", ",")))
+            parts.append(p(f"{share:.1f}% do subtotal conhecido de hospedagem".replace(".", ",")))
         if c["complete"]:
-            parts.append(p("Faixa indicativa: " + money(c["low"]) + " – " + money(c["high"])))
+            parts.append(p("Alternativas indicativas: " + money(c["low"]) + " – " + money(c["high"])))
+            if c["value"] > c["high"]:
+                parts.append(p("Valor considerado acima da faixa de alternativas."))
+            elif c["value"] < c["low"]:
+                parts.append(p("Valor considerado abaixo da faixa de alternativas."))
             if scale > ZERO:
                 left = c["low"] / scale * 100
                 width = (c["high"] - c["low"]) / scale * 100
@@ -196,13 +207,14 @@ def lodging_city_markup(view):
             parts.append(p("Faixa incompleta para esta cidade."))
         for seg in c["segments"]:
             parts.append(p(seg["property"] + " · " + str(seg["nights"]) + " noite(s) · "
-                           + eur(seg["daily"], missing="—") + "/noite · " + money(seg["value"])))
+                           + brl(seg["daily"] * seg["fx"], missing="—") + "/noite · "
+                           + eur(seg["daily"], missing="—") + "/noite na moeda original"))
             if seg["band"]:
                 links = [_source_link(url, "Fonte da faixa") for url in seg["band"]["sources"]]
-                parts.append('<details class="ux143-evidence"><summary>Premissas e fontes da faixa</summary>' + p(seg["band"]["reason"]) + '<p style="margin:4px 0">' + " · ".join(link for link in links if link) + '</p></details>')
+                parts.append('<details class="ux143-evidence"><summary>Premissas e fontes da faixa</summary>' + p(seg["band"]["reason"]) + p("Período da tarifa considerada: " + str(seg["period"] or "não informado") + " · câmbio: " + str(seg["fx"])) + '<p style="margin:4px 0">' + " · ".join(link for link in links if link) + '</p></details>')
         parts.append("</div>")
-    parts.append(p("Faixas de substituição indicativas, não cotações nem garantia para 2027. Inclusões (como café), condições e taxas podem variar."))
-    parts.append(p("Barra clara: faixa indicativa · marcador escuro: valor considerado."))
+    parts.append(p("Alternativas documentadas, não cenários econômico/conservador da reserva nem teto. Mesmo com faixa para todas as noites, preços, café, taxas e disponibilidade continuam sujeitos a confirmação. Nenhuma diferença é somada ao orçamento."))
+    parts.append(p("Barra clara: alternativas documentadas · marcador escuro: valor considerado · mesma escala em reais."))
     return "".join(parts) + "</div>"
 
 
