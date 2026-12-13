@@ -9,7 +9,7 @@ from financial_quote_handoff import (PUBLIC_KINDS, PRIVATE_KINDS, request_refere
     simulation_draft, window_for_days, load_housing_references, private_allowed, ACTIVE, row_token)
 from route_budget_model import grounded_itinerary_projection
 from official_budget_model import REFERENCE_EUR_BRL, REFERENCE_CHF_BRL
-from quote_research_ui import render_quotes_details, private_quote_collection
+from quote_research_ui import render_quotes_details, private_quote_collection, projection_quote_collection
 from ux_shared_ui_presentation import page_header
 from ux64_navigation_model import select_public_task
 from ux_widget_state import widget_state
@@ -35,7 +35,7 @@ def reference_cards(table):
     return '<div class="ux137f-quote-list">'+''.join(cards)+'</div>'
 
 
-def _render_housing(data, plan, finance_live, collection):
+def _render_housing(data, plan, finance_live, collection, *, private_quote_snapshot=None):
     from financial_review_handoff import housing_review
     review=housing_review(st.session_state,plan)
     draft = simulation_draft(st.session_state, plan)
@@ -82,7 +82,8 @@ def _render_housing(data, plan, finance_live, collection):
     try:
         from financial_adoption_model import decisions
         report = grounded_itinerary_projection(data, finance_live, plan,
-                                              adoptions=decisions(st.session_state, plan), groups=st.session_state.get("ux48_weekend_groups"))
+                                              adoptions=decisions(st.session_state, plan), groups=st.session_state.get("ux48_weekend_groups"),
+                                              private_quote_collection=private_quote_snapshot)
         rent = next((r["amount_brl"] for r in report["rows"] or [] if r["key"] == "rent"), None)
         if report["available"] and rent is not None:
             if alternative:
@@ -254,13 +255,15 @@ def render_financial_quotes(data, plan, finance_live):
     if simulation_draft(st.session_state,plan):
         resume.button("Voltar à simulação em andamento",key="fin05d_resume_simulation",
                       on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
+    from financial_adoption_model import decisions
+    private_quote_snapshot=projection_quote_collection(decisions(st.session_state,plan))
     public, private, italy = st.tabs(["Moradia · referências", "Minhas cotações", "Lua de mel · referências"])
     with italy:
         from financial_adoption_model import decisions
         from italy_financial_status_ui import render_italy_projection_status
         try:
             report=grounded_itinerary_projection(data,finance_live,plan,adoptions=decisions(st.session_state,plan),
-                groups=st.session_state.get("ux48_weekend_groups"))
+                groups=st.session_state.get("ux48_weekend_groups"),private_quote_collection=private_quote_snapshot)
         except (ValueError,KeyError,TypeError):
             st.warning("Estimativa italiana indisponível; consulte a visão financeira.")
         else:
@@ -274,7 +277,7 @@ def render_financial_quotes(data, plan, finance_live):
         context = private_quote_collection(key="ux38_load")
         render_quotes_details(plan, collection_context=context)
     with public:
-        _render_housing(data, plan, finance_live, context[1])
+        _render_housing(data, plan, finance_live, context[1],private_quote_snapshot=private_quote_snapshot)
 
 
 def render_trip_expense_references():
