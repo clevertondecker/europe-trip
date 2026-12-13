@@ -468,7 +468,9 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
         bounds = section.get("range_eur")
         candidates = section.get("references", [])
         if not bounds:
-            st.caption(label + ": sem referência monetária direcional qualificada.")
+            st.caption(label + (": sem referência histórica em EUR no editor de adoção."
+                if any(r["direction"]==direction for r in detail.get("financial_selection",{}).get("regular_direction_context",()))
+                else ": sem referência monetária direcional qualificada."))
             choices[direction] = None
             continue
         st.caption(f"{label}: €{bounds[0]:g}–{bounds[1]:g} para dois · referência histórica, não cotação.")
