@@ -459,7 +459,7 @@ def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_r
                         and (old[5] is None or
                              (len(old[5])==5 and list(old[5][0])==[dest] and
                               old[5][1]==plan["base_city"] and old[5][4]==0)))
-                    if choice is not None and (single_compatible or independent_compatible):
+                    if not saved.get("invalidated") and choice is not None and (single_compatible or independent_compatible):
                         for ref in (direction or {}).get("references",[]):
                             if (ref.get("currency")=="EUR" and
                                     {k:v for k,v in ref.items() if k not in
