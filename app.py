@@ -1472,8 +1472,6 @@ elif page == "Orçamento":
                 return
             select_review_stage(st.session_state,kind)
             st.session_state["ux145_priority_focus"]=(focus_scope,kind,custom)
-            if not custom and kind=="housing":
-                st.session_state["ux145_housing_consult_official"]=True
         financial_audit=st.expander("Detalhes financeiros e auditoria",expanded=visual_focus=="outings")
         comparison_audit=financial_audit.container(key="ux145_comparison_audit")
         route_details_slot=financial_audit.container(key="fin04b_route_details")
@@ -1732,11 +1730,10 @@ elif page == "Orçamento":
         stay_context.caption(f'{selected_city} · {window["checkin"]} a {window["checkout"]} · '
                              f'{window["nights"]} noites · dois adultos')
         if not custom or inherited_housing is not None:
-            if visual_focus=="housing":
-                st.session_state["ux145_housing_consult_"+("alternative" if custom else "official")]=True
             from housing_finance_ui import render_housing_consultation
             with stay_context:
-                render_housing_consultation(active_plan(),selected_base_id,window,catalog_eur_fx,catalog_chf_fx,custom=custom)
+                render_housing_consultation(active_plan(),selected_base_id,window,catalog_eur_fx,catalog_chf_fx,
+                                            custom=custom,focus=visual_focus=="housing")
         with housing_section:
             st.caption("A ausência de aluguel pesquisado não significa custo zero.")
             st.caption("O aluguel da cidade é um valor de referência editorial de 2026, NÃO uma oferta para 2027. "
