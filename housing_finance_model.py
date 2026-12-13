@@ -451,7 +451,7 @@ def load_seasonal_housing_tariffs():
         raise ValueError("Catálogo sazonal incompatível")
     seen=set()
     for row in payload["tariffs"]:
-        if (set(row)!={"id","base_id","name","source_url","checked_at","bands","cleaning_eur",
+        if (set(row)-{"duration_pricing"}!={"id","base_id","name","source_url","checked_at","bands","cleaning_eur",
                        "tax_per_person_night_eur","deposit_eur","limitations"}
                 or row["id"] in seen or not row["id"].startswith(row["base_id"]+":")
                 or not is_https_url(row["source_url"]) or not row["limitations"] or not row["bands"]):
@@ -468,6 +468,16 @@ def load_seasonal_housing_tariffs():
                            for k in ("weekly_eur","nightly_eur"))):
                 raise ValueError("Faixa sazonal inválida")
             last=b
+        duration=row.get("duration_pricing")
+        if duration is not None:
+            if (not isinstance(duration,dict) or set(duration)!={"weekly_totals_eur","extra_week_eur","max_months"}
+                    or not isinstance(duration["weekly_totals_eur"],list)
+                    or len(duration["weekly_totals_eur"])!=4
+                    or any(type(v) not in (int,float) or not isfinite(v) or v<=0
+                           for v in [*duration["weekly_totals_eur"],duration["extra_week_eur"]])
+                    or sorted(duration["weekly_totals_eur"])!=duration["weekly_totals_eur"]
+                    or type(duration["max_months"]) is not int or not 1<=duration["max_months"]<=12):
+                raise ValueError("Tarifa por duração inválida")
         for k in ("cleaning_eur","tax_per_person_night_eur","deposit_eur"):
             v=row[k]
             if v is None and k=="deposit_eur":
@@ -500,15 +510,31 @@ def seasonal_housing_context(base_ids, window, *, eur_fx, chf_fx):
         if len(matching)==1:
             band=matching[0]
             weeks,remainder=divmod(nights,7)
-            rent=Decimal(str(band["weekly_eur"]))*weeks+Decimal(str(band["nightly_eur"]))*remainder
-            tourist=Decimal(str(row["tax_per_person_night_eur"]))*2*nights
-            subtotal=rent+Decimal(str(row["cleaning_eur"]))+tourist
-            reason=("Hipótese: semanas completas + noites restantes à tarifa diária; "
-                    "tributo anunciado para todas as noites, sem confirmação de limite.")
+            duration=row.get("duration_pricing")
+            if duration is None:
+                rent=Decimal(str(band["weekly_eur"]))*weeks+Decimal(str(band["nightly_eur"]))*remainder
+                reason="Hipótese: semanas completas + noites restantes à tarifa diária."
+            else:
+                from rec08_economic_comparison_model import _add_months
+                if end>_add_months(start,duration["max_months"]):
+                    reason="Janela superior à duração máxima anunciada."
+                elif remainder or not weeks:
+                    reason="Tarifa longa publicada por semanas completas; dias restantes não cotados."
+                else:
+                    totals=duration["weekly_totals_eur"]
+                    rent=Decimal(str(totals[min(weeks,4)-1]))+Decimal(str(duration["extra_week_eur"]))*max(weeks-4,0)
+                    reason="Hipótese de tarifa regressiva publicada por semanas completas; sem extrapolar diárias."
+            if rent is not None:
+                tourist=Decimal(str(row["tax_per_person_night_eur"]))*2*nights
+                subtotal=rent+Decimal(str(row["cleaning_eur"]))+tourist
+                reason+=" Tributo anunciado para todas as noites, sem confirmação de limite."
         rows.append({**{k:row[k] for k in ("id","base_id","name","source_url","checked_at","cleaning_eur","deposit_eur")},
                      "nights":nights,
                      "tariffs":"; ".join(f"{b['start']} a {b['end']} (saída): EUR {b['weekly_eur']}/semana, "
-                                         f"{b['nightly_eur']}/noite, mínimo {b['min_nights']} noites" for b in bands),
+                                         f"{b['nightly_eur']}/noite, mínimo {b['min_nights']} noites" for b in bands)
+                               + (" · Faixas de 1/2/3/4 semanas: EUR "+"/".join(str(v) for v in row["duration_pricing"]["weekly_totals_eur"])
+                                  +f"; semana adicional EUR {row['duration_pricing']['extra_week_eur']}" if row.get("duration_pricing") else ""),
+                     "duration_pricing":row.get("duration_pricing"),
                      "rent_eur":rent,"tourist_tax_eur":tourist,"partial_expense_eur":subtotal,
                      "partial_expense_brl":_brl(float(subtotal),"EUR",eur_fx,chf_fx) if subtotal is not None else None,
                      "reason":reason+" "+row["limitations"],"confirmed_total_eur":None,

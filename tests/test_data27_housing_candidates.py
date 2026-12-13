@@ -17,6 +17,7 @@ DATA55_IDS = {"selestat:patisser-momo", "selestat:capucins",
 FIN07B_IDS = {"mulhouse:studapart-159328", "metz:lodgis-lpa331715540"}
 
 FIN08_IDS = {
+    "saverne:ecluse",
     "selestat:note-boisee",
     "colmar:sunlocation-1201175",
     "colmar:haut-schwendi",
@@ -78,7 +79,8 @@ class HousingCandidateTests(unittest.TestCase):
         self.assertEqual(result["documentary_candidates"], 26 + len(FIN08_IDS))
         self.assertEqual(len(result["by_base"]["selestat"]), 4 + sum(
             c["base_id"] == "selestat" for c in fin08))
-        self.assertEqual(len(result["by_base"]["saverne"]), 5)
+        self.assertEqual(len(result["by_base"]["saverne"]), 5 + sum(
+            c["base_id"] == "saverne" for c in fin08))
         self.assertTrue(all(c["status"] == "preliminary" for c in new))
         self.assertEqual(result["complete_quotes_from_candidates"], 0)
         self.assertEqual(project_housing_observations(data)["documented"], len(data["quotes"]))

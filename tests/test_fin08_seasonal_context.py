@@ -45,6 +45,20 @@ class SeasonalContextTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             seasonal_housing_context(["selestat"], {**window("2027-10-01", "2027-10-09"), "travelers": 1}, eur_fx=6.3, chf_fx=7.1)
 
+    def test_haguenau_published_long_stay_discount(self):
+        row, = seasonal_housing_context(["haguenau"], window("2027-09-23","2027-11-11"), eur_fx=6.3, chf_fx=7.1)
+        self.assertEqual(row["rent_eur"], Decimal("1435"))
+        self.assertEqual(row["tourist_tax_eur"], Decimal("294"))
+        self.assertEqual(row["partial_expense_eur"], Decimal("1769"))
+        self.assertEqual(row["deposit_eur"],400)
+        self.assertFalse(row["adoptable"])
+        self.assertIn("aquecimento",row["reason"])
+        self.assertIsNone(row["confirmed_total_eur"])
+        for start,end in (("2027-10-01","2027-10-31"),("2027-07-01","2027-10-07")):
+            row, = seasonal_housing_context(["haguenau"],window(start,end),eur_fx=6.3,chf_fx=7.1)
+            self.assertIsNone(row["rent_eur"])
+            self.assertIsNone(row["partial_expense_eur"])
+
     def test_medea_discount_range_context_only(self):
         housing = load_italy_housing()
         prop = next(p for p in housing["properties"] if p["id"] == "medea_naples")

@@ -47,6 +47,36 @@
       "tax_per_person_night_eur": 1.85,
       "deposit_eur": null,
       "limitations": "Limpeza e enxoval anunciados incluídos; caução, aquecimento, serviço, vigência do tributo por categoria e permanência a confirmar."
+    },
+    {
+      "id": "haguenau:pap-209403708",
+      "base_id": "haguenau",
+      "name": "PAP 209403708 — possível alias Chez Xavier",
+      "source_url": "https://www.papvacances.fr/annonce/location-appartement-haguenau-67500-r209403708",
+      "checked_at": "2026-12-12",
+      "bands": [
+        {
+          "start": "2027-01-01",
+          "end": "2027-12-31",
+          "weekly_eur": 294,
+          "nightly_eur": 42,
+          "min_nights": 3
+        }
+      ],
+      "duration_pricing": {
+        "weekly_totals_eur": [
+          294,
+          500,
+          650,
+          820
+        ],
+        "extra_week_eur": 205,
+        "max_months": 3
+      },
+      "cleaning_eur": 40,
+      "tax_per_person_night_eur": 3,
+      "deposit_eur": 400,
+      "limitations": "Anúncio publicado 10/05/2025–02/01/2028; projeção restrita a 2027. Contas e Wi-Fi anunciados incluídos; adicional de aquecimento EUR 40/mês novembro–março, cobrança fracionada não informada. Quarto/cama adicional EUR 40/semana se utilizado; jardim/terraço compartilhados, privacidade interna, dois postos e disponibilidade a confirmar. Provável mesma unidade Chez Xavier; não contar como segunda amostra nem adotar automaticamente."
     }
   ]
 }
