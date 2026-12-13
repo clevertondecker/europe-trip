@@ -11,7 +11,7 @@ from attractions_model import load_attractions
 from calendar_model import calendar_plan
 from data_model import load_data,get_scenario
 from italy_housing_model import current_duration_rows
-from planning_workflow_model import compare_alternative,preview_settings,approve_settings
+from planning_workflow_model import compare_alternative,preview_settings,approve_settings,alternative_timing_conflicts
 from rec08_economic_comparison_model import housing_window
 from route_budget_model import grounded_itinerary_projection,simulation_evidence_inputs,route_budget_projection
 from stay_financial_projection import food_period_counts
@@ -147,5 +147,107 @@ class Fin09CDurationTests(unittest.TestCase):
                 print("FIN09C_REPLAY",{"total_days":total,"periods":comparisons[total]["food_periods"],
                     "nights":window["nights"],"subtotal":str(report["partial_total_brl"]),
                     "deposit":str(report["deposit_brl"]),"rows":{k:str(v) for k,v in rows.items()},
-                    "destinations":report["destination_ids"],"pending":report["pending"]})
+                    "destinations":report["destination_ids"],"pending":report["pending"],
+                    "other_pending":report["other_pending"],
+                    "rent_detail":next(r["detail"] for r in report["rows"] if r["key"]=="rent")})
         self.assertEqual(p,original)
+
+    def test_checkout_mutations_and_legacy_roundtrip(self):
+        from ux48_weekend_groups_model import update_group,remove_group,set_rest_weekend,export_groups,import_groups
+        p={**fixture(),"vacation_days":30,"total_days":47}
+        catalog=load_attractions()
+        empty=empty_groups(p)
+        self.assertEqual(housing_window(p)["checkout"],"2027-10-24")
+        with self.assertRaisesRegex(ValueError,"checkout"):
+            create_group(empty,p,catalog,name="Novo",destinations=["basel"],start_date="2027-10-23")
+        with self.assertRaisesRegex(ValueError,"checkout"):
+            set_rest_weekend(empty,p,catalog,"2027-10-23",True)
+        valid=create_group(empty,p,catalog,name="Suíça",destinations=["basel"],start_date="2027-10-16",nights=1)
+        gid=valid["groups"][0]["id"]
+        with self.assertRaisesRegex(ValueError,"checkout"):
+            update_group(valid,p,catalog,gid,start_date="2027-10-23")
+        longer={**p,"total_days":48}
+        near=create_group(empty,longer,catalog,name="Suíça",destinations=["basel"],start_date="2027-10-23",nights=1)
+        with self.assertRaisesRegex(ValueError,"checkout"):
+            update_group(near,longer,catalog,near["groups"][0]["id"],nights=2)
+        legacy=deepcopy(valid)
+        legacy["groups"][0]["start_date"]="2027-10-23"
+        self.assertEqual(import_groups(export_groups(legacy,p,catalog),p,catalog),legacy)
+        edited=update_group(legacy,p,catalog,gid,notes="Nota revisada")
+        self.assertEqual(edited["groups"][0]["start_date"],"2027-10-23")
+        self.assertEqual(remove_group(edited,p,catalog,gid),empty)
+        other=create_group(legacy,p,catalog,name="Obernai",destinations=["obernai"],start_date="2027-10-16")
+        self.assertEqual(len(other["groups"]),2)
+        legacy_rest={**empty,"rest_weekends":["2027-10-23"]}
+        self.assertEqual(set_rest_weekend(legacy_rest,p,catalog,"2027-10-23",False),empty)
+        self.assertEqual(set_rest_weekend(legacy_rest,p,catalog,"2027-10-16",True)["rest_weekends"],
+                         ["2027-10-16","2027-10-23"])
+        self.assertEqual(valid["groups"][0]["start_date"],"2027-10-16")
+
+    def test_effective_window_conflicts_for_both_stages_and_exploratory_totals(self):
+        p={**fixture(),"vacation_days":30,"italy_days":10,"italy_proposal":None,
+           "assignments":{"2027-09-22":"basel"}}
+        catalog=load_attractions()
+        groups=create_group(empty_groups(p),p,catalog,name="Obernai",destinations=["obernai"],
+                            start_date="2027-09-25",nights=1)
+        before=deepcopy((p,groups))
+        for total in (65,70,85):
+            candidate={**p,"total_days":total,"italy_days":15}
+            conflicts=alternative_timing_conflicts(p,candidate,groups=groups,catalog=catalog)
+            self.assertIn("2027-09-22"," ".join(conflicts))
+            self.assertIn("Obernai"," ".join(conflicts))
+        official=compare_alternative(p,{"italy_days":15},groups=groups,catalog=catalog)
+        self.assertFalse(official["can_apply_official"])
+        self.assertEqual(official["alternative"]["assignments"],p["assignments"])
+        self.assertEqual(alternative_timing_conflicts(p,{**p,"total_days":90},groups=groups),[])
+        short={**p,"total_days":38,"italy_days":8}
+        self.assertEqual(alternative_timing_conflicts(p,short,groups=groups),[])
+        late={**p,"assignments":{"2027-10-30":"basel"}}
+        self.assertIn("2027-10-30"," ".join(alternative_timing_conflicts(late,{**late,"total_days":38,"italy_days":8})))
+        italian={**p,"assignments":{},"flexible_visits":[*p["flexible_visits"],
+            {"destination_id":"italy_amalfi","stage":"Itália","attractions":[],
+             "period":"Durante a Costa Amalfitana","exact_date":"2027-09-17"}]}
+        self.assertIn("italy_amalfi"," ".join(alternative_timing_conflicts(italian,{**italian,"italy_days":8})))
+        self.assertEqual((p,groups),before)
+
+    def test_short_duration_manual_and_adopted_precedence(self):
+        from financial_adoption_model import adopt_italy,adopt_food,decisions
+        from tests.test_fin06b_financial_adoption import italy_fixture
+        p={**fixture(),"vacation_days":30,"total_days":45}
+        data=load_data()
+        state={"rec03a_identity":"fin09c-public-fixture"}
+        adopt_italy(state,p,italy_fixture(p))
+        window=housing_window(p)
+        adopt_food(state,p,base_id=p["base_city"],window=window,scenario_id=p["budget_scenario"],
+                   fx=6.3,groceries_eur_day=20,use_budget_dining=False,outings=3,spend=40)
+        records=decisions(state,p)
+        before=deepcopy((p,state))
+        reports={r["total_days"]:r["report"] for r in current_duration_rows(data,False,p,6.3,7.1,adoptions=records)}
+        current=grounded_itinerary_projection(data,False,p,eur_fx=6.3,chf_fx=7.1,adoptions=records)
+        self.assertEqual(reports[45]["partial_total_brl"],current["partial_total_brl"])
+        self.assertEqual(reports[45]["rows"],current["rows"])
+        self.assertEqual(current["adoption_status"]["food"]["state"],"adopted")
+        self.assertEqual(reports[50]["adoption_status"]["food"]["state"],"review")
+        self.assertEqual(reports[50]["adoption_status"]["italy"]["state"],"adopted")
+        self.assertNotIn("groceries",current["stay_automatic_keys"])
+        self.assertIn("groceries",reports[50]["stay_automatic_keys"])
+        adopted_rows={r["key"]:r["amount_brl"] for r in current["rows"]}
+        self.assertEqual(adopted_rows["groceries"],Decimal("3780.00"))
+        scenario=get_scenario(data,p["budget_scenario"])
+        budget=resolve_french_budget(scenario,False)
+        inputs=dict(french_days=30,lodging_nights=29,outings_weekly=3,outing_couple_eur=40,
+                    fx_brl_per_eur=6.3,use_budget_dining=False,compare_historical_cap=False,
+                    groceries_override_eur_day=20)
+        automatic=simulation_evidence_inputs(p,inputs,eur_fx=6.3,chf_fx=7.1)
+        result=scenario_total(scenario,budget,**inputs,**automatic)
+        origins=simulation_origins(budget,result,fx=6.3,chf_fx=7.1,window=window,
+                                   use_budget_dining=False,outings=3,spend=40,groceries_override=20)
+        composition=compose_budget(scenario,budget,result,custom=True,origins=origins,
+                                   country="França",italy_days=15,window=window)
+        manual=route_budget_projection(p,result,composition=composition,use_researched_outings=True)
+        rows={r["key"]:r for r in manual["rows"]}
+        for key in ("groceries","dining"):
+            self.assertEqual(rows[key]["amount_brl"],adopted_rows[key])
+            self.assertEqual(rows[key]["origin"],"Hipótese manual")
+            self.assertNotIn(key,manual["stay_automatic_keys"])
+        self.assertEqual((p,state),before)
