@@ -26,7 +26,7 @@ class StayProjectionTests(unittest.TestCase):
         self.assertEqual(report["stay_estimate_coverage"],"partial")
         rows={x["key"]:x for x in report["rows"]}
         self.assertGreater(rows["groceries"]["amount_brl"],0)
-        self.assertIn("FIN09A",rows["groceries"]["reason"])
+        self.assertIn("FIN09A",rows["groceries"]["detail"])
         self.assertEqual(rows["transport"]["amount_brl"],Decimal("1735.02")) # 3 civil months x 2 x 45.9 x 6.3
         self.assertEqual(rows["groceries"]["decision_origin"],"automatic")
         self.assertIsNone(rows["groceries"]["delta_brl"])
