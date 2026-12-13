@@ -79,6 +79,47 @@ def _billing_months(window):
     return None
 
 
+def _preliminary_housing(base, window, evidence, eur_fx, chf_fx):
+    """Use one observed monthly display as a partial planning proxy only.
+
+    Exact requested dates, one monthly billing period at most. Longer
+    windows need documented complete billing; never multiply a display.
+    Unknown workspace dimensions/ergonomics are a booking check, not a
+    price veto. Explicitly unsuitable housing remains excluded.
+    """
+    start, end = map(date.fromisoformat, (window["checkin"], window["checkout"]))
+    if (window.get("travelers") != 2 or window["nights"] != (end-start).days
+            or not 1 <= window["nights"] <= 30 or end > _add_months(start, 1)):
+        return None
+    matches = []
+    for candidate in evidence.get("candidates", {}).get("by_base", {}).get(base, []):
+        for obs in candidate.get("planning_observations", []):
+            if (obs["checkin"] != window["checkin"] or obs["checkout"] != window["checkout"]
+                    or obs["travelers"] != 2 or obs["unit"] != "displayed_monthly"
+                    or not all(obs[k] is True for k in ("private_unit", "separate_bedroom",
+                                                         "private_bathroom", "kitchen"))
+                    or obs["internet_advertised"] is False or obs["workspace"] == "inadequate"):
+                continue
+            matches.append((candidate, obs))
+    if len(matches) != 1:
+        return None  # No cheapest-property selection or mixing of scopes.
+    candidate, obs = matches[0]
+    fx = {"BRL": 1, "EUR": eur_fx, "CHF": chf_fx}[obs["currency"]]
+    reason = ("Preço mensal anunciado para as datas e casal, usado uma única vez como "
+              "referência parcial de planejamento; não é total integral da estadia. "
+              "Impostos discriminados já incluídos, não somar novamente. "
+              "Confirmar limpeza, serviço, contas, disponibilidade e caução; "
+              "mesa confortável para duas pessoas e internet adequada antes de reservar. "
+              "Dois escritórios independentes são opcionais.")
+    entry = _entry(candidate["id"] + ":planning", obs["source_url"], candidate["checked_at"],
+                   obs["currency"], "displayed_monthly", obs["amount"], 1, fx,
+                   [window["checkin"], window["checkout"]], reason)
+    rent = _component([entry], reason)
+    rent["source"] = "DATA26A / FIN11C — referência mensal parcial"
+    return (rent, _unknown("Encargos adicionais não demonstrados; impostos exibidos já incluídos."),
+            _unknown("Contas adicionais e internet a confirmar."), None)
+
+
 def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None):
     if rows is None or evidence is None:
         from base_research_expanded_model import load_research
@@ -121,6 +162,10 @@ def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None):
             return _planning_housing_components(planning,window,eur_fx)
     # Do not choose the cheapest of different apartments or mix inclusive
     # and room-only scopes. The FIN02 producer already suppresses aliases.
+    if not candidates:
+        preliminary = _preliminary_housing(plan["base_city"], window, evidence, eur_fx, chf_fx)
+        if preliminary is not None:
+            return preliminary
     if len(candidates)!=1:
         note=("Nenhuma cobrança integral/proporcional defensável para a janela." if not candidates
               else "Mais de uma alternativa com escopo/condições distintos; não selecionar menor preço.")
