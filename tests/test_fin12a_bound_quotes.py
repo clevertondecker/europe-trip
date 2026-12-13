@@ -173,3 +173,73 @@ class Fin12BoundQuoteTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             grounded_itinerary_projection(data,False,plan,
                 private_quote_collection=collection,private_quote_choices=choices+choices)
+
+    def test_private_adoption_archive_and_revision_revocation(self):
+        from attractions_model import load_attractions
+        from tests.test_fin08_reserve_replay import fixture
+        from financial_adoption_model import (adopt_private_quote, decisions,
+            reconcile_fare_adoptions, resolve_private_quote_adoptions,
+            invalidate_private_quote_revisions)
+        from financial_adoption_archive import archive_records, restore_financial_records
+        plan=fixture()
+        plan["assignments"]={"2027-10-09":"basel"}
+        catalog=load_attractions()
+        collection=upsert_quote(empty_collection(),self.quote(plan_id=plan["plan_id"]))
+        q=collection["quotes"][0]
+        state={"rec03a_identity":"synthetic-owner"}
+        with self.assertRaises(ValueError):
+            adopt_private_quote(state,plan,catalog,collection,q["id"],q["binding_revision"])
+        self.assertEqual(decisions(state,plan),{})
+        adopt_private_quote(state,plan,catalog,collection,q["id"],q["binding_revision"],
+                            confirmed=True)
+        records=decisions(state,plan)
+        pointer=records["private_quotes"][0]
+        self.assertEqual(set(pointer),{"quote_id","binding_revision","scope"})
+        archived=archive_records(records,plan)
+        restored=restore_financial_records(archived,plan)
+        self.assertEqual(restored,records)
+        active,status=resolve_private_quote_adoptions(plan,restored,collection,catalog)
+        self.assertEqual(active,[(q["id"],q["binding_revision"])])
+        self.assertEqual(status[q["id"]]["state"],"adopted")
+        self.assertFalse(resolve_private_quote_adoptions(plan,restored,None,catalog)[0])
+        changed=upsert_quote(collection,{**q,"amount":"16"})
+        self.assertFalse(resolve_private_quote_adoptions(plan,restored,changed,catalog)[0])
+        revoked=invalidate_private_quote_revisions(restored,changed)
+        self.assertTrue(revoked["private_quotes"][0]["invalidated"])
+        self.assertFalse(resolve_private_quote_adoptions(plan,revoked,collection,catalog)[0])
+        old_backup=restore_financial_records(archived,plan,local_backup=True)
+        self.assertFalse(resolve_private_quote_adoptions(plan,old_backup,collection,catalog)[0])
+        removed={**plan,"assignments":{}}
+        revoked=reconcile_fare_adoptions(plan,removed,records,catalog=catalog)
+        readded=reconcile_fare_adoptions(removed,plan,revoked,catalog=catalog)
+        self.assertFalse(resolve_private_quote_adoptions(plan,readded,collection,catalog)[0])
+        editorial={**plan,"revision":plan["revision"]+1}
+        self.assertEqual(reconcile_fare_adoptions(plan,editorial,records,catalog=catalog),records)
+        state["rec03a_identity"]="different-owner"
+        self.assertEqual(decisions(state,plan),{})
+        self.assertNotIn("invalidated",pointer)
+
+    def test_persisted_pointer_fails_closed_in_canonical_projection(self):
+        from attractions_model import load_attractions
+        from data_model import load_data
+        from tests.test_fin08_reserve_replay import fixture
+        from financial_adoption_model import adopt_private_quote, decisions
+        from route_budget_model import grounded_itinerary_projection
+        plan=fixture()
+        plan["assignments"]={"2027-10-09":"basel"}
+        collection=upsert_quote(empty_collection(),self.quote(plan_id=plan["plan_id"]))
+        q=collection["quotes"][0]
+        state={"rec03a_identity":"synthetic-owner"}
+        adopt_private_quote(state,plan,load_attractions(),collection,q["id"],
+                            q["binding_revision"],confirmed=True)
+        records=decisions(state,plan)
+        data=load_data()
+        automatic=grounded_itinerary_projection(data,False,plan)
+        missing=grounded_itinerary_projection(data,False,plan,adoptions=records)
+        self.assertEqual(missing["partial_total_brl"],automatic["partial_total_brl"])
+        self.assertEqual(missing["private_quote_status"][q["id"]]["state"],"review")
+        active=grounded_itinerary_projection(data,False,plan,adoptions=records,
+                                             private_quote_collection=collection)
+        self.assertEqual(active["private_quote_status"][q["id"]]["state"],"adopted")
+        self.assertEqual(len([r for r in active["destination_details"]["basel"]["breakdown"]
+            if r.get("attraction_id")=="basel_munster" and r.get("decision_origin")=="adopted"]),1)
