@@ -83,7 +83,8 @@ from financial_quote_handoff import ACTIVE, SIM_DRAFT
 st.session_state.setdefault(ACTIVE, {"sentinel": "keep"})
 st.session_state.setdefault(SIM_DRAFT, {"sentinel": "keep"})
 plan={"plan_id":"trip-fixture-fin02"}
-window={"checkin":"2027-09-25","checkout":"2027-11-22","nights":58,"travelers":2}
+from rec08_economic_comparison_model import housing_window
+window=housing_window({"departure_date":"2027-09-10","italy_days":15,"total_days":74})
 render_housing_consultation(plan,"nancy",window,6.0,7.0)
 """
         app = AppTest.from_string(script, default_timeout=120).run()
@@ -102,10 +103,11 @@ from housing_finance_ui import render_housing_consultation
 plan={"plan_id":"trip-fixture-fin02"}
 away=st.checkbox("Cotações",key="away")
 changed=st.checkbox("Outra janela",key="changed")
-window={"checkin":"2027-09-25","checkout":"2027-11-22" if not changed else "2027-11-23",
-        "nights":58 if not changed else 59,"travelers":2}
+focus=st.checkbox("Abrir comparação",key="focus")
+from rec08_economic_comparison_model import housing_window
+window=housing_window({"departure_date":"2027-09-10","italy_days":15,"total_days":75 if changed else 74})
 if not away:
-    render_housing_consultation(plan,"nancy",window,6.3,7.1)
+    render_housing_consultation(plan,"nancy",window,6.3,7.1,focus=focus)
 """
         app = AppTest.from_string(script, default_timeout=120).run()
         app.checkbox(key="ux145_housing_consult_official").check().run()
@@ -121,6 +123,11 @@ if not away:
         self.assertFalse(app.exception)
         self.assertFalse(app.checkbox(key="ux145_housing_consult_official").value)
         self.assertEqual(app.session_state["ux145_housing_filters_official"]["cities"], [])
+        app.checkbox(key="focus").check().run()
+        app.checkbox(key="changed").uncheck().run()
+        self.assertFalse(app.exception)
+        self.assertTrue(app.checkbox(key="ux145_housing_consult_official").value)
+        self.assertEqual(app.multiselect(key="ux145_housing_compare_official").value, [])
 
     def test_consultation_state_clears_with_financial_session(self):
         from rec03a_session import clear_recommendation_context, sync_identity
