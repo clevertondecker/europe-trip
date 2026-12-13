@@ -801,7 +801,7 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
             mode=st.session_state.get("ux_mode","Oficial")
             def prepare_schedule():
                 schedule_visit(days,active_plan()["assignments"],picked,destid)
-                return date_candidate(catalog,"França",destid,picked)
+                return date_candidate(attractions,"França",destid,picked)
             ok,_=reviewed_action("Adicionar passeio ao calendário",key="explore_schedule_add",
                 signature=(base,mode,picked,destid),prepare=prepare_schedule,width="stretch",disabled=not editable)
             if ok:
@@ -813,7 +813,7 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                     with one:st.markdown(f"**{day}:** {by_id.get(destid,{}).get('name',destid)}")
                     ok,_=reviewed_action("Remover",key=f"explore_calendar_remove_{day}",disabled=not editable,
                         signature=(base,mode,day,destid,"remove"),button_container=two,
-                        prepare=lambda: date_candidate(catalog,"França",destid,day,remove=True))
+                        prepare=lambda: date_candidate(attractions,"França",destid,day,remove=True))
                     if ok:
                         st.rerun()
 
