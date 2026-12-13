@@ -36,6 +36,20 @@ FIN08_IDS = {
 
 
 class HousingCandidateTests(unittest.TestCase):
+    def test_fin08_monthly_references_are_not_couple_quotes(self):
+        data = load_housing_observations()
+        rows = {r["listing_id"]: r for r in data["monthly_offers"]
+                if r["platform"] == "morningcroissant"}
+        for ident, price in (("43348", 1500), ("34361", 1736), ("29498", 1450)):
+            with self.subTest(ident=ident):
+                row = rows[ident]
+                self.assertEqual(row["advertised_monthly"], price)
+                self.assertEqual(row["price_terms"]["scope"], "couple_unconfirmed")
+                self.assertFalse(housing._qualified_monthly_offer(row))
+                self.assertIsNone(row["available_on_dates"])
+                self.assertIsNone(row["mandatory_fees_complete"])
+        self.assertEqual(len(data["quotes"]), 0)
+
     def test_candidates_do_not_count_as_quotes(self):
         data = load_housing_observations()
         result = project_housing_candidates(data)

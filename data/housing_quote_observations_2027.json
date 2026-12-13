@@ -4820,6 +4820,175 @@
       "evidence_issues": [],
       "seasonal_surcharges": [],
       "price_source_caveat": "Política geral do locatário reconsultada em 12/12/2026: taxa de serviço da plataforma entre EUR 149 e um mês de aluguel, segundo https://www.morningcroissant.fr/page/frais-de-service. Montante individual, contrato, cobrança fracionária e eventual seguro não cotados; não somar automaticamente nem tratar como zero. A ficha admite colocation, mas também descreve unidade inteira para dois; confirmar contrato exclusivo sem outros ocupantes."
+    },
+    {
+      "base_id": "mulhouse",
+      "platform": "morningcroissant",
+      "listing_id": "43348",
+      "name": "Appartement en résidence, 51 m²",
+      "source_url": "https://www.morningcroissant.fr/appartement/appartement-en-residence-43348",
+      "checked_at": "2026-12-12",
+      "source_locator": "L45–155,268–280",
+      "snapshot_age": "last year",
+      "price_basis": "advertised_calendar_month_with_listed_charges",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 2,
+      "size_m2": 51,
+      "bedrooms": 1,
+      "min_stay_months": 1,
+      "max_stay_months": 12,
+      "rent_monthly": 1500,
+      "charges_monthly": 0,
+      "advertised_monthly": 1500,
+      "refundable_deposit": 1500,
+      "cleaning_fee": null,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Visualização antiga, fotos de unidade tipo; área comum em residência de idosos, unidade privativa anunciada, confirmar elegibilidade turística e identidade da unidade reservada. Pré-aviso de um mês; cobrança fracionada, disponibilidade 2027 e taxa da plataforma pendentes.",
+      "location": {
+        "municipality": "Mulhouse",
+        "country": "França",
+        "basis": "Município declarado na ficha individual."
+      },
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-12",
+      "evidence_issues": [
+        "couple_price_uncertain",
+        "contract_eligibility_uncertain"
+      ],
+      "seasonal_surcharges": [],
+      "price_terms": {
+        "scope": "couple_unconfirmed",
+        "couple_monthly": null,
+        "monthly_by_duration": []
+      },
+      "price_source_caveat": "Tarifa-base da unidade anunciada, não cotação para 2 adultos/datas; taxa de serviço MorningCroissant não quantificada para a unidade."
+    },
+    {
+      "base_id": "strasbourg",
+      "platform": "morningcroissant",
+      "listing_id": "34361",
+      "name": "Appartement Strasbourg, 30 m²",
+      "source_url": "https://www.morningcroissant.fr/appartement/appartement-strasbourg-34361",
+      "checked_at": "2026-12-12",
+      "source_locator": "L37–150,259–277",
+      "snapshot_age": "2 months ago",
+      "price_basis": "advertised_calendar_month_with_listed_charges",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 4,
+      "size_m2": 30,
+      "bedrooms": 1,
+      "min_stay_months": 1,
+      "max_stay_months": 8,
+      "rent_monthly": 1637,
+      "charges_monthly": 99,
+      "advertised_monthly": 1736,
+      "refundable_deposit": 1550,
+      "cleaning_fee": 60,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Residência central perto de tram, fotos de unidade tipo. Taxa turística sazonal extra não quantificada, confirmar tipologia, condições e duração. Pré-aviso de um mês; cobrança fracionada, disponibilidade 2027 e taxa da plataforma pendentes.",
+      "location": {
+        "municipality": "Strasbourg",
+        "country": "França",
+        "basis": "Município declarado na ficha individual."
+      },
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-12",
+      "evidence_issues": [
+        "couple_price_uncertain"
+      ],
+      "seasonal_surcharges": [],
+      "price_terms": {
+        "scope": "couple_unconfirmed",
+        "couple_monthly": null,
+        "monthly_by_duration": []
+      },
+      "price_source_caveat": "Tarifa-base da unidade anunciada, não cotação para 2 adultos/datas; taxa de serviço MorningCroissant não quantificada para a unidade."
+    },
+    {
+      "base_id": "strasbourg",
+      "platform": "morningcroissant",
+      "listing_id": "29498",
+      "name": "Nid de la Cathédrale 1",
+      "source_url": "https://www.morningcroissant.fr/appartement/nid-de-la-cathedrale-1-29498",
+      "checked_at": "2026-12-12",
+      "source_locator": "L34–156,278–296",
+      "snapshot_age": "today",
+      "price_basis": "advertised_calendar_month_with_listed_charges",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 2,
+      "size_m2": 52,
+      "bedrooms": 1,
+      "min_stay_months": 1,
+      "max_stay_months": 6,
+      "rent_monthly": 1200,
+      "charges_monthly": 250,
+      "advertised_monthly": 1450,
+      "refundable_deposit": 500,
+      "cleaning_fee": 150,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Unidade anunciada inteira, colocation recusada, confirmar duas estações, total para casal e duração. Pré-aviso de um mês; cobrança fracionada, disponibilidade 2027 e taxa da plataforma pendentes.",
+      "location": {
+        "municipality": "Strasbourg",
+        "country": "França",
+        "basis": "Município declarado na ficha individual."
+      },
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-12",
+      "evidence_issues": [
+        "couple_price_uncertain"
+      ],
+      "seasonal_surcharges": [],
+      "price_terms": {
+        "scope": "couple_unconfirmed",
+        "couple_monthly": null,
+        "monthly_by_duration": []
+      },
+      "price_source_caveat": "Tarifa-base da unidade anunciada, não cotação para 2 adultos/datas; taxa de serviço MorningCroissant não quantificada para a unidade."
     }
   ]
 }
