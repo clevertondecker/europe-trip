@@ -103,3 +103,31 @@ class StageDistributionTests(unittest.TestCase):
         self.assertEqual(deposit_label({"by_key":{}},{"deposit_brl":None}),"A pesquisar")
         self.assertEqual(deposit_label({"by_key":{}},{"deposit_brl":D(0)}),"R$ 0,00")
         self.assertEqual(deposit_label({"by_key":{}},{"stay_deposit_reference":{"coverage":"not_applicable"}}),"Não aplicável")
+
+    def test_reconciliation_discloses_both_reports(self):
+        from contextlib import nullcontext
+        from unittest.mock import patch
+        from financial_comparison_ui import render_stage_summaries
+
+        def projection(label, value):
+            adjustment = group("reconciliation", [
+                row("covered_fees", value, detail=label)])
+            adjustment["rows"][0]["label"] = label
+            return {"by_key": {"reconciliation": adjustment}}
+
+        current = {"base_id": "a", "base_days": 50}
+        alternative = {"base_id": "b", "base_days": 60}
+        with patch("financial_comparison_ui.dashboard_projection",
+                   side_effect=[projection("Taxa salva", "-10.00"),
+                                projection("Taxa alternativa", "-20.00")]), \
+             patch("financial_comparison_ui.render_stage_distribution"), \
+             patch("italy_expense_distribution_ui.render_italy_distribution"), \
+             patch("financial_comparison_ui.st") as ui:
+            ui.expander.return_value = nullcontext()
+            render_stage_summaries([nullcontext() for _ in range(3)],
+                                   current, alternative, custom=True)
+            calls = [call.args[0] for call in ui.markdown.call_args_list]
+            self.assertIn("**Roteiro salvo**", calls)
+            self.assertIn("**Nesta alternativa**", calls)
+            self.assertIn("**Taxa salva:** " + money_brl(D("-10.00")), calls)
+            self.assertIn("**Taxa alternativa:** " + money_brl(D("-20.00")), calls)
