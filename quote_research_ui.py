@@ -161,7 +161,9 @@ def _valid_selection(key, options):
 
 def _select_quote(label, by_id, key):
     _valid_selection(key,by_id)
-    chosen=st.selectbox(label,list(by_id),format_func=lambda v:by_id[v]["name"],key=key)
+    chosen=st.selectbox(label,list(by_id),format_func=lambda v:by_id[v]["name"]+
+        (" · "+by_id[v]["amount"]+" "+by_id[v]["currency"]+" · "+(by_id[v]["start_date"] or "Sem data")+
+         " · "+v[:8] if sum(q["name"]==by_id[v]["name"] for q in by_id.values())>1 else ""),key=key)
     return chosen if chosen in by_id else None
 
 
@@ -313,7 +315,23 @@ def _bound_quote_form(plan,catalog,groups,options):
     return quote
 
 
-def _render_bound_adoption(plan,selected,catalog,groups,quote_snapshot):
+def quote_incidence(quote, report, authoritative):
+    """A cached research row is not evidence of a current ledger entry."""
+    if not quote.get("binding_revision") or not report or not report.get("available") or not authoritative:
+        return "A revisar" if quote.get("binding") else "Pesquisa"
+    current=next((q for q in authoritative.get("quotes",[]) if q["id"]==quote["id"]),None)
+    if not current or current.get("binding_revision")!=quote["binding_revision"]:
+        return "A revisar"
+    if report.get("private_quote_status",{}).get(quote["id"],{}).get("state")!="adopted":
+        return "A revisar" if quote["id"] in report.get("private_quote_status",{}) else "Pesquisa não somada"
+    for row in report.get("breakdown",()):
+        ref=row.get("reference") or {}
+        if ref.get("quote_id")==quote["id"] and ref.get("binding_revision")==quote["binding_revision"]:
+            return "Considerada"
+    return "A revisar"
+
+
+def _render_bound_adoption(plan,selected,catalog,groups,quote_snapshot,report=None):
     from financial_adoption_model import (decisions, resolve_private_quote_adoptions,
         adopt_private_quote, remove_private_quote_adoption)
     from quote_research_model import bound_occurrence
@@ -326,7 +344,9 @@ def _render_bound_adoption(plan,selected,catalog,groups,quote_snapshot):
     status=statuses.get(selected["id"],{}).get("state")
     with st.expander("Usar cotação no roteiro"):
         if record:
-            st.caption("Adoção ativa" if status=="adopted" else "Adoção a revisar; valor anterior não aplicado.")
+            incidence=quote_incidence(selected,report,quote_snapshot)
+            st.caption("Adoção ativa · considerada no relatório" if incidence=="Considerada" else
+                       "Adoção a revisar; incidência desta revisão não comprovada.")
             if st.button("Remover adoção desta cotação",key="ux38_unadopt_"+selected["id"]):
                 remove_private_quote_adoption(state,plan,selected["id"])
                 st.rerun()
@@ -341,7 +361,7 @@ def _render_bound_adoption(plan,selected,catalog,groups,quote_snapshot):
         st.caption("Fonte: "+selected["source_url"])
         st.caption("Adoção substitui somente o ingresso ou sentido indicado. Não é reserva. Salve o roteiro para preservar a escolha.")
         if st.button("Adotar preço pesquisado",key="ux38_adopt_"+selected["id"],
-                     disabled=status=="adopted"):
+                     disabled=status=="adopted" and quote_incidence(selected,report,quote_snapshot)=="Considerada"):
             try:
                 current=read_current_private_quotes()
                 adopt_private_quote(state,plan,catalog,current,selected["id"],
@@ -352,17 +372,33 @@ def _render_bound_adoption(plan,selected,catalog,groups,quote_snapshot):
                 st.rerun()
 
 
-def render_quotes_details(plan:dict, *, collection_context=None, private_quote_snapshot=None)->None:
+def render_quotes_details(plan:dict, *, collection_context=None, private_quote_snapshot=None, report=None)->None:
     st.markdown("### Cotações para comparar")
     st.caption("Pesquisas manuais, não pagamentos, reservas ou preços garantidos. "
                "Salvar pesquisa não altera o orçamento. A adoção é uma ação separada.")
     store,data=_availability() if collection_context is None else collection_context
+    from financial_adoption_model import decisions, remove_private_quote_adoption
+    quotes=[q for q in (data or {}).get("quotes",[]) if q["plan_id"]==plan["plan_id"]]
+    present={q["id"] for q in quotes}
+    orphaned=[p for p in decisions(st.session_state,plan).get("private_quotes",[]) if p["quote_id"] not in present]
+    if orphaned:
+        with st.expander("Recuperar adoções sem cotação disponível"):
+            st.caption("A pesquisa pode estar indisponível ou excluída. Remover o vínculo não exclui pesquisa.")
+            for p in orphaned:
+                _,dest,service=p["scope"][3]
+                st.button("Remover adoção · "+_location_choices().get(dest,dest)+" · "+service,
+                    key="ux146_orphan_quote_"+p["quote_id"],on_click=remove_private_quote_adoption,
+                    args=(st.session_state,plan,p["quote_id"]))
     if store is None:return
     if data is None:
         st.caption("Carregue a coleção privada para começar, sem alterar a previsão.")
         return
-    quotes=[q for q in data["quotes"] if q["plan_id"]==plan["plan_id"]]
-    if quotes:st.dataframe(_rows(quotes),hide_index=True,width="stretch")
+    if quotes:
+        rows=_rows(quotes)
+        st.dataframe([{"Cotação":r["Cotação"],"Categoria":r["Categoria"],"Valor":r["Valor"],
+                       "Unidade":r["Unidade"],"Período":(q["start_date"]+" → "+q["end_date"]) if q["start_date"] and q["end_date"] else "Sem período",
+                       "Incidência":quote_incidence(q,report,private_quote_snapshot)}
+                      for q,r in zip(quotes,rows)],hide_index=True,width="stretch")
     else:st.info("Ainda não há cotações neste planejamento.")
     with st.expander("Adicionar cotação",expanded=not quotes):
         try:
@@ -399,13 +435,31 @@ def render_quotes_details(plan:dict, *, collection_context=None, private_quote_s
     if chosen is None:
         return
     selected=by_id[chosen]
-    _render_bound_adoption(plan,selected,catalog,groups,private_quote_snapshot)
+    st.markdown("**"+selected["name"]+"**")
+    st.caption(selected["amount"]+" "+selected["currency"]+" / "+UNIT_LABELS[selected["unit"]]+
+               " · "+str(selected["quantity"])+" unidade(s) · "+quote_incidence(selected,report,private_quote_snapshot))
+    with st.expander("Fonte e condições da cotação"):
+        st.caption("Pesquisa em "+selected["researched_at"]+" · "+(selected["start_date"] or "Sem período")+
+                   " → "+(selected["end_date"] or "Sem período"))
+        if selected["source_url"]:
+            st.link_button("Consultar fonte",selected["source_url"])
+        if selected.get("binding"):
+            st.caption(selected["binding"]["conditions"])
+        if selected["notes"]:
+            st.caption(selected["notes"])
+    _render_bound_adoption(plan,selected,catalog,groups,private_quote_snapshot,report)
     # A confirmation belongs only to the currently selected quote, and must
     # be repeated after switching away or when the collection changes.
     delete_context=(context,chosen,data["revision"])
     if st.session_state.get("ux38_delete_context")!=delete_context:
         st.session_state.pop("ux38_delete_ack",None)
         st.session_state["ux38_delete_context"]=delete_context
+    # Preserve transmitted widget values across selection changes; forms keep
+    # their unsubmitted client-side input until submission.
+    prefix="ux38_"+context+"_edit_"
+    for key in list(st.session_state):
+        if key.startswith(prefix):
+            st.session_state[key]=st.session_state[key]
     with st.expander("Editar cotação"):
         try:
             edited=_edit_form(plan,selected)
