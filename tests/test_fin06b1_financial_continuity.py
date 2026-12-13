@@ -222,6 +222,16 @@ class FinancialReviewNavigationTests(unittest.TestCase):
         self.assertEqual(state["scenario_base_selected"],plan["base_city"])
         self.assertEqual(state["ux_days_value"],plan["total_days"]-plan["italy_days"])
         self.assertEqual(review_focus(state,plan),"italy")
+        from financial_review_handoff import (STAGE_WIDGET, LAST_STAGE, restore_review_stage,
+            remember_review_stage)
+        self.assertEqual(state[STAGE_WIDGET],"Itália")
+        state[STAGE_WIDGET]="Geral"
+        remember_review_stage(state)
+        self.assertIsNone(apply_review(state,plan))
+        self.assertEqual(restore_review_stage(state),"Geral")
+        state.pop(STAGE_WIDGET)
+        self.assertEqual(restore_review_stage(state),"Geral")
+        self.assertEqual(state[LAST_STAGE],"Geral")
         self.assertFalse(state["fin06b_inherit_italy"])
         self.assertEqual(decisions(state,plan),{})
         self.assertEqual(state["advisor_plan"],plan)

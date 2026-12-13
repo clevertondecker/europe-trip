@@ -105,7 +105,7 @@ def capture(browser,url,output,scenario,profile):
                               ("fin06b2_total","fin06b2_kpis","fin06b2_row_","ux137f_quote_list","ux137f_quote_detail"))]
             if critical:
                 row["errors"].append("UX137F financial readability: "+str(critical))
-        if scenario.id in {"simulations","simulations-alternative","simulations-custom"}:
+        if scenario.id in {"simulations","simulations-alternative","simulations-custom","simulations-handoffs"}:
             critical=[issue for issue in row["diagnostics"]["readability"]["issues"]
                       if issue.get("kind") in ("split-number","clipped-text")
                       and any(key in issue.get("component","") for key in

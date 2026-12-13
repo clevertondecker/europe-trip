@@ -10,14 +10,14 @@ class GlobalQAContractTest(unittest.TestCase):
     def test_public_inventory(self):
         self.assertEqual(len(inventory(PUBLIC_TASKS)),11)
         self.assertEqual({s.subtab for s in SCENARIOS if s.subtab},{"Resumo","Logística","Custos","Rotina"})
-        self.assertEqual({s.fixture for s in SCENARIOS},{"filled","empty","partial","grouped","dense"})
+        self.assertEqual({s.fixture for s in SCENARIOS},{"filled","empty","partial","grouped","dense","financial"})
         with self.assertRaises(ValueError):
             inventory({"Explorar":("New",)})
 
     def test_priority_profiles(self):
         desktop=select_scenarios("desktop","all")
         self.assertEqual(desktop,list(SCENARIOS))
-        for profile,count in (("mobile",32),("ultrawide",19)):
+        for profile,count in (("mobile",33),("ultrawide",20)):
             subset=select_scenarios(profile,"all",priority_only=True)
             self.assertEqual(len(subset),count)
             self.assertEqual({s.id for s in subset},PRIORITY_SCENARIOS[profile])
@@ -40,15 +40,25 @@ class GlobalQAContractTest(unittest.TestCase):
             self.assertIn(name,PRIORITY_SCENARIOS["mobile"])
             self.assertIn(name,PRIORITY_SCENARIOS["ultrawide"])
 
+        self.assertIn(("financial_handoffs","",""),by_id["simulations-handoffs"].steps)
+        for profile in ("mobile","ultrawide"):
+            self.assertIn("simulations-handoffs",PRIORITY_SCENARIOS[profile])
+
     def test_fixtures_use_canonical_models(self):
         from tools.visual_qa.global_qa.fixtures import build_fixture
         from itinerary_flow_model import ITALY_STAGE, FRANCE_STAGE
-        for name in ("filled","partial","grouped","dense"):
+        for name in ("filled","partial","grouped","dense","financial"):
             plan,wishes=build_fixture(name)
             self.assertEqual({v["stage"] for v in plan["flexible_visits"]},{ITALY_STAGE,FRANCE_STAGE})
             self.assertEqual(len(plan["flexible_visits"]),4)
             self.assertTrue(plan["packages"])
             self.assertTrue(wishes["items"])
+        financial,_=build_fixture("financial")
+        self.assertEqual(financial["italy_proposal"]["days"],financial["italy_days"])
+        from route_budget_model import grounded_itinerary_projection
+        from data_model import load_data
+        from italy_financial_status import italy_status
+        self.assertFalse(italy_status(grounded_itinerary_projection(load_data(),False,financial))["can_open_plan"])
         plan,wishes=build_fixture("empty")
         self.assertFalse(plan["flexible_visits"])
         self.assertFalse(wishes["items"])
