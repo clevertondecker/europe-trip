@@ -409,7 +409,11 @@ def planning_reserve_summary(report,plan):
         if ref and ref["expense_brl"]==gross and ref.get("band_brl"):
             housing=ref
     if not housing:
-        if rent.get("decision_origin")=="historical" and "rent" in rows:
+        if any(p.get("unit") == "displayed_monthly" for p in rent.get("provenance", ())):
+            issues.append("Moradia: preço mensal exibido usado como referência parcial de planejamento, "
+                          "não total integral. Encargos adicionais, caução e conforto para duas pessoas "
+                          "a confirmar; sem faixa integral de despesas comprovada.")
+        elif rent.get("decision_origin")=="historical" and "rent" in rows:
             issues.append("Moradia: aluguel histórico genérico, sem preço compatível com esta janela. "
                           "A recomendação não cobre necessariamente a moradia real; "
                           "não interpretar a diferença para outra duração com referência pesquisada como economia.")

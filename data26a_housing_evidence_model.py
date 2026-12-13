@@ -14,6 +14,8 @@ from collections import defaultdict
 from copy import deepcopy
 from pathlib import Path
 from math import isfinite
+from decimal import Decimal
+from urllib.parse import parse_qs
 from statistics import mean, median
 from urllib.parse import urlsplit
 
@@ -125,7 +127,7 @@ def _validate_candidates(payload, cities):
               "cancellation_terms", "deposit"}
     seen, urls = set(), set()
     for row in records:
-        if not isinstance(row, dict) or set(row) != fields:
+        if not isinstance(row, dict) or set(row) - {"planning_observations"} != fields:
             raise ValueError("Contrato de candidato documental inválido")
         if any(not _text(row[k]) for k in ("id", "base_id", "name", "amenities", "advertised_internet")):
             raise ValueError("Descrição de candidato ausente")
@@ -138,8 +140,59 @@ def _validate_candidates(payload, cities):
         if any(row[k] is not None for k in ("availability", "verified_internet", "quote_total",
                                            "contract_terms", "cancellation_terms", "deposit")):
             raise ValueError("Candidato não é cotação nem confirmação de internet ou disponibilidade")
+        _validate_candidate_planning_observations(row)
         seen.add(row["id"])
         urls.add(row["source_url"])
+
+
+def _validate_candidate_planning_observations(candidate):
+    """Dated asking-price evidence, never a complete quote or booking."""
+    observations = candidate.get("planning_observations", [])
+    if not isinstance(observations, list):
+        raise ValueError("Observações de planejamento inválidas")
+    fields = {"checkin", "checkout", "travelers", "currency", "unit", "amount",
+              "source_url", "components", "private_unit", "separate_bedroom",
+              "private_bathroom", "kitchen", "internet_advertised", "workspace"}
+    seen = set()
+    for obs in observations:
+        if not isinstance(obs, dict) or set(obs) != fields:
+            raise ValueError("Campos de preço preliminar inválidos")
+        start, end = map(parse_iso_date, (obs["checkin"], obs["checkout"]))
+        if (start.year != 2027 or end.year != 2027 or not 1 <= (end-start).days <= 100
+                or parse_iso_date(candidate["checked_at"]) > start
+                or type(obs["travelers"]) is not int or obs["travelers"] != 2
+                or obs["currency"] not in ("BRL", "EUR", "CHF")
+                or obs["unit"] != "displayed_monthly"
+                or not is_https_url(obs["source_url"])):
+            raise ValueError("Escopo de preço preliminar inválido")
+        source = urlsplit(obs["source_url"])
+        identity = urlsplit(candidate["source_url"])
+        query = parse_qs(source.query)
+        if (source.netloc != identity.netloc or source.path != identity.path
+                or query.get("check_in") != [obs["checkin"]]
+                or query.get("check_out") != [obs["checkout"]]
+                or query.get("adults") != ["2"]):
+            raise ValueError("Identidade ou datas de preço preliminar divergentes")
+        key = (start, end)
+        if key in seen:
+            raise ValueError("Preço preliminar duplicado")
+        seen.add(key)
+        for k in ("private_unit", "separate_bedroom", "private_bathroom", "kitchen", "internet_advertised"):
+            if obs[k] is not None and type(obs[k]) is not bool:
+                raise ValueError("Condição de moradia inválida")
+        if obs["workspace"] not in ("unknown", "shared_adequate", "separate", "inadequate"):
+            raise ValueError("Espaço de trabalho inválido")
+        components = obs["components"]
+        if (not isinstance(components, dict)
+                or set(components) != {"base", "long_discount", "platform_discount", "tax"}):
+            raise ValueError("Decomposição mensal inválida")
+        values = [obs["amount"], *components.values()]
+        if any(type(v) not in (int, float) or not isfinite(v) for v in values):
+            raise ValueError("Valor preliminar inválido")
+        if (obs["amount"] <= 0 or components["base"] <= 0 or not 0 <= components["tax"] < obs["amount"]
+                or components["long_discount"] > 0 or components["platform_discount"] > 0
+                or sum(Decimal(str(v)) for v in components.values()) != Decimal(str(obs["amount"]))):
+            raise ValueError("Preço mensal preliminar não reconciliado")
 
 
 # Editorially reviewed provider identities, not a claim of municipal boundaries.

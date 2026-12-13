@@ -10,7 +10,7 @@ from base_research_expanded_model import load_research
 from housing_finance_model import housing_finance_hypothesis, evidence_token, missing_supplement_fields, comparison_housing_reference, housing_reconciliation_limit
 from data_model import money_brl
 
-LABELS={"candidate":"Candidato sem preço","historical_rec06":"Anúncio histórico REC06",
+LABELS={"candidate":"Candidato sem preço","preliminary_monthly":"Preço mensal preliminar (não adotável)","historical_rec06":"Anúncio histórico REC06",
         "historical_expanded":"Anúncio histórico","monthly_data47b":"Referência mensal DATA47B","structured":"Observação estruturada DATA26A",
         "assisted":"Pesquisa assistida HOUSING01","simple":"Cotação simples UX38"}
 COMPONENTS={"rent_total":"Aluguel","cleaning_fee":"Limpeza","service_fee":"Serviço",
@@ -155,11 +155,12 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                           "Identidade do imóvel":row.get("property_key"),
                           "Evidência":LABELS[row["kind"]],
                           "Preço original":("Não informado" if row["amount"] is None else
-                            f'{row["currency"]} {row["amount"]:,.2f} / {row["unit"] or "?"}'),
+                            f'{row["currency"]} {row["amount"]:,.2f} / ' + ("mês exibido" if row["kind"]=="preliminary_monthly" else row["unit"] or "?")),
+                          "Datas da referência": (f'{row["checkin"]} a {row["checkout"]}' if row["checkin"] else None),
                           "Valor conhecido (R$)":money_brl(h["known_expense_brl"]) if h else None,
                           "Escopo":("Total inclusivo declarado/documental" if h and h["complete_expense"] else
                                    "Hipótese parcial · "+("mensalidades informadas" if row["unit"]=="month" and row["quantity"]>1 else
-                                   "pró-rata de 30 noites" if row["unit"] in ("month","30_nights") else "por noite" if row["unit"]=="night" else "estadia") if h else "Não aplicável"),
+                                   "pró-rata de 30 noites" if row["unit"] in ("month","30_nights") else "por noite" if row["unit"]=="night" else "estadia") if h else "Mensal anunciado · não é total" if row["kind"]=="preliminary_monthly" else "Não aplicável"),
                           "Compatibilidade":"A confirmar" if row["requires_confirmation"] else "Hipótese aplicável" if h else "Pendente"})
         st.dataframe(table,hide_index=True,width="stretch")
         st.caption("A tabela não ranqueia nem compara totais incompletos como equivalentes. "
