@@ -38,19 +38,10 @@ def _commit(next_plan:dict)->dict:
     if next_plan==before:return before
     # Reconcile the existing sidecar at the explicit mutation boundary, not on read.
     groups=st.session_state.get("ux48_weekend_groups")
-    reconciled=groups
-    if groups is not None:
-        from ux48_weekend_groups_model import reconcile_removed_outings, validate_groups
-        if groups.get("plan_id")!=next_plan["plan_id"]:
-            raise ValueError("Agrupamentos pertencem a outro planejamento; revise a recuperação.")
-        catalog=load_attractions()
-        # New individual assignments cannot silently invalidate group dates/rests.
-        # Calendar-wide changes retain the existing reconciliation policy.
-        if any(before["assignments"].get(day)!=destination
-               for day,destination in next_plan["assignments"].items()):
-            reconciled=validate_groups(groups,next_plan,catalog)
-        else:
-            reconciled=reconcile_removed_outings(groups,next_plan,catalog)
+    from ux48_weekend_groups_model import prepare_plan_groups
+    reconciled=prepare_plan_groups(before,next_plan,groups,load_attractions()) if groups is not None else None
+    from financial_adoption_model import reconcile_session_fares
+    reconcile_session_fares(st.session_state,before,next_plan,groups,reconciled)
     st.session_state["advisor_plan"]=next_plan
     if reconciled!=groups:
         st.session_state["ux48_weekend_groups"]=reconciled
@@ -78,20 +69,63 @@ def _commit(next_plan:dict)->dict:
     st.session_state["advisor_autosave_pending"]=False
     return next_plan
 
+def save_weekend_groups(value, message="Agrupamentos atualizados"):
+    """Confirmed session mutation; private persistence remains explicit."""
+    previous=st.session_state.get("ux48_weekend_groups")
+    if previous!=value:
+        from financial_adoption_model import reconcile_session_fares
+        plan=bootstrap()
+        reconcile_session_fares(st.session_state,plan,plan,previous,value)
+        st.session_state.pop("ux35_review_proposal",None)
+        st.session_state.pop("ux35_proposals",None)
+        st.session_state.pop("ux35_confirm_ack",None)
+    st.session_state["ux48_weekend_groups"]=value
+    st.session_state["ux36_cloud_dirty"]=True
+    st.session_state["ux48_weekend_message"]=message + (
+        ". Alteração registrada nesta sessão. Salve uma cópia privada ou exporte "
+        "um backup para preservar as alterações. Reservas continuam a confirmar.")
+
+
+def confirm_financial_review(data,source_live,review,candidate,*,confirmed=False,
+                             candidate_groups=None,eur_fx=6.3,chf_fx=7.1):
+    """Revalidate the reviewed domain action, then commit once to the session.
+
+    The caller supplies the same candidate action, not a saved financial
+    total. Cancellation never enters the mutation path. This does not
+    publish a private backup or imply successful remote persistence.
+    """
+    if not confirmed:
+        return None
+    from financial_comparison_model import review_itinerary_change,require_current_review
+    from financial_adoption_model import decisions
+    before=bootstrap()
+    records=decisions(st.session_state,before)
+    collection=None
+    if records.get("private_quotes"):
+        from quote_research_ui import read_current_private_quotes
+        collection=read_current_private_quotes()
+    refreshed=review_itinerary_change(data,source_live,before,candidate,
+        identity=st.session_state.get("rec03a_identity"),
+        groups=st.session_state.get("ux48_weekend_groups"),candidate_groups=candidate_groups,
+        adoptions=records,eur_fx=eur_fx,chf_fx=chf_fx,
+        private_quote_collection=collection)
+    require_current_review(review,refreshed)
+    if refreshed["group_only"]:
+        save_weekend_groups(refreshed["groups"])
+    else:
+        _commit(refreshed["candidate"])
+    return refreshed
+
+
 def accept_approved_plan(next_plan:dict)->dict:
     """Adopt a reviewed optimizer proposal; may queue opt-in persistence."""
     return _commit(next_plan)
 
 def validate_timing_groups(before:dict,candidate:dict)->None:
-    timing=("departure_date","total_days","italy_days","vacation_days","setup_days")
-    if not any(before[key]!=candidate[key] for key in timing):
-        return
     groups=st.session_state.get("ux48_weekend_groups")
     if groups is not None:
-        from ux48_weekend_groups_model import validate_groups
-        from rec08_economic_comparison_model import housing_window
-        validate_groups(groups,candidate,load_attractions(),
-            check_checkout=housing_window(before)["checkout"]!=housing_window(candidate)["checkout"])
+        from ux48_weekend_groups_model import validate_plan_timing_groups
+        validate_plan_timing_groups(before,candidate,groups,load_attractions())
 
 
 def update_fields(**changes)->dict:

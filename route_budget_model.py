@@ -111,9 +111,11 @@ def itinerary_projection_inputs(data, source_live, plan, *, result=None, composi
                                 eur_fx=REFERENCE_EUR_BRL, chf_fx=REFERENCE_CHF_BRL,
                                 target=None, catalog=None, adoptions=None, groups=None, italy_estimate=None,
                                 use_researched_italy=False, use_researched_stay=False, stay_estimate=None,
-                                use_researched_outings=False):
+                                use_researched_outings=False, private_quote_collection=None,
+                                private_quote_choices=()):
     """Single composition path for all standard and hypothetical route estimates."""
     status = {}
+    private_status = {}
     if use_researched_stay and (result is not None or stay_estimate is not None):
         raise ValueError("Escolha apenas uma origem de estimativa da temporada")
     if use_researched_italy and (result is not None or italy_estimate is not None):
@@ -132,10 +134,20 @@ def itinerary_projection_inputs(data, source_live, plan, *, result=None, composi
         composition=itinerary_cost_composition(data,source_live,plan,result,active=active)
     elif composition is None or italy_estimate is not None or stay_estimate is not None:
         raise ValueError("Composição da simulação indisponível ou estimativa duplicada")
+    if use_researched_outings and (adoptions or {}).get("private_quotes"):
+        if private_quote_choices:
+            raise ValueError("Não misture adoções persistidas e escolhas transitórias")
+        from attractions_model import load_attractions
+        from financial_adoption_model import resolve_private_quote_adoptions
+        catalog=load_attractions() if catalog is None else catalog
+        private_quote_choices,private_status=resolve_private_quote_adoptions(
+            plan,adoptions,private_quote_collection,catalog,groups)
     kwargs=dict(composition=composition,manual_outing_delta=manual_outing_delta,
                 catalog_excess=catalog_excess,eur_fx=eur_fx,chf_fx=chf_fx,target=target,
                 catalog=catalog, adoption_status=status, fare_adoptions=(adoptions or {}).get("fares"), groups=groups,
-                use_researched_outings=use_researched_outings)
+                use_researched_outings=use_researched_outings,
+                private_quote_collection=private_quote_collection,private_quote_choices=private_quote_choices,
+                private_quote_status=private_status)
     return result,kwargs
 
 
@@ -189,7 +201,8 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
                             eur_fx=REFERENCE_EUR_BRL, chf_fx=REFERENCE_CHF_BRL,
                             pending_range=None, target=None, composition=None,
                             manual_outing_delta=0, catalog_excess=0, adoption_status=None, fare_adoptions=None, groups=None,
-                            use_researched_outings=False):
+                            use_researched_outings=False,private_quote_collection=None,
+                            private_quote_choices=(),private_quote_status=None):
     """Distinct, partial planning projection from a reconciled cost basis.
 
     The target is used only after calculating the amount. The return fare is
@@ -220,6 +233,8 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
     for fx in (eur_fx, chf_fx):
         if type(fx) not in (int, float) or not isfinite(fx) or fx <= 0:
             raise ValueError("Câmbio inválido")
+    if private_quote_choices and not use_researched_outings:
+        raise ValueError("Cotações privadas exigem a projeção pesquisada")
     from financial_adoption_model import grouped_journey
     costs = planned_outing_costs(plan, catalog, routes)
     available = costs.get("available", True)
@@ -253,12 +268,19 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             overrides,supplements,researched_decisions=resolve_researched_outings(
                 plan,costs["by_destination"],references,overrides,catalog,supplementary,groups,
                 shared_destinations=shared_destinations)
+            if private_quote_choices:
+                from outing_financial_projection import apply_reviewed_private_quotes
+                overrides,supplements,researched_decisions=apply_reviewed_private_quotes(
+                    plan,catalog,groups,private_quote_collection,private_quote_choices,
+                    overrides,supplements,researched_decisions,shared_destinations)
             costs=planned_outing_costs(plan,catalog,routes,fare_overrides=overrides,
                                        researched_supplements=supplements,grouped_components=shared)
             available=costs.get("available",True)
         elif overrides:
             costs = planned_outing_costs(plan, catalog, routes, fare_overrides=overrides)
             available = costs.get("available", True)
+    if private_quote_choices and (not available or not costs.get("destination_ids")):
+        raise ValueError("Projeção de cotações privadas indisponível")
     known = costs["known_by_currency"]
     known_brl = _nonnegative_cents(convert_known_brl(known, eur_fx, chf_fx))
     original_outings = _nonnegative_cents(result["new_components"]["excursions"])
@@ -496,9 +518,13 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             f"Hipótese de {LABELS[kind].lower()} precisa de revisão: {v['reason']}; "
             +("projeção fundamentada reavaliada." if (kind=="italy" and result.get("italy_estimate")
                 or kind in ("housing","food") and result.get("stay_estimate")) else "provisão histórica mantida.")
-            for kind, v in (adoption_status or {}).items() if v["state"] == "review"),
+            for kind, v in (adoption_status or {}).items() if v["state"] == "review") + tuple(
+            "Cotação privada precisa de revisão; referência automática reavaliada."
+            for v in (private_quote_status or {}).values() if v["state"]=="review"),
         "adoption_status": adoption_status or {},
+        **({"private_quote_status":private_quote_status} if private_quote_status else {}),
         "housing_conditions_pending": composition.get("housing_conditions_pending") if composition else None,
+        "reference_tax_provision_brl":composition.get("reference_tax_provision_brl") if composition else None,
         "deposit_brl": composition["deposit_brl"] if composition else None,
         "italy_reference_days": composition["reference_italy_days"] if composition else None,
         "other_provisions_with_reserve_brl": non_outing_total,

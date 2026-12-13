@@ -407,6 +407,33 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
             stay = researched_stay_estimate(p, **FX, **kwargs)
             self.assertFalse({"rent", "housing_fees", "utilities"} & set(stay["components"]))
 
+    def test_fin12a_housing_memory_uses_canonical_rows(self):
+        from financial_quote_handoff import housing_snapshot,remember_simulation,simulation_draft
+        plan,groups=self.alpine_fixture()
+        plan={**plan,"total_days":50}
+        report=self.project(plan,groups)
+        before=deepcopy(report)
+        snapshot=housing_snapshot(report)
+        self.assertEqual(snapshot["window"],housing_window(plan))
+        self.assertEqual(snapshot["base_id"],"colmar")
+        for key,expected in {"rent":"14868.00","fees":"6799.59","utilities":"628.68",
+                             "gross_brl":"22296.27","covered":"792.54","net_brl":"21503.73",
+                             "deposit_brl":"11970.00"}.items():
+            self.assertEqual(snapshot[key],D(expected),key)
+        self.assertEqual(snapshot["coverage"]["rent"],"partial")
+        self.assertTrue(snapshot["rows"]["rent"]["provenance"])
+        state={"rec03a_identity":"fixture","ux_mode_value":"Simulação",
+               "fin05c_italy_days":15,"rec04_deposit_colmar":1}
+        remember_simulation(state,plan,"colmar",35,True,housing=snapshot)
+        self.assertEqual(simulation_draft(state,plan)["housing"],snapshot)
+        self.assertEqual(report,before)
+        unknown=deepcopy(report)
+        next(r for r in unknown["rows"] if r["key"]=="rent")["amount_brl"]=None
+        self.assertIsNone(housing_snapshot(unknown))
+        self.assertIsNone(housing_snapshot({**report,"available":False}))
+        print("FIN12A_A2_HOUSING_REPLAY",{k:str(snapshot[k]) for k in ("rent","fees","utilities",
+              "gross_brl","covered","net_brl","deposit_brl")})
+
     def test_zero_residual_does_not_cover_pending_routes(self):
         plan, groups = self.alpine_fixture()
         report = self.project(plan, groups)
@@ -420,6 +447,7 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
         before = deepcopy(stress)
         e,_ = self.bridge(plan, stress)
         self.assertEqual(e["pending_outings_provision_brl"], ZERO)
+        self.assertEqual(e["outing_provision_kind"],"unpriced_selected")
         self.assertTrue(stress["pending"])
         self.assertTrue(any("Mesmo quando o complemento é zero" in x for x in e["issues"]))
         self.assertFalse(e["complete"])
