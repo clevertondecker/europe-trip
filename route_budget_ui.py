@@ -32,6 +32,45 @@ def outing_amount_label(report):
 _UNREAD_QUOTES=object()
 
 
+def outing_consultation_rows(report):
+    """A non-additive presentation of canonical group/destination amounts."""
+    groups=report.get("group_details",{})
+    destinations=report.get("destination_details",{})
+    memberships={}
+    for gid,g in groups.items():
+        for dest in g["scope"]["destinations"]:
+            memberships.setdefault(dest,[]).append(gid)
+    ambiguous={gid for gid,g in groups.items()
+               if any(len(memberships[d])>1 for d in g["scope"]["destinations"])}
+    result={}
+    for gid,g in groups.items():
+        members=tuple(g["scope"]["destinations"])
+        overlaps=gid in ambiguous
+        result[("group",gid)]={"name":g["name"],"amount":g["known_brl"] if overlaps else g["total_known_brl"],
+            "members":members,"overlap":overlaps,
+            "pending":tuple(g["pending"])+tuple(p for d in members if d in destinations for p in destinations[d]["pending"])}
+    for dest,d in destinations.items():
+        member_groups=memberships.get(dest,())
+        if len(member_groups)==1 and member_groups[0] not in ambiguous:
+            continue
+        result[("destination",dest)]={"name":d["name"],"amount":d["known_brl"],
+            "members":(dest,),"overlap":bool(member_groups),"pending":tuple(d["pending"])}
+    return result
+
+
+def _outing_pending_label(item):
+    if item["overlap"]:
+        return "Atribuição por ocorrência a revisar"
+    pending=item["pending"]
+    if not pending:
+        return "Conferir condições e cobertura"
+    for terms,label in ((("agrup","percurso"),"Definir percurso"),(("transporte","retorno","ida"),"Transporte"),
+                        (("pernoite","hotel"),"Pernoite"),(("ingresso","atividade"),"Atividades")):
+        if any(any(t in p.casefold() for t in terms) for p in pending):
+            return label
+    return "Referências a revisar"
+
+
 def render_route_budget(data, source_live, plan, *, context="summary", result=None,
                         composition=None, manual_outing_delta=0, catalog_excess=0,
                         eur_fx=6.3, chf_fx=7.1, target=None, details_container=None,
@@ -53,7 +92,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     core_adopted = {k: v for k, v in adopted.items() if k in LABELS} if result is None else {}
     def render_recovery_controls():
         """Allow explicit removal even if projection/grouping fails."""
-        if not core_adopted and not adopted.get("fares") and not adopted.get("private_quotes"):
+        if result is not None or (not core_adopted and not adopted.get("fares") and not adopted.get("private_quotes")):
             return
         from financial_adoption_model import remove_fare, remove_private_quote_adoption
         with st.expander("Hipóteses adotadas no orçamento atual", expanded=dashboard):
@@ -64,9 +103,9 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 label = LABELS[kind]
                 st.button("Remover hipótese de " + label, key="fin06b_remove_" + context + "_" + kind,
                           on_click=remove_adoption, args=(st.session_state, plan, kind))
-            if dashboard:
+            if result is None:
                 for dest in sorted(adopted.get("fares",{})):
-                    st.button("Remover referência de "+dest, key="fin06b2_recovery_fare_"+dest,
+                    st.button("Remover referência de "+dest.replace("_"," ").title(), key=("fin06b2_recovery_fare_" if dashboard else "ux146_recovery_fare_"+context+"_")+dest,
                               on_click=remove_fare, args=(st.session_state,plan,dest))
             if result is None:
                 for pointer in adopted.get("private_quotes",[]):
@@ -74,8 +113,10 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                     _,dest,service=pointer["scope"][3]
                     st.button(f"Remover adoção de {dest} · {service}",key="fin12_quote_recovery_"+context+"_"+quote_id,
                               on_click=remove_private_quote_adoption,args=(st.session_state,plan,quote_id))
-    if not dashboard and core_adopted:
+    recovery_rendered=False
+    if not dashboard and result is None and (core_adopted or adopted.get("private_quotes") or adopted.get("fares")):
         render_recovery_controls()
+        recovery_rendered=True
     try:
         basis, kwargs = itinerary_projection_inputs(
             data, source_live, plan, result=result, composition=composition,
@@ -86,7 +127,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         report = route_budget_projection(plan, basis, **kwargs)
     except ValueError as exc:
         st.warning("Estimativa do roteiro indisponível: " + str(exc))
-        if dashboard:
+        if not recovery_rendered:
             render_recovery_controls()
         return None
     # One ephemeral scope shared by both views. Restore/account change also
@@ -99,7 +140,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         st.session_state["fin04a_scope"] = scope
     if not report["available"]:
         st.warning("Seleção desatualizada. Estimativa do roteiro indisponível; consulte a referência histórica separadamente.")
-        if dashboard:
+        if not recovery_rendered:
             render_recovery_controls()
         return report
     orphaned = set(adopted.get("fares",{}))-set(report["destination_ids"]) if result is None else set()
@@ -233,6 +274,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     from financial_quote_handoff import plan_scope
     open_outings = ((dashboard and st.session_state.get("fin06b1_outings_open")==plan_scope(plan,st.session_state.get("rec03a_identity")))
                     or (context=="simulation" and open_simulation_outings))
+    from hashlib import sha256
+    visual_scope=sha256(repr(plan_scope(plan,st.session_state.get("rec03a_identity"))).encode()).hexdigest()[:16]
     can_add_range = bool(report["destination_ids"] and report["pending"])
     if report["removed_manual_outing_delta_brl"]:
         guidance = (
@@ -242,6 +285,130 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         st.warning("O ajuste manual anterior de passeios (" +
                    money_brl(report["removed_manual_outing_delta_brl"]) +
                    ") não foi transferido automaticamente. " + guidance)
+    with st.expander("Custos dos passeios",expanded=open_outings):
+        city=hypothetical_city_name(plan["base_city"],base_options(include_candidates=True))
+        st.caption(f'{city} · {report["base_days"]} dias na base · dois adultos. '
+                   "Despesas sem preço não são zero; custos compartilhados aparecem na viagem.")
+        items=outing_consultation_rows(report)
+        selected=None
+        selected_group=None
+        if items:
+            st.dataframe([{"Viagem ou passeio":v["name"],
+                "Valor considerado":(money_brl(v["amount"])+(" · compartilhado" if k[0]=="group" and v["overlap"] else " · agregado" if v["overlap"] else "")) if v["amount"] is not None else "A pesquisar",
+                "Cobertura":"Parcial / a revisar" if v["amount"] is not None else "Não quantificada",
+                "Principal pendência":_outing_pending_label(v)} for k,v in items.items()],
+                hide_index=True,width="stretch")
+            selected=st.selectbox("Consultar passeio ou viagem",list(items),
+                format_func=lambda k:items[k]["name"],
+                **widget_state("ux146_outing_"+context+"_"+visual_scope,next(iter(items)),lambda v:v in items))
+            selected=selected if selected in items else next(iter(items))
+            selected_group=selected[1] if selected[0]=="group" else None
+        else:
+            st.caption("Nenhum passeio europeu selecionado.")
+        if selected_group is not None:
+            from ux48_weekend_groups_model import STRATEGY_LABELS
+            st.markdown("**Despesas compartilhadas por viagem**")
+            for gid,group in report["group_details"].items():
+                if gid!=selected_group:
+                    continue
+                st.markdown("**"+group["name"]+"** · "+STRATEGY_LABELS[group["scope"]["strategy"]])
+                st.caption("Subtotal parcial da viagem: "+(money_brl(group["total_known_brl"]) if group["total_known_brl"] is not None and not items[selected]["overlap"] else "A pesquisar")+
+                           " · Compartilhado: "+(money_brl(group["known_brl"]) if group["known_brl"] is not None else "A pesquisar")+
+                           " · Destinos: "+(money_brl(group["destination_known_brl"]) if group["destination_known_brl"] is not None and not items[selected]["overlap"] else "A pesquisar")+
+                           ". A soma é apenas uma visão do ledger, não outro custo.")
+                by_occurrence={row["occurrence_id"]:row for row in group["breakdown"]}
+                names={k:d["name"] for k,d in report["destination_details"].items()}
+                names[plan["base_city"]]=city
+                def place_label(v):
+                    return names.get(v,v.replace("_"," ").title())
+                st.dataframe([{"Trecho":place_label(leg["origin_id"])+" → "+place_label(leg["destination_id"]),
+                               "Dia":leg["day"] or ("No intervalo da viagem" if leg["reference"] else "A definir"),
+                               "Moeda / casal":(f'{leg["reference"]["currency"]} {leg["reference"]["couple_amount"]:g}'
+                                                if leg["reference"] else "A pesquisar"),
+                               "Valor":money_brl(by_occurrence[f'{gid}:leg:{leg["sequence"]}']["amount_brl"])
+                                       if f'{gid}:leg:{leg["sequence"]}' in by_occurrence else "A pesquisar",
+                               "Condição":leg["reason"],"Fonte":leg["reference"]["source_url"] if leg["reference"] else None}
+                              for leg in group["legs"]],hide_index=True,width="stretch",
+                              column_config={"Fonte":st.column_config.LinkColumn("Fonte",display_text="Consultar")})
+                for row in group["breakdown"]:
+                    if row["kind"]=="extra_hotel":
+                        st.caption(f'{row["quantity"]} noite(s) · {place_label(row["overnight_location_id"])} · '+money_brl(row["amount_brl"]))
+                if group["pending"]:
+                    with st.expander("Pendências da viagem"):
+                        for pending in group["pending"]:
+                            st.caption("• "+pending)
+        destination_details=report.get("destination_details",{})
+        dest=None
+        if selected_group is not None:
+            members=[d for d in items[selected]["members"] if d in destination_details and
+                     ("destination",d) not in items]
+            if members:
+                dest=st.selectbox("Destino da viagem",members,format_func=lambda d:destination_details[d]["name"],
+                    **widget_state("ux146_member_"+context+"_"+visual_scope+"_"+selected_group,members[0],lambda v:v in members))
+        elif selected:
+            dest=selected[1]
+        if destination_details and st.checkbox("Detalhar componentes por destino",key="fin06c2_components_"+context+"_"+scope):
+            _render_outing_components(report)
+        for dest, detail in ((dest,destination_details[dest]),) if dest in destination_details else ():
+            with st.container(key="ux146_selected_outing_detail_"+context,gap="small"):
+                st.markdown("**Detalhe · "+detail["name"]+"**")
+                st.caption("Custos da viagem compartilhados não são repetidos neste destino." if detail.get("group_id") else "Parcelas conhecidas do destino.")
+                value = detail["known_brl"]
+                st.caption(("Parcelas consideradas: " + money_brl(value)) if value is not None
+                           else "Nenhum valor monetário conhecido; não significa custo zero.")
+                if detail["pending"]:
+                    st.caption("Pendências: "+_outing_pending_label({"pending":detail["pending"],"overlap":False}))
+                if detail["free_visits"]:
+                    st.caption("Sem ingresso aplicável: "+", ".join(detail["free_visits"]))
+                if detail["pending"] or detail["conditional"]:
+                    with st.expander("Pendências e condições do destino"):
+                        for pending in detail["pending"]:
+                            st.caption("• "+pending)
+                        for condition in detail["conditional"]:
+                            st.caption("• "+condition)
+                if detail["breakdown"]:
+                    st.dataframe([{"Despesa":r["item"],"Valor considerado":money_brl(r["amount_brl"]) if r.get("amount_brl") is not None else "Não discriminado em reais",
+                        "Referência":f'{r["currency"]} {r["known_eur"]:g}',
+                        "Cobertura":{"partial":"Parcial","complete":"Completa no escopo","unknown":"Desconhecida"}.get(r.get("coverage"),"Escopo a conferir"),
+                        "Origem":{"estimate":"Estimativa","published_price":"Preço publicado","manual":"Manual"}.get(r.get("evidence_kind"),"Referência"),
+                        "Decisão":{"adopted":"Adotada","automatic":"Automática"}.get(r.get("decision_origin"),"Referência sem adoção")}
+                        for r in detail["breakdown"]],hide_index=True,width="stretch")
+                    with st.expander("Fontes das despesas consideradas"):
+                        for item in detail["breakdown"]:
+                            st.caption(item["item"]+" · "+str(item.get("checked_at") or "data não informada"))
+                            for url in dict.fromkeys([item.get("source_url"),*(item.get("source_urls") or [])]):
+                                if url:
+                                    st.markdown(f"[Consultar fonte]({url})")
+                _render_destination_references(report,dest,detail,context,scope)
+                _render_directional_choice(plan, dest, detail, context, adopted,
+                                           editable=result is None and not detail["grouping_unresolved"] and not detail.get("financial_selection",{}).get("dates_incompatible"))
+    if can_add_range:
+        with st.expander("Faixa com hipóteses adicionais dos passeios"):
+            st.caption("Informe uma faixa para despesas ainda não incluídas acima, sem repetir "
+                       "bilhetes conhecidos, alimentação diária ou moradia principal. "
+                       "Esta faixa é uma hipótese sua, não uma cotação pesquisada.")
+            enabled = st.checkbox("Incluir faixa hipotética",
+                                  **widget_state("fin04a_range_" + scope, False, lambda v: type(v) is bool))
+            if enabled:
+                _prepare_complementary_range(report, scope, eur_fx, chf_fx)
+                c1, c2 = st.columns(2)
+                def valid_amount(value):
+                    return value is None or (type(value) in (int, float) and 0 <= value <= 10000000)
+                low = c1.number_input("Adicional mínimo (R$)", min_value=0., max_value=10000000.,
+                                      value=None, step=100.,
+                                      **widget_state("fin04a_low_" + scope, None, valid_amount))
+                high = c2.number_input("Adicional máximo (R$)", min_value=0., max_value=10000000.,
+                                       value=None, step=100.,
+                                       **widget_state("fin04a_high_" + scope, None, valid_amount))
+                if low is None or high is None:
+                    st.caption("Informe os dois valores; campos vazios não significam zero.")
+                else:
+                    try:
+                        report = route_budget_projection(plan, basis, pending_range=(low, high), **kwargs)
+                    except ValueError as exc:
+                        st.warning(str(exc))
+                    else:
+                        st.caption("Faixa válida. Consulte o resultado junto ao subtotal no início da seção.")
     with (details_container if details_container is not None else nullcontext()):
         if dashboard:
             render_orphans()
@@ -300,7 +467,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 st.caption("Caução desconhecida e fora do subtotal.")
             else:
                 st.caption("Caução conhecida, fora do subtotal: " + money_brl(report["deposit_brl"]) + ".")
-        with st.expander("Origem, substituição e referências dos passeios",expanded=open_outings):
+        with st.expander("Conciliação e referências consideradas"):
             st.caption("Rubrica de passeios retirada integralmente: " + money_brl(report["removed_outing_amount_brl"]) +
                        " · provisão proporcional de partida: " + money_brl(report["inherited_outing_provision_brl"]) +
                        " · ajuste manual anterior: " + money_brl(report["removed_manual_outing_delta_brl"]) +
@@ -315,90 +482,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 st.dataframe([{"Item": r["item"], "Moeda": r["currency"],
                                "Valor de referência": r["known_eur"], "Condição": r["condition"]}
                               for r in report["breakdown"]], hide_index=True, width="stretch")
-            if report.get("group_details"):
-                from ux48_weekend_groups_model import STRATEGY_LABELS
-                st.markdown("**Despesas compartilhadas por viagem**")
-                for gid,group in report["group_details"].items():
-                    st.markdown("**"+group["name"]+"** · "+STRATEGY_LABELS[group["scope"]["strategy"]])
-                    st.caption("Subtotal parcial da viagem: "+(money_brl(group["total_known_brl"]) if group["total_known_brl"] is not None else "A pesquisar")+
-                               " · Compartilhado: "+(money_brl(group["known_brl"]) if group["known_brl"] is not None else "A pesquisar")+
-                               " · Destinos: "+(money_brl(group["destination_known_brl"]) if group["destination_known_brl"] is not None else "A pesquisar")+
-                               ". A soma é apenas uma visão do ledger, não outro custo.")
-                    by_occurrence={row["occurrence_id"]:row for row in group["breakdown"]}
-                    st.dataframe([{"Trecho":leg["origin_id"]+" → "+leg["destination_id"],
-                                   "Dia":leg["day"] or ("No intervalo da viagem" if leg["reference"] else "A definir"),
-                                   "Moeda / casal":(f'{leg["reference"]["currency"]} {leg["reference"]["couple_amount"]:g}'
-                                                    if leg["reference"] else "A pesquisar"),
-                                   "Valor":money_brl(by_occurrence[f'{gid}:leg:{leg["sequence"]}']["amount_brl"])
-                                           if f'{gid}:leg:{leg["sequence"]}' in by_occurrence else "A pesquisar",
-                                   "Condição":leg["reason"],"Fonte":leg["reference"]["source_url"] if leg["reference"] else None}
-                                  for leg in group["legs"]],hide_index=True,width="stretch")
-                    for row in group["breakdown"]:
-                        if row["kind"]=="extra_hotel":
-                            st.caption(f'{row["quantity"]} noite(s) · {row["overnight_location_id"]} · '+money_brl(row["amount_brl"]))
-                    for pending in group["pending"]:
-                        st.caption("• "+pending)
-            if report.get("destination_details"):
-                st.dataframe([{"Destino":d["name"],"Parcelas consideradas":money_brl(d["known_brl"]) if d["known_brl"] is not None else "A pesquisar",
-                               "Atividades selecionadas":len(d["attraction_ids"]),
-                               "Transporte":"Hipótese adotada" if d["fare_adoption_state"]=="adopted" else "Revisar" if d["fare_adoption_state"]=="review" else "Referência / pendente",
-                               "Pendências":len(d["pending"])} for d in report["destination_details"].values()],hide_index=True,width="stretch")
-            if report.get("destination_details") and st.checkbox("Detalhar componentes por destino",key="fin06c2_components_"+context+"_"+scope):
-                _render_outing_components(report)
-            for dest, detail in report.get("destination_details", {}).items():
-                st.markdown("**" + detail["name"] + "**")
-                value = detail["known_brl"]
-                st.caption(("Parcelas consideradas: " + money_brl(value)) if value is not None
-                           else "Nenhum valor monetário conhecido; não significa custo zero.")
-                for pending in detail["pending"]:
-                    st.caption("• " + pending)
-                for condition in detail["conditional"]:
-                    st.caption("• " + condition)
-                for visit in detail["free_visits"]:
-                    st.caption("Sem ingresso aplicável: " + visit)
-                for item in detail["breakdown"]:
-                    source = item.get("source_url") or ", ".join(item.get("source_urls", []))
-                    st.caption(f'{item["item"]} · {item["currency"]} {item["known_eur"]:g} · '
-                               f'{item.get("checked_at") or "data não informada"} · {source or "fonte não informada"}'+
-                               (" · "+("Adotado" if item["decision_origin"]=="adopted" else "Automático")
-                                if item.get("decision_origin") else ""))
-                for ref in detail.get("selected_ticket_research",[]):
-                    price=ref["amount"]*(2 if ref["unit"]=="person" else 1)
-                    st.markdown(f'{"Acesso opcional pesquisado (não incluído)" if ref["status"]=="conditional" else "Ingresso pesquisado"} · {ref["currency"]} {price:g} para o casal · [fonte]({ref["source_url"]})')
-                    st.caption(ref["validity_period"]+" · "+ref["notes"]+
-                               (" · Incluído nesta projeção, não no catálogo histórico." if ref.get("included_in_budget") else
-                                " · Ainda não substitui o catálogo histórico."))
-                for ref in detail.get("dining_references",[]):
-                    from outing_cost_evidence import lunch_replacement_reference
-                    price=ref["amount"]*(2 if ref["unit"]=="person" else 1)
-                    st.markdown(f'Alimentação contextual (não somada) · {ref["currency"]} {price:g} para o casal · [fonte]({ref["source_url"]})')
-                    st.caption(ref["validity_period"]+" · "+ref["notes"]+
-                               " · FIN09A já inclui alimentação; diferencial depende da ocasião efetivamente substituída.")
-                    delta=lunch_replacement_reference(report,ref)
-                    if delta is None and ref.get("excluded_weekdays"):
-                        st.caption("Diferencial não disponível se o calendário ou a referência de almoço não forem compatíveis.")
-                    if delta is not None:
-                        st.caption("Hipótese de substituir um almoço simples do casal já previsto: "+
-                            money_brl(delta["alternative_brl"])+" − "+money_brl(delta["baseline_brl"])+
-                            " = "+money_brl(delta["difference_brl"])+
-                            " de adicional, sem bebida nem sobremesa novas. Não somado automaticamente.")
-                if detail.get("complementary_references"):
-                    st.markdown("**Referências complementares — incluídas ou pendentes**" if any(
-                        r.get("included_in_budget") for r in detail["complementary_references"]) else
-                        "**Referências complementares — ainda não somadas**")
-                    labels={"person_day":"casal/dia","group_day":"grupo/dia","person_oneway":"casal/trecho","person_ticket":"casal/bilhete","room_night":"quarto/noite"}
-                    for ref in detail["complementary_references"]:
-                        lo,hi=ref["couple_unit_min"],ref["couple_unit_max"]
-                        price=f"{lo:g}" if lo==hi else f"{lo:g}–{hi:g}"
-                        st.markdown(f'[{ref["id"]}]({ref["source_url"]}) · {ref["currency"]} {price} / {labels[ref["unit"]]}')
-                        st.caption(ref["validity_period"]+" · "+ref["verified_at"]+" · "+ref["notes"])
-                        if ref.get("included_in_budget"):
-                            st.caption(f'Incluído como hipótese: {ref["currency"]} {ref["planning_unit_amount"]:g} × {ref["quantity"]} · {ref["scope_note"]}')
-                        for i,url in enumerate(ref.get("additional_source_urls",[]),1):
-                            st.markdown(f"[Fonte complementar {i}]({url})")
-                    st.caption("Use a faixa adicional existente somente para despesas não cobertas; não há adoção persistida destas unidades.")
-                _render_directional_choice(plan, dest, detail, context, adopted,
-                                           editable=result is None and not detail["grouping_unresolved"] and not detail.get("financial_selection",{}).get("dates_incompatible"))
+        with st.expander("Memória das demais despesas"):
             for row in report["rows"]:
                 if row["key"] != "excursions":
                     st.text(row["label"] + " — " + row["detail"])
@@ -417,33 +501,6 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             for item in report["other_pending"]:
                 if not item.startswith(("Passeios do roteiro oficial:", "Bilhetes do roteiro oficial", "Passeios:")):
                     st.text("• " + item)
-        if can_add_range:
-            with st.expander("Faixa com hipóteses adicionais dos passeios"):
-                st.caption("Informe uma faixa para despesas ainda não incluídas acima, sem repetir "
-                           "bilhetes conhecidos, alimentação diária ou moradia principal. "
-                           "Esta faixa é uma hipótese sua, não uma cotação pesquisada.")
-                enabled = st.checkbox("Incluir faixa hipotética",
-                                      **widget_state("fin04a_range_" + scope, False, lambda v: type(v) is bool))
-                if enabled:
-                    _prepare_complementary_range(report, scope, eur_fx, chf_fx)
-                    c1, c2 = st.columns(2)
-                    def valid_amount(value):
-                        return value is None or (type(value) in (int, float) and 0 <= value <= 10000000)
-                    low = c1.number_input("Adicional mínimo (R$)", min_value=0., max_value=10000000.,
-                                          value=None, step=100.,
-                                          **widget_state("fin04a_low_" + scope, None, valid_amount))
-                    high = c2.number_input("Adicional máximo (R$)", min_value=0., max_value=10000000.,
-                                           value=None, step=100.,
-                                           **widget_state("fin04a_high_" + scope, None, valid_amount))
-                    if low is None or high is None:
-                        st.caption("Informe os dois valores; campos vazios não significam zero.")
-                    else:
-                        try:
-                            report = route_budget_projection(plan, basis, pending_range=(low, high), **kwargs)
-                        except ValueError as exc:
-                            st.warning(str(exc))
-                        else:
-                            st.caption("Faixa válida. Consulte o resultado junto ao subtotal no início da seção.")
     if not summary_in_comparison and report["conditional_range_brl"] is not None:
         with range_summary_slot:
             a, b = report["conditional_range_brl"]
@@ -459,6 +516,57 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             render_planning_reserve(report,plan)
     return report
 
+
+
+def _render_destination_references(report,dest,detail,context,scope):
+    """Only selected reference conditions, preserving every source and unit."""
+    from outing_cost_evidence import lunch_replacement_reference
+    refs=[]
+    for ref in detail.get("selected_ticket_research",[]):
+        price=ref["amount"]*(2 if ref["unit"]=="person" else 1)
+        refs.append(("Acesso opcional" if ref["status"]=="conditional" else "Ingresso",
+                     f'{ref["currency"]} {price:g} / casal',ref))
+    for ref in detail.get("dining_references",[]):
+        price=ref["amount"]*(2 if ref["unit"]=="person" else 1)
+        refs.append(("Alimentação contextual",f'{ref["currency"]} {price:g} / casal',ref))
+    labels={"person_day":"casal/dia","group_day":"grupo/dia","person_oneway":"casal/trecho",
+            "person_ticket":"casal/bilhete","room_night":"quarto/noite"}
+    for ref in detail.get("complementary_references",[]):
+        lo,hi=ref["couple_unit_min"],ref["couple_unit_max"]
+        price=f"{lo:g}" if lo==hi else f"{lo:g}–{hi:g}"
+        label={"local_transport":"Transporte local","extra_hotel":"Pernoite externo"}.get(ref["category"],"Referência complementar")
+        refs.append((label,f'{ref["currency"]} {price} / {labels[ref["unit"]]}',ref))
+    if not refs:
+        return
+    st.markdown("**Referências pesquisadas**")
+    st.dataframe([{"Referência":f"Ref. {i+1:02d}","Serviço":name,"Preço":price,"Incidência":"Considerada" if ref.get("included_in_budget") else "Não somada",
+                   "Consulta":ref.get("verified_at")} for i,(name,price,ref) in enumerate(refs)],hide_index=True,width="stretch")
+    with st.expander("Fontes e condições das referências"):
+        options=list(range(len(refs)))
+        idx=st.selectbox("Consultar referência do passeio",options,
+            format_func=lambda i:f"{refs[i][0]} · {refs[i][1]} · Ref. {i+1:02d}",
+            **widget_state("ux146_outing_ref_"+context+"_"+scope+"_"+dest,0,lambda v:v in options))
+        if idx not in options:
+            idx=0
+        name,price,ref=refs[idx]
+        st.caption(name+" · "+price+" · "+ref["validity_period"])
+        st.caption("Consulta: "+str(ref.get("verified_at") or "Data não informada"))
+        st.caption(ref["notes"])
+        st.markdown(f'[Consultar fonte]({ref["source_url"]})')
+        for i,url in enumerate(ref.get("additional_source_urls",[]),1):
+            st.markdown(f"[Fonte complementar {i}]({url})")
+        if ref.get("included_in_budget") and "planning_unit_amount" in ref:
+            st.caption(f'Incluído como hipótese: {ref["currency"]} {ref["planning_unit_amount"]:g} × {ref["quantity"]} · {ref["scope_note"]}')
+        if ref.get("category")=="dining":
+            st.caption("FIN09A já inclui alimentação. Somente o diferencial da ocasião substituída pode ser adicional.")
+            delta=lunch_replacement_reference(report,ref)
+            if delta is None and ref.get("excluded_weekdays"):
+                st.caption("Diferencial não disponível se o calendário ou a referência de almoço não forem compatíveis.")
+            if delta is not None:
+                st.caption("Hipótese de substituir um almoço simples já previsto: "+
+                    money_brl(delta["alternative_brl"])+" − "+money_brl(delta["baseline_brl"])+
+                    " = "+money_brl(delta["difference_brl"])+" de adicional, sem bebida nem sobremesa novas. Não somado automaticamente.")
+    st.caption("Referências não somadas podem orientar a preparação global de adicionais, sem duplicar o orçamento.")
 
 
 def _render_directional_choice(plan, dest, detail, context, adopted, *, editable):
@@ -504,11 +612,13 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
                 if i is None:
                     return "Não incorporar este sentido"
                 item = options[i]
-                return f'€{item["couple_eur"]:g} · {item.get("observed_date") or "data histórica"} · {item["source_url"]}'
+                return f'€{item["couple_eur"]:g} · {item.get("observed_date") or "data histórica"} · Ref. {i+1:02d}'
             prior=(existing or {}).get("choices",{}).get(direction)
             default=1+candidates.index(prior) if prior in candidates else 0
-            idx = st.selectbox(label + " — referência a adotar", [None, *range(len(candidates))],
-                               index=default,format_func=label_option, key=key + "_" + direction)
+            options=[None,*range(len(candidates))]
+            idx = st.selectbox(label + " — referência a adotar",options,
+                               format_func=label_option,**widget_state(key+"_"+direction,
+                                   options[default],lambda v:v in options))
             choices[direction] = candidates[idx] if idx is not None else None
             if choices[direction] is not None:
                 item = choices[direction]
@@ -519,7 +629,9 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
                            " → " + str(item.get("destination_station") or "não documentada"))
                 st.caption("Condições: " + str(item.get("conditions") or "não documentadas") +
                            " · tarifa inicial, elegibilidade e disponibilidade não verificadas.")
-    if refs.get("two_direction_eur"):
+    if refs.get("two_direction_eur") and all((refs.get(d) or {}).get("range_eur") is not None
+                                              and (refs.get(d) or {}).get("references")
+                                              for d in ("outbound","inbound")):
         low, high = refs["two_direction_eur"]
         st.caption(f"Soma indicativa de sentidos independentes: €{low:g}–{high:g}; datas e condições podem diferir.")
     if editable and any(choices.values()):
@@ -532,6 +644,8 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
             except ValueError as exc:
                 st.warning(str(exc))
             else:
+                for direction in ("outbound","inbound"):
+                    st.session_state.pop(key+"_"+direction+"_shadow",None)
                 st.rerun()
     if existing and (editable or (context != "simulation" and detail.get("grouping_unresolved"))):
         st.button("Remover hipótese de transporte · " + detail["name"], key=key + "_remove",

@@ -238,9 +238,10 @@ _render_housing(load_data(),plan,False,None)
             sources = next(frame.value for frame in app.dataframe
                            if {"Referência", "Fonte", "Identidade"} <= set(frame.value.columns))
             cards = next(m.value for m in app.markdown if 'class="ux137f-quote-list"' in m.value)
-            self.assertEqual(cards.count('class="ux137f-quote-card"'),len(prices))
+            self.assertEqual(cards.count('class="ux137f-quote-card"'),1)
+            self.assertIn("Mesmo imóvel",cards)
             for label in prices["Referência"]:
-                self.assertIn(label+" · Mesmo imóvel",cards)
+                self.assertIn(label+" · ",cards)
             self.assertEqual(len(set(prices["Referência"])),3)
             self.assertEqual(list(prices["Referência"]),list(sources["Referência"]))
             refs = dict(zip(sources["Fonte"],sources["Referência"]))
@@ -261,9 +262,10 @@ _render_housing(load_data(),plan,False,None)
             sources = next(frame.value for frame in app.dataframe
                            if {"Referência", "Fonte", "Identidade"} <= set(frame.value.columns))
             cards = next(m.value for m in app.markdown if 'class="ux137f-quote-list"' in m.value)
-            self.assertEqual(cards.count('class="ux137f-quote-card"'),len(prices))
+            self.assertEqual(cards.count('class="ux137f-quote-card"'),1)
+            self.assertIn("Mesmo imóvel",cards)
             for label in prices["Referência"]:
-                self.assertIn(label+" · Mesmo imóvel",cards)
+                self.assertIn(label+" · ",cards)
             self.assertEqual(dict(zip(sources["Fonte"],sources["Referência"])),
                              {url:ref for url,ref in refs.items() if url!="https://example.com/a"})
             self.assertEqual(list(prices["Referência"]),list(sources["Referência"]))

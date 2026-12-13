@@ -138,7 +138,11 @@ render_route_budget(load_data(),False,p,use_researched_outings=True,target=70000
         app=AppTest.from_string(script,default_timeout=120).run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertTrue(any("diferença não comparável" in x.value for x in app.caption))
-        self.assertTrue(any("Automático" in x.value for x in app.caption))
+        # UX146 exposes independent origin/decision columns in the selected ledger.
+        ledger=next(frame.value for frame in app.dataframe
+                    if {"Despesa","Origem","Decisão"}<=set(frame.value.columns))
+        self.assertIn("Automática",set(ledger["Decisão"]))
+        self.assertNotIn("Adotada",set(ledger["Decisão"]))
 
 
     def test_single_destination_group_uses_defined_overnight_window(self):

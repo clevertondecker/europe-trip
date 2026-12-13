@@ -104,7 +104,8 @@ render_route_budget(load_data(), False, plan)
 """
         app = AppTest.from_string(script, default_timeout=120).run()
         self.assertFalse(app.exception, [x.message for x in app.exception])
-        row = app.dataframe[0].value
+        row = next(frame.value for frame in app.dataframe
+                   if {"Categoria","Valor considerado"} <= set(frame.value.columns))
         self.assertEqual(row.loc[row["Categoria"] == "Passeios europeus selecionados", "Valor considerado"].iloc[0],
                          "Custos a pesquisar")
         self.assertTrue(any("15 dias" in x.value and "10 dias" in x.value for x in app.warning))

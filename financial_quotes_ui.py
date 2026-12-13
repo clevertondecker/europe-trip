@@ -4,7 +4,7 @@ from data_model import money_brl
 from html import escape
 from base_scenario_model import base_options, hypothetical_city_name
 from housing_finance_model import housing_finance_hypothesis
-from housing_finance_ui import LABELS, COMPONENTS
+from housing_finance_ui import LABELS, COMPONENTS, group_housing_observations, split_housing_observations
 from financial_quote_handoff import (PUBLIC_KINDS, PRIVATE_KINDS, request_reference, ERROR,
     simulation_draft, window_for_days, load_housing_references, private_allowed, ACTIVE, row_token)
 from route_budget_model import grounded_itinerary_projection
@@ -19,23 +19,29 @@ def _name(city):
     return hypothetical_city_name(city, base_options(include_candidates=True))
 
 
-def reference_cards(table):
+def reference_cards(table, observations=None):
     """Read-only compact reference summaries from the same comparison rows."""
     cards=[]
-    for row in table:
-        def field(key):
-            return escape(str(row[key] if row[key] is not None else "A pesquisar"))
-        cards.append(
-            '<article class="ux137f-quote-card">'
-            f'<strong>{field("Referência")} · {field("Imóvel")}</strong>'
-            f'<div class="ux137f-quote-values"><span class="ux137f-money">Original: {field("Preço original")}</span>'
-            f'<span>Valor conhecido: <b class="ux137f-money">{field("Valor conhecido")}</b></span></div>'
-            f'<small>{field("Compatibilidade")} · {field("Escopo")}</small>'
-            f'<small>{field("Origem")} · consulta: {field("Consulta")}</small></article>')
+    groups=group_housing_observations(observations) if observations is not None else tuple(((None,r),) for r in table)
+    for group in groups:
+        names=" / ".join(dict.fromkeys(str(r["Imóvel"]) for _,r in group))
+        parts=['<article class="ux137f-quote-card"><strong>'+escape(names)+'</strong>']
+        for _,row in group:
+            def field(key):
+                return escape(str(row[key] if row[key] is not None else "A pesquisar"))
+            parts.append(
+                f'<div class="ux137f-quote-values" data-quote-label="{field("Referência")} · {field("Imóvel")} · {field("Preço original")} · {field("Origem")}" data-original="{field("Preço original")}" data-known="{field("Valor conhecido")}" data-status="{field("Compatibilidade")} · {field("Escopo")}"><span>{field("Referência")} · <b>{field("Preço original")}</b></span>'
+                f'<span>Valor conhecido: <b class="ux137f-money">{field("Valor conhecido")}</b></span></div>'
+                f'<small>{field("Compatibilidade")} · {field("Escopo")} · {field("Origem")} · consulta: {field("Consulta")}</small>')
+        parts.append("</article>")
+        cards.append("".join(parts))
     return '<div class="ux137f-quote-list">'+''.join(cards)+'</div>'
 
 
-def _render_housing(data, plan, finance_live, collection, *, private_quote_snapshot=None):
+_UNCOMPUTED_REPORT=object()
+
+
+def _render_housing(data, plan, finance_live, collection, *, private_quote_snapshot=None, current_report=_UNCOMPUTED_REPORT):
     from financial_review_handoff import housing_review
     review=housing_review(st.session_state,plan)
     draft = simulation_draft(st.session_state, plan)
@@ -81,9 +87,12 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
             st.caption("Valor da alternativa ainda não calculado.")
     try:
         from financial_adoption_model import decisions
-        report = grounded_itinerary_projection(data, finance_live, plan,
+        report = (grounded_itinerary_projection(data, finance_live, plan,
                                               adoptions=decisions(st.session_state, plan), groups=st.session_state.get("ux48_weekend_groups"),
                                               private_quote_collection=private_quote_snapshot)
+                  if current_report is _UNCOMPUTED_REPORT else current_report)
+        if report is None:
+            raise ValueError("Projeção atual indisponível")
         rent = next((r["amount_brl"] for r in report["rows"] or [] if r["key"] == "rent"), None)
         if report["available"] and rent is not None:
             if alternative:
@@ -97,7 +106,9 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
                     row=next(r for r in report["rows"] if r["key"]=="rent")
                     automatic=row.get("decision_origin")=="automatic"
                     st.metric("Estimativa de moradia do roteiro atual" if automatic else "Provisão de moradia do roteiro atual",money_brl(rent))
-                    st.caption(f"{_name(plan['base_city'])} · {official_days} dias. "+row["detail"])
+                    st.caption(f"{_name(plan['base_city'])} · {official_days} dias. Estimativa, não cotação confirmada.")
+                    with st.expander("Origem e condições da estimativa"):
+                        st.caption(row["detail"])
                     if adoption.get("state") == "review":
                         st.warning(adoption["reason"] + ". Revise a hipótese.")
         else:
@@ -177,7 +188,9 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
                       "Compatibilidade":"A confirmar" if h and row["requires_confirmation"] else
                           "Hipótese aplicável" if h else "Planejamento parcial · não adotável" if row["kind"]=="preliminary_monthly" else "Não aplicável / pendente",
                       "Consulta":row["checked_at"], "Fonte":row["source_url"]})
-    st.markdown(f"**{len(visible)} referências em {names[city]}**")
+    observations=list(zip(visible,table))
+    groups=group_housing_observations(observations)
+    st.markdown(f"**{len(groups)} opções de imóvel · {len(visible)} observações em {names[city]}**")
     st.caption("Valores conhecidos em BRL usam cobrança proporcional quando aplicável e câmbio ilustrativo "
                "R$ 6,30/€ e R$ 7,10/CHF. Não são totais necessariamente equivalentes.")
     st.caption("Use o número da referência para cruzar preços, fontes e seleção. Referências com a mesma identidade podem "
@@ -186,19 +199,20 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
     # all filtered observations remain accessible without horizontal scrolling.
     detail_slot = st.container(key="ux137f_quote_detail")
     with st.container(key="ux137f_quote_list"):
-        st.markdown(reference_cards(table),unsafe_allow_html=True)
-    with st.expander("Tabela comparativa completa"):
-        st.dataframe([{k:r[k] for k in ("Referência","Imóvel","Preço original","Valor conhecido","Compatibilidade","Escopo")}
-                      for r in table], hide_index=True, width="stretch")
-    with st.expander("Fontes e detalhes de todas as referências"):
-        st.dataframe([{k:r[k] for k in ("Referência","Imóvel","Identidade","Origem","Consulta","Fonte")}
-                      for r in table], hide_index=True, width="stretch")
+        priced,unpriced=split_housing_observations(observations)
+        if priced:
+            st.markdown(reference_cards(table,priced),unsafe_allow_html=True)
+        if unpriced:
+            with st.expander("Imóveis sem preço"):
+                st.markdown(reference_cards(table,unpriced),unsafe_allow_html=True)
+    with st.expander("Tabela completa, fontes e condições"):
+        st.dataframe(table,hide_index=True,width="stretch",column_config={"Fonte":st.column_config.LinkColumn("Fonte")})
     options = {r["id"]: r for r in visible}
     if review and review["id"] not in options:
         st.warning("Referência anterior não disponível na lista atual. Se for privada, carregue-a explicitamente.")
     chosen = detail_slot.selectbox("Consultar uma referência", [None, *options],
                           format_func=lambda x:"Selecione um imóvel" if x is None else
-                              reference_labels[x] + " · " + options[x]["name"] + " · " + LABELS[options[x]["kind"]],
+                              reference_labels[x] + " · " + options[x]["name"] + " · " + next(r["Preço original"] for r in table if r["Referência"]==reference_labels[x]) + " · " + LABELS[options[x]["kind"]],
                           **widget_state("fin05d_selected"+suffix, None, lambda v:v is None or v in options))
     if chosen is None:
         return
@@ -219,15 +233,16 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
             st.caption("Caução fora da despesa: " + (money_brl(h["deposit_brl"]) if h["deposit_brl"] is not None else "A pesquisar"))
         if row["source_url"]:
             st.link_button("Abrir fonte do imóvel", row["source_url"])
-        for note in row["limitations"]:
-            st.caption(note)
-        if row["contract_terms"]:
-            st.caption("Condições: " + row["contract_terms"])
-        if row["cancellation_terms"]:
-            st.caption("Cancelamento: " + row["cancellation_terms"])
-        if row["components"]:
-            st.dataframe([{"Componente":COMPONENTS.get(k,k),"Valor original":v if v is not None else "A pesquisar"}
-                          for k,v in row["components"].items()],hide_index=True,width="stretch")
+        with st.expander("Condições e composição da referência"):
+            for note in row["limitations"]:
+                st.caption(note)
+            if row["contract_terms"]:
+                st.caption("Condições: " + row["contract_terms"])
+            if row["cancellation_terms"]:
+                st.caption("Cancelamento: " + row["cancellation_terms"])
+            if row["components"]:
+                st.dataframe([{"Componente":COMPONENTS.get(k,k),"Valor original":v if v is not None else "A pesquisar"}
+                              for k,v in row["components"].items()],hide_index=True,width="stretch")
         eligible = h is not None and row["kind"] in (*PUBLIC_KINDS,*PRIVATE_KINDS) and private_allowed(st.session_state,plan,row["kind"])
         if eligible:
             ctx=st.session_state.get(ACTIVE)
@@ -261,6 +276,7 @@ def render_financial_quotes(data, plan, finance_live):
     from financial_adoption_model import decisions
     private_quote_snapshot=projection_quote_collection(decisions(st.session_state,plan))
     public, private, italy = st.tabs(["Moradia · referências", "Minhas cotações", "Lua de mel · referências"])
+    report=None
     with italy:
         from financial_adoption_model import decisions
         from italy_financial_status_ui import render_italy_projection_status
@@ -278,9 +294,9 @@ def render_financial_quotes(data, plan, finance_live):
     # collection with the reference selector, not a second private store.
     with private:
         context = private_quote_collection(key="ux38_load")
-        render_quotes_details(plan, collection_context=context, private_quote_snapshot=private_quote_snapshot)
+        render_quotes_details(plan, collection_context=context, private_quote_snapshot=private_quote_snapshot,report=report)
     with public:
-        _render_housing(data, plan, finance_live, context[1],private_quote_snapshot=private_quote_snapshot)
+        _render_housing(data, plan, finance_live, context[1],private_quote_snapshot=private_quote_snapshot,current_report=report)
 
 
 def render_trip_expense_references():
@@ -299,32 +315,53 @@ def render_trip_expense_references():
     air_tab, insurance_tab, setup_tab=st.tabs(["Passagens","Seguro","Instalação"])
     with air_tab:
         st.markdown("**Passagens — anúncios em outras datas**")
-        for row in air["observations"]:
-            st.markdown(f'{row["carrier"]} · {row["origin"]} ↔ {row["destination"]} · '
-                        f'{money_brl(row["amount"])} por pessoa ida e volta · [fonte]({row["source_url"]})')
-            period=(f'{row["start"]} a {row["end"]}' if row["end"] is not None
+        observations=air["observations"]
+        def period(row):
+            return (f'{row["start"]} a {row["end"]}' if row["end"] is not None
                     else f'Partida {row["start"]}; pesquisa padrão {row["duration_days"]} dias, retorno não exibido')
-            st.caption(f'{period} · {row["checked_at"]} · {row["conditions"]}')
+        if observations:
+            st.dataframe([{"Companhia":r["carrier"],"Trecho":r["origin"]+" ↔ "+r["destination"],
+                           "Ida e volta / pessoa":money_brl(r["amount"]),"Período":period(r)}
+                          for r in observations],hide_index=True,width="stretch")
+            with st.expander("Fontes e condições das passagens"):
+                ix=st.selectbox("Consultar anúncio",list(range(len(observations))),
+                    format_func=lambda i:f'{observations[i]["carrier"]} · {observations[i]["origin"]} ↔ {observations[i]["destination"]} · {period(observations[i])}',
+                    key="ux146_air_observation")
+                row=observations[ix]
+                st.caption(period(row)+" · consultado em "+row["checked_at"])
+                st.caption(row["conditions"])
+                st.link_button("Consultar fonte da passagem",row["source_url"])
+                for row in air["conditions"]:
+                    st.markdown(f'[{row["name"]}]({row["source_url"]})')
+                    st.caption(row["note"])
         st.markdown("**Itinerários para cotação — nenhuma opção precificada integralmente**")
-        for lead in air["itinerary_leads"]:
-            st.markdown("**"+lead["label"]+"** · total do casal a pesquisar")
-            st.caption(" → ".join(lead["segments"])+" · "+lead["conditions"])
-            st.markdown(" · ".join(f"[Fonte {i+1}]({url})" for i,url in enumerate(lead["source_urls"])))
-        for row in air["conditions"]:
-            st.markdown(f'[{row["name"]}]({row["source_url"]})')
-            st.caption(row["note"])
+        leads=air["itinerary_leads"]
+        if leads:
+            ix=st.selectbox("Consultar itinerário",list(range(len(leads))),
+                format_func=lambda i:leads[i]["label"],key="ux146_air_lead")
+            lead=leads[ix]
+            st.caption(" → ".join(lead["segments"])+" · total do casal a pesquisar")
+            with st.expander("Condições e fontes do itinerário"):
+                st.caption(lead["conditions"])
+                st.markdown(" · ".join(f"[Fonte {i+1}]({url})" for i,url in enumerate(lead["source_urls"])))
         st.caption("Para simular um itinerário completo, confira Brasil → Itália, Itália → base (aéreo ou terrestre), base → Brasil, bagagens, conexões e os traslados atribuídos a Passagens em FIN03B. Não some tarifas incompatíveis.")
     with insurance_tab:
         st.markdown("**Seguro e taxas — ainda sem cotação completa**")
-        for row in insurance:
+        def insurance_price(row):
             if row["amount"] is None:
-                value="Preço a pesquisar"
-            elif row["unit"]=="person_90_days":
-                value=money_brl(row["amount"])+" / pessoa / 90 dias (levantamento secundário)"
-            else:
-                value=f'US$ {row["amount"]:.2f} / pessoa / 28 dias'
-            st.markdown(f'[{row["name"]}]({row["source_url"]}) · {value}')
-            st.caption(row["checked_at"]+" · "+row["conditions"])
+                return "Preço a pesquisar"
+            if row["unit"]=="person_90_days":
+                return money_brl(row["amount"])+" / pessoa / 90 dias (levantamento secundário)"
+            return f'US$ {row["amount"]:.2f} / pessoa / 28 dias'
+        if insurance:
+            st.dataframe([{"Serviço":r["name"],"Preço":insurance_price(r),"Consulta":r["checked_at"]}
+                          for r in insurance],hide_index=True,width="stretch")
+            with st.expander("Fontes e condições do seguro"):
+                ix=st.selectbox("Consultar referência de seguro",list(range(len(insurance))),
+                    format_func=lambda i:insurance[i]["name"],key="ux146_insurance_reference")
+                row=insurance[ix]
+                st.caption(row["checked_at"]+" · "+row["conditions"])
+                st.link_button("Consultar fonte",row["source_url"])
     with setup_tab:
         st.markdown("**Instalação e rotina — referências FIN06C1**")
         st.dataframe([{"Local":r["venue"],"Cidade":r["city"],"Unidade":r["unit"],"EUR":r["amount_eur"],

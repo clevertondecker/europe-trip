@@ -10,14 +10,14 @@ class GlobalQAContractTest(unittest.TestCase):
     def test_public_inventory(self):
         self.assertEqual(len(inventory(PUBLIC_TASKS)),11)
         self.assertEqual({s.subtab for s in SCENARIOS if s.subtab},{"Resumo","Logística","Custos","Rotina"})
-        self.assertEqual({s.fixture for s in SCENARIOS},{"filled","empty","partial","grouped","dense","financial"})
+        self.assertEqual({s.fixture for s in SCENARIOS},{"filled","empty","partial","grouped","dense","financial","quote-linked"})
         with self.assertRaises(ValueError):
             inventory({"Explorar":("New",)})
 
     def test_priority_profiles(self):
         desktop=select_scenarios("desktop","all")
         self.assertEqual(desktop,list(SCENARIOS))
-        for profile,count in (("mobile",33),("ultrawide",20)):
+        for profile,count in (("mobile",36),("ultrawide",24)):
             subset=select_scenarios(profile,"all",priority_only=True)
             self.assertEqual(len(subset),count)
             self.assertEqual({s.id for s in subset},PRIORITY_SCENARIOS[profile])
