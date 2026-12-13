@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from datetime import date,timedelta
-from trip_plan_model import BASES, PROFILES,validate_plan
+from trip_plan_model import BASES, PROFILES, MIN_TOTAL_DAYS, MAX_TOTAL_DAYS, validate_plan
 from planning_store import change_plan
 
 EDITABLE=("departure_date","total_days","italy_days","vacation_days","setup_days",
@@ -134,7 +134,7 @@ def compare_alternative(plan:dict,candidate:dict)->dict:
     for key in ("total_days","italy_days"):
         if type(alternative[key]) is not int:
             raise ValueError("Duração inválida")
-    if not 65<=alternative["total_days"]<=75 or not 8<=alternative["italy_days"]<=15:
+    if not MIN_TOTAL_DAYS<=alternative["total_days"]<=MAX_TOTAL_DAYS or not 8<=alternative["italy_days"]<=15:
         raise ValueError("Duração hipotética fora dos limites estudados")
     if alternative["profile"] not in PROFILES or alternative["budget_scenario"] not in BUDGET_LABELS:
         raise ValueError("Premissa hipotética inválida")

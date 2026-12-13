@@ -91,6 +91,7 @@ def return_to_edit()->None:
 
 
 def _form_settings(plan:dict)->None:
+    from trip_plan_model import MIN_TOTAL_DAYS, MAX_TOTAL_DAYS
     names={x["id"]:x["name"] for x in base_options(include_candidates=True)}
     with st.container(border=True):
         st.markdown("### Configurar minha viagem")
@@ -102,7 +103,7 @@ def _form_settings(plan:dict)->None:
                                  min_value=date(2027,9,5),key="workflow_departure_date")
             st.caption("A data de chegada dependerá do voo; o calendário usa a partida como referência ilustrativa.")
             a,b,c=st.columns(3)
-            total=a.number_input("Duração total (dias)",min_value=65,max_value=75,
+            total=a.number_input("Duração total (dias)",min_value=MIN_TOTAL_DAYS,max_value=MAX_TOTAL_DAYS,
                                  value=plan["total_days"],step=1)
             italy=b.number_input("Dias na Itália",min_value=8,max_value=15,
                                  value=plan["italy_days"],step=1,disabled=bool(plan.get("italy_proposal")))
@@ -222,7 +223,8 @@ def _form_alternative(plan:dict)->None:
         a,b=st.columns(2)
         base=a.selectbox("Cidade-base alternativa",list(labels),
                          key="workflow_alt_base",format_func=lambda k:labels[k])
-        total=b.number_input("Dias totais da alternativa",min_value=65,max_value=75,
+        from trip_plan_model import MIN_TOTAL_DAYS, MAX_TOTAL_DAYS
+        total=b.number_input("Dias totais da alternativa",min_value=MIN_TOTAL_DAYS,max_value=MAX_TOTAL_DAYS,
                              value=plan["total_days"],step=1,
                              key="workflow_alt_total_days")
         c,d=st.columns(2)

@@ -15,6 +15,8 @@ BASES={"mulhouse","strasbourg","metz","nancy","colmar","selestat","saint_louis",
        "trier","lorrach","aachen","arlon","liege","namur","luxembourg_city","esch"}
 PROFILES={"balanced","economy","experience"}
 SCHEMA_VERSION=1
+MIN_TOTAL_DAYS=45
+MAX_TOTAL_DAYS=75
 
 def new_plan(base="mulhouse",departure="2027-09-09",profile="balanced")->dict:
     plan={"schema_version":SCHEMA_VERSION,"plan_id":"trip-"+uuid4().hex[:12],
@@ -40,7 +42,9 @@ def validate_plan(plan:dict,known_attractions:set[str]|None=None)->None:
         raise ValueError("Revisão inválida")
     if date.fromisoformat(plan["departure_date"])<=date(2027,9,4):
         raise ValueError("Viagem anterior ao casamento")
-    if not 65<=plan["total_days"]<=75 or not 8<=plan["italy_days"]<=15:
+    if (any(type(plan[k]) is not int for k in ("total_days","italy_days","vacation_days","setup_days"))
+            or not MIN_TOTAL_DAYS<=plan["total_days"]<=MAX_TOTAL_DAYS
+            or not 8<=plan["italy_days"]<=15):
         raise ValueError("Duração inválida")
     if not 20<=plan["vacation_days"]<=30 or not 1<=plan["setup_days"]<=5:
         raise ValueError("Férias/instalação inválidas")

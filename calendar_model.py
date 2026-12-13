@@ -9,7 +9,7 @@ def calendar_plan(departure: date, total_days: int, italy_days: int,
                   initial_vacation_days: int, setup_days: int) -> list[dict]:
     if departure <= WEDDING:
         raise ValueError("Partida deve ser depois do casamento")
-    if not 50 <= total_days <= 100 or not 5 <= italy_days <= 20:
+    if not 45 <= total_days <= 100 or not 5 <= italy_days <= 20:
         raise ValueError("Duração fora da faixa planejada")
     if not italy_days < initial_vacation_days < total_days:
         raise ValueError("Férias iniciais devem incluir etapa italiana")
