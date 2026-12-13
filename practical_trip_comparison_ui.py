@@ -123,6 +123,82 @@ def distribution(row):
     return counts
 
 
+PROXIMITY_LIMITS = (60,90,120,180)
+PROXIMITY_LABELS = ("1h","1h30","2h","3h")
+
+
+def cumulative_counts(minutes):
+    """Inclusive counts, never a score or a sum of directions."""
+    values=tuple(minutes)
+    return tuple(sum(m<=limit for m in values) for limit in PROXIMITY_LIMITS)
+
+
+def proximity_counts(row):
+    """Documentary counts over the same live scope as distribution().
+
+    Local is not zero. Missing and divergent references are separate from
+    long journeys. Two classified directions need not be equivalent.
+    """
+    buckets={role:{"minutes":[],"classified_minutes":[],"unknown":0,"divergent":0}
+             for role in ("outbound","both")}
+    caveats=[]
+    local=0
+    for cell in row["destinations"]:
+        if cell["state"]=="local":
+            local+=1
+            continue
+        for role,required in (("outbound",("outbound",)),("both",("outbound","inbound"))):
+            d=[cell[r] for r in required]
+            target=buckets[role]
+            if any(x["state"]!="classified" or type(x.get("minutes")) is not int for x in d):
+                target["unknown"]+=1
+                continue
+            maximum=max(x["minutes"] for x in d)
+            target["classified_minutes"].append(maximum)
+            if any("material_context_divergence" in x["alerts"] for x in d):
+                target["divergent"]+=1
+                continue
+            target["minutes"].append(maximum)
+            if role=="both" and (cell["state"]!="bilateral_approximate" or cell.get("effort") is None
+                    or cell.get("strict_semantic_blockers")
+                    or any(any(a in x["alerts"] for a in (
+                        "station_identity_incomplete","scope_unresolved","duration_semantics_unresolved"))
+                           for x in d)):
+                caveats.append(maximum)
+    total=len(row["destinations"])
+    return {"total":total,"local":local,"nonlocal":total-local,
+            "both_with_caveats":cumulative_counts(caveats),
+            **{role:{"counts":cumulative_counts(b["minutes"]),
+                     "classified_counts":cumulative_counts(b["classified_minutes"]),
+                     "unknown":b["unknown"],"divergent":b["divergent"],
+                     "over_180":sum(m>180 for m in b["minutes"])}
+               for role,b in buckets.items()}}
+
+
+def proximity_html(facts):
+    """Small responsive table in the existing logistics distribution."""
+    if not facts["nonlocal"]:
+        return ""
+    headers="".join(f'<th scope="col" style="text-align:right;padding:2px 3px">Até {label}</th>'
+                    for label in PROXIMITY_LABELS)
+    rows=[]
+    for role,label in (("outbound","Ida"),("both","Ida e retorno")):
+        cells="".join(f'<td data-field="proximity_{role}_{limit}" style="text-align:right;padding:2px 3px">{value}</td>'
+                      for limit,value in zip(PROXIMITY_LIMITS,facts[role]["counts"]))
+        rows.append(f'<tr><th scope="row" style="text-align:left;padding:2px 3px">{label}</th>{cells}</tr>')
+    both=facts["both"]
+    caveats=facts["both_with_caveats"][-1]
+    return ('<div class="rec14b-proximity" style="font-size:.82rem;line-height:1.35;margin:4px 0">'
+            f'<div>Destinos acumulados · {facts["nonlocal"]} não locais de {facts["total"]} ({facts["local"]} locais)</div>'
+            '<table aria-label="Contagem documental cumulativa por tempo e sentido" '
+            'style="width:100%;table-layout:auto;font-size:inherit;font-variant-numeric:tabular-nums">'
+            '<thead><tr><th scope="col">Sentido</th>'+headers+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table>'
+            f'<div>Ida e retorno: {both["unknown"]} sem referência em algum sentido · '
+            f'{both["divergent"]} divergentes excluídos · {both["over_180"]} acima de 3h.</div>'
+            f'<div>Até 3h em ambos: {caveats} com ressalvas de equivalência. '
+            'Referências por sentido, não bate-volta confirmado.</div></div>')
+
+
 def contrast_rows(projection):
     """One claim per actual pair, destination and direction; no mirrored cards."""
     priorities={d["id"]:d["priority"] for d in projection["destinations"]}
@@ -154,6 +230,7 @@ def _profile(row,names,dest_names):
         st.markdown("**"+names[row["base_id"]]+"**")
         st.markdown(f'**{counts["near"]} de {n}** destinos não locais até 1h30 de ida')
         st.markdown(distribution_html([row],names,include_names=False),unsafe_allow_html=True)
+        st.markdown(proximity_html(proximity_counts(row)),unsafe_allow_html=True)
         st.caption(f"{inbound}/{n} retornos com referência · {len(long)} destinos a considerar pernoite")
         if local:
             st.caption("Local: "+", ".join(local))
