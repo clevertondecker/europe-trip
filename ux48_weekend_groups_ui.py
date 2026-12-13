@@ -71,6 +71,10 @@ def _editor(plan, catalog, groups, byid):
             st.session_state.pop("ux49_editor_origin",None)
             st.rerun()
         return
+    stored_group=next((g for g in groups["groups"] if g["id"]==group_id),None)
+    group_base=stored_group["base_city"] if stored_group else plan["base_city"]
+    if group_base!=plan["base_city"]:
+        st.warning("Este grupo mantém a base anterior. Revise ou recrie a viagem antes de utilizar seus custos.")
     used = {d for g in groups["groups"] if g["id"] != group_id for d in g["destinations"]}
     options = [d for d in byid if d not in used]
     remaining = [d for d in draft["destinations"] if d in options]
@@ -117,7 +121,7 @@ def _editor(plan, catalog, groups, byid):
         location=None
         if nights and strategy in ("continuous","temporary_base"):
             from destination_identity import outing_destination_id
-            locations=[d for d in selected if outing_destination_id(d)!=outing_destination_id(plan["base_city"])]
+            locations=[d for d in selected if outing_destination_id(d)!=outing_destination_id(group_base)]
             if draft["overnight_location_id"] not in locations:
                 draft["overnight_location_id"]=None
                 st.session_state["ux49_field_overnight_location_id"]=None
@@ -132,7 +136,7 @@ def _editor(plan, catalog, groups, byid):
         if strategy_error:
             st.warning(strategy_error)
         elif strategy!="undefined" and selected:
-            topology={"base_city":plan["base_city"],"destinations":selected,"nights":nights,
+            topology={"base_city":group_base,"destinations":selected,"nights":nights,
                       "strategy":strategy,"overnight_location_id":location}
             legs=group_strategy_legs(topology)
             label=lambda d: byid[d]["name"] if d in byid else d.capitalize()
