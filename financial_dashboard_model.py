@@ -39,7 +39,7 @@ def _group(row, reference_days):
     return "other"
 
 
-def _state(row, price_state):
+def row_state(row, price_state):
     key, origin = row["key"], row["origin"]
     if key == "excursions":
         return {"empty": "Não selecionado", "unknown": "A pesquisar",
@@ -68,6 +68,10 @@ def _state(row, price_state):
     return "Origem a validar"
 
 
+# Compatibility for existing consumers of the original helper.
+_state = row_state
+
+
 def dashboard_projection(report):
     """Aggregate each source row once; never price or infer missing expenses."""
     if not report["available"] or report["partial_total_brl"] is None or report["rows"] is None:
@@ -77,7 +81,7 @@ def dashboard_projection(report):
         grouped[_group(row, report["italy_reference_days"])].append(row)
     groups = []
     for key, rows in grouped.items():
-        states = tuple(dict.fromkeys(_state(row, report["price_state"]) for row in rows))
+        states = tuple(dict.fromkeys(row_state(row, report["price_state"]) for row in rows))
         known = sum((money_delta(row["amount_brl"]) for row in rows
                      if row["amount_brl"] is not None), ZERO)
         missing = any((row["amount_brl"] is None and row.get("coverage")!="not_applicable")
@@ -141,7 +145,7 @@ def _insights(report, groups):
     housing = groups.get("housing")
     if housing:
         rent = next((r for r in housing["rows"] if r["key"] == "rent"), None)
-        rent_state = _state(rent, report["price_state"]) if rent is not None else "A pesquisar"
+        rent_state = row_state(rent, report["price_state"]) if rent is not None else "A pesquisar"
         conditions = report.get("housing_conditions_pending")
         if conditions is None:
             conditions = any(p.startswith(("Moradia:", "Moradia adotada:", "Taxas manuais informadas"))
