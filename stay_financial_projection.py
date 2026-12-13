@@ -214,9 +214,9 @@ def _planning_housing_components(planning,window,eur_fx):
 # FIN09A consumption hypotheses, not observed market frequencies.
 # Rates per couple per calendar day; each dinner is simple or special.
 FOOD_FREQUENCIES={
-    "vacation":{"lunch":0.8,"dinner":0.45,"special":0.2,"cafe":0.75,"dessert":0.4,"drink":1.0},
-    "remote_weekdays":{"lunch":0.2,"dinner":0.1,"special":0.05,"cafe":0.3,"dessert":0.1,"drink":0.2},
-    "remote_weekends":{"lunch":0.75,"dinner":0.4,"special":0.2,"cafe":0.75,"dessert":0.4,"drink":0.9},
+    "vacation":{"lunch":0.75,"dinner":0.35,"special":0.15,"cafe":0.5,"dessert":0.25,"drink":0.6},
+    "remote_weekdays":{"lunch":0.15,"dinner":0.1,"special":0.025,"cafe":0.2,"dessert":0.05,"drink":0.1},
+    "remote_weekends":{"lunch":0.75,"dinner":0.35,"special":0.15,"cafe":0.5,"dessert":0.25,"drink":0.6},
 }
 # Only these ingredients are allocated wholly to domestic lunch/dinner.
 # Eggs, cheese, oil and other mixed-purpose items are deliberately retained.
@@ -259,16 +259,18 @@ def french_grocery_breakdown(routine,days,external_meals):
     recurring=sum((D(row["consumed_eur"]) for row in routine["rows"]
                    if row["observation_id"] not in MEAL_INGREDIENT_IDS),Decimal(0))
     household=[]
+    missing=[]
     for unit,quantity in HOUSEHOLD_PACKAGES.items():
         options=[x for x in routine["recurring"] if x["city"]=="franca" and x["unit"]==unit]
         if len(options)!=1:
-            raise ValueError("Referência doméstica ausente/ambígua: "+unit)
+            missing.append(unit)
+            continue
         row=options[0]
         household.append((row,D(quantity)*scale))
     full=meal*scale
     removed=full*external/(2*days)
     return {"meal_full_eur":full,"meal_replaced_eur":removed,"meal_remaining_eur":full-removed,
-            "recurring_eur":recurring*scale,"household":household,
+            "recurring_eur":recurring*scale,"household":household,"missing_household":missing,
             "household_eur":sum((D(x["amount_eur"])*q for x,q in household),Decimal(0))}
 
 
@@ -294,7 +296,9 @@ def _food(plan,scope,eur_fx,*,external_meals=None):
             row["notes"]+" · Consumo proporcional por casal; não soma compra inicial."))
     grocery=_component(domestic,"FIN09A: cesta de supermercado e higiene/limpeza; substituição só de ingredientes "
         f"de almoço/jantar (EUR {basket['meal_replaced_eur']:.2f}); demais itens preservados. "
-        "Amostra francesa não local, preços variáveis, consumo editorial. "+detail)
+        "Amostra francesa não local, preços variáveis, consumo editorial; álcool doméstico e outros itens fora da cesta não quantificados. "+detail)
+    if basket["missing_household"]:
+        grocery["reason"]+=" Referências domésticas pendentes: "+", ".join(basket["missing_household"])+"."
     grocery["source"]="FIN06C1 / FIN09A"
     rows=[]
     missing=[]
