@@ -61,6 +61,23 @@ class Fin10GroupFinancialTests(unittest.TestCase):
         self.assertNotIn("destination_id",hotel[0])
         self.assertEqual(D(str(hotel[0]["amount_brl"])),D("2982.00"))
         self.assertEqual(details["known_brl"],D("2982.00"))
+        from financial_dashboard_model import dashboard_projection
+        from stage_expense_distribution_ui import STAY_KEYS, stage_distribution, outing_details
+        from data_model import money_brl
+        view=dashboard_projection(report)
+        snapshot=deepcopy(report)
+        item=next(i for i in stage_distribution(view,report,STAY_KEYS)["expenses"] if i["key"]=="outings")
+        self.assertEqual(item["value"],view["by_key"]["outings"]["amount_brl"])
+        self.assertEqual(item["value"],report["known_outings_brl"])
+        html=outing_details(report,item["value"])
+        self.assertIn("Alpes · viagem agrupada",html)
+        self.assertIn("Compartilhado: "+money_brl(details["known_brl"]),html)
+        self.assertIn("Subtotal parcial do grupo: "+money_brl(details["total_known_brl"]),html)
+        self.assertNotIn("Detalhamento parcial ou incompatível",html)
+        self.assertEqual(report,snapshot)
+        broken=deepcopy(report)
+        broken["group_details"][gid]["total_known_brl"]+=D("0.01")
+        self.assertIn("Detalhamento parcial ou incompatível",outing_details(broken,item["value"]))
         self.assertEqual(report["partial_total_brl"]-base["partial_total_brl"],D("2982.00"))
         self.assertEqual(planning_reserve_summary(report,self.plan)["outing_hotel_upside_brl"],D("426.00"))
         self.assertEqual(report["deposit_brl"],base["deposit_brl"])
@@ -234,6 +251,12 @@ class Fin10GroupFinancialTests(unittest.TestCase):
         current=self.project(state)
         self.bridge(simulation)
         self.assertEqual(current["group_details"],simulation["group_details"])
+        # Compare canonical monetary rows, not consumer-specific presentation labels.
+        def amounts(report):
+            return {row["key"]: row["amount_brl"] for row in report["rows"]}
+        self.assertEqual(amounts(current), amounts(simulation))
+        for key in ("basket", "pending", "conditional", "destination_details", "breakdown"):
+            self.assertEqual(current[key], simulation[key], key)
         for key in ("partial_total_brl","known_outings_brl","deposit_brl"):
             self.assertEqual(current[key],simulation[key],key)
         a=planning_reserve_summary(current,plan)

@@ -39,7 +39,7 @@ def _group(row, reference_days):
     return "other"
 
 
-def _state(row, price_state):
+def row_state(row, price_state):
     key, origin = row["key"], row["origin"]
     if key == "excursions":
         return {"empty": "Não selecionado", "unknown": "A pesquisar",
@@ -68,6 +68,10 @@ def _state(row, price_state):
     return "Origem a validar"
 
 
+# Compatibility for existing consumers of the original helper.
+_state = row_state
+
+
 def dashboard_projection(report):
     """Aggregate each source row once; never price or infer missing expenses."""
     if not report["available"] or report["partial_total_brl"] is None or report["rows"] is None:
@@ -77,7 +81,7 @@ def dashboard_projection(report):
         grouped[_group(row, report["italy_reference_days"])].append(row)
     groups = []
     for key, rows in grouped.items():
-        states = tuple(dict.fromkeys(_state(row, report["price_state"]) for row in rows))
+        states = tuple(dict.fromkeys(row_state(row, report["price_state"]) for row in rows))
         known = sum((money_delta(row["amount_brl"]) for row in rows
                      if row["amount_brl"] is not None), ZERO)
         missing = any((row["amount_brl"] is None and row.get("coverage")!="not_applicable")
@@ -141,7 +145,7 @@ def _insights(report, groups):
     housing = groups.get("housing")
     if housing:
         rent = next((r for r in housing["rows"] if r["key"] == "rent"), None)
-        rent_state = _state(rent, report["price_state"]) if rent is not None else "A pesquisar"
+        rent_state = row_state(rent, report["price_state"]) if rent is not None else "A pesquisar"
         conditions = report.get("housing_conditions_pending")
         if conditions is None:
             conditions = any(p.startswith(("Moradia:", "Moradia adotada:", "Taxas manuais informadas"))
@@ -185,7 +189,7 @@ def _insights(report, groups):
             f"Roteiro de {days} dias; provisão histórica de cerca de {reference} dias. "
             + ("O valor não foi recalculado para a nova duração." if days != reference
                else "Hospedagem, alimentação e bilhetes ainda precisam ser validados."),
-            "Abra Etapa Itália · substituir a provisão histórica (opcional) e confirme uma hipótese compatível.")
+            "Abra Editar hipótese de custos italianos e confirme uma hipótese compatível.")
     elif not report.get("confirmed_2027", False):
         add("italy", 3, "Validar preços da hipótese italiana",
             "A hipótese italiana já foi utilizada; ainda não é uma cotação confirmada para 2027.",
@@ -409,7 +413,16 @@ def planning_reserve_summary(report,plan):
         if ref and ref["expense_brl"]==gross and ref.get("band_brl"):
             housing=ref
     if not housing:
-        issues.append("Moradia: sem faixa automática reconciliada; manter escolha manual ou investigar fallback histórico.")
+        if any(p.get("unit") == "displayed_monthly" for p in rent.get("provenance", ())):
+            issues.append("Moradia: preço mensal exibido usado como referência parcial de planejamento, "
+                          "não total integral. Encargos adicionais, caução e conforto para duas pessoas "
+                          "a confirmar; sem faixa integral de despesas comprovada.")
+        elif rent.get("decision_origin")=="historical" and "rent" in rows:
+            issues.append("Moradia: aluguel histórico genérico, sem preço compatível com esta janela. "
+                          "A recomendação não cobre necessariamente a moradia real; "
+                          "não interpretar a diferença para outra duração com referência pesquisada como economia.")
+        else:
+            issues.append("Moradia: sem faixa automática reconciliada; manter escolha manual ou investigar fallback histórico.")
     elif not housing["rent_dispersion_supported"]:
         issues.append("Moradia: faixa de encargos não cobre indisponibilidade do imóvel.")
     from italy_financial_projection import italy_lodging_planning_summary

@@ -855,6 +855,144 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "colmar:airbnb-969487796081367564",
+      "base_id": "colmar",
+      "name": "Apartamento acolhedor (50 m²)",
+      "source_url": "https://www.airbnb.com.br/rooms/969487796081367564",
+      "checked_at": "2026-12-13",
+      "status": "preliminary",
+      "amenities": "Unidade inteira, quarto separado, cama king, banheiro privativo, cozinha, lavadora. Consulta contextual 23/09–22/10/2027, casal: total mensal exibido BRL 9.882,35 com impostos discriminados; 23/09–27/10 BRL 10.360,03 por mês, não total integral. Não é cotação para a janela hipotética de 59 noites do catálogo; limpeza, serviço, caução, disponibilidade integral e dois postos a confirmar.",
+      "advertised_internet": "Wi-Fi e Ethernet anunciados, mesa de jantar; velocidade e dois postos não comprovados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "BRL",
+          "unit": "displayed_monthly",
+          "amount": 9882.35,
+          "source_url": "https://www.airbnb.com.br/rooms/969487796081367564?adults=2&check_in=2027-09-23&check_out=2027-10-22",
+          "components": {
+            "base": 19102.2,
+            "long_discount": -9439.5,
+            "platform_discount": -299.52,
+            "tax": 519.17
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "BRL",
+          "unit": "displayed_monthly",
+          "amount": 10360.03,
+          "source_url": "https://www.airbnb.com.br/rooms/969487796081367564?adults=2&check_in=2027-09-23&check_out=2027-10-27",
+          "components": {
+            "base": 20055.72,
+            "long_discount": -9927.75,
+            "platform_discount": -313.96,
+            "tax": 546.02
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "selestat:airbnb-26680951",
+      "base_id": "selestat",
+      "name": "Bel Appartement Cosy",
+      "source_url": "https://www.airbnb.com.br/rooms/26680951",
+      "checked_at": "2026-12-13",
+      "status": "preliminary",
+      "amenities": "Unidade inteira, quarto separado, cama casal, banheiro, cozinha equipada, mesa de jantar; sem lavadora anunciada. Consulta contextual 23/09–22/10/2027, casal: BRL 9.810,26, composição mensal reconciliada; total integral e encargos não confirmados. Valores de checkout de 34/49 noites não reconciliados e rejeitados. Não é cotação de 59 noites.",
+      "advertised_internet": "Wi-Fi anunciado; dois postos e velocidade não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "BRL",
+          "unit": "displayed_monthly",
+          "amount": 9810.26,
+          "source_url": "https://www.airbnb.com.br/rooms/26680951?adults=2&check_in=2027-09-23&check_out=2027-10-22",
+          "components": {
+            "base": 12964.2,
+            "long_discount": -3166.65,
+            "platform_discount": -303.74,
+            "tax": 316.45
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "strasbourg:airbnb-8650525",
+      "base_id": "strasbourg",
+      "name": "Duplex com espaço de trabalho",
+      "source_url": "https://www.airbnb.com.br/rooms/8650525",
+      "checked_at": "2026-12-13",
+      "status": "preliminary",
+      "amenities": "Unidade inteira, quarto separado, cama queen, banheiro privativo, cozinha. Consulta contextual 23/09–22/10/2027, casal: BRL 13.072,17 total mensal exibido, impostos discriminados, total integral e demais encargos não confirmados. Não é cotação de 59 noites.",
+      "advertised_internet": "Wi-Fi e espaço de trabalho exclusivo anunciados; dois postos e velocidade não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "BRL",
+          "unit": "displayed_monthly",
+          "amount": 13072.17,
+          "source_url": "https://www.airbnb.com.br/rooms/8650525?adults=2&check_in=2027-09-23&check_out=2027-10-22",
+          "components": {
+            "base": 25531.6,
+            "long_discount": -12765.8,
+            "platform_discount": -395.75,
+            "tax": 702.12
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
     }
   ],
   "market_indicators": [

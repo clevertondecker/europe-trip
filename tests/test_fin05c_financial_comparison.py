@@ -48,6 +48,19 @@ class FinancialComparisonTests(unittest.TestCase):
                 return next(m.value for m in app.metric if m.label=="Subtotal parcial · roteiro atual")
             app.checkbox(key="ux127_custom_simulation").uncheck().run()
             clean()
+            from route_budget_model import grounded_itinerary_projection
+            from financial_dashboard_model import dashboard_projection
+            from stage_expense_distribution_ui import STAY_KEYS, SHARED_KEYS
+            from data_model import money_brl
+            official=dashboard_projection(grounded_itinerary_projection(self.data,False,plan))
+            def rows_markup():
+                return [m.value for m in app.markdown if 'class="ux142-expense"' in m.value]
+            official_rows=rows_markup()
+            self.assertEqual(len(official_rows),6)
+            for key in STAY_KEYS+SHARED_KEYS:
+                g=official["by_key"].get(key)
+                if g and not g["no_selection"] and any(r["amount_brl"] is not None for r in g["rows"]):
+                    self.assertIn(money_brl(g["amount_brl"])," ".join(official_rows))
             self.assertTrue(app.slider(key="unified_stay").disabled)
             self.assertFalse(any(m.label=="Subtotal parcial · roteiro atual" for m in app.metric))
             app.checkbox(key="ux127_custom_simulation").check().run()
@@ -62,6 +75,9 @@ class FinancialComparisonTests(unittest.TestCase):
             app.button(key="fin06b1_reset_alternative").click().run()
             self.assertEqual(pair(days),original)
             self.assertEqual(simulation_draft(app.session_state,before)["days"],days)
+            app.checkbox(key="ux127_custom_simulation").uncheck().run()
+            clean()
+            self.assertEqual(rows_markup(),official_rows)
 
     def test_identical_reports(self):
         before = deepcopy(self.current)
@@ -86,6 +102,28 @@ class FinancialComparisonTests(unittest.TestCase):
             housing = next(row for row in view["rows"] if row["key"] == "housing")
             self.assertIn("não equivalentes", housing["status"])
         self.assertEqual(self.plan, before)
+
+    def test_ux140_stage_partition_reconciles_and_keeps_missing_values(self):
+        from financial_comparison_ui import _STAGE_GROUPS, _stage_amount
+        from financial_dashboard_model import dashboard_projection, ZERO
+        from data_model import money_brl
+        from route_budget_model import grounded_itinerary_projection
+        from tests.test_fin07a_consumer_projection import fixture
+        for report in (self.current,grounded_itinerary_projection(self.data,False,fixture())):
+            before=deepcopy(report)
+            view=dashboard_projection(report)
+            keys=[key for stage in _STAGE_GROUPS for key in stage]+["reserve","reconciliation"]
+            self.assertEqual(len(keys),len(set(keys)))
+            self.assertTrue(set(view["by_key"])<=set(keys))
+            self.assertEqual(sum((view["by_key"][key]["amount_brl"] for key in keys
+                                  if key in view["by_key"]),ZERO),view["total_brl"])
+            self.assertEqual(view["reserve_brl"],view["by_key"]["reserve"]["amount_brl"])
+            self.assertEqual(_stage_amount(view,("reserve",)),money_brl(view["reserve_brl"]))
+            self.assertEqual(report,before)
+        self.assertEqual(_stage_amount(None,("italy",)),"Indisponível")
+        self.assertEqual(_stage_amount({"by_key":{}},("italy",)),"A pesquisar")
+        self.assertEqual(_stage_amount({"by_key":{"italy":{"amount_brl":ZERO,
+            "missing":True,"rows":[{"amount_brl":None}]}}},("italy",)),"A pesquisar")
 
     def test_unknown_outings_not_zero_or_savings(self):
         alternative = deepcopy(self.current)

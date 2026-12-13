@@ -101,7 +101,8 @@ from financial_quote_handoff import (apply_reference_request, restore_simulation
     remember_simulation, ACTIVE as FIN05D_ACTIVE)
 if apply_reference_request(st.session_state,active_plan()):
     st.session_state["ux127_custom_simulation"]=True
-from financial_review_handoff import apply_review, review_focus, confirm_reset, cancel_review, enter_simulations
+from financial_review_handoff import (apply_review, review_focus, confirm_reset, cancel_review, enter_simulations,
+    STAGES, STAGE_WIDGET, restore_review_stage, remember_review_stage)
 _fin06b1_pending_review=apply_review(st.session_state,active_plan())
 # Legacy outing handoffs must reach the single editor rather than the summary.
 if ((st.session_state.get("ux_area"),st.session_state.get("ux_section"))==("Meu roteiro","Meu planejamento")
@@ -1434,11 +1435,14 @@ elif page == "Orçamento":
             st.session_state["ux_mode"] = ("Simulação" if st.session_state["ux127_custom_simulation"] else "Oficial")
             _ux_mode_changed()
         focus=review_focus(st.session_state,active_plan()) if st.session_state.get("ux_mode_value")=="Simulação" else None
-        if _fin06b1_pending_review:
-            st.warning("Existe uma alternativa em andamento. Para revisar esta categoria no roteiro atual, confirme a substituição do rascunho. As hipóteses adotadas permanecem.")
-            a,b=st.columns(2)
-            a.button("Revisar no contexto atual",key="fin06b1_confirm_review",on_click=confirm_reset,args=(st.session_state,active_plan(),_fin06b1_pending_review))
-            b.button("Manter alternativa",key="fin06b1_cancel_review",on_click=cancel_review,args=(st.session_state,))
+        # Keep the editor's position stable when the conflict prompt disappears.
+        # A native tab remount at a different delta path can restore stale UI state.
+        with st.container(key="ux140_review_prompt"):
+            if _fin06b1_pending_review:
+                st.warning("Existe uma alternativa em andamento. Para revisar esta categoria no roteiro atual, confirme a substituição do rascunho. As hipóteses adotadas permanecem.")
+                a,b=st.columns(2)
+                a.button("Revisar no contexto atual",key="fin06b1_confirm_review",on_click=confirm_reset,args=(st.session_state,active_plan(),_fin06b1_pending_review))
+                b.button("Manter alternativa",key="fin06b1_cancel_review",on_click=cancel_review,args=(st.session_state,))
         custom=st.checkbox("Editar alternativa (desmarque para consultar o roteiro atual)",key="ux127_custom_simulation",
                            on_change=_ux127_custom_changed,
                            help="Desmarque para voltar à estimativa do roteiro atual, sem alterar o plano.")
@@ -1453,8 +1457,9 @@ elif page == "Orçamento":
         else:
             result_slot=decision.container(key="ux137f_result")
             controls_slot=decision.container(key="ux137f_controls")
-        if local_assumptions_reset:
-            controls_slot.info("Cidade ou duração alterada: revise moradia, taxas e transporte. Hipóteses locais anteriores foram descartadas.")
+        with controls_slot.container(key="ux140_local_notice"):
+            if local_assumptions_reset:
+                st.info("Cidade ou duração alterada: revise moradia, taxas e transporte. Hipóteses locais anteriores foram descartadas.")
         comparison_slot=result_slot.container(key="fin05c_comparison")
         route_estimate_slot=result_slot.container(key="fin04b_primary_estimate")
         comparison_details=st.container(key="ux137f_comparison_details")
@@ -1480,7 +1485,37 @@ elif page == "Orçamento":
             })
         elif "unified_scenario" not in st.session_state:
             st.session_state["unified_scenario"]=active_plan()["budget_scenario"]
-        with controls_slot.expander("Premissas de consumo históricas (opcional)"):
+        controls_slot.markdown("#### "+("Configurar alternativa" if custom else "Premissas do roteiro atual"))
+        if custom:
+            controls_slot.button("Restaurar alternativa ao orçamento atual",key="fin06b1_reset_alternative",
+                                 on_click=confirm_reset,args=(st.session_state,active_plan()),width="stretch")
+        selected_stage=restore_review_stage(st.session_state)
+        italy_tab, stay_tab, general_tab = controls_slot.tabs(
+            list(STAGES), key=STAGE_WIDGET, default=selected_stage, on_change=remember_review_stage,
+            args=(st.session_state,))
+        remember_review_stage(st.session_state)
+        # Mount all tabs on every run. Placeholders decouple visual order from
+        # the existing financial evaluation order below.
+        italy_tab.markdown("##### Lua de mel na Itália")
+        italy_summary = italy_tab.container(key="ux140_italy_summary")
+        italy_duration = italy_tab.container()
+        italy_inherit = italy_tab.container()
+        italy_section = italy_tab.container(key="ux137f_italy_expense")
+        stay_tab.markdown("##### Temporada europeia")
+        stay_summary = stay_tab.container(key="ux140_stay_summary")
+        stay_scope = stay_tab.container()
+        housing_section = stay_tab.expander("Moradia e condições", expanded=bool(st.session_state.get(FIN05D_ACTIVE)))
+        food_section = stay_tab.expander("Alimentação e consumo — temporada europeia",
+            expanded=focus=="food" and not st.session_state.get(FIN05D_ACTIVE))
+        stay_adjustments = stay_tab.expander("Transporte urbano e passeios europeus")
+        general_tab.markdown("##### Despesas compartilhadas")
+        general_summary = general_tab.container(key="ux140_general_summary")
+        travel_section = general_tab.expander("Passagens aéreas",expanded=focus=="flight")
+        exchange_section = general_tab.expander("Câmbio")
+        reserve_section = general_tab.expander("Reserva de emergência")
+        target_section = general_tab.container()
+        general_advanced = general_tab.expander("Premissas históricas e controles avançados")
+        with general_advanced:
             scenario_id = st.segmented_control(
                 "Premissas históricas de partida (não limitam o custo)", ["60k","70k"], default="70k",
                 format_func=lambda x:f"Referência {x[:-1]} mil", key="unified_scenario",selection_mode="single",disabled=not custom)
@@ -1491,34 +1526,27 @@ elif page == "Orçamento":
         scenario = get_scenario(data,scenario_id)
         baseline = calculate_scenario(scenario)
         french = resolve_french_budget(scenario,live_finance)
-        controls_slot.markdown("#### "+("Configurar alternativa" if custom else "Premissas do roteiro atual"))
-        if custom:
-            controls_slot.button("Restaurar alternativa ao orçamento atual",key="fin06b1_reset_alternative",
-                                 on_click=confirm_reset,args=(st.session_state,active_plan()),width="stretch")
         reference_context=st.session_state.get(FIN05D_ACTIVE)
-        # Keep the native tabs and focus contract scoped to the editor.
-        # The comparison remains mounted below either tab.
-        if custom and (reference_context or focus in ("food","italy","flight")):
-            if reference_context:
-                controls_slot.info("Imóvel encaminhado de Cotações: revise as condições no editor de hospedagem em Personalizar gastos.")
-            advanced, basic = controls_slot.tabs(["Personalizar gastos","Principal"])
-        else:
-            basic, advanced = controls_slot.tabs(["Principal","Personalizar gastos"])
-        with basic:
+        if reference_context:
+            housing_section.info("Imóvel encaminhado de Cotações: revise as condições nesta etapa. A adoção atual permanece no roteiro.")
+        with general_advanced:
             grounded_simulation=(not custom or st.radio("Base do cálculo da alternativa",
                 ["Projeção fundamentada","Referência histórica"],key="fin07a_simulation_mode",
                 help="Na projeção fundamentada, valores manuais e decisões válidas prevalecem; o restante usa evidências compatíveis.")=="Projeção fundamentada")
+        with italy_duration:
             if custom:
                 st.session_state.setdefault("fin05c_italy_days",active_plan()["italy_days"])
                 simulated_italy_days = st.slider("Dias na Itália (alternativa)", 8, 15,
                     key="fin05c_italy_days")
             else:
                 simulated_italy_days = active_plan()["italy_days"]
+        with target_section:
             compare_target=st.checkbox("Comparar com uma meta financeira opcional",key="fin01_compare_target",disabled=not custom)
             target=None
             if custom and compare_target:
                 target=st.number_input("Meta financeira de comparação (R$)",min_value=1000,max_value=10000000,
                                        value=int(scenario["cap_brl"]),step=1000,key="fin01_target")
+        with stay_scope:
             st.caption(f"Duração da etapa no roteiro atual: {planned_days} dias. A simulação pode ter outra duração.")
             if custom and 30<=planned_days<=80:
                 st.button("Usar duração do roteiro atual",key="fin01_use_plan_duration",
@@ -1561,35 +1589,28 @@ elif page == "Orçamento":
         reuse_adopted=False
         inherited={}
         if custom and saved_adoptions:
-            with basic:
+            with general_advanced:
                 reuse_adopted=st.radio("Premissas de partida da alternativa",
                     ["Orçamento adotado", "Referência histórica"], key="fin06b_simulation_basis")=="Orçamento adotado"
                 hypothetical={**window_plan,"base_city":selected_base_id,"budget_scenario":scenario_id}
                 compatible, adoption_status=simulation_adoptions(hypothetical,saved_adoptions,
                     french["reference_tax_provision_brl"],use_adopted=reuse_adopted)
-                for kind, item in adoption_status.items():
-                    if item["state"]=="review":
-                        st.caption(LABELS[kind]+": "+item["reason"]+". Provisão histórica até revisão.")
-                for kind, record in compatible.items():
-                    if kind=="housing" and reference_context:
-                        st.caption("Imóvel encaminhado de Cotações será analisado nesta alternativa; adoção atual preservada no roteiro.")
-                        continue
-                    if st.checkbox("Preservar hipótese adotada de "+LABELS[kind],value=True,
-                        key="fin06b_inherit_"+kind):
-                        inherited[kind]=record
-                st.caption("Hipóteses preservadas mantêm os valores e câmbios revisados. Desmarque uma categoria para testar outra premissa sem alterar a adoção.")
+                st.caption("Hipóteses preservadas mantêm os valores e câmbios revisados. Revise a preservação junto a cada editor.")
+            adoption_slots={"italy":italy_inherit,"food":food_section,"housing":housing_section}
+            for kind, item in adoption_status.items():
+                if item["state"]=="review":
+                    adoption_slots.get(kind,general_advanced).caption(
+                        LABELS[kind]+": "+item["reason"]+". Provisão histórica até revisão.")
+            for kind, record in compatible.items():
+                if kind=="housing" and reference_context:
+                    housing_section.caption("Imóvel encaminhado de Cotações será analisado nesta alternativa; adoção atual preservada no roteiro.")
+                    continue
+                if adoption_slots.get(kind,general_advanced).checkbox(
+                    "Preservar hipótese adotada de "+LABELS[kind],value=True,key="fin06b_inherit_"+kind):
+                    inherited[kind]=record
         inherited_food=inherited.get("food",{}).get("value")
         inherited_housing=inherited.get("housing",{}).get("value")
         inherited_italy=inherited.get("italy",{}).get("value")
-        with advanced:
-            # Mount every category on every rerun, even when collapsed.
-            # The visual grouping must not change widget keys or evaluation order.
-            food_section=st.expander("Alimentação e consumo",expanded=focus=="food")
-            exchange_section=st.expander("Câmbio")
-            reserve_section=st.expander("Reserva de emergência")
-            housing_section=st.expander("Moradia e condições",expanded=bool(reference_context))
-            travel_section=st.expander("Passagens e transporte",expanded=focus=="flight")
-            italy_section=st.container(key="ux137f_italy_expense")
         with food_section:
             if focus=="food":
                 st.markdown("#### Revisar alimentação do roteiro atual")
@@ -1758,41 +1779,39 @@ elif page == "Orçamento":
             if st.checkbox("Consultar referências de passagens, seguro e instalação",key="fin06c3_sim_context"):
                 from financial_quotes_ui import render_trip_expense_references
                 render_trip_expense_references()
-            with st.expander("Alterações adicionais às outras verbas", expanded=focus=="flight"):
-                air_editor_slot=st.container()
-                st.caption("Ajustes negativos reduzem a provisão considerada; não comprovam economia. Nenhuma despesa final "
-                           "pode ficar abaixo de zero; os valores continuam hipóteses.")
-                ratio=stay/french["french_days"]
-                factor=fx/reference_fx if reference_fx is not None and fx_override else 1
-                minimum_rent=(quoted_rent*(charged_months if charged_months is not None else window["nights"]/30)*fx if quoted_rent is not None
-                              else french["amounts"]["rent"]*ratio*factor)
-                # A previous negative adjustment may exceed a revised base amount.
-                # Clear invalid adjustments instead of rendering an impossible cost.
-                for key,minimum in (("unified_tour_extra",-int(french["amounts"]["excursions"]*ratio)),
-                    ("unified_transit_extra",-int(french["amounts"]["transport"]*ratio*factor)),
-                    ("unified_rent_extra",-int(minimum_rent))):
-                    if st.session_state.get(key,0)<minimum:
-                        st.session_state[key]=0
-                        st.warning("Ajuste incompatível com as novas premissas removido; revise os valores.")
-                if adopted_housing is not None:
-                    st.caption("Moradia selecionada substitui a provisão. Ajustes manuais ficam suspensos, sem serem apagados, para evitar duplicação.")
-                extra1,extra2,extra3,extra4=st.columns(4,gap="small")
-                with extra1:
-                    flight_slot=st.container()
-                with extra2:
-                    excursions_delta=st.number_input("Variação em passeios históricos (R$)",
-                                                     help="Afeta apenas a referência histórica. Para despesas pendentes do roteiro, use a faixa de adicionais dos passeios.",
-                                                     min_value=-int(french["amounts"]["excursions"]*ratio),
-                                                     max_value=20000,value=0,step=250,key="unified_tour_extra",disabled=not custom)
-                with extra3:
-                    transit_delta=st.number_input("Variação em transporte (R$)",
-                                                  min_value=-int(french["amounts"]["transport"]*ratio*factor),
-                                                  max_value=10000,value=0,step=250,key="unified_transit_extra",disabled=not custom)
-                with extra4:
-                    rent_delta=st.number_input("Variação em taxas/moradia (R$)",
-                                               min_value=-int(minimum_rent),max_value=10000,
-                                               value=0,step=250,key="unified_rent_extra",disabled=not custom or adopted_housing is not None)
+            air_editor_slot=st.container()
+            flight_slot=st.container()
+        with stay_adjustments:
+            st.caption("Ajustes negativos reduzem a provisão considerada; não comprovam economia. Nenhuma despesa final "
+                       "pode ficar abaixo de zero; os valores continuam hipóteses.")
+            ratio=stay/french["french_days"]
+            factor=fx/reference_fx if reference_fx is not None and fx_override else 1
+            minimum_rent=(quoted_rent*(charged_months if charged_months is not None else window["nights"]/30)*fx if quoted_rent is not None
+                          else french["amounts"]["rent"]*ratio*factor)
+            # A previous negative adjustment may exceed a revised base amount.
+            # Clear invalid adjustments instead of rendering an impossible cost.
+            for key,minimum in (("unified_tour_extra",-int(french["amounts"]["excursions"]*ratio)),
+                ("unified_transit_extra",-int(french["amounts"]["transport"]*ratio*factor)),
+                ("unified_rent_extra",-int(minimum_rent))):
+                if st.session_state.get(key,0)<minimum:
+                    st.session_state[key]=0
+                    st.warning("Ajuste incompatível com as novas premissas removido; revise os valores.")
+            if adopted_housing is not None:
+                st.caption("Moradia selecionada substitui a provisão. Ajustes manuais ficam suspensos, sem serem apagados, para evitar duplicação.")
+            extra2,extra3=st.columns(2,gap="small")
+            with extra2:
+                excursions_delta=st.number_input("Variação em passeios históricos (R$)",
+                                                 help="Afeta apenas a referência histórica. Para despesas pendentes do roteiro, use a faixa de adicionais dos passeios.",
+                                                 min_value=-int(french["amounts"]["excursions"]*ratio),
+                                                 max_value=20000,value=0,step=250,key="unified_tour_extra",disabled=not custom)
+            with extra3:
+                transit_delta=st.number_input("Variação em transporte (R$)",
+                                              min_value=-int(french["amounts"]["transport"]*ratio*factor),
+                                              max_value=10000,value=0,step=250,key="unified_transit_extra",disabled=not custom)
         with housing_section:
+            rent_delta=st.number_input("Variação em taxas/moradia (R$)",
+                                       min_value=-int(minimum_rent),max_value=10000,
+                                       value=0,step=250,key="unified_rent_extra",disabled=not custom or adopted_housing is not None)
             housing_terms=render_optional_housing_commitments(fx,selected_base_id,disabled=not custom,suspended=adopted_housing is not None,
                 tax_provision_brl=french["reference_tax_provision_brl"])
             if adopted_housing is not None:
@@ -1828,10 +1847,10 @@ elif page == "Orçamento":
             else:
                 if inherited_italy is not None:
                     italy_hypothesis=inherited_italy
-                    st.caption("Hipótese italiana adotada preservada. Desmarque a categoria nas premissas de partida para editar a alternativa.")
+                    st.caption("Hipótese italiana adotada preservada. Desmarque a opção de preservação acima para editar esta alternativa.")
                 elif custom and needs_exploratory_italy(active_plan(),simulated_italy_days):
                     italy_hypothesis=render_alternative_italy_budget(scenario,active_plan(),fx,
-                        simulated_italy_days,french_budget=french)
+                        simulated_italy_days,french_budget=french,expanded=focus=="italy")
                     if italy_hypothesis is None:
                         st.warning("Duração italiana alternativa: distribuição e custos a revisar; "
                                    +("parcelas incompatíveis ficam pendentes na projeção fundamentada." if grounded_simulation else
@@ -1901,7 +1920,7 @@ elif page == "Orçamento":
                 "destinations":official_cities}
 
         if attraction_ref:
-            with st.expander("Ajustes de passeios da referência histórica"):
+            with stay_tab.expander("Ajustes de passeios da referência histórica"):
                 st.caption("Estes controles alteram somente a referência histórica. "
                            "O subtotal do roteiro usa suas próprias referências de passeios para a base selecionada.")
                 st.info(
@@ -2072,6 +2091,12 @@ elif page == "Orçamento":
                                             details_container=comparison_details)
                 st.caption("Para consultar somente o roteiro atual, desmarque Editar alternativa. "
                            "A duração italiana alternativa não altera o roteiro salvo.")
+        from financial_comparison_ui import render_stage_summaries
+        render_stage_summaries(
+            (italy_summary,stay_summary,general_summary),
+            current_report if custom else alternative_report,
+            alternative_report if custom else None, custom=custom,
+            city_names={item["id"]:item["name"] for item in _all_bases})
         actual_rent=next((row["amount_brl"] for row in (alternative_report or {}).get("rows") or [] if row["key"]=="rent"),None)
         remember_simulation(st.session_state,current_plan,selected_base_id,stay,custom,
             housing={"basis":[scenario_id,fx,chf_fx,french["reference_tax_provision_brl"]],

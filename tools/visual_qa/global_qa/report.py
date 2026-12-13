@@ -83,7 +83,18 @@ def validate(root, manifest, *, expected_sha=None, expected_profile=None, expect
         if not images or images!=[f"screens/{ident}/{n:03d}.png" for n in range(1,len(images)+1)]:
             errors.append(ident+": invalid image sequence")
             continue
-        for name in images:
+        extra=row.get("ux141_evidence",{})
+        if ident in {"simulations-custom","simulations-handoffs"} and manifest.get("readability_contract")==1:
+            expected_extra={label:f"screens/{ident}/ux141-{label}.png" for label in ("collapsed","expanded","sources")}
+            if extra!=expected_extra:
+                errors.append(ident+": missing UX141 disclosure evidence")
+        ux142=row.get("ux142_evidence",{})
+        if ident=="simulations-handoffs" and manifest.get("readability_contract")==1:
+            expected={label:f"screens/{ident}/ux142-{label}.png" for label in
+                      ("stay-collapsed","stay-expanded","general-collapsed","general-expanded")}
+            if ux142!=expected:
+                errors.append(ident+": missing UX142 disclosure evidence")
+        for name in images+list(extra.values())+list(ux142.values()):
             try:
                 with Image.open(root/name) as im:
                     if im.format!="PNG" or im.size!=tuple(row["viewport"]): raise ValueError("Invalid image dimensions or format")
@@ -115,7 +126,7 @@ def render(root, **expected):
     for row in rows:
         parts.append('<section id="'+escape(row["id"],quote=True)+'"><h2>'+escape(row["area"]+" / "+row["task"]+" "+row["subtab"])+'</h2>')
         parts.append('<details><summary>Diagnóstico e paleta</summary><pre>'+escape(json.dumps({k:v for k,v in row.items() if k!="images"},ensure_ascii=False,indent=2))+'</pre></details>')
-        for name in row["images"]:
+        for name in row["images"]+list(row.get("ux141_evidence",{}).values())+list(row.get("ux142_evidence",{}).values()):
             href=escape(name,quote=True)
             parts.append('<a href="'+href+'"><img loading="lazy" src="'+href+'" alt="'+href+'"></a>')
         parts.append('</section>')

@@ -50,6 +50,12 @@ class QuoteHandoffTests(unittest.TestCase):
         self.assertEqual(state["scenario_base_selected"],row["base_id"])
         self.assertEqual(state["ux_days_value"],60)
         self.assertEqual(state["ux64_public_task"],"Simulações")
+        from financial_review_handoff import STAGE_WIDGET, remember_review_stage, restore_review_stage
+        self.assertEqual(state[STAGE_WIDGET],"Temporada europeia")
+        state[STAGE_WIDGET]="Itália"
+        remember_review_stage(state)
+        self.assertFalse(apply_reference_request(state,plan))
+        self.assertEqual(restore_review_stage(state),"Itália")
         self.assertEqual(state["unified_flight_extra"],500)
         ctx = active_reference(state,plan,row["base_id"],window)
         self.assertEqual(matching_reference(ctx,rows,window),row)
@@ -309,6 +315,85 @@ _render_housing(load_data(), plan, False, None)
             self.assertEqual(app.radio(key="fin05d_context").value,"Alternativa simulada")
             self.assertTrue(any(m.label=="Moradia considerada na alternativa" for m in app.metric))
             self.assertTrue(any("Provisão atual indisponível" in m.value for m in app.caption))
+
+    def test_ux140_italy_quote_roundtrip_keeps_compatible_inputs_and_ledger(self):
+        from tests.nav_helpers import open_public
+        from tests.test_fin07a_consumer_projection import fixture
+        from financial_review_handoff import STAGE_WIDGET
+        root = Path(__file__).resolve().parents[1]
+        plan=fixture()
+        with patch("continuity_ui._private_store",return_value=None), patch("quote_research_ui._store",return_value=None):
+            app=AppTest.from_file(str(root/"app.py"),default_timeout=120).run()
+            app.session_state["advisor_plan"]=deepcopy(plan)
+            open_public(app,"Orçamento","Visão financeira")
+            def clean():
+                self.assertFalse(app.exception,[e.message for e in app.exception])
+                self.assertEqual(app.session_state["advisor_plan"],plan)
+            def ledger():
+                return next(t.value.copy(deep=True) for t in app.dataframe
+                            if list(t.value.columns)==["Categoria","Valor considerado","Origem"])
+            def food_field():
+                return next(w for w in app.number_input if w.key and w.key.startswith("fin03b_")
+                            and w.key.endswith("_food_couple_per_day"))
+            def stage(label):
+                self.assertEqual(app.session_state[STAGE_WIDGET],label)
+            app.button(key="fin06b1_card_italy").click().run()
+            clean()
+            stage("Itália")
+            app.slider(key="fin05c_italy_days").set_value(15).run()
+            clean()
+            stage("Itália")
+            food_field().set_value(75.).run()
+            clean()
+            before=ledger()
+            app.session_state[STAGE_WIDGET]="Geral"
+            app.run()
+            clean()
+            stage("Geral")
+            self.assertTrue(before.equals(ledger()))
+            app.session_state[STAGE_WIDGET]="Itália"
+            app.run()
+            clean()
+            self.assertEqual(food_field().value,75.)
+            app.button(key="fin05c_open_quotes").click().run()
+            clean()
+            self.assertEqual(app.radio(key="fin05d_context").value,"Alternativa simulada")
+            app.selectbox(key="fin05d_city_alternative").set_value("nancy").run()
+            days=plan["total_days"]-plan["italy_days"]
+            window=window_for_days(plan,days,15)
+            _,rows=load_housing_references(window,plan["plan_id"])
+            row=eligible(rows)
+            app.selectbox(key="fin05d_selected_alternative").set_value(row["id"]).run()
+            app.button(key="fin05d_send_reference").click().run()
+            clean()
+            stage("Temporada europeia")
+            self.assertEqual(app.slider(key="fin05c_italy_days").value,15)
+            self.assertEqual(food_field().value,75.)
+            after_handoff=ledger()
+            app.session_state[STAGE_WIDGET]="Itália"
+            app.run()
+            clean()
+            stage("Itália")
+            self.assertEqual(food_field().value,75.)
+            self.assertTrue(after_handoff.equals(ledger()))
+            app.segmented_control(key="ux64_public_task").set_value("Visão financeira").run()
+            app.button(key="fin06b1_card_food").click().run()
+            clean()
+            stage("Itália")
+            app.button(key="fin06b1_cancel_review").click().run()
+            clean()
+            self.assertEqual(food_field().value,75.)
+            self.assertTrue(after_handoff.equals(ledger()))
+            app.segmented_control(key="ux64_public_task").set_value("Visão financeira").run()
+            app.button(key="fin06b1_card_food").click().run()
+            app.button(key="fin06b1_confirm_review").click().run()
+            clean()
+            stage("Temporada europeia")
+            app.segmented_control(key="ux64_public_task").set_value("Visão financeira").run()
+            app.button(key="fin06b1_card_flight").click().run()
+            app.button(key="fin06b1_confirm_review").click().run()
+            clean()
+            stage("Geral")
 
     def test_public_navigation_to_editor_and_back(self):
         root = Path(__file__).resolve().parents[1]

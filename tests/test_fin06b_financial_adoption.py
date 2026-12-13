@@ -91,13 +91,24 @@ class FinancialAdoptionTests(unittest.TestCase):
         self.assertEqual(result["partial_total_brl"] - baseline["partial_total_brl"],
                          Decimal("13860.00") - self.ledger(baseline, "rent"))
         self.assertEqual(result["adoption_status"]["housing"]["state"], "adopted")
+        from stage_expense_distribution_ui import STAY_KEYS, stage_distribution, deposit_label
+        view=dashboard_projection(result)
+        item=next(i for i in stage_distribution(view,result,STAY_KEYS)["expenses"] if i["key"]=="housing")
+        self.assertIn("Hipótese adotada",item["status"])
+        self.assertEqual(item["value"],view["by_key"]["housing"]["amount_brl"])
+        self.assertEqual(deposit_label(view,result),"R$ 3.150,00")
         self.check_reconciliation(result)
         self.assertEqual(self.plan, before)
         revised = {**self.plan, "revision": self.plan["revision"] + 1}
         self.assertEqual(self.project(revised)["partial_total_brl"], result["partial_total_brl"])
         changed = {**self.plan, "base_city": "strasbourg"}
-        self.assertEqual(self.project(changed)["adoption_status"]["housing"]["state"], "review")
-        self.assertIsNone(self.project(changed)["deposit_brl"])
+        changed_report=self.project(changed)
+        self.assertEqual(changed_report["adoption_status"]["housing"]["state"], "review")
+        self.assertIsNone(changed_report["deposit_brl"])
+        changed_view=dashboard_projection(changed_report)
+        item=next(i for i in stage_distribution(changed_view,changed_report,STAY_KEYS)["expenses"] if i["key"]=="housing")
+        self.assertIn("Hipótese incompatível",item["status"])
+        self.assertEqual(deposit_label(changed_view,changed_report),"A pesquisar")
         self.assertEqual(decisions(self.state, {**self.plan, "plan_id": "other-plan"}), {})
         other = {**self.state, "rec03a_identity": "other-account"}
         self.assertEqual(decisions(other, self.plan), {})
@@ -118,9 +129,18 @@ class FinancialAdoptionTests(unittest.TestCase):
                 self.assertEqual(result["known_outings_brl"], baseline["known_outings_brl"])
                 self.assertEqual(self.ledger(result, "rent"), self.ledger(baseline, "rent"))
                 self.check_reconciliation(result)
+                from italy_expense_distribution_ui import italy_distribution
+                distribution=italy_distribution(dashboard_projection(result))
+                self.assertEqual(len(distribution["expenses"]),1)
+                self.assertIn("Hipótese adotada",distribution["expenses"][0]["status"])
+                self.assertEqual(distribution["subtotal"],dashboard_projection(result)["by_key"]["italy"]["amount_brl"])
+                self.assertIsNone(distribution["margin"])
                 changed = {**plan, "italy_days": 11 if italy_days == 10 else 14}
-                self.assertFalse(self.project(changed)["italy_hypothesis_adopted"])
-                self.assertEqual(self.project(changed)["adoption_status"]["italy"]["state"], "review")
+                changed_report=self.project(changed)
+                self.assertFalse(changed_report["italy_hypothesis_adopted"])
+                self.assertEqual(changed_report["adoption_status"]["italy"]["state"], "review")
+                changed_distribution=italy_distribution(dashboard_projection(changed_report))
+                self.assertFalse(any("Hipótese adotada" in item["status"] for item in changed_distribution["expenses"]))
 
     def test_food_only_replaces_explicit_components_and_preserves_fx(self):
         baseline = self.project()

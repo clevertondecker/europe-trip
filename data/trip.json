@@ -482,6 +482,28 @@
       "source_url": "https://passagens.dev/seguro-viagem/plano/sul-america_internacional-60-europa-ate-90-anos",
       "checked_at": "2026-12-11",
       "conditions": "Fonte secundária com captura de 22/11/2026 do comparador Real Seguro Viagem: preço integral sem desconto de Pix; para 60 dias, a mesma tabela mostra R$ 3.445,59 por pessoa. Cobertura anunciada US$60 mil médica e US$30 mil regresso sanitário, sem comprovação das condições contratuais para o casal/trabalho remoto. Não interpolar preços nem incluir automaticamente; datas e duração efetiva 2027 não cotadas."
+    },
+    {
+      "id": "mawista_reisecare_context",
+      "name": "MAWISTA Reisecare — longa permanência",
+      "category": "insurance",
+      "currency": null,
+      "amount": null,
+      "unit": "unknown",
+      "source_url": "https://www.mawista.com/en/insurance-products/tourist/reisecare.html",
+      "checked_at": "2026-12-13",
+      "conditions": "Operador anuncia desde EUR1,35 por dia, 10–365 dias, cobertura médica, repatriação e ausência de franquia para despesas elegíveis. Preço desde, não cotação individual; elegibilidade de residentes no Brasil, trabalho remoto específico, limites, exclusões, cobertura até retorno ao Brasil e preço final para 45–65 dias a confirmar. Não incorporar à provisão automaticamente."
+    },
+    {
+      "id": "safetywing_fixed_dates_context",
+      "name": "SafetyWing Essential — modalidade de datas fixas",
+      "category": "insurance",
+      "currency": null,
+      "amount": null,
+      "unit": "unknown",
+      "source_url": "https://intercom.help/safetywing/en/articles/9778073-nomad-insurance-essential-updated-version-how-much-does-the-plan-cost",
+      "checked_at": "2026-12-13",
+      "conditions": "Versão vigente desde fevereiro de 2026: plano de datas fixas 5–364 dias, pagamento único integral; plano recorrente renova a cada 28 dias. Não inferir preço proporcional do plano fixo a partir de US$62,72/28 dias. Cobertura individual, exclusões, elegibilidade e cotação para 2027 pendentes."
     }
   ]
 }

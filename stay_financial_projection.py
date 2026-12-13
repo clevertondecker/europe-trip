@@ -79,6 +79,85 @@ def _billing_months(window):
     return None
 
 
+def _preliminary_housing(base, window, evidence, eur_fx, chf_fx):
+    """Use comparable observed monthly displays as partial planning proxies.
+
+    Exact requested dates, one monthly billing period at most. Longer
+    windows need documented complete billing; never multiply a display.
+    Unknown workspace dimensions/ergonomics are a booking check, not a
+    price veto. Explicitly unsuitable housing remains excluded.
+    """
+    start, end = map(date.fromisoformat, (window["checkin"], window["checkout"]))
+    if (window.get("travelers") != 2 or window["nights"] != (end-start).days
+            or not 1 <= window["nights"] <= 30 or end > _add_months(start, 1)):
+        return None
+    matches = []
+    for candidate in evidence.get("candidates", {}).get("by_base", {}).get(base, []):
+        for obs in candidate.get("planning_observations", []):
+            if (obs["checkin"] != window["checkin"] or obs["checkout"] != window["checkout"]
+                    or obs["travelers"] != 2 or obs["unit"] != "displayed_monthly"
+                    or not all(obs[k] is True for k in ("private_unit", "separate_bedroom",
+                                                         "private_bathroom", "kitchen"))
+                    or obs["internet_advertised"] is False or obs["workspace"] == "inadequate"):
+                continue
+            matches.append((candidate, obs))
+    if not matches:
+        return None
+    from housing_finance_model import known_property_key, planning_central_samples
+    # Same dated display and fee scope; never pool different platforms or
+    # native currencies when mandatory extras and aliasing are unresolved.
+    unique = {}
+    for candidate, obs in matches:
+        property_key = known_property_key(candidate["source_url"])
+        key = property_key or candidate["id"]
+        sample = {"id": candidate["id"], "gross": amount(obs["amount"]),
+                  "candidate": candidate, "observation": obs, "property_key": property_key}
+        if key in unique:
+            previous = unique[key]["observation"]
+            if any(previous[k] != obs[k] for k in ("currency", "unit", "amount", "components")):
+                return None  # Conflicting observations of one property.
+            continue
+        unique[key] = sample
+    samples = list(unique.values())
+    scopes = {(s["property_key"].split(":",1)[0] if s["property_key"] else None,
+               s["observation"]["currency"], s["observation"]["unit"]) for s in samples}
+    if len(scopes) != 1 or (len(samples)>1 and any(not s["property_key"] for s in samples)):
+        return None
+    ordered, middle = planning_central_samples(samples, "gross")
+    currency = middle[0]["observation"]["currency"]
+    fx = {"BRL": 1, "EUR": eur_fx, "CHF": chf_fx}[currency]
+    reason = ("Preço mensal anunciado para as datas e casal, usado uma única vez como "
+              "referência parcial de planejamento; não é total integral da estadia. "
+              "Impostos discriminados já incluídos, não somar novamente. "
+              "Confirmar limpeza, serviço, contas, disponibilidade e caução; "
+              "mesa confortável para duas pessoas e internet adequada antes de reservar. "
+              "Dois escritórios independentes são opcionais.")
+    if len(ordered)>1:
+        reason += (f' Mediana FIN08 de {len(ordered)} imóveis distintos; faixa observada mensal '
+                   f'{currency} {ordered[0]["gross"]:.2f}–{ordered[-1]["gross"]:.2f}. '
+                   "Amostra limitada, não faixa integral nem previsão de mercado.")
+    period = [window["checkin"], window["checkout"]]
+    weight = 1/len(middle)
+    rent_entries, fee_entries = [], []
+    fee_reason = ("Imposto discriminado no preço mensal, separado do aluguel para conciliação. "
+                  "Limpeza, serviço e demais encargos continuam desconhecidos.")
+    for s in middle:
+        candidate, obs = s["candidate"], s["observation"]
+        tax = amount(obs["components"]["tax"])
+        net = amount(obs["amount"]) - tax
+        rent_entries.append(_entry(candidate["id"] + ":planning", obs["source_url"], candidate["checked_at"],
+                                   currency, "displayed_monthly", net, weight, fx, period, reason))
+        if tax > 0:
+            fee_entries.append(_entry(candidate["id"] + ":tax", obs["source_url"], candidate["checked_at"],
+                                      currency, "mandatory_taxes", tax, weight, fx, period, fee_reason))
+    rent = _component(rent_entries, reason)
+    rent["source"] = "DATA26A / FIN11C — referência mensal parcial"
+    fees = _component(fee_entries, fee_reason)
+    if fee_entries:
+        fees["source"] = rent["source"]
+    return rent, fees, _unknown("Contas adicionais e internet a confirmar."), None
+
+
 def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None):
     if rows is None or evidence is None:
         from base_research_expanded_model import load_research
@@ -121,6 +200,16 @@ def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None):
             return _planning_housing_components(planning,window,eur_fx)
     # Do not choose the cheapest of different apartments or mix inclusive
     # and room-only scopes. The FIN02 producer already suppresses aliases.
+    if not candidates:
+        preliminary = _preliminary_housing(plan["base_city"], window, evidence, eur_fx, chf_fx)
+        if preliminary is not None:
+            return preliminary
+        context.extend(f'{row["name"]}: {row["currency"]} {row["amount"]}/mês exibido '
+                       f'({row["checkin"]}–{row["checkout"]}; referência parcial, '
+                       f'cobrança integral ou agrupamento compatível não demonstrado; {row["source_url"]})'
+                       for row in rows if row["base_id"]==plan["base_city"]
+                       and row["kind"]=="preliminary_monthly"
+                       and (row["checkin"],row["checkout"])==(window["checkin"],window["checkout"]))
     if len(candidates)!=1:
         note=("Nenhuma cobrança integral/proporcional defensável para a janela." if not candidates
               else "Mais de uma alternativa com escopo/condições distintos; não selecionar menor preço.")
@@ -432,7 +521,8 @@ def housing_planning_summary(base,window,rows,evidence,eur_fx,chf_fx):
                 if band and band["scenarios"]["conservative"]["deposit_eur"] is not None else deposit_value),
             "basis":("Planejamento · dispersão de aluguel insuficiente" if band and not band["rent_dispersion_supported"] else
                      "Planejamento · amostra única + substituição documental" if band and band["count"]==1 else
-                     "Planejamento · amostra limitada" if band else "Referência FIN02 compatível"),
+                     "Planejamento · amostra limitada" if band else "Preço mensal parcial · não é total integral" if any(
+                         p.get("unit")=="displayed_monthly" for p in rent.get("provenance",[])) else "Referência FIN02 compatível"),
             "count":band["count"] if band else 1,
             "rent_dispersion_supported":band["rent_dispersion_supported"] if band else False,
             "replacement_count":band["replacement"]["count"] if band and band["replacement"] else 0,
