@@ -2022,12 +2022,10 @@ elif page == "Orçamento":
                       "italy_days": simulated_italy_days, "total_days": simulated_italy_days + stay} if custom else current_plan
         route_result,route_composition=result,composition
         timing_conflicts=[]
-        if custom and route_plan["total_days"]!=current_plan["total_days"] and route_plan["italy_days"]==current_plan["italy_days"]:
-            from trip_plan_model import MIN_TOTAL_DAYS, MAX_TOTAL_DAYS
-            from planning_workflow_model import compare_alternative
-            if MIN_TOTAL_DAYS<=route_plan["total_days"]<=MAX_TOTAL_DAYS:
-                timing_conflicts=compare_alternative(current_plan,{"total_days":route_plan["total_days"]},
-                    groups=st.session_state.get("ux48_weekend_groups"))["timing_conflicts"]
+        if custom:
+            from planning_workflow_model import alternative_timing_conflicts
+            timing_conflicts=alternative_timing_conflicts(current_plan,route_plan,
+                groups=st.session_state.get("ux48_weekend_groups"))
         if custom and grounded_simulation and composition is not None and not timing_conflicts:
             from route_budget_model import simulation_evidence_inputs
             from budget_composition_model import compose_budget

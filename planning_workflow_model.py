@@ -122,6 +122,59 @@ def approve_settings(plan:dict,preview:dict,*,confirmed:bool=False)->dict:
     return change_plan(plan,changes) if changes else deepcopy(plan)
 
 
+def alternative_timing_conflicts(plan,alternative,*,groups=None,catalog=None):
+    """Validate effective calendar, not the official duration/adoption policy.
+
+    Shared by official what-if comparisons and wider read-only simulations.
+    Neither dates nor groups are removed from the candidate.
+    """
+    from rec08_economic_comparison_model import housing_window
+    if housing_window(plan)==housing_window(alternative):
+        return []
+    from calendar_model import calendar_plan
+    from calendar_assignment_validation import validate_new_assignments
+    try:
+        calendar=calendar_plan(date.fromisoformat(alternative["departure_date"]),
+            alternative["total_days"],alternative["italy_days"],
+            alternative["vacation_days"],alternative["setup_days"])
+    except ValueError as exc:
+        return [str(exc)]
+    conflicts=[]
+    for day,dest in sorted(alternative["assignments"].items()):
+        try:
+            validate_new_assignments(alternative,{day:dest})
+        except ValueError as exc:
+            conflicts.append(f"{day} ({dest}): {exc}")
+    italian_dates={row["date"] for row in calendar if row["stage"]=="Itália"}
+    for visit in alternative.get("flexible_visits",[]):
+        exact=visit.get("exact_date")
+        if exact and exact not in italian_dates:
+            conflicts.append(f"{visit['destination_id']} ({exact}): Data fora da etapa italiana")
+    if groups is not None:
+        from ux48_weekend_groups_model import validate_groups
+        if catalog is None:
+            from attractions_model import load_attractions
+            catalog=load_attractions()
+        # The original plan validates identity and selected visits. Only the
+        # calendar differs; exploratory totals need not be persistable.
+        kwargs=dict(check_checkout=True,calendar=calendar)
+        try:
+            validate_groups(groups,plan,catalog,**kwargs)
+        except ValueError as exc:
+            conflicts.append("Grupos de viagem: "+str(exc))
+            for group in groups.get("groups",[]):
+                try:
+                    validate_groups({**groups,"groups":[group],"rest_weekends":[]},plan,catalog,**kwargs)
+                except ValueError as group_error:
+                    conflicts.append(f"{group['name']} ({group['start_date']}): {group_error}")
+            for start in groups.get("rest_weekends",[]):
+                try:
+                    validate_groups({**groups,"groups":[],"rest_weekends":[start]},plan,catalog,**kwargs)
+                except ValueError as rest_error:
+                    conflicts.append(f"Descanso ({start}): {rest_error}")
+    return conflicts
+
+
 def compare_alternative(plan:dict,candidate:dict,*,groups=None,catalog=None)->dict:
     """Non-mutating what-if; bases not supported officially stay hypothetical."""
     permitted={"base_city","total_days","italy_days","profile","budget_scenario"}
@@ -147,48 +200,17 @@ def compare_alternative(plan:dict,candidate:dict,*,groups=None,catalog=None)->di
     if requires_italy_review:
         # A hypothetical duration is not a new overnight distribution.
         alternative["italy_proposal"]=None
-    conflicts=[]
     try:
         validate_plan(alternative)
     except ValueError as exc:
         if str(exc)!="Data fora da etapa italiana" or alternative["italy_days"]==plan["italy_days"]:
             raise
-        # Validate the rest of the hypothetical structure without dropping
-        # the dates from the returned alternative.
+        # Validate the rest of the structure without discarding returned choices.
         checked=deepcopy(alternative)
         for visit in checked.get("flexible_visits",[]):
             visit.pop("exact_date",None)
         validate_plan(checked)
-        conflicts.append(str(exc))
-    # The official mutation validator remains authoritative; hypothetical
-    # comparisons retain choices even when the new calendar cannot fit them.
-    timing=("total_days","italy_days")
-    if any(plan[k]!=alternative[k] for k in timing):
-        try:
-            preview_settings(plan,{k:alternative[k] for k in timing if plan[k]!=alternative[k]})
-        except ValueError as exc:
-            conflicts.append(str(exc))
-        if groups is not None:
-            from ux48_weekend_groups_model import validate_groups
-            if catalog is None:
-                from attractions_model import load_attractions
-                catalog=load_attractions()
-            from rec08_economic_comparison_model import housing_window
-            check_checkout=housing_window(plan)["checkout"]!=housing_window(alternative)["checkout"]
-            try:
-                validate_groups(groups,alternative,catalog,check_checkout=check_checkout)
-            except ValueError as exc:
-                conflicts.append("Grupos de viagem: "+str(exc))
-                for group in groups.get("groups",[]):
-                    try:
-                        validate_groups({**groups,"groups":[group],"rest_weekends":[]},alternative,catalog,check_checkout=check_checkout)
-                    except ValueError as group_error:
-                        conflicts.append(f"{group['name']} ({group['start_date']}): {group_error}")
-                for start in groups.get("rest_weekends",[]):
-                    try:
-                        validate_groups({**groups,"groups":[],"rest_weekends":[start]},alternative,catalog,check_checkout=check_checkout)
-                    except ValueError as rest_error:
-                        conflicts.append(f"Descanso ({start}): {rest_error}")
+    conflicts=alternative_timing_conflicts(plan,alternative,groups=groups,catalog=catalog)
     alternative["base_city"]=candidate.get("base_city",plan["base_city"])
     differences={key:(plan[key],alternative[key]) for key in permitted
                  if plan[key]!=alternative[key]}
