@@ -153,7 +153,7 @@ def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None):
 
 
 def _planning_housing_components(planning,window,eur_fx):
-    from housing_finance_model import (planning_housing_band,_SERVICE_URL,_ENERGY_URL,_INSURANCE_URL)
+    from housing_finance_model import (planning_housing_band,_SERVICE_URL,_PAP_SERVICE_URL,_ENERGY_URL,_INSURANCE_URL)
     period=[window["checkin"],window["checkout"]]
     band=planning_housing_band(planning,window)
     p=band["scenarios"]["likely"]
@@ -172,7 +172,7 @@ def _planning_housing_components(planning,window,eur_fx):
     rent["source"]="FIN08 / FIN02"
     fee_entries=[]
     for k,url in (("cleaning_eur",first["source_url"]),("tax_eur",first["source_url"]),
-                  ("service_eur",_SERVICE_URL),("insurance_eur",_INSURANCE_URL)):
+                  ("service_eur",_PAP_SERVICE_URL if planning["kind"]=="seasonal" else _SERVICE_URL),("insurance_eur",_INSURANCE_URL)):
         if p[k]>0:
             fee_entries.append(_entry("fin08:"+k,url,"2026-12-12","EUR",k,p[k],1,eur_fx,
                 period,"Premissa de planejamento; "+band["reason"]))

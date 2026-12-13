@@ -63,7 +63,7 @@ class Fin08PlanningTests(unittest.TestCase):
         self.assertEqual(rows["rent"]["amount_brl"],Decimal("19404.00"))
         self.assertEqual(rows["rent"]["coverage"],"partial")
         self.assertEqual(rows["rent"]["evidence_kind"],"estimate")
-        self.assertEqual(rows["housing_fees"]["amount_brl"],Decimal("962.64"))
+        self.assertEqual(rows["housing_fees"]["amount_brl"],Decimal("1544.76"))
         self.assertEqual(report["deposit_brl"],Decimal("630.00"))
         self.assertEqual(rows["covered_fees"]["amount_brl"],Decimal("-679.14"))
         self.assertEqual(sum(r["amount_brl"] for r in report["rows"] if r["amount_brl"] is not None),report["partial_total_brl"])
@@ -134,6 +134,8 @@ class Fin08PlanningTests(unittest.TestCase):
             if base in ("metz","strasbourg"):
                 self.assertLess(s["economy"]["rent_eur"],s["conservative"]["rent_eur"])
             if base=="mulhouse":
-                self.assertFalse(band["rent_dispersion_supported"])
+                self.assertTrue(band["rent_dispersion_supported"])
+                self.assertGreater(s["conservative"]["expense_eur"],s["likely"]["expense_eur"])
+            self.assertGreaterEqual(band["replacement"]["count"],1)
             summary=housing_planning_summary(base,w,rows,evidence,6.3,7.1)
             self.assertAlmostEqual(float(summary["expense_brl"]),float(s["likely"]["expense_eur"])*6.3,places=1)

@@ -155,6 +155,102 @@
       "other_eur": null,
       "deposit_eur": null,
       "limitations": "38 m², quarto separado, cozinha, banheiro, Wi-Fi, lavadora. Unidade distinta, mesmo operador; ano, encargos e estadia longa a confirmar."
+    },
+    {
+      "base_id": "mulhouse",
+      "id": "loft-musiciens",
+      "source_url": "https://beatricefauroux.wixsite.com/gite-loft-mulhouse/tarifs",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 700,
+      "nightly_eur": 100,
+      "cleaning_eur": null,
+      "tax_person_night_eur": null,
+      "heating_cold_night_eur": 0,
+      "other_eur": null,
+      "deposit_eur": 300,
+      "limitations": "EUR2100/mês anunciado, hipótese de cobrança de meses completos (ou semanas se menor). Apartamento 4 estrelas, cozinha, lavadora, Wi-Fi e contas em uso normal incluídos. Casal usa um quarto; outros quartos têm suplemento. Ano, duração, dois postos, limpeza e tributo a confirmar.",
+      "monthly_eur": 2100
+    },
+    {
+      "base_id": "metz",
+      "id": "cocon-blanc",
+      "source_url": "https://www.mosl.fr/fr/decouvrir-la-moselle/destination/dormir/f838175602_le-cocon-blanc-metz",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 525,
+      "nightly_eur": 95,
+      "cleaning_eur": null,
+      "tax_person_night_eur": null,
+      "heating_cold_night_eur": null,
+      "other_eur": null,
+      "deposit_eur": 300,
+      "limitations": "48 m², dois quartos para casal, Wi-Fi, roupa de cama e lavadora, 450 m da estação. Faixa publicada EUR385–525/semana; extremo alto como substituição, sem data de tarifa ou duração garantida. Encargos de consumo não comprovados nesta ficha."
+    },
+    {
+      "base_id": "metz",
+      "id": "jardins-piscine",
+      "source_url": "https://metzresidence.com/les-gites/",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 475,
+      "nightly_eur": 85,
+      "cleaning_eur": null,
+      "tax_person_night_eur": null,
+      "heating_cold_night_eur": 0,
+      "other_eur": null,
+      "deposit_eur": null,
+      "limitations": "45 m², quarto separado, banheiro privativo, cozinha, Wi-Fi e contas incluídas; jardim/piscina de uso comum. Pontos médios de EUR400–550/semana e EUR60–110/noite, ano e duração não informados."
+    },
+    {
+      "base_id": "strasbourg",
+      "id": "pied-du-dome",
+      "source_url": "https://www.visitstrasbourg.fr/fiche-sit/F223009054_meuble-au-pied-du-dome-2-pieces-strasbourg/",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 450,
+      "nightly_eur": 95,
+      "cleaning_eur": null,
+      "tax_person_night_eur": null,
+      "heating_cold_night_eur": null,
+      "other_eur": null,
+      "deposit_eur": null,
+      "limitations": "Dois cômodos, quarto separado, cozinha compacta, banheiro, Wi-Fi, lavadora e enxoval incluído, 1 km da estação. Tarifa sem ano indicado; dois postos e disponibilidade a confirmar."
+    },
+    {
+      "base_id": "strasbourg",
+      "id": "saint-fiacre",
+      "source_url": "https://www.citybreaklesaintfiacre.fr/tarifs/",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 659,
+      "nightly_eur": null,
+      "cleaning_eur": null,
+      "tax_person_night_eur": 1.1,
+      "heating_cold_night_eur": null,
+      "other_eur": null,
+      "deposit_eur": null,
+      "limitations": "Tabela 2026: EUR535–659/semana no outono; usa EUR659 como estresse de substituição, sem inferir diária. Semana sábado–sábado; outra duração sob consulta. Apartamento privativo; encargos e dois postos a confirmar."
     }
   ]
 }

@@ -504,7 +504,16 @@ def _replacement_housing_context(base,window):
         if r["id"].startswith("patissier-") and start.month==9 and start.day<15:
             continue
         D=lambda v:Decimal(str(v))
-        rent=D(r["weekly_eur"])*weeks+D(r["nightly_eur"])*remainder
+        if remainder and r["nightly_eur"] is None:
+            continue
+        rent=D(r["weekly_eur"])*weeks+D(r["nightly_eur"] or 0)*remainder
+        if r.get("monthly_eur") is not None:
+            from rec08_economic_comparison_model import _add_months
+            end=date.fromisoformat(window["checkout"])
+            billing=1
+            while _add_months(start,billing)<end:
+                billing+=1
+            rent=min(rent,D(r["monthly_eur"])*billing)
         # Unknown charges: use the same existing researched proxies, not zero.
         cleaning=D(r["cleaning_eur"] if r["cleaning_eur"] is not None else 150)
         tax=D(r["tax_person_night_eur"] if r["tax_person_night_eur"] is not None else 3)*2*nights
@@ -669,6 +678,7 @@ def planning_housing_reference(base,window,rows,evidence,*,eur_fx,chf_fx):
 # Planning references, not supplier quotes. Documented ranges from the source
 # audit are kept here beside the existing FIN02 planning adapter.
 _SERVICE_URL="https://www.morningcroissant.fr/page/frais-de-service"
+_PAP_SERVICE_URL="https://www.papvacances.fr/tarifs"
 _ENERGY_URL="https://www.totalenergies.fr/particuliers/electricite/tout-savoir-electricite/consommation-electricite"
 _ENERGY_HIGH_URL="https://www.lesfurets.com/energie/guide/facture-moyenne-electricite-appartement"
 _INSURANCE_URL="https://www.lesfurets.com/assurance-habitation/contrat/prix"
@@ -701,6 +711,15 @@ def planning_housing_band(planning,window):
         cleaning=[D(r["cleaning_eur"])]*3
         tax=[D(r["tourist_tax_eur"])]*3
         deposit=[r["deposit_eur"]]*3
+        # PAP: pagamento direto sem taxa ou reserva com 6% para o viajante.
+        # O ponto central de 3% é premissa de planejamento, não taxa contratual.
+        if "papvacances.fr/" in r["source_url"]:
+            service=[D(0),rent[1]*D("0.03"),rent[2]*D("0.06")]
+        if r["base_id"]=="selestat":
+            # Pâtissier publica EUR4/dia out–abr; anúncio PAP histórico EUR6/dia.
+            # Use o maior proxy, nunca dois encargos de aquecimento simultâneos.
+            energy[1]=max(energy[1],D(4)*cold)
+            energy[2]=max(energy[2],D(6)*cold)
         if r.get("duration_pricing") and r["base_id"]=="haguenau":
             # Published supplement EUR40/month Nov–Mar; partial month
             # billed in full in central/conservative planning.
@@ -710,7 +729,8 @@ def planning_housing_band(planning,window):
                               for i in range(nights))/30,D(40)*len(winter),D(40)*len(winter)]
         count=1
         note=("Tarifa sazonal individual; aluguel fixo na faixa. Limpeza e tributo anunciados; "
-              "serviço não publicado, seguro e demais condições pendentes. Energia estimada, não medida.")
+              "PAP: serviço de 0% a 6% sobre aluguel (3% como ponto central); modalidade e base de incidência a confirmar. "
+              "Seguro e demais condições pendentes. Energia estimada, não medida; Sélestat usa também proxy local de aquecimento.")
     else:
         g=planning["group"]
         samples=g["samples"]; count=len(samples)
@@ -777,11 +797,11 @@ def planning_housing_band(planning,window):
         current=values["conservative"]["deposit_eur"]
         if known_deposits:
             values["conservative"]["deposit_eur"]=max(known_deposits+([current] if current is not None else []))
-    supported=count>=2 and rent[0]!=rent[2] or replacement is not None
+    supported=(count>=2 and rent[0]!=rent[2]) or (replacement is not None and replacement["expense_eur"]>values["likely"]["expense_eur"])
     if not supported:
         note+=" Amostra sem dispersão de aluguel verificável; o extremo superior cobre apenas encargos, não indisponibilidade do imóvel."
     return {"scenarios":values,"count":count,"confidence":"low" if count<3 else "limited",
             "replacement":replacement,"rent_dispersion_supported":supported,
-            "reason":note,"sources":[_SERVICE_URL,_ENERGY_URL,_ENERGY_HIGH_URL,_INSURANCE_URL]+
+            "reason":note,"sources":[_SERVICE_URL,_PAP_SERVICE_URL,_ENERGY_URL,_ENERGY_HIGH_URL,_INSURANCE_URL]+
                 ([a["source_url"] for a in alternatives]),
             "confirmed":False}
