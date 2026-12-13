@@ -1446,17 +1446,13 @@ elif page == "Orçamento":
         custom=st.checkbox("Editar alternativa (desmarque para consultar o roteiro atual)",key="ux127_custom_simulation",
                            on_change=_ux127_custom_changed,
                            help="Desmarque para voltar à estimativa do roteiro atual, sem alterar o plano.")
-        # Editing is a single-column workspace; keep the official view
-        # result-first. Fill the result placeholders after resolving inputs.
-        # The same widget keys, projection and adoption flow serve both modes.
+        # UX145: read the result first in both modes, then personalize a stage.
+        # Only placeholder placement changes; inputs still resolve before the
+        # result is produced, and every stage mounts exactly once per rerun.
         workspace=st.container(key="ux139_edit_workspace") if custom else st
         decision=workspace.container(key="ux137f_decision")
-        if custom:
-            controls_slot=decision.container(key="ux137f_controls",border=True)
-            result_slot=decision.container(key="ux137f_result")
-        else:
-            result_slot=decision.container(key="ux137f_result")
-            controls_slot=decision.container(key="ux137f_controls")
+        result_slot=decision.container(key="ux137f_result")
+        controls_slot=decision.container(key="ux137f_controls",border=custom)
         with controls_slot.container(key="ux140_local_notice"):
             if local_assumptions_reset:
                 st.info("Cidade ou duração alterada: revise moradia, taxas e transporte. Hipóteses locais anteriores foram descartadas.")
@@ -2102,10 +2098,10 @@ elif page == "Orçamento":
             housing={"basis":[scenario_id,fx,chf_fx,french["reference_tax_provision_brl"]],
                      "rent":float(actual_rent),"fees":housing_terms["applied_fee_brl"],
                      "covered":housing_terms["included_fee_brl"]} if custom and actual_rent is not None else None)
-        st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
-                   +("Projeção fundamentada: novos preços em EUR/CHF usam o câmbio da alternativa; adoções preservam seu câmbio. Provisões em reais não são convertidas como se fossem cotações." if grounded_simulation else
-                     "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente."))
         with st.expander("Conciliação, origem e limitações da referência histórica"):
+            st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
+                       +("Projeção fundamentada: novos preços em EUR/CHF usam o câmbio da alternativa; adoções preservam seu câmbio. Provisões em reais não são convertidas como se fossem cotações." if grounded_simulation else
+                         "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente."))
             st.markdown("##### Premissas históricas de referência")
             st.bar_chart([{"Categoria":part["name"],"Valor (R$)":part["amount"]}
                           for part in scenario["components"]],x="Categoria",y="Valor (R$)",
