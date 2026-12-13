@@ -170,6 +170,7 @@ class WorkflowAppTests(unittest.TestCase):
         at.multiselect(key="flow_pick_italy_amalfi").set_value(
             ["italy_amalfi__1"]).run()
         at.button(key="flow_add_confirm").click().run()
+        at.button(key="fin12b_confirm_flow_add_confirm").click().run()
         self.assertFalse(at.exception,[e.message for e in at.exception])
         open_public(at,"Planejar","Visão geral")
         self.assertIn("home_continue_planning",{b.key for b in at.button})
