@@ -1,4 +1,4 @@
-# UX145 — Simplificação da experiência de simulação
+# UX145 — Reorganizar Simulações para consulta de preços e decisões
 
 ## Contexto e objetivo
 
@@ -33,7 +33,7 @@ Não introduzir um novo modo de cálculo. Preservar a possibilidade de consultar
 ## 3. Simplificar moradia da temporada europeia
 
 ### Consulta rápida
-Apresentar primeiro o contexto da estadia (cidade, datas, noites, duas pessoas), custo de moradia considerado e seu estado de cobertura. Disponibilizar “Comparar referências” e “Personalizar moradia” conforme os fluxos existentes. Se houver imóvel encaminhado de Cotações, mostrar a referência em revisão e deixar claro que a adoção anterior permanece válida até confirmação explícita.
+Apresentar primeiro o contexto da estadia (cidade, datas, noites, duas pessoas), custo de moradia considerado e seu estado de cobertura. Disponibilizar “Comparar referências” e “Personalizar moradia” conforme os fluxos existentes. Se houver imóvel encaminhado de Cotações, mostrar a referência em revisão e deixar claro que a adoção anterior permanece válida somente enquanto seu escopo for compatível.
 
 ### Comparar referências
 - Reusar as evidências e projeções já disponíveis; priorizar referências com preço útil para planejamento e manter imóveis sem preço acessíveis separadamente.
@@ -80,3 +80,12 @@ Alterações de preços, fontes de mercado, critérios de elegibilidade, regras 
 ## Estado
 
 Proposta para revisão. Base inicial f4bde87 (UX143). UX144 #467 deve ser integrada antes da implementação. Nenhum código de produção alterado. Manter draft; não realizar merge automático.
+
+## Revisão integrada UX144/145 — requisitos aprovados
+- Auditar jornada e classificar decisão, pesquisa, edição, confirmação e auditoria; mapear consumidor e nova localização de cada bloco. Não remover por antiguidade.
+- Resumo → etapa → despesas → personalizar → pendências acionáveis → auditoria. Consulta sem editar; manter resultados acessíveis na edição. Reutilizar modo, produtor de prioridades e consentimento existentes. Distinguir pendência de pesquisa de confirmação; não esconder desconhecidos.
+- Preservar ordem de execução dos widgets/produtores, slots e placeholders UX140. Expander fechado não impede execução; não prometer ganho de performance apenas recolhendo. Não desmontar widgets ou executar duas vezes; preservar chaves, rascunhos, fingerprints, handoffs, revogações, atribuições e adoções.
+- Moradia: reutilizar FIN08/FIN11 e contratos estabilizados FIN12A quando aplicável; mostrar identidade comprovada, preço/unidade/moeda, janela observada, compatibilidade, cobertura e condições. Separar mensalidade preliminar, estimativa parcial, hipótese aplicável, cotação integral, sem preço e incompatível. Não extrapolar nem fabricar faixa. Pesquisa não aplica hipótese; usar confirmação existente; adoção anterior só permanece se escopo válido. Corrige a formulação anterior de preservação incondicional.
+- Cotações é pesquisa principal; Simulações consulta/seleção e preparação. Preservar ida e volta. Não criar memória paralela, motor de comparação ou impacto antes/depois FIN12B.
+- Dependências: UX144 primeiro; FIN12A antes das partes dependentes de memória/equivalência/cotações. UX134 #287 continua backlog; não criar múltiplos planos. Defeitos de domínio registrados no PR responsável. Sem merge automático.
+- Medir tarefas reais antes/depois: consulta por etapa, maior despesa, comparação de imóveis, pendências, personalização, confirmação, retorno. Registrar blocos, redundâncias, profundidade e interações, sem metas artificiais. CI, benchmark aplicável, replay e QA nas três resoluções, sem enfraquecer oráculos.
