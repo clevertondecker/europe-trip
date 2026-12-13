@@ -60,7 +60,7 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
         st.session_state[draft_key]=dict(rendered)
         return ident
 
-    with st.expander("ITA03 · Pesquisar hospedagem e preparar valores"):
+    with st.expander("Comparar hospedagens e personalizar custos"):
         try:
             data=load_italy_housing()
         except (ValueError,KeyError,OSError,TypeError) as exc:
@@ -75,15 +75,15 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
                     return True
                 st.session_state.pop(copied_key,None)
             return False
-        st.caption("Preços anunciados, não disponibilidade ou reserva. Taxas de 2026 devem ser reconfirmadas. "
-                   "Compare conforto e condições; valores desconhecidos ficam vazios.")
+        st.caption("Referências de preço, não reservas. Confirme tarifas e taxas para 2027. "
+                   "Compare conforto, inclusões e condições.")
         props=data["properties"]
         coast=distribution["coast_base_proposed"]
         # Prefill the existing ITA03 draft, never the official budget. Only the
         # compatible Rome/Maiori example has a researched transfer and room pair.
         if coast=="maiori" and not distribution["naples_nights"]:
-            st.caption("Referências Roma + Maiori: preços genéricos/históricos, não cotações. Preencha a diária e o perfil para revisão; taxas e cafés continuam por confirmar.")
-            if st.button("Preparar referências Roma + Maiori no editor",key=key+"fin06c3_prepare_rooms"):
+            st.caption("Exemplo de valores para Roma e Maiori. Não altera o orçamento; taxas e café ainda precisam de confirmação.")
+            if st.button("Preencher exemplo Roma + Maiori",key=key+"fin06c3_prepare_rooms"):
                 offers={o["id"]:o for p in props for o in p["offers"]}
                 for slot,ident,price_field in (("rome","optimus_bb_double","nightly_eur_max"),("coast","pensione_reale_double","nightly_eur_min")):
                     st.session_state[key+"ita03_offer_"+slot]=ident
@@ -98,17 +98,39 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
                     st.session_state[key+"ita03_balanced_"+field]=float(selected_profile[field])
                 from financial_quote_handoff import revoke_italy_approval
                 revoke_italy_approval(st.session_state)
-                st.info("Referências preenchidas no ITA03. Confirme as taxas e cafés e use Copiar hospedagem e alimentação para FIN03B.")
-        city=st.selectbox("Pesquisar hospedagens",["rome","maiori","minori","amalfi","salerno","positano","naples"],
-                          index=["rome","maiori","minori","amalfi","salerno","positano","naples"].index(coast),
-                          format_func=lambda x:{"rome":"Roma","naples":"Nápoles"}.get(x,x.title()),key=key+"ita03_city")
+                st.info("Exemplo preenchido. Confirme taxas e cafés antes de enviar os valores para revisão do orçamento.")
+        active_cities=[loc for slot,loc in (("rome","rome"),("coast",coast),("naples","naples"))
+                       if distribution[slot+"_nights"]]
+        city_options=list(dict.fromkeys(active_cities+["rome","maiori","minori","amalfi","salerno","positano","naples"]))
+        def city_label(loc):
+            name={"rome":"Roma","naples":"Nápoles"}.get(loc,loc.title())
+            return name+(" · no roteiro" if loc in active_cities else " · alternativa")
+        st.caption("Cidades do roteiro: "+", ".join(city_label(loc).split(" · ")[0] for loc in active_cities)+".")
+        city=st.selectbox("Cidade para comparar hospedagens",city_options,
+                          index=city_options.index(coast),
+                          format_func=city_label,key=key+"ita03_city")
         nights=distribution["rome_nights"] if city=="rome" else max(1,distribution["naples_nights"]) if city=="naples" else distribution["coast_nights"]
-        with st.expander("Cobertura documental por cidade"):
+        if city not in active_cities:
+            st.caption("Cidade fora do roteiro atual; duração usada apenas para comparação.")
+        with st.expander("Qualidade e cobertura das referências"):
             st.dataframe(evidence_coverage(data,nights),hide_index=True,width="stretch")
             st.caption("Propriedades independentes, por duração pesquisada; categorias do mesmo imóvel não aumentam a cobertura. Não é ranking nem cotação.")
         candidates=[(p,o) for p in props if p["city"]==city for o in p["offers"]]
         lookup={o["id"]:(p,o) for p,o in candidates}
-        options=st.multiselect("Comparar até quatro categorias",list(lookup),max_selections=4,placeholder="Escolha até quatro categorias",
+        st.markdown("**Referências disponíveis · "+str(nights)+" noite(s)**")
+        overview=[]
+        for p,o in candidates:
+            reference=stay_reference(p,o,nights)
+            low,high=reference["room_reference_range_eur"]
+            overview.append({"Hospedagem":p["name"]+" · "+o["room"],
+                             "Diária do casal":eur(o["nightly_eur_min"],missing="—")+" a "+eur(o["nightly_eur_max"],missing="—"),
+                             "Estadia (sem taxas)":eur(low,missing="—")+" a "+eur(high,missing="—"),
+                             "Café":o["breakfast"],"Período":LABELS[o["status"]]})
+        if overview:
+            st.dataframe(overview,hide_index=True,width="stretch")
+        else:
+            st.caption("Ainda não há referências para esta cidade.")
+        options=st.multiselect("Selecionar hospedagens para ver condições (até 4)",list(lookup),max_selections=4,placeholder="Escolha hospedagens",
             format_func=lambda x:lookup[x][0]["name"]+" · "+lookup[x][1]["room"],key=key+"ita03_compare_"+city)
         rows=[]
         for ident in options:
@@ -135,10 +157,11 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
             if all(o["nightly_eur_min"] is not None and o["nightly_eur_min"]==o["nightly_eur_max"] for o in (a,b)):
                 st.caption("Diferença aritmética da diária × noites (segunda menos primeira): "+eur((b["nightly_eur_min"]-a["nightly_eur_min"])*nights,missing="Desconhecido")+". Não inclui taxas e não equivale a cotação comparável se os períodos diferirem.")
         if rows:
-            st.dataframe(rows,hide_index=True,width="stretch")
-        st.markdown("**Preparar hipótese para a distribuição atual**")
-        st.caption("Informe a diária escolhida e o total de taxas obrigatórias da estadia. "
-                   "Nenhuma tarifa ou taxa será copiada automaticamente.")
+            with st.expander("Valores e condições das opções selecionadas"):
+                st.dataframe(rows,hide_index=True,width="stretch")
+        st.markdown("**Personalizar os custos do roteiro**")
+        st.caption("Informe a diária do casal e as taxas da estadia. "
+                   "Os valores só serão enviados para revisão quando você confirmar abaixo.")
         stays={}
         selected_offers={}
         checkin=parse_iso_date(plan["departure_date"])
@@ -181,7 +204,7 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
                          "breakfast_included":included,"breakfasts_covered":count}
             checkin+=timedelta(days=n)
         profiles={p["id"]:p for p in data["food_profiles"]}
-        profile=tracked_choice("Perfil alimentar editorial",{ident:p["label"] for ident,p in profiles.items()},
+        profile=tracked_choice("Perfil de alimentação",{ident:p["label"] for ident,p in profiles.items()},
                                key+"ita03_food_profile","balanced")
         food={f:tracked(st.number_input,FOOD_LABELS[f]+" (€ casal/dia)",min_value=0.,max_value=1000.,
                   value=float(profiles[profile][f]),step=1.,key=key+"ita03_"+profile+"_"+f) for f in FOOD_FIELDS}
@@ -206,7 +229,7 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
                                       ensure_ascii=False).encode()).hexdigest()
         dirty=bool(st.session_state.get(copied_key) and st.session_state[copied_key]!=fingerprint)
         if dirty:
-            st.warning("A pesquisa mudou após a cópia. Recopie os valores ou mantenha explicitamente os valores manuais anteriores. A confirmação anterior não será reutilizada.")
+            st.warning("As referências ou valores mudaram. Envie novamente para revisão ou mantenha os valores manuais anteriores. A confirmação anterior não vale para os novos valores.")
             for name in list(st.session_state.keys()):
                 if isinstance(name,str) and name.startswith("fin03b_apply_"):
                     st.session_state.pop(name,None)
@@ -225,7 +248,7 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
                     st.session_state[key+"remaining_allowance"]=None
                     from financial_quote_handoff import revoke_italy_approval
                     revoke_italy_approval(st.session_state)
-                    st.info("Transporte copiado para FIN03B. Revise os demais trechos e não inclua este transfer em Passagens.")
+                    st.info("Transporte preenchido para revisão. Confira os demais trechos e não inclua este transfer em Passagens.")
         try:
             values=prepare_fin03b_inputs(distribution,stays,food,
                 breakfasts_covered=sum(s["breakfasts_covered"] for s in stays.values()),
@@ -233,7 +256,7 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
         except ValueError as exc:
             st.warning(str(exc))
             return dirty
-        if st.button("Copiar hospedagem e alimentação para FIN03B",key=key+"ita03_copy"):
+        if st.button("Revisar estes custos no orçamento",key=key+"ita03_copy"):
             for field in fields:
                 if field in values and field not in {"extra_local_transport","additional_admissions"}:
                     st.session_state[key+field]=values[field]
@@ -243,7 +266,7 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
             st.session_state["fin03b_revoke_core_approval"]=True
             st.session_state[copied_key]=fingerprint
             dirty=False
-            st.success("Hipótese copiada. Revise transporte, taxas, provisão e confirme separadamente no FIN03B.")
+            st.success("Valores enviados para revisão. Confira transporte, taxas e despesas restantes antes de aplicar à simulação.")
         return dirty
 
 
@@ -262,7 +285,7 @@ def render_comparison_airports(payload,allocations,key):
             continue
         if aid in allocations:
             if allocations[aid] is None:
-                st.caption("Defina a atribuição de "+ref["name"]+" no FIN03B acima.")
+                st.caption("Defina a atribuição de "+ref["name"]+" na seção de custos acima.")
             continue
         if aid=="naples_alibus" and not duration_open:
             # A base comparison never introduces a new Naples overnight.
@@ -509,7 +532,7 @@ def render_exit_comparison(distribution,key):
         return
     st.caption("Mesmo total de noites, redistribuindo apenas a última. Inclua diária com taxas, deslocamento até a "
                "última hospedagem, ida ao aeroporto e outras diferenças (alimentação, bagagem etc.). "
-               "Não adicione este subtotal ao FIN03B: substitua os trechos e diárias correspondentes manualmente. "
+               "Não some este subtotal novamente ao orçamento: substitua os trechos e diárias correspondentes manualmente. "
                "A opção Salerno é uma sensibilidade de uma noite, não altera a base canônica. Confirme horário do voo.")
     try:
         research=load_italy_housing()
