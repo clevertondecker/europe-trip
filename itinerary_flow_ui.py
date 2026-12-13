@@ -22,6 +22,7 @@ from travel_advisor_ui import _owner_signed_in
 from attractions_model import load_base_routes,package_cost
 from data_model import money_brl
 from continuity_ui import render_primary_private_save, private_status_label
+from itinerary_financial_review_ui import reviewed_action, outing_candidate, batch_candidate, date_candidate, discard_review
 
 
 def _navigate(area:str,task:str)->None:
@@ -207,29 +208,17 @@ def _render_add(plan:dict,catalog:dict)->None:
                                 args=(dest_id,),format_func=_period_label)
             st.caption("Sem data obrigatória · Não adiciona reservas nem "
                        "altera o roteiro de outra cidade-base.")
-            if not already:
-                if st.button("Adicionar cidade ao roteiro",type="primary",
-                             key="flow_add_confirm"):
-                    try:
-                        outcome=commit_outing(dest_id,picked,period,confirmed=True)
-                        st.session_state["ux45_flow_result"]=asdict(outcome)
-                        st.session_state["flow_notice"]=(
-                            dest["name"]+" incluído em Meu roteiro. "
-                            "Continue adicionando outros lugares.")
-                        st.rerun()
-                    except (ValueError,KeyError) as exc:
-                        st.error(str(exc))
-            else:
-                if st.button("Atualizar atrações e período",key="flow_add_update"):
-                    try:
-                        outcome=commit_outing(dest_id,picked,period,confirmed=True)
-                        st.session_state["ux45_flow_result"]=asdict(outcome)
-                        st.session_state["flow_notice"]=(
-                            dest["name"]+" atualizado no planejamento.")
-                        st.rerun()
-                    except (ValueError,KeyError) as exc:
-                        st.error(str(exc))
+            label="Atualizar atrações e período" if already else "Adicionar cidade ao roteiro"
+            key="flow_add_update" if already else "flow_add_confirm"
+            ok,outcome=reviewed_action(label,key=key,signature=(dest_id,picked,period),
+                prepare=lambda: outing_candidate(catalog,dest_id,picked,period),type="primary")
+            if ok:
+                st.session_state["ux45_flow_result"]=asdict(outcome)
+                st.session_state["flow_notice"]=(dest["name"]+" atualizado no planejamento." if already else
+                    dest["name"]+" incluído em Meu roteiro. Continue adicionando outros lugares.")
+                st.rerun()
         if st.button("Concluir adição",key="flow_add_close"):
+            discard_review()
             st.session_state["flow_add_open"]=False
             st.rerun()
 
@@ -254,23 +243,19 @@ def _edit_destination(row:dict,catalog:dict,*,force_expanded:bool=False)->None:
             index=periods.index(row["period"]) if row["period"] in periods else 0,
             key="flow_edit_period_"+row["id"],format_func=_period_label)
         a,b=st.columns(2)
-        with a:
-            if st.button("Salvar alterações",key="flow_edit_save_"+row["id"],
-                         width="stretch"):
-                try:
-                    outcome=commit_outing(row["id"],attractions,chosen,confirmed=True)
-                    st.session_state["ux45_flow_result"]=asdict(outcome)
-                    st.session_state.pop("flow_edit_target",None)
-                    st.session_state.pop("flow_journey_workspace_edit",None)
-                    st.session_state["flow_notice"]=(
-                        item["name"]+" atualizado no seu roteiro.")
-                    st.rerun()
-                except (ValueError,KeyError) as exc:
-                    st.error(str(exc))
-        with b:
-            if st.button("Remover lugar",key="flow_remove_open_"+row["id"],
-                         width="stretch"):
-                st.session_state["flow_removing"]=row["id"]
+        ok,outcome=reviewed_action("Salvar alterações",key="flow_edit_save_"+row["id"],
+            signature=(row["id"],attractions,chosen),
+            prepare=lambda: outing_candidate(catalog,row["id"],attractions,chosen),
+            button_container=a,width="stretch")
+        if ok:
+            st.session_state["ux45_flow_result"]=asdict(outcome)
+            st.session_state.pop("flow_edit_target",None)
+            st.session_state.pop("flow_journey_workspace_edit",None)
+            st.session_state["flow_notice"]=item["name"]+" atualizado no seu roteiro."
+            st.rerun()
+        if b.button("Remover lugar",key="flow_remove_open_"+row["id"],width="stretch"):
+            discard_review()
+            st.session_state["flow_removing"]=row["id"]
         if st.session_state.get("flow_removing")==row["id"]:
             st.warning("Remover "+item["name"]+
                        " do seu planejamento? As datas desse destino, "
@@ -282,23 +267,20 @@ def _edit_destination(row:dict,catalog:dict,*,force_expanded:bool=False)->None:
                                (". O grupo ficará vazio e será removido."
                                 if len(group["destinations"])==1 else ". Os demais destinos permanecem."))
             yes,no=st.columns(2)
-            with yes:
-                if st.button("Confirmar remoção",
-                             key="flow_remove_confirm_"+row["id"],type="primary"):
-                    try:
-                        outcome=delete_outing(row["id"],confirmed=True)
-                        st.session_state["ux45_flow_result"]=asdict(outcome)
-                        st.session_state.pop("flow_edit_target",None)
-                        st.session_state.pop("flow_journey_workspace_edit",None)
-                        st.session_state.pop("flow_removing",None)
-                        st.session_state["flow_notice"]=item["name"]+" removido."
-                        st.rerun()
-                    except (ValueError,KeyError) as exc:
-                        st.error(str(exc))
-            with no:
-                if st.button("Cancelar",key="flow_remove_cancel_"+row["id"]):
-                    st.session_state.pop("flow_removing",None)
-                    st.rerun()
+            ok,outcome=reviewed_action("Revisar remoção",key="flow_remove_confirm_"+row["id"],
+                signature=(row["id"],"remove"),button_container=yes,type="primary",
+                prepare=lambda: outing_candidate(catalog,row["id"],[],remove=True))
+            if ok:
+                st.session_state["ux45_flow_result"]=asdict(outcome)
+                st.session_state.pop("flow_edit_target",None)
+                st.session_state.pop("flow_journey_workspace_edit",None)
+                st.session_state.pop("flow_removing",None)
+                st.session_state["flow_notice"]=item["name"]+" removido."
+                st.rerun()
+            if no.button("Cancelar",key="flow_remove_cancel_"+row["id"]):
+                discard_review()
+                st.session_state.pop("flow_removing",None)
+                st.rerun()
 
 
 def _render_integrated_destination(row:dict,item:dict,catalog:dict,
@@ -496,25 +478,16 @@ def _render_organizer_wishlist(plan:dict,catalog:dict,stage:str)->None:
             list(by_id),key=select_key,max_selections=50,
             format_func=lambda dest:by_id[dest]["name"]+" · "+
                 LABELS.get(by_id[dest]["priority"],"Quero conhecer"), placeholder="Escolha uma ou mais opções")
-        if st.button("Incluir selecionados no roteiro",type="primary",
-                     disabled=not bool(picked),key="flow_wishlist_confirm_"+stage):
-            try:
-                # Revalidate the wishlist against current state before writing.
-                latest=organizer_wishlist_candidates(
-                    st.session_state.get("ux502_interests",empty_interests()),
-                    active_plan(),_discovery(),catalog,stage)
-                available={row["id"] for row in latest["eligible"]}
-                if not set(picked)<=available:
-                    raise ValueError("Sua lista mudou; revise a seleção.")
-                commit_undated_destinations(list(picked),stage,confirmed=True)
-                st.session_state["flow_notice"]=(
-                    str(len(picked))+" destino(s) incluído(s) no roteiro sem data. "
-                    "Salve sua viagem na nuvem para preservar as alterações.")
-                # Do not mutate a rendered widget key. On the next rerun the
-                # stale selection is filtered before the multiselect is created.
-                st.rerun()
-            except (ValueError,KeyError) as exc:
-                st.error(str(exc))
+        available=tuple(sorted(by_id))
+        ok,_=reviewed_action("Incluir selecionados no roteiro",type="primary",
+            disabled=not bool(picked),key="flow_wishlist_confirm_"+stage,
+            signature=(stage,picked,available),
+            prepare=lambda: batch_candidate(catalog,picked,stage,available))
+        if ok:
+            st.session_state["flow_notice"]=(
+                str(len(picked))+" destino(s) incluído(s) no roteiro sem data. "
+                "Salve sua viagem na nuvem para preservar as alterações.")
+            st.rerun()
     if candidates["unsupported"]:
         names = ", ".join(row["name"] for row in candidates["unsupported"])
         st.info("Ainda não podem ser incluídos no roteiro: " + names +
@@ -547,18 +520,17 @@ def _render_organize_fields(plan,catalog,stage,row,*,on_draft_change=None,on_dat
         value=st.selectbox("Período sugerido",options,
             index=options.index(row["period"]) if row["period"] in options else 0,
             key="flow_organize_period",format_func=_period_label,on_change=on_draft_change)
-        if st.button("Guardar período",key="flow_organize_save_period",
-                     type="primary"):
-            try:
-                _assert_organize_stage(catalog,dest_id,stage)
-                outcome=commit_outing(dest_id,row["attractions"],value,confirmed=True)
-                st.session_state["ux45_flow_result"]=asdict(outcome)
-                st.session_state["flow_notice"]="Período de "+row["name"]+" atualizado."
-                if on_saved is not None:
-                    on_saved()
-                st.rerun()
-            except (ValueError,KeyError) as exc:
-                st.error(str(exc))
+        def prepare_period():
+            _assert_organize_stage(catalog,dest_id,stage)
+            return outing_candidate(catalog,dest_id,row["attractions"],value)
+        ok,outcome=reviewed_action("Guardar período",key="flow_organize_save_period",
+            type="primary",signature=(stage,dest_id,row["attractions"],value),prepare=prepare_period)
+        if ok:
+            st.session_state["ux45_flow_result"]=asdict(outcome)
+            st.session_state["flow_notice"]="Período de "+row["name"]+" atualizado."
+            if on_saved is not None:
+                on_saved()
+            st.rerun()
     else:
         start=date.fromisoformat(plan["departure_date"])
         if row["stage"]==FRANCE_STAGE:
@@ -578,36 +550,29 @@ def _render_organize_fields(plan,catalog,stage,row,*,on_draft_change=None,on_dat
             key=date_key,on_change=on_date_change)
         st.caption("Datas baseadas na partida planejada; sujeitas a alterações. "
                    "A data deve permanecer dentro da etapa selecionada.")
-        if st.button("Definir data",key="flow_organize_save_date",
-                     type="primary"):
-            try:
+        def prepare_date():
+            _assert_organize_stage(catalog,dest_id,stage)
+            if not start<=chosen<=end:
+                raise ValueError("Data fora da etapa selecionada")
+            return date_candidate(catalog,stage,dest_id,chosen.isoformat())
+        ok,_=reviewed_action("Definir data",key="flow_organize_save_date",
+            type="primary",signature=(stage,dest_id,chosen.isoformat()),prepare=prepare_date)
+        if ok:
+            st.session_state["flow_notice"]="Data proposta registrada para "+row["name"]+"."
+            if on_saved is not None:
+                on_saved()
+            st.rerun()
+        if row["exact_dates"]:
+            def prepare_remove_date():
                 _assert_organize_stage(catalog,dest_id,stage)
-                if not start<=chosen<=end:
-                    raise ValueError("Data fora da etapa selecionada")
-                if row["stage"]==ITALY_STAGE:
-                    schedule_italy_visit(dest_id,chosen.isoformat())
-                else:
-                    schedule_package(chosen.isoformat(),dest_id)
-                st.session_state["flow_notice"]="Data proposta registrada para "+row["name"]+"."
+                return date_candidate(catalog,stage,dest_id,row["exact_dates"][0],remove=True)
+            ok,_=reviewed_action("Retirar data definida",key="flow_organize_remove_date",
+                signature=(stage,dest_id,row["exact_dates"]),prepare=prepare_remove_date)
+            if ok:
+                st.session_state["flow_notice"]="Data removida; o lugar permanece escolhido."
                 if on_saved is not None:
                     on_saved()
                 st.rerun()
-            except (ValueError,KeyError) as exc:
-                st.error(str(exc))
-        if row["exact_dates"]:
-            if st.button("Retirar data definida",key="flow_organize_remove_date"):
-                try:
-                    _assert_organize_stage(catalog,dest_id,stage)
-                    if row["stage"]==ITALY_STAGE:
-                        schedule_italy_visit(dest_id,None)
-                    else:
-                        unschedule_package(row["exact_dates"][0])
-                    st.session_state["flow_notice"]="Data removida; o lugar permanece escolhido."
-                    if on_saved is not None:
-                        on_saved()
-                    st.rerun()
-                except (ValueError,KeyError) as exc:
-                    st.error(str(exc))
 
 
 def _render_organize(plan:dict,catalog:dict,stage:str,*,show_wishlist:bool=True,review_on_close:bool=False,on_close=None)->None:
