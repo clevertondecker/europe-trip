@@ -4,7 +4,7 @@ from data_model import money_brl
 from html import escape
 from base_scenario_model import base_options, hypothetical_city_name
 from housing_finance_model import housing_finance_hypothesis
-from housing_finance_ui import LABELS, COMPONENTS
+from housing_finance_ui import LABELS, COMPONENTS, group_housing_observations, split_housing_observations
 from financial_quote_handoff import (PUBLIC_KINDS, PRIVATE_KINDS, request_reference, ERROR,
     simulation_draft, window_for_days, load_housing_references, private_allowed, ACTIVE, row_token)
 from route_budget_model import grounded_itinerary_projection
@@ -19,23 +19,29 @@ def _name(city):
     return hypothetical_city_name(city, base_options(include_candidates=True))
 
 
-def reference_cards(table):
+def reference_cards(table, observations=None):
     """Read-only compact reference summaries from the same comparison rows."""
     cards=[]
-    for row in table:
-        def field(key):
-            return escape(str(row[key] if row[key] is not None else "A pesquisar"))
-        cards.append(
-            '<article class="ux137f-quote-card">'
-            f'<strong>{field("Referência")} · {field("Imóvel")}</strong>'
-            f'<div class="ux137f-quote-values"><span class="ux137f-money">Original: {field("Preço original")}</span>'
-            f'<span>Valor conhecido: <b class="ux137f-money">{field("Valor conhecido")}</b></span></div>'
-            f'<small>{field("Compatibilidade")} · {field("Escopo")}</small>'
-            f'<small>{field("Origem")} · consulta: {field("Consulta")}</small></article>')
+    groups=group_housing_observations(observations) if observations is not None else tuple(((None,r),) for r in table)
+    for group in groups:
+        names=" / ".join(dict.fromkeys(str(r["Imóvel"]) for _,r in group))
+        parts=['<article class="ux137f-quote-card"><strong>'+escape(names)+'</strong>']
+        for _,row in group:
+            def field(key):
+                return escape(str(row[key] if row[key] is not None else "A pesquisar"))
+            parts.append(
+                f'<div class="ux137f-quote-values"><span>{field("Referência")} · <b>{field("Preço original")}</b></span>'
+                f'<span>Valor conhecido: <b class="ux137f-money">{field("Valor conhecido")}</b></span></div>'
+                f'<small>{field("Compatibilidade")} · {field("Escopo")} · {field("Origem")} · consulta: {field("Consulta")}</small>')
+        parts.append("</article>")
+        cards.append("".join(parts))
     return '<div class="ux137f-quote-list">'+''.join(cards)+'</div>'
 
 
-def _render_housing(data, plan, finance_live, collection, *, private_quote_snapshot=None):
+_UNCOMPUTED_REPORT=object()
+
+
+def _render_housing(data, plan, finance_live, collection, *, private_quote_snapshot=None, current_report=_UNCOMPUTED_REPORT):
     from financial_review_handoff import housing_review
     review=housing_review(st.session_state,plan)
     draft = simulation_draft(st.session_state, plan)
@@ -81,9 +87,12 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
             st.caption("Valor da alternativa ainda não calculado.")
     try:
         from financial_adoption_model import decisions
-        report = grounded_itinerary_projection(data, finance_live, plan,
+        report = (grounded_itinerary_projection(data, finance_live, plan,
                                               adoptions=decisions(st.session_state, plan), groups=st.session_state.get("ux48_weekend_groups"),
                                               private_quote_collection=private_quote_snapshot)
+                  if current_report is _UNCOMPUTED_REPORT else current_report)
+        if report is None:
+            raise ValueError("Projeção atual indisponível")
         rent = next((r["amount_brl"] for r in report["rows"] or [] if r["key"] == "rent"), None)
         if report["available"] and rent is not None:
             if alternative:
@@ -177,7 +186,9 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
                       "Compatibilidade":"A confirmar" if h and row["requires_confirmation"] else
                           "Hipótese aplicável" if h else "Planejamento parcial · não adotável" if row["kind"]=="preliminary_monthly" else "Não aplicável / pendente",
                       "Consulta":row["checked_at"], "Fonte":row["source_url"]})
-    st.markdown(f"**{len(visible)} referências em {names[city]}**")
+    observations=list(zip(visible,table))
+    groups=group_housing_observations(observations)
+    st.markdown(f"**{len(groups)} opções de imóvel · {len(visible)} observações em {names[city]}**")
     st.caption("Valores conhecidos em BRL usam cobrança proporcional quando aplicável e câmbio ilustrativo "
                "R$ 6,30/€ e R$ 7,10/CHF. Não são totais necessariamente equivalentes.")
     st.caption("Use o número da referência para cruzar preços, fontes e seleção. Referências com a mesma identidade podem "
@@ -186,19 +197,20 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
     # all filtered observations remain accessible without horizontal scrolling.
     detail_slot = st.container(key="ux137f_quote_detail")
     with st.container(key="ux137f_quote_list"):
-        st.markdown(reference_cards(table),unsafe_allow_html=True)
-    with st.expander("Tabela comparativa completa"):
-        st.dataframe([{k:r[k] for k in ("Referência","Imóvel","Preço original","Valor conhecido","Compatibilidade","Escopo")}
-                      for r in table], hide_index=True, width="stretch")
-    with st.expander("Fontes e detalhes de todas as referências"):
-        st.dataframe([{k:r[k] for k in ("Referência","Imóvel","Identidade","Origem","Consulta","Fonte")}
-                      for r in table], hide_index=True, width="stretch")
+        priced,unpriced=split_housing_observations(observations)
+        if priced:
+            st.markdown(reference_cards(table,priced),unsafe_allow_html=True)
+        if unpriced:
+            with st.expander("Imóveis sem preço"):
+                st.markdown(reference_cards(table,unpriced),unsafe_allow_html=True)
+    with st.expander("Tabela completa, fontes e condições"):
+        st.dataframe(table,hide_index=True,width="stretch",column_config={"Fonte":st.column_config.LinkColumn("Fonte")})
     options = {r["id"]: r for r in visible}
     if review and review["id"] not in options:
         st.warning("Referência anterior não disponível na lista atual. Se for privada, carregue-a explicitamente.")
     chosen = detail_slot.selectbox("Consultar uma referência", [None, *options],
                           format_func=lambda x:"Selecione um imóvel" if x is None else
-                              reference_labels[x] + " · " + options[x]["name"] + " · " + LABELS[options[x]["kind"]],
+                              reference_labels[x] + " · " + options[x]["name"] + " · " + next(r["Preço original"] for r in table if r["Referência"]==reference_labels[x]) + " · " + LABELS[options[x]["kind"]],
                           **widget_state("fin05d_selected"+suffix, None, lambda v:v is None or v in options))
     if chosen is None:
         return
@@ -219,15 +231,16 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
             st.caption("Caução fora da despesa: " + (money_brl(h["deposit_brl"]) if h["deposit_brl"] is not None else "A pesquisar"))
         if row["source_url"]:
             st.link_button("Abrir fonte do imóvel", row["source_url"])
-        for note in row["limitations"]:
-            st.caption(note)
-        if row["contract_terms"]:
-            st.caption("Condições: " + row["contract_terms"])
-        if row["cancellation_terms"]:
-            st.caption("Cancelamento: " + row["cancellation_terms"])
-        if row["components"]:
-            st.dataframe([{"Componente":COMPONENTS.get(k,k),"Valor original":v if v is not None else "A pesquisar"}
-                          for k,v in row["components"].items()],hide_index=True,width="stretch")
+        with st.expander("Condições e composição da referência"):
+            for note in row["limitations"]:
+                st.caption(note)
+            if row["contract_terms"]:
+                st.caption("Condições: " + row["contract_terms"])
+            if row["cancellation_terms"]:
+                st.caption("Cancelamento: " + row["cancellation_terms"])
+            if row["components"]:
+                st.dataframe([{"Componente":COMPONENTS.get(k,k),"Valor original":v if v is not None else "A pesquisar"}
+                              for k,v in row["components"].items()],hide_index=True,width="stretch")
         eligible = h is not None and row["kind"] in (*PUBLIC_KINDS,*PRIVATE_KINDS) and private_allowed(st.session_state,plan,row["kind"])
         if eligible:
             ctx=st.session_state.get(ACTIVE)
@@ -261,6 +274,7 @@ def render_financial_quotes(data, plan, finance_live):
     from financial_adoption_model import decisions
     private_quote_snapshot=projection_quote_collection(decisions(st.session_state,plan))
     public, private, italy = st.tabs(["Moradia · referências", "Minhas cotações", "Lua de mel · referências"])
+    report=None
     with italy:
         from financial_adoption_model import decisions
         from italy_financial_status_ui import render_italy_projection_status
@@ -278,9 +292,9 @@ def render_financial_quotes(data, plan, finance_live):
     # collection with the reference selector, not a second private store.
     with private:
         context = private_quote_collection(key="ux38_load")
-        render_quotes_details(plan, collection_context=context, private_quote_snapshot=private_quote_snapshot)
+        render_quotes_details(plan, collection_context=context, private_quote_snapshot=private_quote_snapshot,report=report)
     with public:
-        _render_housing(data, plan, finance_live, context[1],private_quote_snapshot=private_quote_snapshot)
+        _render_housing(data, plan, finance_live, context[1],private_quote_snapshot=private_quote_snapshot,current_report=report)
 
 
 def render_trip_expense_references():
