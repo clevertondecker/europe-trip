@@ -95,6 +95,33 @@ render_housing_consultation(plan,"nancy",window,6.0,7.0)
         self.assertEqual(app.session_state["fin05d_active"], {"sentinel":"keep"})
         self.assertEqual(app.session_state["fin05d_simulation_draft"], {"sentinel":"keep"})
 
+    def test_catalog_filters_survive_widget_cleanup_but_not_window_change(self):
+        from streamlit.testing.v1 import AppTest
+        script = """import streamlit as st
+from housing_finance_ui import render_housing_consultation
+plan={"plan_id":"trip-fixture-fin02"}
+away=st.checkbox("Cotações",key="away")
+changed=st.checkbox("Outra janela",key="changed")
+window={"checkin":"2027-09-25","checkout":"2027-11-22" if not changed else "2027-11-23",
+        "nights":58 if not changed else 59,"travelers":2}
+if not away:
+    render_housing_consultation(plan,"nancy",window,6.3,7.1)
+"""
+        app = AppTest.from_string(script, default_timeout=120).run()
+        app.checkbox(key="ux145_housing_consult_official").check().run()
+        app.multiselect(key="ux145_housing_compare_official").set_value(["metz"]).run()
+        self.assertFalse(app.exception)
+        app.checkbox(key="away").check().run()
+        app.checkbox(key="away").uncheck().run()
+        self.assertFalse(app.exception)
+        self.assertTrue(app.checkbox(key="ux145_housing_consult_official").value)
+        self.assertEqual(app.multiselect(key="ux145_housing_compare_official").value, ["metz"])
+        self.assertTrue(any("Câmbio das referências: R$ 6.3/€" in c.value for c in app.caption))
+        app.checkbox(key="changed").check().run()
+        self.assertFalse(app.exception)
+        self.assertFalse(app.checkbox(key="ux145_housing_consult_official").value)
+        self.assertEqual(app.session_state["ux145_housing_filters_official"]["cities"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
