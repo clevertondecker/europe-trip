@@ -305,6 +305,63 @@ class Fin10GroupFinancialTests(unittest.TestCase):
         self.assertIsNone(prepare_plan_groups(self.plan,candidate,None,self.catalog))
         self.assertEqual(state,before["ux48_weekend_groups"])
 
+    def test_fin12a_review_contract_rejects_stale_and_confirms_once(self):
+        from ux45_outing_contract import remove_outing
+        from financial_comparison_model import review_itinerary_change
+        import planning_session
+        state=self.group(strategy="temporary_base",nights=2,overnight_location_id="interlaken")
+        session={"advisor_plan":deepcopy(self.plan),"ux48_weekend_groups":deepcopy(state),
+                 "rec03a_identity":"fixture"}
+        snapshot=deepcopy(session)
+        candidate,_=remove_outing(self.plan,self.catalog,"wengen",confirmed=True)
+        current=self.project(state)
+        review=review_itinerary_change(self.data,False,self.plan,candidate,
+            identity="fixture",groups=state,current_report=current)
+        self.assertEqual(session,snapshot)
+        self.assertEqual(review["before"]["partial_total_brl"]-review["after"]["partial_total_brl"],D("443.04"))
+        with patch.object(planning_session.st,"session_state",session), \
+             patch.object(planning_session,"bootstrap",return_value=self.plan), \
+             patch.object(planning_session,"sync_legacy_view"):
+            self.assertIsNone(planning_session.confirm_financial_review(
+                self.data,False,review,candidate,confirmed=False))
+            self.assertEqual(session,snapshot)
+            with self.assertRaises(ValueError):
+                planning_session.confirm_financial_review(self.data,False,review,candidate,
+                                                            confirmed=True,eur_fx=6.4)
+            self.assertEqual(session,snapshot)
+            with patch.object(planning_session,"_commit",wraps=planning_session._commit) as commit:
+                confirmed=planning_session.confirm_financial_review(self.data,False,review,candidate,confirmed=True)
+                commit.assert_called_once()
+        self.assertEqual(confirmed["after"],review["after"])
+        self.assertEqual(confirmed["after_envelope"],review["after_envelope"])
+        self.assertEqual(session["advisor_plan"],candidate)
+        self.assertEqual(session["ux48_weekend_groups"],review["groups"])
+
+    def test_fin12a_group_only_review_shares_mutation_and_rejects_old_groups(self):
+        from financial_comparison_model import review_itinerary_change
+        import planning_session
+        state=self.group(strategy="temporary_base",nights=2,overnight_location_id="interlaken")
+        gid=state["groups"][0]["id"]
+        changed=update_group(state,self.plan,self.catalog,gid,nights=1)
+        review=review_itinerary_change(self.data,False,self.plan,self.plan,
+            identity="fixture",groups=state,candidate_groups=changed)
+        session={"advisor_plan":deepcopy(self.plan),"ux48_weekend_groups":deepcopy(state),
+                 "rec03a_identity":"fixture"}
+        with patch.object(planning_session.st,"session_state",session), \
+             patch.object(planning_session,"bootstrap",return_value=self.plan):
+            changed_other=update_group(state,self.plan,self.catalog,gid,nights=3)
+            session["ux48_weekend_groups"]=changed_other
+            with self.assertRaises(ValueError):
+                planning_session.confirm_financial_review(self.data,False,review,self.plan,
+                    candidate_groups=changed,confirmed=True)
+            self.assertEqual(session["ux48_weekend_groups"],changed_other)
+            session["ux48_weekend_groups"]=state
+            result=planning_session.confirm_financial_review(self.data,False,review,self.plan,
+                candidate_groups=changed,confirmed=True)
+        self.assertEqual(result["after"],review["after"])
+        self.assertEqual(session["ux48_weekend_groups"],changed)
+        self.assertEqual(session["advisor_plan"],self.plan)
+
     def test_independent_editorial_order_does_not_change_scope(self):
         self.plan["assignments"]={"2027-10-09":"lauterbrunnen","2027-10-10":"wengen"}
         state=self.group(strategy="independent")
