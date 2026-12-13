@@ -117,71 +117,107 @@ def discard_review(key=None):
         st.session_state.pop(KEY,None)
 
 
-def reviewed_action(label, *, key, prepare, signature, disabled=False, material=True,
-                    group_message=None, button_container=None, **button_options):
-    """One existing action opens a review; only its confirm button mutates.
-
-    prepare() returns (candidate_plan, candidate_groups_or_None, domain_feedback).
-    signature captures the current editor input, not a widget callback or price.
-    Returns (True, feedback) once confirmed (including safe nonmaterial edits).
-    """
-    from planning_session import confirm_financial_review, _commit, save_weekend_groups
+def start_review(*, key, prepare, signature, material=True, group_message=None):
+    """Prepare on explicit review entry only. Never mutate a material candidate."""
+    from planning_session import validate_timing_groups
     state=st.session_state
     context=_current_context()
-    pending=state.get(KEY)
+    discard_review()
+    candidate,groups,feedback=prepare()
+    if candidate==context[1] and groups is None:
+        material=False
+    if not material:
+        # Existing review screens still require their existing confirmation.
+        if groups is not None:
+            from ux48_weekend_groups_model import prepare_group_change
+            from attractions_model import load_attractions
+            groups=prepare_group_change(context[1],context[2],groups,load_attractions())
+        else:
+            validate_timing_groups(context[1],candidate)
+        review=None
+    else:
+        review=prepare_review(candidate,candidate_groups=groups)
+    state[KEY]={"key":key,"context":context,"signature":deepcopy(signature),
+                "candidate":deepcopy(candidate),"groups":deepcopy(groups),
+                "feedback":feedback,"review":review,"group_message":group_message}
+    return state[KEY]
+
+
+def _pending_for(key,signature,disabled=False):
+    pending=st.session_state.get(KEY)
     if pending and pending["key"]==key and (
-            pending["context"]!=context or pending["signature"]!=signature or disabled):
+            pending["context"]!=_current_context() or pending["signature"]!=signature or disabled):
         discard_review(key)
-        pending=None
         st.caption("A edição ou o contexto mudou. Revise novamente.")
+        return None
+    return pending if pending and pending["key"]==key else None
+
+
+def commit_pending(key,signature,*,disabled=False):
+    """Explicit confirmation only; revalidate against fresh context/evidence."""
+    from planning_session import confirm_financial_review, _commit, save_weekend_groups, validate_timing_groups
+    pending=_pending_for(key,signature,disabled)
+    if pending is None:
+        raise ValueError("Revisão indisponível ou desatualizada")
+    try:
+        if pending["review"] is not None:
+            data,live=finance_context()
+            result=confirm_financial_review(data,live,pending["review"],pending["candidate"],
+                candidate_groups=pending["groups"],confirmed=True,group_message=pending["group_message"])
+            if result is None:
+                raise ValueError("Alteração não confirmada")
+        elif pending["groups"] is not None:
+            from ux48_weekend_groups_model import prepare_group_change
+            from attractions_model import load_attractions
+            identity,plan,groups,records=_current_context()
+            prepared=prepare_group_change(plan,groups,pending["groups"],load_attractions())
+            save_weekend_groups(prepared,pending["group_message"] or "Agrupamentos atualizados")
+        else:
+            validate_timing_groups(_current_context()[1],pending["candidate"])
+            _commit(pending["candidate"])
+        return pending["feedback"]
+    finally:
+        discard_review(key)
+
+
+def render_existing_review(key,signature,*,disabled=False):
+    """Show impact inside an existing review; caller owns confirm/cancel buttons."""
+    pending=_pending_for(key,signature,disabled)
+    if pending is None:
+        st.caption("Revise novamente antes de confirmar.")
+        return False
+    if pending["review"] is not None:
+        render_impact(pending["review"])
+    return True
+
+
+def reviewed_action(label, *, key, prepare, signature, disabled=False, material=True,
+                    group_message=None, button_container=None, **button_options):
+    """Use the existing action as entry, with one material confirmation."""
     button=st.button if button_container is None else button_container.button
     if button(label,key=key,disabled=disabled,**button_options):
-        discard_review()
         try:
-            candidate,groups,feedback=prepare()
-            if candidate==context[1] and groups is None:
-                return True,feedback
-            if not material:
-                if groups is not None:
-                    from ux48_weekend_groups_model import prepare_group_change
-                    from attractions_model import load_attractions
-                    prepared=prepare_group_change(context[1],context[2],groups,load_attractions())
-                    save_weekend_groups(prepared,group_message or "Agrupamentos atualizados")
-                else:
-                    from planning_session import validate_timing_groups
-                    validate_timing_groups(context[1],candidate)
-                    _commit(candidate)
-                return True,feedback
-            review=prepare_review(candidate,candidate_groups=groups)
-            pending={"key":key,"context":context,"signature":deepcopy(signature),
-                     "candidate":deepcopy(candidate),"groups":deepcopy(groups),
-                     "feedback":feedback,"review":review}
-            state[KEY]=pending
+            pending=start_review(key=key,prepare=prepare,signature=signature,
+                material=material,group_message=group_message)
+            if pending["review"] is None:
+                return True,commit_pending(key,signature)
         except (ValueError,KeyError,TypeError,OSError) as exc:
+            discard_review(key)
             st.error("Não foi possível preparar a revisão: "+str(exc))
             return False,None
-    pending=state.get(KEY)
-    if not pending or pending["key"]!=key:
+    pending=_pending_for(key,signature,disabled)
+    if pending is None:
         return False,None
     with st.container(border=True):
-        render_impact(pending["review"])
+        if pending["review"] is not None:
+            render_impact(pending["review"])
         confirm,cancel=st.columns(2)
         if confirm.button("Confirmar alteração",key="fin12b_confirm_"+key,type="primary"):
             try:
-                # The token is recomputed using current evidence and collection.
-                # Editor inputs and the original state were checked above.
-                data,live=finance_context()
-                confirmed=confirm_financial_review(data,live,pending["review"],pending["candidate"],
-                    candidate_groups=pending["groups"],confirmed=True,group_message=group_message)
-                if confirmed is None:
-                    raise ValueError("Alteração não confirmada")
+                return True,commit_pending(key,signature)
             except (ValueError,KeyError,TypeError,OSError) as exc:
-                discard_review(key)
                 st.error("Alteração não confirmada. Revise novamente: "+str(exc))
                 return False,None
-            feedback=pending["feedback"]
-            discard_review(key)
-            return True,feedback
         if cancel.button("Cancelar revisão",key="fin12b_cancel_"+key):
             discard_review(key)
             st.rerun()
