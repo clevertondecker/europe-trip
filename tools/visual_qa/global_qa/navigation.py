@@ -270,6 +270,39 @@ def verify_italy_simulation_edit(page, *, on_disclosure=None):
     return value
 
 
+def verify_stage_distribution(page, stage, *, custom, on_disclosure=None):
+    main=page.get_by_test_id("stMain")
+    key="stay" if stage=="Temporada europeia" else "general"
+    summary=main.locator(".st-key-ux140_"+key+"_summary")
+    expect(summary.get_by_text("Valores considerados na alternativa financeira" if custom else
+                               "Valores considerados no roteiro salvo",exact=True)).to_be_visible()
+    details=summary.locator("details.ux142-expense")
+    expect(details).to_have_count(4 if key=="stay" else 2)
+    first=details.first
+    expect(first).to_be_visible()
+    if first.get_attribute("open") is not None:
+        first.locator("summary").click()
+    expect(first).not_to_have_attribute("open","")
+    before=details.locator("summary").all_inner_texts()
+    if on_disclosure:
+        on_disclosure("ux142-"+key+"-collapsed",first.locator("summary"))
+    first.locator("summary").click()
+    expect(first).to_have_attribute("open","")
+    expect(first.locator(":scope > div")).to_be_visible()
+    if summary.evaluate("el => el.scrollWidth-el.clientWidth")>2:
+        raise AssertionError("UX142 disclosure overflows")
+    if on_disclosure:
+        on_disclosure("ux142-"+key+"-expanded",first.locator("summary"))
+    first.locator("summary").click()
+    expect(first).not_to_have_attribute("open","")
+    expect(details.locator("summary")).to_have_text(before,use_inner_text=True)
+    if key=="stay":
+        expect(summary.get_by_text("Caução reembolsável fora do subtotal:",exact=False)).to_be_visible()
+    else:
+        expect(summary.get_by_text("Reserva de emergência (não é consumo):",exact=False)).to_be_visible()
+        expect(summary.get_by_text("Ajustes de conciliação (não são despesas):",exact=False)).to_be_visible()
+
+
 def verify_financial_handoffs(page, fixture, *, on_disclosure=None):
     """Real dashboard/quote CTAs and native tabs, without injecting session state."""
     from .fixtures import build_fixture
@@ -311,6 +344,7 @@ def verify_financial_handoffs(page, fixture, *, on_disclosure=None):
     click("fin05d_send_reference")
     active("Temporada europeia")
     expect(controls.get_by_text("Imóvel encaminhado de Cotações: revise as condições nesta etapa.",exact=False)).to_be_visible()
+    verify_stage_distribution(page,"Temporada europeia",custom=True,on_disclosure=on_disclosure)
     tab("Itália").click()
     active("Itália")
     section=controls.locator(".st-key-ux137f_italy_expense")
@@ -326,6 +360,7 @@ def verify_financial_handoffs(page, fixture, *, on_disclosure=None):
     click("fin06b1_card_flight")
     click("fin06b1_confirm_review")
     active("Geral")
+    verify_stage_distribution(page,"Geral",custom=True,on_disclosure=on_disclosure)
     dashboard()
     click("fin06b1_card_food")
     click("fin06b1_confirm_review")
@@ -416,6 +451,11 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
         c,r=controls.bounding_box(),result.bounding_box()
         if not (c and r and c["y"]>=r["y"]+r["height"]-2):
             raise AssertionError("UX139 official projection must precede read-only controls")
+        verify_stage_distribution(page,"Temporada europeia",custom=False)
+        financial_stage_tab(page,"Geral").click()
+        settled(page)
+        expect(financial_stage_tab(page,"Geral")).to_have_attribute("aria-selected","true")
+        verify_stage_distribution(page,"Geral",custom=False)
         financial_stage_tab(page,"Itália").click()
         settled(page)
         expect(financial_stage_tab(page,"Itália")).to_have_attribute("aria-selected","true")
@@ -448,6 +488,8 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
         if pair(target)!=initial_current:
             raise AssertionError("Current projection changed while editing the alternative")
         settled(page)
+        expect(main.locator(".st-key-ux140_stay_summary").get_by_text(
+            re.compile(rf"^Nesta alternativa · .+ · {target} dias na base$"))).to_be_visible()
     alter()
     checkpoint("changed")
     # Explicit navigation away and back, same browser/session.

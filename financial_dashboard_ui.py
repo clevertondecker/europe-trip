@@ -50,7 +50,7 @@ ICONS = {"flight": ":material/flight:", "italy": ":material/favorite:",
          "outings": ":material/train:"}
 
 
-def _bar(view, group):
+def expense_bar(view, group):
     """Retain FIN05A common scale, signed zero and missing-price semantics."""
     known = not group["no_selection"] and (not group["missing"] or group["amount_brl"])
     share = ""
@@ -70,6 +70,10 @@ def _bar(view, group):
                    + axis + f'<span style="position:absolute;left:{left:.5f}%;width:{width:.5f}%;height:100%;background:{color}"></span></div>')
 
 
+# Compatibility for existing consumers of the original helper.
+_bar = expense_bar
+
+
 def _row_description(report, plan, key, group, status):
     states = " · ".join(group["states"])
     if status.get("state") == "review":
@@ -87,11 +91,11 @@ def _row_description(report, plan, key, group, status):
         if key == "food":
             labels = {"groceries": "Supermercado", "dining": "Restaurantes"}
             descriptions = []
-            from financial_dashboard_model import _state
+            from financial_dashboard_model import row_state
             for row in group["rows"]:
                 if row["key"] in labels:
                     descriptions.append(labels[row["key"]] + ": " +
-                                        _state(row, report["price_state"]).lower())
+                                        row_state(row, report["price_state"]).lower())
             if descriptions:
                 detail = " · ".join(descriptions)
         return "Hipótese adotada" + qualifier, detail
@@ -129,7 +133,7 @@ def _row_markup(report, plan, view, group, status, reference_view):
     key = group["key"]
     title = ACTIONS.get(key, (group["label"], ""))[0]
     state, detail = _row_description(report, plan, key, group, status)
-    share, bar = _bar(view, group)
+    share, bar = expense_bar(view, group)
     tone = "review" if status.get("state") == "review" else "adopted" if status.get("state") == "adopted" else "neutral"
     prior = (reference_view or {}).get("by_key", {}).get(key)
     notes = []
