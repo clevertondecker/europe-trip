@@ -27,7 +27,9 @@ def _select_direction(direction,day):
             continue
         try:
             parse_iso_date(ref["checked_at"])
-            amount(ref["couple_eur"],strictly_positive=True)
+            if ref.get("currency","EUR") not in ("EUR","CHF"):
+                continue
+            amount(ref.get("couple_amount",ref.get("couple_eur")),strictly_positive=True)
             if ref.get("observed_date"):
                 date.fromisoformat(ref["observed_date"])
         except (ValueError,KeyError,TypeError):
@@ -51,7 +53,7 @@ def _select_direction(direction,day):
     # can be equivalent across dates. Differences in price, brand, station
     # or class cannot be resolved by cheapest/newest.
     def signature(ref):
-        return (ref["couple_eur"],ref.get("brand"),ref.get("fare_class"),
+        return (ref.get("currency","EUR"),ref.get("couple_amount",ref.get("couple_eur")),ref.get("brand"),ref.get("fare_class"),
                 ref.get("origin_station"),ref.get("destination_station"),
                 ref.get("source_scope"),ref.get("eligibility_verified"),
                 # Ignore dates, not contractual wording. A same-price offer
@@ -59,7 +61,7 @@ def _select_direction(direction,day):
                 re.sub(r"\b\d{1,4}[/-]\d{1,2}(?:[/-]\d{1,4})?\b","DATE",
                        " ".join((ref.get("conditions") or "").casefold().split())))
     if len({signature(r) for r in valid})!=1:
-        alternatives="; ".join(f'{r["couple_eur"]} EUR/casal · {r.get("observed_date") or "histórico"} · {r["source_url"]}'
+        alternatives="; ".join(f'{r.get("couple_amount",r.get("couple_eur"))} {r.get("currency","EUR")}/casal · {r.get("observed_date") or "histórico"} · {r["source_url"]}'
                                for r in valid)
         return None,"Alternativas direcionais não equivalentes; "+alternatives
     chosen=sorted(valid,key=lambda r:(r["checked_at"],r.get("observed_date") or "",r["source_url"]),reverse=True)[0]
@@ -166,7 +168,7 @@ def _direction_days(visit,signature,base):
     return (dates[0],dates[-1]) if dates else (None,None)
 
 
-def resolve_researched_outings(plan,by_destination,references,adopted,catalog,evidence,groups=None):
+def resolve_researched_outings(plan,by_destination,references,adopted,catalog,evidence,groups=None,*,shared_destinations=()):
     overrides={}
     supplements={}
     decisions={}
@@ -174,7 +176,7 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
     for dest,selected in by_destination.items():
         visit=visits[dest]
         current=references.get(dest) or {}
-        grouped=(grouped_journey(plan,dest,groups) or visit["kind"]=="grouping_unresolved"
+        grouped=(dest in shared_destinations or grouped_journey(plan,dest,groups) or visit["kind"]=="grouping_unresolved"
                  or current.get("kind")=="grouping_unresolved")
         base=outing_destination_id(plan["base_city"])
         local=base==dest
@@ -230,3 +232,165 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
                          "hotel_reference_id":supplement["hotel"]["id"] if supplement["hotel"] else None,
                          "contextual_references":supplement["contextual_references"]}
     return overrides,supplements,decisions
+
+
+def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_records=None,lookup=None):
+    """Selections only: shared occurrences belong to the UX48 group.
+
+    Dates are intentionally conservative. An editorial weekend without exact
+    visit dates is not a dated itinerary. Unknown legs remain pending even
+    when a compatible reference exists. No new persistent decisions.
+    """
+    from ux48_weekend_groups_model import group_strategy_legs,validate_strategy,validate_groups,_trip_days
+    from log01d_fare_planning_model import directed_fare_references
+    if not groups or groups.get("plan_id")!=plan["plan_id"]:
+        return {},{},{}
+    window=housing_window(plan)
+    base=outing_destination_id(plan["base_city"])
+    output={}
+    used=set()
+    pairs=set()
+    adopted={}
+    fare_records=fare_records or {}
+    for group in groups["groups"]:
+        strategy,location=validate_strategy(group)
+        if strategy=="undefined":
+            continue
+        ids=tuple(outing_destination_id(d) for d in group["destinations"])
+        if not set(ids)<=set(by_destination) or used.intersection(ids) or group["id"] in output:
+            raise ValueError("Escopo de viagem agrupada incompatível")
+        used.update(ids)
+        dates={d:tuple(sorted(day for day,value in plan.get("assignments",{}).items()
+                             if outing_destination_id(value)==d)) for d in ids}
+        start=group["start_date"]
+        nights=group["nights"]
+        scope={"strategy":strategy,"base_city":group["base_city"],"destinations":ids,
+               "start_date":start,"nights":nights,"overnight_location_id":location,
+               "dates":tuple((d,dates[d]) for d in ids)}
+        detail={"name":group["name"],"scope":scope,"legs":[],"hotel":None,"pending":[]}
+        output[group["id"]]=detail
+        compatible=True
+        try:
+            validate_groups({**groups,"groups":[group],"rest_weekends":[]},plan,catalog,check_checkout=True)
+            if group["base_city"]!=plan["base_city"] or not start:
+                raise ValueError("base ou data ainda incompatível")
+        except (ValueError,TypeError,KeyError):
+            compatible=False
+            detail["pending"].append("Base ou janela da viagem agrupada a revisar.")
+        end=_trip_days(start,nights)[-1] if compatible else None
+        if compatible and strategy=="continuous":
+            # A single night location covers the whole external stay. Visits
+            # before/after it must not contradict the declared order/window.
+            dated=[(i,day) for i,d in enumerate(ids) for day in dates[d]]
+            if any(i<j and day>other for i,day in dated for j,other in dated):
+                compatible=False
+                detail["pending"].append("Ordem do percurso contradiz as datas escolhidas.")
+            if nights and location is not None:
+                pivot=ids.index(location)
+                if any((i<pivot and day!=start) or (i>pivot and day!=end) for i,day in dated):
+                    compatible=False
+                    detail["pending"].append("Datas não demonstram todas as noites no local escolhido.")
+            if not nights and len({day for _,day in dated})>1:
+                compatible=False
+                detail["pending"].append("Percurso contínuo sem noite externa deve caber em um único dia.")
+        topology=group_strategy_legs(group)
+        for i,(origin,dest,role) in enumerate(topology):
+            day=None
+            if compatible:
+                if strategy=="independent":
+                    visit=dest if role=="entry" else origin
+                    if len(dates[visit])==1:
+                        day=dates[visit][0]
+                elif strategy=="temporary_base":
+                    if i==0:
+                        day=start
+                    elif i==len(topology)-1:
+                        day=end
+                    else:
+                        visit=dest if role=="entry" else origin
+                        if len(dates[visit])==1:
+                            day=dates[visit][0]
+                elif nights:
+                    if i==0:
+                        day=start
+                    elif i==len(topology)-1:
+                        day=end
+                    # Internal day not proven by two adjacent visits.
+                else:
+                    assigned={day for values in dates.values() for day in values}
+                    if len(assigned)==1:
+                        day=next(iter(assigned))
+            leg={"origin_id":origin,"destination_id":dest,"role":role,"day":day,
+                 "sequence":i,"reference":None,"reason":None}
+            if not compatible or not day:
+                leg["reason"]="Data ou sequência ainda não demonstrada."
+            elif origin==dest:
+                leg["reason"]="Trecho local; transporte urbano a verificar."
+            else:
+                pairs.add((origin,dest))
+            detail["legs"].append(leg)
+        if nights:
+            if compatible and location is not None:
+                candidates=[]
+                for ref in planning_references_for_destination(location,evidence):
+                    if ref["category"]!="extra_hotel":
+                        continue
+                    # Reuse the exact same seasonal qualification and unit.
+                    scoped=_hotel_context(ref,{"kind":"hypothetical_one_visit","dates":[]},
+                                          ((location,),base,group["period"],start,nights),base,location)
+                    if (scoped and scoped["planned_nights"]==nights and
+                            re.match(r"\\d{2}/\\d{2}[–-]\\d{2}/\\d{2}",ref["validity_period"])):
+                        candidates.append(scoped)
+                if len(candidates)==1:
+                    ref=candidates[0]
+                    detail["hotel"]={**ref,"planning_unit_amount":float(
+                        (amount(ref["couple_unit_min"])+amount(ref["couple_unit_max"]))/2),
+                        "quantity":nights,"included_in_budget":True,
+                        "scope_note":"Hipótese sazonal do mesmo quarto para dois; preço e disponibilidade de 2027 pendentes."}
+            if detail["hotel"] is None:
+                detail["pending"].append(f"{nights} noite(s) externas sem preço ou local compatível.")
+            else:
+                detail["pending"].append("Pernoite indicativo; confirmar condições e disponibilidade.")
+    try:
+        references=(lookup or directed_fare_references)(pairs) if pairs else {}
+    except (ValueError,OSError,KeyError,TypeError):
+        references={}
+    for gid,detail in output.items():
+        scope=detail["scope"]
+        for leg in detail["legs"]:
+            if leg["reason"] is None:
+                pair=(leg["origin_id"],leg["destination_id"])
+                direction=references.get(pair)
+                # Preserve previously adopted independent leg if its old
+                # date, base, window, destination and exact reference agree.
+                chosen=None
+                if scope["strategy"]=="independent":
+                    dest=pair[1] if leg["role"]=="entry" else pair[0]
+                    direction_name="outbound" if leg["role"]=="entry" else "inbound"
+                    saved=fare_records.get(dest) or {}
+                    old=saved.get("scope") or ()
+                    choice=(saved.get("choices") or {}).get(direction_name)
+                    if (len(old)==6 and old[0]==plan["base_city"] and old[1]==window
+                            and old[2]==dest and old[3]=="dated_day" and list(old[4])==[leg["day"]]
+                            and choice is not None):
+                        for ref in (direction or {}).get("references",[]):
+                            if (ref.get("currency")=="EUR" and
+                                    {k:v for k,v in ref.items() if k not in
+                                     ("currency","couple_amount","origin_id","destination_id")}==choice):
+                                chosen={**ref,"decision_origin":"adopted",
+                                        "selection_reason":"Escolha anterior compatível com bate-volta datado."}
+                                adopted.setdefault(dest,set()).add(direction_name)
+                                break
+                if chosen is None:
+                    chosen,reason=_select_direction(direction,leg["day"])
+                else:
+                    reason=chosen["selection_reason"]
+                leg["reference"]=chosen
+                leg["reason"]=reason
+            if leg["reference"] is None:
+                detail["pending"].append(f'{leg["origin_id"]} → {leg["destination_id"]}: {leg["reason"]}')
+    # Only mark an old per-destination decision adopted if every selected
+    # direction survived; otherwise retain explicit review status.
+    statuses={dest:"adopted" if dirs=={k for k,v in fare_records[dest]["choices"].items() if v is not None}
+              else "review" for dest,dirs in adopted.items()}
+    return output,used,statuses

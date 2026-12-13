@@ -180,6 +180,8 @@ def outing_hypothesis_scope(identity, plan, report):
         # Invalidate on a changed comparable baseline, alternative or calendar,
         # not on group titles, notes or unrelated itinerary edits.
         payload.append([dining_context,lunch_baseline_context(report)])
+    if report.get("group_details"):
+        payload.append([(gid,d["scope"],d["legs"],d["hotel"]) for gid,d in sorted(report["group_details"].items())])
     return sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:24]
 
 
@@ -242,11 +244,15 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
                           "Referências direcionais indisponíveis; referências históricas mantidas.")
         overrides, fare_status = resolve_fares(plan, costs["destination_ids"], references, fare_adoptions, groups)
         if use_researched_outings:
-            from outing_financial_projection import resolve_researched_outings
+            from outing_financial_projection import resolve_researched_outings,resolve_grouped_outings
+            shared,shared_destinations,shared_status=resolve_grouped_outings(
+                plan,costs["by_destination"],catalog,supplementary,groups,fare_records=fare_adoptions)
+            fare_status.update(shared_status)
             overrides,supplements,researched_decisions=resolve_researched_outings(
-                plan,costs["by_destination"],references,overrides,catalog,supplementary,groups)
+                plan,costs["by_destination"],references,overrides,catalog,supplementary,groups,
+                shared_destinations=shared_destinations)
             costs=planned_outing_costs(plan,catalog,routes,fare_overrides=overrides,
-                                       researched_supplements=supplements)
+                                       researched_supplements=supplements,grouped_components=shared)
             available=costs.get("available",True)
         elif overrides:
             costs = planned_outing_costs(plan, catalog, routes, fare_overrides=overrides)
@@ -365,8 +371,22 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
                 "Alimentação: FIN09A já cobre consumo na temporada; somente diferencial de ocasião comparável, ainda pendente"),
         }
         previous_brl = cumulative_brl
+    group_details={}
+    for gid,detail in sorted(costs.get("group_details",{}).items()):
+        rows=[{**row} for row in detail["breakdown"]]
+        for row in rows:
+            before=_nonnegative_cents(convert_known_brl(cumulative,eur_fx,chf_fx))
+            cumulative[row["currency"]]+=amount(row["known_eur"])
+            after=_nonnegative_cents(convert_known_brl(cumulative,eur_fx,chf_fx))
+            row.update(fx=eur_fx if row["currency"]=="EUR" else chf_fx,
+                       amount_brl=float(after-before),rounding_basis="cumulative_cent_allocation")
+            enriched_breakdown.append(row)
+        cumulative_brl=_nonnegative_cents(convert_known_brl(cumulative,eur_fx,chf_fx))
+        group_details[gid]={**detail,"breakdown":tuple(rows),
+                            "known_brl":cumulative_brl-previous_brl if rows else None}
+        previous_brl=cumulative_brl
     if available and previous_brl != known_brl:
-        raise ValueError("Composição dos passeios por destino não reconciliada")
+        raise ValueError("Composição dos passeios por destino/grupo não reconciliada")
     for dest in ids:
         if grouped_journey(plan, dest, groups) or (use_researched_outings and researched_decisions.get(dest,{}).get("grouping_unresolved")):
             missing.append("Percurso e custo agrupados a revisar: " + names[dest])
@@ -397,7 +417,8 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
                     "unknown" if ids else "not_applicable","coverage":"partial" if costs.get("breakdown") else "unknown" if ids else "not_applicable",
                     "historical_reference_brl":outing_rows[0]["original_brl"],
                     "origin":"Referências fundamentadas" if costs.get("breakdown") else "A pesquisar" if ids else "Não selecionado",
-                    "detail":"Ida/retorno independentes; escolhas válidas preservadas. Sem retorno presumido ou provisão sobreposta.",
+                    "detail":("Trechos compartilhados por grupo e ingressos por destino; sem provisão sobreposta." if group_details else
+                              "Ida/retorno independentes; escolhas válidas preservadas. Sem retorno presumido ou provisão sobreposta."),
                     "provenance":tuple(enriched_breakdown)})
             else:
                 ledger.append({**outing_rows[0], "label": "Passeios europeus selecionados",
@@ -456,6 +477,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         "destination_names": tuple(names[dest] for dest in ids),
         "basket": basket,
         "destination_details": destination_details,
+        "group_details": group_details,
         "free_visits": free_visits,
         "price_state": price_state,
         "rows": ledger,

@@ -410,7 +410,8 @@ def attraction_cost(ticket: dict, people: int = 2) -> float | None:
 def package_cost(attractions: dict, routes: dict, base: str,
                  chosen_attraction_ids: list[str], travelers: int = 2, *,
                  planned_destination_ids: list[str] | None = None,
-                 reference_resolver=None, fare_overrides=None, researched_supplements=None) -> dict:
+                 reference_resolver=None, fare_overrides=None, researched_supplements=None,
+                 grouped_components=None) -> dict:
     """One intercity estimate per destination, never per attraction.
 
     Optional explicit LOG01D directional hypotheses replace the legacy return
@@ -442,6 +443,13 @@ def package_cost(attractions: dict, routes: dict, base: str,
     details = {}
     fare_overrides = fare_overrides or {}
     researched_supplements=researched_supplements or {}
+    grouped_components=grouped_components or {}
+    shared=set()
+    for gid,detail in grouped_components.items():
+        ids=set(detail["scope"]["destinations"])
+        if not ids<=set(grouped) or shared.intersection(ids) or travelers!=2:
+            raise ValueError("Grupo fora da cesta ou sobreposto")
+        shared.update(ids)
     if set(researched_supplements)-set(grouped) or (researched_supplements and travelers!=2):
         raise ValueError("Complementos fora da cesta ou quantidade de viajantes")
     if set(fare_overrides) - set(grouped) or (fare_overrides and travelers != 2):
@@ -455,6 +463,9 @@ def package_cost(attractions: dict, routes: dict, base: str,
             route = None  # Newly researched city: no historical rail fare.
         if canonical_destination_id(base) == canonical_destination_id(dest):
             missing.append(f"Transporte urbano em {dest}")
+        elif dest in shared:
+            # Intercity cost is owned by the group, not this destination.
+            pass
         elif dest in fare_overrides:
             # Producer receives already scoped reference selections for two,
             # one per direction; do not multiply by travelers or double a leg.
@@ -541,6 +552,8 @@ def package_cost(attractions: dict, routes: dict, base: str,
                 raise ValueError("Transporte complementar sem necessidade/quantidade demonstrada")
             add_documented(ref,"local_transport",None,"Transporte público doméstico: "+dest)
         hotel=supplement.get("hotel")
+        if hotel is not None and dest in shared:
+            raise ValueError("Pernoite compartilhado não pode pertencer também a um destino")
         if hotel is not None:
             from money_units import amount
             if (hotel.get("category")!="extra_hotel" or hotel.get("unit")!="room_night"
@@ -570,11 +583,61 @@ def package_cost(attractions: dict, routes: dict, base: str,
                          "pending": sorted(set(missing[start[1]:])),
                          "conditional": sorted(set(conditional[start[2]:])),
                          "attraction_ids": [a["id"] for a in items]}
+    group_details={}
+    for gid,detail in grouped_components.items():
+        start=len(breakdown)
+        scope=detail["scope"]
+        from money_units import amount
+        for index,leg in enumerate(detail["legs"]):
+            ref=leg["reference"]
+            if ref is None:
+                continue
+            if (leg["sequence"]!=index or leg["origin_id"]==leg["destination_id"]
+                    or not leg["day"] or ref["currency"] not in amounts
+                    or (ref["origin_id"],ref["destination_id"])!=(leg["origin_id"],leg["destination_id"])
+                    or ref.get("decision_origin") not in ("automatic","adopted")
+                    or not is_https_url(ref.get("source_url"))):
+                raise ValueError("Tarifa compartilhada sem escopo compatível")
+            price=float(amount(ref["couple_amount"],strictly_positive=True))
+            amounts[ref["currency"]]+=price
+            breakdown.append({"item":f'Transporte: {leg["origin_id"]} → {leg["destination_id"]}',
+                "currency":ref["currency"],"known_eur":price,"condition":ref["selection_reason"],
+                "group_id":gid,"occurrence_id":f"{gid}:leg:{index}","kind":"rail_direction",
+                "origin_id":leg["origin_id"],"arrival_id":leg["destination_id"],"day":leg["day"],
+                "source_url":ref["source_url"],"checked_at":ref["checked_at"],"observed_date":ref.get("observed_date"),
+                "reference":ref,"decision_origin":ref["decision_origin"],"travelers":travelers,
+                "unit":"couple_oneway","quantity":1,"coverage":"partial","evidence_kind":"estimate"})
+        hotel=detail["hotel"]
+        if hotel is not None:
+            if (hotel["destination_id"]!=scope["overnight_location_id"] or hotel["currency"] not in amounts
+                    or hotel["category"]!="extra_hotel" or hotel["unit"]!="room_night"
+                    or hotel.get("included_in_budget") is not True
+                    or not is_https_url(hotel.get("source_url")) or type(hotel["quantity"]) is not int
+                    or hotel["quantity"]!=scope["nights"] or hotel["quantity"]!=hotel["planned_nights"]
+                    or hotel["quantity"]<=0):
+                raise ValueError("Pernoite compartilhado incompatível")
+            parse_iso_date(hotel["verified_at"])
+            low,high,mid=(amount(hotel[key],strictly_positive=True) for key in
+                          ("couple_unit_min","couple_unit_max","planning_unit_amount"))
+            if high<low or mid!=(low+high)/2:
+                raise ValueError("Faixa de hotel compartilhado incompatível")
+            price=float(mid*hotel["quantity"])
+            amounts[hotel["currency"]]+=price
+            breakdown.append({"item":"Pernoite externo: "+hotel["destination_id"],
+                "currency":hotel["currency"],"known_eur":price,"condition":hotel["scope_note"],
+                "group_id":gid,"occurrence_id":gid+":hotel","overnight_location_id":hotel["destination_id"],
+                "kind":"extra_hotel","travelers":travelers,"source_url":hotel["source_url"],
+                "checked_at":hotel["verified_at"],"reference":hotel,"decision_origin":"automatic",
+                "evidence_kind":"estimate","coverage":"partial","unit":"room_night","quantity":hotel["quantity"],
+                "documented_free":False})
+        pending=tuple(detail["pending"])
+        missing.extend(pending)
+        group_details[gid]={**detail,"breakdown":breakdown[start:],"pending":pending}
     return {"known_by_currency":{k:round(v,2) for k,v in amounts.items()},
             "missing":sorted(set(missing)),
             "conditional":sorted(set(conditional)),
             "by_destination":{k:[a["id"] for a in v] for k,v in grouped.items()},
-            "breakdown":breakdown, "destination_details":details,
+            "breakdown":breakdown, "destination_details":details,"group_details":group_details,
             "complete":not missing and bool(grouped),
             "selected_count":len(chosen_attraction_ids)}
 

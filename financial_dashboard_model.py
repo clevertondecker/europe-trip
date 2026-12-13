@@ -225,8 +225,8 @@ def _outing_hotel_band(report, row):
         if (row.get("decision_origin")!="automatic" or row.get("amount_brl") is None
                 or sum((amount(e["amount_brl"]) for e in entries),ZERO)!=amount(row["amount_brl"])):
             raise ValueError("Pernoites não reconciliados")
-        ids=[(e["destination_id"],e["reference"]["id"]) for e in hotels]
-        if len({dest for dest,_ in ids})!=len(ids):
+        ids=[("group",e["group_id"]) if e.get("group_id") else ("destination",e["destination_id"]) for e in hotels]
+        if len(set(ids))!=len(ids):
             raise ValueError("Pernoites duplicados por destino")
     except (ValueError,KeyError,TypeError,ArithmeticError):
         return down,up,("Passeios: pernoites sem reconciliação única; dispersão não quantificada.",)
@@ -235,7 +235,8 @@ def _outing_hotel_band(report, row):
         try:
             if (entry.get("decision_origin")!="automatic" or ref.get("included_in_budget") is not True
                     or entry["unit"]!="room_night" or ref["unit"]!="room_night"
-                    or ref["currency"]!=entry["currency"] or ref["destination_id"]!=entry["destination_id"]
+                    or ref["currency"]!=entry["currency"] or ref["destination_id"]!=(
+                        entry["overnight_location_id"] if entry.get("group_id") else entry["destination_id"])
                     or type(entry["quantity"]) is not int or entry["quantity"]<=0
                     or entry["quantity"]!=ref["planned_nights"]
                     or entry["quantity"]!=ref["quantity"]):
@@ -253,7 +254,7 @@ def _outing_hotel_band(report, row):
             up+=_cents((high-mid)*qty*fx)
         except (ValueError,KeyError,TypeError,AttributeError,ArithmeticError):
             issues.append("Passeios: faixa de pernoite incompatível; alta não quantificada para "+
-                          str(entry.get("destination_id","destino desconhecido"))+".")
+                          str(entry.get("overnight_location_id",entry.get("destination_id","destino desconhecido")))+".")
     return down,up,tuple(issues)
 
 

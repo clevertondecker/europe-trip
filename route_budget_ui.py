@@ -290,6 +290,24 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 st.dataframe([{"Item": r["item"], "Moeda": r["currency"],
                                "Valor de referência": r["known_eur"], "Condição": r["condition"]}
                               for r in report["breakdown"]], hide_index=True, width="stretch")
+            if report.get("group_details"):
+                from ux48_weekend_groups_model import STRATEGY_LABELS
+                st.markdown("**Despesas compartilhadas por viagem**")
+                for gid,group in report["group_details"].items():
+                    st.markdown("**"+group["name"]+"** · "+STRATEGY_LABELS[group["scope"]["strategy"]])
+                    st.caption("Subtotal compartilhado: "+(money_brl(group["known_brl"]) if group["known_brl"] is not None else "A pesquisar")+
+                               " · Ingressos continuam nos respectivos destinos.")
+                    by_occurrence={row["occurrence_id"]:row for row in group["breakdown"]}
+                    st.dataframe([{"Trecho":leg["origin_id"]+" → "+leg["destination_id"],
+                                   "Dia":leg["day"] or "A definir",
+                                   "Valor":money_brl(by_occurrence[f'{gid}:leg:{leg["sequence"]}']["amount_brl"])
+                                           if f'{gid}:leg:{leg["sequence"]}' in by_occurrence else "A pesquisar",
+                                   "Condição":leg["reason"]} for leg in group["legs"]],hide_index=True,width="stretch")
+                    for row in group["breakdown"]:
+                        if row["kind"]=="extra_hotel":
+                            st.caption(f'{row["quantity"]} noite(s) · {row["overnight_location_id"]} · '+money_brl(row["amount_brl"]))
+                    for pending in group["pending"]:
+                        st.caption("• "+pending)
             if report.get("destination_details"):
                 st.dataframe([{"Destino":d["name"],"Parcelas consideradas":money_brl(d["known_brl"]) if d["known_brl"] is not None else "A pesquisar",
                                "Atividades selecionadas":len(d["attraction_ids"]),
