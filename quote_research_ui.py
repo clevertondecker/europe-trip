@@ -88,6 +88,13 @@ def read_current_private_quotes():
         return None
 
 
+def projection_quote_collection(records):
+    """Only active saved pointers justify a private read on a financial screen."""
+    if not any(not rec.get("invalidated") for rec in (records or {}).get("private_quotes",[])):
+        return None
+    return read_current_private_quotes()
+
+
 def private_quote_collection(*,key,auto_load=False):
     """One authenticated session collection, shared by details and FIN02."""
     store=_store()
