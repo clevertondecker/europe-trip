@@ -20,18 +20,18 @@ LIMIT=60
 MAX_BYTES=350_000
 
 
-def _money(value:str)->Decimal:
+def _money(value:str, *, allow_zero=False)->Decimal:
     if not isinstance(value,str) or not value or len(value)>24:
         raise ValueError("Valor deve ser decimal em texto")
     try:amount=Decimal(value)
     except (InvalidOperation,ValueError) as exc:
         raise ValueError("Valor monetário inválido") from exc
-    if not amount.is_finite() or amount<=0 or amount>Decimal("10000000"):
+    if not amount.is_finite() or amount<0 or (amount==0 and not allow_zero) or amount>Decimal("10000000"):
         raise ValueError("Valor fora dos limites")
     return amount
 
 
-def normalize_input_amount(value: str) -> str:
+def normalize_input_amount(value: str, *, allow_zero=False) -> str:
     """Accept pt-BR input without changing the persisted Decimal contract."""
     if not isinstance(value, str):
         raise ValueError("Informe um valor monetário")
@@ -42,7 +42,7 @@ def normalize_input_amount(value: str) -> str:
         value = value.replace(".", "").replace(",", ".")
     elif not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value):
         raise ValueError("Valor inválido; use 2.850,00 ou 2850.00")
-    return format(_money(value), "f")
+    return format(_money(value, allow_zero=allow_zero), "f")
 
 
 def _day(value):
@@ -51,11 +51,58 @@ def _day(value):
     return date.fromisoformat(value)
 
 
+def _service_id(value):
+    return isinstance(value,str) and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,79}",value) is not None
+
+
+def _validate_binding(quote):
+    """Only one explicitly dated ticket or independent rail direction.
+
+    A binding identifies the researched service, not an active adoption.
+    Catalog membership and actual itinerary compatibility are separate gates.
+    """
+    binding=quote["binding"]
+    category=quote["category"]
+    if not isinstance(binding,dict) or category not in ("ticket","intercity_train"):
+        raise ValueError("Vínculo de serviço não suportado")
+    common={"conditions"}
+    if category=="ticket":
+        if (set(binding)!=common|{"destination_id","attraction_id","documented_free"}
+                or not _service_id(binding["destination_id"])
+                or not _service_id(binding["attraction_id"])
+                or quote["city_id"]!=binding["destination_id"]
+                or type(binding["documented_free"]) is not bool
+                or quote["unit"] not in ("person","couple")):
+            raise ValueError("Identifique o ingresso específico e sua unidade")
+    else:
+        if (set(binding)!=common|{"origin_id","destination_id","direction","fare_class"}
+                or not _service_id(binding["origin_id"])
+                or not _service_id(binding["destination_id"])
+                or binding["origin_id"]==binding["destination_id"]
+                or binding["direction"] not in ("outbound","inbound")
+                or binding["fare_class"] not in ("first","second")
+                or quote["city_id"]!=binding["destination_id" if binding["direction"]=="outbound" else "origin_id"]
+                or quote["unit"] not in ("person_oneway","couple")):
+            raise ValueError("Identifique uma direção ferroviária independente")
+    conditions=binding["conditions"]
+    if not isinstance(conditions,str) or not 1<=len(conditions.strip())<=700:
+        raise ValueError("Informe condições materiais do serviço")
+    if not quote["source_url"]:
+        raise ValueError("Cotação vinculada exige fonte")
+    if (quote["travelers"]!=2 or quote["quantity"]!=(1 if quote["unit"]=="couple" else 2)
+            or not quote["start_date"] or quote["start_date"]!=quote["end_date"]):
+        raise ValueError("Informe ocorrência de um dia e unidades para dois viajantes")
+    free=category=="ticket" and binding["documented_free"]
+    amount=_money(quote["amount"],allow_zero=free)
+    if free and amount!=0:
+        raise ValueError("Gratuidade documentada exige valor zero")
+
+
 def validate_quote(quote:dict)->dict:
     required={"id","plan_id","name","category","city_id","amount","currency","unit",
               "quantity","travelers","start_date","end_date","source_url",
               "researched_at","notes","favorite"}
-    if not isinstance(quote,dict) or set(quote)!=required:
+    if not isinstance(quote,dict) or not required<=set(quote) or set(quote)-required-{"binding"}:
         raise ValueError("Formato da cotação inválido")
     try:
         ident=UUID(quote["id"])
@@ -73,13 +120,14 @@ def validate_quote(quote:dict)->dict:
     if city is not None and (not isinstance(city,str) or len(city)>80 or
                             not city.replace("_","").replace("-","").isalnum()):
         raise ValueError("Cidade inválida")
-    _money(quote["amount"])
+    if "binding" not in quote:
+        _money(quote["amount"])
     if type(quote["quantity"]) is not int or not 1<=quote["quantity"]<=120:
         raise ValueError("Quantidade inválida")
     if type(quote["travelers"]) is not int or not 1<=quote["travelers"]<=10:
         raise ValueError("Viajantes inválidos")
     start,end=_day(quote["start_date"]),_day(quote["end_date"])
-    if (start is None)!=(end is None) or (start and end<=start):
+    if (start is None)!=(end is None) or (start and (end<start or (end==start and "binding" not in quote))):
         raise ValueError("Período inválido; fim deve ser posterior ao início")
     if (quote["category"]=="housing" and quote["unit"]=="stay" and start is None):
         raise ValueError("Estadia completa exige período")
@@ -94,6 +142,8 @@ def validate_quote(quote:dict)->dict:
         raise ValueError("Observações inválidas")
     if type(quote["favorite"]) is not bool:
         raise ValueError("Favorito inválido")
+    if "binding" in quote:
+        _validate_binding(quote)
     return deepcopy(quote)
 
 
@@ -101,12 +151,14 @@ def new_quote(plan_id:str,name:str,category:str,amount:str,currency:str,unit:str
               *,city_id:str|None=None,quantity:int=1,travelers:int=2,
               start_date:str|None=None,end_date:str|None=None,
               source_url:str|None=None,notes:str="",favorite:bool=False,
-              researched_at:str|None=None)->dict:
+              researched_at:str|None=None,binding:dict|None=None)->dict:
     raw={"id":str(uuid4()),"plan_id":plan_id,"name":name,"category":category,
          "city_id":city_id,"amount":amount,"currency":currency,"unit":unit,
          "quantity":quantity,"travelers":travelers,"start_date":start_date,
          "end_date":end_date,"source_url":source_url,"researched_at":researched_at or date.today().isoformat(),
          "notes":notes,"favorite":favorite}
+    if binding is not None:
+        raw["binding"]=binding
     return validate_quote(raw)
 
 
@@ -182,17 +234,16 @@ def comparable_quotes(a:dict,b:dict)->bool:
         except ValueError:
             return False
         return True
-    # Legacy non-housing records have no structured service identity,
-    # direction or commercial conditions. Same city is not equivalence.
-    # FIN12A A3 may admit only explicitly bound, compatible references.
-    return False
+    # Contextual legacy records remain incomparable. Only exact explicit
+    # service identity and commercial conditions permit arithmetic.
+    return "binding" in a and "binding" in b and a["binding"]==b["binding"]
 
 
 def quote_difference(a:dict,b:dict)->Decimal|None:
     if not comparable_quotes(a,b):return None
     if a["category"]=="housing":
         return (housing_quote_amount(b)-housing_quote_amount(a)).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
-    return (_money(b["amount"])-_money(a["amount"]))*a["quantity"]
+    return ((_money(b["amount"],allow_zero=True)-_money(a["amount"],allow_zero=True))*a["quantity"]).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
 
 
 def housing_quote_amount(quote, *, charged_months=None):
