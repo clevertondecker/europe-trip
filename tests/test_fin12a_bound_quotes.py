@@ -131,3 +131,45 @@ class Fin12BoundQuoteTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 reviewed_bound_quote(candidate, plan, catalog, saved["id"],
                                      saved["binding_revision"])
+
+    def test_canonical_projection_replaces_only_selected_ticket_and_direction(self):
+        from data_model import load_data
+        from tests.test_fin08_reserve_replay import fixture
+        from route_budget_model import grounded_itinerary_projection
+        plan=fixture()
+        plan["assignments"]={"2027-10-09":"basel"}
+        ticket=self.quote(plan_id=plan["plan_id"])
+        rail=self.quote(plan_id=plan["plan_id"],category="intercity_train",
+                        unit="person_oneway",amount="31.25",
+                        binding={**self.rail_binding,"origin_id":plan["base_city"]})
+        collection=upsert_quote(upsert_quote(empty_collection(),ticket),rail)
+        choices=[(q["id"],q["binding_revision"]) for q in collection["quotes"]]
+        before=deepcopy((plan,collection))
+        data=load_data()
+        automatic=grounded_itinerary_projection(data,False,plan)
+        reviewed=grounded_itinerary_projection(data,False,plan,
+            private_quote_collection=collection,private_quote_choices=choices)
+        rows=reviewed["destination_details"]["basel"]["breakdown"]
+        admissions=[r for r in rows if r.get("attraction_id")=="basel_munster"
+                    and r.get("kind")=="admission"]
+        outbound=[r for r in rows if r.get("direction")=="outbound"
+                  and r.get("kind")=="rail_direction"]
+        self.assertEqual(len(admissions),1)
+        self.assertEqual(len(outbound),1)
+        self.assertEqual(admissions[0]["known_eur"],25)
+        self.assertEqual(outbound[0]["known_eur"],62.5)
+        self.assertEqual(admissions[0]["decision_origin"],"adopted")
+        self.assertEqual(outbound[0]["currency"],"CHF")
+        original=automatic["destination_details"]["basel"]["breakdown"]
+        def unaffected(items):
+            return [r for r in items if r.get("attraction_id")!="basel_munster"
+                    and r.get("direction")!="outbound"]
+        # Cent allocation can shift due to currency rounding; native amounts
+        # and occurrence identity must not change for independent expenses.
+        def native(items):
+            return [(r["item"],r["currency"],r["known_eur"]) for r in unaffected(items)]
+        self.assertEqual(native(rows),native(original))
+        self.assertEqual((plan,collection),before)
+        with self.assertRaises(ValueError):
+            grounded_itinerary_projection(data,False,plan,
+                private_quote_collection=collection,private_quote_choices=choices+choices)
