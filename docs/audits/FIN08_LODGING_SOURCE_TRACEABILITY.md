@@ -30,3 +30,16 @@ Aceitar como valor cotado somente oferta individual para duas pessoas, datas de 
 
 ## Alteração e próximos critérios
 Correção de evidência Mamma Rosa e ressalvas documentais nas cinco fontes mensais; testes de identidade dos 11 candidatos FIN08 e regressão de candidato sem preço. Nenhuma mudança em política de orçamento, peso, cidade, plano ou adoção. Não promover automaticamente tarifa publicada a real. Próxima evidência necessária: capturar propostas datadas no motor interativo, guardar via contrato DATA26A/FIN02; Itália usar os mesmos contratos de proveniência/adoção FIN03B, sem novo motor e sem impor alvo de R$70 mil. Testar CI e review.
+
+## Evidência complementar enviada pelo mantenedor — Airbnb, Colmar, outubro de 2027
+
+Captura de resultados enviada na conversa: 01/10/2027 a 31/10/2027 (30 noites), **1 hóspede**, moeda exibida BRL, busca por área do mapa. 520 acomodações na área (não 520 imóveis privativos compatíveis em Colmar). Dois cartões individualizados por título, sem URL/ID estável disponível na captura:
+
+| Anúncio conforme captura | Preço mensal exibido após desconto | Preço anterior riscado | Avaliação |
+|---|---:|---:|---|
+| Logement tout confort centre ville - garage | R$ 7.901 | R$ 9.734 | 4,83 (6) |
+| Location/Gite chaleureux de tourisme Colmar | R$ 10.264 | R$ 20.386 | 4,9 (59) |
+
+Ambos rotulados Apartamento · Colmar, um quarto e desconto mensal. Não presumir preço para casal, exclusividade integral, cozinha/banheiro exclusivos, condições de trabalho, composição de taxas, disponibilidade no checkout ou elegibilidade para 49 noites. Valores do mapa sem identidade/localidade inequívoca excluídos. Não copiar imagem, perfil ou outros dados pessoais ao repositório. Fonte: captura fornecida pelo usuário; não afirmar verificação externa.
+
+Aritmética de sensibilidade, **não cotação**: R$ 7.901 / 30 = R$ 263,37/noite e R$ 10.264 / 30 = R$ 342,13/noite; multiplicação por 49 noites produz R$ 12.905,0 e R$ 16.764,53, respectivamente (arredondamento). A planilha histórica contém R$ 9.650/55 dias e R$ 10.937/60 dias, cerca de R$ 175–182/dia na moeda original. Diferença relevante, sem inferir média de mercado nem confirmar custo final. Descontos mensais, sazonalidade e taxas não são lineares; não usar projeção no ledger. Não adicionar aos monthly_offers ou quotes sem identidade, duas pessoas, datas reais e decomposição/total. Próxima captura útil: pesquisa para dois adultos, espaço inteiro, datas reais; abrir anúncios, verificar total e condições, registrar URL e preço individual. Não alterar orçamento automaticamente.
