@@ -45,12 +45,20 @@ def compare_rent_transport(projection,rows,evidence,*,eur_fx,chf_fx):
         partial=(tuple(_cents(gap+x) for x in transport_brl)
                  if gap is not None and transport_brl is not None else None)
         cheaper=(a if gap<0 else b if gap>0 else None) if gap is not None else None
+        housing_range=None
+        if comparable_rent and ar.get("band_brl") and br.get("band_brl"):
+            housing_range=(_cents(ar["band_brl"]["economy"]-br["band_brl"]["conservative"]),
+                           _cents(ar["band_brl"]["conservative"]-br["band_brl"]["economy"]))
+        partial_range=(tuple(_cents(h+t) for h,t in zip(housing_range,transport_brl))
+                       if housing_range is not None and transport_brl is not None else None)
         pairs.append({"base_ids":[a,b],"rent_difference_brl":rent_gap,"housing_difference_brl":gap,"lower_rent_base":cheaper,
                       "break_even_extra_transport_brl":abs(gap) if cheaper else None,
                       "shared_destination_ids":list(p["destination_ids"]),
                       "omitted_destination_ids":list(p["omitted_destination_ids"]),
                       "common_transport_difference_brl":transport_brl,
-                      "partial_difference_brl":partial,
+                      "partial_difference_brl":partial,"housing_difference_range_brl":housing_range,
+                      "partial_stress_range_brl":partial_range,
+                      "housing_order_can_reverse":housing_range is not None and housing_range[0]<=0<=housing_range[1],
                       "all_destinations_paired":not p["omitted_destination_ids"] and bool(p["destination_ids"]),
                       "rent_scope_equivalent":False,"net_savings_brl":None,"winner":None})
     return {"cities":cities,"pairs":pairs,"destination_ids":list(window["destination_ids"]),

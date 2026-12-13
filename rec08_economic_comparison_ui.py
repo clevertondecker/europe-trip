@@ -353,6 +353,12 @@ def render_rent_transport_tradeoff(projection,names):
             if pair["common_transport_difference_brl"] is not None:
                 st.write(f'Diferença indicativa de transporte ({city_names[a]} menos {city_names[b]}): '
                          +interval(pair["common_transport_difference_brl"]))
+            if pair.get("housing_difference_range_brl") is not None:
+                st.caption("Faixa indicativa de diferença de moradia (A menos B): "+interval(pair["housing_difference_range_brl"])+
+                           (". A ordem pode se inverter com a escolha do imóvel." if pair.get("housing_order_can_reverse") else ". Faixas documentais limitadas; não comprovam vantagem."))
+            if pair.get("partial_stress_range_brl") is not None:
+                st.caption("Sensibilidade moradia + transporte comum: "+interval(pair["partial_stress_range_brl"])+
+                           ". Não é intervalo de economia líquida.")
             if pair["partial_difference_brl"] is not None:
                 st.caption("Diferença parcial moradia + destinos comuns (A menos B): "+
                            interval(pair["partial_difference_brl"])+

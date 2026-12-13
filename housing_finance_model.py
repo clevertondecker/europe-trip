@@ -783,7 +783,10 @@ def planning_housing_band(planning,window):
     replacement=None
     if alternatives:
         upper=sorted(a["expense_eur"] for a in alternatives)
-        stress=cents(D(median(upper)))
+        # Interior upper quartile, not the highest listing as a market price.
+        pos=D(len(upper)-1)*D("0.75")
+        lo=int(pos)
+        stress=cents(upper[lo]+(upper[min(lo+1,len(upper)-1)]-upper[lo])*(pos-lo))
         replacement={"expense_eur":stress,"count":len(alternatives),
                      "sources":[a["source_url"] for a in alternatives]}
         if stress>values["conservative"]["expense_eur"]:
