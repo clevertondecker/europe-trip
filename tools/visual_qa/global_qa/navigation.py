@@ -169,21 +169,33 @@ def verify_italy_simulation_edit(page):
     """Exercise the real expanded Italy editor without adopting the official budget."""
     main=page.get_by_test_id("stMain")
     section=main.locator(".st-key-ux137f_controls .st-key-ux137f_italy_expense")
-    expect(section).to_be_visible()
+    advanced=main.locator(".st-key-ux137f_controls").get_by_role("tab",name="Personalizar gastos",exact=True)
     summary=section.locator("summary").filter(has_text="Etapa Itália · substituir a provisão histórica (opcional)")
-    expect(summary).to_have_count(1)
-    if summary.locator("..").get_attribute("open") is None:
-        summary.click()
-    expect(summary.locator("..")).to_have_attribute("open","")
     # Playwright evaluates filter(has=...) relative to each candidate,
     # so the inner locator must not include the enclosing section path.
     field=section.get_by_test_id("stNumberInput").filter(
         has=page.get_by_text("Comida e cafés (€ por dia do casal)",exact=True)).locator("input")
-    expect(field).to_have_count(1)
-    expect(field).to_be_visible()
-    expect(field).to_be_enabled()
-    settled(page)
-    verify_centered_simulation_editor(page)
+
+    def open_editor():
+        # Native tab/expander visibility may reset after a Streamlit rerun.
+        # Reopen through actual user controls, then require the expanded UI.
+        settled(page)
+        expect(advanced).to_have_count(1)
+        if advanced.get_attribute("aria-selected")!="true":
+            advanced.click()
+        expect(advanced).to_have_attribute("aria-selected","true")
+        expect(section).to_be_visible()
+        expect(summary).to_have_count(1)
+        if summary.locator("..").get_attribute("open") is None:
+            summary.click()
+        expect(summary.locator("..")).to_have_attribute("open","")
+        expect(field).to_have_count(1)
+        expect(field).to_be_visible()
+        expect(field).to_be_enabled()
+        settled(page)
+        verify_centered_simulation_editor(page)
+
+    open_editor()
     comparison=main.locator(".st-key-fin05c_comparison")
     metrics=comparison.get_by_test_id("stMetricValue")
     expect(metrics).to_have_count(2)
@@ -192,13 +204,18 @@ def verify_italy_simulation_edit(page):
     expect(preview).to_be_visible()
     previous=preview.inner_text()
     # These are synthetic user-entered hypotheses, not researched prices.
-    value="85" if field.input_value().strip()=="75" else "75"
+    initial=field.input_value().strip().replace(",",".")
+    value="85" if initial and float(initial)==75 else "75"
     field.fill(value)
     field.press("Enter")
     expect(field).to_have_value(re.compile(rf"^{value}(?:[.,]0+)?$"))
     expect(preview).not_to_have_text(previous,timeout=30_000)
-    settled(page)
-    expect(field).to_be_visible()
+    # The last QA run reached the new value but the field was hidden after
+    # the rerun. Reopen the native controls before checking durable values.
+    open_editor()
+    expect(field).to_have_value(re.compile(rf"^{value}(?:[.,]0+)?$"))
+    expect(preview).to_be_visible()
+    expect(preview).not_to_have_text(previous,timeout=30_000)
     expect(metrics).to_have_text(before)
     # A partial, unconfirmed hypothesis updates its preview, not the saved
     # itinerary or the official/alternative totals. FIN03B AppTest covers consent.
