@@ -1,0 +1,112 @@
+"""FIN09D: partial planning envelope, never a second expense ledger."""
+from copy import deepcopy
+from decimal import Decimal
+import unittest
+
+from attractions_model import load_attractions
+from data_model import load_data
+from financial_dashboard_model import planning_reserve_summary, currency_sensitivity
+from route_budget_model import grounded_itinerary_projection
+from tests.test_fin08_reserve_replay import fixture
+from ux48_weekend_groups_model import empty_groups, create_group
+
+D=Decimal
+
+
+class Fin09DReserveTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data=load_data()
+        cls.catalog=load_attractions()
+
+    def project(self,plan,**kw):
+        return grounded_itinerary_projection(self.data,False,plan,eur_fx=6.3,chf_fx=7.1,**kw)
+
+    def assert_bridge(self,report,envelope):
+        e=envelope
+        self.assertEqual(e["ledger_total_brl"],report["partial_total_brl"])
+        self.assertEqual(e["expenses_before_margins_brl"]+e["general_reserve_brl"]+
+                         e["italy_margin_in_ledger_brl"],e["ledger_total_brl"])
+        self.assertEqual(e["expenses_before_margins_brl"]+e["pending_outings_provision_brl"],e["likely_brl"])
+        self.assertEqual(e["likely_brl"]+e["housing_upside_brl"]+e["italy_upside_brl"]+
+                         e["outing_hotel_upside_brl"]+e["tax_allocation_risk_brl"],e["conservative_brl"])
+        self.assertEqual(e["conservative_brl"]+e["general_reserve_brl"]+e["italy_margin_remaining_brl"],
+                         e["recommended_brl"])
+        self.assertEqual(e["italy_margin_remaining_brl"],max(D(0),e["italy_margin_in_ledger_brl"]-e["italy_upside_brl"]))
+        self.assertFalse(e["complete"])
+
+    def test_replay_and_hotel_range_only_delta(self):
+        p={**fixture(),"vacation_days":30}
+        for total,expected in ((45,"88974.90"),(50,"94870.97"),(65,"103457.34")):
+            with self.subTest(total=total):
+                plan={**p,"total_days":total}
+                groups=create_group(empty_groups(plan),plan,self.catalog,name="Interlaken",
+                    destinations=["interlaken"],start_date="2027-10-09",nights=1)
+                for n in (0,1):
+                    report=self.project(plan,groups=groups if n else None)
+                    before=deepcopy((plan,report))
+                    e=planning_reserve_summary(report,plan)
+                    self.assertEqual(report["partial_total_brl"],D(expected)+D("1491.00")*n)
+                    self.assertEqual(report["deposit_brl"],D("630.00"))
+                    self.assert_bridge(report,e)
+                    self.assertEqual(e["outing_hotel_upside_brl"],D("213.00")*n)
+                    self.assertEqual(e["outing_hotel_downside_brl"],D("213.00")*n)
+                    self.assertGreaterEqual(e["recommended_brl"],report["partial_total_brl"])
+                    self.assertEqual((plan,report),before)
+                    print("FIN09D_REPLAY",{"days":total,"hotel_nights":n,
+                        **{k:str(e[k]) for k in ("ledger_total_brl","likely_brl","conservative_brl",
+                            "recommended_brl","deposit_brl","pending_outings_provision_brl",
+                            "outing_hotel_upside_brl","general_reserve_brl","italy_margin_remaining_brl")}})
+        groups=create_group(empty_groups(p),p,self.catalog,name="Interlaken",
+            destinations=["interlaken"],start_date="2027-10-09",nights=2)
+        report=self.project(p,groups=groups)
+        e=planning_reserve_summary(report,p)
+        self.assertEqual(e["outing_hotel_upside_brl"],D("426.00"))
+        self.assertEqual(e["currency_sensitivity"]["native_exposure"]["CHF"],D(420))
+
+    def test_explicit_range_is_alternative_not_additional_provision(self):
+        p={**fixture(),"vacation_days":30}
+        report=self.project(p)
+        e=planning_reserve_summary(report,p)
+        self.assertIsNone(e["explicit_outing_alternative"])
+        changed={**report,"conditional_range_brl":(report["partial_total_brl"]+D(100),
+                                                  report["partial_total_brl"]+D(200))}
+        alt=planning_reserve_summary(changed,p)
+        self.assertEqual(alt["recommended_brl"],e["recommended_brl"])
+        self.assertEqual(alt["explicit_outing_alternative"]["recommended_brl"],
+                         tuple(e["recommended_brl"]-e["pending_outings_provision_brl"]+D(n) for n in (100,200)))
+        with self.assertRaises(ValueError):
+            planning_reserve_summary({**changed,"conditional_range_brl":(D(0),D(1))},p)
+
+    def test_currency_scope_and_manual_adopted_not_repriced(self):
+        def row(key,value,origin,provenance=()):
+            return {"key":key,"label":key,"amount_brl":D(value) if value is not None else None,
+                    "decision_origin":origin,"provenance":provenance}
+        def entry(cur,unit,qty,fx,value,**kw):
+            return {"currency":cur,"unit_amount":unit,"quantity":qty,"fx":fx,"amount_brl":value,**kw}
+        report={"italy_reference_days":10,"fx_eur":6.3,"fx_chf":7.1,"rows":[
+            row("rent","630","automatic",[entry("EUR",100,1,6.3,630)]),
+            row("dining","142","automatic",[entry("CHF",10,2,7.1,142)]),
+            row("groceries","63","manual",[entry("EUR",10,1,6.3,63)]),
+            row("transport","63","adopted",[entry("EUR",10,1,6.3,63)]),
+            row("reference_0","500","automatic",[entry("BRL",500,1,1,500)]),
+            row("excursions","126","automatic",[
+                {"currency":"EUR","known_eur":10,"fx":6.3,"amount_brl":63,"decision_origin":"automatic"},
+                {"currency":"EUR","known_eur":10,"fx":6.3,"amount_brl":63,"decision_origin":"adopted"}]),
+            row("italy_lodging","100","automatic",[entry("EUR",10,1,6.3,63)]),
+            row("reserve","1000","automatic"),row("italy_contingency","500","automatic"),
+            row("covered_fees","-10","automatic"),row("italy_food",None,"automatic")]}
+        before=deepcopy(report)
+        stress=currency_sensitivity(report)
+        self.assertEqual(stress["native_exposure"],{"EUR":D(110),"CHF":D(20)})
+        self.assertEqual(stress["cases"][0]["delta_brl"],D("41.75"))
+        self.assertEqual(stress["cases"][1]["delta_brl"],D("83.50"))
+        self.assertTrue({"groceries","transport","reference_0","italy_lodging"}.issubset(stress["excluded_keys"]))
+        self.assertFalse(stress["complete"])
+        self.assertEqual(report,before)
+
+    def test_unreconciled_ledger_rejected(self):
+        p={**fixture(),"vacation_days":30}
+        report=self.project(p)
+        with self.assertRaisesRegex(ValueError,"Envelope não reconciliado"):
+            planning_reserve_summary({**report,"partial_total_brl":report["partial_total_brl"]+D(1)},p)

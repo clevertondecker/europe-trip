@@ -320,10 +320,13 @@ def planning_reserve_summary(report,plan):
     likely=expenses
     pending_outings=ZERO
     if report.get("pending") or not report.get("destination_ids"):
-        pending_outings=max(ZERO,money_delta(report.get("removed_outing_amount_brl",0))-
+        pending_outings=max(ZERO,money_delta(report.get("inherited_outing_provision_brl",
+                            report.get("removed_outing_amount_brl",0)))-
                             money_delta(report.get("known_outings_brl") or 0))
     likely+=pending_outings
     issues=[]
+    if report.get("removed_manual_outing_delta_brl") or report.get("removed_catalog_excess_brl"):
+        issues.append("Ajustes manuais/excesso de catálogo removidos do ledger não são restaurados automaticamente; use a faixa explícita para adicionais.")
     housing=None
     rent=rows.get("rent",{})
     if rent.get("decision_origin")=="automatic" and rent.get("amount_brl") is not None:
