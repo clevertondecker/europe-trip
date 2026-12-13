@@ -230,11 +230,16 @@ def render_stage_summaries(slots, current, alternative, *, custom, city_names=No
                     return money_brl(adjustment["amount_brl"]) if adjustment else "Sem ajuste registrado"
                 _resource_line("Ajustes de conciliação (não são despesas)",
                     [adjustment_label(proj) for _,proj,_ in projections],custom=custom)
-                selected = right if custom else left
-                adjustment = (selected or {}).get("by_key",{}).get("reconciliation")
-                if adjustment:
+                if any(proj and proj["by_key"].get("reconciliation")
+                       for _,proj,_ in projections):
                     with st.expander("Entender os ajustes de conciliação"):
-                        for row in adjustment["rows"]:
-                            st.markdown("**"+row["label"]+":** "+money_brl(row["amount_brl"]))
-                            st.caption(row.get("detail") or row["origin"])
+                        for label, proj, _ in projections:
+                            st.markdown("**"+label+"**")
+                            adjustment = (proj or {}).get("by_key",{}).get("reconciliation")
+                            if not adjustment:
+                                st.caption(adjustment_label(proj))
+                                continue
+                            for row in adjustment["rows"]:
+                                st.markdown("**"+row["label"]+":** "+money_brl(row["amount_brl"]))
+                                st.caption(row.get("detail") or row["origin"])
                         st.caption("Ajustes de cálculo, não receita ou desconto comercial.")
