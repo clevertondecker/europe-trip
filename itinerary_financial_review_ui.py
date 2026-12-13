@@ -115,7 +115,10 @@ def render_impact(review):
     if view["revoked"]:
         st.caption(str(len(view["revoked"]))+" escolha(s) financeira(s) deixam de ser consideradas; revise as referências.")
     elif view["added"]:
-        st.caption("Novas pendências: "+str(len(view["added"]))+" · "+view["added"][0])
+        topic=view["added"][0].split(":",1)[0].split(";",1)[0]
+        if len(topic)>80:
+            topic=topic[:77]+"…"
+        st.caption("Pendências novas ou alteradas: "+str(len(view["added"]))+" · "+topic+". Veja os detalhes.")
     elif view["has_pending"]:
         st.caption("Ainda há despesas a pesquisar.")
     if old["recommended_brl"]!=new["recommended_brl"]:
