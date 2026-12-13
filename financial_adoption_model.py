@@ -378,8 +378,8 @@ def _private_scope_compatible(plan, scope, groups, catalog):
     kind,dest,service=slot
     if pid!=plan["plan_id"] or base!=_canonical(plan["base_city"]):
         return False
-    window=housing_window(plan)
-    if not window["checkin"]<=day<window["checkout"] or group_signature(plan,dest,groups) is not None:
+    from quote_research_model import independent_dated_occurrence
+    if not independent_dated_occurrence(plan,dest,day,groups):
         return False
     row=next((r for r in selected_rows_for_stage(plan,catalog,FRANCE_STAGE)
               if r["id"]==dest),None)
