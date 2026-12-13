@@ -797,26 +797,25 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
             with right:
                 picked=st.selectbox("Dia disponível (férias ou fim de semana)",
                                     [r["date"] for r in allowed],key="explore_schedule_day")
-            if st.button("Adicionar passeio ao calendário",key="explore_schedule_add",
-                         width="stretch",disabled=not editable):
-                try:
-                    schedule_visit(days,active_plan()["assignments"],picked,destid)
-                    schedule_outing(base,st.session_state.get("ux_mode","Oficial"),picked,destid)
-                    st.rerun()
-                except (ValueError, SimulationWriteBlocked) as e:
-                    st.warning(str(e))
+            from itinerary_financial_review_ui import reviewed_action,date_candidate
+            mode=st.session_state.get("ux_mode","Oficial")
+            def prepare_schedule():
+                schedule_visit(days,active_plan()["assignments"],picked,destid)
+                return date_candidate(catalog,"França",destid,picked)
+            ok,_=reviewed_action("Adicionar passeio ao calendário",key="explore_schedule_add",
+                signature=(base,mode,picked,destid),prepare=prepare_schedule,width="stretch",disabled=not editable)
+            if ok:
+                st.rerun()
             assignments=st.session_state.get("explore_calendar",{})
             if assignments:
                 for day,destid in sorted(assignments.items()):
                     one,two=st.columns([5,1],gap="small")
                     with one:st.markdown(f"**{day}:** {by_id.get(destid,{}).get('name',destid)}")
-                    with two:
-                        if st.button("Remover",key=f"explore_calendar_remove_{day}",disabled=not editable):
-                            try:
-                                unschedule_outing(base,st.session_state.get("ux_mode","Oficial"),day)
-                                st.rerun()
-                            except (ValueError, SimulationWriteBlocked) as exc:
-                                st.warning(str(exc))
+                    ok,_=reviewed_action("Remover",key=f"explore_calendar_remove_{day}",disabled=not editable,
+                        signature=(base,mode,day,destid,"remove"),button_container=two,
+                        prepare=lambda: date_candidate(catalog,"França",destid,day,remove=True))
+                    if ok:
+                        st.rerun()
 
         st.markdown("#### Levar o custo conhecido ao orçamento")
         left,right=st.columns(2,gap="medium")
