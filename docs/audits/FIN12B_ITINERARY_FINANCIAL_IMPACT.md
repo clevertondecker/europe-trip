@@ -31,3 +31,15 @@ Antes/depois das parcelas consideradas, variação aritmética identificada como
 ## Estado
 
 B1 e B2 implementados; B3 possui testes, instrumentação, QA visual real intermediária e revisão estática. Gate de encerramento depende dos resultados no HEAD definitivo e do review integrado. Manter PR em draft até as verificações.
+
+
+## Review complementar — correções (6322216925)
+
+HEAD de referência fd6d6e9: QA específica desktop/mobile/ultrawide, QA global, QA de comparação e UX135C aprovadas; CI integral ainda não concluída no momento da revisão. Correções no HEAD a51d1a2 e nesta revisão:
+
+- P1: incluir tarifas direcionais históricas com incidência perdida, inclusive quando o destino removido desaparece do relatório. Distinguir decisão histórica e cotação privada nos detalhes, sem modificar a política de invalidação. Regressão utiliza referência real do replay FIN06B, confirma remoção/reintrodução e verifica estado a revisar.
+- P2: consulta do grupo une as pendências canônicas dos membros e do grupo sem repetir textos idênticos, mantém subtotal agregado e nenhum rateio.
+- P2: comparar serviço compartilhado por origem/destino, papel e janela/data, ou hotel/local/data/noites; preservar valor nativo, FX, quantidade, fonte e condições. Permitir apenas diferença de até um centavo com arredondamento cumulativo comprovado; sequência de ledger não é identidade de serviço. Regressão usa projeção real do grupo Alpes e perturba somente centavo alocado, testa data e valor alterados.
+- P2: ferramenta tools/benchmark_fin12b_review.py mede cinco repetições de preparação, confirmação, rerun inalterado, troca, cancelamento, autoridade privada disponível/indisponível e retorno da fonte. Registra amostras, mediana, mínimo/máximo e ambiente no artefato existente UX135C. Baseline é a revisão canônica direta no mesmo fixture e runner (a interação FIN12B não existia na main); contagens exatas de projeções, leituras e commits são gates. Não representa latência de GCS nem do navegador. Sem novo workflow paralelo; preservar comparação UX135C e seus limiares. Resultados numéricos ainda não observados neste HEAD.
+
+As correções são localizadas no adaptador de UI, regressões e benchmark. Nenhuma alteração no motor financeiro ou módulos sob responsabilidade da UX146. Validar CI, QA, benchmark e integração conjunta antes do merge.
