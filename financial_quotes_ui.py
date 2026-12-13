@@ -158,11 +158,12 @@ def _render_housing(data, plan, finance_live, collection):
         table.append({"Referência":reference_labels[row["id"]], "Imóvel":row["name"], "Identidade":row.get("property_key"),
                       "Origem":LABELS[row["kind"]],
                       "Preço original": "A pesquisar" if row["amount"] is None else
-                          f'{row["currency"]} {row["amount"]:,.2f} / {row["unit"]}',
+                          f'{row["currency"]} {row["amount"]:,.2f} / ' + ("mês exibido" if row["kind"]=="preliminary_monthly" else row["unit"]),
                       "Valor conhecido":money_brl(h["known_expense_brl"]) if h else "Não disponível",
-                      "Escopo":"Total documentado" if h and h["complete_expense"] else "Parcial / a validar",
+                      "Escopo":(f'Mensal anunciado · {row["checkin"]} a {row["checkout"]} · não é total' if row["kind"]=="preliminary_monthly" else
+                                "Total documentado" if h and h["complete_expense"] else "Parcial / a validar"),
                       "Compatibilidade":"A confirmar" if h and row["requires_confirmation"] else
-                          "Hipótese aplicável" if h else "Não aplicável / pendente",
+                          "Hipótese aplicável" if h else "Planejamento parcial · não adotável" if row["kind"]=="preliminary_monthly" else "Não aplicável / pendente",
                       "Consulta":row["checked_at"], "Fonte":row["source_url"]})
     st.markdown(f"**{len(visible)} referências em {names[city]}**")
     st.caption("Valores conhecidos em BRL usam cobrança proporcional quando aplicável e câmbio ilustrativo "
@@ -199,7 +200,8 @@ def _render_housing(data, plan, finance_live, collection):
         st.text("Preço original: "+selected["Preço original"])
         st.caption(selected["Compatibilidade"]+" · "+selected["Escopo"])
         if not h:
-            st.caption("Valor conhecido em reais: Não disponível.")
+            st.caption("Preço mensal exibido; total integral da estadia não confirmado." if row["kind"]=="preliminary_monthly"
+                       else "Valor conhecido em reais: Não disponível.")
         if h:
             st.metric("Despesa conhecida da estadia (hipótese)", money_brl(h["known_expense_brl"]))
             st.caption("Caução fora da despesa: " + (money_brl(h["deposit_brl"]) if h["deposit_brl"] is not None else "A pesquisar"))
