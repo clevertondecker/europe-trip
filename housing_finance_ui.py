@@ -89,11 +89,11 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
         scope=set(compare)|{base_id}
         from housing_finance_model import seasonal_housing_context, planning_housing_groups
         from data26a_housing_evidence_model import project_housing_evidence
-        from fin08_base_tradeoff_model import _rent_context
+        from stay_financial_projection import housing_planning_summary
         evidence=project_housing_evidence(research=research)
         summary=[]
         for city in sorted(scope):
-            ref=_rent_context(city,window,rows,evidence,eur_fx,chf_fx)
+            ref=housing_planning_summary(city,window,rows,evidence,eur_fx,chf_fx)
             if not ref:
                 summary.append({"Cidade":names[city],"Provável":"A pesquisar","Confiança":"Sem referência qualificada"})
                 continue

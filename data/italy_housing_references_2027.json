@@ -1727,7 +1727,16 @@
       "notes": "Tabela explicitamente indicativa de 2027; valores variam com disponibilidade, eventos, fim de semana e permanência mínima; taxa municipal à parte. Não é cotação. Usar em comparação explícita, não como preço pontual automático.",
       "offers": [
         {
-          "tax": null,
+          "tax": {
+            "per_person_night_eur": 6,
+            "max_nights": 10,
+            "cap_status": "published_limit",
+            "source_url": "https://www.comune.roma.it/web/it/informazione-di-servizio.page?contentId=IDS1092153",
+            "checked_at": "2026-12-12",
+            "effective_from": "2023-10-01",
+            "effective_to": null,
+            "status": "municipal_2026_reference"
+          },
           "min_nights": null,
           "availability_confirmed": false,
           "reserved": false,
@@ -1757,7 +1766,16 @@
           }
         },
         {
-          "tax": null,
+          "tax": {
+            "per_person_night_eur": 6,
+            "max_nights": 10,
+            "cap_status": "published_limit",
+            "source_url": "https://www.comune.roma.it/web/it/informazione-di-servizio.page?contentId=IDS1092153",
+            "checked_at": "2026-12-12",
+            "effective_from": "2023-10-01",
+            "effective_to": null,
+            "status": "municipal_2026_reference"
+          },
           "min_nights": null,
           "availability_confirmed": false,
           "reserved": false,

@@ -288,3 +288,32 @@ def researched_stay_estimate(plan,eur_fx,chf_fx,*,active=None,manual_components=
     fallback=[k for k in ("rent","groceries","dining","transport") if k in components
               and components[k]["coverage"]=="unknown" and scope["country"]=="França"]
     return normalize_stay_estimate({"scope":scope,"components":components,"historical_fallback":fallback,"deposit":deposit})
+
+
+def housing_planning_summary(base,window,rows,evidence,eur_fx,chf_fx):
+    from housing_finance_model import planning_housing_band, planning_housing_reference
+    def _cents(v):
+        return Decimal(str(v)).quantize(CENT,rounding=ROUND_HALF_UP)
+    rent,fees,utilities,deposit=_housing({"base_city":base},window,eur_fx,chf_fx,rows=rows,evidence=evidence)
+    if rent["amount_brl"] is None:
+        return None
+    parts=[rent,fees,utilities]
+    expense=sum((_cents(c["amount_brl"]) for c in parts if c["amount_brl"] is not None),Decimal(0))
+    sources=list(dict.fromkeys(p["source_url"] for c in parts for p in c.get("provenance",[])))
+    # Structured or uniquely compatible FIN02 rows need no synthetic range.
+    selected=(planning_housing_reference(base,window,rows,evidence,eur_fx=eur_fx,chf_fx=chf_fx)
+              if rent.get("source")=="FIN08 / FIN02" else None)
+    band=planning_housing_band(selected,window) if selected else None
+    fx=amount(eur_fx,strictly_positive=True)
+    deposit_value=_cents(deposit["amount_brl"]) if deposit and deposit["amount_brl"] is not None else None
+    return {"amount_eur":_cents(_cents(rent["amount_brl"])/fx),"amount_brl":_cents(rent["amount_brl"]),
+            "expense_brl":expense,"deposit_brl":deposit_value,
+            "band_brl":({k:_cents(v["expense_eur"]*fx) for k,v in band["scenarios"].items()} if band else None),
+            "conservative_deposit_brl":(_cents(band["scenarios"]["conservative"]["deposit_eur"]*fx)
+                if band and band["scenarios"]["conservative"]["deposit_eur"] is not None else deposit_value),
+            "basis":("Planejamento · amostra única" if band and band["count"]==1 else
+                     "Planejamento · amostra limitada" if band else "Referência FIN02 compatível"),
+            "count":band["count"] if band else 1,"sources":sources,
+            "limitations":"; ".join(c["reason"] for c in parts),
+            "utilities_scope":"Incluídas conforme referência" if utilities["coverage"]=="not_applicable" else "Provisão ou pendência",
+            "bedrooms":selected["group"]["bedrooms"] if selected and selected["kind"]=="monthly" else None}
