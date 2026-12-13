@@ -157,31 +157,27 @@ def _render_suggestion(rec,plan,catalog,routes,trip_data,live,eurfx,chffx,use_ci
                                ("sem data definida" if not info["dates"]
                                 else str(len(info["dates"]))+" data(s) preservada(s)")+
                                " · retorno ferroviário a confirmar · alteração apenas na sessão.")
+                    from itinerary_financial_review_ui import reviewed_action,outing_candidate,discard_review
+                    def prepare_discovery():
+                        candidate,groups,result=outing_candidate(catalog,rec["destination_id"],picked,period)
+                        return candidate,groups,result
                     confirm,cancel=st.columns(2)
-                    if confirm.button("Confirmar "+("atualização" if info["already_exists"]
-                                                   else "inclusão"),
-                                      key="ux45_discovery_confirm_"+rec["destination_id"],
-                                      disabled=not picked):
-                        try:
-                            before=_financial_snapshot(plan,catalog,routes,trip_data,
-                                                       live,eurfx,chffx,use_city_rent)
-                            result=commit_outing(rec["destination_id"],picked,period,
-                                                 confirmed=True)
-                            after=_financial_snapshot(active_plan(),catalog,routes,trip_data,
-                                                      live,eurfx,chffx,use_city_rent)
-                            st.session_state["discovery_last_added"]={
-                                "name":result.name,"destination_id":result.destination_id,
-                                "attraction_count":result.attraction_count,
-                                "period":result.period,"dates":list(result.dates),
-                                "action":result.action,"before":before,"after":after}
-                            st.session_state["discovery_last_destination"]=rec["destination_id"]
-                            st.session_state.pop("ux45_discovery_review",None)
-                            st.session_state.pop("ux45_discovery_revision",None)
-                            st.rerun()
-                        except (ValueError,KeyError) as exc:
-                            st.error("Não foi possível confirmar a alteração: "+str(exc))
+                    ok,result=reviewed_action("Revisar impacto da "+("atualização" if info["already_exists"] else "inclusão"),
+                        key="ux45_discovery_confirm_"+rec["destination_id"],disabled=not picked,
+                        signature=(rec["destination_id"],picked,period),prepare=prepare_discovery,button_container=confirm)
+                    if ok:
+                        st.session_state["discovery_last_added"]={
+                            "name":result.name,"destination_id":result.destination_id,
+                            "attraction_count":result.attraction_count,
+                            "period":result.period,"dates":list(result.dates),
+                            "action":result.action,"before":None,"after":None}
+                        st.session_state["discovery_last_destination"]=rec["destination_id"]
+                        st.session_state.pop("ux45_discovery_review",None)
+                        st.session_state.pop("ux45_discovery_revision",None)
+                        st.rerun()
                     if cancel.button("Cancelar revisão",
                                       key="ux45_discovery_cancel_"+rec["destination_id"]):
+                        discard_review()
                         st.session_state.pop("ux45_discovery_review",None)
                         st.session_state.pop("ux45_discovery_revision",None)
                         st.rerun()
