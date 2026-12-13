@@ -4560,6 +4560,54 @@
         "upload_mbps": null,
         "workspace_advertised": null
       }
+    },
+    {
+      "base_id": "metz",
+      "platform": "morningcroissant",
+      "listing_id": "33632",
+      "name": "La Roseraie proche Centre/Gare",
+      "source_url": "https://www.morningcroissant.fr/appartement/la-roseraie-proche-centre-gare-33632",
+      "checked_at": "2026-12-12",
+      "source_locator": "L27–52 descrição/utilidades; L53–97 unidade, capacidade e cômodos; L98–144 loyer/modalités; L365–385 preço e formulário sem consulta de datas.",
+      "snapshot_age": "Página individual indexada consultada em 12/12/2026; índice informado como atual, sem confirmação direta do proprietário.",
+      "price_basis": "advertised_calendar_month_with_listed_charges",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 2,
+      "size_m2": 50,
+      "bedrooms": 1,
+      "min_stay_months": 1,
+      "max_stay_months": "unlimited",
+      "rent_monthly": 700,
+      "charges_monthly": 200,
+      "advertised_monthly": 900,
+      "refundable_deposit": 1000,
+      "cleaning_fee": 70,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Unidade inteira com quarto separado, cozinha e banheiro, capacidade 2. Água, eletricidade, gás, aquecimento e internet declarados incluídos; estacionamento à parte. Pré-aviso de um mês; preço de unidade anunciado, tarifa efetiva para casal e duração/cobrança fracionária ainda a confirmar. Wi-Fi anunciado, dois postos e velocidade não verificados; sem disponibilidade em 2027.",
+      "location": {
+        "municipality": "Metz",
+        "country": "França",
+        "basis": "Município e código postal 57070 publicados na página individual."
+      },
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "indexed_snapshot",
+      "source_rechecked_at": null,
+      "evidence_issues": [],
+      "seasonal_surcharges": []
     }
   ]
 }
