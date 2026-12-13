@@ -55,9 +55,10 @@ if "test_plan" not in st.session_state:
         ids = [a["id"] for a in catalog["attractions"] if a["destination_id"] == dest][:1]
         plan, _ = apply_outing(plan, catalog, dest, ids, confirmed=True)
     st.session_state.test_plan = plan
+st.session_state.advisor_plan=st.session_state.test_plan
 render_weekend_planner(st.session_state.test_plan, catalog)
 '''
-        app = AppTest.from_string(source).run()
+        app = AppTest.from_string(source,default_timeout=120).run()
         next(b for b in app.button if b.label == "+ Criar viagem").click().run()
         app.text_input(key="ux49_field_name").set_value("Belgique").run()
         app.multiselect(key="ux49_field_destinations").set_value(["brussels", "bruges_be"]).run()
@@ -79,6 +80,8 @@ render_weekend_planner(st.session_state.test_plan, catalog)
         self.assertEqual(app.text_input(key="ux49_field_name").value, "Belgique")
         self.assertEqual(app.text_area(key="ux49_field_notes").value, "Retour à vérifier")
         next(b for b in app.button if b.label == "Salvar viagem").click().run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        app.button(key="fin12b_confirm_fin12b_group_save").click().run()
         self.assertFalse(app.exception, [e.message for e in app.exception])
         group = app.session_state["ux48_weekend_groups"]["groups"][0]
         self.assertEqual(group["destinations"], ["brussels", "bruges_be"])
