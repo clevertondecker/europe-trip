@@ -63,6 +63,8 @@ SCENARIOS = (
     Scenario("simulations", "Orçamento", "Simulações", "Simulações financeiras",steps=(("simulation","official",""),),marker_css=".st-key-fin04b_primary_estimate"),
     Scenario("simulations-alternative","Orçamento","Simulações","Simulações financeiras",steps=(("simulation","changed",""),),marker_css=".st-key-fin05c_comparison"),
     Scenario("simulations-custom","Orçamento","Simulações","Simulações financeiras",steps=(("simulation","changed",""),("tab","","Itália"))),
+    Scenario("simulations-handoffs","Orçamento","Visão financeira","Simulações financeiras",fixture="financial",
+             steps=(("financial_handoffs","",""),),marker_css=".st-key-ux140_stay_summary"),
 )
 AREAS = ("Explorar", "Planejar", "Orçamento")
 PROFILES = {"desktop": (1440, 900, "light"), "mobile": (390, 844, "light"),
@@ -79,14 +81,14 @@ PRIORITY_SCENARIOS = {
         "coverage","map","overview","destinations","italy-generated",
         "italy-fifteen","italy-housing","italy-costs","italy-review",
         "organize","organize-calendar-week","organize-groups","organize-groups-filled",
-        "finance","quotes","simulations","simulations-alternative","simulations-custom",
+        "finance","quotes","simulations","simulations-alternative","simulations-custom","simulations-handoffs",
         "comparison-dense-two","comparison-dense-three","comparison-dense-logistics",
     }),
     "ultrawide": frozenset({
         "discover","compare-catalog","comparison-summary","comparison-five",
         "comparison-logistics","comparison-costs","coverage","map",
         "overview","destinations","italy-generated","italy-fifteen","organize-calendar-full",
-        "finance","simulations-alternative","simulations-custom",
+        "finance","simulations-alternative","simulations-custom","simulations-handoffs",
         "comparison-dense-two","comparison-dense-three","comparison-dense-logistics",
     }),
 }

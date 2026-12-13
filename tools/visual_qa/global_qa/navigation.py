@@ -210,8 +210,9 @@ def verify_italy_simulation_edit(page):
     field.press("Enter")
     expect(field).to_have_value(re.compile(rf"^{value}(?:[.,]0+)?$"))
     expect(preview).not_to_have_text(previous,timeout=30_000)
-    # The last QA run reached the new value but the field was hidden after
-    # the rerun. Reopen the native controls before checking durable values.
+    # UX140 must retain the selected tab after the input rerun.
+    settled(page)
+    expect(advanced).to_have_attribute("aria-selected","true")
     open_editor()
     expect(field).to_have_value(re.compile(rf"^{value}(?:[.,]0+)?$"))
     expect(preview).to_be_visible()
@@ -219,6 +220,71 @@ def verify_italy_simulation_edit(page):
     expect(metrics).to_have_text(before)
     # A partial, unconfirmed hypothesis updates its preview, not the saved
     # itinerary or the official/alternative totals. FIN03B AppTest covers consent.
+    verify_centered_simulation_editor(page)
+    return value
+
+
+def verify_financial_handoffs(page, fixture):
+    """Real dashboard/quote CTAs and native tabs, without injecting session state."""
+    from .fixtures import build_fixture
+    from .journey import choose
+    from financial_quote_handoff import load_housing_references, window_for_days, PUBLIC_KINDS
+    from housing_finance_ui import LABELS
+    main=page.get_by_test_id("stMain")
+    controls=main.locator(".st-key-ux137f_controls")
+    def tab(label):
+        return controls.get_by_role("tab",name=label,exact=True)
+    def active(label):
+        expect(tab(label)).to_have_attribute("aria-selected","true")
+        settled(page)
+    def click(key):
+        button=main.locator(".st-key-"+key).get_by_role("button")
+        expect(button).to_be_visible()
+        button.click()
+        settled(page)
+    def dashboard():
+        segment(page,"ux64_public_task","Visão financeira")
+        expect(main.locator(".st-key-fin05a_dashboard")).to_be_visible()
+    click("fin06b1_card_italy")
+    active("Itália")
+    value=verify_italy_simulation_edit(page)
+    click("fin05c_open_quotes")
+    expect(main.locator(".st-key-fin05d_context").get_by_text("Alternativa simulada",exact=True)).to_be_visible()
+    plan,_=build_fixture(fixture)
+    window=window_for_days(plan,plan["total_days"]-plan["italy_days"],plan["italy_days"])
+    research,rows=load_housing_references(window,plan["plan_id"])
+    city="nancy"
+    names={r["id"]:r["name"] for r in research["cities"]}
+    choose(page,main.locator(".st-key-fin05d_city_alternative"),names[city])
+    ordered=sorted((r for r in rows if r["base_id"]==city),
+                   key=lambda r:(not r["applicable"],r.get("property_key") or r["id"],r["kind"],r["id"]))
+    number,row=next((i,r) for i,r in enumerate(ordered,1)
+                    if r["applicable"] and r["amount"] is not None and r["kind"] in PUBLIC_KINDS)
+    choose(page,main.locator(".st-key-fin05d_selected_alternative"),
+           f'Ref. {number:02d} · {row["name"]} · {LABELS[row["kind"]]}')
+    click("fin05d_send_reference")
+    active("Temporada europeia")
+    expect(controls.get_by_text("Imóvel encaminhado de Cotações: revise as condições nesta etapa.",exact=False)).to_be_visible()
+    tab("Itália").click()
+    active("Itália")
+    section=controls.locator(".st-key-ux137f_italy_expense")
+    summary=section.locator("summary").filter(has_text="Etapa Itália · substituir a provisão histórica (opcional)")
+    if summary.locator("..").get_attribute("open") is None:
+        summary.click()
+    field=section.get_by_test_id("stNumberInput").filter(
+        has=page.get_by_text("Comida e cafés (€ por dia do casal)",exact=True)).locator("input")
+    expect(field).to_be_visible()
+    expect(field).to_have_value(re.compile(rf"^{value}(?:[.,]0+)?$"))
+    verify_centered_simulation_editor(page)
+    dashboard()
+    click("fin06b1_card_flight")
+    click("fin06b1_confirm_review")
+    active("Geral")
+    dashboard()
+    click("fin06b1_card_food")
+    click("fin06b1_confirm_review")
+    active("Temporada europeia")
+    expect(controls.get_by_text("Informe seu consumo e compare. Adotar é uma ação separada.",exact=True)).to_be_visible()
     verify_centered_simulation_editor(page)
 
 
@@ -574,6 +640,8 @@ def open_scenario(page, scenario):
             settled(page)
         elif kind=="slider":
             set_slider_value(page,key,label)
+        elif kind=="financial_handoffs":
+            verify_financial_handoffs(page,scenario.fixture)
         elif kind=="simulation":
             if key not in ("official","changed"):
                 raise ValueError("Unknown QA-B2 simulation mode")
