@@ -184,7 +184,8 @@ def _resource_line(label, values, *, custom):
         return '<span class="ux137f-money" style="white-space:nowrap">'+escape(value)+'</span>'
     text = "<strong>"+escape(label)+":</strong> "+value_markup(values[0])
     if custom:
-        text += " (salvo) · "+value_markup(values[1])+" (alternativa)"
+        text += (" (salvo e alternativa)" if values[0]==values[1] else
+                 " (salvo) · "+value_markup(values[1])+" (alternativa)")
     st.markdown(text,unsafe_allow_html=True)
 
 
@@ -210,11 +211,10 @@ def render_stage_summaries(slots, current, alternative, *, custom, city_names=No
             if custom:
                 projections.append(("Nesta alternativa",right,alternative))
             if keys in (STAY_KEYS, SHARED_KEYS):
-                if keys == STAY_KEYS:
-                    for label, proj, report in projections:
-                        if proj is not None and report:
-                            city = (city_names or {}).get(report["base_id"], report["base_id"])
-                            st.caption(f'{label} · {city} · {report["base_days"]} dias na base')
+                for label, proj, report in projections:
+                    if proj is not None and report:
+                        city = (city_names or {}).get(report["base_id"], report["base_id"])
+                        st.caption(f'{label} · {city} · {report["base_days"]} dias na base')
                 render_stage_distribution(right if custom else left,
                                           alternative if custom else current,keys,custom=custom)
             if keys == STAY_KEYS:

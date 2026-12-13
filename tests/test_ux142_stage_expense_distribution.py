@@ -69,6 +69,24 @@ class StageDistributionTests(unittest.TestCase):
         self.assertIn("utilities",_group_details(items["housing"],r))
         self.assertEqual(adjustment["amount_brl"],D("-10.00"))
 
+    def test_historical_partial_outings_and_sources(self):
+        housing=group("housing",[row("rent","120.00",origin=MANUAL,
+            detail="Imóvel · https://example.org/property · consulta: 2026-12-12",
+            provenance=[{"source_url":"data/evidence.json","unit":"month","amount_brl":120}])])
+        outings=group("outings",[row("excursions","30.00")],
+                      states=("Pesquisado parcialmente",))
+        p={"by_key":{"housing":housing,"outings":outings}}
+        d=stage_distribution(p,{"price_state":"partial"},STAY_KEYS)
+        items={i["key"]:i for i in d["expenses"]}
+        self.assertTrue(items["outings"]["pending"])
+        self.assertIn("Cobertura parcial",items["outings"]["status"])
+        self.assertEqual(stage_amount(p,("outings",)),"R$ 30,00 + pendências")
+        html=_group_details(items["housing"],{"price_state":"partial"})
+        self.assertIn('href="https://example.org/property"',html)
+        self.assertIn("Consultar fonte",html)
+        self.assertIn("Fonte interna: data/evidence.json",html)
+        self.assertIn("Unidade: mês",html)
+
     def test_unknown_zero_and_not_applicable_are_distinct(self):
         for g,label in (
             (group("outings",[row("excursions","0.00")],missing=True,states=("A pesquisar",)), "A pesquisar"),

@@ -34,14 +34,24 @@ def group_state(group):
     return "known"
 
 
+def _group_pending(group, state):
+    if state == "unknown":
+        return True
+    if state != "known":
+        return False
+    # Historical outings expose partial pricing via canonical states even when
+    # the legacy row lacks coverage metadata.
+    return group["missing"] or (group.get("key") == "outings" and
+                                "Pesquisado parcialmente" in group.get("states", ()))
+
+
 def stage_amount(projection, keys):
     if projection is None:
         return "Indisponível"
     groups = [projection["by_key"].get(key) for key in keys]
     states = [group_state(g) for g in groups]
     known = [g for g, state in zip(groups, states) if state == "known"]
-    pending = any(state == "unknown" or (state == "known" and g["missing"])
-                  for g, state in zip(groups, states))
+    pending = any(_group_pending(g,state) for g, state in zip(groups, states))
     if not known:
         if pending:
             return "A pesquisar"
@@ -63,7 +73,11 @@ def _row_status(row, report):
         return "Hipótese manual"
     if origin == "adopted" or row["origin"] in (*HOUSING_ORIGINS.values(), "Hipótese de moradia adotada"):
         return "Hipótese adotada"
-    return _state(row, report.get("price_state"))
+    state = _state(row, report.get("price_state"))
+    if origin == "automatic" and row.get("provenance") and row.get("evidence_kind") in (
+            "estimate", "published_price", "quote"):
+        state += " · referências pesquisadas"
+    return state
 
 
 def _status(group, report, key):
@@ -82,7 +96,7 @@ def _status(group, report, key):
             if row["amount_brl"] is None or row.get("coverage") == "not_applicable":
                 continue
             parts.append(_row_status(row, report))
-        if group["missing"]:
+        if _group_pending(group,state):
             parts.append("Cobertura parcial")
         if group["amount_brl"] == ZERO and not any(r.get("documented_free") for r in group["rows"]):
             parts.append("Zero considerado")
@@ -108,7 +122,7 @@ def stage_distribution(projection, report, keys):
         items.append({"key": key, "label": _LABELS[key], "group": group,
                       "value": value, "status": _status(group, report, key),
                       "state": state, "not_applicable": state == "not_applicable",
-                      "pending": state == "unknown" or (state == "known" and group["missing"])})
+                      "pending": _group_pending(group,state)})
     items.sort(key=lambda i: (i["value"] is None, -abs(i["value"] or ZERO), i["label"]))
     values = [i["value"] for i in items if i["value"] is not None]
     return {"expenses": items, "scale": max((abs(v) for v in values), default=ZERO),
@@ -155,7 +169,24 @@ def outing_details(report, canonical):
     parts = []
     seen = set()
     invalid = False
+    currency_only = False
+
+    def check_breakdown(detail):
+        nonlocal invalid, currency_only
+        rows = detail.get("breakdown", ())
+        if not rows:
+            if detail.get("known_brl") not in (None,ZERO):
+                invalid = True
+            return
+        if any(row.get("amount_brl") is None for row in rows):
+            currency_only = True
+            return
+        if detail.get("known_brl") is None or sum(
+                (money_delta(row["amount_brl"]) for row in rows),ZERO) != detail["known_brl"]:
+            invalid = True
+
     def destination(d):
+        check_breakdown(d)
         return (_p(d["name"]+" · parcelas do destino: "+_money(d.get("known_brl"))) +
                 "".join(_outing_component(r) for r in d.get("breakdown", ())) +
                 "".join(_p("Pendente: "+p) for p in d.get("pending", ())) +
@@ -166,6 +197,7 @@ def outing_details(report, canonical):
         shared = group.get("known_brl")
         specific = group.get("destination_known_brl")
         total = group.get("total_known_brl")
+        check_breakdown(group)
         parts.append(_p(group.get("name", gid)+" · viagem agrupada ("+gid+")"))
         parts.append(_p("Compartilhado: "+_money(shared)+" · Destinos: "+_money(specific)+
                         " · Subtotal parcial do grupo: "+_money(total)))
@@ -200,6 +232,8 @@ def outing_details(report, canonical):
              if d.get("known_brl") is not None]
     if invalid or canonical is None or sum(known, ZERO) != canonical:
         parts.append(_p("Detalhamento parcial ou incompatível com a rubrica; prevalece o valor do ledger."))
+    elif currency_only:
+        parts.append(_p("Alguns itens têm apenas referência em moeda original; a decomposição em reais não está demonstrada por item."))
     parts.append(_p("Detalhes explicativos: compartilhado e destinos já estão contemplados na rubrica quando reconciliados; não são despesas adicionais."))
     return "".join(parts)
 
@@ -230,7 +264,14 @@ def _group_details(item, report):
                 parts.append(_p(row["detail"]))
         else:
             parts.append(_details({"row":row,"value":row["amount_brl"],
-                                   "aggregate":row["key"].startswith("reference_")}))
+                                   "aggregate":row["key"].startswith("reference_")},
+                                  link_embedded_sources=True,
+                                  unit_labels={"month":"mês","30_nights":"30 noites",
+                                               "weighted_stay_rent":"aluguel da estadia ponderado",
+                                               "refundable_deposit":"caução reembolsável",
+                                               "planning_deposit":"caução de planejamento",
+                                               "person_main_dish":"prato principal por pessoa",
+                                               "person_consumption":"consumo por pessoa"}))
     if item["key"] == "outings" and not group.get("no_selection"):
         parts.append(outing_details(report, item["value"]))
     return "".join(parts)

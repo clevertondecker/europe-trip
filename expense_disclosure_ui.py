@@ -35,14 +35,20 @@ def _source_link(url, label="Consultar fonte"):
     return ""
 
 
-def _details(item):
+def _details(item, *, link_embedded_sources=False, unit_labels=None):
     row = item["row"]
     parts = []
     if item["aggregate"]:
         parts.append("O relatório considera um valor agregado; não há decomposição comprovada neste ledger.")
     for text in (row.get("origin"), row.get("detail"), row.get("source")):
         if text:
-            parts.append(html_safe(text))
+            if link_embedded_sources:
+                # FIN03A includes an adopted property's URL as a delimited
+                # segment of the detail. Preserve the rest of the evidence.
+                parts.append(" · ".join(_source_link(segment) or html_safe(segment)
+                                        for segment in str(text).split(" · ")))
+            else:
+                parts.append(html_safe(text))
     for entry in row.get("provenance") or ():
         fields = []
         for key, label in (("reference_id", "Referência"), ("quantity", "Quantidade"),
@@ -52,7 +58,7 @@ def _details(item):
             if entry.get(key) is not None:
                 value = entry[key]
                 if key == "unit":
-                    value = _UNITS.get(value, value)
+                    value = (unit_labels or {}).get(value, _UNITS.get(value, value))
                 fields.append(html_safe(label) + ": " + html_safe(value))
         if entry.get("amount_brl") is not None:
             fields.append("Parcela: " + html_safe(money_brl(money_delta(entry["amount_brl"]))))
