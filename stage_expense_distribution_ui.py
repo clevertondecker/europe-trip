@@ -2,10 +2,10 @@
 import streamlit as st
 from data_model import money_brl
 from budget_composition_model import PROVISION, MANUAL, HOUSING_ORIGINS
-from financial_dashboard_model import ZERO, _state
+from financial_dashboard_model import ZERO, row_state
 from formatting import brl, html_safe
 from money_units import money_delta
-from expense_disclosure_ui import _details, _source_link, expense_row_markup
+from expense_disclosure_ui import expense_details, source_link, expense_row_markup
 
 STAY_KEYS = ("housing", "food", "transport", "outings")
 SHARED_KEYS = ("flight", "other")
@@ -73,7 +73,7 @@ def _row_status(row, report):
         return "Hipótese manual"
     if origin == "adopted" or row["origin"] in (*HOUSING_ORIGINS.values(), "Hipótese de moradia adotada"):
         return "Hipótese adotada"
-    state = _state(row, report.get("price_state"))
+    state = row_state(row, report.get("price_state"))
     if origin == "automatic" and row.get("provenance") and row.get("evidence_kind") in (
             "estimate", "published_price", "quote"):
         state += " · referências pesquisadas"
@@ -148,7 +148,7 @@ def _outing_component(row):
     reference = row.get("reference") or {}
     urls = [row.get("source_url"), reference.get("source_url")] + list(row.get("source_urls") or ())
     for url in dict.fromkeys(urls):
-        link = _source_link(url)
+        link = source_link(url)
         if link:
             parts.append(link)
         elif url:
@@ -259,7 +259,7 @@ def _group_details(item, report):
             if row.get("detail"):
                 parts.append(_p(row["detail"]))
         else:
-            parts.append(_details({"row":row,"value":row["amount_brl"],
+            parts.append(expense_details({"row":row,"value":row["amount_brl"],
                                    "aggregate":row["key"].startswith("reference_")},
                                   link_embedded_sources=True,
                                   unit_labels={"month":"mês","30_nights":"30 noites",
