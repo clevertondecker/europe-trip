@@ -29,11 +29,14 @@ def outing_amount_label(report):
     return money_brl(report["known_outings_brl"]) + " em referências parciais"
 
 
+_UNREAD_QUOTES=object()
+
+
 def render_route_budget(data, source_live, plan, *, context="summary", result=None,
                         composition=None, manual_outing_delta=0, catalog_excess=0,
                         eur_fx=6.3, chf_fx=7.1, target=None, details_container=None,
                         summary_in_comparison=False, use_adopted_fares=True, use_researched_outings=False,
-                        grounded=False):
+                        grounded=False, private_quote_collection=_UNREAD_QUOTES):
     dashboard = context == "dashboard"
     use_researched_outings=use_researched_outings or grounded
     if not summary_in_comparison and not dashboard:
@@ -44,6 +47,9 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             st.caption("Roteiro atual · dois adultos · a meta não limita o cálculo.")
     from financial_adoption_model import decisions, remove_adoption, LABELS
     adopted = decisions(st.session_state, plan) if result is None or use_adopted_fares else {}
+    if private_quote_collection is _UNREAD_QUOTES:
+        from quote_research_ui import projection_quote_collection
+        private_quote_collection=projection_quote_collection(adopted) if use_researched_outings else None
     core_adopted = {k: v for k, v in adopted.items() if k in LABELS} if result is None else {}
     def render_recovery_controls():
         """Allow explicit removal even if projection/grouping fails."""
@@ -69,7 +75,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             data, source_live, plan, result=result, composition=composition,
             manual_outing_delta=manual_outing_delta, catalog_excess=catalog_excess,
             eur_fx=eur_fx, chf_fx=chf_fx, target=target, adoptions=adopted, groups=st.session_state.get("ux48_weekend_groups"),
-            use_researched_outings=use_researched_outings,
+            use_researched_outings=use_researched_outings,private_quote_collection=private_quote_collection,
             use_researched_italy=grounded and result is None,use_researched_stay=grounded and result is None)
         report = route_budget_projection(plan, basis, **kwargs)
     except ValueError as exc:
