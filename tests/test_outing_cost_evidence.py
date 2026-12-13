@@ -10,12 +10,22 @@ class EvidenceTests(unittest.TestCase):
   for dest in self.catalog["destinations"]:
    rows=evidence_for_outing(dest["id"],[],self.data)
    expected=3 if dest["id"] in ("luxembourg","vianden") else 4
-   self.assertEqual(len(rows["pending"]),expected)
+   unknown=[x for x in rows["pending"] if x["status"]=="unknown"]
+   self.assertEqual(len(unknown),expected)
    self.assertEqual(sum(rows["known_by_currency"].values()),0)
-   self.assertTrue(all(x["amount"] is None for x in rows["pending"]))
+   self.assertTrue(all(x["amount"] is None for x in unknown))
+   self.assertTrue(all(x["status"]=="conditional" and x["amount"] is not None
+                       for x in rows["pending"] if x not in unknown))
    if dest["id"] in ("luxembourg","vianden"):
     self.assertTrue(any(x["category"]=="local_transport" and x["amount"]==0
                         for x in rows["items"]))
+ def test_conditional_numeric_couple_reference_never_sums(self):
+  data=deepcopy(self.data)
+  row=next(x for x in data["items"] if x["category"]=="dining" and x["status"]=="conditional")
+  row["unit"]="couple"
+  result=evidence_for_outing(row["destination_id"],[],data)
+  self.assertIn(row,result["pending"])
+  self.assertEqual(sum(result["known_by_currency"].values()),0)
  def test_unverified_fake_price_rejected(self):
   data=deepcopy(self.data)
   data["items"][0]["amount"]=42

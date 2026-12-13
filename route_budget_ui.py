@@ -411,7 +411,8 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
     if not refs:
         return
     for product in refs.get("regional_alternatives",[]):
-        st.markdown(f'Alternativa regional não somada: [{product["name"]}]({product["source_url"]}) · {product["currency"]} {product["couple_amount"]:g} para o casal / dia'+
+        unit={"group_day":"dia","person_day":"dia","person_roundtrip":"ida e volta"}[product["price_unit"]]
+        st.markdown(f'Alternativa regional não somada: [{product["name"]}]({product["source_url"]}) · {product["currency"]} {product["couple_amount"]:g} para o casal / {unit}'+
                     (" (desde)" if product["price_kind"]=="from" else ""))
         st.caption(product["validity"]+" · "+product["geography"]+" · "+product["conditions"]+
                    " · Não é tarifa direcional, não acumular com bilhetes cobertos.")

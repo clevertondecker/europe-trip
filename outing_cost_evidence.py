@@ -91,7 +91,7 @@ def evidence_for_outing(destination_id:str,attraction_ids:list[str],
     amounts={cur:Decimal("0") for cur in CURRENCIES}
     pending=[]
     for item in items:
-        if item["amount"] is None:pending.append(item)
+        if item["amount"] is None or item["status"]=="conditional":pending.append(item)
         else:
             # No automatic multiplication of per-night/per-person costs without
             # nights and number of visitors explicitly modeled.

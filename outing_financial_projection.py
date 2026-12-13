@@ -68,7 +68,7 @@ def _select_direction(direction,day):
 
 
 def _hotel_context(ref,visit,signature,base,dest):
-    """Context only: no point estimate from a seasonal range."""
+    """Qualify seasonal context; the selector separately decides whether to estimate."""
     if dest==base or visit["kind"]=="dated_day" and not signature:
         return None
     nights=None
