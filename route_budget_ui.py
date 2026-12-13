@@ -221,6 +221,15 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     from financial_quote_handoff import plan_scope
     open_outings = ((dashboard and st.session_state.get("fin06b1_outings_open")==plan_scope(plan,st.session_state.get("rec03a_identity")))
                     or (context=="simulation" and open_simulation_outings))
+    can_add_range = bool(report["destination_ids"] and report["pending"])
+    if report["removed_manual_outing_delta_brl"]:
+        guidance = (
+            "Se ainda necessário, informe somente a parcela não coberta na faixa adicional abaixo."
+            if can_add_range else
+            "O ajuste pertence à simulação da referência histórica. Selecione destinos com despesas pendentes para utilizar a hipótese adicional do roteiro.")
+        st.warning("O ajuste manual anterior de passeios (" +
+                   money_brl(report["removed_manual_outing_delta_brl"]) +
+                   ") não foi transferido automaticamente. " + guidance)
     with (details_container if details_container is not None else nullcontext()):
         if dashboard:
             render_orphans()
@@ -267,15 +276,6 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 st.caption("Caução desconhecida e fora do subtotal.")
             else:
                 st.caption("Caução conhecida, fora do subtotal: " + money_brl(report["deposit_brl"]) + ".")
-        can_add_range = bool(report["destination_ids"] and report["pending"])
-        if report["removed_manual_outing_delta_brl"]:
-            guidance = (
-                "Se ainda necessário, informe somente a parcela não coberta na faixa adicional abaixo."
-                if can_add_range else
-                "O ajuste pertence à simulação da referência histórica. Selecione destinos com despesas pendentes para utilizar a hipótese adicional do roteiro.")
-            st.warning("O ajuste manual anterior de passeios (" +
-                       money_brl(report["removed_manual_outing_delta_brl"]) +
-                       ") não foi transferido automaticamente. " + guidance)
         with st.expander("Origem, substituição e referências dos passeios",expanded=open_outings):
             st.caption("Rubrica de passeios retirada integralmente: " + money_brl(report["removed_outing_amount_brl"]) +
                        " · provisão proporcional de partida: " + money_brl(report["inherited_outing_provision_brl"]) +
