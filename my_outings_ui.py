@@ -163,16 +163,15 @@ def render_my_outings(plan: dict, catalog: dict, *, routes: dict | None = None,
                     "Atrações (selecione de 1 a 5)",
                     options=list(labels), key="outing_new_attractions",
                     format_func=lambda key: labels[key], placeholder="Escolha uma ou mais opções")
-                if st.button("Adicionar ao meu roteiro", type="primary",
-                             key="outing_add_save", width="stretch"):
-                    try:
-                        _commit_selection(destination, picked, set(labels))
-                        st.session_state["outing_adding"] = False
-                        st.success("Passeio adicionado ao seu roteiro. Salve online para manter a alteração.")
-                        st.rerun()
-                    except ValueError as exc:
-                        st.error(str(exc))
+                ok,_=reviewed_action("Adicionar ao meu roteiro",type="primary",key="outing_add_save",
+                    signature=(destination,picked),disabled=not picked,width="stretch",
+                    prepare=lambda: outing_candidate(catalog,destination,picked))
+                if ok:
+                    st.session_state["outing_adding"]=False
+                    st.success("Passeio adicionado ao seu roteiro. Salve online para manter a alteração.")
+                    st.rerun()
             if st.button("Cancelar", key="outing_add_cancel"):
+                discard_review()
                 st.session_state["outing_adding"] = False
                 st.rerun()
 
