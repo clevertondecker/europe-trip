@@ -139,7 +139,10 @@ class BaseExplorerUITests(unittest.TestCase):
         self.assertEqual(app.session_state["advisor_plan"],original)
         app.checkbox(key="base_explore_apply_confirmation_strasbourg").check().run()
         self.assertFalse(app.button(key="base_explore_apply").disabled)
+        before_review=deepcopy(app.session_state["advisor_plan"])
         app.button(key="base_explore_apply").click().run()
+        self.assertEqual(app.session_state["advisor_plan"],before_review)
+        app.button(key="fin12b_confirm_"+("base_explore_apply")).click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(app.session_state["advisor_plan"]["base_city"],"strasbourg")
         self.assertEqual(app.session_state["advisor_plan"]["revision"],

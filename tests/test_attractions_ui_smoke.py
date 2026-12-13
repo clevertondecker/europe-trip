@@ -1,4 +1,5 @@
 """Runtime smoke coverage for the new Streamlit exploration flow."""
+from copy import deepcopy
 import unittest
 from tests.nav_helpers import open_public
 from pathlib import Path
@@ -50,10 +51,16 @@ class ExplorerSmokeTests(unittest.TestCase):
         app.button(key="ux125b_home_base_outings").click().run()
         app.button(key="explore_open_colmar").click().run()
         self.assertEqual(len(app.exception),0,[e.message for e in app.exception])
+        before_review=deepcopy(app.session_state["advisor_plan"])
         app.button(key="explore_save_colmar").click().run()
+        self.assertEqual(app.session_state["advisor_plan"],before_review)
+        app.button(key="fin12b_confirm_"+("explore_save_colmar")).click().run()
         self.assertEqual(len(app.exception),0,[e.message for e in app.exception])
         self.assertIn("colmar",app.session_state["explore_packages"])
+        before_review=deepcopy(app.session_state["advisor_plan"])
         app.button(key="explore_schedule_add").click().run()
+        self.assertEqual(app.session_state["advisor_plan"],before_review)
+        app.button(key="fin12b_confirm_"+("explore_schedule_add")).click().run()
         self.assertEqual(len(app.exception),0,[e.message for e in app.exception])
         self.assertTrue(app.session_state["explore_calendar"])
         app.button(key="explore_to_budget").click().run()

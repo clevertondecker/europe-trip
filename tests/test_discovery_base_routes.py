@@ -1,4 +1,5 @@
 """Check city-base changes update discovered routes, fares and duration filters."""
+from copy import deepcopy
 import unittest
 from pathlib import Path
 
@@ -58,7 +59,10 @@ class RouteBaseDiscoveryTests(unittest.TestCase):
         app.selectbox(key="advisor_base").set_value("strasbourg").run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(app.session_state["advisor_plan"]["base_city"],"mulhouse")
+        before_review=deepcopy(app.session_state["advisor_plan"])
         app.button(key="advisor_confirm_base").click().run()
+        self.assertEqual(app.session_state["advisor_plan"],before_review)
+        app.button(key="fin12b_confirm_"+("advisor_confirm_base")).click().run()
         self.assertEqual(app.session_state["advisor_plan"]["base_city"],"strasbourg")
         text=" ".join(x.value for x in list(app.caption)+list(app.info))
         self.assertIn("Strasbourg",text)
@@ -66,7 +70,10 @@ class RouteBaseDiscoveryTests(unittest.TestCase):
         app.selectbox(key="advisor_base").set_value("metz").run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(app.session_state["advisor_plan"]["base_city"],"strasbourg")
+        before_review=deepcopy(app.session_state["advisor_plan"])
         app.button(key="advisor_confirm_base").click().run()
+        self.assertEqual(app.session_state["advisor_plan"],before_review)
+        app.button(key="fin12b_confirm_"+("advisor_confirm_base")).click().run()
         self.assertEqual(app.session_state["advisor_plan"]["base_city"],"metz")
         self.assertNotIn("advisor_discover_add_colmar",{b.key for b in app.button})
         app.checkbox(key="advisor_discovery_unverified").check().run()
