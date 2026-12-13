@@ -2,7 +2,7 @@
 from urllib.parse import urlsplit
 from data_model import money_brl
 from financial_dashboard_model import ZERO
-from financial_dashboard_ui import _bar
+from financial_dashboard_ui import expense_bar
 from formatting import html_safe
 from money_units import money_delta
 
@@ -23,7 +23,7 @@ _UNITS = {
 }
 
 
-def _source_link(url, label="Consultar fonte"):
+def source_link(url, label="Consultar fonte"):
     if not isinstance(url, str):
         return ""
     try:
@@ -35,7 +35,7 @@ def _source_link(url, label="Consultar fonte"):
     return ""
 
 
-def _details(item, *, link_embedded_sources=False, unit_labels=None):
+def expense_details(item, *, link_embedded_sources=False, unit_labels=None):
     row = item["row"]
     parts = []
     if item["aggregate"]:
@@ -45,7 +45,7 @@ def _details(item, *, link_embedded_sources=False, unit_labels=None):
             if link_embedded_sources:
                 # FIN03A includes an adopted property's URL as a delimited
                 # segment of the detail. Preserve the rest of the evidence.
-                parts.append(" · ".join(_source_link(segment) or html_safe(segment)
+                parts.append(" · ".join(source_link(segment) or html_safe(segment)
                                         for segment in str(text).split(" · ")))
             else:
                 parts.append(html_safe(text))
@@ -63,7 +63,7 @@ def _details(item, *, link_embedded_sources=False, unit_labels=None):
         if entry.get("amount_brl") is not None:
             fields.append("Parcela: " + html_safe(money_brl(money_delta(entry["amount_brl"]))))
         source = entry.get("source_url")
-        link = _source_link(source)
+        link = source_link(source)
         if link:
             fields.append(link)
         elif isinstance(source, str) and source.startswith("data/"):
@@ -87,7 +87,7 @@ def expense_row_markup(item, distribution, *, value_label, details, css_class):
     value = item["value"]
     bar = ""
     if value is not None and not item["not_applicable"]:
-        _, bar = _bar({"proportional": False, "bar_scale_brl": distribution["scale"],
+        _, bar = expense_bar({"proportional": False, "bar_scale_brl": distribution["scale"],
                        "signed_bars": distribution["signed"], "total_brl": ZERO},
                       {"amount_brl": value, "no_selection": False, "missing": False})
     return ('<details class="' + html_safe(css_class) + '" style="border-bottom:1px solid rgba(120,140,145,.25);padding:6px 0;min-width:0">'
@@ -102,3 +102,7 @@ def expense_row_markup(item, distribution, *, value_label, details, css_class):
             + details + '</div></details>')
 
 
+
+# Compatibility for existing consumers of the original helpers.
+_source_link = source_link
+_details = expense_details
