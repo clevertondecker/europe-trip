@@ -302,21 +302,21 @@ def verify_stage_distribution(page, stage, *, custom, on_disclosure=None):
     first=details.first
     expect(first).to_be_visible()
     if first.get_attribute("open") is not None:
-        first.locator("summary").click()
+        first.locator(":scope > summary").click()
     expect(first).not_to_have_attribute("open","")
-    before=details.locator("summary").all_inner_texts()
+    before=details.locator(":scope > summary").all_inner_texts()
     if on_disclosure:
-        on_disclosure("ux142-"+key+"-collapsed",first.locator("summary"))
-    first.locator("summary").click()
+        on_disclosure("ux142-"+key+"-collapsed",first.locator(":scope > summary"))
+    first.locator(":scope > summary").click()
     expect(first).to_have_attribute("open","")
     expect(first.locator(":scope > div")).to_be_visible()
     if summary.evaluate("el => el.scrollWidth-el.clientWidth")>2:
         raise AssertionError("UX142 disclosure overflows")
     if on_disclosure:
-        on_disclosure("ux142-"+key+"-expanded",first.locator("summary"))
-    first.locator("summary").click()
+        on_disclosure("ux142-"+key+"-expanded",first.locator(":scope > summary"))
+    first.locator(":scope > summary").click()
     expect(first).not_to_have_attribute("open","")
-    expect(details.locator("summary")).to_have_text(before,use_inner_text=True)
+    expect(details.locator(":scope > summary")).to_have_text(before,use_inner_text=True)
     if key=="stay":
         expect(summary.get_by_text("Caução reembolsável fora do subtotal:",exact=False)).to_be_visible()
     else:
