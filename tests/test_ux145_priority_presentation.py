@@ -40,6 +40,32 @@ class CompactPriorityTests(unittest.TestCase):
             self.assertEqual(st.caption.call_count, 2)
             self.assertIn("Use a ação ao lado da rubrica", st.caption.call_args.args[0])
 
+    def test_priority_action_preserves_context_and_category(self):
+        item = dict(key="housing", title="Moradia", amount_brl=None,
+                    status="A pesquisar", fact="Sem preço.", action="Consultar.")
+        callback = lambda kind: None
+        with patch("financial_dashboard_ui.st") as st:
+            render_financial_priorities([item], compact=True, on_priority=callback, context="alternative")
+            st.button.assert_called_once_with("Comparar imóveis", key="ux145_priority_alternative_housing",
+                                             on_click=callback, args=("housing",))
+            self.assertIn("Valor não quantificado", st.markdown.call_args.args[0])
+
+    def test_first_consultation_does_not_create_alternative(self):
+        from financial_review_handoff import enter_simulations, request_review, apply_review
+        from financial_quote_handoff import SIM_DRAFT, simulation_draft
+        from trip_plan_model import new_plan
+        plan = new_plan(base="strasbourg")
+        plan.update(total_days=75, italy_days=15)
+        state = {"rec03a_identity":"owner-fixture", "advisor_plan":plan}
+        enter_simulations(state, plan, consult_first=True)
+        self.assertEqual(state["ux_mode_value"], "Oficial")
+        self.assertNotIn(SIM_DRAFT, state)
+        request_review(state, plan, "italy")
+        self.assertIsNone(apply_review(state, plan))
+        enter_simulations(state, plan, consult_first=True)
+        self.assertEqual(state["ux_mode_value"], "Simulação")
+        self.assertIsNone(simulation_draft(state, plan))
+
 
 if __name__ == "__main__":
     unittest.main()
