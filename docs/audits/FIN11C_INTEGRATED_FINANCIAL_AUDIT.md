@@ -62,3 +62,12 @@ A redução de 65 para 50 dias reduz a recomendação em R$9.107,49 nesta hipót
 - Remover obrigação genérica de complete=False do bridge; conservar no teste específico de lacunas. Hoje o produtor retorna False por contrato.
 
 Validação dos ajustes e consolidação com FIN11A continuam pendentes. Não aprovar merge apenas pelo sucesso do HEAD anterior.
+
+
+## Ampliação aprovada pelo mantenedor — elegibilidade para planejamento
+
+Não exigir dois escritórios: uma mesa/bancada confortável para duas pessoas simultaneamente é suficiente; duas estações independentes são opcionais. Espaço/ergonomia e velocidade não confirmados são pendências de contratação, não veto automático ao preço. Inadequação comprovada, estúdio sem quarto separado, unidade compartilhada ou falta de banheiro/cozinha privativos exigidos excluem a referência. Manter validação de datas, identidade, moeda, casal e decomposição reconciliada.
+
+Reutilizar DATA26A candidates com observações de preço mensal datadas, sem promover a quotes, disponibilidade ou condições confirmadas. FIN02 e referências mais fortes conservam precedência; somente na ausência de referência mais forte e sem empate de candidatos, o produtor de estadia pode considerar um único preço mensal exibido para janela exata de até um período mensal (máximo 30 noites), como proxy parcial, não total da estadia. Taxas exibidas já incluídas; outras taxas/contas e caução continuam desconhecidas. Preço BRL não reconvertido. Sem multiplicação ou prorrata para períodos maiores sem regra demonstrada. Sem nova faixa arbitrária; envelope sinaliza a limitação.
+
+Observações reutilizadas: Colmar 29 noites R$9.882,35; Sélestat 29 noites R$9.810,26; Strasbourg 29 noites R$13.072,17. Colmar 34 noites R$10.360,03 permanece contextual; outros valores rejeitados na FIN11B continuam rejeitados. Para Colmar 29 noites, a alteração esperada isolada da rubrica histórica R$5.468,50 é +R$4.413,85 antes de eventuais efeitos de conciliação; confirmar nos replays. Não comparar orçamento total de 29/34 noites como custo marginal do mesmo imóvel. Nenhuma mudança de preço confirmada para 34–49 noites, nem para Itália. Próxima validação: CI integral, replays comparáveis antes/depois e revisão formal; FIN11A ainda pendente.
