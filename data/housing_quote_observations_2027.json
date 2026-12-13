@@ -423,6 +423,38 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "selestat:patisser-nenette",
+      "base_id": "selestat",
+      "name": "Gîte du Pâtissier – Nenette",
+      "source_url": "https://www.routedesvins.alsace/sit/222004750-gite-du-patissier-nenette/",
+      "checked_at": "2026-12-12",
+      "status": "preliminary",
+      "amenities": "Apartamento de 70 m² na casa do proprietário, dois quartos, capacidade 4, banheiro e WC privativos, cozinha equipada, lavadora compartilhada, 500 m da estação. Unidade distinta de Momo (ficha 222004750). Mínimo de baixa temporada EUR 490/semana, limpeza extra. Abertura anunciada até 31/12/2027 não comprova reserva contínua, exclusividade integral, tarifa ou duração contratual; confirmar.",
+      "advertised_internet": "Wi-Fi gratuito e conexão de rede anunciados; velocidade e dois postos não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "selestat:petit-gite-herisson",
+      "base_id": "selestat",
+      "name": "Le petit gîte du Hérisson",
+      "source_url": "https://www.selestat-haut-koenigsbourg.com/fiche-sit/location-de-vacances-le-petit-gite-du-herisson-selestat-222007821/",
+      "checked_at": "2026-12-12",
+      "status": "preliminary",
+      "amenities": "32 m², um quarto, capacidade anunciada 3, kitchenette, banheiro e terraço privativo; 700 m da estação. EUR 360/semana em baixa temporada e EUR 360–420 em alta, taxa de séjour extra. Prazo contínuo, exclusividade do imóvel, adequação de trabalho, taxas completas e preço nas datas não confirmados.",
+      "advertised_internet": "Internet não especificada na ficha consultada; confirmar antes de considerar adequada.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [
