@@ -53,9 +53,9 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     core_adopted = {k: v for k, v in adopted.items() if k in LABELS} if result is None else {}
     def render_recovery_controls():
         """Allow explicit removal even if projection/grouping fails."""
-        if not core_adopted and not adopted.get("fares"):
+        if not core_adopted and not adopted.get("fares") and not adopted.get("private_quotes"):
             return
-        from financial_adoption_model import remove_fare
+        from financial_adoption_model import remove_fare, remove_private_quote_adoption
         with st.expander("Hipóteses adotadas no orçamento atual", expanded=dashboard):
             st.caption("Decisões independentes das simulações. Não são reservas. Use o salvamento privado para recuperá-las em outra sessão.")
             if dashboard:
@@ -68,6 +68,12 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 for dest in sorted(adopted.get("fares",{})):
                     st.button("Remover referência de "+dest, key="fin06b2_recovery_fare_"+dest,
                               on_click=remove_fare, args=(st.session_state,plan,dest))
+            if result is None:
+                for pointer in adopted.get("private_quotes",[]):
+                    quote_id=pointer["quote_id"]
+                    _,dest,service=pointer["scope"][3]
+                    st.button(f"Remover adoção de {dest} · {service}",key="fin12_quote_recovery_"+context+"_"+quote_id,
+                              on_click=remove_private_quote_adoption,args=(st.session_state,plan,quote_id))
     if not dashboard and core_adopted:
         render_recovery_controls()
     try:
@@ -229,6 +235,18 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     with (details_container if details_container is not None else nullcontext()):
         if dashboard:
             render_orphans()
+        if report.get("private_quote_status"):
+            from financial_adoption_model import remove_private_quote_adoption
+            with st.expander("Cotações vinculadas ao roteiro"):
+                for pointer in adopted.get("private_quotes",[]):
+                    quote_id=pointer["quote_id"]
+                    _,dest,service=pointer["scope"][3]
+                    status=report["private_quote_status"].get(quote_id,{})
+                    st.caption(f'{dest} · {service}: '+("Adotada e considerada" if status.get("state")=="adopted" else
+                               "A revisar; preço anterior não utilizado"))
+                    if result is None:
+                        st.button(f"Remover adoção de {dest} · {service}",key="fin12_quote_remove_"+context+"_"+quote_id,
+                                  on_click=remove_private_quote_adoption,args=(st.session_state,plan,quote_id))
         if dashboard and core_adopted:
             with st.expander("Hipóteses adotadas no orçamento atual"):
                 st.caption("Decisões independentes das simulações. Não são reservas. Use o salvamento privado para recuperá-las.")
