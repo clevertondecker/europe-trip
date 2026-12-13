@@ -271,6 +271,15 @@ def quote_difference(a:dict,b:dict)->Decimal|None:
     return ((_money(b["amount"],allow_zero=True)-_money(a["amount"],allow_zero=True))*a["quantity"]).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
 
 
+def independent_dated_occurrence(plan,dest,day,groups=None):
+    """Reuse the producer's calendar basket; adjacent different cities may share travel."""
+    from rec08_economic_comparison_model import comparison_basket
+    from financial_adoption_model import group_signature
+    visit=comparison_basket([dest],plan)["visits"][0]
+    return (visit["kind"]=="dated_day" and visit["dates"]==[day]
+            and group_signature(plan,dest,groups) is None)
+
+
 def bound_occurrence(quote, plan, catalog, groups=None):
     """Resolve only unambiguous, explicitly dated canonical occurrences.
 
@@ -286,8 +295,6 @@ def bound_occurrence(quote, plan, catalog, groups=None):
         raise ValueError("Moeda ainda não suportada na projeção vinculada")
     from itinerary_flow_model import selected_rows_for_stage, FRANCE_STAGE
     from destination_identity import outing_destination_id
-    from rec08_economic_comparison_model import housing_window
-    from financial_adoption_model import group_signature
     b=q["binding"]
     direction=b.get("direction")
     dest=b["origin_id"] if direction=="inbound" else b["destination_id"]
@@ -296,11 +303,8 @@ def bound_occurrence(quote, plan, catalog, groups=None):
     row=next((r for r in selected_rows_for_stage(plan,catalog,FRANCE_STAGE)
               if r["id"]==dest),None)
     day=q["start_date"]
-    window=housing_window(plan)
-    if row is None or row["exact_dates"]!=[day] or not window["checkin"]<=day<window["checkout"]:
-        raise ValueError("Ocorrência única e datada não encontrada no roteiro")
-    if group_signature(plan,dest,groups) is not None:
-        raise ValueError("Cotação de passeio agrupado ainda não suportada")
+    if row is None or row["exact_dates"]!=[day] or not independent_dated_occurrence(plan,dest,day,groups):
+        raise ValueError("Ocorrência independente, única e datada não encontrada no roteiro")
     base=outing_destination_id(plan["base_city"])
     if q["category"]=="ticket":
         aid=b["attraction_id"]
