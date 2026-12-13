@@ -100,10 +100,8 @@ def confirm_financial_review(data,source_live,review,candidate,*,confirmed=False
     from financial_adoption_model import decisions
     before=bootstrap()
     records=decisions(st.session_state,before)
-    collection=None
-    if records.get("private_quotes"):
-        from quote_research_ui import read_current_private_quotes
-        collection=read_current_private_quotes()
+    from quote_research_ui import projection_quote_collection
+    collection=projection_quote_collection(records)
     refreshed=review_itinerary_change(data,source_live,before,candidate,
         identity=st.session_state.get("rec03a_identity"),
         groups=st.session_state.get("ux48_weekend_groups"),candidate_groups=candidate_groups,
