@@ -7,7 +7,8 @@ from copy import deepcopy
 from decimal import Decimal
 
 import streamlit as st
-from data_model import load_data, money_brl
+from data_model import load_data
+from formatting import brl
 
 KEY="fin12b_pending_review"
 CONTEXT="fin12b_finance_context"
@@ -40,7 +41,7 @@ def prepare_review(candidate, *, candidate_groups=None):
 
 
 def _money(value):
-    return money_brl(value) if value is not None else "A pesquisar"
+    return brl(value,decimals=2,missing="A pesquisar")
 
 
 def _shared_service(group,row):

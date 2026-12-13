@@ -179,7 +179,7 @@ def _editor(plan, catalog, groups, byid):
             return plan,value,None
         previous=next((g for g in groups["groups"] if g["id"]==group_id),None)
         # Status, name and notes are editorial, not routing or commercial inputs.
-        material=previous is None or any(previous.get(k)!=changes[k] for k in
+        material=previous is None or any(previous.get(k,"undefined" if k=="strategy" else None)!=changes[k] for k in
             ("destinations","period","nights","start_date","strategy","overnight_location_id"))
         ok,_=reviewed_action("Salvar viagem",key="fin12b_group_save",
             signature=(group_id,changes),prepare=prepare_group,material=material,

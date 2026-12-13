@@ -91,11 +91,11 @@ if restored_days is not None:
     st.session_state["ux_days"]=max(30,min(80,int(restored_days)))
     st.session_state["ux_days_value"]=st.session_state["ux_days"]
     st.session_state["unified_stay"]=st.session_state["ux_days"]
+if st.session_state.pop("fin12b_preset_navigation",None)==(st.session_state.get("advisor_plan") or {}).get("plan_id") and st.session_state.get("advisor_plan"):
+    st.session_state["itinerary_section"]="Meus passeios"
 bootstrap_ux(st.session_state)
 apply_navigation_request(st.session_state)
 apply_recommendation_navigation(st.session_state)
-if st.session_state.pop("fin12b_preset_navigation",None)==(st.session_state.get("advisor_plan") or {}).get("plan_id") and st.session_state.get("advisor_plan"):
-    st.session_state["itinerary_section"]="Meus passeios"
 apply_planning_request(st.session_state)
 if apply_simulation_request(st.session_state):
     st.session_state["ux127_custom_simulation"]=True
