@@ -1472,7 +1472,7 @@ elif page == "Orçamento":
                 return
             select_review_stage(st.session_state,kind)
             st.session_state["ux145_priority_focus"]=(focus_scope,kind,custom)
-        financial_audit=st.expander("Detalhes financeiros e auditoria",expanded=visual_focus=="outings")
+        financial_audit=st.expander("Detalhes financeiros e auditoria")
         comparison_audit=financial_audit.container(key="ux145_comparison_audit")
         route_details_slot=financial_audit.container(key="fin04b_route_details")
         historical_details=financial_audit.expander("Referência histórica e conciliação")

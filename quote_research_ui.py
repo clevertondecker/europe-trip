@@ -161,9 +161,10 @@ def _valid_selection(key, options):
 
 def _select_quote(label, by_id, key):
     _valid_selection(key,by_id)
+    ordinals={v:i for i,v in enumerate(by_id,1)}
     chosen=st.selectbox(label,list(by_id),format_func=lambda v:by_id[v]["name"]+
         (" · "+by_id[v]["amount"]+" "+by_id[v]["currency"]+" · "+(by_id[v]["start_date"] or "Sem data")+
-         " · "+v[:8] if sum(q["name"]==by_id[v]["name"] for q in by_id.values())>1 else ""),key=key)
+         " · Ref. "+str(ordinals[v]) if sum(q["name"]==by_id[v]["name"] for q in by_id.values())>1 else ""),key=key)
     return chosen if chosen in by_id else None
 
 
@@ -317,13 +318,18 @@ def _bound_quote_form(plan,catalog,groups,options):
 
 def quote_incidence(quote, report, authoritative):
     """A cached research row is not evidence of a current ledger entry."""
-    if not quote.get("binding_revision") or not report or not report.get("available") or not authoritative:
-        return "A revisar" if quote.get("binding") else "Pesquisa"
+    if not quote.get("binding_revision"):
+        return "Pesquisa · incidência não verificada"
+    if not report or not report.get("available"):
+        return "Incidência não verificada"
+    status=report.get("private_quote_status",{}).get(quote["id"])
+    if status is None:
+        return "Pesquisa não somada"
+    if status.get("state")!="adopted" or not authoritative:
+        return "A revisar"
     current=next((q for q in authoritative.get("quotes",[]) if q["id"]==quote["id"]),None)
     if not current or current.get("binding_revision")!=quote["binding_revision"]:
         return "A revisar"
-    if report.get("private_quote_status",{}).get(quote["id"],{}).get("state")!="adopted":
-        return "A revisar" if quote["id"] in report.get("private_quote_status",{}) else "Pesquisa não somada"
     for row in report.get("breakdown",()):
         ref=row.get("reference") or {}
         if ref.get("quote_id")==quote["id"] and ref.get("binding_revision")==quote["binding_revision"]:
@@ -357,8 +363,6 @@ def _render_bound_adoption(plan,selected,catalog,groups,quote_snapshot,report=No
             return
         total=Decimal(selected["amount"])*selected["quantity"]
         st.caption(f'{selected["name"]} · {selected["start_date"]} · {total} {selected["currency"]} / casal.')
-        st.caption(selected["binding"]["conditions"])
-        st.caption("Fonte: "+selected["source_url"])
         st.caption("Adoção substitui somente o ingresso ou sentido indicado. Não é reserva. Salve o roteiro para preservar a escolha.")
         if st.button("Adotar preço pesquisado",key="ux38_adopt_"+selected["id"],
                      disabled=status=="adopted" and quote_incidence(selected,report,quote_snapshot)=="Considerada"):
@@ -450,13 +454,22 @@ def render_quotes_details(plan:dict, *, collection_context=None, private_quote_s
     _render_bound_adoption(plan,selected,catalog,groups,private_quote_snapshot,report)
     # A confirmation belongs only to the currently selected quote, and must
     # be repeated after switching away or when the collection changes.
-    delete_context=(context,chosen,data["revision"])
+    delete_context=(context,chosen,data["revision"],st.session_state.get("ux38_generation"),selected.get("binding_revision"))
     if st.session_state.get("ux38_delete_context")!=delete_context:
         st.session_state.pop("ux38_delete_ack",None)
         st.session_state["ux38_delete_context"]=delete_context
-    # Preserve transmitted widget values across selection changes; forms keep
-    # their unsubmitted client-side input until submission.
+    # Preserve server-known draft fields between selections. A changed
+    # source row must not overwrite a newer revision with stale form values.
     prefix="ux38_"+context+"_edit_"
+    fingerprints=st.session_state.setdefault("ux38_edit_fingerprints_"+context,{})
+    for q in quotes:
+        ident=_form_namespace(q,plan=plan)
+        fingerprint=sha256(repr(q).encode()).hexdigest()
+        if ident in fingerprints and fingerprints[ident]!=fingerprint:
+            for key in list(st.session_state):
+                if key.startswith("ux38_"+ident+"_"):
+                    st.session_state.pop(key,None)
+        fingerprints[ident]=fingerprint
     for key in list(st.session_state):
         if key.startswith(prefix):
             st.session_state[key]=st.session_state[key]

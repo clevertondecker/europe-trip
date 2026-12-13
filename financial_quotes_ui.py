@@ -313,32 +313,53 @@ def render_trip_expense_references():
     air_tab, insurance_tab, setup_tab=st.tabs(["Passagens","Seguro","Instalação"])
     with air_tab:
         st.markdown("**Passagens — anúncios em outras datas**")
-        for row in air["observations"]:
-            st.markdown(f'{row["carrier"]} · {row["origin"]} ↔ {row["destination"]} · '
-                        f'{money_brl(row["amount"])} por pessoa ida e volta · [fonte]({row["source_url"]})')
-            period=(f'{row["start"]} a {row["end"]}' if row["end"] is not None
+        observations=air["observations"]
+        def period(row):
+            return (f'{row["start"]} a {row["end"]}' if row["end"] is not None
                     else f'Partida {row["start"]}; pesquisa padrão {row["duration_days"]} dias, retorno não exibido')
-            st.caption(f'{period} · {row["checked_at"]} · {row["conditions"]}')
+        if observations:
+            st.dataframe([{"Companhia":r["carrier"],"Trecho":r["origin"]+" ↔ "+r["destination"],
+                           "Ida e volta / pessoa":money_brl(r["amount"]),"Período":period(r)}
+                          for r in observations],hide_index=True,width="stretch")
+            with st.expander("Fontes e condições das passagens"):
+                ix=st.selectbox("Consultar anúncio",list(range(len(observations))),
+                    format_func=lambda i:f'{observations[i]["carrier"]} · {observations[i]["origin"]} ↔ {observations[i]["destination"]} · {period(observations[i])}',
+                    key="ux146_air_observation")
+                row=observations[ix]
+                st.caption(period(row)+" · consultado em "+row["checked_at"])
+                st.caption(row["conditions"])
+                st.link_button("Consultar fonte da passagem",row["source_url"])
+                for row in air["conditions"]:
+                    st.markdown(f'[{row["name"]}]({row["source_url"]})')
+                    st.caption(row["note"])
         st.markdown("**Itinerários para cotação — nenhuma opção precificada integralmente**")
-        for lead in air["itinerary_leads"]:
-            st.markdown("**"+lead["label"]+"** · total do casal a pesquisar")
-            st.caption(" → ".join(lead["segments"])+" · "+lead["conditions"])
-            st.markdown(" · ".join(f"[Fonte {i+1}]({url})" for i,url in enumerate(lead["source_urls"])))
-        for row in air["conditions"]:
-            st.markdown(f'[{row["name"]}]({row["source_url"]})')
-            st.caption(row["note"])
+        leads=air["itinerary_leads"]
+        if leads:
+            ix=st.selectbox("Consultar itinerário",list(range(len(leads))),
+                format_func=lambda i:leads[i]["label"],key="ux146_air_lead")
+            lead=leads[ix]
+            st.caption(" → ".join(lead["segments"])+" · total do casal a pesquisar")
+            with st.expander("Condições e fontes do itinerário"):
+                st.caption(lead["conditions"])
+                st.markdown(" · ".join(f"[Fonte {i+1}]({url})" for i,url in enumerate(lead["source_urls"])))
         st.caption("Para simular um itinerário completo, confira Brasil → Itália, Itália → base (aéreo ou terrestre), base → Brasil, bagagens, conexões e os traslados atribuídos a Passagens em FIN03B. Não some tarifas incompatíveis.")
     with insurance_tab:
         st.markdown("**Seguro e taxas — ainda sem cotação completa**")
-        for row in insurance:
+        def insurance_price(row):
             if row["amount"] is None:
-                value="Preço a pesquisar"
-            elif row["unit"]=="person_90_days":
-                value=money_brl(row["amount"])+" / pessoa / 90 dias (levantamento secundário)"
-            else:
-                value=f'US$ {row["amount"]:.2f} / pessoa / 28 dias'
-            st.markdown(f'[{row["name"]}]({row["source_url"]}) · {value}')
-            st.caption(row["checked_at"]+" · "+row["conditions"])
+                return "Preço a pesquisar"
+            if row["unit"]=="person_90_days":
+                return money_brl(row["amount"])+" / pessoa / 90 dias (levantamento secundário)"
+            return f'US$ {row["amount"]:.2f} / pessoa / 28 dias'
+        if insurance:
+            st.dataframe([{"Serviço":r["name"],"Preço":insurance_price(r),"Consulta":r["checked_at"]}
+                          for r in insurance],hide_index=True,width="stretch")
+            with st.expander("Fontes e condições do seguro"):
+                ix=st.selectbox("Consultar referência de seguro",list(range(len(insurance))),
+                    format_func=lambda i:insurance[i]["name"],key="ux146_insurance_reference")
+                row=insurance[ix]
+                st.caption(row["checked_at"]+" · "+row["conditions"])
+                st.link_button("Consultar fonte",row["source_url"])
     with setup_tab:
         st.markdown("**Instalação e rotina — referências FIN06C1**")
         st.dataframe([{"Local":r["venue"],"Cidade":r["city"],"Unidade":r["unit"],"EUR":r["amount_eur"],
