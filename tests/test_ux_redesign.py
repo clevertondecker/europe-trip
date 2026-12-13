@@ -55,7 +55,10 @@ class PlanningUXFlowTests(unittest.TestCase):
         self.assertFalse(app.exception,[e.message for e in app.exception])
         batch="flow_journey_batch_"+FRANCE_STAGE
         app.multiselect(key=batch).set_value(["colmar"]).run()
+        before_review=deepcopy(app.session_state["advisor_plan"])
         app.button(key=batch+"_confirm").click().run()
+        self.assertEqual(app.session_state["advisor_plan"],before_review)
+        app.button(key="fin12b_confirm_"+(batch+"_confirm")).click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         selected=deepcopy(app.session_state["advisor_plan"])
         self.assertIn("colmar",{r["id"] for r in selected_rows(selected,load_attractions())})

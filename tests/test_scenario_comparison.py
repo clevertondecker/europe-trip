@@ -101,7 +101,10 @@ class ScenarioComparisonUITests(unittest.TestCase):
         keys={b.key for b in app.button}
         self.assertIn("scenario_style_choose_economy",keys)
         self.assertIn("scenario_add_official_balanced_"+candidate,keys)
+        before_review=deepcopy(app.session_state["advisor_plan"])
         app.button(key="scenario_add_official_balanced_"+candidate).click().run()
+        self.assertEqual(app.session_state["advisor_plan"],before_review)
+        app.button(key="fin12b_confirm_"+("scenario_add_official_balanced_"+candidate)).click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertIn(candidate,app.session_state["advisor_plan"]["packages"])
         self.assertEqual(app.session_state["advisor_plan"]["revision"],original["revision"]+1)
