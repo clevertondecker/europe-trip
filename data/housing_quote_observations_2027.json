@@ -3735,7 +3735,7 @@
       "name": "Alsace Chic Colmar",
       "source_url": "https://www.morningcroissant.fr/appartement/alsace-chic-colmar-45779",
       "checked_at": "2026-12-03",
-      "source_locator": "L27–60, L61–147: Colmar, 54 m², unidade mobiliada inteira, 2 pessoas, quarto separado, cozinha/banheiro, EUR 950 + 130, depósito EUR 1900, limpeza EUR 150, 1 mês a ilimitado; L351–360 regras. Fonte indexada, consultar preço atual e condições.",
+      "source_locator": "L27–60, L61–147: Colmar, 54 m², unidade mobiliada inteira, 2 pessoas, quarto separado, cozinha/banheiro, EUR 950 + 130, depósito EUR 1900, limpeza EUR 150, 1 mês a ilimitado; L351–360 regras. Fonte indexada, consultar preço atual e condições.; reconferência individual 12/12/2026: L34–60,61–151; versão inglesa L35–59,106–126",
       "snapshot_age": "4 weeks",
       "price_basis": "advertised_calendar_month_with_listed_charges",
       "currency": "EUR",
@@ -3759,7 +3759,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Apartamento individual anunciado para duas pessoas, um posto de trabalho descrito. Água e internet incluídas; eletricidade e aquecimento excluídos. Mesma identidade do candidato REC06 Alsace Chic (não contar duas vezes na triagem); preço de referência indexado, não substitui a tarifa REC06 para curta duração nem comprova preço completo/2027. Regras de silêncio 22h–8h. Sem verificação de dois postos.",
+      "notes": "Apartamento individual anunciado para duas pessoas, um posto de trabalho descrito. Água e internet incluídas; eletricidade e aquecimento excluídos. Mesma identidade do candidato REC06 Alsace Chic (não contar duas vezes na triagem); preço de referência indexado, não substitui a tarifa REC06 para curta duração nem comprova preço completo/2027. Regras de silêncio 22h–8h. Sem verificação de dois postos. Reconferência individual 12/12: base EUR 1080, adicional EUR 100/mês para menos de seis meses explicitado na versão inglesa; manter precedência REC06 e não contar alias como outra unidade.",
       "location": {
         "municipality": "Colmar",
         "country": "França",
@@ -3771,8 +3771,8 @@
         "heating": false,
         "internet": true
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-12",
       "evidence_issues": [],
       "seasonal_surcharges": [],
       "price_source_caveat": "Política geral do locatário reconsultada em 12/12/2026: taxa de serviço da plataforma entre EUR 149 e um mês de aluguel, segundo https://www.morningcroissant.fr/page/frais-de-service. Montante individual, contrato, cobrança fracionária e eventual seguro não cotados; não somar automaticamente nem tratar como zero. Versão inglesa reconsultada (https://www.morningcroissant.com/apts/alsace-chic-colmar-45779, L48) anuncia adicional de EUR 100/mês em contratos inferiores a seis meses; manter precedência REC06 de EUR 1180/mês como referência de curta duração, não tarifa final."
@@ -4488,7 +4488,7 @@
       "listing_id": "45041",
       "name": "Suite Aube – Maison Barfusser",
       "source_url": "https://www.morningcroissant.fr/appartement/electricite-et-internet-inclus-45041",
-      "source_locator": "L45–108, L109–203, L417–431.",
+      "source_locator": "L45–108, L109–203, L417–431.; reconferência individual 12/12/2026: L35–86,87–181,382–410",
       "snapshot_age": "Snapshot indexado antigo; não é confirmação de anúncio ativo.",
       "capacity": 4,
       "size_m2": 48,
@@ -4508,10 +4508,10 @@
         "heating": true,
         "internet": true
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-12",
       "evidence_issues": [],
-      "notes": "Unidade distinta da Suite Coton. Excesso de eletricidade acima de 500 kWh/mês pode ser faturado; seguro obrigatório; enxoval opcional EUR 35/pessoa. Preço mensal anunciado, sem garantia de vigência, dois postos de trabalho ou disponibilidade. Reserva anunciada até seis meses antes; um espaço de trabalho com Ethernet e fibra anunciado, sem confirmação independente.",
+      "notes": "Unidade distinta da Suite Coton. Excesso de eletricidade acima de 500 kWh/mês pode ser faturado; seguro obrigatório; enxoval opcional EUR 35/pessoa. Preço mensal anunciado, sem garantia de vigência, dois postos de trabalho ou disponibilidade. Reserva anunciada até seis meses antes; um espaço de trabalho com Ethernet e fibra anunciado, sem confirmação independente. Reconferência individual 12/12: EUR 1030 + 210, limpeza obrigatória EUR 80, caução EUR 1000, 1–12 meses, limite de 500 kWh/mês e seguro obrigatório; eletricidade condicional permanece não classificada como integralmente incluída.",
       "remote_work_signal": {
         "download_mbps": null,
         "upload_mbps": null,
@@ -4624,7 +4624,7 @@
     {
       "platform": "morningcroissant",
       "checked_at": "2026-12-09",
-      "source_locator": "L36–52 descrição e utilidades; L53–101 capacidade e quartos; L102–144 aluguel e duração.",
+      "source_locator": "L36–52 descrição e utilidades; L53–101 capacidade e quartos; L102–144 aluguel e duração.; reconferência individual 12/12/2026: L35–52,53–160",
       "price_basis": "advertised_calendar_month_with_listed_charges",
       "currency": "EUR",
       "private_entire_unit": true,
@@ -4646,8 +4646,8 @@
         "heating": true,
         "internet": true
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-12",
       "evidence_issues": [],
       "seasonal_surcharges": [],
       "base_id": "strasbourg",
@@ -4667,7 +4667,7 @@
         "country": "França",
         "basis": "Página individual Strasbourg 67000, bairro Neustadt."
       },
-      "notes": "Dois dormitórios (o segundo também escritório), unidade inteira para três, cozinha e banheiro. Água, energia, aquecimento e internet anunciados incluídos; pré-aviso de um mês. Não presumir dois postos, velocidade, taxas ou disponibilidade.",
+      "notes": "Dois dormitórios (o segundo também escritório), unidade inteira para três, cozinha e banheiro. Água, energia, aquecimento e internet anunciados incluídos; pré-aviso de um mês. Não presumir dois postos, velocidade, taxas ou disponibilidade. Reconferência individual 12/12: EUR 1600 + 200, caução EUR 1800, 1 mês a ilimitado; segundo dormitório/escritório documentado, confirmar uso simultâneo.",
       "remote_work_signal": {
         "download_mbps": null,
         "upload_mbps": null,
@@ -4843,7 +4843,7 @@
       "name": "La Roseraie proche Centre/Gare",
       "source_url": "https://www.morningcroissant.fr/appartement/la-roseraie-proche-centre-gare-33632",
       "checked_at": "2026-12-12",
-      "source_locator": "L27–52 descrição/utilidades; L53–97 unidade, capacidade e cômodos; L98–144 loyer/modalités; L365–385 preço e formulário sem consulta de datas.",
+      "source_locator": "L27–52 descrição/utilidades; L53–97 unidade, capacidade e cômodos; L98–144 loyer/modalités; L365–385 preço e formulário sem consulta de datas.; reconferência individual 12/12/2026: L36–52,53–160",
       "snapshot_age": "Página individual indexada consultada em 12/12/2026; índice informado como atual, sem confirmação direta do proprietário.",
       "price_basis": "advertised_calendar_month_with_listed_charges",
       "currency": "EUR",
@@ -4867,7 +4867,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Unidade inteira com quarto separado, cozinha e banheiro, capacidade 2. Água, eletricidade, gás, aquecimento e internet declarados incluídos; estacionamento à parte. Pré-aviso de um mês; preço de unidade anunciado, tarifa efetiva para casal e duração/cobrança fracionária ainda a confirmar. Wi-Fi anunciado, dois postos e velocidade não verificados; sem disponibilidade em 2027.",
+      "notes": "Unidade inteira com quarto separado, cozinha e banheiro, capacidade 2. Água, eletricidade, gás, aquecimento e internet declarados incluídos; estacionamento à parte. Pré-aviso de um mês; preço de unidade anunciado, tarifa efetiva para casal e duração/cobrança fracionária ainda a confirmar. Wi-Fi anunciado, dois postos e velocidade não verificados; sem disponibilidade em 2027. Reconferência individual 12/12: EUR 700 + 200, limpeza EUR 70, caução EUR 1000, 1 mês a ilimitado; embora a unidade seja anunciada inteira para casal, colocation aceita, exigir contrato exclusivamente privativo.",
       "location": {
         "municipality": "Metz",
         "country": "França",
@@ -4879,8 +4879,8 @@
         "heating": true,
         "internet": true
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-12",
       "evidence_issues": [],
       "seasonal_surcharges": [],
       "price_source_caveat": "Política geral do locatário reconsultada em 12/12/2026: taxa de serviço da plataforma entre EUR 149 e um mês de aluguel, segundo https://www.morningcroissant.fr/page/frais-de-service. Montante individual, contrato, cobrança fracionária e eventual seguro não cotados; não somar automaticamente nem tratar como zero. A ficha admite colocation, mas também descreve unidade inteira para dois; confirmar contrato exclusivo sem outros ocupantes."

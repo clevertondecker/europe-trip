@@ -1,7 +1,7 @@
 """FIN02 read-only adapters; pricing and booking evidence retain original scope."""
 from datetime import date
 from hashlib import sha256
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from math import isfinite
 import json
 
@@ -557,7 +557,7 @@ def planning_housing_groups(base_ids, window, rows, evidence):
             included=tuple(k for k,v in zip(("water","electricity","heating","internet"),utilities) if v)
             quantity=months if row["unit"]=="month" else Decimal(window["nights"])/30
             cost=Decimal(str(row["amount"]))*quantity
-            cost=cost.quantize(Decimal("0.01"))
+            cost=cost.quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
             groups[(base,source["platform"],source["bedrooms"],row["unit"],included)].append(
                 {"id":row["id"],"source_url":row["source_url"],"checked_at":source.get("source_rechecked_at") or row["checked_at"],
                  "name":row["name"],"rent_eur":cost,"monthly_eur":row["amount"],

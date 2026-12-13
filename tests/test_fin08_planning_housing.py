@@ -37,6 +37,19 @@ class Fin08PlanningTests(unittest.TestCase):
             if g["unit"]=="month":
                 self.assertEqual(g["billing_months"],2)
 
+    def test_five_finalists_use_qualified_planning_references(self):
+        expected={"selestat":19404,"colmar":14868,"metz":11907,
+                  "strasbourg":14994,"mulhouse":18900}
+        for base,rent in expected.items():
+            with self.subTest(base=base):
+                estimate=researched_stay_estimate(self.plan(base),6.3,7.1)
+                self.assertNotIn("rent",estimate["historical_fallback"])
+                self.assertEqual(estimate["components"]["rent"]["amount_brl"],rent)
+                self.assertEqual(estimate["components"]["rent"]["evidence_kind"],"estimate")
+                self.assertEqual(estimate["components"]["rent"]["coverage"],"partial")
+                self.assertIsNone(estimate["components"]["housing_fees"]["amount_brl"])
+                self.assertIsNone(estimate["deposit"])
+
     def test_seasonal_rent_enters_canonical_ledger_once(self):
         p=self.plan("selestat")
         before=deepcopy(p)

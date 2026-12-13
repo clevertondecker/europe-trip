@@ -94,7 +94,7 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
             st.markdown("**Faixas de aluguel — amostras comparáveis**")
             st.caption("Somente aluguel/encargos anunciados, sem taxas adicionais ou caução. "
                        "Mensalidade inteira arredondada para cima é uma hipótese. Faixas não são previsões de mercado; "
-                       "não somar alternativas ao orçamento.")
+                       "o aluguel central pode integrar a estimativa automática; não somar alternativas.")
             st.dataframe([{"Cidade":names[g["base_id"]],"Quartos":g["bedrooms"],
                            "Amostras":g["count"],"Contas incluídas":", ".join(g["utilities_included"]),
                            "Plataforma":g["platform"],"Cobrança":str(g["billing_months"])+" mês(es)" if g["billing_months"] else "por 30 noites",
@@ -108,7 +108,7 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
         if seasonal:
             st.markdown("**Tarifas sazonais publicadas — cenário ilustrativo**")
             st.caption("Subtotal hipotético para a janela, não cotação nem adoção. "
-                       "Cauções fora da despesa; taxas e condições incompletas. Não somar ao orçamento.")
+                       "Cauções fora da despesa; taxas e condições incompletas. O aluguel pode integrar a estimativa automática; não somar novamente.")
             st.dataframe([{"Cidade": names[r["base_id"]], "Imóvel": r["name"],
                            "Tarifas publicadas": r["tariffs"],
                            "Subtotal parcial (EUR)": str(r["partial_expense_eur"]) if r["partial_expense_eur"] is not None else "Pendente",
