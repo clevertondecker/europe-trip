@@ -156,66 +156,130 @@ def lodging_city_view(item, report, housing):
             "high": sum((c["high"] for c in values), ZERO) if complete else None}
 
 
+def _compact_line(label, value, *, meta=""):
+    return ('<div style="display:flex;align-items:baseline;justify-content:space-between;'
+            'gap:3px 12px;flex-wrap:wrap;margin:3px 0"><span><strong>'
+            + html_safe(label) + '</strong>'
+            + (' <span style="opacity:.8">'+html_safe(meta)+'</span>' if meta else '')
+            + '</span><strong class="ux137f-money" style="white-space:nowrap">'
+            + html_safe(value) + '</strong></div>')
+
+
 def lodging_city_markup(view):
-    """Compact common-scale ranges; text remains informative without colors."""
+    """Documentary substitution ranges on a common BRL scale."""
     def p(text):
-        return '<p style="margin:4px 0">' + html_safe(text) + '</p>'
-    def money(value):
-        return money_brl(value)
+        return '<p style="margin:3px 0">' + html_safe(text) + '</p>'
     if view is None:
         return p("Distribuição por cidade não demonstrada pelas referências desta hipótese.")
     cities = view["cities"]
     scale = max((max(c["value"], c["high"] or ZERO) for c in cities), default=ZERO)
-    parts = ['<div class="ux143-lodging-cities">', p("Hospedagem por cidade · quartos para o casal, sem taxas separadas.")]
+    parts = ['<div class="ux143-lodging-cities" style="max-width:800px">']
     if view["complete"]:
-        parts.append(p("Faixa indicativa de substituição: " + money(view["low"]) + " – " + money(view["high"])))
+        parts.append(_compact_line("Faixa indicativa de substituição", money_brl(view["low"])+" – "+money_brl(view["high"])))
         delta = view["high"] - view["total"]
-        if delta > ZERO:
-            parts.append(p("Limite superior das alternativas: " + money(delta) + " acima do valor considerado."))
-        elif delta < ZERO:
-            parts.append(p("Valor considerado: " + money(-delta) + " acima do limite superior das alternativas."))
-        else:
-            parts.append(p("Valor considerado igual ao limite superior das alternativas."))
+        parts.append(_compact_line("Diferença até o limite superior", ("+" if delta > ZERO else "")+money_brl(delta)))
     else:
-        parts.append(p("Faixa total incompleta; não representa todas as noites e referências do roteiro."))
+        parts.append(p("Faixa total incompleta; não cobre todas as noites ou referências."))
+    parts.append(p("Quartos para o casal · taxas e disponibilidade a confirmar."))
     for c in cities:
-        name = {"rome": "Roma", "naples": "Nápoles"}.get(c["city"], c["city"].title())
+        name = {"rome":"Roma","naples":"Nápoles"}.get(c["city"],c["city"].title())
         share = c["value"] / view["total"] * 100 if view["total"] else None
-        label = name + " · " + str(c["nights"]) + (" noite" if c["nights"] == 1 else " noites")
-        parts.append('<div class="ux143-lodging-city" style="padding:8px 0;border-top:1px solid rgba(120,140,145,.25)">'
-                     '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px"><strong>'
-                     + html_safe(label) + '</strong><strong class="ux137f-money" style="white-space:nowrap">'
-                     + html_safe(money(c["value"])) + '</strong></div>')
+        meta = str(c["nights"]) + (" noite" if c["nights"] == 1 else " noites")
         if share is not None:
-            parts.append(p(f"{share:.1f}% do subtotal conhecido de hospedagem".replace(".", ",")))
+            meta += " · "+f"{share:.1f}%".replace(".",",")
+        parts.append('<div class="ux143-lodging-city" style="padding:7px 0;border-top:1px solid rgba(120,140,145,.25)">'
+                     + _compact_line(name,money_brl(c["value"]),meta=meta))
+        for seg in c["segments"]:
+            label = seg["property"]
+            if len(c["segments"]) > 1:
+                label += " · "+str(seg["nights"])+" noite(s) · "+money_brl(seg["value"])
+            parts.append(_compact_line(label,brl(seg["daily"]*seg["fx"],missing="—")+"/noite"))
         if c["complete"]:
-            parts.append(p("Alternativas indicativas: " + money(c["low"]) + " – " + money(c["high"])))
+            parts.append(p("Alternativas: "+money_brl(c["low"])+" – "+money_brl(c["high"])))
             if c["value"] > c["high"]:
                 parts.append(p("Valor considerado acima da faixa de alternativas."))
             elif c["value"] < c["low"]:
                 parts.append(p("Valor considerado abaixo da faixa de alternativas."))
             if scale > ZERO:
-                left = c["low"] / scale * 100
-                width = (c["high"] - c["low"]) / scale * 100
-                point = c["value"] / scale * 100
-                parts.append(f'<div role="img" aria-label="{html_safe("Faixa e valor considerado em escala monetária comum")}" '
-                             'style="height:18px;position:relative;margin:5px 5px">'
+                left=c["low"]/scale*100
+                width=(c["high"]-c["low"])/scale*100
+                point=c["value"]/scale*100
+                parts.append('<div role="img" aria-label="'+html_safe("Faixa e valor considerado em escala monetária comum")+'" '
+                             'style="height:18px;position:relative;margin:4px 5px;max-width:560px">'
                              '<div style="position:absolute;top:7px;left:0;right:0;height:4px;background:rgba(120,140,145,.2);border-radius:2px"></div>'
                              f'<div style="position:absolute;top:5px;left:{left:.4f}%;width:{width:.4f}%;height:8px;background:#8db8be;border-radius:4px"></div>'
                              f'<div style="position:absolute;top:0;left:{point:.4f}%;height:18px;width:3px;background:#397b85;transform:translateX(-50%)"></div></div>')
         else:
             parts.append(p("Faixa incompleta para esta cidade."))
+        parts.append('<details class="ux143-evidence"><summary>Detalhes e fontes · '+html_safe(name)+'</summary>')
         for seg in c["segments"]:
-            parts.append(p(seg["property"] + " · " + str(seg["nights"]) + " noite(s) · "
-                           + brl(seg["daily"] * seg["fx"], missing="—") + "/noite · "
-                           + eur(seg["daily"], missing="—") + "/noite na moeda original · parcela " + money(seg["value"])))
+            parts.append(p(seg["property"]+" · "+str(seg["nights"])+" noite(s) · "+eur(seg["daily"],missing="—")+"/noite · câmbio: "+str(seg["fx"])))
+            parts.append(p("Período: "+str(seg["period"] or "não informado")))
+            link=_source_link(seg["source"],"Fonte da tarifa")
+            if link:
+                parts.append('<p>'+link+'</p>')
             if seg["band"]:
-                links = [_source_link(url, "Fonte da faixa") for url in seg["band"]["sources"]]
-                parts.append('<details class="ux143-evidence"><summary>Premissas e fontes da faixa</summary>' + p(seg["band"]["reason"]) + p("Período da tarifa considerada: " + str(seg["period"] or "não informado") + " · câmbio: " + str(seg["fx"])) + '<p style="margin:4px 0">' + " · ".join(link for link in links if link) + '</p></details>')
-        parts.append("</div>")
-    parts.append(p("Alternativas documentadas, não cenários econômico/conservador da reserva nem teto. Algumas alternativas incluem uma premissa de café; consulte as fontes. Mesmo com faixa para todas as noites, preços, café, taxas e disponibilidade continuam sujeitos a confirmação. Nenhuma diferença é somada ao orçamento."))
-    parts.append(p("Barra clara: alternativas documentadas · marcador escuro: valor considerado · mesma escala em reais."))
-    return "".join(parts) + "</div>"
+                parts.append(p(seg["band"]["reason"]))
+                links=[_source_link(url,"Fonte da faixa "+str(i+1)) for i,url in enumerate(seg["band"]["sources"])]
+                parts.append('<p>'+" · ".join(link for link in links if link)+'</p>')
+        parts.append("</details></div>")
+    parts.append(p("% do subtotal conhecido · barra clara: alternativas · marcador: valor considerado."))
+    parts.append('<details class="ux143-evidence"><summary>Como interpretar os valores</summary>'
+                 +p("Alternativas documentadas, não cenários econômico/conservador da reserva FIN09D nem teto. Algumas alternativas incluem uma premissa de café; consulte as fontes. Mesmo com faixa para todas as noites, preços, café, taxas e disponibilidade continuam sujeitos a confirmação. Nenhuma diferença é somada ao orçamento.")
+                 +p("A diferença é o limite superior documental menos o valor considerado. A escala em reais é comum entre as cidades.")+"</details>")
+    return "".join(parts)+"</div>"
+
+
+_FOOD_LABELS = {"breakfast_per_couple":"Café da manhã","lunch_per_couple":"Almoço",
+                "dinner_per_couple":"Jantar","snacks_drinks_per_couple":"Cafés, lanches e bebidas"}
+
+
+def food_parts(item):
+    """Only identify canonical positive meal parcels; never infer covered meals."""
+    row = item["row"]
+    if (item["key"] != "italy_food" or item["aggregate"] or item["not_applicable"]
+            or row.get("decision_origin") != "automatic" or item["value"] is None):
+        return None
+    parts, seen, profiles = [], set(), set()
+    try:
+        for entry in row.get("provenance") or ():
+            ref = entry.get("reference_id","").split(":")
+            if (len(ref) != 3 or ref[0] != "food" or ref[1] not in {"economy","balanced","comfortable"}
+                    or ref[2] not in _FOOD_LABELS or ref[2] in seen or entry.get("unit") != "couple_day"
+                    or entry.get("currency") != "EUR"):
+                return None
+            value=money_delta(entry["amount_brl"])
+            quantity=Decimal(str(entry["quantity"]))
+            daily=Decimal(str(entry["unit_amount"]))
+            fx=Decimal(str(entry["fx"]))
+            if (not all(x.is_finite() for x in (quantity,daily,fx,value)) or value <= ZERO
+                    or quantity <= 0 or quantity != quantity.to_integral_value() or daily <= 0 or fx <= 0
+                    or (quantity*daily*fx).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)!=value):
+                return None
+            seen.add(ref[2])
+            profiles.add(ref[1])
+            parts.append((_FOOD_LABELS[ref[2]], int(quantity), value))
+    except (KeyError,TypeError,ValueError,ArithmeticError,AttributeError):
+        return None
+    total=sum((p[2] for p in parts),ZERO)
+    if not parts or len(profiles)!=1 or total > item["value"]:
+        return None
+    return parts,total
+
+
+def food_parts_markup(item):
+    result=food_parts(item)
+    if result is None:
+        return ""
+    parts,total=result
+    out=['<div class="ux144-food-parts" style="max-width:800px">']
+    if total != item["value"] or item["pending"]:
+        out.append('<p>Composição parcial · subtotal explicado: '+html_safe(money_brl(total))+'</p>')
+    for label,days,value in parts:
+        out.append(_compact_line(label,money_brl(value),meta=str(days)+(" dia" if days==1 else " dias")+" · casal"))
+        share=value/item["value"]*100
+        out.append(f'<div aria-hidden="true" style="height:4px;background:rgba(120,140,145,.2);max-width:560px;margin:2px 0 6px"><div style="height:4px;width:{share:.4f}%;background:#397b85"></div></div>')
+    return "".join(out)+"</div>"
 
 
 def _row_markup(item, distribution, report=None):
@@ -230,7 +294,7 @@ def _row_markup(item, distribution, report=None):
             '<details class="ux143-evidence"><summary>Fontes, condições e composição detalhada</summary>'
             + details + '</details>')
     elif item["row"].get("provenance"):
-        details = '<details class="ux143-evidence"><summary>Composição, fontes e condições</summary>' + details + '</details>'
+        details = food_parts_markup(item) + '<details class="ux143-evidence"><summary>Composição, fontes e condições</summary>' + details + '</details>'
     return expense_row_markup(item, distribution, value_label=_value_label(item),
                               details=details, css_class="ux141-expense")
 
