@@ -301,10 +301,13 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                                ". A soma é apenas uma visão do ledger, não outro custo.")
                     by_occurrence={row["occurrence_id"]:row for row in group["breakdown"]}
                     st.dataframe([{"Trecho":leg["origin_id"]+" → "+leg["destination_id"],
-                                   "Dia":leg["day"] or "A definir",
+                                   "Dia":leg["day"] or ("No intervalo da viagem" if leg["reference"] else "A definir"),
+                                   "Moeda / casal":(f'{leg["reference"]["currency"]} {leg["reference"]["couple_amount"]:g}'
+                                                    if leg["reference"] else "A pesquisar"),
                                    "Valor":money_brl(by_occurrence[f'{gid}:leg:{leg["sequence"]}']["amount_brl"])
                                            if f'{gid}:leg:{leg["sequence"]}' in by_occurrence else "A pesquisar",
-                                   "Condição":leg["reason"]} for leg in group["legs"]],hide_index=True,width="stretch")
+                                   "Condição":leg["reason"],"Fonte":leg["reference"]["source_url"] if leg["reference"] else None}
+                                  for leg in group["legs"]],hide_index=True,width="stretch")
                     for row in group["breakdown"]:
                         if row["kind"]=="extra_hotel":
                             st.caption(f'{row["quantity"]} noite(s) · {row["overnight_location_id"]} · '+money_brl(row["amount_brl"]))

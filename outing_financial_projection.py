@@ -273,7 +273,11 @@ def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_r
         if strategy=="undefined":
             continue
         ids=tuple(outing_destination_id(d) for d in group["destinations"])
-        if not set(ids)<=set(by_destination) or used.intersection(ids) or group["id"] in output:
+        if strategy!="continuous":
+            # Independent excursions have no implied order; an editorial
+            # reorder does not alter their financial occurrence identities.
+            ids=tuple(sorted(ids))
+        if len(set(ids))!=len(ids) or not set(ids)<=set(by_destination) or used.intersection(ids) or group["id"] in output:
             raise ValueError("Escopo de viagem agrupada incompatível")
         used.update(ids)
         dates={d:tuple(sorted(day for day,value in plan.get("assignments",{}).items()
@@ -309,7 +313,7 @@ def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_r
             if not nights and len({day for _,day in dated})>1:
                 compatible=False
                 detail["pending"].append("Percurso contínuo sem noite externa deve caber em um único dia.")
-        topology=group_strategy_legs(group)
+        topology=group_strategy_legs({**group,"destinations":ids})
         for i,(origin,dest,role) in enumerate(topology):
             day=None
             if compatible:
@@ -381,7 +385,7 @@ def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_r
                 # Preserve previously adopted independent leg if its old
                 # date, base, window, destination and exact reference agree.
                 chosen=None
-                if scope["strategy"]=="independent" or len(scope["destinations"])==1:
+                if leg["day"] and (scope["strategy"]=="independent" or len(scope["destinations"])==1):
                     dest=pair[1] if leg["role"]=="entry" else pair[0]
                     direction_name="outbound" if leg["role"]=="entry" else "inbound"
                     saved=fare_records.get(dest) or {}

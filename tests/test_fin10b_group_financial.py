@@ -105,3 +105,56 @@ class Fin10GroupFinancialTests(unittest.TestCase):
                 self.bridge(report)
                 self.assertFalse(report["group_details"][gid]["breakdown"])
                 self.assertTrue(report["group_details"][gid]["pending"])
+
+
+    def test_published_swiss_tariffs_cover_window_not_unknown_weekday(self):
+        from log01d_fare_planning_model import directed_fare_references
+        from outing_financial_projection import _select_direction
+        pairs=[("interlaken","lauterbrunnen"),("lauterbrunnen","interlaken"),
+               ("interlaken","wengen"),("wengen","interlaken"),
+               ("lauterbrunnen","wengen"),("wengen","lauterbrunnen")]
+        refs=directed_fare_references(pairs)
+        expected=(16.4,16.4,31.2,31.2,14.8,14.8)
+        for pair,price in zip(pairs,expected):
+            chosen,_=_select_direction(refs[pair],None,window=("2027-10-09","2027-10-11"))
+            self.assertEqual((chosen["currency"],chosen["couple_amount"],chosen["basis"]),
+                             ("CHF",price,"published_tariff"))
+            self.assertEqual((chosen["origin_id"],chosen["destination_id"]),pair)
+            published=[r for r in refs[pair]["references"] if r["basis"]=="published_tariff"]
+            self.assertIsNone(_select_direction({"references":published},None,
+                                                window=("2027-12-10","2027-12-12"))[0])
+
+    def test_group_replay_45_50_65_with_published_fares(self):
+        state=self.group(strategy="temporary_base",nights=2,overnight_location_id="interlaken")
+        gid=state["groups"][0]["id"]
+        for total in (45,50,65):
+            with self.subTest(total=total):
+                plan={**self.plan,"total_days":total}
+                baseline=self.project(plan=plan)
+                report=self.project(state,plan)
+                self.bridge(report)
+                group=report["group_details"][gid]
+                published=[row for row in group["breakdown"] if
+                           row.get("reference",{}).get("basis")=="published_tariff"]
+                self.assertEqual(len(published),4)
+                self.assertEqual(sum(D(str(row["known_eur"])) for row in published),D("95.2"))
+                self.assertEqual(sum(D(str(row["amount_brl"])) for row in published),D("675.92"))
+                envelope=planning_reserve_summary(report,plan)
+                self.assertEqual(envelope["outing_hotel_upside_brl"],D("426.00"))
+                self.assertEqual(report["deposit_brl"],baseline["deposit_brl"])
+                print("FIN10_GROUP_REPLAY",{"days":total,"strategy":"temporary_base",
+                    "baseline":str(baseline["partial_total_brl"]),
+                    "subtotal":str(report["partial_total_brl"]),
+                    "shared":str(group["known_brl"]),"group_total":str(group["total_known_brl"]),
+                    "reserve":str(envelope["recommended_brl"]),"deposit":str(envelope["deposit_brl"]),
+                    "pending":group["pending"]})
+
+    def test_independent_editorial_order_does_not_change_scope(self):
+        self.plan["assignments"]={"2027-10-09":"lauterbrunnen","2027-10-10":"wengen"}
+        state=self.group(strategy="independent")
+        gid=state["groups"][0]["id"]
+        report=self.project(state)
+        reordered=update_group(state,self.plan,self.catalog,gid,
+                               destinations=list(reversed(self.dests)),strategy="independent")
+        self.assertEqual(outing_hypothesis_scope("fixture",self.plan,report),
+                         outing_hypothesis_scope("fixture",self.plan,self.project(reordered)))
