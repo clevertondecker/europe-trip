@@ -39,6 +39,9 @@ class Fin09BTourismTests(unittest.TestCase):
         self.assertEqual(hotels[0]["reference"]["id"],"bernerhof_oct")
         self.assertEqual(hotels[0]["reference"]["couple_unit_min"],180)
         self.assertEqual(hotels[0]["reference"]["couple_unit_max"],240)
+        from outing_cost_evidence import complementary_range
+        with self.assertRaisesRegex(ValueError,"já incluída"):
+            complementary_range([(hotels[0]["reference"],1)],6.3,7.1)
         old={r["key"]:r["amount_brl"] for r in base["rows"]}
         new={r["key"]:r["amount_brl"] for r in report["rows"]}
         self.assertEqual({k:v for k,v in old.items() if k!="excursions"},
@@ -59,3 +62,18 @@ class Fin09BTourismTests(unittest.TestCase):
                                     destinations=destinations,start_date=start,nights=nights)
                 report=self.project(p,groups=groups)
                 self.assertFalse(any(r["kind"]=="extra_hotel" for r in report["breakdown"]))
+
+    def test_two_nights_and_cross_season(self):
+        from outing_financial_projection import _supplements
+        from outing_cost_evidence import load_outing_evidence
+        evidence=load_outing_evidence(catalog=self.catalog)
+        for start,nights,expected in (("2027-10-09",2,420),("2027-10-30",3,None)):
+            with self.subTest(start=start,nights=nights):
+                result=_supplements("interlaken",[],self.catalog,evidence,False,
+                    {"kind":"hypothetical_one_visit","dates":[]},
+                    (("interlaken",),"selestat","A definir",start,nights),"selestat")
+                hotel=result["hotel"]
+                if expected is None:
+                    self.assertIsNone(hotel)
+                else:
+                    self.assertEqual(hotel["planning_unit_amount"]*hotel["quantity"],expected)

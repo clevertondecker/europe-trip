@@ -132,6 +132,8 @@ def complementary_range(selections, eur_fx, chf_fx):
     low=high=Decimal("0")
     for ref, qty in selections:
         key=(ref["destination_id"],ref["category"])
+        if ref.get("included_in_budget"):
+            raise ValueError("Referência já incluída no orçamento; não duplicar")
         if key in seen or type(qty) is not int or not 1<=qty<=100:
             raise ValueError("Seleção complementar duplicada ou quantidade inválida")
         seen.add(key)

@@ -319,13 +319,17 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                                (" · Incluído nesta projeção, não no catálogo histórico." if ref.get("included_in_budget") else
                                 " · Ainda não substitui o catálogo histórico."))
                 if detail.get("complementary_references"):
-                    st.markdown("**Referências complementares — ainda não somadas**")
+                    st.markdown("**Referências complementares — incluídas ou pendentes**" if any(
+                        r.get("included_in_budget") for r in detail["complementary_references"]) else
+                        "**Referências complementares — ainda não somadas**")
                     labels={"person_day":"casal/dia","group_day":"grupo/dia","person_oneway":"casal/trecho","person_ticket":"casal/bilhete","room_night":"quarto/noite"}
                     for ref in detail["complementary_references"]:
                         lo,hi=ref["couple_unit_min"],ref["couple_unit_max"]
                         price=f"{lo:g}" if lo==hi else f"{lo:g}–{hi:g}"
                         st.markdown(f'[{ref["id"]}]({ref["source_url"]}) · {ref["currency"]} {price} / {labels[ref["unit"]]}')
                         st.caption(ref["validity_period"]+" · "+ref["verified_at"]+" · "+ref["notes"])
+                        if ref.get("included_in_budget"):
+                            st.caption(f'Incluído como hipótese: {ref["currency"]} {ref["planning_unit_amount"]:g} × {ref["quantity"]} · {ref["scope_note"]}')
                         for i,url in enumerate(ref.get("additional_source_urls",[]),1):
                             st.markdown(f"[Fonte complementar {i}]({url})")
                     st.caption("Use a faixa adicional existente somente para despesas não cobertas; não há adoção persistida destas unidades.")
@@ -461,6 +465,8 @@ def _prepare_complementary_range(report, scope, eur_fx, chf_fx):
         if detail.get("grouping_unresolved"):
             continue
         for ref in detail.get("complementary_references", []):
+            if ref.get("included_in_budget"):
+                continue  # Already in the same ledger; never transfer it as an extra.
             # A hotel in the base itself would duplicate the principal stay.
             if ref["category"]=="extra_hotel":
                 from destination_identity import outing_destination_id
@@ -536,6 +542,7 @@ def _render_outing_components(report):
         refs=d.get("complementary_references",[])
         local_refs=sum(r["category"]=="local_transport" for r in refs)
         hotel_refs=sum(r["category"]=="extra_hotel" for r in refs)
+        hotels=[r for r in rows if r.get("kind")=="extra_hotel"]
         kind=(d.get("directional_references") or {}).get("kind")
         researched=report.get("outing_estimate_coverage") is not None
         records.append({"Destino":d["name"],("Ida considerada" if researched else "Ida adotada"):legs["outbound"],
@@ -543,7 +550,8 @@ def _render_outing_components(report):
             "Ida/volta legada (ilustração)":amounts(legacy) if legacy else "—",
             "Atrações consideradas":admission_text,
             "Urbano / última milha":f"{local_refs} referência(s); revisar cobertura" if local_refs else "Revisar cobertura",
-            "Pernoite externo":("Não aplicável à visita local" if local else
+            "Pernoite externo":(amounts(hotels)+" · hipótese sazonal" if hotels else
+                "Não aplicável à visita local" if local else
                 "Não indicado na visita de um dia" if kind=="dated_day" else
                 f"{hotel_refs} referência(s); necessidade a verificar" if hotel_refs else "A verificar se necessário"),
             "Subtotal do ledger":money_brl(d["known_brl"]) if d["known_brl"] is not None else "Desconhecido",
