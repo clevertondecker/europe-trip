@@ -161,7 +161,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     # Populate only after validating the optional inputs in the details section.
     # On every rerun this slot starts empty, preventing stale or invalid ranges.
     range_summary_slot = None if summary_in_comparison else st.container(key="fin04b_range_summary")
-    reserve_slot = st.container(key="fin09d_reserve_"+context) if grounded and not summary_in_comparison else None
+    reserve_slot = st.container(key="fin09d_reserve_"+context) if grounded else None
     state = report["price_state"]
     outing_label = outing_amount_label(report)
     if dashboard:

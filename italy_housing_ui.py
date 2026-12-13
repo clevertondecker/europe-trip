@@ -370,6 +370,16 @@ def render_duration_comparison(payload,variant,distribution,values,remaining,all
                 "Caução (separada)":brl((r["report"] or {}).get("deposit_brl"),missing="Pendente"),
                 "Calendário":"; ".join(r["conflicts"]) if r["conflicts"] else "Sem novos conflitos"}
                 for r in current],hide_index=True,width="stretch")
+            available=[r["total_days"] for r in current if r["report"] is not None and r["report"].get("available")]
+            if available and st.checkbox("Consultar envelope de uma duração",key=key+"fin09d_duration"):
+                # Compute only the chosen envelope, not a new ranking or seven
+                # additional housing projections on every comparison rerun.
+                total=st.selectbox("Duração para planejamento de caixa",available,
+                    index=available.index(plan["total_days"]) if plan["total_days"] in available else 0,
+                    key=key+"fin09d_duration_days",format_func=lambda n:f"{n} dias")
+                from financial_dashboard_ui import render_planning_reserve
+                selected=next(r["report"] for r in current if r["total_days"]==total)
+                render_planning_reserve(selected,{**plan,"total_days":total})
         st.divider()
     if st.checkbox("Consultar exemplo pesquisado Roma + Maiori (não aplicar)",key=key+"fin06c3_reference_duration"):
         from italy_housing_model import researched_duration_examples

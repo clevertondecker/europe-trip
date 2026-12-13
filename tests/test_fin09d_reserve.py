@@ -105,6 +105,20 @@ class Fin09DReserveTests(unittest.TestCase):
         self.assertFalse(stress["complete"])
         self.assertEqual(report,before)
 
+    def test_duration_envelope_uses_same_plan_scope(self):
+        from italy_housing_model import current_duration_rows
+        p={**fixture(),"vacation_days":30}
+        rows=current_duration_rows(self.data,False,p,6.3,7.1)
+        for total in (45,50,65):
+            with self.subTest(total=total):
+                plan={**p,"total_days":total}
+                report=next(r["report"] for r in rows if r["total_days"]==total)
+                reference=self.project(plan)
+                a=planning_reserve_summary(report,plan)
+                b=planning_reserve_summary(reference,plan)
+                self.assertEqual(a,b)
+                self.assert_bridge(report,a)
+
     def test_unreconciled_ledger_rejected(self):
         p={**fixture(),"vacation_days":30}
         report=self.project(p)

@@ -309,6 +309,8 @@ def render_planning_reserve(report,plan):
                        " · ".join(f"{cur} {value:,.2f}" for cur,value in stress["native_exposure"].items()))
             for case in stress["cases"]:
                 st.write(f'+{case["percent"]}% EUR/CHF: '+money_brl(case["delta_brl"])+" de diferença nas parcelas expostas")
+                st.caption("Câmbio hipotético: "+" · ".join(f'{cur} R$ {rate:.3f}' for cur,rate in case["rates"].items())+
+                           " · "+ " / ".join(f'{cur}: {money_brl(value)}' for cur,value in case["delta_by_currency_brl"].items()))
         else:
             st.caption("Sem exposição automática reconciliada; risco cambial não quantificado.")
         for issue in envelope["issues"]:
