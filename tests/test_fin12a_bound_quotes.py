@@ -78,3 +78,24 @@ class Fin12BoundQuoteTests(unittest.TestCase):
                        {"start_date": None, "end_date": None}, {"binding": None}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.quote(**change)
+
+    def test_material_revision_never_reuses_an_edited_or_deleted_quote(self):
+        quote = self.quote()
+        collection = upsert_quote(empty_collection(), quote)
+        original = collection["quotes"][0]
+        token = original["binding_revision"]
+        collection = upsert_quote(collection, {**original, "favorite": True,
+                                                 "name": "Renamed"})
+        self.assertEqual(collection["quotes"][0]["binding_revision"], token)
+        collection = upsert_quote(collection, {**original, "amount": "12.500"})
+        self.assertEqual(collection["quotes"][0]["binding_revision"], token)
+        collection = upsert_quote(collection, {**original, "amount": "20"})
+        changed = collection["quotes"][0]["binding_revision"]
+        self.assertNotEqual(changed, token)
+        collection = upsert_quote(collection, original)
+        restored = collection["quotes"][0]["binding_revision"]
+        self.assertNotIn(restored, (token, changed))
+        from quote_research_model import remove_quote
+        collection = upsert_quote(remove_quote(collection, original["id"]), original)
+        self.assertNotIn(collection["quotes"][0]["binding_revision"],
+                         (token, changed, restored))
