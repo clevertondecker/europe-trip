@@ -193,6 +193,58 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
                 self.record("five_bases_common_basket", candidate, report)
         self.assertEqual(p, before)
 
+    def test_preliminary_housing_criteria(self):
+        from data26a_housing_evidence_model import project_housing_evidence, load_housing_observations, validate_housing_observations
+        from stay_financial_projection import _preliminary_housing, researched_stay_estimate
+        evidence = project_housing_evidence()
+        plan = {**fixture(), "base_city": "colmar", "total_days": 45, "vacation_days": 30}
+        window = housing_window(plan)
+        self.assertEqual(window["nights"], 29)
+        self.assertEqual((window["checkin"], window["checkout"]), ("2027-09-23", "2027-10-22"))
+        for base, expected in (("colmar", "9882.35"), ("selestat", "9810.26"), ("strasbourg", "13072.17")):
+            with self.subTest(base=base):
+                rent, fees, utilities, deposit = _preliminary_housing(base, window, evidence, 6.3, 7.1)
+                self.assertEqual(D(str(rent["amount_brl"])), D(expected))
+                self.assertEqual(rent["coverage"], "partial")
+                self.assertEqual(rent["provenance"][0]["fx"], 1)
+                self.assertIsNone(fees["amount_brl"])
+                self.assertIsNone(utilities["amount_brl"])
+                self.assertIsNone(deposit)
+        for base in ("metz", "mulhouse"):
+            self.assertIsNone(_preliminary_housing(base, window, evidence, 6.3, 7.1))
+        for total in (50, 55, 60, 65):
+            self.assertIsNone(_preliminary_housing("colmar",
+                housing_window({**plan, "total_days": total}), evidence, 6.3, 7.1))
+        self.assertIsNone(_preliminary_housing("colmar", housing_window(
+            {**plan, "departure_date": "2027-09-09"}), evidence, 6.3, 7.1))
+        for workspace in ("unknown", "shared_adequate", "separate", "inadequate"):
+            modified = deepcopy(evidence)
+            obs = next(c for c in modified["candidates"]["by_base"]["colmar"]
+                       if c.get("planning_observations"))["planning_observations"][0]
+            obs["workspace"] = workspace
+            result = _preliminary_housing("colmar", window, modified, 6.3, 7.1)
+            self.assertEqual(result is None, workspace == "inadequate")
+        for key in ("private_unit", "separate_bedroom", "private_bathroom", "kitchen", "internet_advertised"):
+            modified = deepcopy(evidence)
+            obs = next(c for c in modified["candidates"]["by_base"]["colmar"]
+                       if c.get("planning_observations"))["planning_observations"][0]
+            obs[key] = False
+            self.assertIsNone(_preliminary_housing("colmar", window, modified, 6.3, 7.1))
+        for field, value in (("amount", 1), ("checkout", "2027-10-23"), ("travelers", 1)):
+            invalid = load_housing_observations()
+            obs = next(c for c in invalid["candidates"] if c.get("planning_observations"))["planning_observations"][0]
+            obs[field] = value
+            with self.assertRaises(ValueError):
+                validate_housing_observations(invalid)
+        stay = researched_stay_estimate(plan, **FX)
+        self.assertEqual(D(str(stay["components"]["rent"]["amount_brl"])), D("9882.35"))
+        self.assertNotIn("rent", stay["historical_fallback"])
+        report = self.project(plan)
+        envelope, rows = self.bridge(plan, report)
+        self.assertEqual(rows["rent"]["amount_brl"], D("9882.35"))
+        self.assertIsNone(envelope["cash_with_known_deposit_brl"])
+        self.assertTrue(any("referência parcial de planejamento" in x for x in envelope["issues"]))
+
     def test_zero_residual_does_not_cover_pending_routes(self):
         plan, groups = self.alpine_fixture()
         report = self.project(plan, groups)
