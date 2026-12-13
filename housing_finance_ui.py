@@ -87,7 +87,23 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                                format_func=lambda x:names[x],key=ns+"compare",
                                placeholder="Selecione as cidades para comparar")
         scope=set(compare)|{base_id}
-        from housing_finance_model import seasonal_housing_context
+        from housing_finance_model import seasonal_housing_context, planning_housing_groups
+        from data26a_housing_evidence_model import project_housing_evidence
+        groups=planning_housing_groups(scope,window,rows,project_housing_evidence(research=research))
+        if groups:
+            st.markdown("**Faixas de aluguel — amostras comparáveis**")
+            st.caption("Somente aluguel/encargos anunciados, sem taxas adicionais ou caução. "
+                       "Mensalidade inteira arredondada para cima é uma hipótese. Faixas não são previsões de mercado; "
+                       "não somar alternativas ao orçamento.")
+            st.dataframe([{"Cidade":names[g["base_id"]],"Quartos":g["bedrooms"],
+                           "Amostras":g["count"],"Contas incluídas":", ".join(g["utilities_included"]),
+                           "Plataforma":g["platform"],"Cobrança":str(g["billing_months"])+" mês(es)" if g["billing_months"] else "por 30 noites",
+                           "Menor (EUR)":str(g["min_eur"]) if g["count"]>=2 else None,
+                           "Referência central (EUR)":str(g["central_eur"]),
+                           "Maior (EUR)":str(g["max_eur"]) if g["count"]>=2 else None,
+                           "Limitação":"Amostra única" if g["count"]==1 else "Amostra pequena" if g["count"]<5 else "Amostra documental",
+                           "Fontes":"; ".join(s["source_url"] for s in g["samples"])}
+                          for g in groups],hide_index=True,width="stretch")
         seasonal = seasonal_housing_context(scope, window, eur_fx=eur_fx, chf_fx=chf_fx)
         if seasonal:
             st.markdown("**Tarifas sazonais publicadas — cenário ilustrativo**")

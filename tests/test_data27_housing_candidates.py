@@ -17,6 +17,10 @@ DATA55_IDS = {"selestat:patisser-momo", "selestat:capucins",
 FIN07B_IDS = {"mulhouse:studapart-159328", "metz:lodgis-lpa331715540"}
 
 FIN08_IDS = {
+    "colmar:haut-schwendi",
+    "colmar:bas-schwendi",
+    "colmar:pap-209010808",
+    "metz:pap-209408212",
     "selestat:pap-208002658",
     "colmar:pap-208701124",
     "selestat:entre-ville-et-campagne",

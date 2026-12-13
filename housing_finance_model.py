@@ -442,55 +442,165 @@ def housing_reconciliation_limit(hypothesis, tax_provision_brl):
     return max(0.,min(float(tax_provision_brl),hypothesis["reconcilable_fee_brl"]))
 
 
-# FIN08: published seasonal tariff context; never an adoptable FIN02 offer.
-# End dates are exclusive (the following band begins on the same day).
-_SEASONAL_TARIFFS = (
-    ("selestat", "PAP 208002658", "https://www.papvacances.fr/annonce/location-gite-selestat-67600-r208002658",
-     (("2027-08-28", "2027-11-28", 440, 125, 3),), 45, "1.10", 100,
-     "Aquecimento, serviço, limite do tributo e permanência contínua a confirmar."),
-    ("colmar", "PAP 208701124", "https://www.papvacances.fr/annonce/location-gite-colmar-68000-r208701124",
-     (("2027-07-03", "2027-09-25", 700, 100, 7),
-      ("2027-09-25", "2027-11-20", 490, 80, 3)), 0, "1.85", None,
-     "Limpeza anunciada incluída; caução, aquecimento, serviço, limite do tributo e permanência a confirmar."),
-)
+# FIN08: published seasonal tariff context, never an adoptable FIN02 offer.
+def load_seasonal_housing_tariffs():
+    from pathlib import Path
+    from evidence_validation import is_https_url, parse_iso_date
+    payload=json.loads((Path(__file__).resolve().parent/"data"/"housing_seasonal_tariffs_2027.json").read_text(encoding="utf-8"))
+    if set(payload)!={"schema_version","tariffs"} or payload["schema_version"]!=1:
+        raise ValueError("Catálogo sazonal incompatível")
+    seen=set()
+    for row in payload["tariffs"]:
+        if (set(row)!={"id","base_id","name","source_url","checked_at","bands","cleaning_eur",
+                       "tax_per_person_night_eur","deposit_eur","limitations"}
+                or row["id"] in seen or not row["id"].startswith(row["base_id"]+":")
+                or not is_https_url(row["source_url"]) or not row["limitations"] or not row["bands"]):
+            raise ValueError("Referência sazonal inválida")
+        seen.add(row["id"])
+        checked=parse_iso_date(row["checked_at"])
+        last=None
+        for band in row["bands"]:
+            a,b=map(parse_iso_date,(band["start"],band["end"]))
+            if (set(band)!={"start","end","weekly_eur","nightly_eur","min_nights"}
+                    or a.year!=2027 or b.year!=2027 or checked>a or a>=b or last and a<last
+                    or type(band["min_nights"]) is not int or band["min_nights"]<1
+                    or any(type(band[k]) not in (int,float) or not isfinite(band[k]) or band[k]<=0
+                           for k in ("weekly_eur","nightly_eur"))):
+                raise ValueError("Faixa sazonal inválida")
+            last=b
+        for k in ("cleaning_eur","tax_per_person_night_eur","deposit_eur"):
+            v=row[k]
+            if v is None and k=="deposit_eur":
+                continue
+            if type(v) not in (int,float) or not isfinite(v) or v<0:
+                raise ValueError("Encargo sazonal inválido")
+    return payload["tariffs"]
 
 
 def seasonal_housing_context(base_ids, window, *, eur_fx, chf_fx):
-    """Read-only illustration of a published tariff, not a quote or ledger input.
-
-    Whole weeks plus residual nights is an explicit billing assumption. Do not
-    extrapolate outside a single documented band, infer long-stay discounts,
-    or treat a tax with unknown cap as a confirmed amount.
+    """Read-only illustration; dates are exclusive at checkout.
+    
+    Whole weeks plus residual nights is an explicit billing assumption.
+    Do not extrapolate across bands or infer discounts or tax caps.
     """
-    start, end = (date.fromisoformat(window[k]) for k in ("checkin", "checkout"))
-    nights = (end-start).days
-    if (type(window["nights"]) is not int or nights != window["nights"]
-            or not 1 <= nights <= 100 or window.get("travelers") != 2):
+    start,end=map(date.fromisoformat,(window["checkin"],window["checkout"]))
+    nights=(end-start).days
+    if (type(window["nights"]) is not int or nights!=window["nights"]
+            or not 1<=nights<=100 or window.get("travelers")!=2):
         raise ValueError("Janela sazonal incompatível")
-    rows = []
-    for base, name, url, bands, cleaning, tax, deposit, limits in _SEASONAL_TARIFFS:
-        if base not in base_ids:
+    rows=[]
+    for row in load_seasonal_housing_tariffs():
+        if row["base_id"] not in base_ids:
             continue
-        matching = [b for b in bands if date.fromisoformat(b[0]) <= start
-                    and end <= date.fromisoformat(b[1]) and nights >= b[4]]
-        rent = tourist = subtotal = None
-        reason = "Janela fora de uma única faixa publicada ou mínimo não atendido; não extrapolar."
-        if len(matching) == 1:
-            _, _, weekly, nightly, _ = matching[0]
-            weeks, remainder = divmod(nights, 7)
-            rent = Decimal(weeks * weekly + remainder * nightly)
-            tourist = Decimal(tax) * 2 * nights
-            subtotal = rent + Decimal(cleaning) + tourist
-            reason = ("Hipótese: semanas completas + noites restantes à tarifa diária; "
-                      "tributo anunciado para todas as noites, sem confirmação de limite.")
-        rows.append({"base_id": base, "name": name, "source_url": url,
-                     "checked_at": "2026-12-12", "nights": nights,
-                     "tariffs": "; ".join(f"{a} a {b} (saída): EUR {w}/semana, {n}/noite, mínimo {m} noites"
-                                          for a,b,w,n,m in bands),
-                     "rent_eur": rent, "cleaning_eur": cleaning, "tourist_tax_eur": tourist,
-                     "partial_expense_eur": subtotal,
-                     "partial_expense_brl": _brl(float(subtotal), "EUR", eur_fx, chf_fx) if subtotal is not None else None,
-                     "deposit_eur": deposit, "reason": reason + " " + limits,
-                     "confirmed_total_eur": None, "availability_confirmed": False,
-                     "adoptable": False})
+        bands=row["bands"]
+        matching=[b for b in bands if date.fromisoformat(b["start"])<=start
+                  and end<=date.fromisoformat(b["end"]) and nights>=b["min_nights"]]
+        rent=tourist=subtotal=None
+        reason="Janela fora de uma única faixa publicada ou mínimo não atendido; não extrapolar."
+        if len(matching)==1:
+            band=matching[0]
+            weeks,remainder=divmod(nights,7)
+            rent=Decimal(str(band["weekly_eur"]))*weeks+Decimal(str(band["nightly_eur"]))*remainder
+            tourist=Decimal(str(row["tax_per_person_night_eur"]))*2*nights
+            subtotal=rent+Decimal(str(row["cleaning_eur"]))+tourist
+            reason=("Hipótese: semanas completas + noites restantes à tarifa diária; "
+                    "tributo anunciado para todas as noites, sem confirmação de limite.")
+        rows.append({**{k:row[k] for k in ("id","base_id","name","source_url","checked_at","cleaning_eur","deposit_eur")},
+                     "nights":nights,
+                     "tariffs":"; ".join(f"{b['start']} a {b['end']} (saída): EUR {b['weekly_eur']}/semana, "
+                                         f"{b['nightly_eur']}/noite, mínimo {b['min_nights']} noites" for b in bands),
+                     "rent_eur":rent,"tourist_tax_eur":tourist,"partial_expense_eur":subtotal,
+                     "partial_expense_brl":_brl(float(subtotal),"EUR",eur_fx,chf_fx) if subtotal is not None else None,
+                     "reason":reason+" "+row["limitations"],"confirmed_total_eur":None,
+                     "availability_confirmed":False,"adoptable":False})
     return rows
+
+
+def planning_housing_groups(base_ids, window, rows, evidence):
+    """Same-scope documentary rent scenarios using existing FIN02 adapters.
+
+    No new quote or adoption path. Use rounded-up rolling monthly periods
+    as a conservative planning assumption, not a landlord billing rule.
+    Separate bedroom counts, platforms, price units and utility inclusions.
+    """
+    from collections import defaultdict
+    from rec08_economic_comparison_model import _add_months
+    start,end=map(date.fromisoformat,(window["checkin"],window["checkout"]))
+    if (window.get("travelers")!=2 or (end-start).days!=window["nights"]
+            or not 1<=window["nights"]<=100):
+        raise ValueError("Janela de planejamento inválida")
+    months=1
+    while _add_months(start,months)<end:
+        months+=1
+    groups=defaultdict(list)
+    seen=set()
+    for base in sorted(set(base_ids)):
+        records=evidence["monthly_offers"]["records_by_base"].get(base,[])
+        qualified={listing_key(x["source_url"]):x for x in records
+                   if x.get("bedrooms",0)>=1 and x.get("source_status")=="individual_rechecked"
+                   and monthly_reference_terms(x,window)["applicable"]
+                   and not x.get("price_terms") and not x.get("seasonal_surcharges")
+                   and x.get("other_fee") is None}
+        for row in rows:
+            key=listing_key(row.get("source_url"))
+            source=qualified.get(key)
+            if (row["base_id"]!=base or (base,key) in seen or source is None
+                    or row["kind"] not in ("monthly_data47b","historical_rec06")
+                    or not row["applicable"] or row["currency"]!="EUR"
+                    or row["amount"] is None or row["unit"] not in ("month","30_nights")):
+                continue
+            utilities=tuple(source["utilities"][k] for k in ("water","electricity","heating","internet"))
+            # Unknown inclusion cannot create a comparable group. Internet
+            # explicitly excluded is not a usable remote-work reference.
+            if None in utilities or utilities[-1] is not True:
+                continue
+            included=tuple(k for k,v in zip(("water","electricity","heating","internet"),utilities) if v)
+            quantity=months if row["unit"]=="month" else Decimal(window["nights"])/30
+            cost=Decimal(str(row["amount"]))*quantity
+            cost=cost.quantize(Decimal("0.01"))
+            groups[(base,source["platform"],source["bedrooms"],row["unit"],included)].append(
+                {"id":row["id"],"source_url":row["source_url"],"checked_at":source.get("source_rechecked_at") or row["checked_at"],
+                 "name":row["name"],"rent_eur":cost,"monthly_eur":row["amount"],
+                 "quantity":quantity,"conditions":"; ".join(row["limitations"])+" "+source["notes"]})
+            seen.add((base,key))
+    result=[]
+    for (base,platform,bedrooms,unit,included),samples in groups.items():
+        samples.sort(key=lambda x:(x["rent_eur"],x["id"]))
+        n=len(samples)
+        middle=samples[(n-1)//2:n//2+1]
+        central=sum((s["rent_eur"] for s in middle),Decimal(0))/len(middle)
+        result.append({"base_id":base,"platform":platform,"bedrooms":bedrooms,"unit":unit,
+                       "utilities_included":included,"count":n,"samples":samples,
+                       "central_eur":central,"min_eur":samples[0]["rent_eur"],
+                       "max_eur":samples[-1]["rent_eur"],"central_samples":middle,
+                       "billing_months":months if unit=="month" else None,
+                       "confidence":"limited" if n<5 else "documentary_sample",
+                       "confirmed_total_eur":None,"adoptable":False})
+    return sorted(result,key=lambda g:(g["base_id"],-len(g["utilities_included"]),
+                    g["bedrooms"],-g["count"],g["platform"],g["unit"],g["utilities_included"]))
+
+
+def planning_housing_reference(base,window,rows,evidence,*,eur_fx,chf_fx):
+    """Choose a transparent planning reference, not a property or market mean.
+
+    Prefer a group with all core utilities, one bedroom, and the largest
+    like-for-like sample. When the scope is sparse, a dated seasonal tariff
+    is preferred to an incomplete monthly asking price. No price-based ranking.
+    """
+    groups=planning_housing_groups([base],window,rows,evidence)
+    full=[g for g in groups if len(g["utilities_included"])==4]
+    seasonal=[r for r in seasonal_housing_context([base],window,eur_fx=eur_fx,chf_fx=chf_fx)
+              if r["rent_eur"] is not None]
+    if full:
+        group=full[0]
+    elif len(seasonal)==1:
+        return {"kind":"seasonal","row":seasonal[0],"groups":groups}
+    elif groups:
+        group=groups[0]
+    else:
+        return None
+    # A tie on suitability is unresolved, not a reason to select cheaper.
+    rank=lambda g:(len(g["utilities_included"]),g["bedrooms"],g["count"])
+    if sum(rank(g)==rank(group) for g in groups)>1:
+        return None
+    return {"kind":"monthly","group":group,"groups":groups}
