@@ -198,6 +198,33 @@ def _validate_regional_products(rows, checked):
         seen.add(r["id"])
 
 
+def validate_published_directional_tariffs(rows, checked):
+    """FIN10 bounded operator tariff table; not calendar observations/quotes."""
+    fields={"origin_id","destination_id","origin_station","destination_station","currency",
+            "amount_minor","passengers","direction","fare_class","valid_from","valid_until",
+            "researched_at","source_url","source_page","evidence_note","operator","tax_included"}
+    stations={"interlaken":"Interlaken Ost","lauterbrunnen":"Lauterbrunnen","wengen":"Wengen"}
+    seen=set()
+    for row in rows:
+        if set(row)!=fields:
+            raise ValueError("Campos de tarifa publicada inválidos")
+        origin,dest=pair(row)
+        key=(origin,dest,row["valid_from"],row["valid_until"])
+        if (origin==dest or not {origin,dest}<=set(stations) or key in seen
+                or row["origin_station"]!=stations[origin] or row["destination_station"]!=stations[dest]
+                or row["operator"]!="Jungfrau Railways" or row["source_url"]!=
+                    "https://dam.media.jungfrau.ch/image/upload/v1796629497/Jungfraubahnen_Fahrpreise_Preisliste_2027.pdf"
+                or type(row["source_page"]) is not int or row["source_page"]!=(2 if origin=="wengen" else 1)
+                or row["currency"]!="CHF" or type(row["amount_minor"]) is not int or row["amount_minor"]<=0
+                or type(row["passengers"]) is not int or row["passengers"]!=1 or row["direction"]!="oneway"
+                or row["fare_class"]!="second" or row["tax_included"] is not True
+                or not isinstance(row["evidence_note"],str) or not row["evidence_note"].strip()
+                or _day(row["researched_at"])>checked
+                or _day(row["valid_from"])>_day(row["valid_until"])):
+            raise ValueError("Tarifa publicada FIN10 inválida")
+        seen.add(key)
+
+
 def validate_fare_references(data):
     if type(data["schema_version"]) is not int or data["schema_version"] != 2:
         raise ValueError("Versão inválida")
@@ -274,6 +301,7 @@ def validate_fare_references(data):
             raise ValueError("Consulta alternativa inválida")
     _validate_return_references(data.get("return_references", []), checked)
     _validate_additional_directions(data.get("additional_directional_references", []), checked)
+    validate_published_directional_tariffs(data.get("published_directional_tariffs", []), checked)
     _validate_regional_products(data.get("regional_products", []), checked)
     return data
 

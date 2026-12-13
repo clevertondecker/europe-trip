@@ -236,7 +236,13 @@ def directed_fare_references(pairs, *, sources=None):
                  if outing_destination_id(a)!=outing_destination_id(b)})
     if not keys:
         return {}
-    refs,legacy=directional_reference_indexes(_itinerary_rail_sources() if sources is None else sources)
+    sources=_itinerary_rail_sources() if sources is None else sources
+    refs,legacy=directional_reference_indexes(sources)
+    from data26b1_fare_reference_model import validate_published_directional_tariffs
+    published=sources["fares"].get("published_directional_tariffs",[])
+    if published:
+        from datetime import date
+        validate_published_directional_tariffs(published,date.fromisoformat(sources["fares"]["checked_at"]))
     result={}
     for key in keys:
         calendar=refs.get(key,[])
@@ -251,5 +257,17 @@ def directed_fare_references(pairs, *, sources=None):
                 value=ref["couple_eur"] if cur=="EUR" else ref["couple_amount"]
                 combined.append({**ref,"currency":cur,"couple_amount":value,
                                  "origin_id":key[0],"destination_id":key[1]})
+        for row in published:
+            if (outing_destination_id(row["origin_id"]),outing_destination_id(row["destination_id"]))!=key:
+                continue
+            combined.append({"origin_id":key[0],"destination_id":key[1],"currency":row["currency"],
+                "couple_amount":_rounded(Decimal(row["amount_minor"])/50),
+                "source_url":row["source_url"],"source_page":row["source_page"],
+                "observed_date":None,"checked_at":row["researched_at"],"basis":"published_tariff",
+                "brand":row["operator"],"fare_class":row["fare_class"],
+                "origin_station":row["origin_station"],"destination_station":row["destination_station"],
+                "conditions":row["evidence_note"],"valid_from":row["valid_from"],"valid_until":row["valid_until"],
+                "eligibility_verified":False,"original_amount_minor":row["amount_minor"],
+                "original_passengers":row["passengers"],"tax_included":row["tax_included"]})
         result[key]={"references":combined,"rejected":direction["rejected"]+swiss["rejected"]}
     return result

@@ -593,11 +593,16 @@ def package_cost(attractions: dict, routes: dict, base: str,
             if ref is None:
                 continue
             if (leg["sequence"]!=index or leg["origin_id"]==leg["destination_id"]
-                    or not leg["day"] or ref["currency"] not in amounts
+                    or (not leg["day"] and not (ref.get("basis")=="published_tariff" and leg.get("date_window")))
+                    or ref["currency"] not in amounts
                     or (ref["origin_id"],ref["destination_id"])!=(leg["origin_id"],leg["destination_id"])
                     or ref.get("decision_origin") not in ("automatic","adopted")
                     or not is_https_url(ref.get("source_url"))):
                 raise ValueError("Tarifa compartilhada sem escopo compatível")
+            if ref.get("basis")=="published_tariff":
+                first,last=(leg["day"],leg["day"]) if leg["day"] else leg["date_window"]
+                if not parse_iso_date(ref["valid_from"])<=parse_iso_date(first)<=parse_iso_date(last)<=parse_iso_date(ref["valid_until"]):
+                    raise ValueError("Tarifa fora do período publicado")
             price=float(amount(ref["couple_amount"],strictly_positive=True))
             amounts[ref["currency"]]+=price
             breakdown.append({"item":f'Transporte: {leg["origin_id"]} → {leg["destination_id"]}',

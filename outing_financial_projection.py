@@ -14,14 +14,14 @@ from outing_cost_evidence import evidence_for_outing,planning_references_for_des
 from money_units import amount
 
 
-def _select_direction(direction,day):
+def _select_direction(direction,day,*,window=None):
     references=(direction or {}).get("references",[])
     valid=[]
     for ref in references:
         notes=(ref.get("conditions") or "").casefold()
         if (not notes or any(x in notes for x in ("carte fluo","carte avantage","half fare","bahncard",
                                                   "desconto obrigatório","discount required","reseller","revendedor"))
-                or ref.get("basis") not in ("calendar_from","historical_from")):
+                or ref.get("basis") not in ("calendar_from","historical_from","published_tariff")):
             continue
         if not is_https_url(ref.get("source_url")) or not ref.get("checked_at"):
             continue
@@ -32,6 +32,12 @@ def _select_direction(direction,day):
             amount(ref.get("couple_amount",ref.get("couple_eur")),strictly_positive=True)
             if ref.get("observed_date"):
                 date.fromisoformat(ref["observed_date"])
+            if ref["basis"]=="published_tariff":
+                first,last=(day,day) if day else window or (None,None)
+                if not first or not last or not date.fromisoformat(ref["valid_from"])<=date.fromisoformat(first)<=date.fromisoformat(last)<=date.fromisoformat(ref["valid_until"]):
+                    continue
+            elif day is None and window is not None:
+                continue  # No assumed weekday for an advertised price.
         except (ValueError,KeyError,TypeError):
             continue
         valid.append(ref)
@@ -46,8 +52,11 @@ def _select_direction(direction,day):
                date.fromisoformat(r["observed_date"]).weekday()==weekday]
         if not valid:
             return None,"Sem observação de calendário para o dia da semana selecionado."
+    published=[r for r in valid if r["basis"]=="published_tariff"]
     calendars=[r for r in valid if r["basis"]=="calendar_from"]
-    if calendars:
+    if published:
+        valid=published
+    elif calendars:
         valid=calendars
     # Alias observations of the same commercial/service scope and price
     # can be equivalent across dates. Differences in price, brand, station
@@ -65,7 +74,9 @@ def _select_direction(direction,day):
                                for r in valid)
         return None,"Alternativas direcionais não equivalentes; "+alternatives
     chosen=sorted(valid,key=lambda r:(r["checked_at"],r.get("observed_date") or "",r["source_url"]),reverse=True)[0]
-    reason="Referência direcional histórica de preço desde; não comprova elegibilidade, serviço ou dois lugares em 2027."
+    reason=("Tarifa individual publicada para o período; sujeita a alteração, sem confirmação de serviço ou disponibilidade."
+            if chosen["basis"]=="published_tariff" else
+            "Referência direcional histórica de preço desde; não comprova elegibilidade, serviço ou dois lugares em 2027.")
     return {**chosen,"decision_origin":"automatic","selection_reason":reason},reason
 
 
@@ -326,8 +337,9 @@ def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_r
                     if len(assigned)==1:
                         day=next(iter(assigned))
             leg={"origin_id":origin,"destination_id":dest,"role":role,"day":day,
-                 "sequence":i,"reference":None,"reason":None}
-            if not compatible or not day:
+                 "sequence":i,"reference":None,"reason":None,
+                 "date_window":(start,end) if compatible else None}
+            if not compatible:
                 leg["reason"]="Data ou sequência ainda não demonstrada."
             elif origin==dest:
                 leg["reason"]="Trecho local; transporte urbano a verificar."
@@ -393,7 +405,7 @@ def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_r
                                 adopted.setdefault(dest,set()).add(direction_name)
                                 break
                 if chosen is None:
-                    chosen,reason=_select_direction(direction,leg["day"])
+                    chosen,reason=_select_direction(direction,leg["day"],window=leg["date_window"])
                 else:
                     reason=chosen["selection_reason"]
                 leg["reference"]=chosen
