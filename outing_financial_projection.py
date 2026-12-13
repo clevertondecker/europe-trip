@@ -4,6 +4,7 @@ Selection only; money is aggregated by package_cost and route_budget_projection.
 No fare adoption, route optimizer or persisted state.
 """
 from datetime import date,timedelta
+from decimal import Decimal
 import re
 from evidence_validation import is_https_url,parse_iso_date
 from financial_adoption_model import grouped_journey,group_signature
@@ -117,21 +118,43 @@ def _supplements(dest,selected,catalog,evidence,grouped,visit,signature,base):
     if len(options)==1:
         local=options
     refs=[]
+    hotel_candidates=[]
     for ref in planning_references_for_destination(dest,evidence):
         if ref["category"]=="extra_hotel":
             compatible=_hotel_context(ref,visit,signature,base,dest)
             if compatible is not None:
                 refs.append(compatible)
-                pending.append("Pernoite: "+ref["id"]+" — "+compatible["scope_note"])
+                # Only an explicit, dated, single-destination overnight group
+                # supplies hotel nights. Adjacent assignments alone do not.
+                if (not grouped and signature and len(signature[0])==1
+                        and signature[1]==base and signature[3] and signature[4]>0
+                        and compatible["planned_nights"]==signature[4]
+                        and re.match(r"\d{2}/\d{2}[–-]\d{2}/\d{2}",ref["validity_period"])):
+                    hotel_candidates.append(compatible)
+                else:
+                    pending.append("Pernoite: "+ref["id"]+" — "+compatible["scope_note"])
         else:
             refs.append(ref)
             pending.append("Última milha: "+ref["id"]+" — trajeto, cobertura e quantidade não demonstrados; não somado.")
-    if visit.get("kind")=="dated_span":
+    hotel=None
+    if len(hotel_candidates)==1:
+        ref=hotel_candidates[0]
+        # Same-room seasonal range: midpoint is an editorial planning value,
+        # never a quote, minimum guarantee or a new financial reserve.
+        price=(amount(ref["couple_unit_min"])+amount(ref["couple_unit_max"]))/Decimal(2)
+        hotel={**ref,"planning_unit_amount":float(price),
+               "quantity":ref["planned_nights"],"included_in_budget":True,
+               "scope_note":"Hipótese de planejamento: ponto médio da faixa sazonal do mesmo quarto para dois; confirmar tarifa, eventos, condições e disponibilidade. Café incluído na referência; não há dedução alimentar presumida."}
+        refs=[hotel if x["id"]==hotel["id"] else x for x in refs]
+        pending.append("Pernoite: "+ref["id"]+" — preço indicativo; confirmar tarifa e disponibilidade, sem deduzir aluguel da base.")
+    elif hotel_candidates:
+        pending.append("Pernoite: alternativas concorrentes; não somar quartos nem selecionar menor preço.")
+    if visit.get("kind")=="dated_span" and hotel is None:
         pending.append("Pernoite potencial: "+str(visit.get("candidate_external_nights"))+
                        " noite(s); confirmar hospedagem externa e tarifa compatível.")
     if grouped:
         pending.append("Agrupamento: trechos explícitos não definidos; não duplicar bate-voltas.")
-    return {"tickets":tickets,"local":local,"pending":pending,"contextual_references":refs}
+    return {"tickets":tickets,"local":local,"hotel":hotel,"pending":pending,"contextual_references":refs}
 
 
 def _direction_days(visit,signature,base):
@@ -192,5 +215,6 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
                          "direction_origins":{k:v["decision_origin"] if v else "unknown" for k,v in chosen.items()},
                          "included_supplement_ids":tuple(supplement["tickets"]),
                          "documented_local_free":bool(supplement["local"]),
+                         "hotel_reference_id":supplement["hotel"]["id"] if supplement["hotel"] else None,
                          "contextual_references":supplement["contextual_references"]}
     return overrides,supplements,decisions

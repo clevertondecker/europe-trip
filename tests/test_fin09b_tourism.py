@@ -1,0 +1,61 @@
+"""FIN09B: explicit external hotel nights, single canonical outing aggregation."""
+from copy import deepcopy
+from decimal import Decimal
+import unittest
+from data_model import load_data
+from attractions_model import load_attractions
+from route_budget_model import grounded_itinerary_projection
+from ux48_weekend_groups_model import empty_groups,create_group
+from tests.test_fin08_reserve_replay import fixture
+
+class Fin09BTourismTests(unittest.TestCase):
+    def setUp(self):
+        self.plan={**fixture(),"vacation_days":30}
+        self.data=load_data()
+        self.catalog=load_attractions()
+
+    def project(self,p,**kw):
+        return grounded_itinerary_projection(self.data,False,p,eur_fx=6.3,chf_fx=7.1,**kw)
+
+    def test_confirmed_baseline_unchanged_without_attributed_hotel(self):
+        for total,expected in ((45,"88974.90"),(50,"94870.97"),(65,"103457.34")):
+            with self.subTest(total=total):
+                report=self.project({**self.plan,"total_days":total})
+                self.assertEqual(report["partial_total_brl"],Decimal(expected))
+                self.assertEqual(report["deposit_brl"],Decimal("630.00"))
+                self.assertFalse(any(r["kind"]=="extra_hotel" for r in report["breakdown"]))
+
+    def test_explicit_october_single_destination_night(self):
+        p=self.plan
+        groups=create_group(empty_groups(p),p,self.catalog,name="Interlaken",
+            destinations=["interlaken"],start_date="2027-10-09",nights=1)
+        before=deepcopy((p,groups))
+        base=self.project(p)
+        report=self.project(p,groups=groups)
+        hotels=[r for r in report["breakdown"] if r["kind"]=="extra_hotel"]
+        self.assertEqual(len(hotels),1)
+        self.assertEqual((hotels[0]["currency"],hotels[0]["known_eur"],hotels[0]["quantity"]),("CHF",210,1))
+        self.assertEqual(Decimal(str(hotels[0]["amount_brl"])),Decimal("1491.00"))
+        self.assertEqual(hotels[0]["reference"]["id"],"bernerhof_oct")
+        self.assertEqual(hotels[0]["reference"]["couple_unit_min"],180)
+        self.assertEqual(hotels[0]["reference"]["couple_unit_max"],240)
+        old={r["key"]:r["amount_brl"] for r in base["rows"]}
+        new={r["key"]:r["amount_brl"] for r in report["rows"]}
+        self.assertEqual({k:v for k,v in old.items() if k!="excursions"},
+                         {k:v for k,v in new.items() if k!="excursions"})
+        self.assertEqual(sum(v for v in new.values() if v is not None),report["partial_total_brl"])
+        self.assertEqual(report["deposit_brl"],base["deposit_brl"])
+        self.assertEqual((p,groups),before)
+        print("FIN09B_HOTEL_REPLAY",{"baseline":str(base["partial_total_brl"]),
+              "revised":str(report["partial_total_brl"]),"hotel_brl":hotels[0]["amount_brl"],
+              "pending":report["pending"]})
+
+    def test_group_without_date_or_multiple_destinations_does_not_infer_hotel(self):
+        p=self.plan
+        for destinations,start,nights in ((["interlaken"],None,1),
+                (["interlaken","basel"],"2027-10-09",1),(["interlaken"],"2027-10-09",0)):
+            with self.subTest(destinations=destinations,start=start,nights=nights):
+                groups=create_group(empty_groups(p),p,self.catalog,name="Hipótese",
+                                    destinations=destinations,start_date=start,nights=nights)
+                report=self.project(p,groups=groups)
+                self.assertFalse(any(r["kind"]=="extra_hotel" for r in report["breakdown"]))
