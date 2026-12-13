@@ -270,6 +270,16 @@ def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_r
     adopted={}
     fare_records=fare_records or {}
     active_fares=active_fares or {}
+    # Check conflicts against the whole saved calendar, not only the isolated
+    # group. A bad date in another group need not invalidate an unrelated trip.
+    occupied={}
+    for g in groups["groups"]:
+        if g.get("start_date"):
+            for day in _trip_days(g["start_date"],g["nights"]):
+                occupied.setdefault(day,[]).append(g["id"])
+    for rest in groups["rest_weekends"]:
+        for day in _trip_days(rest,1):
+            occupied.setdefault(day,[]).append(None)
     for group in groups["groups"]:
         strategy,location=validate_strategy(group)
         if strategy=="undefined":
@@ -294,8 +304,9 @@ def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_r
         compatible=True
         try:
             validate_groups({**groups,"groups":[group],"rest_weekends":[]},plan,catalog,check_checkout=True)
-            if group["base_city"]!=plan["base_city"] or not start:
-                raise ValueError("base ou data ainda incompatível")
+            if (group["base_city"]!=plan["base_city"] or not start
+                    or any(occupied[day]!=[group["id"]] for day in _trip_days(start,nights))):
+                raise ValueError("base, data ou ocupação incompatível")
         except (ValueError,TypeError,KeyError):
             compatible=False
             detail["pending"].append("Base ou janela da viagem agrupada a revisar.")
@@ -315,6 +326,21 @@ def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_r
             if not nights and len({day for _,day in dated})>1:
                 compatible=False
                 detail["pending"].append("Percurso contínuo sem noite externa deve caber em um único dia.")
+        # An independent excursion is one out-and-back occurrence. Do not
+        # treat multiple assigned days as one such occurrence or assume that
+        # three undated day trips fit a two-day window.
+        ambiguous=set()
+        if compatible and strategy in ("independent","temporary_base"):
+            pole=base if strategy=="independent" else location
+            excursions=[d for d in ids if d!=pole]
+            ambiguous={d for d in excursions if len(dates[d])>1}
+            occupied_days={day for values in dates.values() for day in values}
+            free_days=len(set(_trip_days(start,nights))-occupied_days)
+            undated={d for d in excursions if not dates[d]}
+            if len(undated)>free_days:
+                ambiguous.update(undated)
+            if ambiguous:
+                detail["pending"].append("Datas de bate-volta insuficientes ou repetidas; revise a distribuição.")
         topology=group_strategy_legs({**group,"destinations":ids})
         for i,(origin,dest,role) in enumerate(topology):
             day=None
@@ -345,7 +371,8 @@ def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_r
             leg={"origin_id":origin,"destination_id":dest,"role":role,"day":day,
                  "sequence":i,"reference":None,"reason":None,
                  "date_window":(start,end) if compatible else None}
-            if not compatible:
+            if not compatible or (strategy in ("independent","temporary_base") and
+                    (dest if role=="entry" else origin) in ambiguous):
                 leg["reason"]="Data ou sequência ainda não demonstrada."
             elif origin==dest:
                 leg["reason"]="Trecho local; transporte urbano a verificar."
@@ -400,7 +427,10 @@ def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_r
                         (active_fares.get(dest) or {}).get(direction_name)==choice)
                     independent_compatible=(scope["strategy"]=="independent" and
                         len(old)==6 and old[0]==plan["base_city"] and old[1]==window and
-                        old[2]==dest and old[3]=="dated_day" and list(old[4])==[leg["day"]])
+                        old[2]==dest and old[3]=="dated_day" and list(old[4])==[leg["day"]]
+                        and (old[5] is None or
+                             (len(old[5])==5 and list(old[5][0])==[dest] and
+                              old[5][1]==plan["base_city"] and old[5][4]==0)))
                     if choice is not None and (single_compatible or independent_compatible):
                         for ref in (direction or {}).get("references",[]):
                             if (ref.get("currency")=="EUR" and

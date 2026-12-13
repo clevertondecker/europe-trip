@@ -191,3 +191,52 @@ class Fin10GroupFinancialTests(unittest.TestCase):
                 self.assertEqual(selected["group_details"][gid],reference["group_details"][gid])
                 self.assertEqual(planning_reserve_summary(selected,plan),
                                  planning_reserve_summary(reference,plan))
+
+
+    def test_shared_calendar_conflict_keeps_group_pending(self):
+        state=self.group(strategy="temporary_base",nights=2,overnight_location_id="interlaken")
+        gid=state["groups"][0]["id"]
+        conflicting=deepcopy(state)
+        conflicting["rest_weekends"]=["2027-10-09"]
+        report=self.project(conflicting)
+        self.bridge(report)
+        self.assertFalse(report["group_details"][gid]["breakdown"])
+        self.assertTrue(report["group_details"][gid]["pending"])
+
+    def test_insufficient_independent_dates_do_not_infer_three_day_trips(self):
+        state=self.group(strategy="independent")
+        gid=state["groups"][0]["id"]
+        report=self.project(state)
+        self.bridge(report)
+        self.assertFalse(report["group_details"][gid]["breakdown"])
+        self.assertTrue(any("Datas de bate-volta insuficientes" in x for x in report["group_details"][gid]["pending"]))
+
+    def test_simulated_group_envelope_matches_current_projection(self):
+        from data_model import get_scenario
+        from rec08_economic_comparison_model import housing_window
+        from unified_budget import resolve_french_budget,scenario_total
+        from budget_composition_model import compose_budget,simulation_origins
+        from route_budget_model import route_budget_projection,simulation_evidence_inputs
+        state=self.group(strategy="temporary_base",nights=2,overnight_location_id="interlaken")
+        plan=self.plan
+        window=housing_window(plan)
+        scenario=get_scenario(self.data,plan["budget_scenario"])
+        budget=resolve_french_budget(scenario,False)
+        inputs=dict(french_days=50,lodging_nights=window["nights"],outings_weekly=0,
+            outing_couple_eur=0,fx_brl_per_eur=6.3,use_budget_dining=True,compare_historical_cap=False)
+        automatic=simulation_evidence_inputs(plan,inputs,eur_fx=6.3,chf_fx=7.1)
+        result=scenario_total(scenario,budget,**inputs,**automatic)
+        origins=simulation_origins(budget,result,fx=6.3,chf_fx=7.1,window=window)
+        composition=compose_budget(scenario,budget,result,custom=True,origins=origins,
+            country="França",italy_days=15,window=window)
+        simulation=route_budget_projection(plan,result,composition=composition,use_researched_outings=True,
+            eur_fx=6.3,chf_fx=7.1,groups=state)
+        current=self.project(state)
+        self.bridge(simulation)
+        self.assertEqual(current["group_details"],simulation["group_details"])
+        for key in ("partial_total_brl","known_outings_brl","deposit_brl"):
+            self.assertEqual(current[key],simulation[key],key)
+        a=planning_reserve_summary(current,plan)
+        b=planning_reserve_summary(simulation,plan)
+        for key in ("recommended_brl","currency_sensitivity","cash_with_known_deposit_brl"):
+            self.assertEqual(a[key],b[key],key)

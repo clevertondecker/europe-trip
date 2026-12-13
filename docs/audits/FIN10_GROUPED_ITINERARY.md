@@ -18,3 +18,8 @@ Fonte primária: https://dam.media.jungfrau.ch/image/upload/v1796629497/Jungfrau
 - Review estático: reordenação editorial de independent/temporary_base não altera escopo; continuous mantém sequência. Adoção de preço desde requer data; tarifa publicada pode usar janela de validade. A origem de consulta do hotel permanece local real, titularidade do valor é grupo. CI do HEAD anterior cancelada por novos commits; não houve confirmação de suíte final.
 
 Review adicional: referências de almoço de grupos explícitos não carregam ordem editorial no hash FIN04A enquanto diferencial agrupado não é qualificado; group_details já inclui escopo material. Testes acrescentados para percurso contínuo 0/1/2 noites e paridade da duração. Decisão de entrega: separar o contrato UX48 (A) da integração financeira (B) em PRs empilhados, sem force-push, devido ao tamanho acumulado do diff. Não mergear nenhum sem sua própria CI e review. 
+
+### Revisão de fechamento FIN10B
+- Validar ocupação concorrente inclusive descansos; não precificar um grupo em conflito nem bloquear grupos independentes por outro grupo fora da temporada.
+- Não converter múltiplos dias atribuídos em uma única excursão; se excursões sem dia excederem a janela livre, manter seus trechos pendentes. Adoção individual compatível continua possível apenas se o escopo anterior era efetivamente um bate-volta isolado com a mesma data/base/janela.
+- Testes adicionais de conflito, capacidade da janela e paridade com a composição de Simulações. Os resultados ainda dependem da CI do novo HEAD.
