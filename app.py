@@ -2097,6 +2097,24 @@ elif page == "Orçamento":
             current_report if custom else alternative_report,
             alternative_report if custom else None, custom=custom,
             city_names={item["id"]:item["name"] for item in _all_bases})
+        if not custom:
+            # Use the same reconciled priority producer as the comparison and
+            # dashboard; reading priorities must not create an alternative.
+            from financial_dashboard_model import dashboard_projection
+            from financial_dashboard_ui import render_financial_priorities
+            from financial_quote_handoff import open_financial_quotes
+            with comparison_details:
+                st.markdown("#### Pendências prioritárias do roteiro salvo")
+                try:
+                    priority_view=dashboard_projection(alternative_report) if alternative_report is not None else None
+                except ValueError:
+                    priority_view=None
+                if priority_view is None:
+                    st.caption("Prioridades indisponíveis: consulte as limitações da estimativa.")
+                else:
+                    render_financial_priorities(priority_view["priorities"], compact=True)
+                st.button("Consultar cotações",key="ux145_official_quotes",on_click=open_financial_quotes,
+                          args=(st.session_state,"official"))
         actual_rent=next((row["amount_brl"] for row in (alternative_report or {}).get("rows") or [] if row["key"]=="rent"),None)
         remember_simulation(st.session_state,current_plan,selected_base_id,stay,custom,
             housing={"basis":[scenario_id,fx,chf_fx,french["reference_tax_provision_brl"]],
