@@ -1403,7 +1403,7 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 }
 
 /* UX139: center the editable workspace; the official view stays unchanged. */
-.st-key-ux137f_decision:has(.st-key-fin06b1_reset_alternative){
+.st-key-ux139_edit_workspace{
  width:100%;max-width:1040px;margin-inline:auto;
 }
 .st-key-ux137f_decision [data-testid="stColumn"]{min-width:0;}

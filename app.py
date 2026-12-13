@@ -1445,7 +1445,8 @@ elif page == "Orçamento":
         # Editing is a single-column workspace; keep the official view
         # result-first. Fill the result placeholders after resolving inputs.
         # The same widget keys, projection and adoption flow serve both modes.
-        decision=st.container(key="ux137f_decision")
+        workspace=st.container(key="ux139_edit_workspace") if custom else st
+        decision=workspace.container(key="ux137f_decision")
         if custom:
             controls_slot=decision.container(key="ux137f_controls",border=True)
             result_slot=decision.container(key="ux137f_result")

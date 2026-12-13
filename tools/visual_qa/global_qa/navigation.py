@@ -143,15 +143,63 @@ def verify_centered_simulation_editor(page):
     expect(controls).to_be_visible()
     expect(result).to_be_visible()
     d,c,r=decision.bounding_box(),controls.bounding_box(),result.bounding_box()
-    outer=main.locator(".block-container").bounding_box()
+    workspace=main.locator(".st-key-ux139_edit_workspace")
+    expect(workspace).to_have_count(1)
+    outer=main.locator(".block-container").evaluate("""el=>{
+        const rect=el.getBoundingClientRect(), style=getComputedStyle(el);
+        const left=parseFloat(style.paddingLeft)+parseFloat(style.borderLeftWidth);
+        const right=parseFloat(style.paddingRight)+parseFloat(style.borderRightWidth);
+        return {x:rect.x+left,width:rect.width-left-right};
+    }""")
     if not (d and c and r and outer):
         raise AssertionError("UX139 missing decision geometry")
     if not (r["y"]>=c["y"]+c["height"]-2
             and abs(r["x"]-c["x"])<4 and abs(r["width"]-c["width"])<4
             and abs(c["x"]-d["x"])<4 and abs(c["width"]-d["width"])<4):
         raise AssertionError(f"UX139 editor and result must stack at equal width: {c}, {r}")
-    if d["width"]>1042 or abs(d["x"]+d["width"]/2-outer["x"]-outer["width"]/2)>6:
-        raise AssertionError(f"UX139 editor must be centered and width-limited: {d}, {outer}")
+    expected_width=min(1040,outer["width"])
+    if abs(d["width"]-expected_width)>4 or abs(d["x"]+d["width"]/2-outer["x"]-outer["width"]/2)>6:
+        raise AssertionError(f"UX139 editor must be centered and use available width: {d}, {outer}")
+    overflow=controls.evaluate("el => el.scrollWidth-el.clientWidth")
+    if overflow>2:
+        raise AssertionError(f"UX139 editor has horizontal overflow: {overflow}px")
+
+
+def verify_italy_simulation_edit(page):
+    """Exercise the real expanded Italy editor without adopting the official budget."""
+    main=page.get_by_test_id("stMain")
+    section=main.locator(".st-key-ux137f_controls .st-key-ux137f_italy_expense")
+    expect(section).to_be_visible()
+    summary=section.locator("summary").filter(has_text="Etapa Itália · substituir a provisão histórica (opcional)")
+    expect(summary).to_have_count(1)
+    if summary.locator("..").get_attribute("open") is None:
+        summary.click()
+    expect(summary.locator("..")).to_have_attribute("open","")
+    field=section.locator('[class*="st-key-fin03b_"][class$="_food_couple_per_day"] input')
+    expect(field).to_have_count(1)
+    expect(field).to_be_visible()
+    expect(field).to_be_enabled()
+    settled(page)
+    verify_centered_simulation_editor(page)
+    comparison=main.locator(".st-key-fin05c_comparison")
+    metrics=comparison.get_by_test_id("stMetricValue")
+    expect(metrics).to_have_count(2)
+    before=metrics.all_inner_texts()
+    preview=section.get_by_text(re.compile(r"^Subtotal parcial: .*A verba histórica permanece integralmente; faltam"))
+    expect(preview).to_be_visible()
+    previous=preview.inner_text()
+    # These are synthetic user-entered hypotheses, not researched prices.
+    value="85" if field.input_value().strip()=="75" else "75"
+    field.fill(value)
+    field.press("Enter")
+    expect(field).to_have_value(re.compile(rf"^{value}(?:[.,]0+)?$"))
+    expect(preview).not_to_have_text(previous,timeout=30_000)
+    settled(page)
+    expect(field).to_be_visible()
+    expect(metrics).to_have_text(before)
+    # A partial, unconfirmed hypothesis updates its preview, not the saved
+    # itinerary or the official/alternative totals. FIN03B AppTest covers consent.
+    verify_centered_simulation_editor(page)
 
 
 def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, leave_changed=True):
@@ -564,11 +612,7 @@ def open_scenario(page, scenario):
         # Recheck the exact ordered sequence after the app settles.
         expect(days).to_have_text(expected,timeout=30_000)
     if scenario.id=="simulations-custom":
-        # Recheck after selecting the advanced tab that contains the Italian
-        # editor and other expenses, not just the initial Principal tab.
-        expect(main.locator(".st-key-ux137f_controls .st-key-ux137f_italy_expense")).to_be_visible()
-        verify_centered_simulation_editor(page)
-        expect(main.locator(".st-key-fin05c_comparison").get_by_test_id("stMetric")).to_have_count(2)
+        verify_italy_simulation_edit(page)
     if scenario.id=="finance":
         subtotal=main.locator(".st-key-fin06b2_total").filter(visible=True)
         kpis=main.locator(".st-key-fin06b2_kpis").filter(visible=True)
