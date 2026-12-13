@@ -175,8 +175,10 @@ def verify_italy_simulation_edit(page):
     if summary.locator("..").get_attribute("open") is None:
         summary.click()
     expect(summary.locator("..")).to_have_attribute("open","")
+    # Playwright evaluates filter(has=...) relative to each candidate,
+    # so the inner locator must not include the enclosing section path.
     field=section.get_by_test_id("stNumberInput").filter(
-        has=section.get_by_text("Comida e cafés (€ por dia do casal)",exact=True)).locator("input")
+        has=page.get_by_text("Comida e cafés (€ por dia do casal)",exact=True)).locator("input")
     expect(field).to_have_count(1)
     expect(field).to_be_visible()
     expect(field).to_be_enabled()
