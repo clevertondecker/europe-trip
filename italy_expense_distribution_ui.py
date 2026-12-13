@@ -45,10 +45,10 @@ def _expense(row):
         status = "Não aplicável"
     elif value is None:
         status = "A pesquisar"
+    elif value == ZERO and row.get("documented_free"):
+        status = "Gratuidade documentada" + (" · cobertura parcial" if coverage == "partial" else "")
     elif coverage == "partial":
         status = origin + " · cobertura parcial"
-    elif value == ZERO and row.get("documented_free"):
-        status = "Gratuidade documentada"
     else:
         status = origin
     if aggregate and value is not None:
@@ -92,7 +92,13 @@ def _value_label(item):
 
 
 def _source_link(url, label="Consultar fonte"):
-    if isinstance(url, str) and urlsplit(url).scheme in ("http", "https") and urlsplit(url).netloc:
+    if not isinstance(url, str):
+        return ""
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return ""
+    if parsed.scheme in ("http", "https") and parsed.netloc:
         return '<a href="' + html_safe(url) + '" target="_blank" rel="noopener noreferrer">' + html_safe(label) + '</a>'
     return ""
 

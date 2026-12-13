@@ -207,6 +207,33 @@ def verify_italy_simulation_edit(page):
         verify_centered_simulation_editor(page)
 
     open_editor()
+    distribution=main.locator(".st-key-ux140_italy_summary")
+    expect(distribution.get_by_text("Para onde vai o dinheiro na Itália?",exact=True)).to_be_visible()
+    rows=distribution.locator("details.ux141-expense")
+    expect(rows.first).to_be_visible()
+    d,e=distribution.bounding_box(),section.bounding_box()
+    if not (d and e and d["y"]+d["height"]<=e["y"]+2):
+        raise AssertionError("UX141 distribution must precede hypothesis editor")
+    detail=rows.first
+    expect(detail.locator("summary")).to_be_visible()
+    if detail.get_attribute("open") is not None:
+        detail.locator("summary").click()
+    expect(detail).not_to_have_attribute("open","")
+    before_rows=rows.locator("summary").all_inner_texts()
+    detail.locator("summary").click()
+    expect(detail).to_have_attribute("open","")
+    expect(detail.locator(":scope > div")).to_be_visible()
+    if distribution.evaluate("el => el.scrollWidth-el.clientWidth")>2:
+        raise AssertionError("UX141 expanded expense detail overflows")
+    detail.locator("summary").click()
+    expect(detail).not_to_have_attribute("open","")
+    samples=section.locator("summary").filter(has_text="Referências de bilhetes e fontes (amostras, não despesas adicionais)")
+    expect(samples).to_have_count(1)
+    expect(samples.locator("..")).not_to_have_attribute("open","")
+    samples.click()
+    expect(samples.locator("..")).to_have_attribute("open","")
+    expect(samples.locator("..").get_by_role("link",name="Consultar fonte").first).to_be_visible()
+    samples.click()
     comparison=main.locator(".st-key-fin05c_comparison")
     metrics=comparison.get_by_test_id("stMetricValue")
     expect(metrics).to_have_count(2)
@@ -229,6 +256,7 @@ def verify_italy_simulation_edit(page):
     expect(preview).to_be_visible()
     expect(preview).not_to_have_text(previous,timeout=30_000)
     expect(metrics).to_have_text(before)
+    expect(rows.locator("summary")).to_have_text(before_rows)
     # A partial, unconfirmed hypothesis updates its preview, not the saved
     # itinerary or the official/alternative totals. FIN03B AppTest covers consent.
     verify_centered_simulation_editor(page)

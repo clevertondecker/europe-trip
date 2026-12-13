@@ -222,6 +222,14 @@ class ItalyBudgetAppTests(unittest.TestCase):
             return ledger[ledger["Categoria"].str.startswith("Itália")].iloc[0]
         def consent():
             return [w for w in app.checkbox if w.key and w.key.startswith("fin03b_apply_")]
+        def distribution():
+            rows=[w.value for w in app.markdown if 'class="ux141-expense"' in w.value]
+            self.assertTrue(rows)
+            return rows
+        def matches_applied():
+            # This fixture has an aggregate Italy row: the visual distribution
+            # must show that exact applied amount, never the editor preview.
+            self.assertIn(italy_row()["Simulado (R$)"]," ".join(distribution()))
         app.button(key="ux64_sidebar_nav_2").click().run()
         app.segmented_control(key="ux64_public_task").set_value("Simulações").run()
         clean()
@@ -235,6 +243,8 @@ class ItalyBudgetAppTests(unittest.TestCase):
             alternative=next(w.value for w in app.metric if w.label=="Subtotal das despesas consideradas")
             return current,alternative
         initial_totals=comparison_totals()
+        initial_distribution=distribution()
+        matches_applied()
         for field,value in {**VALUES,"remaining_allowance":200}.items():
             widget=next(w for w in app.number_input if w.key and w.key.startswith("fin03b_") and w.key.endswith("_"+field))
             widget.set_value(float(value))
@@ -246,6 +256,7 @@ class ItalyBudgetAppTests(unittest.TestCase):
         clean()
         self.assertEqual(len(consent()),1)
         self.assertEqual(comparison_totals(),initial_totals)
+        self.assertEqual(distribution(),initial_distribution)
         consent()[0].check().run()
         clean()
         current,alternative=comparison_totals()
@@ -253,6 +264,9 @@ class ItalyBudgetAppTests(unittest.TestCase):
         self.assertNotEqual(alternative,initial_totals[1])
         self.assertEqual(italy_row()["Categoria"],"Itália (hipótese manual)")
         self.assertNotEqual(italy_row()["Simulado (R$)"],initial)
+        self.assertNotEqual(distribution(),initial_distribution)
+        matches_applied()
+        self.assertIn("Hipótese manual"," ".join(distribution()))
         self.assertTrue(any("Composição reconciliada" in x.value for x in app.info))
         self.assertEqual(app.session_state["advisor_plan"],plan)
         initial_key=consent()[0].key
@@ -264,6 +278,7 @@ class ItalyBudgetAppTests(unittest.TestCase):
         self.assertTrue(consent()[0].value)
         self.assertEqual(consent()[0].key,initial_key)
         self.assertEqual(italy_row()["Simulado (R$)"],adopted_amount)
+        matches_applied()
         app.checkbox(key="fin01_fx_override").check().run()
         app.number_input(key="unified_fx").set_value(7.2).run()
         clean()
@@ -271,6 +286,7 @@ class ItalyBudgetAppTests(unittest.TestCase):
         self.assertNotEqual(consent()[0].key,initial_key)
         self.assertFalse(consent()[0].value)
         self.assertEqual(italy_row()["Simulado (R$)"],initial)
+        matches_applied()
         consent()[0].check().run()
         alternate="60k" if plan["budget_scenario"]=="70k" else "70k"
         app.segmented_control(key="unified_scenario").set_value(alternate).run()
