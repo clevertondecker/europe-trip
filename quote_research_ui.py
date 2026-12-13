@@ -214,6 +214,9 @@ def _edit_form(plan,previous=None):
                            key="ux38_"+ident+"_source")
         searched=st.date_input("Pesquisado em",value=date.fromisoformat(previous["researched_at"]) if previous else date.today(),
                                 max_value=date.today(),key="ux38_"+ident+"_searched")
+        if bound:
+            conditions=st.text_area("Condições do serviço",value=previous["binding"]["conditions"],max_chars=700,
+                                    key="ux38_"+ident+"_conditions")
         notes=st.text_area("Observações",value=previous["notes"] if previous else "",
                            max_chars=700,key="ux38_"+ident+"_notes")
         fav=st.checkbox("Favorita para comparar (não é reserva)",
@@ -229,6 +232,8 @@ def _edit_form(plan,previous=None):
           "notes":notes,"favorite":fav}
     if is_edit:
         old=deepcopy(previous);old.update(data)
+        if bound:
+            old["binding"]["conditions"]=conditions
         return validate_quote(old)
     return new_quote(plan["plan_id"],**data)
 
@@ -243,10 +248,115 @@ def _rows(quotes):
             for q in quotes]
 
 
-def render_quotes_details(plan:dict, *, collection_context=None)->None:
+def _bound_service_options(plan,catalog,groups):
+    """Only choices from the actual dated independent outing basket."""
+    from itinerary_flow_model import selected_rows_for_stage, FRANCE_STAGE
+    from financial_adoption_model import group_signature
+    from destination_identity import outing_destination_id
+    from ux62_supplemental_outings import supplemental_attractions
+    index={a["id"]:a for a in (*catalog["attractions"],*supplemental_attractions())}
+    base=outing_destination_id(plan["base_city"])
+    window=housing_window(plan)
+    options={}
+    for row in selected_rows_for_stage(plan,catalog,FRANCE_STAGE):
+        dest=row["id"]
+        days=row["exact_dates"]
+        if len(days)!=1 or not window["checkin"]<=days[0]<window["checkout"] or group_signature(plan,dest,groups):
+            continue
+        day=days[0]
+        for aid in row["attractions"]:
+            item=index.get(aid)
+            if item and item["ticket"]["status"]!="not_applicable":
+                key=("ticket",dest,aid,day)
+                options[key]=f'{row["name"]} · {item["name"]} · {day}'
+        if dest!=base:
+            for direction,label in (("outbound","Ida"),("inbound","Retorno")):
+                options[("rail",dest,direction,day)]=f'{row["name"]} · Trem: {label} · {day}'
+    return options
+
+
+def _bound_quote_form(plan,catalog,groups,options):
+    from destination_identity import outing_destination_id
+    from quote_research_model import bound_occurrence
+    namespace="ux38_bound_"+_plan_namespace(plan)
+    with st.form(namespace):
+        slot=st.selectbox("Serviço selecionado no roteiro",list(options),format_func=options.get)
+        value=st.text_input("Preço pesquisado")
+        currency=st.selectbox("Moeda do serviço",("EUR","CHF"))
+        unit=st.radio("Preço para",("Pessoa","Casal"),horizontal=True)
+        free=st.checkbox("Gratuidade documentada (somente ingresso)")
+        source=st.text_input("Fonte HTTPS")
+        checked=st.date_input("Data da pesquisa",value=date.today(),max_value=date.today())
+        conditions=st.text_area("Condições do serviço (tarifa normal para dois adultos, restrições e taxas)",max_chars=700)
+        submit=st.form_submit_button("Salvar pesquisa vinculada")
+    if not submit:
+        return None
+    kind,dest,service,day=slot
+    base=outing_destination_id(plan["base_city"])
+    if kind=="ticket":
+        binding={"destination_id":dest,"attraction_id":service,
+                 "documented_free":free,"conditions":conditions}
+        category="ticket"
+        price_unit="person" if unit=="Pessoa" else "couple"
+    else:
+        if free:
+            raise ValueError("Gratuidade não suportada para este transporte")
+        origin,target=(base,dest) if service=="outbound" else (dest,base)
+        binding={"origin_id":origin,"destination_id":target,"direction":service,
+                 "fare_class":"second","conditions":conditions}
+        category="intercity_train"
+        price_unit="person_oneway" if unit=="Pessoa" else "couple"
+    quote=new_quote(plan["plan_id"],options[slot][:90],category,
+        normalize_input_amount(value,allow_zero=free),currency,price_unit,city_id=dest,
+        quantity=2 if unit=="Pessoa" else 1,travelers=2,start_date=day,end_date=day,
+        source_url=source.strip(),researched_at=checked.isoformat(),binding=binding)
+    bound_occurrence(quote,plan,catalog,groups)
+    return quote
+
+
+def _render_bound_adoption(plan,selected,catalog,groups,quote_snapshot):
+    from financial_adoption_model import (decisions, resolve_private_quote_adoptions,
+        adopt_private_quote, remove_private_quote_adoption)
+    from quote_research_model import bound_occurrence
+    state=st.session_state
+    records=decisions(state,plan)
+    record=next((r for r in records.get("private_quotes",[]) if r["quote_id"]==selected["id"]),None)
+    if not selected.get("binding") and not record:
+        return
+    _,statuses=resolve_private_quote_adoptions(plan,records,quote_snapshot,catalog,groups)
+    status=statuses.get(selected["id"],{}).get("state")
+    with st.expander("Usar cotação no roteiro"):
+        if record:
+            st.caption("Adoção ativa" if status=="adopted" else "Adoção a revisar; valor anterior não aplicado.")
+            if st.button("Remover adoção desta cotação",key="ux38_unadopt_"+selected["id"]):
+                remove_private_quote_adoption(state,plan,selected["id"])
+                st.rerun()
+        try:
+            bound_occurrence(selected,plan,catalog,groups)
+        except ValueError as exc:
+            st.caption(str(exc))
+            return
+        total=Decimal(selected["amount"])*selected["quantity"]
+        st.caption(f'{selected["name"]} · {selected["start_date"]} · {total} {selected["currency"]} / casal.')
+        st.caption(selected["binding"]["conditions"])
+        st.caption("Fonte: "+selected["source_url"])
+        st.caption("Adoção substitui somente o ingresso ou sentido indicado. Não é reserva. Salve o roteiro para preservar a escolha.")
+        if st.button("Adotar preço pesquisado",key="ux38_adopt_"+selected["id"],
+                     disabled=status=="adopted"):
+            try:
+                current=read_current_private_quotes()
+                adopt_private_quote(state,plan,catalog,current,selected["id"],
+                                    selected["binding_revision"],confirmed=True)
+            except (ValueError,KeyError,TypeError) as exc:
+                st.error("Adoção não confirmada: "+str(exc))
+            else:
+                st.rerun()
+
+
+def render_quotes_details(plan:dict, *, collection_context=None, private_quote_snapshot=None)->None:
     st.markdown("### Cotações para comparar")
     st.caption("Pesquisas manuais, não pagamentos, reservas ou preços garantidos. "
-               "Sua previsão oficial e o roteiro não serão alterados.")
+               "Salvar pesquisa não altera o orçamento. A adoção é uma ação separada.")
     store,data=_availability() if collection_context is None else collection_context
     if store is None:return
     if data is None:
@@ -268,6 +378,21 @@ def render_quotes_details(plan:dict, *, collection_context=None)->None:
             st.error("Cotação não salva: "+str(exc))
         except (TypeError,KeyError,StorageUnavailable):
             st.error("Não foi possível salvar no armazenamento privado; seus dados não foram confirmados.")
+    from attractions_model import load_attractions
+    catalog=load_attractions()
+    groups=st.session_state.get("ux48_weekend_groups")
+    options=_bound_service_options(plan,catalog,groups)
+    if options:
+        with st.expander("Pesquisar ingresso ou trem do roteiro"):
+            try:
+                linked=_bound_quote_form(plan,catalog,groups,options)
+                if linked is not None:
+                    _persist(store,upsert_quote(data,linked))
+                    st.rerun()
+            except StorageConflict:
+                st.error("Conflito: atualize a coleção antes de salvar.")
+            except (ValueError,KeyError,TypeError,StorageUnavailable) as exc:
+                st.error("Pesquisa vinculada não salva: "+str(exc))
     if not quotes:return
     by_id={q["id"]:q for q in quotes}
     context=_plan_namespace(plan)
@@ -275,6 +400,7 @@ def render_quotes_details(plan:dict, *, collection_context=None)->None:
     if chosen is None:
         return
     selected=by_id[chosen]
+    _render_bound_adoption(plan,selected,catalog,groups,private_quote_snapshot)
     # A confirmation belongs only to the currently selected quote, and must
     # be repeated after switching away or when the collection changes.
     delete_context=(context,chosen,data["revision"])
