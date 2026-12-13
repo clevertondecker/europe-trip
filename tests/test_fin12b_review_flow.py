@@ -233,3 +233,39 @@ class Fin12BReviewTests(TestCase):
             "wengen":{"pending":("Ingresso a pesquisar",)}}}
         self.assertEqual(ui.contextual_cost(report,"wengen")["pending"],
                          ("Transporte a pesquisar","Ingresso a pesquisar"))
+
+
+    def test_mixed_overlapping_groups_reject_contextual_totals_for_all_members(self):
+        def group(name,members,total):
+            return {"name":name,"scope":{"destinations":members},
+                    "total_known_brl":Decimal(total),"pending":()}
+        groups={"g1":group("G1",["a","b"],"100"),
+                "g2":group("G2",["a","c"],"150"),
+                "g3":group("G3",["d","e"],"200")}
+        report={"available":True,"group_details":groups,"destination_details":{}}
+        for dest in ("a","b","c"):
+            self.assertIsNone(ui.contextual_cost(report,dest),dest)
+        self.assertEqual(ui.contextual_cost(report,"d")["amount"],Decimal("200"))
+        self.assertEqual(ui.contextual_cost({**report,"group_details":{"g1":groups["g1"]}},"b")["amount"],Decimal("100"))
+
+    def test_impact_summary_does_not_narrow_to_ambiguous_group_even_if_delta_matches(self):
+        def group(name,members,total):
+            return {"name":name,"scope":{"destinations":members},
+                    "total_known_brl":Decimal(total),"pending":()}
+        groups={"g1":group("G1",["a","b"],"100"),
+                "g2":group("G2",["a","c"],"150")}
+        after={**groups,"g1":group("G1",["a","b"],"120")}
+        def review(left,right):
+            return {"before":{"group_details":left},"after":{"group_details":right},
+                    "before_envelope":{"expenses_before_margins_brl":Decimal("1000")},
+                    "after_envelope":{"expenses_before_margins_brl":Decimal("1020")},
+                    "comparison":{"coverage_differs":False}}
+        summary=ui.impact_summary(review(groups,after))
+        self.assertFalse(summary["known"])
+        self.assertEqual((summary["before"],summary["after"],summary["delta"]),
+                         (Decimal("1000"),Decimal("1020"),Decimal("20")))
+        for left,right in (({"g1":groups["g1"]},after),(groups,{"g1":after["g1"]})):
+            self.assertFalse(ui.impact_summary(review(left,right))["known"])
+        isolated=ui.impact_summary(review({"g1":groups["g1"]},{"g1":after["g1"]}))
+        self.assertTrue(isolated["known"])
+        self.assertEqual((isolated["before"],isolated["after"]),(Decimal("100"),Decimal("120")))
