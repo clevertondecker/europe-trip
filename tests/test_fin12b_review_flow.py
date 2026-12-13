@@ -155,3 +155,81 @@ class Fin12BReviewTests(TestCase):
         self.assertIsNone(ui.contextual_cost({**report,"group_details":{"g":group,"h":group}},"wengen"))
         self.assertEqual(ui._preserved_shared(report,{**report,"group_details":{"g":{**group,
             "total_known_brl":Decimal("150")}}}),["Hospedagem compartilhada"])
+
+
+    def test_historical_fare_removed_and_not_reactivated(self):
+        from financial_adoption_model import adopt_fare
+        from itinerary_flow_model import add_undated_choices, FRANCE_STAGE
+        from tools.audit_fin06a_financial_traceability import consumer_fixture
+        plan=add_undated_choices(consumer_fixture(self.catalog),self.catalog,["colmar"],FRANCE_STAGE)
+        self.state["advisor_plan"]=plan
+        initial=budget.grounded_itinerary_projection(self.data,False,plan)
+        ref=initial["destination_details"]["colmar"]["directional_references"]
+        out=next(r for r in ref["outbound"]["references"] if r["couple_eur"]==58)
+        adopt_fare(self.state,plan,"colmar",{"outbound":out,"inbound":None})
+        original=deepcopy(decisions(self.state,plan))
+        pending=ui.start_review(key="remove_colmar",signature="colmar",
+            prepare=lambda:ui.outing_candidate(self.catalog,"colmar",[],remove=True))
+        review=pending["review"]
+        self.assertEqual(review["before"]["destination_details"]["colmar"]["fare_adoption_state"],"adopted")
+        self.assertNotIn("colmar",review["after"]["destination_details"])
+        self.assertIn("Tarifa direcional histórica · "+review["before"]["destination_details"]["colmar"]["name"],
+                      ui.impact_summary(review)["revoked"])
+        self.assertEqual(decisions(self.state,plan),original)
+        ui.commit_pending("remove_colmar","colmar")
+        removed=self.state["advisor_plan"]
+        self.assertTrue(decisions(self.state,removed)["fares"]["colmar"]["invalidated"])
+        ui.start_review(key="restore_colmar",signature="colmar",
+            prepare=lambda:(add_undated_choices(removed,self.catalog,["colmar"],FRANCE_STAGE),None,None))
+        ui.commit_pending("restore_colmar","colmar")
+        restored=self.state["advisor_plan"]
+        report=budget.grounded_itinerary_projection(self.data,False,restored,adoptions=decisions(self.state,restored))
+        self.assertEqual(report["destination_details"]["colmar"]["fare_adoption_state"],"review")
+
+    def test_actual_group_projection_preserves_shared_services_and_member_pending(self):
+        from ux45_outing_contract import apply_outing,remove_outing
+        from ux48_weekend_groups_model import empty_groups,create_group,reconcile_removed_outings
+        plan={**self.plan,"base_city":"colmar","vacation_days":20}
+        for dest in ("lauterbrunnen","wengen"):
+            ids=[a["id"] for a in self.catalog["attractions"] if a["destination_id"]==dest][:1]
+            plan,_=apply_outing(plan,self.catalog,dest,ids,confirmed=True)
+        groups=create_group(empty_groups(plan),plan,self.catalog,name="Alpes",
+            destinations=["interlaken","lauterbrunnen","wengen"],start_date="2027-10-09",
+            strategy="temporary_base",nights=2,overnight_location_id="interlaken")
+        before=budget.grounded_itinerary_projection(self.data,False,plan,groups=groups)
+        trimmed,_=remove_outing(plan,self.catalog,"wengen",confirmed=True)
+        after=budget.grounded_itinerary_projection(self.data,False,trimmed,
+            groups=reconcile_removed_outings(groups,trimmed,self.catalog))
+        gid=groups["groups"][0]["id"]
+        self.assertIn("Hospedagem compartilhada",ui._preserved_shared(before,after))
+        self.assertIn("Trecho compartilhado",ui._preserved_shared(before,after))
+        group=before["group_details"][gid]
+        expected=set(group["pending"])
+        for dest in group["scope"]["destinations"]:
+            expected.update(before["destination_details"][dest]["pending"])
+        cost=ui.contextual_cost(before,"wengen")
+        self.assertEqual(set(cost["pending"]),expected)
+        self.assertEqual(cost["amount"],group["total_known_brl"])
+        self.assertTrue(cost["shared"])
+        # Simulate a cent-allocation shift on a real producer row, preserving
+        # the underlying service. A different date or price must not match.
+        changed=deepcopy(group)
+        hotel=next(r for r in group["breakdown"] if r["kind"]=="extra_hotel")
+        other=next(r for r in changed["breakdown"] if r["kind"]=="extra_hotel")
+        other["amount_brl"]=float(Decimal(str(other["amount_brl"]))+Decimal("0.01"))
+        self.assertTrue(ui._same_shared_service(group,hotel,changed,other))
+        self.assertFalse(ui._same_shared_service(group,hotel,{**changed,
+            "scope":{**changed["scope"],"start_date":"2027-10-10"}},other))
+        self.assertFalse(ui._same_shared_service(group,hotel,changed,{**other,
+            "known_eur":other["known_eur"]+1}))
+        self.assertFalse(ui._same_shared_service(group,hotel,changed,{**other,
+            "amount_brl":other["amount_brl"]+10}))
+
+    def test_contextual_group_retains_unknown_member_pending_without_duplication(self):
+        group={"name":"Alpes","scope":{"destinations":["interlaken","wengen"]},
+               "total_known_brl":Decimal("200"),"pending":("Transporte a pesquisar",)}
+        report={"available":True,"group_details":{"g":group},"destination_details":{
+            "interlaken":{"pending":("Transporte a pesquisar",)},
+            "wengen":{"pending":("Ingresso a pesquisar",)}}}
+        self.assertEqual(ui.contextual_cost(report,"wengen")["pending"],
+                         ("Transporte a pesquisar","Ingresso a pesquisar"))

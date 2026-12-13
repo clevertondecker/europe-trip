@@ -4,6 +4,7 @@ The session retains one review, never a private quote collection or a new ledger
 Preparing a domain candidate is pure; only the existing confirmation commits it.
 """
 from copy import deepcopy
+from decimal import Decimal
 
 import streamlit as st
 from data_model import load_data, money_brl
@@ -42,22 +43,58 @@ def _money(value):
     return money_brl(value) if value is not None else "A pesquisar"
 
 
+def _shared_service(group,row):
+    """Use native service identity, not its sequential ledger position."""
+    kind=row.get("kind")
+    if kind=="extra_hotel":
+        scope=group["scope"]
+        return (kind,scope.get("start_date"),scope.get("nights"),scope.get("overnight_location_id"))
+    if kind=="rail_direction":
+        legs=group.get("legs",())
+        leg=next((v for v in legs if row.get("occurrence_id")==
+                  f'{row.get("group_id")}:leg:{v["sequence"]}'),None)
+        if leg is not None:
+            return (kind,leg["origin_id"],leg["destination_id"],leg["role"],
+                    leg.get("day"),leg.get("date_window"))
+    return None
+
+
+def _same_shared_service(old,row,new,other):
+    if row.get("amount_brl") is None or other.get("amount_brl") is None:
+        return False
+    scope=_shared_service(old,row)
+    if scope is None or scope!=_shared_service(new,other):
+        return False
+    # Native price, FX, quantity, commercial conditions and reference must
+    # remain unchanged. A ledger sequence may move after removal of a leg.
+    ignored={"occurrence_id","amount_brl"}
+    if {k:v for k,v in row.items() if k not in ignored}!={
+            k:v for k,v in other.items() if k not in ignored}:
+        return False
+    if row["amount_brl"]==other["amount_brl"]:
+        return True
+    return (row.get("rounding_basis")==other.get("rounding_basis")=="cumulative_cent_allocation"
+            and abs(Decimal(str(row["amount_brl"]))-Decimal(str(other["amount_brl"])))<=Decimal("0.01"))
+
+
 def _preserved_shared(before,after):
-    """Unchanged producer occurrences in affected groups, not unrelated groups."""
+    """Unchanged, identifiable services in affected groups, matched once."""
     left,right=before.get("group_details",{}),after.get("group_details",{})
     result=[]
     for gid,old in left.items():
         new=right.get(gid)
         if new is None or old==new:
             continue
-        by_id={r.get("occurrence_id"):r for r in new.get("breakdown",())}
+        remaining=list(new.get("breakdown",()))
         for row in old.get("breakdown",()):
-            oid=row.get("occurrence_id")
-            # Same sequence alone cannot prove identical route/service.
-            if oid and row.get("amount_brl") is not None and row==by_id.get(oid):
-                label="Hospedagem compartilhada" if row.get("kind")=="extra_hotel" else "Trecho compartilhado"
-                if label not in result:
-                    result.append(label)
+            match=next((i for i,other in enumerate(remaining)
+                        if _same_shared_service(old,row,new,other)),None)
+            if match is None:
+                continue
+            remaining.pop(match)
+            label="Hospedagem compartilhada" if row["kind"]=="extra_hotel" else "Trecho compartilhado"
+            if label not in result:
+                result.append(label)
     return result
 
 
@@ -88,6 +125,12 @@ def impact_summary(review):
         for ident,status in prior.items():
             if status.get("state")=="adopted" and following.get(ident,{}).get("state")!="adopted":
                 revoked.append(label)
+    # Historical directional decisions live in destination_details, not in
+    # adoption_status. Absence of a removed destination is also loss of incidence.
+    for dest,detail in before.get("destination_details",{}).items():
+        if (detail.get("fare_adoption_state")=="adopted" and
+                after.get("destination_details",{}).get(dest,{}).get("fare_adoption_state")!="adopted"):
+            revoked.append("Tarifa direcional histórica · "+detail["name"])
     return {"title":title,"before":a,"after":b,"delta":b-a,"known":known,
             "coverage_differs":review["comparison"] is None or review["comparison"].get("coverage_differs"),
             "shared":_preserved_shared(before,after),"added":tuple(sorted(current-previous)),
@@ -144,6 +187,10 @@ def render_impact(review):
                         ("Caução reembolsável","deposit_brl"),
                         ("Caixa com caução conhecida","cash_with_known_deposit_brl")):
             st.caption(label+": "+_money(old.get(k))+" → "+_money(new.get(k)))
+        if view["revoked"]:
+            st.write("Escolhas que deixam de ser consideradas:")
+            for label in view["revoked"]:
+                st.caption(label)
         for label,items in (("Novas pendências",view["added"]),("Pendências resolvidas",view["resolved"])):
             if items:
                 st.write(label+":")
@@ -161,8 +208,12 @@ def contextual_cost(report,destination):
         return None
     if matches:
         group=matches[0]
+        pending=list(group.get("pending",()))
+        for member in group["scope"]["destinations"]:
+            detail=report.get("destination_details",{}).get(member,{})
+            pending.extend(detail.get("pending",()))
         return {"label":"Viagem · "+group["name"],"amount":group.get("total_known_brl"),
-                "pending":tuple(group.get("pending",())),"shared":True}
+                "pending":tuple(dict.fromkeys(pending)),"shared":True}
     detail=report.get("destination_details",{}).get(destination)
     if not detail or detail.get("grouping_unresolved") or detail.get("group_id") or detail.get("shared_group_ids"):
         return None
