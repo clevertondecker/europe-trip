@@ -58,9 +58,34 @@ def _reload(store):
 def _persist(store,proposed):
     _quote_context(store)
     state=st.session_state
+    # Prepare revocation before CAS, publish it only after the quote write
+    # succeeds. This is not an atomic write to the separate plan archive.
+    from financial_adoption_model import decisions, invalidate_private_quote_revisions, _publish
+    plan=state.get("advisor_plan")
+    records=decisions(state,plan) if plan else {}
+    reconciled=(invalidate_private_quote_revisions(records,proposed)
+                if records.get("private_quotes") else records)
     generation=cloud_save(store,proposed,state.get("ux38_generation"))
     state["ux38_quotes"]=proposed
     state["ux38_generation"]=generation
+    if reconciled!=records:
+        _publish(state,plan,reconciled)
+
+
+def read_current_private_quotes():
+    """Fresh authoritative read for a single projection/confirmation.
+
+    Never fall back to a cached collection or recovered plan archive.
+    Callers should share this result within one render, not read per item.
+    """
+    store=_store()
+    if store is None or not st.session_state.get("rec03a_identity"):
+        return None
+    try:
+        collection,_=cloud_load(store)
+        return collection
+    except (ValueError,KeyError,TypeError,StorageConflict,StorageUnavailable):
+        return None
 
 
 def private_quote_collection(*,key,auto_load=False):
