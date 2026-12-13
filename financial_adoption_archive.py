@@ -254,7 +254,9 @@ def validate_financial_archive(section, plan):
         _require(isinstance(fares, dict) and 0 < len(fares) <= 100)
         for dest, rec in fares.items():
             _id(dest)
-            _keys(rec, {"scope", "choices"})
+            _keys(rec, {"scope", "choices"}, {"invalidated"})
+            if "invalidated" in rec:
+                _require(rec["invalidated"] is True)
             _scope("fares", rec["scope"])
             _require(rec["scope"][2] == dest)
             choices = rec["choices"]
