@@ -213,6 +213,47 @@ class Fin09BTourismTests(unittest.TestCase):
                 self.assertEqual(scope,outing_hypothesis_scope("fixture",self.plan,missing))
                 self.assertNotEqual(scope,original)
 
+    def test_lunch_calendar_group_dates_and_scope(self):
+        from outing_cost_evidence import lunch_replacement_reference
+        from route_budget_model import outing_hypothesis_scope
+        p=self.plan
+        def project_group(start,nights=0,name="Interlaken"):
+            groups=create_group(empty_groups(p),p,self.catalog,name=name,
+                destinations=["interlaken"],start_date=start,nights=nights)
+            return self.project(p,groups=groups)
+        def delta(report):
+            ref=report["destination_details"]["interlaken"]["dining_references"][0]
+            return lunch_replacement_reference(report,ref)
+        def scope(report):
+            return outing_hypothesis_scope("fixture",p,report)
+        sunday=project_group("2027-10-10")
+        saturday=project_group("2027-10-09")
+        self.assertIsNone(delta(sunday))
+        self.assertIsNotNone(delta(saturday))
+        self.assertIsNotNone(delta(project_group("2027-10-09",1)))
+        self.assertIsNotNone(delta(self.project(p)))
+        self.assertNotEqual(scope(sunday),scope(saturday))
+        self.assertEqual(scope(saturday),scope(project_group("2027-10-09",name="Outro nome")))
+        assigned=self.project({**p,"assignments":{"2027-10-10":"interlaken"}})
+        self.assertIsNone(delta(assigned))
+        assigned=self.project({**p,"assignments":{"2027-10-09":"interlaken"}})
+        self.assertIsNotNone(delta(assigned))
+
+    def test_lunch_invalid_provenance_fails_closed(self):
+        from outing_cost_evidence import lunch_replacement_reference
+        from route_budget_model import outing_hypothesis_scope
+        report=self.project(self.plan)
+        ref=report["destination_details"]["basel"]["dining_references"][0]
+        for malformed in (None,[{}],[None],[{"reference_id":None}],
+                          [{"reference_id":"fin09a:lunch:broken"}]):
+            with self.subTest(provenance=malformed):
+                broken=deepcopy(report)
+                row=next(r for r in broken["rows"] if r["key"]=="dining")
+                row["provenance"]=malformed
+                self.assertIsNone(lunch_replacement_reference(broken,ref))
+                self.assertNotEqual(outing_hypothesis_scope("fixture",self.plan,broken),
+                                    outing_hypothesis_scope("fixture",self.plan,report))
+
     def test_lunch_hypothesis_explicit_confirmation_and_no_full_meal_addition(self):
         from streamlit.testing.v1 import AppTest
         report=self.project(self.plan)

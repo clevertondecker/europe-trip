@@ -172,14 +172,14 @@ def outing_hypothesis_scope(identity, plan, report):
                  if detail.get("complementary_references")]
     if supplements:
         payload.append(supplements)
-    dining_context=[(dest,d.get("dining_references",[])) for dest,d in sorted(report.get("destination_details",{}).items())
+    from outing_cost_evidence import lunch_baseline_context,lunch_calendar_context
+    dining_context=[(dest,d.get("dining_references",[]),lunch_calendar_context(d))
+                    for dest,d in sorted(report.get("destination_details",{}).items())
                     if d.get("dining_references")]
     if dining_context:
-        # Reset the manual additional range if the comparable lunch baseline
-        # or the contextual meal alternatives change.
-        dining=next((row for row in (report.get("rows") or ()) if row["key"]=="dining"),{})
-        payload.append([dining_context,dining.get("decision_origin"),
-                        [p for p in dining.get("provenance",[]) if p["reference_id"].startswith("fin09a:lunch:")]])
+        # Invalidate on a changed comparable baseline, alternative or calendar,
+        # not on group titles, notes or unrelated itinerary edits.
+        payload.append([dining_context,lunch_baseline_context(report)])
     return sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:24]
 
 

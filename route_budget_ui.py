@@ -325,6 +325,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                     st.caption(ref["validity_period"]+" · "+ref["notes"]+
                                " · FIN09A já inclui alimentação; diferencial depende da ocasião efetivamente substituída.")
                     delta=lunch_replacement_reference(report,ref)
+                    if delta is None and ref.get("excluded_weekdays"):
+                        st.caption("Diferencial não disponível se o calendário ou a referência de almoço não forem compatíveis.")
                     if delta is not None:
                         st.caption("Hipótese de substituir um almoço simples do casal já previsto: "+
                             money_brl(delta["alternative_brl"])+" − "+money_brl(delta["baseline_brl"])+
@@ -521,7 +523,8 @@ def _prepare_complementary_range(report, scope, eur_fx, chf_fx):
         # One replacement per selected destination, not one meal per night.
         labels={"Não substituir":None}
         for ref,delta in options:
-            labels[f'{ref["currency"]} {ref["amount"]:g}/adulto · adicional {money_brl(delta["difference_brl"])}']= (ref,delta)
+            restriction=" · confirmar dia permitido" if ref.get("excluded_weekdays") else ""
+            labels[f'{ref["currency"]} {ref["amount"]:g}/adulto · adicional {money_brl(delta["difference_brl"])}'+restriction]= (ref,delta)
         label=st.selectbox(dest+" · Substituir um almoço simples já previsto",list(labels),
                            key="fin04a_lunch_"+scope+"_"+dest)
         if labels[label] is not None:

@@ -27,6 +27,13 @@ class EvidenceTests(unittest.TestCase):
   result=evidence_for_outing(row["destination_id"],[],data)
   self.assertIn(row,result["pending"])
   self.assertEqual(sum(result["known_by_currency"].values()),0)
+ def test_lunch_weekday_restrictions_validated(self):
+  for invalid in ([7],[True],[6,6],"6",list(range(7))):
+   data=deepcopy(self.data)
+   row=next(x for x in data["items"] if x.get("excluded_weekdays"))
+   row["excluded_weekdays"]=invalid
+   with self.subTest(invalid=invalid),self.assertRaises(ValueError):
+    validate_evidence(data,self.catalog)
  def test_unverified_fake_price_rejected(self):
   data=deepcopy(self.data)
   data["items"][0]["amount"]=42
