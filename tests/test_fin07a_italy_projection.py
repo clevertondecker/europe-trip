@@ -42,7 +42,7 @@ class ItalyProjectionTests(unittest.TestCase):
         rows=estimate["components"]
         self.assertEqual(rows["lodging"]["amount_brl"],12096) # 4*255 + 5*180, comfort references
         self.assertEqual(rows["lodging"]["coverage"],"partial")
-        self.assertEqual(rows["food"]["amount_brl"],7730.1) # (140.7*10-20*9)*6.3
+        self.assertEqual(rows["food"]["amount_brl"],7815.15) # (142.05*10-20*9)*6.3
         self.assertIsNone(rows["airport_transfer"]["amount_brl"])
         self.assertEqual(rows["local_transport"]["amount_brl"],151.2)
         self.assertEqual(rows["local_transport"]["coverage"],"partial")
@@ -204,3 +204,21 @@ class ItalyProjectionTests(unittest.TestCase):
         medea=next(x for x in rows["lodging"]["provenance"] if x["reference_id"]=="medea_naples_double")
         self.assertEqual(medea["unit_amount"],136)
         self.assertFalse(any(x["reference_id"]=="medea_naples_double:tax" for x in rows["taxes"]["provenance"]))
+
+    def test_fin09a_food_profile_arithmetic(self):
+        profiles={p["id"]:p for p in load_italy_housing()["food_profiles"]}
+        D=lambda v:Decimal(str(v))
+        self.assertEqual(D(profiles["economy"]["dinner_per_couple"]),
+                         (D(32)+D(2*20+2*2+2*3.5+2))/2)
+        self.assertEqual(D(profiles["economy"]["snacks_drinks_per_couple"]),D(2*3.5+6))
+        simple=D(2*12+3+2*2.5+2*3.5)
+        traditional=D(2*20+3+2*2.5+7+2*6.5)
+        special=D(78+29)
+        self.assertEqual(D(profiles["balanced"]["dinner_per_couple"]),
+                         D("0.30")*simple+D("0.45")*traditional+D("0.25")*special)
+        upper=D(2*50+26+3)
+        self.assertEqual(D(profiles["comfortable"]["dinner_per_couple"]),
+                         (D("0.25")*traditional+D("0.50")*special+D("0.25")*upper).quantize(D(1)))
+        keys=("breakfast_per_couple","lunch_per_couple","dinner_per_couple","snacks_drinks_per_couple")
+        totals=[sum(D(profiles[name][k]) for k in keys) for name in ("economy","balanced","comfortable")]
+        self.assertEqual(totals,[D("99.5"),D("142.05"),D("202")])
