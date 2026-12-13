@@ -165,11 +165,22 @@ def verify_centered_simulation_editor(page):
         raise AssertionError(f"UX139 editor has horizontal overflow: {overflow}px")
 
 
+def financial_stage_tab(page, label):
+    """Locate only the stage tablist, not nested editors or a stale rerun."""
+    controls=page.get_by_test_id("stMain").locator(".st-key-ux137f_controls")
+    stages=controls.get_by_role("tablist").filter(
+        has=page.get_by_role("tab",name="Temporada europeia",exact=True))
+    expect(stages).to_have_count(1,timeout=30_000)
+    tab=stages.get_by_role("tab",name=label,exact=True)
+    expect(tab).to_have_count(1,timeout=30_000)
+    return tab
+
+
 def verify_italy_simulation_edit(page):
     """Exercise the real expanded Italy editor without adopting the official budget."""
     main=page.get_by_test_id("stMain")
     section=main.locator(".st-key-ux137f_controls .st-key-ux137f_italy_expense")
-    advanced=main.locator(".st-key-ux137f_controls").get_by_role("tab",name="Itália",exact=True)
+    advanced=financial_stage_tab(page,"Itália")
     summary=section.locator("summary").filter(has_text="Etapa Itália · substituir a provisão histórica (opcional)")
     # Playwright evaluates filter(has=...) relative to each candidate,
     # so the inner locator must not include the enclosing section path.
@@ -233,10 +244,10 @@ def verify_financial_handoffs(page, fixture):
     main=page.get_by_test_id("stMain")
     controls=main.locator(".st-key-ux137f_controls")
     def tab(label):
-        return controls.get_by_role("tab",name=label,exact=True)
+        return financial_stage_tab(page,label)
     def active(label):
-        expect(tab(label)).to_have_attribute("aria-selected","true")
         settled(page)
+        expect(tab(label)).to_have_attribute("aria-selected","true",timeout=30_000)
     def click(key):
         button=main.locator(".st-key-"+key).get_by_role("button")
         expect(button).to_be_visible()
@@ -310,7 +321,7 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     estimate=main.locator(".st-key-fin04b_primary_estimate")
     duration=main.locator(".st-key-unified_stay").get_by_role("slider")
     def select_stay():
-        tab=main.locator(".st-key-ux137f_controls").get_by_role("tab",name="Temporada europeia",exact=True)
+        tab=financial_stage_tab(page,"Temporada europeia")
         if tab.get_attribute("aria-selected")!="true":
             tab.click()
         expect(tab).to_have_attribute("aria-selected","true")
@@ -391,7 +402,7 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     expect(toggle).to_be_checked(timeout=30_000)
     if pair(target)!=initial_current:
         raise AssertionError("Returning to the simulation changed current projection")
-    expect(main.locator(".st-key-ux137f_controls").get_by_role("tab",name="Temporada europeia",exact=True)).to_have_attribute("aria-selected","true")
+    expect(financial_stage_tab(page,"Temporada europeia")).to_have_attribute("aria-selected","true")
     expect(main.get_by_text(re.compile(rf"^Dias de consumo: {target} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
     checkpoint("returned")
     main.locator(".st-key-fin06b1_reset_alternative").get_by_role("button").click()
