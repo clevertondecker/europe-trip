@@ -103,6 +103,52 @@ class ItalyProjectionTests(unittest.TestCase):
         self.assertTrue(free["documented_free"])
         self.assertEqual(free["coverage"],"complete")
 
+    def test_fin12a_selected_visits_never_disappear_from_coverage(self):
+        from attractions_model import load_attractions
+        from ux45_outing_contract import apply_outing, remove_outing
+        from route_budget_model import grounded_itinerary_projection
+        from italy_honeymoon_model import priced_visit_scope
+        catalog=load_attractions()
+        p=plan_for(coast="minori")
+        baseline=researched_italy_estimate(p,6.3)["components"]
+        selected,_=apply_outing(p,catalog,"italy_ravello",[],confirmed=True)
+        before=deepcopy(selected)
+        r=researched_italy_estimate(selected,6.3)["components"]
+        self.assertEqual(r["local_transport"]["amount_brl"],baseline["local_transport"]["amount_brl"])
+        self.assertIn("Ravello: deslocamento da visita a pesquisar",r["local_transport"]["reason"])
+        self.assertIsNone(r["attractions"]["amount_brl"])
+        self.assertEqual(r["attractions"]["coverage"],"unknown")
+        self.assertIn("Ravello: atividades a definir",r["attractions"]["reason"])
+        self.assertEqual(r["lodging"],baseline["lodging"])
+        self.assertEqual(selected,before)
+        paid,_=apply_outing(selected,catalog,"italy_ravello",["italy_ravello__1"],confirmed=True)
+        priced=researched_italy_estimate(paid,6.3)["components"]
+        self.assertGreater(priced["attractions"]["amount_brl"],0)
+        self.assertEqual(priced["lodging"],baseline["lodging"])
+        free,_=apply_outing(p,catalog,"italy_rome",["italy_rome__5"],confirmed=True)
+        free_rows=researched_italy_estimate(free,6.3)["components"]
+        self.assertEqual(free_rows["attractions"]["amount_brl"],0)
+        self.assertTrue(free_rows["attractions"]["documented_free"])
+        self.assertIn("Roma:",free_rows["local_transport"]["reason"])
+        for dest in ("italy_capri","italy_pompeii"):
+            chosen,_=apply_outing(p,catalog,dest,[],confirmed=True)
+            estimate=researched_italy_estimate(chosen,6.3)["components"]
+            self.assertIn("Capri:" if dest=="italy_capri" else "Pompeia:",estimate["local_transport"]["reason"])
+            self.assertEqual(estimate["lodging"],baseline["lodging"])
+        removed,_=remove_outing(paid,catalog,"italy_ravello",confirmed=True)
+        self.assertEqual(priced_visit_scope(removed["flexible_visits"]),priced_visit_scope(p["flexible_visits"]))
+        self.assertEqual(researched_italy_estimate(removed,6.3)["components"],baseline)
+        data=load_data()
+        old=grounded_itinerary_projection(data,False,selected,eur_fx=6.3,chf_fx=7.1)
+        new=grounded_itinerary_projection(data,False,paid,eur_fx=6.3,chf_fx=7.1)
+        for report in (old,new):
+            self.assertEqual(sum(x["amount_brl"] for x in report["rows"] if x["amount_brl"] is not None),
+                             report["partial_total_brl"])
+        self.assertGreater(new["partial_total_brl"],old["partial_total_brl"])
+        print("FIN12A_A1_ITALY_REPLAY",{"ravello_unpriced":str(old["partial_total_brl"]),
+              "ravello_selected_admission":str(new["partial_total_brl"]),
+              "delta":str(new["partial_total_brl"]-old["partial_total_brl"])})
+
     def test_distinct_naples_overnight_and_airport_scope(self):
         p=plan_for()
         p["italy_proposal"]=flexible_proposal_snapshot(load_honeymoon(),"balanced",

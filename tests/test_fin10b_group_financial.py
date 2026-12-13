@@ -235,6 +235,45 @@ class Fin10GroupFinancialTests(unittest.TestCase):
         context=report["destination_details"]["interlaken"]["financial_selection"]["regular_direction_context"]
         self.assertEqual([r["direction"] for r in context if r["included_in_budget"]],["outbound"])
 
+    def test_fin12a_remove_member_preserves_shared_scope_and_reprices(self):
+        from ux45_outing_contract import remove_outing
+        from ux48_weekend_groups_model import reconcile_removed_outings
+        state=self.group(strategy="temporary_base",nights=2,overnight_location_id="interlaken")
+        gid=state["groups"][0]["id"]
+        snapshot=deepcopy((self.plan,state))
+        before=self.project(state)
+        trimmed,_=remove_outing(self.plan,self.catalog,"wengen",confirmed=True)
+        groups=reconcile_removed_outings(state,trimmed,self.catalog)
+        self.assertEqual(groups["groups"][0]["strategy"],"temporary_base")
+        self.assertEqual(groups["groups"][0]["overnight_location_id"],"interlaken")
+        after=self.project(groups,trimmed)
+        self.bridge(before)
+        self.bridge(after)
+        self.assertEqual(before["group_details"][gid]["known_brl"],D("5901.52"))
+        self.assertEqual(after["group_details"][gid]["known_brl"],D("5458.48"))
+        self.assertEqual(before["partial_total_brl"]-after["partial_total_brl"],D("443.04"))
+        old={r["key"]:r["amount_brl"] for r in before["rows"] if r["key"]!="excursions"}
+        new={r["key"]:r["amount_brl"] for r in after["rows"] if r["key"]!="excursions"}
+        self.assertEqual(old,new)
+        self.assertNotIn("wengen",after["destination_details"])
+        self.assertFalse(any(r.get("origin_id")=="wengen" or r.get("arrival_id")=="wengen"
+                             for r in after["breakdown"]))
+        # Removing the actual overnight location requires review, not an
+        # invented replacement hotel or a transfer to an unrelated city.
+        without_pole,_=remove_outing(trimmed,self.catalog,"interlaken",confirmed=True)
+        revised=reconcile_removed_outings(groups,without_pole,self.catalog)
+        self.assertNotIn("strategy",revised["groups"][0])
+        self.assertNotIn("overnight_location_id",revised["groups"][0])
+        unknown=self.project(revised,without_pole)
+        self.assertFalse(unknown["group_details"])
+        self.assertFalse(any(r["kind"]=="extra_hotel" for r in unknown["breakdown"]))
+        empty,_=remove_outing(without_pole,self.catalog,"lauterbrunnen",confirmed=True)
+        self.assertFalse(reconcile_removed_outings(revised,empty,self.catalog)["groups"])
+        self.assertEqual((self.plan,state),snapshot)
+        print("FIN12A_A1_GROUP_REPLAY",{"before":str(before["partial_total_brl"]),
+              "after":str(after["partial_total_brl"]),"known_group_before":"5901.52",
+              "known_group_after":"5458.48","delta":"-443.04"})
+
     def test_independent_editorial_order_does_not_change_scope(self):
         self.plan["assignments"]={"2027-10-09":"lauterbrunnen","2027-10-10":"wengen"}
         state=self.group(strategy="independent")
