@@ -17,21 +17,22 @@ def _amount(group):
     return money_brl(group["amount_brl"]) + (" + pendências" if group["missing"] else "")
 
 
-def render_financial_priorities(priorities, *, official=False):
+def render_financial_priorities(priorities, *, official=False, compact=False):
     """Same priority presentation for the saved plan and simulated alternative."""
     for item in priorities:
-        st.markdown("**" + item["title"] + "**")
         value = item["amount_brl"]
         status = item["status"]
-        if value is not None:
-            status += " · Valor considerado: " + money_brl(value)
-        else:
-            status += " · Valor não quantificado"
-        st.caption(status)
+        amount = "Valor considerado: " + money_brl(value) if value is not None else "Valor não quantificado"
         action = item["action"]
         if official and item["key"] in ("italy", "flight"):
             action = "Use a ação ao lado da rubrica para abrir a revisão. " + action
-        st.caption(item["fact"] + " " + action)
+        if compact:
+            st.markdown("**" + item["title"] + "** · " + amount)
+            st.caption(status + " · " + item["fact"] + " " + action)
+        else:
+            st.markdown("**" + item["title"] + "**")
+            st.caption(status + " · " + amount)
+            st.caption(item["fact"] + " " + action)
     if not priorities:
         st.caption("Nenhuma prioridade específica identificada; consulte as limitações na memória de cálculo.")
 
