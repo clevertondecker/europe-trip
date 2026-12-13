@@ -6,7 +6,7 @@ from decimal import Decimal
 from unittest.mock import Mock
 
 from quote_research_model import (
-    new_quote,empty_collection,upsert_quote,remove_quote,
+    new_quote,validate_quote,empty_collection,upsert_quote,remove_quote,
     encode_collection,decode_collection,comparable_quotes,quote_difference,
     housing_budget_whatif,cloud_load,cloud_save,normalize_input_amount
 )
