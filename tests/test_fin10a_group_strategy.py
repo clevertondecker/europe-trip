@@ -71,3 +71,24 @@ class Fin10StrategyTests(unittest.TestCase):
         candidates=eligible_weekends(self.state,self.plan,self.catalog,destinations=self.dests,
                                     nights=2,strategy="temporary_base",overnight_location_id="interlaken")
         self.assertTrue(any(x["eligible"] for x in candidates))
+
+
+    def test_sparse_fares_preserve_exact_direction_and_currency(self):
+        from log01d_fare_planning_model import directed_fare_references
+        def observed(a,b,cur,minor):
+            return {"origin_id":a,"destination_id":b,"currency":cur,"amount_minor":minor,
+                    "status":"observed_calendar","passengers":1,"direction":"oneway",
+                    "kind":"advertised_from","transport_mode":"rail_label","fare_class":"second",
+                    "source_url":"https://www.sncf-connect.com/train/trajet/colmar/bale",
+                    "travel_date":"2026-12-12","researched_at":"2026-12-08",
+                    "commercial_brand":"rail","evidence_note":"Preço desde por adulto, sem comprovação de disponibilidade."}
+        sources={"fares":{"references":[observed("colmar","basel","EUR",1800),
+                                       observed("interlaken","lauterbrunnen","CHF",800)]},
+                 "legacy_rail":{"observations":[]},"rail_quotes":{"records":[]}}
+        pairs=[("colmar","basel"),("basel","colmar"),("interlaken","lauterbrunnen")]
+        found=directed_fare_references(pairs,sources=sources)
+        self.assertEqual(found[("colmar","basel")]["references"][0]["couple_amount"],36)
+        self.assertEqual(found[("basel","colmar")]["references"],[])
+        swiss=found[("interlaken","lauterbrunnen")]["references"][0]
+        self.assertEqual((swiss["currency"],swiss["couple_amount"]),("CHF",16))
+        self.assertNotIn("couple_eur",swiss)
