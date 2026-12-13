@@ -314,7 +314,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                                 if item.get("decision_origin") else ""))
                 for ref in detail.get("selected_ticket_research",[]):
                     price=ref["amount"]*(2 if ref["unit"]=="person" else 1)
-                    st.markdown(f'Ingresso pesquisado · {ref["currency"]} {price:g} para o casal · [fonte]({ref["source_url"]})')
+                    st.markdown(f'{"Acesso opcional pesquisado (não incluído)" if ref["status"]=="conditional" else "Ingresso pesquisado"} · {ref["currency"]} {price:g} para o casal · [fonte]({ref["source_url"]})')
                     st.caption(ref["validity_period"]+" · "+ref["notes"]+
                                (" · Incluído nesta projeção, não no catálogo histórico." if ref.get("included_in_budget") else
                                 " · Ainda não substitui o catálogo histórico."))

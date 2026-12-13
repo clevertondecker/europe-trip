@@ -14,3 +14,8 @@ https://bernerhof-interlaken.ch/en/standard-twin-double-rooms/ : tabela do quart
 
 ## Próximos incrementos
 Tarifas direcionais prioritárias e cobertura de última milha, quantidade/rota demonstrada; delta alimentar por ocasião com baseline comparável; grupos com percurso efetivo (se contrato não representa, manter pendente); testes de paridade e replays FIN09A/C. A cobertura e aprovação da CI ainda não confirmadas.
+
+## Complemento de ingressos — 13/12/2026
+- Museu Nacional do Automóvel: EUR 19/adulto integral, página oficial de informações práticas; FAQ divergente não usada. Museu Histórico e Belas Artes de Mulhouse e Cour d'Or em Metz: acesso geral gratuito (exposições especiais não presumidas). Apenas atrações escolhidas entram, com multiplicador do casal; preço já existente no catálogo não é substituído.
+- Harder Kulm: tabela oficial 13/12/2026–11/12/2027 (p. 1), CHF 46/adulto ida e volta na temporada 2 e CHF 40 na temporada 1. Cruzada com calendário de operação publicado. Referência condicional: escolha do mirante não implica funicular. Exibir sem somar, sem multiplicar por noites. Fonte operacional: https://www.jungfrau.ch/en-gb/harder-kulm/.
+- Fontes oficiais e datas de consulta registradas no catálogo de evidências existente. Valores não confirmam disponibilidade ou reserva.

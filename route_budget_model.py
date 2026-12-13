@@ -344,11 +344,11 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
                 "coverage":"partial" if rows else "unknown"} if use_researched_outings else {}),
             "complementary_references": (researched_decisions[dest]["contextual_references"] if use_researched_outings else
                                          planning_references_for_destination(dest,supplementary)),
-            "selected_ticket_research":tuple({**r,**({"included_in_budget":r.get("attraction_id") in
+            "selected_ticket_research":tuple({**r,**({"included_in_budget":r["status"]=="official_published" and r.get("attraction_id") in
                 researched_decisions[dest]["included_supplement_ids"]} if use_researched_outings else {})}
                 for r in evidence_for_outing(dest,entry["attraction_ids"],supplementary)["items"]
                 if r["category"]=="ticket" and r.get("attraction_id") in entry["attraction_ids"]
-                and r["status"]=="official_published" and r["amount"] is not None),
+                and r["status"] in ("official_published","conditional") and r["amount"] is not None),
             "complementary_pending": ("Última milha e transporte local: quantidade/cobertura a confirmar",
                 "Pernoite externo, apenas se necessário: confirmar noites e preço; não duplicar moradia principal",
                 "Alimentação: não repetir FIN06C1; apenas excedentes não cobertos"),

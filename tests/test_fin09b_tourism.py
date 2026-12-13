@@ -77,3 +77,17 @@ class Fin09BTourismTests(unittest.TestCase):
                     self.assertIsNone(hotel)
                 else:
                     self.assertEqual(hotel["planning_unit_amount"]*hotel["quantity"],expected)
+
+    def test_selected_published_tickets_and_optional_access(self):
+        from outing_financial_projection import _supplements
+        from outing_cost_evidence import load_outing_evidence
+        evidence=load_outing_evidence(catalog=self.catalog)
+        visit={"kind":"hypothetical_one_visit","dates":[]}
+        result=_supplements("mulhouse",["mulhouse_auto","mulhouse_historical","mulhouse_train"],
+                            self.catalog,evidence,False,visit,None,"selestat")
+        self.assertEqual({k:v["amount"] for k,v in result["tickets"].items()},
+                         {"mulhouse_auto":19,"mulhouse_historical":0})
+        empty=_supplements("mulhouse",[],self.catalog,evidence,False,visit,None,"selestat")
+        self.assertEqual(empty["tickets"],{})
+        harder=_supplements("interlaken",["interlaken_harder"],self.catalog,evidence,False,visit,None,"selestat")
+        self.assertEqual(harder["tickets"],{})
