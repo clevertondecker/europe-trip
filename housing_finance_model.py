@@ -447,7 +447,7 @@ def load_seasonal_housing_tariffs():
     from pathlib import Path
     from evidence_validation import is_https_url, parse_iso_date
     payload=json.loads((Path(__file__).resolve().parent/"data"/"housing_seasonal_tariffs_2027.json").read_text(encoding="utf-8"))
-    if set(payload)!={"schema_version","tariffs"} or payload["schema_version"]!=1:
+    if set(payload)-{"planning_alternatives"}!={"schema_version","tariffs"} or payload["schema_version"]!=1:
         raise ValueError("Catálogo sazonal incompatível")
     seen=set()
     for row in payload["tariffs"]:
@@ -485,6 +485,34 @@ def load_seasonal_housing_tariffs():
             if type(v) not in (int,float) or not isfinite(v) or v<0:
                 raise ValueError("Encargo sazonal inválido")
     return payload["tariffs"]
+
+
+def _replacement_housing_context(base,window):
+    """Documentary substitution stress, not a comparable monthly sample."""
+    from pathlib import Path
+    payload=json.loads((Path(__file__).resolve().parent/"data"/"housing_seasonal_tariffs_2027.json").read_text(encoding="utf-8"))
+    start=date.fromisoformat(window["checkin"])
+    nights=window["nights"]
+    months={(start+timedelta(days=i)).month for i in range(nights)}
+    cold=sum((start+timedelta(days=i)).month in (10,11,12,1,2,3) for i in range(nights))
+    weeks,remainder=divmod(nights,7)
+    result=[]
+    for r in payload.get("planning_alternatives",[]):
+        if r["base_id"]!=base or not months<=set(r["months"]):
+            continue
+        # September early-season Pâtissier prices differ; no extrapolation.
+        if r["id"].startswith("patissier-") and start.month==9 and start.day<15:
+            continue
+        D=lambda v:Decimal(str(v))
+        rent=D(r["weekly_eur"])*weeks+D(r["nightly_eur"])*remainder
+        # Unknown charges: use the same existing researched proxies, not zero.
+        cleaning=D(r["cleaning_eur"] if r["cleaning_eur"] is not None else 150)
+        tax=D(r["tax_person_night_eur"] if r["tax_person_night_eur"] is not None else 3)*2*nights
+        heating=(D(r["heating_cold_night_eur"])*cold if r["heating_cold_night_eur"] is not None
+                 else D(1521)*(nights+D("0.5")*cold)/365)
+        other=D(r["other_eur"] if r["other_eur"] is not None else 0)
+        result.append({**r,"rent_eur":rent,"expense_eur":rent+cleaning+tax+heating+other})
+    return result
 
 
 def seasonal_housing_context(base_ids, window, *, eur_fx, chf_fx):
@@ -650,8 +678,8 @@ def planning_housing_band(planning,window):
     """Complementary planning range. One central amount drives FIN07.
     
     Existing min/central/max are descriptive, not guaranteed market prices.
-    Small samples keep rent fixed; expense uncertainty comes from documented
-    charges. No new scenario ledger and no implied probability.
+    Small samples use observed interior dispersion or a documented
+    replacement stress. No new scenario ledger and no implied probability.
     """
     from statistics import median
     D=lambda v:Decimal(str(v))
@@ -688,9 +716,14 @@ def planning_housing_band(planning,window):
         samples=g["samples"]; count=len(samples)
         center=D(g["central_eur"])
         ordered=[D(s["rent_eur"]) for s in samples]
-        # Interior observed values when there are enough alternatives.
-        rent=[ordered[count//4],center,ordered[(3*count-1)//4]] if count>=4 else [center]*3
-        rent=[min(rent[0],center),center,max(rent[2],center)]
+        # Interpolate quartiles, including two or three observations. These
+        # are descriptive sample anchors, not population confidence intervals.
+        def quartile(q):
+            pos=D(count-1)*D(q)
+            lo=int(pos)
+            hi=min(lo+1,count-1)
+            return ordered[lo]+(ordered[hi]-ordered[lo])*(pos-lo)
+        rent=[min(quartile("0.25"),center),center,max(quartile("0.75"),center)]
         known=[D(s["cleaning_eur"]) for s in samples if s["cleaning_eur"] is not None]
         # Existing PAP and MorningCroissant observations EUR45–150;
         # when incomplete, use them as explicitly cross-property proxies.
@@ -723,6 +756,32 @@ def planning_housing_band(planning,window):
                      "insurance_eur":cents(insurance[i]),"fees_eur":fees,
                      "utilities_eur":utilities,"expense_eur":cents(rent[i])+fees+utilities,
                      "deposit_eur":None if deposit[i] is None else cents(D(deposit[i]))}
+    base=planning["row"]["base_id"] if planning["kind"]=="seasonal" else planning["group"]["base_id"]
+    alternatives=_replacement_housing_context(base,window)
+    # Keep the central estimate and decomposition unchanged. Replacement
+    # accommodation has different charges; stress the TOTAL, not both totals.
+    replacement=None
+    if alternatives:
+        upper=sorted(a["expense_eur"] for a in alternatives)
+        stress=cents(D(median(upper)))
+        replacement={"expense_eur":stress,"count":len(alternatives),
+                     "sources":[a["source_url"] for a in alternatives]}
+        if stress>values["conservative"]["expense_eur"]:
+            # Record a substitution allowance as a complementary rent uplift;
+            # it is the difference in TOTAL cost, not a quoted nightly rate.
+            uplift=stress-values["conservative"]["expense_eur"]
+            values["conservative"]["rent_eur"]+=uplift
+            values["conservative"]["expense_eur"]+=uplift
+            note+=" Conservador inclui diferença de custo de substituição por tarifa semanal; não é aumento confirmado do aluguel."
+        known_deposits=[D(a["deposit_eur"]) for a in alternatives if a["deposit_eur"] is not None]
+        current=values["conservative"]["deposit_eur"]
+        if known_deposits:
+            values["conservative"]["deposit_eur"]=max(known_deposits+([current] if current is not None else []))
+    supported=count>=2 and rent[0]!=rent[2] or replacement is not None
+    if not supported:
+        note+=" Amostra sem dispersão de aluguel verificável; o extremo superior cobre apenas encargos, não indisponibilidade do imóvel."
     return {"scenarios":values,"count":count,"confidence":"low" if count<3 else "limited",
-            "reason":note,"sources":[_SERVICE_URL,_ENERGY_URL,_ENERGY_HIGH_URL,_INSURANCE_URL],
+            "replacement":replacement,"rent_dispersion_supported":supported,
+            "reason":note,"sources":[_SERVICE_URL,_ENERGY_URL,_ENERGY_HIGH_URL,_INSURANCE_URL]+
+                ([a["source_url"] for a in alternatives]),
             "confirmed":False}

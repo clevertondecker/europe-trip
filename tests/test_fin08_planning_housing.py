@@ -115,3 +115,25 @@ class Fin08PlanningTests(unittest.TestCase):
         manual=researched_stay_estimate(p,6.3,7.1,manual_components={"housing"})
         self.assertNotIn("rent",manual["components"])
         self.assertIsNone(manual["deposit"])
+
+    def test_replacement_stress_and_small_sample_dispersion(self):
+        from housing_finance_model import planning_housing_band,planning_housing_reference
+        from stay_financial_projection import housing_planning_summary
+        research=load_research(include_candidates=True)
+        evidence=project_housing_evidence(research=research)
+        for base in ("selestat","colmar","metz","strasbourg","mulhouse"):
+            w=housing_window(self.plan(base))
+            rows=housing_finance_options(w,research,evidence,load_rec06())
+            p=planning_housing_reference(base,w,rows,evidence,eur_fx=6.3,chf_fx=7.1)
+            band=planning_housing_band(p,w)
+            s=band["scenarios"]
+            if base in ("selestat","colmar"):
+                self.assertEqual(band["replacement"]["count"],2)
+                self.assertGreater(s["conservative"]["expense_eur"],s["likely"]["expense_eur"])
+                self.assertGreaterEqual(s["conservative"]["expense_eur"],band["replacement"]["expense_eur"])
+            if base in ("metz","strasbourg"):
+                self.assertLess(s["economy"]["rent_eur"],s["conservative"]["rent_eur"])
+            if base=="mulhouse":
+                self.assertFalse(band["rent_dispersion_supported"])
+            summary=housing_planning_summary(base,w,rows,evidence,6.3,7.1)
+            self.assertAlmostEqual(float(summary["expense_brl"]),float(s["likely"]["expense_eur"])*6.3,places=1)

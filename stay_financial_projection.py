@@ -311,9 +311,13 @@ def housing_planning_summary(base,window,rows,evidence,eur_fx,chf_fx):
             "band_brl":({k:_cents(v["expense_eur"]*fx) for k,v in band["scenarios"].items()} if band else None),
             "conservative_deposit_brl":(_cents(band["scenarios"]["conservative"]["deposit_eur"]*fx)
                 if band and band["scenarios"]["conservative"]["deposit_eur"] is not None else deposit_value),
-            "basis":("Planejamento · amostra única" if band and band["count"]==1 else
+            "basis":("Planejamento · dispersão de aluguel insuficiente" if band and not band["rent_dispersion_supported"] else
+                     "Planejamento · amostra única + substituição documental" if band and band["count"]==1 else
                      "Planejamento · amostra limitada" if band else "Referência FIN02 compatível"),
-            "count":band["count"] if band else 1,"sources":sources,
-            "limitations":"; ".join(c["reason"] for c in parts),
+            "count":band["count"] if band else 1,
+            "rent_dispersion_supported":band["rent_dispersion_supported"] if band else False,
+            "replacement_count":band["replacement"]["count"] if band and band["replacement"] else 0,
+            "sources":list(dict.fromkeys(sources+(band["sources"] if band else []))),
+            "limitations":"; ".join(c["reason"] for c in parts)+(("; "+band["reason"]) if band else ""),
             "utilities_scope":"Incluídas conforme referência" if utilities["coverage"]=="not_applicable" else "Provisão ou pendência",
             "bedrooms":selected["group"]["bedrooms"] if selected and selected["kind"]=="monthly" else None}

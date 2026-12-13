@@ -78,5 +78,83 @@
       "deposit_eur": 400,
       "limitations": "Anúncio publicado 10/05/2025–02/01/2028; projeção restrita a 2027. Contas e Wi-Fi anunciados incluídos; adicional de aquecimento EUR 40/mês novembro–março, cobrança fracionada não informada. Quarto/cama adicional EUR 40/semana se utilizado; jardim/terraço compartilhados, privacidade interna, dois postos e disponibilidade a confirmar. Provável mesma unidade Chez Xavier; não contar como segunda amostra nem adotar automaticamente."
     }
+  ],
+  "planning_alternatives": [
+    {
+      "base_id": "selestat",
+      "id": "patissier-momo",
+      "source_url": "https://www.le-gite-du-patissier.fr/tarifs/",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 400,
+      "nightly_eur": 75,
+      "cleaning_eur": 40,
+      "tax_person_night_eur": 1.76,
+      "heating_cold_night_eur": 4,
+      "other_eur": 18,
+      "deposit_eur": 300,
+      "limitations": "Tabela desde janeiro 2026; novembro EUR380, usa EUR400 para toda janela como aproximação prudente. Sábados e dois postos a confirmar; enxoval de um casal."
+    },
+    {
+      "base_id": "selestat",
+      "id": "patissier-nenette",
+      "source_url": "https://www.le-gite-du-patissier.fr/tarifs/",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 510,
+      "nightly_eur": 100,
+      "cleaning_eur": 40,
+      "tax_person_night_eur": 1.76,
+      "heating_cold_night_eur": 4,
+      "other_eur": 18,
+      "deposit_eur": 300,
+      "limitations": "Tabela desde janeiro 2026; novembro EUR490, usa EUR510; imóvel distinto do Momo, mesmo operador. Sábados e postos a confirmar."
+    },
+    {
+      "base_id": "colmar",
+      "id": "bas-schwendi",
+      "source_url": "https://www.gitescolmar.com/fran%C3%A7ais/g%C3%AEte-bas-schwendi/",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 600,
+      "nightly_eur": 95,
+      "cleaning_eur": null,
+      "tax_person_night_eur": null,
+      "heating_cold_night_eur": null,
+      "other_eur": null,
+      "deposit_eur": null,
+      "limitations": "33 m², quarto separado, cozinha, banheiro, Wi-Fi, lavadora. Terraço comum opcional. Ano, encargos e estadia longa a confirmar."
+    },
+    {
+      "base_id": "colmar",
+      "id": "haut-schwendi",
+      "source_url": "https://www.gitescolmar.com/fran%C3%A7ais/g%C3%AEte-haut-schwendi-1/",
+      "checked_at": "2026-12-12",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "weekly_eur": 600,
+      "nightly_eur": 95,
+      "cleaning_eur": null,
+      "tax_person_night_eur": null,
+      "heating_cold_night_eur": null,
+      "other_eur": null,
+      "deposit_eur": null,
+      "limitations": "38 m², quarto separado, cozinha, banheiro, Wi-Fi, lavadora. Unidade distinta, mesmo operador; ano, encargos e estadia longa a confirmar."
+    }
   ]
 }
