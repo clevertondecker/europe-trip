@@ -371,7 +371,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                         "Referência":f'{r["currency"]} {r["known_eur"]:g}',
                         "Cobertura":{"partial":"Parcial","complete":"Completa no escopo","unknown":"Desconhecida"}.get(r.get("coverage"),"Escopo a conferir"),
                         "Origem":{"estimate":"Estimativa","published_price":"Preço publicado","manual":"Manual"}.get(r.get("evidence_kind"),"Referência"),
-                        "Decisão":"Adotada" if r.get("decision_origin")=="adopted" else "Automática / referência"}
+                        "Decisão":{"adopted":"Adotada","automatic":"Automática"}.get(r.get("decision_origin"),"Referência sem adoção")}
                         for r in detail["breakdown"]],hide_index=True,width="stretch")
                     with st.expander("Fontes das despesas consideradas"):
                         for item in detail["breakdown"]:

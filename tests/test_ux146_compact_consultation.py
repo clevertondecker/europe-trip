@@ -36,6 +36,22 @@ class OutingConsultationTests(unittest.TestCase):
         self.assertEqual(rows[("destination","a")]["amount"],Decimal("12.30"))
         self.assertTrue(all(v["overlap"] for v in rows.values()))
 
+    def test_mixed_overlapping_groups_keep_unique_members_and_shared_costs(self):
+        report={"destination_details":{
+            "a":{"name":"A","known_brl":Decimal("12.30"),"pending":()},
+            "b":{"name":"B","known_brl":Decimal("18.70"),"pending":()},
+            "c":{"name":"C","known_brl":Decimal("5.00"),"pending":()}},
+            "group_details":{
+                "g1":{"name":"G1","scope":{"destinations":["a","b"]},"known_brl":Decimal("10.05"),
+                    "total_known_brl":Decimal("41.05"),"pending":()},
+                "g2":{"name":"G2","scope":{"destinations":["a","c"]},"known_brl":Decimal("10.05"),
+                    "total_known_brl":Decimal("27.35"),"pending":()}}}
+        rows=outing_consultation_rows(report)
+        self.assertEqual(set(rows),{("group","g1"),("group","g2"),("destination","a"),
+                                   ("destination","b"),("destination","c")})
+        self.assertEqual(sum(v["amount"] for v in rows.values()),Decimal("56.10"))
+        self.assertEqual(rows[("destination","b")]["amount"],Decimal("18.70"))
+
     def test_selected_detail_does_not_change_canonical_projection(self):
         from streamlit.testing.v1 import AppTest
         app=AppTest.from_string("""
