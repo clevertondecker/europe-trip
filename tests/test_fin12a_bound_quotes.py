@@ -1,0 +1,80 @@
+"""Explicit private quote service identity; research does not adopt a price."""
+from copy import deepcopy
+from decimal import Decimal
+import unittest
+
+from quote_research_model import (new_quote, validate_quote, empty_collection,
+    upsert_quote, encode_collection, decode_collection, quote_difference,
+    comparable_quotes, normalize_input_amount)
+from trip_plan_model import new_plan
+
+
+class Fin12BoundQuoteTests(unittest.TestCase):
+    def setUp(self):
+        self.plan = new_plan()
+        self.ticket_binding = {"destination_id": "basel", "attraction_id": "basel_munster",
+                               "documented_free": False, "conditions": "Adult admission"}
+        self.rail_binding = {"origin_id": "colmar", "destination_id": "basel",
+                             "direction": "outbound", "fare_class": "second",
+                             "conditions": "Adult ordinary fare, no discount"}
+
+    def quote(self, **changes):
+        fields = dict(plan_id=self.plan["plan_id"], name="Example ticket", category="ticket",
+                      amount="12.50", currency="CHF", unit="person", city_id="basel",
+                      quantity=2, travelers=2, start_date="2027-10-09", end_date="2027-10-09",
+                      source_url="https://example.org/ticket", researched_at="2026-11-16",
+                      binding=deepcopy(self.ticket_binding))
+        fields.update(changes)
+        return new_quote(**fields)
+
+    def test_ticket_scope_and_quantity(self):
+        a = self.quote()
+        b = self.quote(amount="14")
+        self.assertEqual(quote_difference(a, b), Decimal("3.00"))
+        self.assertFalse(comparable_quotes(a, self.quote(binding={
+            **self.ticket_binding, "attraction_id": "another_attraction"})))
+        self.assertFalse(comparable_quotes(a, self.quote(binding={
+            **self.ticket_binding, "conditions": "Student only"})))
+        self.assertFalse(comparable_quotes(a, self.quote(start_date="2027-10-10",
+                                                          end_date="2027-10-10")))
+        legacy = self.quote(binding=None, end_date="2027-10-10")
+        self.assertIsNone(quote_difference(a, legacy))
+        coll = upsert_quote(upsert_quote(empty_collection(), legacy), a)
+        self.assertEqual(decode_collection(encode_collection(coll)), coll)
+
+    def test_zero_requires_explicit_ticket_gratuity(self):
+        with self.assertRaises(ValueError):
+            self.quote(amount="0")
+        free = self.quote(amount="0", binding={**self.ticket_binding,
+                                                "documented_free": True})
+        self.assertEqual(validate_quote(free), free)
+        self.assertEqual(normalize_input_amount("0,00", allow_zero=True), "0.00")
+        with self.assertRaises(ValueError):
+            normalize_input_amount("0")
+        with self.assertRaises(ValueError):
+            self.quote(binding={**self.ticket_binding, "documented_free": True})
+        with self.assertRaises(ValueError):
+            self.quote(amount="0", source_url=None,
+                       binding={**self.ticket_binding, "documented_free": True})
+
+    def test_direction_class_and_unit(self):
+        a = self.quote(category="intercity_train", unit="person_oneway",
+                       binding=self.rail_binding)
+        b = self.quote(category="intercity_train", unit="person_oneway",
+                       binding={**self.rail_binding, "origin_id": "basel",
+                                "destination_id": "colmar", "direction": "inbound"})
+        self.assertIsNone(quote_difference(a, b))
+        for change in ({"unit": "person_roundtrip"}, {"quantity": 1},
+                       {"amount": "0"}, {"end_date": "2027-10-10"},
+                       {"binding": {**self.rail_binding, "fare_class": "unknown"}}):
+            args = {"category": "intercity_train", "unit": "person_oneway",
+                    "binding": self.rail_binding, **change}
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.quote(**args)
+
+    def test_no_global_relaxation_or_implicit_binding(self):
+        for change in ({"category": "housing"}, {"source_url": None},
+                       {"quantity": 3}, {"travelers": 1}, {"city_id": "colmar"},
+                       {"start_date": None, "end_date": None}, {"binding": None}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.quote(**change)
