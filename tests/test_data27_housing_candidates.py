@@ -16,6 +16,20 @@ DATA55_IDS = {"selestat:patisser-momo", "selestat:capucins",
 
 FIN07B_IDS = {"mulhouse:studapart-159328", "metz:lodgis-lpa331715540"}
 
+FIN08_IDS = {
+    "selestat:patisser-nenette",
+    "selestat:petit-gite-herisson",
+    "selestat:airbnb-783108719021891690",
+    "selestat:airbnb-885984222091319223",
+    "colmar:airbnb-1001363367657658028",
+    "strasbourg:airbnb-726501898591436075",
+    "mulhouse:airbnb-1307211822414611016",
+    "metz:airbnb-851343255471832371",
+    "selestat:booking-le-green-escape",
+    "colmar:odalys-city-centre",
+    "strasbourg:cerise",
+}
+
 
 class HousingCandidateTests(unittest.TestCase):
     def test_candidates_do_not_count_as_quotes(self):
@@ -23,7 +37,12 @@ class HousingCandidateTests(unittest.TestCase):
         result = project_housing_candidates(data)
         new = [c for c in data["candidates"] if c["id"] in DATA55_IDS]
         added = [c for c in data["candidates"] if c["id"] in FIN07B_IDS]
-        historical = [c for c in data["candidates"] if c["id"] not in DATA55_IDS | FIN07B_IDS]
+        fin08 = [c for c in data["candidates"] if c["id"] in FIN08_IDS]
+        self.assertEqual({c["id"] for c in fin08}, FIN08_IDS)
+        self.assertTrue(all(c["status"] == "preliminary" and c["quote_total"] is None
+                            and c["availability"] is None and c["verified_internet"] is None
+                            for c in fin08))
+        historical = [c for c in data["candidates"] if c["id"] not in DATA55_IDS | FIN07B_IDS | FIN08_IDS]
         self.assertEqual({c["id"] for c in added}, FIN07B_IDS)
         self.assertTrue(all(c["status"] == "preliminary" and c["quote_total"] is None
                             and c["availability"] is None for c in added))
@@ -32,15 +51,16 @@ class HousingCandidateTests(unittest.TestCase):
         baseline = project_housing_candidates({**data, "candidates": historical})
         self.assertEqual(len(baseline["by_base"]), 5)
         self.assertTrue(all(len(rows) == 3 for rows in baseline["by_base"].values()))
-        self.assertEqual(result["documentary_candidates"], 26)
-        self.assertEqual(len(result["by_base"]["selestat"]), 4)
+        self.assertEqual(result["documentary_candidates"], 26 + len(FIN08_IDS))
+        self.assertEqual(len(result["by_base"]["selestat"]), 4 + sum(
+            c["base_id"] == "selestat" for c in fin08))
         self.assertEqual(len(result["by_base"]["saverne"]), 5)
         self.assertTrue(all(c["status"] == "preliminary" for c in new))
         self.assertEqual(result["complete_quotes_from_candidates"], 0)
         self.assertEqual(project_housing_observations(data)["documented"], len(data["quotes"]))
         rows = scope_rows(build_living_view())
-        self.assertEqual(sum(len(r["housing_candidates"]) for r in rows), 15 + sum(
-            c["base_id"] in {r["id"] for r in rows} for c in added))
+        self.assertEqual(sum(len(r["housing_candidates"]) for r in rows), sum(
+            c["base_id"] in {r["id"] for r in rows} for c in data["candidates"]))
         for candidate in added:
             self.assertIn(candidate["id"], {r["id"] for r in result["by_base"][candidate["base_id"]]})
         self.assertEqual(documented_housing_counts(rows)["with_documented_quotes"], 0)
@@ -89,6 +109,6 @@ class HousingCandidateTests(unittest.TestCase):
             view = build_living_view(housing_observations=data)
             self.assertEqual(validate.call_count, 1)
         self.assertEqual(data, original)
-        self.assertEqual(result["candidates"]["documentary_candidates"], 26)
+        self.assertEqual(result["candidates"]["documentary_candidates"], 26 + len(FIN08_IDS))
         self.assertTrue(all(r["housing_candidate_window"] == data["hypothetical_window"]
                             for r in scope_rows(view)))

@@ -15,6 +15,15 @@ from tests.test_fin07a_italy_projection import plan_for
 
 
 class EvidenceQualificationTests(unittest.TestCase):
+    def test_fin08_recheck_redirect_does_not_promote_stale_2027_rate(self):
+        from italy_housing_model import load_italy_housing, stay_reference
+        prop = next(p for p in load_italy_housing()["properties"] if p["id"] == "mamma_rosa")
+        offer = prop["offers"][0]
+        self.assertTrue(prop["private_bath"])
+        self.assertEqual(offer["status"], "candidate_only")
+        self.assertIsNone(offer["nightly_eur_min"])
+        self.assertFalse(stay_reference(prop, offer, 4, checkin="2027-09-15")["eligible_reference"])
+
     def test_indicative_table_is_documented_but_not_automatically_selected(self):
         housing = load_italy_housing()
         prop = next(p for p in housing["properties"] if p["id"] == "quodlibet_rome")
