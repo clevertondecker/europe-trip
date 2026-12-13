@@ -87,7 +87,7 @@ def save_weekend_groups(value, message="Agrupamentos atualizados"):
 
 
 def confirm_financial_review(data,source_live,review,candidate,*,confirmed=False,
-                             candidate_groups=None,eur_fx=6.3,chf_fx=7.1):
+                             candidate_groups=None,eur_fx=6.3,chf_fx=7.1,group_message=None):
     """Revalidate the reviewed domain action, then commit once to the session.
 
     The caller supplies the same candidate action, not a saved financial
@@ -111,7 +111,7 @@ def confirm_financial_review(data,source_live,review,candidate,*,confirmed=False
         private_quote_collection=collection)
     require_current_review(review,refreshed)
     if refreshed["group_only"]:
-        save_weekend_groups(refreshed["groups"])
+        save_weekend_groups(refreshed["groups"],group_message or "Agrupamentos atualizados")
     else:
         _commit(refreshed["candidate"])
     return refreshed
