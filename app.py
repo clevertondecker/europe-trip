@@ -1952,7 +1952,10 @@ elif page == "Orçamento":
             italy_override_brl=italy_hypothesis["replacement_brl"] if italy_hypothesis else None,
             italy_override_origin="adopted" if inherited_italy is not None else "manual")
         result=scenario_total(scenario,french,**simulation_inputs) if custom else official_simulation_result(official)
-        with st.expander("Consultar referência histórica do planejamento"):
+        # Historical calculations still run on every rerun: composition and
+        # origins below are inputs of the alternative projection.
+        historical_details=st.expander("Referência histórica e conciliação")
+        with historical_details:
             st.markdown("#### Referência histórica do planejamento")
             if official["country_budget_notice"]:
                 st.warning(official["country_budget_notice"])
@@ -1976,7 +1979,8 @@ elif page == "Orçamento":
                 st.caption("Há preços de passeios pendentes; a margem não é dinheiro livre.")
             if official["planned_days"]!=official["reference_days"]:
                 st.caption(f'Verba de referência para {official["reference_days"]} dias; roteiro atual de {official["planned_days"]} dias.')
-        with st.expander("Consultar simulação da referência histórica"):
+        with historical_details:
+            st.divider()
             st.markdown("#### Simulação da referência histórica")
             delta=round(result["total"]-official["total"],2)
             delta_label=("+" if delta>0 else "−" if delta<0 else "")+money_brl(abs(delta))
@@ -2098,7 +2102,9 @@ elif page == "Orçamento":
             housing={"basis":[scenario_id,fx,chf_fx,french["reference_tax_provision_brl"]],
                      "rent":float(actual_rent),"fees":housing_terms["applied_fee_brl"],
                      "covered":housing_terms["included_fee_brl"]} if custom and actual_rent is not None else None)
-        with st.expander("Conciliação, origem e limitações da referência histórica"):
+        with historical_details:
+            st.divider()
+            st.markdown("#### Conciliação, origem e limitações da referência histórica")
             st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
                        +("Projeção fundamentada: novos preços em EUR/CHF usam o câmbio da alternativa; adoções preservam seu câmbio. Provisões em reais não são convertidas como se fossem cotações." if grounded_simulation else
                          "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente."))
