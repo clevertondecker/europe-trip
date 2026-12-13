@@ -97,9 +97,11 @@ def capture(browser,url,output,scenario,profile):
             close_mobile_sidebar(page)
             target.evaluate("(el) => el.scrollIntoView({block:'center',inline:'nearest'})")
             page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
-            name=f"screens/{scenario.id}/ux141-{label}.png"
+            prefix="ux142" if label.startswith("ux142-") else "ux141"
+            label=label.removeprefix("ux142-")
+            name=f"screens/{scenario.id}/{prefix}-{label}.png"
             page.screenshot(path=output/name,animations="disabled",caret="hide")
-            row.setdefault("ux141_evidence",{})[label]=name
+            row.setdefault(prefix+"_evidence",{})[label]=name
         open_scenario(page,scenario,on_disclosure=disclosure_snapshot)
         close_mobile_sidebar(page)
         page.evaluate("async () => {await document.fonts.ready}")
@@ -118,7 +120,7 @@ def capture(browser,url,output,scenario,profile):
             critical=[issue for issue in row["diagnostics"]["readability"]["issues"]
                       if issue.get("kind") in ("split-number","clipped-text")
                       and any(key in issue.get("component","") for key in
-                              ("ux137f_result","ux137f_compare_","ux137f_delta","fin05c_comparison","ux140_italy_summary"))]
+                              ("ux137f_result","ux137f_compare_","ux137f_delta","fin05c_comparison","ux140_italy_summary","ux140_stay_summary","ux140_general_summary"))]
             if critical:
                 row["errors"].append("UX137F comparison readability: "+str(critical))
         if scenario.id in {"italy-generated","italy-fifteen","italy-route","italy-review"}:

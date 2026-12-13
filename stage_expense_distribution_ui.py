@@ -1,6 +1,7 @@
 """UX142: display canonical stay/shared groups, never reprice or redistribute."""
 import streamlit as st
 from data_model import money_brl
+from budget_composition_model import PROVISION, MANUAL, HOUSING_ORIGINS
 from financial_dashboard_model import ZERO, _state
 from formatting import html_safe
 from money_units import money_delta
@@ -20,6 +21,12 @@ def group_state(group):
     if group.get("no_selection"):
         return "not_selected"
     rows = group["rows"]
+    # FIN04A historical mode has a zero placeholder for outings with no prices.
+    # The canonical group already flags this state; never promote it to free.
+    if (group.get("key") == "outings" and group.get("missing") and
+            group["amount_brl"] == ZERO and "A pesquisar" in group.get("states", ()) and
+            not any(r.get("documented_free") for r in rows)):
+        return "unknown"
     if rows and all(r.get("coverage") == "not_applicable" for r in rows):
         return "not_applicable"
     if not any(r["amount_brl"] is not None for r in rows):
@@ -42,6 +49,23 @@ def stage_amount(projection, keys):
     return money_brl(sum((g["amount_brl"] for g in known), ZERO)) + (" + pendências" if pending else "")
 
 
+def _row_status(row, report):
+    if row.get("coverage") == "not_applicable":
+        return "Não aplicável"
+    if row["amount_brl"] is None:
+        return "A pesquisar"
+    origin = row.get("decision_origin")
+    if row.get("documented_free") and row["amount_brl"] == ZERO:
+        return "Gratuidade documentada"
+    if origin == "historical" or row["origin"] in (PROVISION, PROVISION+" reprecificada"):
+        return "Provisão histórica"
+    if origin == "manual" or row["origin"] == MANUAL:
+        return "Hipótese manual"
+    if origin == "adopted" or row["origin"] in (*HOUSING_ORIGINS.values(), "Hipótese de moradia adotada"):
+        return "Hipótese adotada"
+    return _state(row, report.get("price_state"))
+
+
 def _status(group, report, key):
     state = group_state(group)
     adoption = report.get("adoption_status", {}).get(key, {})
@@ -57,17 +81,7 @@ def _status(group, report, key):
         for row in group["rows"]:
             if row["amount_brl"] is None or row.get("coverage") == "not_applicable":
                 continue
-            origin = row.get("decision_origin")
-            if origin == "historical":
-                parts.append("Provisão histórica")
-            elif origin == "manual":
-                parts.append("Hipótese manual")
-            elif origin == "adopted":
-                parts.append("Hipótese adotada")
-            elif row.get("documented_free") and row["amount_brl"] == ZERO:
-                parts.append("Gratuidade documentada")
-            else:
-                parts.append(_state(row, report.get("price_state")))
+            parts.append(_row_status(row, report))
         if group["missing"]:
             parts.append("Cobertura parcial")
         if group["amount_brl"] == ZERO and not any(r.get("documented_free") for r in group["rows"]):
@@ -121,7 +135,8 @@ def _outing_component(row):
         parts.append(html_safe(str(row.get("currency", ""))+" "+str(row["known_eur"])+" · referência"))
     if row.get("condition"):
         parts.append(html_safe(row["condition"]))
-    urls = [row.get("source_url")] + list(row.get("source_urls") or ())
+    reference = row.get("reference") or {}
+    urls = [row.get("source_url"), reference.get("source_url")] + list(row.get("source_urls") or ())
     for url in dict.fromkeys(urls):
         link = _source_link(url)
         if link:
@@ -155,6 +170,10 @@ def outing_details(report, canonical):
         parts.append(_p("Compartilhado: "+_money(shared)+" · Destinos: "+_money(specific)+
                         " · Subtotal parcial do grupo: "+_money(total)))
         parts.extend(_outing_component(r) for r in group.get("breakdown", ()))
+        # Missing legs are identified by the producer, not synthesized.
+        for leg in group.get("legs", ()):
+            if not leg.get("reference"):
+                parts.append(_p("Trecho a verificar: "+leg["origin_id"]+" → "+leg["destination_id"]))
         parts.extend(_p("Pendente: "+p) for p in group.get("pending", ()))
         member_amounts = []
         for dest in members:
@@ -196,11 +215,13 @@ def _group_details(item, report):
     if status.get("state") == "adopted" and status.get("name"):
         parts.append(_p(status["name"]))
     for row in group["rows"]:
-        state = _state(row, report.get("price_state"))
+        state = _row_status(row, report)
         if group.get("no_selection"):
-            value = "Não selecionado"
+            value = state = "Não selecionado"
         elif row.get("coverage") == "not_applicable":
             value = "Não aplicável"
+        elif item["state"] == "unknown" and item["key"] == "outings":
+            value = state = "A pesquisar"
         else:
             value = _money(row["amount_brl"])
         parts.append(_p(row["label"]+" · "+value+" · "+state))

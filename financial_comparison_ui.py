@@ -5,7 +5,9 @@ from data_model import money_brl
 from formatting import brl
 from base_scenario_model import base_options, hypothetical_city_name
 from financial_comparison_model import compare_route_estimates
-from financial_dashboard_model import dashboard_projection, ZERO
+from financial_dashboard_model import dashboard_projection
+from stage_expense_distribution_ui import (stage_amount as _stage_amount,
+    render_stage_distribution, deposit_label, STAY_KEYS, SHARED_KEYS)
 from financial_quote_handoff import open_financial_quotes
 from financial_dashboard_ui import render_financial_priorities
 from route_budget_ui import outing_amount_label
@@ -174,18 +176,16 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
 
 
 # Presentation only: use the canonical groups, never estimate missing rows.
-_STAGE_GROUPS = (("italy",), ("housing","food","transport","outings"), ("flight","other"))
-
-
-from stage_expense_distribution_ui import (stage_amount as _stage_amount,
-    render_stage_distribution, deposit_label, STAY_KEYS, SHARED_KEYS)
+_STAGE_GROUPS = (("italy",), STAY_KEYS, SHARED_KEYS)
 
 
 def _resource_line(label, values, *, custom):
-    text = "**"+label+":** "+values[0]
+    def value_markup(value):
+        return '<span class="ux137f-money" style="white-space:nowrap">'+escape(value)+'</span>'
+    text = "<strong>"+escape(label)+":</strong> "+value_markup(values[0])
     if custom:
-        text += " (salvo) · "+values[1]+" (alternativa)"
-    st.markdown(text)
+        text += " (salvo) · "+value_markup(values[1])+" (alternativa)"
+    st.markdown(text,unsafe_allow_html=True)
 
 
 def render_stage_summaries(slots, current, alternative, *, custom, city_names=None):

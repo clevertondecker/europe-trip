@@ -48,6 +48,19 @@ class FinancialComparisonTests(unittest.TestCase):
                 return next(m.value for m in app.metric if m.label=="Subtotal parcial · roteiro atual")
             app.checkbox(key="ux127_custom_simulation").uncheck().run()
             clean()
+            from route_budget_model import grounded_itinerary_projection
+            from financial_dashboard_model import dashboard_projection
+            from stage_expense_distribution_ui import STAY_KEYS, SHARED_KEYS
+            from data_model import money_brl
+            official=dashboard_projection(grounded_itinerary_projection(self.data,False,plan))
+            def rows_markup():
+                return [m.value for m in app.markdown if 'class="ux142-expense"' in m.value]
+            official_rows=rows_markup()
+            self.assertEqual(len(official_rows),6)
+            for key in STAY_KEYS+SHARED_KEYS:
+                g=official["by_key"].get(key)
+                if g and not g["no_selection"] and any(r["amount_brl"] is not None for r in g["rows"]):
+                    self.assertIn(money_brl(g["amount_brl"])," ".join(official_rows))
             self.assertTrue(app.slider(key="unified_stay").disabled)
             self.assertFalse(any(m.label=="Subtotal parcial · roteiro atual" for m in app.metric))
             app.checkbox(key="ux127_custom_simulation").check().run()
@@ -62,6 +75,9 @@ class FinancialComparisonTests(unittest.TestCase):
             app.button(key="fin06b1_reset_alternative").click().run()
             self.assertEqual(pair(days),original)
             self.assertEqual(simulation_draft(app.session_state,before)["days"],days)
+            app.checkbox(key="ux127_custom_simulation").uncheck().run()
+            clean()
+            self.assertEqual(rows_markup(),official_rows)
 
     def test_identical_reports(self):
         before = deepcopy(self.current)
