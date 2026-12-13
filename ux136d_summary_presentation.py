@@ -1,7 +1,7 @@
 """UX136E visual refinement of UX136D; existing projection contracts are preserved."""
 from formatting import html_safe as safe, eur
 from comparison_cost_presentation import equivalent_amounts, scope_label, housing_range_text, housing_track_html
-from practical_trip_comparison_ui import distribution, DISTRIBUTION, mandatory_pending, overnight_candidates, ROLE, SEMANTICS
+from practical_trip_comparison_ui import distribution, DISTRIBUTION, mandatory_pending, overnight_candidates, ROLE, SEMANTICS, proximity_counts, proximity_html
 from rail_reference_projection_model import format_minutes
 from ux44_finance_comparison_model import CATEGORIES, LABELS
 
@@ -136,7 +136,7 @@ def logistics_facts(row):
     if row is None:
         return None
     counts=distribution(row)
-    return {**counts,"n":row["coverage"]["nonlocal"],
+    return {**counts,"n":row["coverage"]["nonlocal"],"proximity":proximity_counts(row),
             "scope_ids":frozenset(c["destination_id"] for c in row["destinations"]),
             "ret":sum(c["state"]!="local" and c["inbound"]["state"]=="classified" for c in row["destinations"]),
             "overnight":len(overnight_candidates(row)),
@@ -199,6 +199,8 @@ def _logistics_html(f):
             +f'<span class="ux139a-indicator-label">{safe(name)}</span></div>')
     parts.append('<div class="ux139a-distribution" aria-label="Distribuição dos destinos não locais por ida">'
                  +''.join(indicators)+'</div>')
+    if f.get("proximity") is not None:
+        parts.append(proximity_html(f["proximity"]))
     ret=f'{f["ret"]}/{n}' if n else "Não se aplica"
     parts.append('<div class="ux136d-kpis"><div>'+_field("overnight",f["overnight"],"strong")+
         '<span class="ux136d-muted">Destinos a considerar pernoite</span></div><div>'+_field("returns",ret,"strong")+

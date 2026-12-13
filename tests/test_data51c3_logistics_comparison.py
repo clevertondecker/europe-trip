@@ -295,3 +295,222 @@ class LiveScopeTest(TestCase):
             with self.assertRaises(ValueError):
                 project_selected_logistics(result,{**scope,"destination_ids":[]},bases,
                     result["destinations"],rec06_overlay=self.overlay)
+
+
+class SelectedCompositionPresentationTest(TestCase):
+    def test_selection_gate_and_return_clock(self):
+        from practical_trip_comparison_model import direction
+        from rec06_composed_rail import COMPOSED_KIND
+        from unittest.mock import patch
+        row = {"base_id":"a","destination_id":"b","kind":COMPOSED_KIND,
+               "composition_id":"data63-example","source_url":"https://example.org/route",
+               "duration_min":90,"duration_kind":"composed_schedule_elapsed",
+               "origin_station":"a","destination_station":"b","service_date":"2026-12-08",
+               "service_sample":{"departure_local":"11:59:59","arrival_local":"13:29:59"}}
+        ref={**reference("a","b",90,"composed_schedule_elapsed"),
+             "family":"rec06_rail","kind":COMPOSED_KIND}
+        with patch("practical_trip_comparison_model.composed_rail_detail",return_value={"legs":[]}) as detail:
+            inbound=direction(ref,row,role="inbound")
+            self.assertIn("rail_composition",inbound["details"])
+            self.assertIn("morning_return_sample",inbound["alerts"])
+            self.assertNotIn("morning_return_sample",direction(ref,row,role="outbound")["alerts"])
+            noon={**row,"service_sample":{"departure_local":"12:00:00","arrival_local":"13:30:00"}}
+            self.assertNotIn("morning_return_sample",direction(ref,noon,role="inbound")["alerts"])
+            recovered={**ref,"status":"recovered_reference","projection_qualified":True,
+                       "provenance":"rec06_rail_reference"}
+            self.assertIn("rail_composition",direction(recovered,row,role="inbound")["details"])
+            for invalid in ({**ref,"family":"other_rail_projection"},
+                            {**ref,"kind":"historical"},
+                            {**ref,"service_date":"2026-12-09"},
+                            {**ref,"origin_station":"other"},
+                            {**ref,"destination_station":None},
+                            {**ref,"source_url":"https://example.org/other"},
+                            {**recovered,"provenance":"legacy_historical"},
+                            {**recovered,"projection_qualified":False}):
+                d=direction(invalid,row,role="inbound")
+                self.assertNotIn("rail_composition",d["details"])
+                self.assertNotIn("morning_return_sample",d["alerts"])
+            self.assertEqual(detail.call_count,4)
+
+    def test_public_scope_enriches_confirmed_occurrences(self):
+        from rec06_base_research_model import current_projection_options
+        from rec06_composed_rail import COMPOSED_KIND
+        from directed_outing_evidence_model import pair
+        discovery=build_exploration_discovery()
+        research=load_research(include_candidates=True)
+        options=current_projection_options()
+        catalog=options["rec06_overlay"]["by_pair"]
+        by_pair={pair(*k):v for k,v in catalog.items()}
+        interests,scope=public_scope(discovery,False)
+        result=recommend_bases(interests,scope,discovery=discovery,research=research,
+                               projection_options=options)
+        from unittest.mock import patch
+        from practical_trip_comparison_model import direction
+        original=deepcopy(result)
+        # Compare the full projection with rail presentation disabled,
+        # retaining all source metadata in the returned reference. This
+        # tests isolation of presentation, not a second selection policy.
+        def without_rail_detail(ref, selected=None, contexts=(), limits=(90,150,210), *, role=None):
+            if selected and selected.get("kind")==COMPOSED_KIND:
+                d=direction({**ref,"family":None,"provenance":None},selected,contexts,limits,role=role)
+                d["reference"]=dict(ref)
+                return d
+            return direction(ref,selected,contexts,limits,role=role)
+
+        def strip_presentation(projection):
+            value=deepcopy(projection)
+            for row in value["rows"]:
+                for cell in row["destinations"]:
+                    cell["alerts"]=[a for a in cell["alerts"] if a!="morning_return_sample"]
+                    if cell["state"]=="local":
+                        continue
+                    for role in ("outbound","inbound"):
+                        d=cell[role]
+                        d["alerts"]=[a for a in d["alerts"] if a!="morning_return_sample"]
+                        for field in ("rail_composition","sample_departure","sample_arrival"):
+                            d["details"].pop(field,None)
+            return value
+
+        found={}
+        for bases in (["colmar","selestat","strasbourg","mulhouse","saint_louis"],
+                      ["colmar","saverne","metz"]):
+            projection=project_selected_logistics(result,scope,bases,result["destinations"],
+                                                   rec06_overlay=options["rec06_overlay"])
+            with patch("practical_trip_comparison_model.direction",side_effect=without_rail_detail):
+                without=project_selected_logistics(result,scope,bases,result["destinations"],
+                                                     rec06_overlay=options["rec06_overlay"])
+            self.assertEqual(strip_presentation(projection),without)
+            self.assertEqual(result,original)
+            for row in projection["rows"]:
+                for cell in row["destinations"]:
+                    if cell["state"]=="local":
+                        continue
+                    for role in ("outbound","inbound"):
+                        d=cell[role]
+                        ref=d["reference"]
+                        record=by_pair.get(pair(ref["origin_id"],ref["destination_id"]))
+                        if not record or record["kind"]!=COMPOSED_KIND or record["composition_id"].startswith("data53-gtfs-"):
+                            continue
+                        if d["state"]!="classified" or any(record.get(a)!=ref.get(b) for a,b in (
+                            ("source_url","source_url"),("duration_min","minutes"),("duration_kind","duration_kind"))):
+                            continue
+                        self.assertIn("rail_composition",d["details"],record["composition_id"])
+                        self.assertFalse(d["valid_for_2027"])
+                        found[row["base_id"],cell["destination_id"],role]=(
+                            record["composition_id"],"morning_return_sample" in d["alerts"])
+        self.assertEqual(len(found),36)
+        self.assertEqual(sum(k[2]=="inbound" for k in found),31)
+        self.assertEqual(sum(v[1] for v in found.values()),5)
+        self.assertTrue(all(k[2]=="inbound" for k,v in found.items() if v[1]))
+
+
+class REC14BProximityTest(TestCase):
+    def test_inclusive_counts_and_scope_conservation(self):
+        from practical_trip_comparison_ui import proximity_counts, proximity_html, cumulative_counts
+        cells=[make_cell("a",str(m),m) for m in (60,61,90,91,120,121,180,181)]
+        cells += [make_cell("a","local",local=True),make_cell("a","one",60,missing=True)]
+        divergent=make_cell("a","divergent",90)
+        divergent["inbound"]["alerts"].append("material_context_divergence")
+        cells.append(divergent)
+        incompatible=make_cell("a","different",90)
+        incompatible["state"]="two_directions_incompatible"
+        incompatible["effort"]=None
+        cells.append(incompatible)
+        unknown=make_cell("a","missing",60)
+        unknown["outbound"]["state"]="unknown"
+        unknown["outbound"]["minutes"]=None
+        cells.append(unknown)
+        row={"base_id":"a","destinations":cells}
+        before=deepcopy(row)
+        result=proximity_counts(row)
+        self.assertEqual(cumulative_counts([60,90,120,180]),(1,2,3,4))
+        self.assertEqual(result["outbound"]["counts"],(2,6,8,10))
+        self.assertEqual(result["both"]["counts"],(1,4,6,8))
+        self.assertEqual(result["both"]["classified_counts"],(1,5,7,9))
+        self.assertEqual(result["both"]["unknown"],2)
+        self.assertEqual(result["both"]["divergent"],1)
+        self.assertEqual(result["both_with_caveats"],(0,1,1,1))
+        for role in ("outbound","both"):
+            r=result[role]
+            self.assertEqual(r["counts"][-1]+r["over_180"]+r["unknown"]+r["divergent"],
+                             result["nonlocal"])
+            self.assertEqual(tuple(sorted(r["counts"])),r["counts"])
+        self.assertEqual(result["local"],1)
+        self.assertEqual(row,before)
+        html=proximity_html(result)
+        self.assertIn('data-field="proximity_both_90"',html)
+        self.assertIn("1 divergentes excluídos por faixa de esforço",html)
+        self.assertIn("acima de 3h em pelo menos um sentido",html)
+        self.assertIn("não bate-volta confirmado",html)
+        self.assertEqual(proximity_html(proximity_counts({"destinations":[cells[8]]})),"")
+
+    def test_context_threshold_caveats_and_equivalence_subsets(self):
+        from practical_trip_comparison_ui import proximity_counts, proximity_html
+        from practical_trip_comparison_model import context_crosses_limit
+        from xml.etree import ElementTree as ET
+        inside=make_cell("a","inside",59)
+        inside["outbound"]["context"]=[{"observation":{"duration_min":61}}]
+        outside=make_cell("a","outside",121)
+        outside["inbound"]["context"]=[{"observation":{"duration_min":122},
+                                       "original":{"duration_min":119}}]
+        both=make_cell("a","both",119)
+        both["inbound"]["context"]=[{"observation":{"duration_min":118},
+                                    "original":{"duration_min":121}}]
+        both["state"]="two_directions_incompatible"
+        both["effort"]=None
+        row={"destinations":[inside,outside,both]}
+        original=deepcopy(row)
+        p=proximity_counts(row)
+        self.assertTrue(context_crosses_limit(inside["outbound"],60))
+        self.assertTrue(context_crosses_limit(outside["inbound"],120))
+        self.assertTrue(context_crosses_limit(both["inbound"],120))
+        self.assertFalse(context_crosses_limit(inside["outbound"],90))
+        for role in ("outbound","both"):
+            self.assertEqual(p[role]["counts"],(1,1,2,3))
+            self.assertEqual(p[role]["divergent"],0)
+        self.assertEqual(p["outbound"]["with_caveats"],(1,0,0,0))
+        self.assertEqual(p["both"]["with_caveats"],(1,0,1,1))
+        self.assertEqual(p["both"]["outside_limit_disputed"],(0,0,1,0))
+        self.assertEqual(p["outbound"]["outside_limit_disputed"],(0,0,0,0))
+        self.assertEqual(p["both_with_caveats"],(0,0,1,1))
+        root=ET.fromstring(proximity_html(p))
+        self.assertEqual(root.find('.//span[@data-field="proximity_both_60"]').text,"1")
+        self.assertEqual(root.find('.//span[@data-field="proximity_both_120"]/../small').text,"(1)")
+        self.assertIn("Entre parênteses: dos contados",proximity_html(p))
+        self.assertIn("Ida e retorno: 2h: 1",proximity_html(p))
+        self.assertEqual(row,original)
+
+    def test_public_colmar_selestat_and_existing_projection(self):
+        from rec06_base_research_model import current_projection_options
+        from rec13a_discovery_model import project_discovery
+        from practical_trip_comparison_ui import proximity_counts
+        from ux136d_summary_presentation import logistics_facts
+        discovery=build_exploration_discovery()
+        interests,scope=public_scope(discovery,False)
+        options=current_projection_options()
+        result=recommend_bases(interests,scope,discovery=discovery,
+            research=load_research(include_candidates=True),projection_options=options)
+        original=deepcopy(result)
+        groups=project_discovery(result)
+        expected={"colmar":(3,4,5,7),"selestat":(5,7,7,9)}
+        for bases in (["colmar","selestat"],["colmar","selestat","metz","strasbourg","mulhouse"]):
+            projected=project_selected_logistics(result,scope,bases,result["destinations"],
+                rec06_overlay=options["rec06_overlay"])
+            before=deepcopy(projected)
+            for row in projected["rows"]:
+                p=proximity_counts(row)
+                self.assertEqual(logistics_facts(row)["proximity"],p)
+                self.assertEqual(p["nonlocal"],row["coverage"]["nonlocal"])
+                self.assertEqual(p["outbound"]["counts"][1],distribution(row)["near"])
+                for role in ("outbound","both"):
+                    r=p[role]
+                    self.assertEqual(r["counts"][-1]+r["over_180"]+r["unknown"]+r["divergent"],
+                                     p["nonlocal"])
+                    self.assertTrue(all(0<=c<=n for c,n in zip(r["with_caveats"],r["counts"])))
+                    self.assertTrue(all(0<=c<=p["nonlocal"]-n for c,n in
+                                        zip(r["outside_limit_disputed"],r["counts"])))
+                if row["base_id"] in expected:
+                    self.assertEqual(p["both"]["classified_counts"],expected[row["base_id"]])
+            self.assertEqual(projected,before)
+        self.assertEqual(result,original)
+        self.assertEqual(project_discovery(result),groups)
