@@ -77,14 +77,13 @@ def _render_destination(profile:str,board:dict,row:dict,catalog:dict,plan:dict,
             st.button("Ver em Meus passeios",key="scenario_go_official_"+profile+"_"+key,
                       on_click=_navigate_to_my_outings,width="stretch")
         else:
-            if st.button("Adicionar aos meus passeios",key="scenario_add_official_"+profile+"_"+key,
-                         width="stretch"):
-                try:
-                    select_package(key,[a["id"] for a in row["attractions"]])
-                    st.session_state["scenario_new_official_notice"]=dest["name"]
-                    st.rerun()
-                except ValueError as exc:
-                    st.error("Não foi possível adicionar: "+str(exc))
+            from itinerary_financial_review_ui import reviewed_action,outing_candidate
+            selected=[a["id"] for a in row["attractions"]]
+            ok,_=reviewed_action("Adicionar aos meus passeios",key="scenario_add_official_"+profile+"_"+key,
+                signature=(key,selected),prepare=lambda: outing_candidate(catalog,key,selected),width="stretch")
+            if ok:
+                st.session_state["scenario_new_official_notice"]=dest["name"]
+                st.rerun()
         if st.checkbox("Ver guia: viagem, principais pontos e custos",
                        key="scenario_guide_open_"+profile+"_"+key):
             guide=build_outing_guide(plan,catalog,routes,key,
@@ -330,25 +329,24 @@ def render_scenario_boards(plan:dict,scenarios:list[dict],catalog:dict,routes:di
                         st.markdown("[Fonte da referência de ida]("+insight["source"]+")")
         else:
             st.caption("Nenhuma nova data atribuída.")
+        from itinerary_financial_review_ui import reviewed_action,discard_review
+        def prepare_scenario():
+            candidate=board_to_approval(board,plan,sim)
+            updated=approve_profile_scenario(plan,candidate,approved=True)
+            from ux48_weekend_groups_model import validate_groups
+            sidecar=st.session_state.get("ux48_weekend_groups")
+            if sidecar is not None:
+                validate_groups(sidecar,updated,catalog)
+            return updated,None,None
         yes,no=st.columns(2)
-        with yes:
-            if st.button("Confirmar aplicação",key="scenario_approve_"+profile,
-                         width="stretch"):
-                try:
-                    candidate=board_to_approval(board,plan,sim)
-                    updated=approve_profile_scenario(plan,candidate,approved=True)
-                    from ux48_weekend_groups_model import validate_groups
-                    sidecar=st.session_state.get("ux48_weekend_groups")
-                    if sidecar is not None:
-                        validate_groups(sidecar,updated,catalog)
-                    accept_approved_plan(updated)
-                    for key in list(st.session_state):
-                        if key.startswith("scenario_edit_") or key.startswith("scenario_review_"):
-                            del st.session_state[key]
-                    st.rerun()
-                except ValueError as exc:st.error(str(exc))
-        with no:
-            if st.button("Cancelar",key="scenario_cancel_"+profile,
-                         width="stretch"):
-                st.session_state[approval_key]=False
-                st.rerun()
+        ok,_=reviewed_action("Revisar impacto da aplicação",key="scenario_approve_"+profile,
+            signature=(board,sim["calendar"]),prepare=prepare_scenario,button_container=yes,width="stretch")
+        if ok:
+            for key in list(st.session_state):
+                if key.startswith("scenario_edit_") or key.startswith("scenario_review_"):
+                    del st.session_state[key]
+            st.rerun()
+        if no.button("Cancelar",key="scenario_cancel_"+profile,width="stretch"):
+            discard_review()
+            st.session_state[approval_key]=False
+            st.rerun()
