@@ -416,6 +416,26 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
         c,r=controls.bounding_box(),result.bounding_box()
         if not (c and r and c["y"]>=r["y"]+r["height"]-2):
             raise AssertionError("UX139 official projection must precede read-only controls")
+        financial_stage_tab(page,"Itália").click()
+        settled(page)
+        expect(financial_stage_tab(page,"Itália")).to_have_attribute("aria-selected","true")
+        summary=main.locator(".st-key-ux140_italy_summary")
+        expect(summary.get_by_text("Valores considerados no roteiro salvo",exact=True)).to_be_visible()
+        expect(summary.get_by_text("Valores considerados na alternativa financeira",exact=True)).to_have_count(0)
+        details=summary.locator("details.ux141-expense")
+        expect(details.first).to_be_visible()
+        before=details.locator("summary").all_inner_texts()
+        first=details.first
+        if first.get_attribute("open") is None:
+            first.locator("summary").click()
+        expect(first).to_have_attribute("open","")
+        expect(first.locator(":scope > div")).to_be_visible()
+        if summary.evaluate("el => el.scrollWidth-el.clientWidth")>2:
+            raise AssertionError("UX141 official details overflow")
+        first.locator("summary").click()
+        expect(first).not_to_have_attribute("open","")
+        expect(details.locator("summary")).to_have_text(before,use_inner_text=True)
+        expect(toggle).not_to_be_checked()
         return
     set_mode(True)
     initial_current=pair(days)

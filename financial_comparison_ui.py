@@ -181,6 +181,9 @@ def _stage_amount(projection, keys):
     if projection is None:
         return "Indisponível"
     groups = [projection["by_key"].get(key) for key in keys]
+    if keys == ("italy",) and groups[0] and groups[0]["rows"] and all(
+            row.get("coverage") == "not_applicable" for row in groups[0]["rows"]):
+        return "Não aplicável"
     known = [g for g in groups if g is not None and any(
         row["amount_brl"] is not None for row in g["rows"])]
     if not known:

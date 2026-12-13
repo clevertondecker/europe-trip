@@ -27,6 +27,23 @@ _ORIGINS = {
 }
 
 
+_UNITS = {
+    "couple_night": "noite para o casal",
+    "person_night": "noite por pessoa",
+    "couple_stay": "estadia do casal",
+    "couple_day": "dia para o casal",
+    "person_ticket": "bilhete por pessoa",
+    "couple_ticket": "bilhete para o casal",
+    "vehicle_oneway": "veículo por trecho",
+    "public_access": "acesso público",
+    "person": "pessoa",
+    "couple": "casal",
+    "boat": "barco",
+    "night": "noite",
+    "quantified_subtotal": "subtotal quantificado",
+}
+
+
 def _expense(row):
     raw = row["amount_brl"]
     value = money_delta(raw) if raw is not None else None
@@ -72,12 +89,16 @@ def italy_distribution(projection):
                                     -abs(item["value"] or ZERO), item["label"]))
     known = [item["value"] for item in expenses if item["value"] is not None]
     margin_values = [item["value"] for item in margins if item["value"] is not None]
+    expense_not_applicable = bool(expenses) and all(item["not_applicable"] for item in expenses)
+    not_applicable = bool(expenses or margins) and all(
+        item["not_applicable"] for item in expenses + margins)
     expense_total = sum(known, ZERO) if known else None
     margin = sum(margin_values, ZERO) if margin_values else None
     if (expense_total or ZERO) + (margin or ZERO) != group["amount_brl"]:
         raise ValueError("Distribuição italiana não reconciliada")
     return {"expenses": expenses, "margins": margins, "expense_total": expense_total,
-            "margin": margin, "subtotal": group["amount_brl"] if known or margin_values else None,
+            "margin": margin, "subtotal": group["amount_brl"] if known or margin_values or not_applicable else None,
+            "expense_not_applicable": expense_not_applicable, "not_applicable": not_applicable,
             "pending": [item for item in expenses + margins if item["pending"]],
             "missing": group["missing"], "scale": max((abs(v) for v in known), default=ZERO),
             "signed": any(v < ZERO for v in known)}
@@ -118,12 +139,22 @@ def _details(item):
                            ("currency", "Moeda"), ("fx", "Câmbio"), ("period", "Período"),
                            ("checked_at", "Consulta"), ("conditions", "Condições")):
             if entry.get(key) is not None:
-                fields.append(html_safe(label) + ": " + html_safe(entry[key]))
+                value = entry[key]
+                if key == "unit":
+                    value = _UNITS.get(value, value)
+                fields.append(html_safe(label) + ": " + html_safe(value))
         if entry.get("amount_brl") is not None:
             fields.append("Parcela: " + html_safe(money_brl(money_delta(entry["amount_brl"]))))
-        link = _source_link(entry.get("source_url"))
+        source = entry.get("source_url")
+        link = _source_link(source)
         if link:
             fields.append(link)
+        elif isinstance(source, str) and source.startswith("data/"):
+            # This is an internal evidence identifier, not a public URL.
+            # Preserve it without fetching or inventing a link.
+            fields.append("Fonte interna: " + html_safe(source))
+        elif isinstance(source, str) and source:
+            fields.append("Referência de origem: " + html_safe(source))
         if fields:
             parts.append(" · ".join(fields))
     if row.get("provenance"):
@@ -171,8 +202,13 @@ def render_italy_distribution(projection, report, *, custom):
     for item in distribution["expenses"]:
         st.markdown(_row_markup(item, distribution), unsafe_allow_html=True)
     known = distribution["expense_total"]
-    st.markdown("**Despesas consideradas antes da margem:** " +
-                (money_brl(known) if known is not None else "A pesquisar"))
+    expense_label = ("Não aplicável" if distribution["expense_not_applicable"] else
+                     money_brl(known) if known is not None else "A pesquisar")
+    # An aggregate is not proof of a margin-free decomposition.
+    aggregate = any(item["aggregate"] for item in distribution["expenses"])
+    expense_title = ("Despesas consideradas (valor agregado)" if aggregate and not distribution["margins"]
+                     else "Despesas consideradas antes da margem")
+    st.markdown("**" + expense_title + ":** " + expense_label)
     margin = distribution["margin"]
     if margin is not None:
         pct = (report or {}).get("italy_contingency_pct")
@@ -187,7 +223,11 @@ def render_italy_distribution(projection, report, *, custom):
     if distribution["pending"]:
         st.markdown("**Despesas pendentes:** " + ", ".join(item["label"] for item in distribution["pending"]) + ".")
         st.caption("Valores desconhecidos não somados; a margem não garante sua cobertura.")
-    elif any(item["aggregate"] for item in distribution["expenses"]):
+    elif distribution["not_applicable"]:
+        st.caption("Todas as rubricas deste relatório são não aplicáveis; não há preços pendentes nesta composição.")
+    elif distribution["missing"]:
+        st.caption("O relatório sinaliza cobertura pendente; não há valor adicional quantificado.")
+    elif aggregate:
         st.caption("Cobertura por rubrica não demonstrada pelo valor agregado; consulte a origem e revise a hipótese.")
     else:
         st.caption("Nenhuma lacuna de preço sinalizada nestas rubricas; não é confirmação de disponibilidade ou custo final.")

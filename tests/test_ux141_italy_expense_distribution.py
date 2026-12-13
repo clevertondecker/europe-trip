@@ -83,6 +83,46 @@ class ItalyExpenseDistributionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             italy_distribution(invalid)
 
+    def test_not_applicable_is_distinct_from_unknown_and_documented_zero(self):
+        from financial_comparison_ui import _stage_amount
+        from italy_expense_distribution_ui import render_italy_distribution
+        from unittest.mock import patch
+        cases = [
+            (row("italy_food",None,"not_applicable"),"Não aplicável",True),
+            (row("italy_food",None,"unknown"),"A pesquisar",False),
+            (row("italy_food","0.00",documented_free=True),"R$ 0,00",False),
+        ]
+        for r, label, na in cases:
+            with self.subTest(label=label):
+                projection=view([r])
+                d=italy_distribution(projection)
+                self.assertEqual(d["expense_not_applicable"],na)
+                self.assertEqual(d["not_applicable"],na)
+                self.assertEqual(_stage_amount(projection,("italy",)),label)
+                self.assertEqual(d["subtotal"],None if label=="A pesquisar" else Decimal("0.00"))
+                with patch("italy_expense_distribution_ui.st") as st:
+                    render_italy_distribution(projection,{},custom=False)
+                    st.markdown.assert_any_call("**Despesas consideradas antes da margem:** "+label)
+                    if na:
+                        self.assertFalse(d["pending"])
+        mixed=view([row("italy_food",None,"not_applicable"),
+                    row("italy_lodging",None,"unknown")])
+        self.assertEqual(_stage_amount(mixed,("italy",)),"A pesquisar")
+        self.assertFalse(italy_distribution(mixed)["not_applicable"])
+
+    def test_internal_source_and_readable_units(self):
+        r=row("italy_lodging","20.00",provenance=[
+            {"reference_id":"hotel:offer","quantity":2,"unit":"couple_night",
+             "unit_amount":10,"currency":"EUR","amount_brl":20,
+             "source_url":"data/italy_housing_references_2027.json"}])
+        d=italy_distribution(view([r]))
+        html=_row_markup(d["expenses"][0],d)
+        self.assertIn("Fonte interna: data/italy_housing_references_2027.json",html)
+        self.assertIn("Unidade: noite para o casal",html)
+        self.assertIn("hotel:offer",html)
+        self.assertNotIn('href="data/',html)
+        self.assertEqual(d["subtotal"],Decimal("20.00"))
+
     def test_provenance_is_escaped_and_explains_not_added(self):
         r=row("italy_lodging","20.00",detail="<script>bad</script>",
               provenance=[{"reference_id":"hotel","quantity":2,"unit":"night",
