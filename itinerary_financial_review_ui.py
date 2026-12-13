@@ -161,7 +161,7 @@ def contextual_cost(report,destination):
         return {"label":"Viagem · "+group["name"],"amount":group.get("total_known_brl"),
                 "pending":tuple(group.get("pending",())),"shared":True}
     detail=report.get("destination_details",{}).get(destination)
-    if not detail or detail.get("grouping_unresolved") or detail.get("shared_group_ids"):
+    if not detail or detail.get("grouping_unresolved") or detail.get("group_id") or detail.get("shared_group_ids"):
         return None
     return {"label":detail["name"],"amount":detail.get("known_brl"),
             "pending":tuple(detail.get("pending",())),"shared":False}
