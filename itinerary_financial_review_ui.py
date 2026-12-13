@@ -118,7 +118,7 @@ def discard_review(key=None):
 
 
 def reviewed_action(label, *, key, prepare, signature, disabled=False, material=True,
-                    group_message=None, **button_options):
+                    group_message=None, button_container=None, **button_options):
     """One existing action opens a review; only its confirm button mutates.
 
     prepare() returns (candidate_plan, candidate_groups_or_None, domain_feedback).
@@ -134,7 +134,8 @@ def reviewed_action(label, *, key, prepare, signature, disabled=False, material=
         discard_review(key)
         pending=None
         st.caption("A edição ou o contexto mudou. Revise novamente.")
-    if st.button(label,key=key,disabled=disabled,**button_options):
+    button=st.button if button_container is None else button_container.button
+    if button(label,key=key,disabled=disabled,**button_options):
         discard_review()
         try:
             candidate,groups,feedback=prepare()
