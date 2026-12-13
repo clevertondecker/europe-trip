@@ -17,6 +17,26 @@ from unified_budget import normalize_stay_estimate
 CENT=Decimal("0.01")
 
 
+def food_period_counts(plan):
+    """Disjoint French consumption periods, not persisted daily entities.
+
+    Vacation includes setup. Remote weekdays are Mon–Fri; weekends are
+    Sat/Sun, without assuming extra holidays. The checkout day is still a
+    consumption day. Works for isolated shorter-duration producer tests.
+    """
+    start=date.fromisoformat(plan["departure_date"])+timedelta(days=plan["italy_days"])
+    days=plan["total_days"]-plan["italy_days"]
+    vacation=min(days,max(0,plan["vacation_days"]-plan["italy_days"]))
+    if days<1:
+        raise ValueError("Período francês inválido")
+    remote=days-vacation
+    full_weeks,remainder=divmod(remote,7)
+    remote_start=start+timedelta(days=vacation)
+    weekends=2*full_weeks+sum((remote_start+timedelta(days=i)).weekday()>=5
+                             for i in range(remainder))
+    return {"vacation":vacation,"remote_weekdays":remote-weekends,"remote_weekends":weekends}
+
+
 def stay_financial_scope(plan):
     window=housing_window(plan)
     away=sorted(day for day,destination in plan.get("assignments",{}).items()
@@ -24,7 +44,7 @@ def stay_financial_scope(plan):
                 and outing_destination_id(destination)!=outing_destination_id(plan["base_city"]))
     return {"base_id":plan["base_city"],"window":window,"scenario":plan["budget_scenario"],
             "days":plan["total_days"]-plan["italy_days"],"country":base_country(plan["base_city"]),
-            "away_days":away}
+            "away_days":away,"food_periods":food_period_counts(plan)}
 
 
 def _unknown(reason):
@@ -191,40 +211,137 @@ def _planning_housing_components(planning,window,eur_fx):
     return rent,fees,utilities,deposit
 
 
-def _food(plan,scope,eur_fx):
-    routine=routine_cost_examples()
-    days=scope["days"]
-    total=routine_grocery_period_amount(days)
-    grocery=_component([_entry("fin06c1:basket",ROUTINE_BASKET_URL,
-        max(x["checked_at"] for x in routine["rows"]),"EUR","couple_period",total,1,eur_fx,
-        scope["window"],f'{routine["consumed_eur"]:.2f} EUR/7 dias, casal, {days} dias de consumo; '
-        f'compra inicial {routine["purchase_eur"]:.2f} EUR não cumulativa. {routine["scope"]}')],
-        "Cesta ilustrativa não local, cobertura parcial de consumo doméstico; higiene, bebidas e demais compras a validar.")
-    start=date.fromisoformat(scope["window"]["checkin"])
-    # Two editorial outings/week, one Saturday and one Sunday when inside
-    # the consumption window. Never treat missing Sunday as a zero meal.
-    dates=[start+timedelta(days=i) for i in range(days)
-           if (start+timedelta(days=i)).isoformat() not in scope["away_days"]]
-    rows=[]
-    pending=[]
-    for weekday,label in ((5,"sat"),(6,"sun")):
-        n=sum(day.weekday()==weekday for day in dates)
-        if not n:
-            continue
-        options=[x for x in routine["menus"] if x["city"]==plan["base_city"] and label in x["days"]
-                 and x["status"]=="operator_menu_2026"]
+# FIN09A consumption hypotheses, not observed market frequencies.
+# Rates per couple per calendar day; each dinner is simple or special.
+FOOD_FREQUENCIES={
+    "vacation":{"lunch":0.75,"dinner":0.35,"special":0.15,"cafe":0.5,"dessert":0.25,"drink":0.6},
+    "remote_weekdays":{"lunch":0.15,"dinner":0.1,"special":0.025,"cafe":0.2,"dessert":0.05,"drink":0.1},
+    "remote_weekends":{"lunch":0.75,"dinner":0.35,"special":0.15,"cafe":0.5,"dessert":0.25,"drink":0.6},
+}
+# Only these ingredients are allocated wholly to domestic lunch/dinner.
+# Eggs, cheese, oil and other mixed-purpose items are deliberately retained.
+MEAL_INGREDIENT_IDS=frozenset(("retail-02","retail-03","retail-05","retail-07","retail-11",
+                              "retail-14","retail-15","retail-17","retail-18","retail-19",
+                              "retail-20","retail-24","retail-27"))
+# Household quantities for two per week; no initial package accumulation.
+# Laundry assumes an in-apartment machine, not paid laundromat.
+HOUSEHOLD_PACKAGES={
+    "papel higiênico 12 rolos":0.5,"detergente de louça 500 ml":0.25,
+    "gel de banho Le Petit Marseillais 250 ml":1,
+    "dentifrício Colgate Max Fresh 75 ml":0.25,
+    "shampoo Head & Shoulders 330 ml":0.25,
+    "sabão líquido mãos 250 ml":0.25,
+    "lessive Savon de Marseille 1,2 L / 24 doses":0.125,
+    "desodorante stick Mennen 60 ml":0.5,
+}
+
+
+def french_food_quantities(plan):
+    counts=food_period_counts(plan)
+    rates={key:sum(Decimal(str(FOOD_FREQUENCIES[period][key]))*n for period,n in counts.items())
+           for key in FOOD_FREQUENCIES["vacation"]}
+    days=sum(counts.values())
+    external=rates["lunch"]+rates["dinner"]+rates["special"]
+    if not 0<=external<=2*days:
+        raise ValueError("Refeições externas excedem consumo")
+    return counts,rates
+
+
+def french_grocery_breakdown(routine,days,external_meals):
+    """Replace only the identified main-meal ingredients; retain recurring basket."""
+    D=lambda v:Decimal(str(v))
+    external=D(external_meals)
+    if type(days) is not int or days<1 or not external.is_finite() or not 0<=external<=2*days:
+        raise ValueError("Quantidade de refeições inválida")
+    scale=D(days)/7
+    meal=sum((D(row["consumed_eur"]) for row in routine["rows"]
+              if row["observation_id"] in MEAL_INGREDIENT_IDS),Decimal(0))
+    recurring=sum((D(row["consumed_eur"]) for row in routine["rows"]
+                   if row["observation_id"] not in MEAL_INGREDIENT_IDS),Decimal(0))
+    household=[]
+    missing=[]
+    for unit,quantity in HOUSEHOLD_PACKAGES.items():
+        options=[x for x in routine["recurring"] if x["city"]=="franca" and x["unit"]==unit]
         if len(options)!=1:
-            pending.append(f'{label}: {n} refeições do casal sem referência inequívoca; alternativas: '+
-                ("; ".join(f'{x["venue"]} EUR {x["price_per_person"]}/pessoa ({x["source_url"]})' for x in options)
-                 or "sem cardápio comparável"))
+            missing.append(unit)
             continue
-        x=options[0]
-        rows.append(_entry(x["venue"]+":"+label,x["source_url"],x["checked_at"],"EUR",
-            "person_main_dish",x["price_per_person"],2*n,eur_fx,scope["window"],
-            x["menu"]+" · "+x["notes"]))
-    dining=_component(rows,"Hipótese editorial de duas saídas semanais (sábado/domingo); apenas pratos principais, "
-                           "bebidas e complementos pendentes; datas de passeios atribuídas excluídas, "
-                           "passeios não datados e consumo adicional a revisar. "+"; ".join(pending))
+        row=options[0]
+        household.append((row,D(quantity)*scale))
+    full=meal*scale
+    removed=full*(external/(2*days))
+    return {"meal_full_eur":full,"meal_replaced_eur":removed,"meal_remaining_eur":full-removed,
+            "recurring_eur":recurring*scale,"household":household,"missing_household":missing,
+            "household_eur":sum((D(x["amount_eur"])*q for x,q in household),Decimal(0))}
+
+
+def _food(plan,scope,eur_fx,*,external_meals=None):
+    routine=routine_cost_examples()
+    counts,rates=french_food_quantities(plan)
+    days=scope["days"]
+    external=rates["lunch"]+rates["dinner"]+rates["special"]
+    period=scope["window"]
+    detail=" / ".join(f"{k}: {n} dias" for k,n in counts.items())
+    try:
+        basket=french_grocery_breakdown(routine,days,external if external_meals is None else external_meals)
+        checked=max((x["checked_at"] for x in routine["rows"]),default=None)
+        domestic=[]
+        for key,label in (("meal_remaining_eur","Ingredientes de almoço/jantar não substituídos"),
+                          ("recurring_eur","Café da manhã, frutas, bebidas e itens de uso misto preservados")):
+            value=basket[key].quantize(CENT,rounding=ROUND_HALF_UP)
+            if value>0:
+                domestic.append(_entry("fin09a:basket:"+key,ROUTINE_BASKET_URL,checked,"EUR",
+                    "couple_period",value,1,eur_fx,period,label+"; "+detail))
+        for row,quantity in basket["household"]:
+            domestic.append(_entry("fin09a:household:"+row["unit"],row["source_url"],row["checked_at"],
+                "EUR",row["unit"],row["amount_eur"],float(quantity),eur_fx,period,
+                row["notes"]+" · Consumo proporcional por casal; não soma compra inicial."))
+        grocery=_component(domestic,"FIN09A: cesta de supermercado e higiene/limpeza; substituição só de ingredientes "
+            f"de almoço/jantar (EUR {basket['meal_replaced_eur']:.2f}); demais itens preservados. "
+            "Amostra francesa não local, preços variáveis, consumo editorial; álcool doméstico e outros itens fora da cesta não quantificados. "+detail)
+        if not routine["rows"]:
+            grocery["reason"]+=" Cesta de alimentos sem referência."
+        if basket["missing_household"]:
+            grocery["reason"]+=" Referências domésticas pendentes: "+", ".join(basket["missing_household"])+"."
+        grocery["source"]="FIN06C1 / FIN09A"
+    except (OSError, ValueError, KeyError, TypeError):
+        grocery=_unknown("Cesta doméstica indisponível ou incompatível.")
+    rows=[]
+    missing=[]
+    regional=routine["recurring"]
+    # Each alternative receives an equal share of the assumed consumption,
+    # not an asserted booking or probability. All prices are per person.
+    groups={
+        "lunch":[x for x in regional if x["category"]=="Almoço simples regular"],
+        "dinner":[x for x in routine["menus"] if x["city"]==plan["base_city"]],
+        "special":[x for x in regional if x["category"]=="Jantar especial"],
+        "cafe":[x for x in regional if x["category"]=="Café e doce"],
+        "dessert":[x for x in regional if x["category"]=="Sobremesa"],
+        "drink":[x for x in regional if x["category"]=="Bebida"],
+    }
+    if not groups["dinner"]:
+        groups["dinner"]=routine["menus"]
+    for key,options in groups.items():
+        if rates[key]==0:
+            continue
+        if not options:
+            missing.append(key)
+            continue
+        quantity=float(2*rates[key]/len(options))
+        for x in options:
+            proxy=x["city"]!=plan["base_city"]
+            unit="person_main_dish" if key=="dinner" else "person_consumption"
+            rows.append(_entry("fin09a:"+key+":"+x["venue"]+":"+x.get("menu",x.get("unit","")),
+                x["source_url"],x["checked_at"],"EUR",unit,
+                x.get("price_per_person",x.get("amount_eur")),quantity,eur_fx,period,
+                x["notes"]+" · "+("Proxy regional Grand Est. " if proxy else "Referência local. ")+
+                "Frequência editorial; alternativa de preço, não reserva ou serviço confirmado nesse dia."))
+    dining=_component(rows,"FIN09A: refeições simples/especiais, bebida, sobremesa em refeição simples e café/lanche "
+        "em ocasião separada. Água da torneira presumida; menu especial já inclui sobremesa. "
+        "Frequências do casal, proxies regionais quando necessário; mantém consumo em dias de passeio; "
+        "diferencial internacional e pernoites pendentes FIN09B. "+detail)
+    if missing:
+        dining["reason"]+=" Referências pendentes: "+", ".join(missing)+"."
+    dining["source"]="FIN06C1 / FIN09A"
     return grocery,dining
 
 
@@ -250,7 +367,7 @@ def _transport(plan,scope,eur_fx):
     return _component([entry],"Passe urbano: períodos documentados de cobrança para dois adultos; cartão e condições de 2027 pendentes.")
 
 
-def researched_stay_estimate(plan,eur_fx,chf_fx,*,active=None,manual_components=()):
+def researched_stay_estimate(plan,eur_fx,chf_fx,*,active=None,manual_components=(),manual_outings_weekly=None):
     amount(eur_fx,strictly_positive=True)
     amount(chf_fx,strictly_positive=True)
     scope=stay_financial_scope(plan)
@@ -269,7 +386,9 @@ def researched_stay_estimate(plan,eur_fx,chf_fx,*,active=None,manual_components=
     if "food" not in active and not {"groceries","dining"}<=manual:
         if scope["country"]=="França":
             try:
-                groceries,dining=_food(plan,scope,eur_fx)
+                groceries,dining=(_food(plan,scope,eur_fx,external_meals=Decimal(str(manual_outings_weekly))*scope["days"]/7)
+                                  if "dining" in manual and manual_outings_weekly is not None
+                                  else _food(plan,scope,eur_fx))
             except (OSError,ValueError,KeyError,TypeError):
                 groceries=dining=_unknown("Catálogo de consumo indisponível ou incompatível.")
         else:

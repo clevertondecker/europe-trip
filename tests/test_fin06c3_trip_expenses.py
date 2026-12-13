@@ -30,7 +30,7 @@ class TripExpensesTests(unittest.TestCase):
         menu=next(x for x in h["food_evidence"] if x["name"]=="Enjoy Bistrot")
         self.assertIn(("person_cover",2.5),[(i["unit"],i["eur"]) for i in menu["items"]])
         self.assertIn(("shared_bottle",3),[(i["unit"],i["eur"]) for i in menu["items"]])
-        self.assertEqual(sum(next(p for p in h["food_profiles"] if p["id"]=="balanced")[k] for k in ("breakfast_per_couple","lunch_per_couple","dinner_per_couple","snacks_drinks_per_couple")),180)
+        self.assertEqual(sum(next(p for p in h["food_profiles"] if p["id"]=="balanced")[k] for k in ("breakfast_per_couple","lunch_per_couple","dinner_per_couple","snacks_drinks_per_couple")),142.05)
 
     def test_exploratory_duration_uses_existing_fin03b_and_unknowns(self):
         h=load_italy_housing()
@@ -45,7 +45,7 @@ class TripExpensesTests(unittest.TestCase):
                 allocations={r["id"]:"italy" for r in sample["items"] if r["id"] in AIRPORT_TICKET_IDS}
                 preview=italy_budget_preview(p,"balanced",values,6.3,italy_days=italy,snapshot=snapshot,
                                              visits=[],airport_allocations=allocations)
-                self.assertEqual(preview["components_eur"]["food_couple_per_day"],180*italy)
+                self.assertAlmostEqual(preview["components_eur"]["food_couple_per_day"],142.05*italy)
                 self.assertIsNone(preview["replacement_brl"])
                 self.assertFalse(preview["eligible"])
                 self.assertIn(italy+europe,(70,72,75))
@@ -65,15 +65,15 @@ class TripExpensesTests(unittest.TestCase):
             self.assertIsNone(preview["replacement_brl"])
             self.assertIn("remaining_allowance",preview["missing_inputs"])
             self.assertEqual(row["breakfasts_included"],row["days"]-1)
-            self.assertAlmostEqual(preview["components_eur"]["food_couple_per_day"],180*row["days"]-20*(row["days"]-1))
+            self.assertAlmostEqual(preview["components_eur"]["food_couple_per_day"],142.05*row["days"]-20*(row["days"]-1))
             self.assertAlmostEqual(preview["components_eur"]["rome_hotel_night"]+preview["components_eur"]["coast_hotel_night"],
                                    row["room_eur"]+row["fee_allowance_eur"])
             self.assertEqual(preview["airfare_covered_sample_eur"],0)
         self.assertEqual(rows[2]["preview"]["manual_plus_known_reference_eur"],rows[3]["preview"]["manual_plus_known_reference_eur"])
         self.assertAlmostEqual(rows[0]["preview"]["known_tickets_eur"],261.8)
-        self.assertAlmostEqual(rows[0]["preview"]["manual_plus_known_reference_eur"],3653.8)
-        self.assertAlmostEqual(rows[1]["preview"]["manual_plus_known_reference_eur"],4349.8)
-        self.assertAlmostEqual(rows[2]["preview"]["manual_plus_known_reference_eur"],5373.8)
+        self.assertAlmostEqual(rows[0]["preview"]["manual_plus_known_reference_eur"],3274.3)
+        self.assertAlmostEqual(rows[1]["preview"]["manual_plus_known_reference_eur"],3894.4)
+        self.assertAlmostEqual(rows[2]["preview"]["manual_plus_known_reference_eur"],4804.55)
 
     def test_new_housing_context_not_promoted(self):
         from italy_housing_model import stay_reference, validate_italy_housing

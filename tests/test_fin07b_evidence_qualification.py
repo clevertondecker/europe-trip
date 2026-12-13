@@ -1,7 +1,7 @@
 """FIN07B: public evidence, reproducible coverage, and non-adoption."""
 from copy import deepcopy
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 import unittest
 
 from data_model import load_data
@@ -70,7 +70,11 @@ class EvidenceQualificationTests(unittest.TestCase):
         profile = next(p for p in housing["food_profiles"] if p["id"] == "balanced")
         self.assertEqual(profile["breakfast_per_couple"], 2 * 10)
         self.assertEqual(profile["lunch_per_couple"], 2 * 16 + 3 + 2 * 2)
-        self.assertEqual(profile["dinner_per_couple"], 13 + 2 * 22 + 2 * 7 + 3 + 2 * 2 + 29)
+        special = 13 + 2 * 22 + 2 * 7 + 3 + 2 * 2 + 29
+        simple = 2 * 12 + 3 + 2 * 2.5 + 2 * 3.5
+        traditional = 2 * 20 + 3 + 2 * 2.5 + 7 + 2 * 6.5
+        expected_dinner = Decimal("0.30") * Decimal(str(simple)) + Decimal("0.45") * Decimal(str(traditional)) + Decimal("0.25") * Decimal(special)
+        self.assertEqual(Decimal(str(profile["dinner_per_couple"])), expected_dinner)
         self.assertEqual(profile["snacks_drinks_per_couple"], 2 * 3.5 + 2 * 3.5)
         for days in (10, 12, 15):
             with self.subTest(days=days):
@@ -78,7 +82,7 @@ class EvidenceQualificationTests(unittest.TestCase):
                 result = researched_italy_estimate(plan, 6.3)["components"]
                 # Four included breakfasts in the chosen Rome reference.
                 self.assertEqual(Decimal(str(result["food"]["amount_brl"])),
-                                 Decimal(180 * days - 80) * Decimal("6.3"))
+                                 ((Decimal("142.05") * days - 80) * Decimal("6.3")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
                 self.assertTrue(any("Da Massi" in row["conditions"]
                                     for row in result["food"]["provenance"]))
                 self.assertEqual(result["lodging"]["coverage"], "partial")
@@ -152,7 +156,7 @@ class EvidenceQualificationTests(unittest.TestCase):
         self.assertEqual(plan, before)
         self.assertFalse(any(x["valid_for_2027"] for x in load_honeymoon()["prices"]))
 
-    def test_french_weekend_meals_use_base_and_exclude_dated_away_day(self):
+    def test_french_meals_use_local_prices_and_preserve_dated_away_day(self):
         from trip_plan_model import new_plan
         for city,price in (("selestat","19.90"),("saverne","19.50")):
             with self.subTest(city=city):
@@ -161,13 +165,22 @@ class EvidenceQualificationTests(unittest.TestCase):
                 a=researched_stay_estimate(plan,6.3,7.1)
                 self.assertEqual(a["components"]["dining"]["coverage"],"partial")
                 refs=a["components"]["dining"]["provenance"]
-                self.assertEqual(len(refs),2)
-                self.assertTrue(all(Decimal(str(x["unit_amount"]))==Decimal(price) for x in refs))
+                from stay_financial_projection import french_food_quantities
+                _, rates = french_food_quantities(plan)
+                local = [x for x in refs if x["reference_id"].startswith("fin09a:dinner:")]
+                self.assertTrue(local)
+                self.assertTrue(all(Decimal(str(x["unit_amount"])) == Decimal(price) for x in local))
+                self.assertAlmostEqual(sum(x["quantity"] for x in local), float(2 * rates["dinner"]))
+                self.assertTrue(all("Referência local" in x["conditions"] for x in local))
+                self.assertTrue(all("não reserva ou serviço confirmado" in x["conditions"] for x in refs))
+                self.assertEqual(sum(Decimal(str(x["amount_brl"])) for x in refs),
+                                 Decimal(str(a["components"]["dining"]["amount_brl"])))
                 changed={**plan,"assignments":{"2027-09-25":"paris"}}
                 b=researched_stay_estimate(changed,6.3,7.1)
-                self.assertEqual(Decimal(str(a["components"]["dining"]["amount_brl"]))-
-                                 Decimal(str(b["components"]["dining"]["amount_brl"])),
-                                 Decimal(price)*2*Decimal("6.3"))
+                # A dated outing does not currently contain an automatic meal;
+                # preserve routine consumption until FIN09B prices the difference.
+                self.assertEqual(a["components"]["dining"],b["components"]["dining"])
+                self.assertIn("2027-09-25",b["scope"]["away_days"])
                 self.assertEqual(a["components"]["groceries"],b["components"]["groceries"])
                 self.assertEqual(plan,original)
                 self.assertNotIn("dining",a["historical_fallback"])

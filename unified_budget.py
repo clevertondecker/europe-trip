@@ -152,7 +152,7 @@ def normalize_stay_estimate(estimate):
     if not isinstance(estimate,dict) or not isinstance(estimate.get("scope"),dict):
         raise ValueError("Escopo da temporada inválido")
     scope=estimate["scope"]
-    if set(scope)!={"base_id","window","scenario","days","country","away_days"}:
+    if set(scope)-{"food_periods"}!={"base_id","window","scenario","days","country","away_days"}:
         raise ValueError("Escopo da temporada incompleto")
     from datetime import date
     window=scope["window"]
@@ -163,6 +163,12 @@ def normalize_stay_estimate(estimate):
             or not isinstance(scope["away_days"],list) or sorted(set(scope["away_days"]))!=scope["away_days"]
             or any(not window["checkin"]<=day<=window["checkout"] for day in scope["away_days"])):
         raise ValueError("Janela/consumo da temporada inválidos")
+    if "food_periods" in scope:
+        periods=scope["food_periods"]
+        if (not isinstance(periods,dict) or set(periods)!={"vacation","remote_weekdays","remote_weekends"}
+                or any(type(n) is not int or n<0 for n in periods.values())
+                or sum(periods.values())!=scope["days"]):
+            raise ValueError("Distribuição de consumo inválida")
     components=estimate.get("components")
     if not isinstance(components,dict) or not components or not set(components)<=STAY_ESTIMATE_KEYS:
         raise ValueError("Inventário da temporada inválido")
