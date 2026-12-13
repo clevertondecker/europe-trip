@@ -42,6 +42,8 @@ def _select_direction(direction,day,*,window=None):
             continue
         valid.append(ref)
     if not valid:
+        if day is None and window is not None:
+            return None,"Sem tarifa publicada para toda a janela; dia exato ainda a definir."
         return None,"Sem referência direcional compatível; descontos não presumidos."
     # A dated visit can use the same weekday historical calendar, never a
     # different weekday as an equivalent confirmed fare. Undated visits
@@ -232,7 +234,7 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
         # otherwise a lunch on any allowed day remains only a hypothesis.
         lunch_dates=tuple(visit["dates"])
         lunch_group_window=None
-        if signature:
+        if signature and dest not in shared_destinations:
             lunch_group_window=(signature[0],signature[1],signature[3],signature[4])
             if signature[3] and not grouped and not lunch_dates:
                 start=date.fromisoformat(signature[3])

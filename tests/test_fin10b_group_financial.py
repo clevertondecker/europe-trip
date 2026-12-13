@@ -158,3 +158,36 @@ class Fin10GroupFinancialTests(unittest.TestCase):
                                destinations=list(reversed(self.dests)),strategy="independent")
         self.assertEqual(outing_hypothesis_scope("fixture",self.plan,report),
                          outing_hypothesis_scope("fixture",self.plan,self.project(reordered)))
+
+
+    def test_continuous_internal_fares_and_hotel_quantities(self):
+        for nights in (0,1,2):
+            state=self.group(strategy="continuous",nights=nights,
+                             overnight_location_id="interlaken" if nights else None)
+            gid=state["groups"][0]["id"]
+            report=self.project(state)
+            self.bridge(report)
+            detail=report["group_details"][gid]
+            internal=[r for r in detail["breakdown"] if r.get("reference",{}).get("basis")=="published_tariff"]
+            self.assertEqual([(r["origin_id"],r["arrival_id"]) for r in internal],
+                             [("interlaken","lauterbrunnen"),("lauterbrunnen","wengen")])
+            self.assertEqual(sum(D(str(r["amount_brl"])) for r in internal),D("221.52"))
+            hotels=[r for r in detail["breakdown"] if r["kind"]=="extra_hotel"]
+            self.assertEqual(sum(r["quantity"] for r in hotels),nights)
+            self.assertEqual(len(hotels),int(nights>0))
+
+    def test_selected_duration_reuses_group_projection(self):
+        from italy_housing_model import current_duration_rows
+        state=self.group(strategy="temporary_base",nights=2,overnight_location_id="interlaken")
+        gid=state["groups"][0]["id"]
+        rows=current_duration_rows(self.data,False,self.plan,6.3,7.1,groups=state)
+        for total in (45,50,65):
+            with self.subTest(total=total):
+                plan={**self.plan,"total_days":total}
+                selected=next(r["report"] for r in rows if r["total_days"]==total)
+                reference=self.project(state,plan)
+                self.assertIsNotNone(selected)
+                self.assertEqual(selected["partial_total_brl"],reference["partial_total_brl"])
+                self.assertEqual(selected["group_details"][gid],reference["group_details"][gid])
+                self.assertEqual(planning_reserve_summary(selected,plan),
+                                 planning_reserve_summary(reference,plan))
