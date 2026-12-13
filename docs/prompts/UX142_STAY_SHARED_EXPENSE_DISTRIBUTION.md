@@ -1,6 +1,6 @@
 # UX142 — Distribuição visual da temporada europeia e despesas compartilhadas
 
-Status: proposta para revisão, sem implementação funcional. Base auditada: main 9166843 (UX141 integrada). Sincronizar com a main antes de implementar.
+Status: revisão complementar aprovada; implementação incremental em draft. Base auditada: main 9166843 (UX141 integrada). Sincronizar com a main antes de implementar.
 
 ## Objetivo e composição visual
 
@@ -43,4 +43,7 @@ Auditar financial_comparison_ui.render_stage_summaries(), _stage_amount(), _STAG
 
 ## Sequência
 
-Auditoria de contratos -> extrair apenas apresentação compartilhada necessária -> integrar Temporada -> integrar Geral -> testes de reconciliação, continuidade e paridade -> inspeção de capturas e review. Um único PR de UX, sem pesquisa financeira. Aguardar aprovação do escopo antes de implementar.
+Auditoria de contratos -> extrair apenas apresentação compartilhada necessária -> integrar Temporada -> integrar Geral -> testes de reconciliação, continuidade e paridade -> inspeção de capturas e review. Um único PR de UX, sem pesquisa financeira. Validar antes de encerrar.
+
+## Revisão complementar
+Preservar HTML da UX141 via extração estritamente visual; não reutilizar classificador italiano. excursions permanece única fonte de valor: explicar grupos com compartilhado e destinos, verificar parcelas disjuntas, nunca somar total_known_brl novamente. Moradia usa estados/adoções existentes, bruto com covered_fees apenas na conciliação. Contexto de cidade usa nomes já carregados pelo app. Não tratar passeio não selecionado ou rubrica não aplicável como pendência. Manter demais critérios e gates, sem merge automático.

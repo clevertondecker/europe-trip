@@ -177,23 +177,18 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
 _STAGE_GROUPS = (("italy",), ("housing","food","transport","outings"), ("flight","other"))
 
 
-def _stage_amount(projection, keys):
-    if projection is None:
-        return "Indisponível"
-    groups = [projection["by_key"].get(key) for key in keys]
-    if keys == ("italy",) and groups[0] and groups[0]["rows"] and all(
-            row.get("coverage") == "not_applicable" for row in groups[0]["rows"]):
-        return "Não aplicável"
-    known = [g for g in groups if g is not None and any(
-        row["amount_brl"] is not None for row in g["rows"])]
-    if not known:
-        return "A pesquisar"
-    total = sum((g["amount_brl"] for g in known), ZERO)
-    pending = any(g is None or g["missing"] for g in groups)
-    return money_brl(total) + (" + pendências" if pending else "")
+from stage_expense_distribution_ui import (stage_amount as _stage_amount,
+    render_stage_distribution, deposit_label, STAY_KEYS, SHARED_KEYS)
 
 
-def render_stage_summaries(slots, current, alternative, *, custom):
+def _resource_line(label, values, *, custom):
+    text = "**"+label+":** "+values[0]
+    if custom:
+        text += " (salvo) · "+values[1]+" (alternativa)"
+    st.markdown(text)
+
+
+def render_stage_summaries(slots, current, alternative, *, custom, city_names=None):
     """Summarize the same reconciled ledger; no new prices or stage deltas."""
     def projection(report):
         try:
@@ -214,13 +209,32 @@ def render_stage_summaries(slots, current, alternative, *, custom):
             projections = [("Roteiro salvo",left,current)]
             if custom:
                 projections.append(("Nesta alternativa",right,alternative))
-            if keys == ("housing","food","transport","outings"):
-                for label, proj, report in projections:
-                    deposit=report.get("deposit_brl") if report and proj else None
-                    st.caption(label+" · caução reembolsável fora do subtotal: "+brl(deposit,missing="A pesquisar"))
-            if keys == ("flight","other"):
-                for label, proj, _ in projections:
-                    st.caption(label+" · reserva protegida (não é consumo): "+_stage_amount(proj,("reserve",)))
-                    adjustment=proj["by_key"].get("reconciliation") if proj else None
-                    if adjustment is not None:
-                        st.caption(label+" · ajuste de conciliação (não é despesa): "+money_brl(adjustment["amount_brl"]))
+            if keys in (STAY_KEYS, SHARED_KEYS):
+                if keys == STAY_KEYS:
+                    for label, proj, report in projections:
+                        if proj is not None and report:
+                            city = (city_names or {}).get(report["base_id"], report["base_id"])
+                            st.caption(f'{label} · {city} · {report["base_days"]} dias na base')
+                render_stage_distribution(right if custom else left,
+                                          alternative if custom else current,keys,custom=custom)
+            if keys == STAY_KEYS:
+                _resource_line("Caução reembolsável fora do subtotal",
+                    [deposit_label(proj,report) for _,proj,report in projections],custom=custom)
+            if keys == SHARED_KEYS:
+                _resource_line("Reserva de emergência (não é consumo)",
+                    [_stage_amount(proj,("reserve",)) for _,proj,_ in projections],custom=custom)
+                def adjustment_label(proj):
+                    if proj is None:
+                        return "Indisponível"
+                    adjustment=proj["by_key"].get("reconciliation")
+                    return money_brl(adjustment["amount_brl"]) if adjustment else "Sem ajuste registrado"
+                _resource_line("Ajustes de conciliação (não são despesas)",
+                    [adjustment_label(proj) for _,proj,_ in projections],custom=custom)
+                selected = right if custom else left
+                adjustment = (selected or {}).get("by_key",{}).get("reconciliation")
+                if adjustment:
+                    with st.expander("Entender os ajustes de conciliação"):
+                        for row in adjustment["rows"]:
+                            st.markdown("**"+row["label"]+":** "+money_brl(row["amount_brl"]))
+                            st.caption(row.get("detail") or row["origin"])
+                        st.caption("Ajustes de cálculo, não receita ou desconto comercial.")

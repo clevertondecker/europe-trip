@@ -2095,7 +2095,8 @@ elif page == "Orçamento":
         render_stage_summaries(
             (italy_summary,stay_summary,general_summary),
             current_report if custom else alternative_report,
-            alternative_report if custom else None, custom=custom)
+            alternative_report if custom else None, custom=custom,
+            city_names={item["id"]:item["name"] for item in _all_bases})
         actual_rent=next((row["amount_brl"] for row in (alternative_report or {}).get("rows") or [] if row["key"]=="rent"),None)
         remember_simulation(st.session_state,current_plan,selected_base_id,stay,custom,
             housing={"basis":[scenario_id,fx,chf_fx,french["reference_tax_provision_brl"]],
