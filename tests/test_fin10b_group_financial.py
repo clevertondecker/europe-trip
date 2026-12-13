@@ -235,6 +235,133 @@ class Fin10GroupFinancialTests(unittest.TestCase):
         context=report["destination_details"]["interlaken"]["financial_selection"]["regular_direction_context"]
         self.assertEqual([r["direction"] for r in context if r["included_in_budget"]],["outbound"])
 
+    def test_fin12a_remove_member_preserves_shared_scope_and_reprices(self):
+        from ux45_outing_contract import remove_outing
+        from ux48_weekend_groups_model import reconcile_removed_outings
+        state=self.group(strategy="temporary_base",nights=2,overnight_location_id="interlaken")
+        gid=state["groups"][0]["id"]
+        snapshot=deepcopy((self.plan,state))
+        before=self.project(state)
+        trimmed,_=remove_outing(self.plan,self.catalog,"wengen",confirmed=True)
+        groups=reconcile_removed_outings(state,trimmed,self.catalog)
+        self.assertEqual(groups["groups"][0]["strategy"],"temporary_base")
+        self.assertEqual(groups["groups"][0]["overnight_location_id"],"interlaken")
+        after=self.project(groups,trimmed)
+        self.bridge(before)
+        self.bridge(after)
+        self.assertEqual(before["group_details"][gid]["known_brl"],D("5901.52"))
+        self.assertEqual(after["group_details"][gid]["known_brl"],D("5458.48"))
+        self.assertEqual(before["partial_total_brl"]-after["partial_total_brl"],D("443.04"))
+        old={r["key"]:r["amount_brl"] for r in before["rows"] if r["key"]!="excursions"}
+        new={r["key"]:r["amount_brl"] for r in after["rows"] if r["key"]!="excursions"}
+        self.assertEqual(old,new)
+        self.assertNotIn("wengen",after["destination_details"])
+        self.assertFalse(any(r.get("origin_id")=="wengen" or r.get("arrival_id")=="wengen"
+                             for r in after["breakdown"]))
+        # Removing the actual overnight location requires review, not an
+        # invented replacement hotel or a transfer to an unrelated city.
+        without_pole,_=remove_outing(trimmed,self.catalog,"interlaken",confirmed=True)
+        revised=reconcile_removed_outings(groups,without_pole,self.catalog)
+        self.assertNotIn("strategy",revised["groups"][0])
+        self.assertNotIn("overnight_location_id",revised["groups"][0])
+        unknown=self.project(revised,without_pole)
+        self.assertFalse(unknown["group_details"])
+        self.assertFalse(any(r["kind"]=="extra_hotel" for r in unknown["breakdown"]))
+        empty,_=remove_outing(without_pole,self.catalog,"lauterbrunnen",confirmed=True)
+        self.assertFalse(reconcile_removed_outings(revised,empty,self.catalog)["groups"])
+        self.assertEqual((self.plan,state),snapshot)
+        print("FIN12A_A1_GROUP_REPLAY",{"before":str(before["partial_total_brl"]),
+              "after":str(after["partial_total_brl"]),"known_group_before":"5901.52",
+              "known_group_after":"5458.48","delta":"-443.04"})
+
+    def test_fin12a_group_preparation_matches_confirmed_mutation(self):
+        from ux45_outing_contract import remove_outing
+        from ux48_weekend_groups_model import prepare_plan_groups
+        from planning_session import _commit
+        import planning_session
+        state=self.group(strategy="temporary_base",nights=2,overnight_location_id="interlaken")
+        session={"advisor_plan":deepcopy(self.plan),"ux48_weekend_groups":deepcopy(state)}
+        before=deepcopy(session)
+        candidate,_=remove_outing(self.plan,self.catalog,"wengen",confirmed=True)
+        preview=prepare_plan_groups(self.plan,candidate,state,self.catalog)
+        self.assertEqual(session,before)
+        self.assertEqual(state,before["ux48_weekend_groups"])
+        preview_report=self.project(preview,candidate)
+        with patch.object(planning_session.st,"session_state",session), \
+             patch.object(planning_session,"bootstrap",return_value=self.plan), \
+             patch.object(planning_session,"sync_legacy_view"):
+            self.assertEqual(_commit(candidate),candidate)
+        self.assertEqual(session["ux48_weekend_groups"],preview)
+        confirmed_report=self.project(session["ux48_weekend_groups"],session["advisor_plan"])
+        self.assertEqual(preview_report,confirmed_report)
+        self.assertEqual(preview_report["group_details"][state["groups"][0]["id"]]["known_brl"],D("5458.48"))
+        incompatible=deepcopy(self.plan)
+        incompatible["assignments"]["2027-10-09"]="basel"
+        with self.assertRaises(ValueError):
+            prepare_plan_groups(self.plan,incompatible,state,self.catalog)
+        foreign={**candidate,"plan_id":"trip-other-fixture"}
+        with self.assertRaises(ValueError):
+            prepare_plan_groups(self.plan,foreign,state,self.catalog)
+        self.assertIsNone(prepare_plan_groups(self.plan,candidate,None,self.catalog))
+        self.assertEqual(state,before["ux48_weekend_groups"])
+
+    def test_fin12a_review_contract_rejects_stale_and_confirms_once(self):
+        from ux45_outing_contract import remove_outing
+        from financial_comparison_model import review_itinerary_change
+        import planning_session
+        state=self.group(strategy="temporary_base",nights=2,overnight_location_id="interlaken")
+        session={"advisor_plan":deepcopy(self.plan),"ux48_weekend_groups":deepcopy(state),
+                 "rec03a_identity":"fixture"}
+        snapshot=deepcopy(session)
+        candidate,_=remove_outing(self.plan,self.catalog,"wengen",confirmed=True)
+        current=self.project(state)
+        review=review_itinerary_change(self.data,False,self.plan,candidate,
+            identity="fixture",groups=state,current_report=current)
+        self.assertEqual(session,snapshot)
+        self.assertEqual(review["before"]["partial_total_brl"]-review["after"]["partial_total_brl"],D("443.04"))
+        with patch.object(planning_session.st,"session_state",session), \
+             patch.object(planning_session,"bootstrap",return_value=self.plan), \
+             patch.object(planning_session,"sync_legacy_view"):
+            self.assertIsNone(planning_session.confirm_financial_review(
+                self.data,False,review,candidate,confirmed=False))
+            self.assertEqual(session,snapshot)
+            with self.assertRaises(ValueError):
+                planning_session.confirm_financial_review(self.data,False,review,candidate,
+                                                            confirmed=True,eur_fx=6.4)
+            self.assertEqual(session,snapshot)
+            with patch.object(planning_session,"_commit",wraps=planning_session._commit) as commit:
+                confirmed=planning_session.confirm_financial_review(self.data,False,review,candidate,confirmed=True)
+                commit.assert_called_once()
+        self.assertEqual(confirmed["after"],review["after"])
+        self.assertEqual(confirmed["after_envelope"],review["after_envelope"])
+        self.assertEqual(session["advisor_plan"],candidate)
+        self.assertEqual(session["ux48_weekend_groups"],review["groups"])
+
+    def test_fin12a_group_only_review_shares_mutation_and_rejects_old_groups(self):
+        from financial_comparison_model import review_itinerary_change
+        import planning_session
+        state=self.group(strategy="temporary_base",nights=2,overnight_location_id="interlaken")
+        gid=state["groups"][0]["id"]
+        changed=update_group(state,self.plan,self.catalog,gid,nights=1)
+        review=review_itinerary_change(self.data,False,self.plan,self.plan,
+            identity="fixture",groups=state,candidate_groups=changed)
+        session={"advisor_plan":deepcopy(self.plan),"ux48_weekend_groups":deepcopy(state),
+                 "rec03a_identity":"fixture"}
+        with patch.object(planning_session.st,"session_state",session), \
+             patch.object(planning_session,"bootstrap",return_value=self.plan):
+            changed_other=update_group(state,self.plan,self.catalog,gid,nights=3)
+            session["ux48_weekend_groups"]=changed_other
+            with self.assertRaises(ValueError):
+                planning_session.confirm_financial_review(self.data,False,review,self.plan,
+                    candidate_groups=changed,confirmed=True)
+            self.assertEqual(session["ux48_weekend_groups"],changed_other)
+            session["ux48_weekend_groups"]=state
+            result=planning_session.confirm_financial_review(self.data,False,review,self.plan,
+                candidate_groups=changed,confirmed=True)
+        self.assertEqual(result["after"],review["after"])
+        self.assertEqual(session["ux48_weekend_groups"],changed)
+        self.assertEqual(session["advisor_plan"],self.plan)
+
     def test_independent_editorial_order_does_not_change_scope(self):
         self.plan["assignments"]={"2027-10-09":"lauterbrunnen","2027-10-10":"wengen"}
         state=self.group(strategy="independent")

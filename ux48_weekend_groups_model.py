@@ -223,11 +223,19 @@ def reconcile_removed_outings(state,plan,catalog):
     for group in result["groups"]:
         old=group["destinations"]
         group["destinations"]=[x for x in old if outing_destination_id(x) in choices]
+        if not group["destinations"]:
+            continue
         if group["destinations"]!=old:
-            # Preserve the group, notes and dates, but require a new choice.
-            group.pop("strategy",None)
-            group.pop("overnight_location_id",None)
-        if group["destinations"]:kept.append(group)
+            # A confirmed removal preserves the remaining order and explicit
+            # travel intent. Reprice the resulting topology; only revoke intent
+            # when its required overnight location/scope no longer exists.
+            # Arbitrary group edits still follow update_group's confirmation rule.
+            try:
+                validate_strategy(group)
+            except ValueError:
+                group.pop("strategy",None)
+                group.pop("overnight_location_id",None)
+        kept.append(group)
     result["groups"]=kept
     result["rest_weekends"]=[start for start in result["rest_weekends"]
          if isinstance(start,str) and start in season and
@@ -249,6 +257,41 @@ def reconcile_removed_outings(state,plan,catalog):
         accepted.append(candidate)
     result["groups"]=accepted
     return validate_groups(result,plan,catalog)
+
+def validate_plan_timing_groups(before,candidate,groups,catalog):
+    """Same timing gate for a reviewed candidate and confirmed plan changes."""
+    timing=("departure_date","total_days","italy_days","vacation_days","setup_days")
+    if groups is None or not any(before[key]!=candidate[key] for key in timing):
+        return
+    from rec08_economic_comparison_model import housing_window
+    validate_groups(groups,candidate,catalog,
+        check_checkout=housing_window(before)["checkout"]!=housing_window(candidate)["checkout"])
+
+
+def prepare_group_change(plan,previous,candidate,catalog):
+    """Reuse the checkout/legacy gate of the existing group editor."""
+    return validate_groups(candidate,plan,catalog,check_checkout=True,
+                           previously_approved=previous)
+
+
+def prepare_plan_groups(before,candidate,groups,catalog):
+    """Pure preparation for the existing plan mutation boundary.
+
+    Candidate comes from the normal domain operation (change_plan,
+    apply_outing, remove_outing, etc.). This neither edits nor saves a plan.
+    New assignments must not silently move group dates or rests.
+    """
+    if groups is None:
+        return None
+    if groups.get("plan_id")!=candidate["plan_id"] or before["plan_id"]!=candidate["plan_id"]:
+        raise ValueError("Agrupamentos pertencem a outro planejamento; revise a recuperação.")
+    if before==candidate:
+        return deepcopy(groups)
+    if any(before["assignments"].get(day)!=destination
+           for day,destination in candidate["assignments"].items()):
+        return validate_groups(groups,candidate,catalog)
+    return reconcile_removed_outings(groups,candidate,catalog)
+
 
 def planning_constraints(state,plan,catalog):
     """Read grouped identities and reserved dates from the existing sidecar."""

@@ -458,12 +458,19 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
             st.caption("Comparação com a provisão sem hipótese de imóvel, não economia confirmada. "
                        "Caução separada; despesas desconhecidas não foram somadas.")
         previous=quote_ctx.get("previous_housing") if quote_ctx else None
-        if previous and previous["basis"] == [scenario_id, eur_fx, chf_fx, tax_provision]:
-            before=money_delta(previous["rent"])+money_delta(previous["fees"])-money_delta(previous["covered"])
+        if (previous and previous.get("basis")==[scenario_id,eur_fx,chf_fx,tax_provision]
+                and previous.get("base_id")==base_id and previous.get("window")==window
+                and previous.get("net_brl") is not None):
+            before=money_delta(previous["net_brl"])
             after=money_delta(h["known_expense_brl"])-money_delta(covered)
-            st.caption("Hipótese anterior da mesma simulação: "+money_brl(before)+
-                       " · nova parcela conhecida líquida: "+money_brl(after)+
-                       " · diferença: "+money_brl(after-before)+". Não inclui mudanças de outras despesas.")
+            summary=("Moradia considerada anteriormente (líquida): "+money_brl(before)+
+                     " · nova parcela conhecida líquida: "+money_brl(after))
+            if (previous.get("conditions_pending") is False and h.get("complete_expense")
+                    and all(previous["coverage"][k]=="complete" for k in ("rent","housing_fees","utilities"))):
+                summary+=" · diferença: "+money_brl(after-before)+". Não inclui mudanças de outras despesas."
+            else:
+                summary+=". Cobertura ou condições parciais; não interpretar como economia."
+            st.caption(summary)
         confirmation=key+sha256(repr((months,covered,choice,supplements)).encode()).hexdigest()[:12]+"_apply"
         if not tracked(st.checkbox,"Usar esta hipótese para substituir a moradia nesta simulação",key=confirmation):
             return None

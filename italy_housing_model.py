@@ -521,7 +521,8 @@ def researched_global_examples(examples,scenario,french,plan,fx):
     return rows
 
 
-def current_duration_rows(data, source_live, plan, eur_fx, chf_fx, *, adoptions=None, groups=None):
+def current_duration_rows(data, source_live, plan, eur_fx, chf_fx, *, adoptions=None, groups=None,
+                          private_quote_collection=None):
     """Compare only the duration of the same itinerary through the canonical ledger."""
     from planning_workflow_model import compare_alternative
     from route_budget_model import grounded_itinerary_projection
@@ -539,6 +540,7 @@ def current_duration_rows(data, source_live, plan, eur_fx, chf_fx, *, adoptions=
              "food_periods":periods,"conflicts":comparison["timing_conflicts"],"report":None}
         if comparison["can_apply_official"]:
             row["report"]=grounded_itinerary_projection(data,source_live,candidate,
-                eur_fx=eur_fx,chf_fx=chf_fx,adoptions=adoptions,groups=groups)
+                eur_fx=eur_fx,chf_fx=chf_fx,adoptions=adoptions,groups=groups,
+                private_quote_collection=private_quote_collection)
         rows.append(row)
     return rows

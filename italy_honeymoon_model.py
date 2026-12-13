@@ -101,6 +101,24 @@ def preview_nights(scenario:dict,extra_night:bool=False)->dict:
             "requires_official_italy_days_change":bool(extra_night)}
 
 
+def visit_transport_reference_ids(payload,base,destination_id):
+    """Existing FIN03B references for a selected visit, not a chosen mode.
+
+    Do not reuse a transfer to the overnight base as a day-trip reference.
+    Unknown pairs have no automatic price.
+    """
+    if destination_id=="italy_"+base:
+        return ()
+    if destination_id=="italy_capri" and base in {"maiori","minori","amalfi","salerno"}:
+        keys=(base+"_capri_rt","capri_landing")
+    elif destination_id in ("italy_amalfi","italy_positano"):
+        keys=(base+"_"+destination_id.removeprefix("italy_")+"_rt",)
+    else:
+        return ()
+    available={p["id"] for p in payload["prices"]}
+    return tuple(k for k in keys if k in available)
+
+
 def ticket_sample(payload:dict,scenario_id:str,travelers:int=2,*,snapshot=None,visits=None)->dict:
     """Distinct published references, not quotes for a specific travel date."""
     if type(travelers) is not int or travelers<1:raise ValueError("Invalid party size")
@@ -129,12 +147,9 @@ def ticket_sample(payload:dict,scenario_id:str,travelers:int=2,*,snapshot=None,v
                              ("italy_pompeii__1","pompeii_express")):
             if activity in activities:
                 keys.append(ref)
-        for destination in ("amalfi","positano"):
-            key=base+"_"+destination+"_rt"
-            if "italy_"+destination in selected and key in prices:
-                keys.append(key)
-        if "italy_capri" in selected and base in {"maiori","minori","amalfi","salerno"}:
-            keys.extend([base+"_capri_rt","capri_landing"])
+        for destination in ("italy_amalfi","italy_positano","italy_capri"):
+            if destination in selected:
+                keys.extend(visit_transport_reference_ids(payload,base,destination))
     for key in keys:
         p=prices[key]
         subtotal=Decimal(str(p["eur_per_person"]))*UNITS[p["unit"]]*travelers

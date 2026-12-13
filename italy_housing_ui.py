@@ -437,10 +437,14 @@ def render_duration_comparison(payload,variant,distribution,values,remaining,all
                    "Não incorpora hipóteses manuais ainda não adotadas deste editor. "
                    "Datas e grupos incompatíveis bloqueiam o subtotal comparativo, sem excluir passeios.")
         try:
+            from quote_research_ui import projection_quote_collection
+            records=decisions(st.session_state,plan)
+            private_quote_snapshot=projection_quote_collection(records)
             current=current_duration_rows(projection_data,projection_live,plan,
                 projection_eur_fx if projection_eur_fx is not None else REFERENCE_EUR_BRL,
                 projection_chf_fx if projection_chf_fx is not None else REFERENCE_CHF_BRL,
-                adoptions=decisions(st.session_state,plan),groups=st.session_state.get("ux48_weekend_groups"))
+                adoptions=records,groups=st.session_state.get("ux48_weekend_groups"),
+                private_quote_collection=private_quote_snapshot)
         except (ValueError,KeyError,TypeError,OSError) as exc:
             st.warning("Comparação fundamentada indisponível: "+str(exc))
         else:
