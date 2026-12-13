@@ -49,3 +49,49 @@ class FoodPeriodTests(unittest.TestCase):
         _,after=french_food_quantities({**p,"vacation_days":30})
         self.assertGreater(after["lunch"],before["lunch"])
         self.assertGreater(after["special"],before["special"])
+
+    def test_shorter_windows_value_and_manual_substitution(self):
+        from decimal import Decimal
+        from stay_financial_projection import _food, food_period_counts
+        previous=None
+        for days in (30,35,40,50):
+            p={"departure_date":"2027-09-08","italy_days":15,"total_days":15+days,
+               "vacation_days":30,"setup_days":4,"base_city":"selestat"}
+            scope={"days":days,"window":{"checkin":"2027-09-23","checkout":(date(2027,9,23)+timedelta(days=days-1)).isoformat()}}
+            grocery,dining=_food(p,scope,6.3)
+            self.assertEqual(food_period_counts(p)["vacation"],15)
+            total=Decimal(str(grocery["amount_brl"]))+Decimal(str(dining["amount_brl"]))
+            if previous is not None:
+                self.assertGreater(total,previous)
+            previous=total
+            full,_=_food(p,scope,6.3,external_meals=0)
+            reduced,_=_food(p,scope,6.3,external_meals=Decimal(days)/7*3)
+            self.assertGreater(full["amount_brl"],reduced["amount_brl"])
+            self.assertGreater(reduced["amount_brl"],0)
+            for component in (grocery,dining,full,reduced):
+                self.assertEqual(Decimal(str(component["amount_brl"])),
+                    sum(Decimal(str(row["amount_brl"])) for row in component["provenance"]))
+
+    def test_missing_partial_evidence_keeps_other_costs(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        from city_market import routine_cost_examples
+        from stay_financial_projection import _food
+        routine=routine_cost_examples()
+        p={"departure_date":"2027-09-08","italy_days":15,"total_days":45,
+           "vacation_days":30,"setup_days":4,"base_city":"selestat"}
+        scope={"days":30,"window":{"checkin":"2027-09-23","checkout":"2027-10-22"}}
+        a,b=_food(p,scope,6.3)
+        partial=deepcopy(routine)
+        partial["recurring"]=[r for r in partial["recurring"]
+            if r["category"]!="Sobremesa" and r["unit"]!="papel higiênico 12 rolos"]
+        with patch("stay_financial_projection.routine_cost_examples",return_value=partial):
+            c,d=_food(p,scope,6.3)
+        self.assertEqual(c["coverage"],"partial")
+        self.assertEqual(d["coverage"],"partial")
+        self.assertGreater(c["amount_brl"],0)
+        self.assertGreater(d["amount_brl"],0)
+        self.assertLess(c["amount_brl"],a["amount_brl"])
+        self.assertLess(d["amount_brl"],b["amount_brl"])
+        self.assertIn("papel higiênico",c["reason"])
+        self.assertIn("dessert",d["reason"])
