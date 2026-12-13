@@ -325,6 +325,86 @@ def remove_fare(state, plan, dest):
     _publish(state, plan, records)
 
 
+def adopt_private_quote(state, plan, catalog, collection, quote_id, revision, *, confirmed=False):
+    """Record only an explicitly reviewed pointer; the caller reads private storage."""
+    if not confirmed:
+        raise ValueError("Confirme a adoção da cotação")
+    if not state.get("rec03a_identity"):
+        raise ValueError("A adoção exige identidade privada")
+    from quote_research_model import reviewed_bound_quote
+    from financial_adoption_archive import archive_records, canonical
+    q, occurrence = reviewed_bound_quote(collection, plan, catalog, quote_id, revision,
+                                         state.get("ux48_weekend_groups"))
+    records=decisions(state,plan)
+    pointer={"quote_id":q["id"],"binding_revision":q["binding_revision"],
+             "scope":canonical(occurrence["scope"])}
+    choices=[r for r in records.get("private_quotes",[])
+             if r["scope"][3]!=pointer["scope"][3]]
+    choices.append(pointer)
+    records["private_quotes"]=choices
+    archive_records({"private_quotes":choices},plan)
+    _publish(state,plan,records)
+
+
+def remove_private_quote_adoption(state, plan, quote_id):
+    records=decisions(state,plan)
+    choices=[r for r in records.get("private_quotes",[]) if r["quote_id"]!=quote_id]
+    if choices:
+        records["private_quotes"]=choices
+    else:
+        records.pop("private_quotes",None)
+    _publish(state,plan,records)
+
+
+def _private_scope_compatible(plan, scope, groups, catalog):
+    from itinerary_flow_model import selected_rows_for_stage, FRANCE_STAGE
+    pid,base,day,slot=scope
+    kind,dest,service=slot
+    if pid!=plan["plan_id"] or base!=_canonical(plan["base_city"]):
+        return False
+    window=housing_window(plan)
+    if not window["checkin"]<=day<window["checkout"] or group_signature(plan,dest,groups) is not None:
+        return False
+    row=next((r for r in selected_rows_for_stage(plan,catalog,FRANCE_STAGE)
+              if r["id"]==dest),None)
+    return bool(row and row["exact_dates"]==[day] and
+                (service in row["attractions"] if kind=="ticket" else base!=dest))
+
+
+def resolve_private_quote_adoptions(plan, records, collection, catalog, groups=None):
+    """No source read or writes. Missing or stale evidence never supplies a price."""
+    from quote_research_model import reviewed_bound_quote
+    from financial_adoption_archive import canonical
+    choices=[]
+    status={}
+    for record in (records or {}).get("private_quotes",[]):
+        quote_id=record["quote_id"]
+        try:
+            if record.get("invalidated"):
+                raise ValueError("Adoção invalidada; confirme novamente")
+            q,occurrence=reviewed_bound_quote(collection,plan,catalog,quote_id,
+                                              record["binding_revision"],groups)
+            if canonical(occurrence["scope"])!=canonical(record["scope"]):
+                raise ValueError("Escopo da adoção alterado")
+            choices.append((q["id"],q["binding_revision"]))
+            status[quote_id]={"state":"adopted","reason":None}
+        except (ValueError,KeyError,TypeError):
+            status[quote_id]={"state":"review","reason":"Cotação ou escopo indisponível; reconfirme a adoção"}
+    return choices,status
+
+
+def reconcile_private_quote_adoptions(before, candidate, records, groups, catalog):
+    """Invalidate at the mutation boundary, including removal then reinsertion."""
+    result=deepcopy(records or {})
+    if before["plan_id"]!=candidate["plan_id"]:
+        raise ValueError("Não transferir adoções entre roteiros")
+    for record in result.get("private_quotes",[]):
+        if not record.get("invalidated") and not _private_scope_compatible(
+                candidate,record["scope"],groups,catalog):
+            record["invalidated"]=True
+    return result
+
+
 def reconcile_fare_adoptions(before, candidate, records, before_groups=None,
                              candidate_groups=None, *, catalog=None):
     """Permanently invalidate a materially changed independent fare choice.
@@ -335,7 +415,7 @@ def reconcile_fare_adoptions(before, candidate, records, before_groups=None,
     """
     result = deepcopy(records or {})
     fares = result.get("fares", {})
-    if not fares:
+    if not fares and not result.get("private_quotes"):
         return result
     if before["plan_id"] != candidate["plan_id"]:
         raise ValueError("Não transferir adoções entre roteiros")
@@ -355,7 +435,7 @@ def reconcile_fare_adoptions(before, candidate, records, before_groups=None,
                     or grouped_journey(before, dest, before_groups)
                     != grouped_journey(candidate, dest, candidate_groups)))):
             saved["invalidated"] = True
-    return result
+    return reconcile_private_quote_adoptions(before,candidate,result,candidate_groups,catalog)
 
 
 def reconcile_session_fares(state, before, candidate, before_groups=None,
@@ -366,7 +446,7 @@ def reconcile_session_fares(state, before, candidate, before_groups=None,
                                          before_groups, candidate_groups)
     if records != reconciled:
         from financial_adoption_archive import archive_records
-        archive_records({"fares": reconciled["fares"]}, candidate)
+        archive_records({k:reconciled[k] for k in ("fares","private_quotes") if k in reconciled}, candidate)
         _publish(state, candidate, reconciled)
 
 
