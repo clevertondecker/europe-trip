@@ -75,6 +75,40 @@ def revoke_italy_approval(state):
     state["fin03b_revoke_core_approval"] = True
 
 
+def housing_snapshot(report):
+    """Transient memory of the actual ledger, not an independent estimate."""
+    from decimal import Decimal
+    from money_units import money_delta
+    if not report or not report.get("available"):
+        return None
+    keys=("rent","housing_fees","utilities","covered_fees")
+    rows={}
+    for row in report.get("rows") or ():
+        if row["key"] not in keys:
+            continue
+        if row["key"] in rows:
+            raise ValueError("Rubrica de moradia duplicada")
+        rows[row["key"]]=deepcopy(row)
+    if rows.get("rent",{}).get("amount_brl") is None:
+        return None
+    values={key:None if rows.get(key,{}).get("amount_brl") is None
+            else money_delta(rows[key]["amount_brl"]) for key in keys}
+    gross=sum((values[k] for k in keys[:3] if values[k] is not None),Decimal(0))
+    credit=values["covered_fees"]
+    return {"basis":[report["budget_scenario"],report["fx_eur"],report["fx_chf"],
+                     report.get("reference_tax_provision_brl")],
+            "base_id":report["base_id"],"window":housing_window({
+                "departure_date":report["departure_date"],"italy_days":report["italy_days"],
+                "total_days":report["italy_days"]+report["base_days"]}),
+            "rent":values["rent"],"fees":values["housing_fees"],"utilities":values["utilities"],
+            "covered":None if credit is None else -credit,
+            "gross_brl":gross,"net_brl":gross+(credit if credit is not None else Decimal(0)),
+            "deposit_brl":report.get("deposit_brl"),
+            "conditions_pending":report.get("housing_conditions_pending"),
+            "rows":rows,
+            "coverage":{k:rows.get(k,{}).get("coverage","not_itemized") for k in keys}}
+
+
 def remember_simulation(state, plan, city, days, custom, housing=None):
     if not custom:
         state.pop(ITALY_DAYS, None)
