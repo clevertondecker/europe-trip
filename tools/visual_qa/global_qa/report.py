@@ -99,7 +99,12 @@ def validate(root, manifest, *, expected_sha=None, expected_profile=None, expect
             expected={"lodging-comparison":f"screens/{ident}/ux143-lodging-comparison.png"}
             if ux143!=expected:
                 errors.append(ident+": missing UX143 lodging comparison evidence")
-        for name in images+list(extra.values())+list(ux142.values())+list(ux143.values()):
+        ux144=row.get("ux144_evidence",{})
+        if ident=="simulations-handoffs" and manifest.get("readability_contract")==1:
+            expected={label:f"screens/{ident}/ux144-{label}.png" for label in ("food-expanded","food-evidence")}
+            if ux144!=expected:
+                errors.append(ident+": missing UX144 food disclosure evidence")
+        for name in images+list(extra.values())+list(ux142.values())+list(ux143.values())+list(ux144.values()):
             try:
                 with Image.open(root/name) as im:
                     if im.format!="PNG" or im.size!=tuple(row["viewport"]): raise ValueError("Invalid image dimensions or format")
@@ -131,7 +136,7 @@ def render(root, **expected):
     for row in rows:
         parts.append('<section id="'+escape(row["id"],quote=True)+'"><h2>'+escape(row["area"]+" / "+row["task"]+" "+row["subtab"])+'</h2>')
         parts.append('<details><summary>Diagnóstico e paleta</summary><pre>'+escape(json.dumps({k:v for k,v in row.items() if k!="images"},ensure_ascii=False,indent=2))+'</pre></details>')
-        for name in row["images"]+list(row.get("ux141_evidence",{}).values())+list(row.get("ux142_evidence",{}).values())+list(row.get("ux143_evidence",{}).values()):
+        for name in row["images"]+list(row.get("ux141_evidence",{}).values())+list(row.get("ux142_evidence",{}).values())+list(row.get("ux143_evidence",{}).values())+list(row.get("ux144_evidence",{}).values()):
             href=escape(name,quote=True)
             parts.append('<a href="'+href+'"><img loading="lazy" src="'+href+'" alt="'+href+'"></a>')
         parts.append('</section>')
