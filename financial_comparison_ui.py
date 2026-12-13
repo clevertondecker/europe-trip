@@ -206,12 +206,16 @@ def render_stage_summaries(slots, current, alternative, *, custom):
                 st.markdown("**Nesta alternativa:** " + _stage_amount(right, keys))
             if keys == ("italy",):
                 st.caption("Inclui a margem italiana quando presente no ledger; não é a reserva global.")
+            projections = [("Roteiro salvo",left,current)]
+            if custom:
+                projections.append(("Nesta alternativa",right,alternative))
+            if keys == ("housing","food","transport","outings"):
+                for label, proj, report in projections:
+                    deposit=report.get("deposit_brl") if report and proj else None
+                    st.caption(label+" · caução reembolsável fora do subtotal: "+brl(deposit,missing="A pesquisar"))
             if keys == ("flight","other"):
-                for label, proj, report in (("Roteiro salvo",left,current),
-                        *((("Nesta alternativa",right,alternative),) if custom else ())):
+                for label, proj, _ in projections:
                     st.caption(label+" · reserva protegida (não é consumo): "+_stage_amount(proj,("reserve",)))
                     adjustment=proj["by_key"].get("reconciliation") if proj else None
                     if adjustment is not None:
                         st.caption(label+" · ajuste de conciliação (não é despesa): "+money_brl(adjustment["amount_brl"]))
-                    deposit=report.get("deposit_brl") if report and proj else None
-                    st.caption(label+" · caução reembolsável fora do subtotal: "+brl(deposit,missing="A pesquisar"))

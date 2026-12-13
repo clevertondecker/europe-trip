@@ -1501,8 +1501,10 @@ elif page == "Orçamento":
         stay_summary = stay_tab.container(key="ux140_stay_summary")
         stay_scope = stay_tab.container()
         housing_section = stay_tab.expander("Moradia e condições", expanded=bool(st.session_state.get(FIN05D_ACTIVE)))
-        food_section = stay_tab.expander("Alimentação e consumo — temporada europeia",expanded=focus=="food")
+        food_section = stay_tab.expander("Alimentação e consumo — temporada europeia",
+            expanded=focus=="food" and not st.session_state.get(FIN05D_ACTIVE))
         stay_adjustments = stay_tab.expander("Transporte urbano e passeios europeus")
+        general_tab.markdown("##### Despesas compartilhadas")
         general_summary = general_tab.container(key="ux140_general_summary")
         travel_section = general_tab.expander("Passagens aéreas",expanded=focus=="flight")
         exchange_section = general_tab.expander("Câmbio")
@@ -1792,7 +1794,7 @@ elif page == "Orçamento":
                     st.warning("Ajuste incompatível com as novas premissas removido; revise os valores.")
             if adopted_housing is not None:
                 st.caption("Moradia selecionada substitui a provisão. Ajustes manuais ficam suspensos, sem serem apagados, para evitar duplicação.")
-            extra2,extra3,extra4=st.columns(3,gap="small")
+            extra2,extra3=st.columns(2,gap="small")
             with extra2:
                 excursions_delta=st.number_input("Variação em passeios históricos (R$)",
                                                  help="Afeta apenas a referência histórica. Para despesas pendentes do roteiro, use a faixa de adicionais dos passeios.",
@@ -1802,11 +1804,10 @@ elif page == "Orçamento":
                 transit_delta=st.number_input("Variação em transporte (R$)",
                                               min_value=-int(french["amounts"]["transport"]*ratio*factor),
                                               max_value=10000,value=0,step=250,key="unified_transit_extra",disabled=not custom)
-            with extra4:
-                rent_delta=st.number_input("Variação em taxas/moradia (R$)",
-                                           min_value=-int(minimum_rent),max_value=10000,
-                                           value=0,step=250,key="unified_rent_extra",disabled=not custom or adopted_housing is not None)
         with housing_section:
+            rent_delta=st.number_input("Variação em taxas/moradia (R$)",
+                                       min_value=-int(minimum_rent),max_value=10000,
+                                       value=0,step=250,key="unified_rent_extra",disabled=not custom or adopted_housing is not None)
             housing_terms=render_optional_housing_commitments(fx,selected_base_id,disabled=not custom,suspended=adopted_housing is not None,
                 tax_provision_brl=french["reference_tax_provision_brl"])
             if adopted_housing is not None:
@@ -1842,7 +1843,7 @@ elif page == "Orçamento":
             else:
                 if inherited_italy is not None:
                     italy_hypothesis=inherited_italy
-                    st.caption("Hipótese italiana adotada preservada. Desmarque a categoria nas premissas de partida para editar a alternativa.")
+                    st.caption("Hipótese italiana adotada preservada. Desmarque a opção de preservação acima para editar esta alternativa.")
                 elif custom and needs_exploratory_italy(active_plan(),simulated_italy_days):
                     italy_hypothesis=render_alternative_italy_budget(scenario,active_plan(),fx,
                         simulated_italy_days,french_budget=french,expanded=focus=="italy")
