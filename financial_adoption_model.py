@@ -325,6 +325,51 @@ def remove_fare(state, plan, dest):
     _publish(state, plan, records)
 
 
+def reconcile_fare_adoptions(before, candidate, records, before_groups=None,
+                             candidate_groups=None, *, catalog=None):
+    """Permanently invalidate a materially changed independent fare choice.
+
+    Pure preparation shared by preview and confirmed mutations. Retain the
+    historical choice for review; only an explicit new adoption clears it.
+    Never infer a change from the TripPlan revision or from editorial text.
+    """
+    result = deepcopy(records or {})
+    fares = result.get("fares", {})
+    if not fares:
+        return result
+    if before["plan_id"] != candidate["plan_id"]:
+        raise ValueError("Não transferir adoções entre roteiros")
+    from attractions_model import load_attractions
+    from itinerary_flow_model import selected_rows_for_stage, FRANCE_STAGE
+    catalog = load_attractions() if catalog is None else catalog
+    old_ids = {r["id"] for r in selected_rows_for_stage(before, catalog, FRANCE_STAGE)}
+    new_ids = {r["id"] for r in selected_rows_for_stage(candidate, catalog, FRANCE_STAGE)}
+    for dest, saved in fares.items():
+        if saved.get("invalidated"):
+            continue
+        reference = {"kind": saved["scope"][3]}
+        if ((dest in old_ids) != (dest in new_ids)
+                or (dest in old_ids and dest in new_ids and (
+                    _digest(_fare_scope(before, dest, reference, before_groups))
+                    != _digest(_fare_scope(candidate, dest, reference, candidate_groups))
+                    or grouped_journey(before, dest, before_groups)
+                    != grouped_journey(candidate, dest, candidate_groups)))):
+            saved["invalidated"] = True
+    return result
+
+
+def reconcile_session_fares(state, before, candidate, before_groups=None,
+                            candidate_groups=None):
+    """Apply the pure reconciliation only at an explicit mutation boundary."""
+    records = decisions(state, before)
+    reconciled = reconcile_fare_adoptions(before, candidate, records,
+                                         before_groups, candidate_groups)
+    if records != reconciled:
+        from financial_adoption_archive import archive_records
+        archive_records({"fares": reconciled["fares"]}, candidate)
+        _publish(state, candidate, reconciled)
+
+
 def resolve_fares(plan, destination_ids, references, records, groups=None):
     active, status = {}, {}
     for dest in destination_ids:
@@ -332,7 +377,7 @@ def resolve_fares(plan, destination_ids, references, records, groups=None):
         if saved is None:
             continue
         current = references.get(dest)
-        if (current is None or grouped_journey(plan, dest, groups)
+        if (saved.get("invalidated") or current is None or grouped_journey(plan, dest, groups)
                 or _digest(saved["scope"]) != _digest(_fare_scope(plan, dest, current, groups))
                 or any(choice is not None and choice not in (current.get(direction) or {}).get("references", [])
                        for direction, choice in saved["choices"].items())):
