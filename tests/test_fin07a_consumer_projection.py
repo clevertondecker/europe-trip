@@ -98,6 +98,46 @@ class ConsumerProjectionTests(unittest.TestCase):
         self.assertEqual(alternative["italy_decision_origin"],"automatic")
         self.assertIsNone(compare_route_estimates(current,alternative)["partial_delta_brl"])
 
+    def test_manual_dining_frequency_and_grocery_ledger_parity(self):
+        from stay_financial_projection import _food, stay_financial_scope
+        p=self.plan
+        scenario=get_scenario(self.data,p["budget_scenario"])
+        budget=resolve_french_budget(scenario,False)
+        scope=stay_financial_scope(p)
+        days=scope["days"]
+        window=scope["window"]
+        previous=None
+        for frequency in (0,3,7):
+            for manual_groceries in (None,20):
+                with self.subTest(frequency=frequency,manual_groceries=manual_groceries):
+                    inputs=dict(french_days=days,lodging_nights=window["nights"],
+                        outings_weekly=frequency,outing_couple_eur=40,fx_brl_per_eur=6.3,
+                        use_budget_dining=False,compare_historical_cap=False,
+                        groceries_override_eur_day=manual_groceries)
+                    automatic=simulation_evidence_inputs(p,inputs,eur_fx=6.3,chf_fx=7.1)
+                    result=scenario_total(scenario,budget,**inputs,**automatic)
+                    origins=simulation_origins(budget,result,fx=6.3,chf_fx=7.1,window=window,
+                        use_budget_dining=False,outings=frequency,spend=40)
+                    composition=compose_budget(scenario,budget,result,custom=True,origins=origins,
+                        country="França",italy_days=p["italy_days"],window=window)
+                    report=route_budget_projection(p,result,composition=composition,use_researched_outings=True)
+                    rows={r["key"]:r for r in report["rows"]}
+                    expected_dining=(Decimal(days)*frequency*40*Decimal("6.3")/7).quantize(Decimal(".01"))
+                    self.assertEqual(rows["dining"]["amount_brl"],expected_dining)
+                    self.assertNotIn("dining",report["stay_automatic_keys"])
+                    if manual_groceries is None:
+                        expected,_=_food(p,scope,6.3,external_meals=Decimal(days)*frequency/7)
+                        self.assertEqual(rows["groceries"]["amount_brl"],Decimal(str(expected["amount_brl"])))
+                        self.assertIn("groceries",report["stay_automatic_keys"])
+                        if previous is not None:
+                            self.assertLess(rows["groceries"]["amount_brl"],previous)
+                        previous=rows["groceries"]["amount_brl"]
+                    else:
+                        self.assertEqual(rows["groceries"]["amount_brl"],Decimal(days)*20*Decimal("6.3"))
+                        self.assertNotIn("groceries",report["stay_automatic_keys"])
+                    self.assertEqual(sum(r["amount_brl"] for r in report["rows"] if r["amount_brl"] is not None),
+                        report["partial_total_brl"])
+
     def test_changed_italy_duration_and_invalid_dated_outing(self):
         p=self.plan
         p["assignments"]={"2027-09-20":"colmar"}
