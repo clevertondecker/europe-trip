@@ -73,7 +73,8 @@ def expense_details(item, *, link_embedded_sources=False, unit_labels=None):
         elif isinstance(source, str) and source:
             fields.append("Referência de origem: " + html_safe(source))
         if fields:
-            parts.append(" · ".join(fields))
+            parts.append('<span style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:3px 12px;border-bottom:1px solid rgba(120,140,145,.2);padding:4px 0">'
+                         + "".join('<span>'+field+'</span>' for field in fields) + "</span>")
     if row.get("provenance"):
         entries=row["provenance"]
         amounts=[money_delta(entry["amount_brl"]) for entry in entries if entry.get("amount_brl") is not None]
@@ -90,7 +91,7 @@ def expense_row_markup(item, distribution, *, value_label, details, css_class):
         _, bar = expense_bar({"proportional": False, "bar_scale_brl": distribution["scale"],
                        "signed_bars": distribution["signed"], "total_brl": ZERO},
                       {"amount_brl": value, "no_selection": False, "missing": False})
-    return ('<details class="' + html_safe(css_class) + '" style="border-bottom:1px solid rgba(120,140,145,.25);padding:6px 0;min-width:0">'
+    return ('<details class="' + html_safe(css_class) + '" style="border-bottom:1px solid rgba(120,140,145,.25);padding:6px 0;min-width:0;max-width:920px">'
             '<summary style="cursor:pointer;overflow-wrap:anywhere">'
             '<span style="display:inline-flex;width:calc(100% - 24px);justify-content:space-between;'
             'align-items:baseline;gap:4px 12px;flex-wrap:wrap;vertical-align:top">'

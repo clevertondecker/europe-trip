@@ -20,18 +20,18 @@ LIMIT=60
 MAX_BYTES=350_000
 
 
-def _money(value:str)->Decimal:
+def _money(value:str, *, allow_zero=False)->Decimal:
     if not isinstance(value,str) or not value or len(value)>24:
         raise ValueError("Valor deve ser decimal em texto")
     try:amount=Decimal(value)
     except (InvalidOperation,ValueError) as exc:
         raise ValueError("Valor monetário inválido") from exc
-    if not amount.is_finite() or amount<=0 or amount>Decimal("10000000"):
+    if not amount.is_finite() or amount<0 or (amount==0 and not allow_zero) or amount>Decimal("10000000"):
         raise ValueError("Valor fora dos limites")
     return amount
 
 
-def normalize_input_amount(value: str) -> str:
+def normalize_input_amount(value: str, *, allow_zero=False) -> str:
     """Accept pt-BR input without changing the persisted Decimal contract."""
     if not isinstance(value, str):
         raise ValueError("Informe um valor monetário")
@@ -42,7 +42,7 @@ def normalize_input_amount(value: str) -> str:
         value = value.replace(".", "").replace(",", ".")
     elif not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value):
         raise ValueError("Valor inválido; use 2.850,00 ou 2850.00")
-    return format(_money(value), "f")
+    return format(_money(value, allow_zero=allow_zero), "f")
 
 
 def _day(value):
@@ -51,11 +51,58 @@ def _day(value):
     return date.fromisoformat(value)
 
 
+def _service_id(value):
+    return isinstance(value,str) and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,79}",value) is not None
+
+
+def _validate_binding(quote):
+    """Only one explicitly dated ticket or independent rail direction.
+
+    A binding identifies the researched service, not an active adoption.
+    Catalog membership and actual itinerary compatibility are separate gates.
+    """
+    binding=quote["binding"]
+    category=quote["category"]
+    if not isinstance(binding,dict) or category not in ("ticket","intercity_train"):
+        raise ValueError("Vínculo de serviço não suportado")
+    common={"conditions"}
+    if category=="ticket":
+        if (set(binding)!=common|{"destination_id","attraction_id","documented_free"}
+                or not _service_id(binding["destination_id"])
+                or not _service_id(binding["attraction_id"])
+                or quote["city_id"]!=binding["destination_id"]
+                or type(binding["documented_free"]) is not bool
+                or quote["unit"] not in ("person","couple")):
+            raise ValueError("Identifique o ingresso específico e sua unidade")
+    else:
+        if (set(binding)!=common|{"origin_id","destination_id","direction","fare_class"}
+                or not _service_id(binding["origin_id"])
+                or not _service_id(binding["destination_id"])
+                or binding["origin_id"]==binding["destination_id"]
+                or binding["direction"] not in ("outbound","inbound")
+                or binding["fare_class"] not in ("first","second")
+                or quote["city_id"]!=binding["destination_id" if binding["direction"]=="outbound" else "origin_id"]
+                or quote["unit"] not in ("person_oneway","couple")):
+            raise ValueError("Identifique uma direção ferroviária independente")
+    conditions=binding["conditions"]
+    if not isinstance(conditions,str) or not 1<=len(conditions.strip())<=700:
+        raise ValueError("Informe condições materiais do serviço")
+    if not quote["source_url"]:
+        raise ValueError("Cotação vinculada exige fonte")
+    if (quote["travelers"]!=2 or quote["quantity"]!=(1 if quote["unit"]=="couple" else 2)
+            or not quote["start_date"] or quote["start_date"]!=quote["end_date"]):
+        raise ValueError("Informe ocorrência de um dia e unidades para dois viajantes")
+    free=category=="ticket" and binding["documented_free"]
+    amount=_money(quote["amount"],allow_zero=free)
+    if free and amount!=0:
+        raise ValueError("Gratuidade documentada exige valor zero")
+
+
 def validate_quote(quote:dict)->dict:
     required={"id","plan_id","name","category","city_id","amount","currency","unit",
               "quantity","travelers","start_date","end_date","source_url",
               "researched_at","notes","favorite"}
-    if not isinstance(quote,dict) or set(quote)!=required:
+    if not isinstance(quote,dict) or not required<=set(quote) or set(quote)-required-{"binding","binding_revision"}:
         raise ValueError("Formato da cotação inválido")
     try:
         ident=UUID(quote["id"])
@@ -73,13 +120,14 @@ def validate_quote(quote:dict)->dict:
     if city is not None and (not isinstance(city,str) or len(city)>80 or
                             not city.replace("_","").replace("-","").isalnum()):
         raise ValueError("Cidade inválida")
-    _money(quote["amount"])
+    if "binding" not in quote:
+        _money(quote["amount"])
     if type(quote["quantity"]) is not int or not 1<=quote["quantity"]<=120:
         raise ValueError("Quantidade inválida")
     if type(quote["travelers"]) is not int or not 1<=quote["travelers"]<=10:
         raise ValueError("Viajantes inválidos")
     start,end=_day(quote["start_date"]),_day(quote["end_date"])
-    if (start is None)!=(end is None) or (start and end<=start):
+    if (start is None)!=(end is None) or (start and (end<start or (end==start and "binding" not in quote))):
         raise ValueError("Período inválido; fim deve ser posterior ao início")
     if (quote["category"]=="housing" and quote["unit"]=="stay" and start is None):
         raise ValueError("Estadia completa exige período")
@@ -94,6 +142,16 @@ def validate_quote(quote:dict)->dict:
         raise ValueError("Observações inválidas")
     if type(quote["favorite"]) is not bool:
         raise ValueError("Favorito inválido")
+    if "binding" in quote:
+        _validate_binding(quote)
+        try:
+            revision=quote["binding_revision"]
+            if str(UUID(revision))!=revision:
+                raise ValueError()
+        except (KeyError,ValueError,AttributeError,TypeError) as exc:
+            raise ValueError("Revisão do vínculo inválida") from exc
+    elif "binding_revision" in quote:
+        raise ValueError("Revisão sem vínculo")
     return deepcopy(quote)
 
 
@@ -101,12 +159,15 @@ def new_quote(plan_id:str,name:str,category:str,amount:str,currency:str,unit:str
               *,city_id:str|None=None,quantity:int=1,travelers:int=2,
               start_date:str|None=None,end_date:str|None=None,
               source_url:str|None=None,notes:str="",favorite:bool=False,
-              researched_at:str|None=None)->dict:
+              researched_at:str|None=None,binding:dict|None=None)->dict:
     raw={"id":str(uuid4()),"plan_id":plan_id,"name":name,"category":category,
          "city_id":city_id,"amount":amount,"currency":currency,"unit":unit,
          "quantity":quantity,"travelers":travelers,"start_date":start_date,
          "end_date":end_date,"source_url":source_url,"researched_at":researched_at or date.today().isoformat(),
          "notes":notes,"favorite":favorite}
+    if binding is not None:
+        raw["binding"]=binding
+        raw["binding_revision"]=str(uuid4())
     return validate_quote(raw)
 
 
@@ -144,16 +205,32 @@ def decode_collection(raw:bytes)->dict:
         raise ValueError("JSON de cotações inválido") from exc
 
 
+def _binding_material(quote):
+    """Only structured commercial fields affect the private quote revision."""
+    if "binding" not in quote:
+        return None
+    keys=("plan_id","category","city_id","currency","unit","quantity","travelers",
+          "start_date","end_date","source_url","researched_at","binding")
+    return tuple(quote[k] for k in keys)+(_money(quote["amount"],allow_zero=True),)
+
+
 def upsert_quote(collection:dict,quote:dict)->dict:
     data=validate_collection(collection)
     quote=validate_quote(quote)
     idx=next((i for i,q in enumerate(data["quotes"]) if q["id"]==quote["id"]),None)
     if idx is None:
         if len(data["quotes"])>=LIMIT:raise ValueError("Limite atingido")
+        if "binding" in quote:
+            quote["binding_revision"]=str(uuid4())
         data["quotes"].append(quote)
     else:
         if data["quotes"][idx]["plan_id"]!=quote["plan_id"]:
             raise ValueError("Não transferir cotação entre planos")
+        old=data["quotes"][idx]
+        if "binding" in quote:
+            quote["binding_revision"]=(old["binding_revision"]
+                if _binding_material(old)==_binding_material(quote)
+                else str(uuid4()))
         data["quotes"][idx]=quote
     data["revision"]+=1
     return data
@@ -182,14 +259,90 @@ def comparable_quotes(a:dict,b:dict)->bool:
         except ValueError:
             return False
         return True
-    return a["city_id"]==b["city_id"]
+    # Contextual legacy records remain incomparable. Only exact explicit
+    # service identity and commercial conditions permit arithmetic.
+    return "binding" in a and "binding" in b and a["binding"]==b["binding"]
 
 
 def quote_difference(a:dict,b:dict)->Decimal|None:
     if not comparable_quotes(a,b):return None
     if a["category"]=="housing":
         return (housing_quote_amount(b)-housing_quote_amount(a)).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
-    return (_money(b["amount"])-_money(a["amount"]))*a["quantity"]
+    return ((_money(b["amount"],allow_zero=True)-_money(a["amount"],allow_zero=True))*a["quantity"]).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
+
+
+def independent_dated_occurrence(plan,dest,day,groups=None):
+    """Reuse the producer's calendar basket; adjacent different cities may share travel."""
+    from rec08_economic_comparison_model import comparison_basket
+    from financial_adoption_model import group_signature
+    visit=comparison_basket([dest],plan)["visits"][0]
+    return (visit["kind"]=="dated_day" and visit["dates"]==[day]
+            and group_signature(plan,dest,groups) is None)
+
+
+def bound_occurrence(quote, plan, catalog, groups=None):
+    """Resolve only unambiguous, explicitly dated canonical occurrences.
+
+    Return a stable service slot and its material scope. A research binding
+    alone does not prove selection, date, group coverage or current adoption.
+    The first producer integration is limited to the European stay, independent
+    day outings, and native EUR/CHF; other research remains contextual.
+    """
+    q=validate_quote(quote)
+    if q["plan_id"]!=plan["plan_id"] or "binding" not in q:
+        raise ValueError("Pesquisa sem vínculo com este roteiro")
+    if q["currency"] not in ("EUR","CHF"):
+        raise ValueError("Moeda ainda não suportada na projeção vinculada")
+    from itinerary_flow_model import selected_rows_for_stage, FRANCE_STAGE
+    from destination_identity import outing_destination_id
+    b=q["binding"]
+    direction=b.get("direction")
+    dest=b["origin_id"] if direction=="inbound" else b["destination_id"]
+    if outing_destination_id(dest)!=dest:
+        raise ValueError("Utilize a identidade canônica do destino")
+    row=next((r for r in selected_rows_for_stage(plan,catalog,FRANCE_STAGE)
+              if r["id"]==dest),None)
+    day=q["start_date"]
+    if row is None or row["exact_dates"]!=[day] or not independent_dated_occurrence(plan,dest,day,groups):
+        raise ValueError("Ocorrência independente, única e datada não encontrada no roteiro")
+    base=outing_destination_id(plan["base_city"])
+    if q["category"]=="ticket":
+        aid=b["attraction_id"]
+        if aid not in row["attractions"]:
+            raise ValueError("Experiência não selecionada")
+        from ux62_supplemental_outings import supplemental_attractions
+        item=next((a for a in (*catalog["attractions"],*supplemental_attractions())
+                   if a["id"]==aid),None)
+        if item is None or outing_destination_id(item["destination_id"])!=dest:
+            raise ValueError("Experiência fora do destino")
+        if item["ticket"]["status"]=="not_applicable":
+            raise ValueError("Ingresso não aplicável à experiência selecionada")
+        slot=("ticket",dest,aid)
+    else:
+        pair=(base,dest) if direction=="outbound" else (dest,base)
+        if base==dest or pair!=(b["origin_id"],b["destination_id"]):
+            raise ValueError("Trecho incompatível com a base e o sentido selecionados")
+        # Existing ordinary independent fare producer has no first-class
+        # eligibility contract. Keep those quotes as research for now.
+        if b["fare_class"]!="second":
+            raise ValueError("Classe ainda não suportada para adoção")
+        slot=("rail",dest,direction)
+    return {"slot":slot,"scope":(plan["plan_id"],base,day,slot)}
+
+
+def reviewed_bound_quote(collection, plan, catalog, quote_id, revision, groups=None):
+    """Pure admission gate. The caller must supply a current authoritative read.
+
+    No collection (or a different revision) means no active private price.
+    This does not assert that an arbitrary caller's cache is authoritative.
+    """
+    if collection is None:
+        raise ValueError("Coleção privada indisponível; reconfirme a pesquisa")
+    data=validate_collection(collection)
+    q=next((q for q in data["quotes"] if q["id"]==quote_id),None)
+    if q is None or q.get("binding_revision")!=revision or not revision:
+        raise ValueError("Cotação removida ou alterada; revise a escolha")
+    return q,bound_occurrence(q,plan,catalog,groups)
 
 
 def housing_quote_amount(quote, *, charged_months=None):

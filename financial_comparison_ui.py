@@ -45,7 +45,8 @@ def _render_alternative_range_and_target(report):
             st.caption("Diferença da faixa hipotética para a meta: " + _delta(low) + " a " + _delta(high) + ".")
 
 
-def render_financial_comparison(current, alternative, *, primary_summary=False, details_container=None):
+def render_financial_comparison(current, alternative, *, primary_summary=False, details_container=None,
+                                audit_container=None, priority_action=None):
     st.markdown("### Roteiro atual × alternativa")
     if not primary_summary:
         st.caption("Dois adultos · o roteiro salvo não é alterado pela simulação.")
@@ -74,11 +75,15 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
                            ". Não é custo final.")
                 _render_outing_context(alternative)
                 _render_alternative_range_and_target(alternative)
-            st.markdown("#### Prioridades da alternativa simulada")
-            st.caption("Somente a alternativa está disponível para esta análise; não há delta comparativo.")
-            render_financial_priorities(alternative_view["priorities"])
-        st.button("Consultar cotações", key="fin05c_open_quotes",
-                  on_click=open_alternative_quotes, args=(st.session_state,))
+        from contextlib import nullcontext
+        with details_container if details_container is not None else nullcontext():
+            if alternative_view is not None:
+                st.markdown("#### Prioridades da alternativa simulada")
+                st.caption("Somente a alternativa está disponível para esta análise; não há delta comparativo.")
+                render_financial_priorities(alternative_view["priorities"], compact=primary_summary,
+                                            on_priority=priority_action,context="alternative")
+            st.button("Consultar cotações", key="fin05c_open_quotes",
+                      on_click=open_alternative_quotes, args=(st.session_state,))
         return
     options = base_options(include_candidates=True)
     incomplete = any(
@@ -123,16 +128,19 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
     _render_alternative_range_and_target(alternative)
     from contextlib import nullcontext
     with details_container if details_container is not None else nullcontext():
-        with st.expander("Escopo, câmbio e fontes dos dois roteiros"):
-            for label, report in (("Roteiro atual",current),("Alternativa simulada",alternative)):
-                st.markdown("**"+label+" · "+hypothetical_city_name(report["base_id"],options)+"**")
-                st.caption(f'{len(report["destination_ids"])} destinos europeus selecionados.')
-                st.caption(f'Câmbio dos passeios: R$ {report["fx_eur"]:g}/€ · R$ {report["fx_chf"]:g}/CHF')
-                st.caption(str(report["reference_source"])+" · "+str(report["reference_label"]))
         st.markdown("#### Prioridades da alternativa simulada")
-        render_financial_priorities(view["alternative"]["priorities"])
+        render_financial_priorities(view["alternative"]["priorities"], compact=primary_summary,
+                                    on_priority=priority_action,context="alternative")
         st.button("Consultar cotações", key="fin05c_open_quotes",
                   on_click=open_alternative_quotes, args=(st.session_state,))
+    audit = audit_container if audit_container is not None else st.expander("Detalhes da comparação financeira")
+    with audit:
+        st.markdown("#### Escopo, câmbio e fontes dos dois roteiros")
+        for label, report in (("Roteiro atual",current),("Alternativa simulada",alternative)):
+            st.markdown("**"+label+" · "+hypothetical_city_name(report["base_id"],options)+"**")
+            st.caption(f'{len(report["destination_ids"])} destinos europeus selecionados.')
+            st.caption(f'Câmbio dos passeios: R$ {report["fx_eur"]:g}/€ · R$ {report["fx_chf"]:g}/CHF')
+            st.caption(str(report["reference_source"])+" · "+str(report["reference_label"]))
         st.markdown("#### O que explica a diferença nas despesas?")
         changed = sorted((row for row in view["rows"] if row["key"] not in ("reserve", "reconciliation")
                           and row["delta_brl"] is not None and row["delta_brl"] != 0),

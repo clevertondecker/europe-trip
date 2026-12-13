@@ -65,7 +65,7 @@ def apply_pending_restore(catalog:dict)->None:
                 draft["base_revision"]=plan["revision"]
             review_calendar_change(plan,draft,catalog)
         from financial_adoption_archive import restore_financial_records, publish_restored
-        restored_finances=restore_financial_records(pending["archive"]["financial_adoptions"],plan)
+        restored_finances=restore_financial_records(pending["archive"]["financial_adoptions"],plan,local_backup=True)
         state["advisor_plan"]=plan
         state["advisor_saved_snapshot"]=None
         state["advisor_github_sha"]=None

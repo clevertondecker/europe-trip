@@ -29,11 +29,14 @@ def outing_amount_label(report):
     return money_brl(report["known_outings_brl"]) + " em referências parciais"
 
 
+_UNREAD_QUOTES=object()
+
+
 def render_route_budget(data, source_live, plan, *, context="summary", result=None,
                         composition=None, manual_outing_delta=0, catalog_excess=0,
                         eur_fx=6.3, chf_fx=7.1, target=None, details_container=None,
                         summary_in_comparison=False, use_adopted_fares=True, use_researched_outings=False,
-                        grounded=False):
+                        grounded=False, open_simulation_outings=False, private_quote_collection=_UNREAD_QUOTES):
     dashboard = context == "dashboard"
     use_researched_outings=use_researched_outings or grounded
     if not summary_in_comparison and not dashboard:
@@ -44,12 +47,15 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             st.caption("Roteiro atual · dois adultos · a meta não limita o cálculo.")
     from financial_adoption_model import decisions, remove_adoption, LABELS
     adopted = decisions(st.session_state, plan) if result is None or use_adopted_fares else {}
+    if private_quote_collection is _UNREAD_QUOTES:
+        from quote_research_ui import projection_quote_collection
+        private_quote_collection=projection_quote_collection(adopted) if use_researched_outings else None
     core_adopted = {k: v for k, v in adopted.items() if k in LABELS} if result is None else {}
     def render_recovery_controls():
         """Allow explicit removal even if projection/grouping fails."""
-        if not core_adopted and not adopted.get("fares"):
+        if not core_adopted and not adopted.get("fares") and not adopted.get("private_quotes"):
             return
-        from financial_adoption_model import remove_fare
+        from financial_adoption_model import remove_fare, remove_private_quote_adoption
         with st.expander("Hipóteses adotadas no orçamento atual", expanded=dashboard):
             st.caption("Decisões independentes das simulações. Não são reservas. Use o salvamento privado para recuperá-las em outra sessão.")
             if dashboard:
@@ -62,6 +68,12 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 for dest in sorted(adopted.get("fares",{})):
                     st.button("Remover referência de "+dest, key="fin06b2_recovery_fare_"+dest,
                               on_click=remove_fare, args=(st.session_state,plan,dest))
+            if result is None:
+                for pointer in adopted.get("private_quotes",[]):
+                    quote_id=pointer["quote_id"]
+                    _,dest,service=pointer["scope"][3]
+                    st.button(f"Remover adoção de {dest} · {service}",key="fin12_quote_recovery_"+context+"_"+quote_id,
+                              on_click=remove_private_quote_adoption,args=(st.session_state,plan,quote_id))
     if not dashboard and core_adopted:
         render_recovery_controls()
     try:
@@ -69,7 +81,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             data, source_live, plan, result=result, composition=composition,
             manual_outing_delta=manual_outing_delta, catalog_excess=catalog_excess,
             eur_fx=eur_fx, chf_fx=chf_fx, target=target, adoptions=adopted, groups=st.session_state.get("ux48_weekend_groups"),
-            use_researched_outings=use_researched_outings,
+            use_researched_outings=use_researched_outings,private_quote_collection=private_quote_collection,
             use_researched_italy=grounded and result is None,use_researched_stay=grounded and result is None)
         report = route_budget_projection(plan, basis, **kwargs)
     except ValueError as exc:
@@ -219,10 +231,32 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     if not dashboard and base_country(plan["base_city"]) != "França":
         st.warning("Base fora da França: provisões herdadas de moradia, alimentação e transporte não são preços locais confirmados.")
     from financial_quote_handoff import plan_scope
-    open_outings = dashboard and st.session_state.get("fin06b1_outings_open")==plan_scope(plan,st.session_state.get("rec03a_identity"))
+    open_outings = ((dashboard and st.session_state.get("fin06b1_outings_open")==plan_scope(plan,st.session_state.get("rec03a_identity")))
+                    or (context=="simulation" and open_simulation_outings))
+    can_add_range = bool(report["destination_ids"] and report["pending"])
+    if report["removed_manual_outing_delta_brl"]:
+        guidance = (
+            "Se ainda necessário, informe somente a parcela não coberta na faixa adicional abaixo."
+            if can_add_range else
+            "O ajuste pertence à simulação da referência histórica. Selecione destinos com despesas pendentes para utilizar a hipótese adicional do roteiro.")
+        st.warning("O ajuste manual anterior de passeios (" +
+                   money_brl(report["removed_manual_outing_delta_brl"]) +
+                   ") não foi transferido automaticamente. " + guidance)
     with (details_container if details_container is not None else nullcontext()):
         if dashboard:
             render_orphans()
+        if report.get("private_quote_status"):
+            from financial_adoption_model import remove_private_quote_adoption
+            with st.expander("Cotações vinculadas ao roteiro"):
+                for pointer in adopted.get("private_quotes",[]):
+                    quote_id=pointer["quote_id"]
+                    _,dest,service=pointer["scope"][3]
+                    status=report["private_quote_status"].get(quote_id,{})
+                    st.caption(f'{dest} · {service}: '+("Adotada e considerada" if status.get("state")=="adopted" else
+                               "A revisar; preço anterior não utilizado"))
+                    if result is None:
+                        st.button(f"Remover adoção de {dest} · {service}",key="fin12_quote_remove_"+context+"_"+quote_id,
+                                  on_click=remove_private_quote_adoption,args=(st.session_state,plan,quote_id))
         if dashboard and core_adopted:
             with st.expander("Hipóteses adotadas no orçamento atual"):
                 st.caption("Decisões independentes das simulações. Não são reservas. Use o salvamento privado para recuperá-las.")
@@ -266,15 +300,6 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 st.caption("Caução desconhecida e fora do subtotal.")
             else:
                 st.caption("Caução conhecida, fora do subtotal: " + money_brl(report["deposit_brl"]) + ".")
-        can_add_range = bool(report["destination_ids"] and report["pending"])
-        if report["removed_manual_outing_delta_brl"]:
-            guidance = (
-                "Se ainda necessário, informe somente a parcela não coberta na faixa adicional abaixo."
-                if can_add_range else
-                "O ajuste pertence à simulação da referência histórica. Selecione destinos com despesas pendentes para utilizar a hipótese adicional do roteiro.")
-            st.warning("O ajuste manual anterior de passeios (" +
-                       money_brl(report["removed_manual_outing_delta_brl"]) +
-                       ") não foi transferido automaticamente. " + guidance)
         with st.expander("Origem, substituição e referências dos passeios",expanded=open_outings):
             st.caption("Rubrica de passeios retirada integralmente: " + money_brl(report["removed_outing_amount_brl"]) +
                        " · provisão proporcional de partida: " + money_brl(report["inherited_outing_provision_brl"]) +

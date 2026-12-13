@@ -97,8 +97,10 @@ def capture(browser,url,output,scenario,profile):
             close_mobile_sidebar(page)
             target.evaluate("(el) => el.scrollIntoView({block:'center',inline:'nearest'})")
             page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
-            prefix="ux142" if label.startswith("ux142-") else "ux141"
-            label=label.removeprefix("ux142-")
+            prefix=("ux144" if label.startswith("ux144-") else
+                    "ux143" if label.startswith("ux143-") else
+                    "ux142" if label.startswith("ux142-") else "ux141")
+            label=label.removeprefix(prefix+"-")
             name=f"screens/{scenario.id}/{prefix}-{label}.png"
             page.screenshot(path=output/name,animations="disabled",caret="hide")
             row.setdefault(prefix+"_evidence",{})[label]=name

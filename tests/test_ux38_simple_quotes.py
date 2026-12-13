@@ -6,7 +6,7 @@ from decimal import Decimal
 from unittest.mock import Mock
 
 from quote_research_model import (
-    new_quote,empty_collection,upsert_quote,remove_quote,
+    new_quote,validate_quote,empty_collection,upsert_quote,remove_quote,
     encode_collection,decode_collection,comparable_quotes,quote_difference,
     housing_budget_whatif,cloud_load,cloud_save,normalize_input_amount
 )
@@ -57,6 +57,13 @@ class QuoteResearchTests(unittest.TestCase):
         self.assertEqual(quote_difference(a,self.quote(city_id="strasbourg",amount="3100")),Decimal("250"))
         self.assertIsNone(quote_difference(a,self.quote(city_id=None)))
         self.assertIsNone(quote_difference(self.quote(category="ticket"),self.quote(category="ticket",city_id="strasbourg")))
+        # Same city/period/unit is not sufficient to identify the service.
+        for category in ("ticket","intercity_train","flight","local_transport","outing"):
+            a=self.quote(category=category,name="Serviço A")
+            b=self.quote(category=category,name="Serviço B",amount="3100")
+            self.assertFalse(comparable_quotes(a,b))
+            self.assertIsNone(quote_difference(a,b))
+            self.assertEqual(validate_quote(a),a)
 
     def test_housing_replaces_not_adds_allowance(self):
         quote=self.quote(amount="2850.00")

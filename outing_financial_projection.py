@@ -279,6 +279,57 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
     return overrides,supplements,decisions
 
 
+def apply_reviewed_private_quotes(plan,catalog,groups,collection,choices,overrides,
+                                  supplements,decisions,shared_destinations):
+    """Replace existing producer inputs for explicitly reviewed private quotes.
+
+    This is a pure projection boundary, not persistent adoption or a cloud read.
+    Reject stale/ambiguous choices rather than silently calculating a different
+    candidate. The original public references remain available for comparison.
+    """
+    from copy import deepcopy
+    from quote_research_model import reviewed_bound_quote
+    from decimal import Decimal
+    overrides,supplements,decisions=deepcopy((overrides,supplements,decisions))
+    seen=set()
+    for quote_id,revision in choices:
+        q,occurrence=reviewed_bound_quote(collection,plan,catalog,quote_id,revision,groups)
+        slot=occurrence["slot"]
+        kind,dest,service=slot
+        if slot in seen or dest in shared_destinations or dest not in decisions:
+            raise ValueError("Ocorrência duplicada ou fora da projeção independente")
+        seen.add(slot)
+        detail=decisions[dest]
+        if detail["grouping_unresolved"] or detail["dates_incompatible"]:
+            raise ValueError("Ocorrência incompatível com a projeção")
+        supp=supplements[dest]
+        if kind=="ticket":
+            supp.setdefault("private_tickets",{})[service]=q
+            supp["tickets"].pop(service,None)
+            detail["included_supplement_ids"]=tuple(supp["tickets"])
+            supp["pending"]=[p for p in supp["pending"]
+                             if p!="Ingressos complementares concorrentes: "+service]
+        else:
+            if detail["direction_days"][service]!=q["start_date"]:
+                raise ValueError("Data do trecho divergente")
+            reason="Cotação privada escolhida para esta projeção; não é reserva."
+            previous_reason=detail["direction_reasons"][service]
+            overrides[dest][service]={"currency":q["currency"],
+                "couple_amount":str(Decimal(q["amount"])*q["quantity"]),
+                "source_url":q["source_url"],"checked_at":q["researched_at"],
+                "observed_date":q["start_date"],"decision_origin":"adopted",
+                "selection_reason":reason,"basis":"private_quote",
+                "conditions":q["binding"]["conditions"],"quote_id":q["id"],
+                "binding_revision":q["binding_revision"]}
+            detail["direction_reasons"][service]=reason
+            detail["direction_origins"][service]="adopted"
+            for ref in detail["regular_direction_context"]:
+                if ref["direction"]==service:
+                    ref["included_in_budget"]=False
+            supp["pending"]=[p for p in supp["pending"] if p!=service+": "+previous_reason]
+    return overrides,supplements,decisions
+
+
 def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_records=None,active_fares=None,lookup=None):
     """Selections only: shared occurrences belong to the UX48 group.
 
@@ -459,7 +510,7 @@ def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_r
                         and (old[5] is None or
                              (len(old[5])==5 and list(old[5][0])==[dest] and
                               old[5][1]==plan["base_city"] and old[5][4]==0)))
-                    if choice is not None and (single_compatible or independent_compatible):
+                    if not saved.get("invalidated") and choice is not None and (single_compatible or independent_compatible):
                         for ref in (direction or {}).get("references",[]):
                             if (ref.get("currency")=="EUR" and
                                     {k:v for k,v in ref.items() if k not in

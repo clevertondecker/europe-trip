@@ -467,9 +467,16 @@ def planning_reserve_summary(report,plan):
     if explicit is not None:
         explicit["cash_with_known_deposit_brl"]=tuple(v+deposit for v in explicit["recommended_brl"]) if deposit is not None else None
         explicit["below_historical_provision"]=explicit["additional_brl"][0]<pending_outings
-    if report.get("pending") or not report.get("destination_ids"):
+    if not report.get("destination_ids"):
+        outing_provision_kind="future_choices"
+        issues.append("Passeios: cesta vazia; verba histórica residual para futuras escolhas, "
+                      "não despesa de passeios selecionados.")
+    elif report.get("pending"):
+        outing_provision_kind="unpriced_selected"
         issues.append("Passeios: complemento da provisão histórica, não preço dos trechos pendentes. "
                       "Mesmo quando o complemento é zero, os custos sem preço continuam desconhecidos.")
+    else:
+        outing_provision_kind="none"
     issues.append("Câmbio: stress parcial das despesas automáticas com moeda demonstrável; "
                   "não inclui reajustes de faixas, reservas, decisões adotadas, cauções ou preços desconhecidos. "
                   "Passagens, pernoites e última milha ainda podem elevar o total.")
@@ -479,6 +486,7 @@ def planning_reserve_summary(report,plan):
             "recommended_brl":recommended,"deposit_brl":deposit,
             "cash_with_known_deposit_brl":recommended+money_delta(deposit) if deposit is not None else None,
             "pending_outings_provision_brl":pending_outings,"general_reserve_brl":general_reserve,
+            "outing_provision_kind":outing_provision_kind,
             "italy_margin_remaining_brl":italy_remaining,"italy_margin_in_ledger_brl":italy_margin,
             "housing_upside_brl":housing_up,"italy_upside_brl":italy_up,"outing_hotel_upside_brl":hotel_up,
             "outing_hotel_downside_brl":hotel_down,"explicit_outing_alternative":explicit,

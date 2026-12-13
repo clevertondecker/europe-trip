@@ -153,10 +153,12 @@ def verify_centered_simulation_editor(page):
     }""")
     if not (d and c and r and outer):
         raise AssertionError("UX139 missing decision geometry")
-    if not (r["y"]>=c["y"]+c["height"]-2
+    candidate=main.get_by_test_id("stExpander").locator("summary").filter(has_text="Cidade-base e duração").count()>0
+    ordered=(c["y"]>=r["y"]+r["height"]-2) if candidate else (r["y"]>=c["y"]+c["height"]-2)
+    if not (ordered
             and abs(r["x"]-c["x"])<4 and abs(r["width"]-c["width"])<4
             and abs(c["x"]-d["x"])<4 and abs(c["width"]-d["width"])<4):
-        raise AssertionError(f"UX139 editor and result must stack at equal width: {c}, {r}")
+        raise AssertionError(f"UX145 result must precede equal-width editor: {c}, {r}")
     expected_width=min(1040,outer["width"])
     if abs(d["width"]-expected_width)>4 or abs(d["x"]+d["width"]/2-outer["x"]-outer["width"]/2)>6:
         raise AssertionError(f"UX139 editor must be centered and use available width: {d}, {outer}")
@@ -176,7 +178,7 @@ def financial_stage_tab(page, label):
     return tab
 
 
-def verify_italy_simulation_edit(page, *, on_disclosure=None):
+def verify_italy_simulation_edit(page, *, on_disclosure=None, require_food=False):
     """Exercise the real expanded Italy editor without adopting the official budget."""
     main=page.get_by_test_id("stMain")
     section=main.locator(".st-key-ux137f_controls .st-key-ux137f_italy_expense")
@@ -215,22 +217,50 @@ def verify_italy_simulation_edit(page, *, on_disclosure=None):
     if not (d and e and d["y"]+d["height"]<=e["y"]+2):
         raise AssertionError("UX141 distribution must precede hypothesis editor")
     detail=rows.first
-    expect(detail.locator("summary")).to_be_visible()
+    expect(detail.locator(":scope > summary")).to_be_visible()
     if detail.get_attribute("open") is not None:
-        detail.locator("summary").click()
+        detail.locator(":scope > summary").click()
     expect(detail).not_to_have_attribute("open","")
-    before_rows=rows.locator("summary").all_inner_texts()
+    before_rows=rows.locator(":scope > summary").all_inner_texts()
     if on_disclosure:
-        on_disclosure("collapsed",detail.locator("summary"))
-    detail.locator("summary").click()
+        on_disclosure("collapsed",detail.locator(":scope > summary"))
+    detail.locator(":scope > summary").click()
     expect(detail).to_have_attribute("open","")
     expect(detail.locator(":scope > div")).to_be_visible()
     if distribution.evaluate("el => el.scrollWidth-el.clientWidth")>2:
         raise AssertionError("UX141 expanded expense detail overflows")
     if on_disclosure:
-        on_disclosure("expanded",detail.locator("summary"))
-    detail.locator("summary").click()
+        on_disclosure("expanded",detail.locator(":scope > summary"))
+    detail.locator(":scope > summary").click()
     expect(detail).not_to_have_attribute("open","")
+    if require_food:
+        # The handoff fixture has canonical positive food parcels.
+        food=rows.filter(has=page.locator("summary").filter(has_text="Alimentação e bebidas"))
+        expect(food).to_have_count(1)
+        expect(food).not_to_have_attribute("open","")
+        food.locator(":scope > summary").click()
+        expect(food).to_have_attribute("open","")
+        parcels=food.locator(".ux144-food-parts")
+        expect(parcels).to_have_count(1)
+        expect(parcels.get_by_text("Almoço",exact=True)).to_be_visible()
+        expect(parcels.get_by_text("Jantar",exact=True)).to_be_visible()
+        evidence=food.locator("details.ux143-evidence")
+        expect(evidence).to_have_count(1)
+        expect(evidence).not_to_have_attribute("open","")
+        if distribution.evaluate("el => el.scrollWidth-el.clientWidth")>2:
+            raise AssertionError("UX144 food disclosure overflows")
+        if on_disclosure:
+            on_disclosure("ux144-food-expanded",food.locator(":scope > summary"))
+        evidence.locator(":scope > summary").click()
+        expect(evidence).to_have_attribute("open","")
+        expect(evidence.get_by_text("Fonte interna:",exact=False).first).to_be_visible()
+        if on_disclosure:
+            on_disclosure("ux144-food-evidence",evidence.locator(":scope > summary"))
+        evidence.locator(":scope > summary").click()
+        expect(evidence).not_to_have_attribute("open","")
+        food.locator(":scope > summary").click()
+        expect(food).not_to_have_attribute("open","")
+        expect(rows.locator(":scope > summary")).to_have_text(before_rows,use_inner_text=True)
     samples=section.locator("summary").filter(has_text="Referências de bilhetes e fontes (amostras, não despesas adicionais)")
     expect(samples).to_have_count(1)
     expect(samples.locator("..")).not_to_have_attribute("open","")
@@ -244,6 +274,27 @@ def verify_italy_simulation_edit(page, *, on_disclosure=None):
     metrics=comparison.get_by_test_id("stMetricValue")
     expect(metrics).to_have_count(2)
     before=metrics.all_inner_texts()
+    # Open the real research expander, without editing or applying a hypothesis.
+    research=section.locator("summary").filter(has_text="Comparar hospedagens e personalizar custos")
+    expect(research).to_have_count(1)
+    expect(research.locator("..")).not_to_have_attribute("open","")
+    research.click()
+    panel=research.locator("..")
+    expect(panel).to_have_attribute("open","")
+    expect(panel.get_by_text("Cidade para comparar hospedagens",exact=True)).to_be_visible()
+    expect(panel.get_by_text(re.compile(r"^Referências disponíveis · \d+ noite\(s\)$"))).to_be_visible()
+    table=panel.get_by_test_id("stDataFrame").filter(visible=True)
+    expect(table).to_have_count(1)
+    expect(table).to_be_visible()
+    expect(panel.get_by_text("Estadia = diária × noites, sem taxas.",exact=False)).to_be_visible()
+    if panel.evaluate("el => el.scrollWidth-el.clientWidth")>2:
+        raise AssertionError("UX143 lodging research panel overflows")
+    if on_disclosure:
+        on_disclosure("ux143-lodging-comparison",table)
+    research.click()
+    expect(panel).not_to_have_attribute("open","")
+    expect(metrics).to_have_text(before)
+    expect(rows.locator(":scope > summary")).to_have_text(before_rows,use_inner_text=True)
     preview=section.get_by_text(re.compile(r"^Subtotal parcial: .*A verba histórica permanece integralmente; faltam"))
     expect(preview).to_be_visible()
     previous=preview.inner_text()
@@ -263,7 +314,7 @@ def verify_italy_simulation_edit(page, *, on_disclosure=None):
     expect(preview).not_to_have_text(previous,timeout=30_000)
     expect(metrics).to_have_text(before)
     # Compare the same rendered-text representation as all_inner_texts().
-    expect(rows.locator("summary")).to_have_text(before_rows,use_inner_text=True)
+    expect(rows.locator(":scope > summary")).to_have_text(before_rows,use_inner_text=True)
     # A partial, unconfirmed hypothesis updates its preview, not the saved
     # itinerary or the official/alternative totals. FIN03B AppTest covers consent.
     verify_centered_simulation_editor(page)
@@ -281,21 +332,21 @@ def verify_stage_distribution(page, stage, *, custom, on_disclosure=None):
     first=details.first
     expect(first).to_be_visible()
     if first.get_attribute("open") is not None:
-        first.locator("summary").click()
+        first.locator(":scope > summary").click()
     expect(first).not_to_have_attribute("open","")
-    before=details.locator("summary").all_inner_texts()
+    before=details.locator(":scope > summary").all_inner_texts()
     if on_disclosure:
-        on_disclosure("ux142-"+key+"-collapsed",first.locator("summary"))
-    first.locator("summary").click()
+        on_disclosure("ux142-"+key+"-collapsed",first.locator(":scope > summary"))
+    first.locator(":scope > summary").click()
     expect(first).to_have_attribute("open","")
     expect(first.locator(":scope > div")).to_be_visible()
     if summary.evaluate("el => el.scrollWidth-el.clientWidth")>2:
         raise AssertionError("UX142 disclosure overflows")
     if on_disclosure:
-        on_disclosure("ux142-"+key+"-expanded",first.locator("summary"))
-    first.locator("summary").click()
+        on_disclosure("ux142-"+key+"-expanded",first.locator(":scope > summary"))
+    first.locator(":scope > summary").click()
     expect(first).not_to_have_attribute("open","")
-    expect(details.locator("summary")).to_have_text(before,use_inner_text=True)
+    expect(details.locator(":scope > summary")).to_have_text(before,use_inner_text=True)
     if key=="stay":
         expect(summary.get_by_text("Caução reembolsável fora do subtotal:",exact=False)).to_be_visible()
     else:
@@ -326,7 +377,7 @@ def verify_financial_handoffs(page, fixture, *, on_disclosure=None):
         expect(main.locator(".st-key-fin05a_dashboard")).to_be_visible()
     click("fin06b1_card_italy")
     active("Itália")
-    value=verify_italy_simulation_edit(page,on_disclosure=on_disclosure)
+    value=verify_italy_simulation_edit(page,on_disclosure=on_disclosure,require_food=True)
     click("fin05c_open_quotes")
     expect(main.locator(".st-key-fin05d_context").get_by_text("Alternativa simulada",exact=True)).to_be_visible()
     plan,_=build_fixture(fixture)
@@ -397,6 +448,16 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
         expect(tab).to_have_attribute("aria-selected","true")
         settled(page)
 
+    def open_duration():
+        summary=main.get_by_test_id("stExpander").locator("summary").filter(has_text="Cidade-base e duração")
+        if summary.count():
+            expect(summary).to_have_count(1)
+            expect(summary).to_be_visible()
+            if summary.locator("..").get_attribute("open") is None:
+                summary.click()
+            expect(summary.locator("..")).to_have_attribute("open","")
+        expect(duration).to_be_visible(timeout=30_000)
+
     def set_mode(custom):
         expect(toggle).to_be_visible(timeout=30_000)
         if toggle.is_checked()!=custom:
@@ -417,6 +478,7 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
 
         settled(page)
         select_stay()
+        open_duration()
         expect(duration).to_have_count(1,timeout=30_000)
         expect(duration).to_be_visible()
         if custom:
@@ -464,17 +526,17 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
         expect(summary.get_by_text("Valores considerados na alternativa financeira",exact=True)).to_have_count(0)
         details=summary.locator("details.ux141-expense")
         expect(details.first).to_be_visible()
-        before=details.locator("summary").all_inner_texts()
+        before=details.locator(":scope > summary").all_inner_texts()
         first=details.first
         if first.get_attribute("open") is None:
-            first.locator("summary").click()
+            first.locator(":scope > summary").click()
         expect(first).to_have_attribute("open","")
         expect(first.locator(":scope > div")).to_be_visible()
         if summary.evaluate("el => el.scrollWidth-el.clientWidth")>2:
             raise AssertionError("UX141 official details overflow")
-        first.locator("summary").click()
+        first.locator(":scope > summary").click()
         expect(first).not_to_have_attribute("open","")
-        expect(details.locator("summary")).to_have_text(before,use_inner_text=True)
+        expect(details.locator(":scope > summary")).to_have_text(before,use_inner_text=True)
         expect(toggle).not_to_be_checked()
         return
     set_mode(True)
@@ -482,6 +544,7 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     target=days+1 if days<80 else days-1
     def alter():
         select_stay()
+        open_duration()
         duration.scroll_into_view_if_needed()
         duration.press("ArrowRight" if target>days else "ArrowLeft")
         expect(main.get_by_text(re.compile(rf"^Dias de consumo: {target} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
@@ -500,9 +563,13 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     if pair(target)!=initial_current:
         raise AssertionError("Returning to the simulation changed current projection")
     expect(financial_stage_tab(page,"Temporada europeia")).to_have_attribute("aria-selected","true")
+    open_duration()
     expect(main.get_by_text(re.compile(rf"^Dias de consumo: {target} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
     checkpoint("returned")
     main.locator(".st-key-fin06b1_reset_alternative").get_by_role("button").click()
+    settled(page)
+    select_stay()
+    open_duration()
     expect(main.get_by_text(re.compile(rf"^Dias de consumo: {days} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
     if pair(days)!=initial_current:
         raise AssertionError("Reset changed the current projection")
@@ -521,7 +588,15 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     # while secondary provenance is below it, not in each summary card.
     expect(result.get_by_test_id("stMetric")).to_have_count(2)
     expect(result.get_by_text("Escopo, câmbio e fontes dos dois roteiros",exact=True)).to_have_count(0)
-    expect(main.locator(".st-key-ux137f_comparison_details").get_by_text("Escopo, câmbio e fontes dos dois roteiros",exact=True)).to_be_visible()
+    audit=main.get_by_test_id("stExpander").locator("summary").filter(has_text="Detalhes financeiros e auditoria")
+    if audit.count():
+        expect(audit).to_have_count(1)
+        if audit.locator("..").get_attribute("open") is None:
+            audit.click()
+        expect(main.locator(".st-key-ux145_comparison_audit").get_by_text("Escopo, câmbio e fontes dos dois roteiros",exact=True)).to_be_visible()
+        audit.click()
+    else:
+        expect(main.locator(".st-key-ux137f_comparison_details").get_by_text("Escopo, câmbio e fontes dos dois roteiros",exact=True)).to_be_visible()
 
 
 def verify_ux138b_highlights(page,highlights):
