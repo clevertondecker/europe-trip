@@ -89,6 +89,8 @@ def render_housing_catalog(rows, research, names, scope, window, eur_fx, chf_fx)
     from data26a_housing_evidence_model import project_housing_evidence
     from stay_financial_projection import housing_planning_summary
     evidence=project_housing_evidence(research=research)
+    st.caption(f"Câmbio das referências: R$ {eur_fx:g}/€ · R$ {chf_fx:g}/CHF. "
+               "Hipóteses manuais ou adotadas podem preservar outro câmbio.")
     summary=[]
     for city in sorted(scope):
         ref=housing_planning_summary(city,window,rows,evidence,eur_fx,chf_fx)
@@ -186,12 +188,28 @@ def render_housing_catalog(rows, research, names, scope, window, eur_fx, chf_fx)
 
 
 def render_housing_consultation(plan, base_id, window, eur_fx, chf_fx, *, custom=False):
-    """Read-only public catalog; no editor state, consent or adoption writes."""
+    """Read-only public catalog; retain only scoped presentation filters."""
     from financial_quote_handoff import open_financial_quotes
     context = "alternative" if custom else "official"
+    open_key = "ux145_housing_consult_"+context
+    compare_key = "ux145_housing_compare_"+context
+    memory_key = "ux145_housing_filters_"+context
+    scope = (st.session_state.get("rec03a_identity"), plan["plan_id"], base_id,
+             window["checkin"], window["checkout"], window["nights"], window["travelers"])
+    memory = st.session_state.get(memory_key)
+    if not isinstance(memory, dict) or memory.get("scope") != scope:
+        # Keep an explicit focus request on first entry; discard stale filters.
+        if memory is not None:
+            st.session_state.pop(open_key,None)
+            st.session_state.pop(compare_key,None)
+        memory = {"scope":scope,"open":False,"cities":[]}
+    st.session_state.setdefault(open_key,memory["open"])
     st.button("Consultar todas as cotações", key="ux145_housing_quotes_"+context,
               on_click=open_financial_quotes,args=(st.session_state,context))
-    if not st.checkbox("Comparar referências de moradia", key="ux145_housing_consult_"+context):
+    opened = st.checkbox("Comparar referências de moradia",key=open_key)
+    memory = {**memory,"open":opened}
+    st.session_state[memory_key] = memory
+    if not opened:
         return
     try:
         research, rows = load_housing_references(window, plan["plan_id"])
@@ -199,14 +217,17 @@ def render_housing_consultation(plan, base_id, window, eur_fx, chf_fx, *, custom
         if base_id not in names:
             st.info("Cidade ainda sem cadastro na pesquisa de moradia.")
             return
+        st.session_state[compare_key] = [city for city in st.session_state.get(compare_key,memory["cities"])
+                                         if city in names]
         compare = st.multiselect("Outras cidades para comparar", list(names),
-                                 format_func=lambda x: names[x], key="ux145_housing_compare_"+context)
+                                 format_func=lambda x: names[x], key=compare_key)
+        st.session_state[memory_key] = {**memory,"cities":list(compare)}
         render_housing_catalog(rows,research,names,set(compare)|{base_id},window,eur_fx,chf_fx)
     except (ValueError, KeyError, TypeError, OSError):
         st.warning("Referências indisponíveis; consulte Cotações. O orçamento não foi alterado.")
 
 
-def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision, *, disabled=False, rent_reference=None, scenario_id=None, allow_current_adoption=False, focus_housing=False):
+def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision, *, disabled=False, rent_reference=None, scenario_id=None, allow_current_adoption=False, focus_housing=False, catalog_fx=None):
     """Simulation confirmation is temporary; explicit adoption can be saved privately."""
     if disabled:
         st.session_state.pop(ACTIVE,None)
@@ -277,7 +298,8 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                                format_func=lambda x:names[x],key=ns+"compare",
                                placeholder="Selecione as cidades para comparar")
         scope=set(compare)|{base_id}
-        visible=render_housing_catalog(rows,research,names,scope,window,eur_fx,chf_fx)
+        catalog_eur, catalog_chf = catalog_fx if catalog_fx is not None else (eur_fx,chf_fx)
+        visible=render_housing_catalog(rows,research,names,scope,window,catalog_eur,catalog_chf)
         if not visible:
             st.session_state.pop(ACTIVE,None)
             return None
@@ -344,6 +366,8 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
             eur_fx=tracked(st.number_input,"Câmbio da hipótese de moradia (R$/€)",min_value=0.01,max_value=1000.,value=float(prior["eur_fx"]),step=0.05,key=ns+"review_eur")
             chf_fx=tracked(st.number_input,"Câmbio da hipótese de moradia (R$/CHF)",min_value=0.01,max_value=1000.,value=float(prior["chf_fx"]),step=0.05,key=ns+"review_chf")
             st.caption("Câmbio próprio da hipótese de moradia, independente das demais despesas.")
+        st.caption(f"Câmbio desta hipótese: R$ {eur_fx:g}/€ · R$ {chf_fx:g}/CHF. "
+                   "Pode diferir do câmbio das referências automáticas.")
         token=evidence_token({k:v for k,v in row.items() if k!="related_observations"},
                              window,[context,eur_fx,chf_fx,tax_provision,scenario_id])[:24]
         key=ns+token+"_"
