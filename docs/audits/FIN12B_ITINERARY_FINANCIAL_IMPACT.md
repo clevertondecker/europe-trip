@@ -43,3 +43,9 @@ HEAD de referência fd6d6e9: QA específica desktop/mobile/ultrawide, QA global,
 - P2: ferramenta tools/benchmark_fin12b_review.py mede cinco repetições de preparação, confirmação, rerun inalterado, troca, cancelamento, autoridade privada disponível/indisponível e retorno da fonte. Registra amostras, mediana, mínimo/máximo e ambiente no artefato existente UX135C. Baseline é a revisão canônica direta no mesmo fixture e runner (a interação FIN12B não existia na main); contagens exatas de projeções, leituras e commits são gates. Não representa latência de GCS nem do navegador. Sem novo workflow paralelo; preservar comparação UX135C e seus limiares. Resultados numéricos ainda não observados neste HEAD.
 
 As correções são localizadas no adaptador de UI, regressões e benchmark. Nenhuma alteração no motor financeiro ou módulos sob responsabilidade da UX146. Validar CI, QA, benchmark e integração conjunta antes do merge.
+
+## Fechamento do review 6322704189
+
+- P1: grupos com qualquer membro repetido em outra viagem não têm subtotal contextual inequívoco, inclusive ao consultar um membro exclusivo. A consulta devolve indisponibilidade e usa o encaminhamento existente. O resumo antes/depois só restringe o valor ao grupo quando não há sobreposição em nenhum dos relatórios. Sem cálculo paralelo ou dependência da UI da UX146.
+- Regressões para A em G1/G2, B e C exclusivos, grupo independente e delta coincidente no resumo. Aguardam execução no novo HEAD.
+- Benchmark do HEAD 601a388 (run 49173510746): medianas de preparação 169,371 ms, confirmação 164,271 ms, troca 170,218 ms, rerun 0,259 ms e cancelamento 0,051 ms; cinco repetições em fixture, não latência de rede. CI e QA visual automatizada aprovadas nesse HEAD anterior.
