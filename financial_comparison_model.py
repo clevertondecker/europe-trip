@@ -157,7 +157,8 @@ def review_itinerary_change(data, source_live, before, candidate, *, identity,
     # it does not invalidate any financial adoption by itself.
     relevant_ids={r["quote_id"] for r in records.get("private_quotes",[]) if not r.get("invalidated")}
     private_context=(None if private_quote_collection is None else
-                     [q for q in private_quote_collection["quotes"] if q["id"] in relevant_ids]) if relevant_ids else None
+                     sorted((q["id"],q.get("binding_revision")) for q in private_quote_collection["quotes"]
+                            if q["id"] in relevant_ids)) if relevant_ids else None
     payload=[identity,before,candidate,groups,prepared_groups,records,candidate_records,source_live,
              data.get("budget_scenarios"),private_context,
              eur_fx,chf_fx,current,alternative,previous_envelope,envelope]
