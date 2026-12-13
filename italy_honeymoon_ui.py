@@ -623,9 +623,19 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         st.error(preview["conflict"])
     review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot,removals,new_visits,new_activities],
                                   sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+    from itinerary_financial_review_ui import start_review,render_existing_review,commit_pending,discard_review
     if st.button("Revisar roteiro",
                  key="italy_starter_open",type="primary",width="stretch",disabled=bool(preview["conflict"])):
-        st.session_state["italy_starter_pending"]=review_token
+        try:
+            from itinerary_flow_model import adopt_italy_starter
+            start_review(key="italy_starter_confirm",signature=review_token,
+                prepare=lambda: (adopt_italy_starter(active_plan(),catalog,chosen,confirmed=True,
+                    configuration=config,remove_destinations=removals,new_visit_destinations=new_visits,
+                    new_visit_attractions=new_activities),None,None))
+            st.session_state["italy_starter_pending"]=review_token
+        except (ValueError,KeyError,TypeError,OSError) as exc:
+            st.session_state.pop("italy_starter_pending",None)
+            st.error("Não foi possível preparar a revisão: "+str(exc))
     if st.session_state.get("italy_starter_pending")==review_token:
         with st.container(border=True):
             st.markdown("**Revisar a proposta antes de incluir**")
@@ -663,13 +673,14 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                 st.caption("Referências de bilhetes conhecidas: "+_eur(before_sample["known_sample_subtotal_eur"])+
                            " → "+_eur(after_sample["known_sample_subtotal_eur"])+
                            ". Outros custos permanecem a revisar.")
+            ready=render_existing_review("italy_starter_confirm",review_token,
+                                         disabled=bool(preview["conflict"]))
             a,b=st.columns(2)
             with a:
                 if st.button("Confirmar roteiro",key="italy_starter_confirm",type="primary",
-                             disabled=bool(preview["conflict"])):
+                             disabled=bool(preview["conflict"]) or not ready):
                     try:
-                        accept_italy_starter(chosen,confirmed=True,configuration=config,
-                                             remove_destinations=removals,new_visit_destinations=new_visits,new_visit_attractions=new_activities)
+                        commit_pending("italy_starter_confirm",review_token)
                     except ValueError as exc:
                         st.error(str(exc))
                     else:
@@ -679,6 +690,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                         st.rerun()
             with b:
                 if st.button("Cancelar",key="italy_starter_cancel"):
+                    discard_review("italy_starter_confirm")
                     st.session_state.pop("italy_starter_pending",None)
                     st.rerun()
 
