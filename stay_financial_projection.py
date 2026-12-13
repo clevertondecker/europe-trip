@@ -268,7 +268,7 @@ def french_grocery_breakdown(routine,days,external_meals):
         row=options[0]
         household.append((row,D(quantity)*scale))
     full=meal*scale
-    removed=full*external/(2*days)
+    removed=full*(external/(2*days))
     return {"meal_full_eur":full,"meal_replaced_eur":removed,"meal_remaining_eur":full-removed,
             "recurring_eur":recurring*scale,"household":household,"missing_household":missing,
             "household_eur":sum((D(x["amount_eur"])*q for x,q in household),Decimal(0))}
