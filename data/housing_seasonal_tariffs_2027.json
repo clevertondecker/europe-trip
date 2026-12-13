@@ -19,7 +19,7 @@
       "cleaning_eur": 45,
       "tax_per_person_night_eur": 1.1,
       "deposit_eur": 100,
-      "limitations": "Aquecimento, serviço, limite do tributo e permanência contínua a confirmar."
+      "limitations": "A página também contém condições de 2023: aquecimento em estação fria EUR 6/noite ou 35/semana, sem vigência 2027 comprovada; não somado. Serviço, vigência do tributo por categoria e permanência contínua a confirmar. Adiantamento anunciado de EUR 100 não reembolsável no texto antigo não é caução adicional."
     },
     {
       "id": "colmar:pap-208701124",
@@ -46,7 +46,7 @@
       "cleaning_eur": 0,
       "tax_per_person_night_eur": 1.85,
       "deposit_eur": null,
-      "limitations": "Limpeza anunciada incluída; caução, aquecimento, serviço, limite do tributo e permanência a confirmar."
+      "limitations": "Limpeza e enxoval anunciados incluídos; caução, aquecimento, serviço, vigência do tributo por categoria e permanência a confirmar."
     }
   ]
 }

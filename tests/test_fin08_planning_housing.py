@@ -32,6 +32,8 @@ class Fin08PlanningTests(unittest.TestCase):
             self.assertIn("internet",g["utilities_included"])
             self.assertFalse(g["adoptable"])
             self.assertIsNone(g["confirmed_total_eur"])
+            self.assertEqual(g["cleaning_documented_count"],sum(s["cleaning_eur"] is not None for s in g["samples"]))
+            self.assertEqual(g["deposit_documented_count"],sum(s["deposit_eur"] is not None for s in g["samples"]))
             self.assertLessEqual(g["min_eur"],g["central_eur"])
             self.assertLessEqual(g["central_eur"],g["max_eur"])
             if g["unit"]=="month":
@@ -70,6 +72,15 @@ class Fin08PlanningTests(unittest.TestCase):
               "historical_rent":str(next(r["amount_brl"] for r in legacy["rows"] if r["key"]=="rent")),
               "planned_rent":str(rows["rent"]["amount_brl"]),"historical_subtotal":str(legacy["partial_total_brl"]),
               "grounded_subtotal":str(report["partial_total_brl"])})
+
+    def test_monthly_fee_context_not_added_as_expense(self):
+        estimate=researched_stay_estimate(self.plan("colmar"),6.3,7.1)
+        fees=estimate["components"]["housing_fees"]
+        self.assertIsNone(fees["amount_brl"])
+        self.assertIn("limpeza EUR 150",fees["reason"])
+        self.assertIn("caução EUR 1900",fees["reason"])
+        self.assertIn("EUR 149",fees["reason"])
+        self.assertIsNone(estimate["deposit"])
 
     def test_fin08_planning_reprices_and_preserves_manual(self):
         p=self.plan("selestat")

@@ -561,7 +561,9 @@ def planning_housing_groups(base_ids, window, rows, evidence):
             groups[(base,source["platform"],source["bedrooms"],row["unit"],included)].append(
                 {"id":row["id"],"source_url":row["source_url"],"checked_at":source.get("source_rechecked_at") or row["checked_at"],
                  "name":row["name"],"rent_eur":cost,"monthly_eur":row["amount"],
-                 "quantity":quantity,"conditions":"; ".join(row["limitations"])+" "+source["notes"]})
+                 "quantity":quantity,"cleaning_eur":row["components"].get("cleaning_fee"),
+                 "deposit_eur":row["deposit"],
+                 "conditions":"; ".join(row["limitations"])+" "+source["notes"]})
             seen.add((base,key))
     result=[]
     for (base,platform,bedrooms,unit,included),samples in groups.items():
@@ -575,6 +577,8 @@ def planning_housing_groups(base_ids, window, rows, evidence):
                        "max_eur":samples[-1]["rent_eur"],"central_samples":middle,
                        "billing_months":months if unit=="month" else None,
                        "confidence":"limited" if n<5 else "documentary_sample",
+                       "cleaning_documented_count":sum(s["cleaning_eur"] is not None for s in samples),
+                       "deposit_documented_count":sum(s["deposit_eur"] is not None for s in samples),
                        "confirmed_total_eur":None,"adoptable":False})
     return sorted(result,key=lambda g:(g["base_id"],-len(g["utilities_included"]),
                     g["bedrooms"],-g["count"],g["platform"],g["unit"],g["utilities_included"]))

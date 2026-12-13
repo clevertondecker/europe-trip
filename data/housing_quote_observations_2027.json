@@ -727,6 +727,38 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "selestat:note-boisee",
+      "base_id": "selestat",
+      "name": "Meublé de tourisme Note boisée",
+      "source_url": "https://www.selestat-haut-koenigsbourg.com/sejourner/locations-de-vacances/meuble-de-tourisme-note-boisee-selestat-222007649/",
+      "amenities": "Quarto king, cozinha equipada, banheiro, lavadora e terraço privativo. EUR 630–980/semana em baixa temporada e EUR 770–1750 em alta, sem datas/ano; limpeza e taxa à parte, caução solicitada sem valor. Turismo local L133–185. Não extrapolar para outono.",
+      "advertised_internet": "Internet não documentada na ficha consultada.",
+      "checked_at": "2026-12-12",
+      "status": "preliminary",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "colmar:sunlocation-1201175",
+      "base_id": "colmar",
+      "name": "Studio climatisé avec parking privatif",
+      "source_url": "https://www.sunlocation.com/location-vacances/1201175",
+      "amenities": "Estúdio 26 m² para dois, banheiro, lavadora, lava-louças e Wi-Fi; limpeza incluída. Mínimo observado indicativo de 2027 EUR 724/semana em média e baixa temporada na abertura da ficha (atualização 06/11/2026), não cotação de 49 noites; índice anterior EUR 699. Caução anunciada EUR 200, sem comprovação de contrato. Não é apartamento com quarto separado. L145–190,229–231.",
+      "advertised_internet": "Wi-Fi anunciado; dois postos e velocidade não demonstrados.",
+      "checked_at": "2026-12-12",
+      "status": "preliminary",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [

@@ -102,8 +102,13 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                            "Referência central (EUR)":str(g["central_eur"]),
                            "Maior (EUR)":str(g["max_eur"]) if g["count"]>=2 else None,
                            "Limitação":"Amostra única" if g["count"]==1 else "Amostra pequena" if g["count"]<5 else "Amostra documental",
+                           "Limpeza por alternativa (EUR)":"; ".join(f'{s["name"]}: '+("?" if s["cleaning_eur"] is None else str(s["cleaning_eur"])) for s in g["samples"]),
+                           "Caução por alternativa (EUR)":"; ".join(f'{s["name"]}: '+("?" if s["deposit_eur"] is None else str(s["deposit_eur"])) for s in g["samples"]),
                            "Fontes":"; ".join(s["source_url"] for s in g["samples"])}
                           for g in groups],hide_index=True,width="stretch")
+        if any(g["platform"]=="morningcroissant" for g in groups):
+            st.caption("MorningCroissant: [taxa de serviço anunciada](https://www.morningcroissant.fr/page/frais-de-service) "
+                       "entre €149 e um mês de aluguel; valor individual a confirmar. Caução não é despesa.")
         seasonal = seasonal_housing_context(scope, window, eur_fx=eur_fx, chf_fx=chf_fx)
         if seasonal:
             st.markdown("**Tarifas sazonais publicadas — cenário ilustrativo**")

@@ -17,6 +17,8 @@ DATA55_IDS = {"selestat:patisser-momo", "selestat:capucins",
 FIN07B_IDS = {"mulhouse:studapart-159328", "metz:lodgis-lpa331715540"}
 
 FIN08_IDS = {
+    "selestat:note-boisee",
+    "colmar:sunlocation-1201175",
     "colmar:haut-schwendi",
     "colmar:bas-schwendi",
     "colmar:pap-209010808",

@@ -174,7 +174,19 @@ def _planning_housing_components(planning,window,eur_fx):
                     f"Faixa de aluguel: EUR {group['min_eur']}–{group['max_eur']}. "
                     f"{conditions} Fontes: {evidence}. Preço para o casal, condições de trabalho e 2027 a validar.")
     rent["source"]="FIN08 / DATA47B / FIN02"
-    fees=_unknown("Limpeza, serviço e tributos não integralmente quantificados; não somar nem deduzir da provisão geral sem conciliação.")
+    # Each fee/deposit belongs to an alternative, not to the median as a property.
+    # No automatic fee reconciliation against the indivisible tax provision.
+    def stated(key,sample):
+        value=sample[key]
+        return "desconhecido" if value is None else f"EUR {value:g}"
+    details="; ".join(f'{s["name"]}: limpeza {stated("cleaning_eur",s)}, '
+                      f'caução {stated("deposit_eur",s)}' for s in samples)
+    platform_note=(" MorningCroissant anuncia taxa de serviço do locatário entre EUR 149 e um mês "
+                   "de aluguel, sem valor individual confirmado (https://www.morningcroissant.fr/page/frais-de-service, "
+                   "consulta 12/12/2026)." if group["platform"]=="morningcroissant" else "")
+    fees=_unknown("Limpeza, serviço e tributos não integralmente quantificados; não somar nem deduzir da provisão geral sem conciliação. "
+                  "Cauções reembolsáveis fora da despesa; nenhuma propriedade selecionada. "
+                  +details+"."+platform_note)
     utilities=(_na("Contas anunciadas incluídas na amostra; consumo excedente e condições ainda a validar.")
                if len(group["utilities_included"])==4 else
                _unknown("Contas parcialmente incluídas; custo das demais e internet efetiva a confirmar."))
