@@ -1171,6 +1171,26 @@
       "source_url": "https://eydo.fr/rayon/hygiene-beaute",
       "checked_at": "2026-12-12",
       "notes": "Faixa EUR3,21–3,99 em três lojas; usa extremo superior, data individual não visível."
+    },
+    {
+      "city": "colmar",
+      "category": "Almoço simples regular",
+      "venue": "La Fleur de Sel",
+      "unit": "tarte flambée nature, pessoa",
+      "amount_eur": 13,
+      "source_url": "https://www.lafleurdeselcolmar.fr/menu/",
+      "notes": "Carta de almoço 12–14h, dias de funcionamento a reconfirmar; preço unitário sem bebida.",
+      "checked_at": "2026-12-12"
+    },
+    {
+      "city": "metz",
+      "category": "Almoço simples regular",
+      "venue": "Brasserie ABC",
+      "unit": "salada de chèvre pané, pessoa",
+      "amount_eur": 16.9,
+      "source_url": "https://www.brasserieabc-metz.fr/menus-carte/",
+      "notes": "Grande assiette à la carte, bebida separada; não pressupor disponibilidade diária.",
+      "checked_at": "2026-12-12"
     }
   ]
 }

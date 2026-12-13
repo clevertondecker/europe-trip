@@ -44,7 +44,7 @@ def stay_financial_scope(plan):
                 and outing_destination_id(destination)!=outing_destination_id(plan["base_city"]))
     return {"base_id":plan["base_city"],"window":window,"scenario":plan["budget_scenario"],
             "days":plan["total_days"]-plan["italy_days"],"country":base_country(plan["base_city"]),
-            "away_days":away}
+            "away_days":away,"food_periods":food_period_counts(plan)}
 
 
 def _unknown(reason):
@@ -274,38 +274,61 @@ def french_grocery_breakdown(routine,days,external_meals):
 
 def _food(plan,scope,eur_fx):
     routine=routine_cost_examples()
+    counts,rates=french_food_quantities(plan)
     days=scope["days"]
-    total=routine_grocery_period_amount(days)
-    grocery=_component([_entry("fin06c1:basket",ROUTINE_BASKET_URL,
-        max(x["checked_at"] for x in routine["rows"]),"EUR","couple_period",total,1,eur_fx,
-        scope["window"],f'{routine["consumed_eur"]:.2f} EUR/7 dias, casal, {days} dias de consumo; '
-        f'compra inicial {routine["purchase_eur"]:.2f} EUR não cumulativa. {routine["scope"]}')],
-        "Cesta ilustrativa não local, cobertura parcial de consumo doméstico; higiene, bebidas e demais compras a validar.")
-    start=date.fromisoformat(scope["window"]["checkin"])
-    # Two editorial outings/week, one Saturday and one Sunday when inside
-    # the consumption window. Never treat missing Sunday as a zero meal.
-    dates=[start+timedelta(days=i) for i in range(days)
-           if (start+timedelta(days=i)).isoformat() not in scope["away_days"]]
+    external=rates["lunch"]+rates["dinner"]+rates["special"]
+    basket=french_grocery_breakdown(routine,days,external)
+    period=scope["window"]
+    detail=" / ".join(f"{k}: {n} dias" for k,n in counts.items())
+    checked=max(x["checked_at"] for x in routine["rows"])
+    domestic=[]
+    for key,label in (("meal_remaining_eur","Ingredientes de almoço/jantar não substituídos"),
+                      ("recurring_eur","Café da manhã, frutas, bebidas e itens de uso misto preservados")):
+        value=basket[key].quantize(CENT,rounding=ROUND_HALF_UP)
+        if value>0:
+            domestic.append(_entry("fin09a:basket:"+key,ROUTINE_BASKET_URL,checked,"EUR",
+                "couple_period",value,1,eur_fx,period,label+"; "+detail))
+    for row,quantity in basket["household"]:
+        domestic.append(_entry("fin09a:household:"+row["unit"],row["source_url"],row["checked_at"],
+            "EUR",row["unit"],row["amount_eur"],float(quantity),eur_fx,period,
+            row["notes"]+" · Consumo proporcional por casal; não soma compra inicial."))
+    grocery=_component(domestic,"FIN09A: cesta de supermercado e higiene/limpeza; substituição só de ingredientes "
+        f"de almoço/jantar (EUR {basket['meal_replaced_eur']:.2f}); demais itens preservados. "
+        "Amostra francesa não local, preços variáveis, consumo editorial. "+detail)
+    grocery["source"]="FIN06C1 / FIN09A"
     rows=[]
-    pending=[]
-    for weekday,label in ((5,"sat"),(6,"sun")):
-        n=sum(day.weekday()==weekday for day in dates)
-        if not n:
+    regional=routine["recurring"]
+    # Each alternative receives an equal share of the assumed consumption,
+    # not an asserted booking or probability. All prices are per person.
+    groups={
+        "lunch":[x for x in regional if x["category"]=="Almoço simples regular"],
+        "dinner":[x for x in routine["menus"] if x["city"]==plan["base_city"]],
+        "special":[x for x in regional if x["category"]=="Jantar especial"],
+        "cafe":[x for x in regional if x["category"]=="Café e doce"],
+        "dessert":[x for x in regional if x["category"]=="Sobremesa"],
+        "drink":[x for x in regional if x["category"]=="Bebida"],
+    }
+    if not groups["dinner"]:
+        groups["dinner"]=routine["menus"]
+    for key,options in groups.items():
+        if rates[key]==0:
             continue
-        options=[x for x in routine["menus"] if x["city"]==plan["base_city"] and label in x["days"]
-                 and x["status"]=="operator_menu_2026"]
-        if len(options)!=1:
-            pending.append(f'{label}: {n} refeições do casal sem referência inequívoca; alternativas: '+
-                ("; ".join(f'{x["venue"]} EUR {x["price_per_person"]}/pessoa ({x["source_url"]})' for x in options)
-                 or "sem cardápio comparável"))
-            continue
-        x=options[0]
-        rows.append(_entry(x["venue"]+":"+label,x["source_url"],x["checked_at"],"EUR",
-            "person_main_dish",x["price_per_person"],2*n,eur_fx,scope["window"],
-            x["menu"]+" · "+x["notes"]))
-    dining=_component(rows,"Hipótese editorial de duas saídas semanais (sábado/domingo); apenas pratos principais, "
-                           "bebidas e complementos pendentes; datas de passeios atribuídas excluídas, "
-                           "passeios não datados e consumo adicional a revisar. "+"; ".join(pending))
+        if not options:
+            raise ValueError("Referência de alimentação ausente: "+key)
+        quantity=float(2*rates[key]/len(options))
+        for x in options:
+            proxy=x["city"]!=plan["base_city"]
+            unit="person_main_dish" if key=="dinner" else "person_consumption"
+            rows.append(_entry("fin09a:"+key+":"+x["venue"]+":"+x.get("menu",x.get("unit","")),
+                x["source_url"],x["checked_at"],"EUR",unit,
+                x.get("price_per_person",x.get("amount_eur")),quantity,eur_fx,period,
+                x["notes"]+" · "+("Proxy regional Grand Est. " if proxy else "Referência local. ")+
+                "Frequência editorial; alternativa de preço, não reserva ou serviço confirmado nesse dia."))
+    dining=_component(rows,"FIN09A: refeições simples/especiais, bebida, sobremesa em refeição simples e café/lanche "
+        "em ocasião separada. Água da torneira presumida; menu especial já inclui sobremesa. "
+        "Frequências do casal, proxies regionais quando necessário; mantém consumo em dias de passeio; "
+        "diferencial internacional e pernoites pendentes FIN09B. "+detail)
+    dining["source"]="FIN06C1 / FIN09A"
     return grocery,dining
 
 

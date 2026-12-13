@@ -42,7 +42,7 @@ class ItalyProjectionTests(unittest.TestCase):
         rows=estimate["components"]
         self.assertEqual(rows["lodging"]["amount_brl"],12096) # 4*255 + 5*180, comfort references
         self.assertEqual(rows["lodging"]["coverage"],"partial")
-        self.assertEqual(rows["food"]["amount_brl"],10206) # (180*10-20*9)*6.3; breakfasts in both references
+        self.assertEqual(rows["food"]["amount_brl"],7730.1) # (140.7*10-20*9)*6.3
         self.assertIsNone(rows["airport_transfer"]["amount_brl"])
         self.assertEqual(rows["local_transport"]["amount_brl"],151.2)
         self.assertEqual(rows["local_transport"]["coverage"],"partial")

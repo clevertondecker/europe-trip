@@ -2357,6 +2357,79 @@
       "source_url": "https://ristorantedamassi.com/vini/",
       "checked_at": "2026-12-11",
       "note": "Carta publicada, não preço de 2027. Referências de orçamento para bebidas opcionais, não indicação de quantidade a consumir; garrafa e taças são alternativas. Versões antigas do site podem divergir."
+    },
+    {
+      "city": "naples",
+      "name": "Bella Napoli Centro",
+      "items": [
+        {
+          "name": "Pizza margherita",
+          "eur": 8,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Pizza capricciosa",
+          "eur": 12,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Água 75 cl",
+          "eur": 2,
+          "unit": "shared_bottle"
+        },
+        {
+          "name": "Coperto",
+          "eur": 2,
+          "unit": "person_cover"
+        },
+        {
+          "name": "Vinho em taça",
+          "eur": 3.5,
+          "unit": "person_drink"
+        },
+        {
+          "name": "Doce",
+          "eur": 6,
+          "unit": "person_dish"
+        }
+      ],
+      "source_url": "https://www.bellanapolicentro.it/",
+      "checked_at": "2026-12-12",
+      "note": "Menu direto, L143–155,195–202,222,241,262; não extrapolar preço de Nápoles para toda a costa."
+    },
+    {
+      "city": "maiori",
+      "name": "Moorea Food Club",
+      "items": [
+        {
+          "name": "Lasagna",
+          "eur": 15,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Ravioli",
+          "eur": 20,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Entrecôte",
+          "eur": 22,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Filetto di pesce",
+          "eur": 20,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Coperto",
+          "eur": 2,
+          "unit": "person_cover"
+        }
+      ],
+      "source_url": "https://mooreafoodclub.it/menu",
+      "checked_at": "2026-12-12",
+      "note": "Menu direto L7,54–75,98–111. Cozinha 17–22h30, quinta fechada; serve como alternativa de jantar, não almoço."
     }
   ],
   "food_profiles": [
@@ -2364,22 +2437,28 @@
       "id": "economy",
       "label": "Econômico com conforto",
       "breakfast_per_couple": 12,
-      "lunch_per_couple": 24,
-      "dinner_per_couple": 30,
-      "snacks_drinks_per_couple": 12
+      "lunch_per_couple": 32,
+      "dinner_per_couple": 42,
+      "snacks_drinks_per_couple": 10,
+      "basis_notes": {
+        "breakfast_per_couple": "Bar del Cinque: 2 × (cappuccino EUR4 + cornetto EUR2), quando não incluído.",
+        "lunch_per_couple": "Enjoy Maiori: 2 massas ao tomate EUR12 + água EUR3 + 2 coperti EUR2,50 = EUR32. Opções simples de Roma/Nápoles corroboram; não assumir piso em toda a costa.",
+        "dinner_per_couple": "Premissa: metade jantar simples EUR32 (Enjoy), metade tradicional EUR52 (Moorea 2 pratos EUR20 + 2 coperti EUR2 + EUR8 bebida compartilhada como proxy Bella Napoli), média editorial EUR42.",
+        "snacks_drinks_per_couple": "Premissa editorial: 2 espressos EUR2 + 1 sobremesa compartilhada EUR6, Bella Napoli; fora das refeições."
+      }
     },
     {
       "id": "balanced",
       "label": "Lua de mel equilibrada — confortável",
       "breakfast_per_couple": 20,
       "lunch_per_couple": 39,
-      "dinner_per_couple": 107,
+      "dinner_per_couple": 67.7,
       "snacks_drinks_per_couple": 14,
       "basis_notes": {
-        "breakfast_per_couple": "Bar del Cinque: 2 cafés da manhã italianos × €10; excluir cafés cobertos pela diária.",
-        "lunch_per_couple": "Da Massi: 2 massas × €16 + água €3 + 2 serviços × €2.",
-        "dinner_per_couple": "Da Massi: entrada compartilhada €13 + 2 peixes × €22 + 2 sobremesas × €7 + água €3 + 2 serviços × €2. + €29 de verba para bebidas à escolha do casal, referência da carta de vinhos (Montepulciano); não obrigação de consumo.",
-        "snacks_drinks_per_couple": "Da Massi: 2 cappuccinos × €3,50 + 2 refrigerantes × €3,50, fora das refeições."
+        "breakfast_per_couple": "Bar del Cinque: 2 cafés da manhã italianos EUR10, descontar cafés cobertos.",
+        "lunch_per_couple": "Da Massi 2 massas EUR16 + água EUR3 + 2 serviços EUR2 = EUR39; Enjoy Maiori EUR32–46 para massas, água e coperto. Proxy de perfil, não média municipal.",
+        "dinner_per_couple": "Preços compostos: simples EUR36 (Enjoy: 2 massas EUR12 + água EUR3 + coperto EUR5 + provisão EUR4 bebida adicional de referência Napoli); tradicional EUR67 (Enjoy: 2 peixes EUR20 + água EUR3 + coperto EUR5 + 1 sobremesa EUR7 + EUR12 bebidas, proxy de duas taças Roma arredondado); especial EUR107 (Da Massi: jantar EUR78 + vinho EUR29). Hipótese editorial separada: 30% simples, 45% tradicional, 25% especial = EUR67,70/dia. Alternativas, não cumulativas.",
+        "snacks_drinks_per_couple": "Da Massi: 2 cappuccinos EUR3,50 + 2 refrigerantes EUR3,50, fora das refeições."
       }
     },
     {
@@ -2387,13 +2466,13 @@
       "label": "Lua de mel confortável",
       "breakfast_per_couple": 22,
       "lunch_per_couple": 55,
-      "dinner_per_couple": 124,
+      "dinner_per_couple": 103,
       "snacks_drinks_per_couple": 22,
       "basis_notes": {
-        "breakfast_per_couple": "Hipótese editorial ITA03: €22/casal/dia, descontar quando incluído.",
-        "lunch_per_couple": "Hipótese editorial ITA03: €55/casal/dia.",
-        "dinner_per_couple": "Hipótese editorial ITA03 de €85 para jantar mais elaborado + €39 de verba opcional de bebidas, referência Chianti Riserva na carta Da Massi.",
-        "snacks_drinks_per_couple": "Hipótese editorial ITA03: €22/casal/dia fora das refeições."
+        "breakfast_per_couple": "Premissa editorial EUR22, entre café italiano EUR20 e americano EUR26 casal (Bar del Cinque).",
+        "lunch_per_couple": "Premissa de almoço elaborado EUR55: 2 vongole EUR19 + água EUR3 + coperto EUR5 (Enjoy) + 1 sobremesa EUR7, arredondamento prudente.",
+        "dinner_per_couple": "Premissa 25% tradicional EUR67, 50% especial EUR107, 25% menu superior EUR130 (Garum três pratos EUR100 casal + vinho EUR26 Da Massi + EUR4 água, proxy). Média EUR102,75 arredondada EUR103; não pressupõe luxo diário.",
+        "snacks_drinks_per_couple": "Premissa editorial EUR22: 2 cappuccinos e 2 refrigerantes EUR14 (Da Massi) + 1 sobremesa EUR8 (Al Mare), fora das refeições."
       }
     }
   ],
