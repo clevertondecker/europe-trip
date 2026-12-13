@@ -54,3 +54,29 @@ class TradeoffTests(unittest.TestCase):
                             for p in result["pairs"]))
         print("FIN08_TRADEOFF_PUBLIC",[(p["base_ids"],str(p["rent_difference_brl"]),p["shared_destination_ids"],
               p["omitted_destination_ids"],str(p["common_transport_difference_brl"])) for p in result["pairs"]])
+
+    def test_optional_renderer_keeps_missing_costs_visible(self):
+        from streamlit.testing.v1 import AppTest
+        from unittest.mock import patch
+        report={"nights":49,"eur_fx":6.3,"cities":{
+            "small":{"rent":{"amount_brl":Decimal("9000"),"basis":"Referência individual",
+                             "utilities_scope":"Não confirmado","sources":["https://example.com"]},
+                     "paired_destinations":["paris"],"pending_destinations":["colmar"]},
+            "large":{"rent":None,"paired_destinations":["paris"],"pending_destinations":["colmar"]}},
+            "pairs":[{"base_ids":["small","large"],"lower_rent_base":None,
+                      "rent_difference_brl":None,"break_even_extra_transport_brl":None,
+                      "shared_destination_ids":["paris"],"omitted_destination_ids":["colmar"],
+                      "common_transport_difference_brl":(Decimal("126"),Decimal("252")),
+                      "partial_difference_brl":None}]}
+        app=AppTest.from_string("""
+from rec08_economic_comparison_ui import render_rent_transport_tradeoff
+render_rent_transport_tradeoff({"base_ids":["small","large"],"cities":{
+    "small":{"name":"Menor"},"large":{"name":"Maior"}}},{"paris":"Paris","colmar":"Colmar"})
+""")
+        with patch("fin08_base_tradeoff_model.load_rent_transport_comparison",return_value=report):
+            app.run()
+            app.checkbox(key="fin08_rent_transport_tradeoff").check().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertIn("A pesquisar",list(app.dataframe[0].value["Aluguel de referência"]))
+        self.assertTrue(any("ponto de equilíbrio indisponível" in c.value for c in app.caption))
+        self.assertTrue(any("Não há vencedor" in c.value for c in app.caption))

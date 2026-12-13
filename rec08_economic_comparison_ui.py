@@ -313,9 +313,9 @@ def render_rent_transport_tradeoff(projection,names):
         st.warning("Comparação de aluguel e transporte indisponível; não assumir custo zero.")
         return
     def money(v):
-        return brl(v) if v is not None else "A pesquisar"
+        return brl(v,missing="A pesquisar")
     def interval(v):
-        return "A pesquisar" if v is None else " a ".join(brl(x) for x in v)
+        return "A pesquisar" if v is None else " a ".join(brl(x,missing="A pesquisar") for x in v)
     city_names={k:r["name"] for k,r in projection["cities"].items()}
     st.markdown("**Moradia versus deslocamentos · mesma cesta de passeios**")
     st.caption(f'{report["nights"]} noites · casal · câmbio de referência R$ {report["eur_fx"]:.2f}/€. '
