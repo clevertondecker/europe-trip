@@ -4,7 +4,6 @@ The session retains one review, never a private quote collection or a new ledger
 Preparing a domain candidate is pure; only the existing confirmation commits it.
 """
 from copy import deepcopy
-from decimal import Decimal
 
 import streamlit as st
 from data_model import load_data, money_brl
@@ -43,60 +42,98 @@ def _money(value):
     return money_brl(value) if value is not None else "A pesquisar"
 
 
-def _known(report):
-    return report.get("known_outings_brl")
-
-
 def _preserved_shared(before,after):
-    """Report only unchanged, explicitly shared producer occurrences."""
-    def rows(report):
-        return {(gid,r["occurrence_id"]):r for gid,g in report.get("group_details",{}).items()
-                for r in g.get("breakdown",()) if r.get("occurrence_id") and r.get("amount_brl") is not None}
-    old,new=rows(before),rows(after)
+    """Unchanged producer occurrences in affected groups, not unrelated groups."""
+    left,right=before.get("group_details",{}),after.get("group_details",{})
     result=[]
-    for key,row in old.items():
-        other=new.get(key)
-        if other is None:
+    for gid,old in left.items():
+        new=right.get(gid)
+        if new is None or old==new:
             continue
-        # A sequence key alone is not a stable service identity if routing changes.
-        if row==other:
-            label="Hospedagem compartilhada" if row.get("kind")=="extra_hotel" else "Trecho compartilhado"
-            if label not in result:
-                result.append(label)
+        by_id={r.get("occurrence_id"):r for r in new.get("breakdown",())}
+        for row in old.get("breakdown",()):
+            oid=row.get("occurrence_id")
+            # Same sequence alone cannot prove identical route/service.
+            if oid and row.get("amount_brl") is not None and row==by_id.get(oid):
+                label="Hospedagem compartilhada" if row.get("kind")=="extra_hotel" else "Trecho compartilhado"
+                if label not in result:
+                    result.append(label)
     return result
+
+
+def impact_summary(review):
+    """Read-only presentation of canonical reports/envelopes; no new pricing."""
+    before,after=review["before"],review["after"]
+    old,new=review["before_envelope"],review["after_envelope"]
+    left,right=before.get("group_details",{}),after.get("group_details",{})
+    affected=[gid for gid in left.keys()|right.keys() if left.get(gid)!=right.get(gid)]
+    a,b=old["expenses_before_margins_brl"],new["expenses_before_margins_brl"]
+    title="Parcelas consideradas no roteiro"
+    known=False
+    # Scope to the same affected trip only when its change explains the entire
+    # monetary variation. Never divide a shared aggregate across destinations.
+    if len(affected)==1 and affected[0] in left and affected[0] in right:
+        g,h=left[affected[0]],right[affected[0]]
+        ga,gb=g.get("total_known_brl"),h.get("total_known_brl")
+        if ga is not None and gb is not None and gb-ga==b-a:
+            a,b=ga,gb
+            title="Parcelas conhecidas · "+str(h.get("name") or g.get("name") or "Viagem")
+            known=True
+    previous=set(before.get("pending",()))|set(before.get("other_pending",()))
+    current=set(after.get("pending",()))|set(after.get("other_pending",()))
+    revoked=[]
+    for key,label in (("adoption_status","Hipótese financeira"),("private_quote_status","Cotação privada")):
+        prior=before.get(key,{})
+        following=after.get(key,{})
+        for ident,status in prior.items():
+            if status.get("state")=="adopted" and following.get(ident,{}).get("state")!="adopted":
+                revoked.append(label)
+    return {"title":title,"before":a,"after":b,"delta":b-a,"known":known,
+            "coverage_differs":review["comparison"] is None or review["comparison"].get("coverage_differs"),
+            "shared":_preserved_shared(before,after),"added":tuple(sorted(current-previous)),
+            "resolved":tuple(sorted(previous-current)),"has_pending":bool(current),
+            "revoked":tuple(revoked)}
 
 
 def render_impact(review):
     before,after=review["before"],review["after"]
     old,new=review["before_envelope"],review["after_envelope"]
-    a,b=old["expenses_before_margins_brl"],new["expenses_before_margins_brl"]
-    st.markdown("**Impacto nas despesas consideradas**")
+    view=impact_summary(review)
+    st.markdown("**"+view["title"]+"**")
     left,right=st.columns(2)
-    left.metric("Antes",_money(a))
-    right.metric("Depois",_money(b))
-    delta=b-a
-    st.caption(("Redução conhecida: " if delta<0 else "Aumento conhecido: " if delta>0 else
-                "Sem variação nas parcelas consideradas: ")+_money(abs(delta))+
-               " · Não é economia ou custo final garantido.")
-    if review["comparison"] is None or review["comparison"].get("coverage_differs"):
+    left.metric("Antes",_money(view["before"]))
+    right.metric("Depois",_money(view["after"]))
+    delta=view["delta"]
+    label=("Redução conhecida" if view["known"] else "Redução nas parcelas consideradas") if delta<0 else (
+          ("Aumento conhecido" if view["known"] else "Aumento nas parcelas consideradas") if delta>0 else
+          "Sem variação nas parcelas consideradas")
+    st.caption(label+": "+_money(abs(delta))+" · Não é economia ou custo final garantido.")
+    if view["coverage_differs"]:
         st.caption("Cobertura ou escopo diferente: compare parcelas consideradas, não custos integrais.")
-    shared=_preserved_shared(before,after)
-    if shared:
-        st.caption("Permanece: "+", ".join(shared)+".")
-    previous=set(before.get("pending",()))|set(before.get("other_pending",()))
-    current=set(after.get("pending",()))|set(after.get("other_pending",()))
-    added=current-previous
-    if added:
-        st.caption("Novas pendências: "+str(len(added))+" · "+sorted(added)[0])
-    elif current:
+    if view["shared"]:
+        st.caption("Permanece: "+", ".join(view["shared"])+".")
+    if view["revoked"]:
+        st.caption(str(len(view["revoked"]))+" escolha(s) financeira(s) deixam de ser consideradas; revise as referências.")
+    elif view["added"]:
+        st.caption("Novas pendências: "+str(len(view["added"]))+" · "+view["added"][0])
+    elif view["has_pending"]:
         st.caption("Ainda há despesas a pesquisar.")
     if old["recommended_brl"]!=new["recommended_brl"]:
         st.caption("Recomendação: "+_money(old["recommended_brl"])+" → "+_money(new["recommended_brl"]))
+    elif old["pending_outings_provision_brl"]!=new["pending_outings_provision_brl"]:
+        st.caption("A recomendação não mudou; a provisão de passeios foi reavaliada.")
     else:
         st.caption("Recomendação financeira inalterada.")
     with st.expander("Detalhar impacto"):
-        for label,k in (("Passeios europeus conhecidos","known_outings_brl"),):
-            st.caption(label+": "+_money(before.get(k))+" → "+_money(after.get(k)))
+        a,b=before.get("known_outings_brl"),after.get("known_outings_brl")
+        st.caption("Passeios europeus conhecidos: "+_money(a)+" → "+_money(b)+
+                   (" · variação "+_money(b-a) if a is not None and b is not None else ""))
+        from italy_financial_status import italy_status
+        left,right=italy_status(before),italy_status(after)
+        st.caption("Itália: "+_money(left["amount_brl"])+" → "+_money(right["amount_brl"])+
+                   " · "+left["short"]+" → "+right["short"])
+        st.caption("Parcelas consideradas no roteiro: "+_money(old["expenses_before_margins_brl"])+
+                   " → "+_money(new["expenses_before_margins_brl"]))
         for label,k in (("Provisão de passeios","pending_outings_provision_brl"),
                         ("Reserva geral","general_reserve_brl"),
                         ("Margem italiana restante","italy_margin_remaining_brl"),
@@ -104,11 +141,30 @@ def render_impact(review):
                         ("Caução reembolsável","deposit_brl"),
                         ("Caixa com caução conhecida","cash_with_known_deposit_brl")):
             st.caption(label+": "+_money(old.get(k))+" → "+_money(new.get(k)))
-        for label,items in (("Novas pendências",added),("Pendências resolvidas",previous-current)):
+        for label,items in (("Novas pendências",view["added"]),("Pendências resolvidas",view["resolved"])):
             if items:
                 st.write(label+":")
-                for item in sorted(items):
+                for item in items:
                     st.caption(item)
+
+
+def contextual_cost(report,destination):
+    """Use canonical group/destination amounts only, never historical card cost."""
+    if not report or not report.get("available"):
+        return None
+    matches=[g for g in report.get("group_details",{}).values()
+             if destination in g["scope"]["destinations"]]
+    if len(matches)>1:
+        return None
+    if matches:
+        group=matches[0]
+        return {"label":"Viagem · "+group["name"],"amount":group.get("total_known_brl"),
+                "pending":tuple(group.get("pending",())),"shared":True}
+    detail=report.get("destination_details",{}).get(destination)
+    if not detail or detail.get("grouping_unresolved") or detail.get("shared_group_ids"):
+        return None
+    return {"label":detail["name"],"amount":detail.get("known_brl"),
+            "pending":tuple(detail.get("pending",())),"shared":False}
 
 
 def discard_review(key=None):
