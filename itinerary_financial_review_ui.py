@@ -264,7 +264,7 @@ def reviewed_action(label, *, key, prepare, signature, disabled=False, material=
     pending=_pending_for(key,signature,disabled)
     if pending is None:
         return False,None
-    with st.container(border=True):
+    with st.container(border=True,key="fin12b_review_"+key):
         if pending["review"] is not None:
             render_impact(pending["review"])
         confirm,cancel=st.columns(2)
