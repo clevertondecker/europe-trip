@@ -122,6 +122,22 @@ if not away:
         self.assertFalse(app.checkbox(key="ux145_housing_consult_official").value)
         self.assertEqual(app.session_state["ux145_housing_filters_official"]["cities"], [])
 
+    def test_consultation_state_clears_with_financial_session(self):
+        from rec03a_session import clear_recommendation_context, sync_identity
+        for reset in ("restore", "identity"):
+            with self.subTest(reset=reset):
+                state = {"rec03a_identity":"owner-a",
+                         "ux145_housing_filters_official":{"scope":("owner-a",),"cities":["metz"]},
+                         "ux145_housing_consult_official":True,
+                         "ux145_housing_compare_official":["metz"],
+                         "ux145_priority_focus":("owner-a","housing",False)}
+                if reset == "restore":
+                    clear_recommendation_context(state,clear_finance=True)
+                else:
+                    sync_identity(state,"owner-b")
+                    self.assertEqual(state["rec03a_identity"],"owner-b")
+                self.assertFalse(any(k.startswith("ux145_") for k in state))
+
 
 if __name__ == "__main__":
     unittest.main()
