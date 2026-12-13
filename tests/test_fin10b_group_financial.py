@@ -274,6 +274,37 @@ class Fin10GroupFinancialTests(unittest.TestCase):
               "after":str(after["partial_total_brl"]),"known_group_before":"5901.52",
               "known_group_after":"5458.48","delta":"-443.04"})
 
+    def test_fin12a_group_preparation_matches_confirmed_mutation(self):
+        from ux45_outing_contract import remove_outing
+        from ux48_weekend_groups_model import prepare_plan_groups
+        from planning_session import _commit
+        import planning_session
+        state=self.group(strategy="temporary_base",nights=2,overnight_location_id="interlaken")
+        session={"advisor_plan":deepcopy(self.plan),"ux48_weekend_groups":deepcopy(state)}
+        before=deepcopy(session)
+        candidate,_=remove_outing(self.plan,self.catalog,"wengen",confirmed=True)
+        preview=prepare_plan_groups(self.plan,candidate,state,self.catalog)
+        self.assertEqual(session,before)
+        self.assertEqual(state,before["ux48_weekend_groups"])
+        preview_report=self.project(preview,candidate)
+        with patch.object(planning_session.st,"session_state",session), \
+             patch.object(planning_session,"bootstrap",return_value=self.plan), \
+             patch.object(planning_session,"sync_legacy_view"):
+            self.assertEqual(_commit(candidate),candidate)
+        self.assertEqual(session["ux48_weekend_groups"],preview)
+        confirmed_report=self.project(session["ux48_weekend_groups"],session["advisor_plan"])
+        self.assertEqual(preview_report,confirmed_report)
+        self.assertEqual(preview_report["group_details"][state["groups"][0]["id"]]["known_brl"],D("5458.48"))
+        incompatible=deepcopy(self.plan)
+        incompatible["assignments"]["2027-10-09"]="basel"
+        with self.assertRaises(ValueError):
+            prepare_plan_groups(self.plan,incompatible,state,self.catalog)
+        foreign={**candidate,"plan_id":"trip-other-fixture"}
+        with self.assertRaises(ValueError):
+            prepare_plan_groups(self.plan,foreign,state,self.catalog)
+        self.assertIsNone(prepare_plan_groups(self.plan,candidate,None,self.catalog))
+        self.assertEqual(state,before["ux48_weekend_groups"])
+
     def test_independent_editorial_order_does_not_change_scope(self):
         self.plan["assignments"]={"2027-10-09":"lauterbrunnen","2027-10-10":"wengen"}
         state=self.group(strategy="independent")

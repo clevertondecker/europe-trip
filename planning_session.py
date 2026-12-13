@@ -38,19 +38,8 @@ def _commit(next_plan:dict)->dict:
     if next_plan==before:return before
     # Reconcile the existing sidecar at the explicit mutation boundary, not on read.
     groups=st.session_state.get("ux48_weekend_groups")
-    reconciled=groups
-    if groups is not None:
-        from ux48_weekend_groups_model import reconcile_removed_outings, validate_groups
-        if groups.get("plan_id")!=next_plan["plan_id"]:
-            raise ValueError("Agrupamentos pertencem a outro planejamento; revise a recuperação.")
-        catalog=load_attractions()
-        # New individual assignments cannot silently invalidate group dates/rests.
-        # Calendar-wide changes retain the existing reconciliation policy.
-        if any(before["assignments"].get(day)!=destination
-               for day,destination in next_plan["assignments"].items()):
-            reconciled=validate_groups(groups,next_plan,catalog)
-        else:
-            reconciled=reconcile_removed_outings(groups,next_plan,catalog)
+    from ux48_weekend_groups_model import prepare_plan_groups
+    reconciled=prepare_plan_groups(before,next_plan,groups,load_attractions()) if groups is not None else None
     st.session_state["advisor_plan"]=next_plan
     if reconciled!=groups:
         st.session_state["ux48_weekend_groups"]=reconciled
@@ -83,15 +72,10 @@ def accept_approved_plan(next_plan:dict)->dict:
     return _commit(next_plan)
 
 def validate_timing_groups(before:dict,candidate:dict)->None:
-    timing=("departure_date","total_days","italy_days","vacation_days","setup_days")
-    if not any(before[key]!=candidate[key] for key in timing):
-        return
     groups=st.session_state.get("ux48_weekend_groups")
     if groups is not None:
-        from ux48_weekend_groups_model import validate_groups
-        from rec08_economic_comparison_model import housing_window
-        validate_groups(groups,candidate,load_attractions(),
-            check_checkout=housing_window(before)["checkout"]!=housing_window(candidate)["checkout"])
+        from ux48_weekend_groups_model import validate_plan_timing_groups
+        validate_plan_timing_groups(before,candidate,groups,load_attractions())
 
 
 def update_fields(**changes)->dict:

@@ -447,6 +447,7 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
         before = deepcopy(stress)
         e,_ = self.bridge(plan, stress)
         self.assertEqual(e["pending_outings_provision_brl"], ZERO)
+        self.assertEqual(e["outing_provision_kind"],"unpriced_selected")
         self.assertTrue(stress["pending"])
         self.assertTrue(any("Mesmo quando o complemento é zero" in x for x in e["issues"]))
         self.assertFalse(e["complete"])
