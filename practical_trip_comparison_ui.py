@@ -139,7 +139,10 @@ def proximity_counts(row):
     Local is not zero. Missing and divergent references are separate from
     long journeys. Two classified directions need not be equivalent.
     """
-    buckets={role:{"minutes":[],"classified_minutes":[],"unknown":0,"divergent":0}
+    from practical_trip_comparison_model import context_crosses_limit
+    buckets={role:{"minutes":[],"classified_minutes":[],"unknown":0,"divergent":0,
+                   "with_caveats":[0]*len(PROXIMITY_LIMITS),
+                   "outside_limit_disputed":[0]*len(PROXIMITY_LIMITS)}
              for role in ("outbound","both")}
     caveats=[]
     local=0
@@ -159,18 +162,33 @@ def proximity_counts(row):
                 target["divergent"]+=1
                 continue
             target["minutes"].append(maximum)
-            if role=="both" and (cell["state"]!="bilateral_approximate" or cell.get("effort") is None
-                    or cell.get("strict_semantic_blockers")
-                    or any(any(a in x["alerts"] for a in (
-                        "station_identity_incomplete","scope_unresolved","duration_semantics_unresolved"))
-                           for x in d)):
+            direction_uncertain=any(any(a in x["alerts"] for a in (
+                "station_identity_incomplete","scope_unresolved","duration_semantics_unresolved"))
+                or (x.get("reference") or {}).get("scope")=="city_level_ambiguous"
+                for x in d)
+            equivalence_uncertain=(role=="both" and (
+                cell["state"]!="bilateral_approximate" or cell.get("effort") is None
+                or cell.get("strict_semantic_blockers") or direction_uncertain))
+            if equivalence_uncertain:
                 caveats.append(maximum)
+            for i,limit in enumerate(PROXIMITY_LIMITS):
+                crosses=any(context_crosses_limit(x,limit) for x in d)
+                if maximum<=limit:
+                    # Count a destination at most once, even with multiple caveats.
+                    if direction_uncertain or equivalence_uncertain or crosses:
+                        target["with_caveats"][i]+=1
+                elif crosses:
+                    # A selected direction lies above the limit. The context
+                    # may change its classification, not necessarily both.
+                    target["outside_limit_disputed"][i]+=1
     total=len(row["destinations"])
     return {"total":total,"local":local,"nonlocal":total-local,
             "both_with_caveats":cumulative_counts(caveats),
             **{role:{"counts":cumulative_counts(b["minutes"]),
                      "classified_counts":cumulative_counts(b["classified_minutes"]),
                      "unknown":b["unknown"],"divergent":b["divergent"],
+                     "with_caveats":tuple(b["with_caveats"]),
+                     "outside_limit_disputed":tuple(b["outside_limit_disputed"]),
                      "over_180":sum(m>180 for m in b["minutes"])}
                for role,b in buckets.items()}}
 
@@ -182,21 +200,35 @@ def proximity_html(facts):
     headers="".join(f'<th scope="col" style="text-align:right;padding:2px 3px">Até {label}</th>'
                     for label in PROXIMITY_LABELS)
     rows=[]
+    outside=[]
     for role,label in (("outbound","Ida"),("both","Ida e retorno")):
-        cells="".join(f'<td data-field="proximity_{role}_{limit}" style="text-align:right;padding:2px 3px">{value}</td>'
-                      for limit,value in zip(PROXIMITY_LIMITS,facts[role]["counts"]))
-        rows.append(f'<tr><th scope="row" style="text-align:left;padding:2px 3px">{label}</th>{cells}</tr>')
+        data=facts[role]
+        cells=[]
+        for limit,value,caveats in zip(PROXIMITY_LIMITS,data["counts"],data["with_caveats"]):
+            note=f' <small>({caveats})</small>' if caveats else ""
+            cells.append(f'<td style="text-align:right;padding:2px 3px">'
+                         f'<span data-field="proximity_{role}_{limit}">{value}</span>{note}</td>')
+        rows.append(f'<tr><th scope="row" style="text-align:left;padding:2px 3px">{label}</th>'
+                    +''.join(cells)+'</tr>')
+        if any(data["outside_limit_disputed"]):
+            counts=" · ".join(f"{name}: {count}" for name,count in
+                              zip(PROXIMITY_LABELS,data["outside_limit_disputed"]) if count)
+            outside.append(label+": "+counts)
     both=facts["both"]
-    caveats=facts["both_with_caveats"][-1]
+    outside_note=('<div>Fora da contagem, com algum sentido em disputa no limite: '
+                  +safe(" · ".join(outside))+'.</div>') if outside else ""
     return ('<div class="rec14b-proximity" style="font-size:.82rem;line-height:1.35;margin:4px 0">'
             f'<div>Destinos acumulados · {facts["nonlocal"]} não locais de {facts["total"]} ({facts["local"]} locais)</div>'
             '<table aria-label="Contagem documental cumulativa por tempo e sentido" '
             'style="width:100%;table-layout:auto;font-size:inherit;font-variant-numeric:tabular-nums">'
             '<thead><tr><th scope="col">Sentido</th>'+headers+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table>'
+            '<div>Entre parênteses: dos contados, quantos têm ressalvas de estações, '
+            'escopo, equivalência de referências ou divergência no limite.</div>'
             f'<div>Ida e retorno: {both["unknown"]} sem referência em algum sentido · '
-            f'{both["divergent"]} divergentes excluídos · {both["over_180"]} acima de 3h.</div>'
-            f'<div>Até 3h em ambos: {caveats} com ressalvas de equivalência. '
-            'Referências por sentido, não bate-volta confirmado.</div></div>')
+            f'{both["divergent"]} divergentes excluídos por faixa de esforço · '
+            f'{both["over_180"]} acima de 3h em pelo menos um sentido.</div>'
+            +outside_note+
+            '<div>Referências por sentido, não bate-volta confirmado.</div></div>')
 
 
 def contrast_rows(projection):

@@ -439,9 +439,46 @@ class REC14BProximityTest(TestCase):
         self.assertEqual(row,before)
         html=proximity_html(result)
         self.assertIn('data-field="proximity_both_90"',html)
-        self.assertIn("1 divergentes excluídos",html)
+        self.assertIn("1 divergentes excluídos por faixa de esforço",html)
+        self.assertIn("acima de 3h em pelo menos um sentido",html)
         self.assertIn("não bate-volta confirmado",html)
         self.assertEqual(proximity_html(proximity_counts({"destinations":[cells[8]]})),"")
+
+    def test_context_threshold_caveats_and_equivalence_subsets(self):
+        from practical_trip_comparison_ui import proximity_counts, proximity_html
+        from practical_trip_comparison_model import context_crosses_limit
+        from xml.etree import ElementTree as ET
+        inside=make_cell("a","inside",59)
+        inside["outbound"]["context"]=[{"observation":{"duration_min":61}}]
+        outside=make_cell("a","outside",121)
+        outside["inbound"]["context"]=[{"observation":{"duration_min":122},
+                                       "original":{"duration_min":119}}]
+        both=make_cell("a","both",119)
+        both["inbound"]["context"]=[{"observation":{"duration_min":118},
+                                    "original":{"duration_min":121}}]
+        both["state"]="two_directions_incompatible"
+        both["effort"]=None
+        row={"destinations":[inside,outside,both]}
+        original=deepcopy(row)
+        p=proximity_counts(row)
+        self.assertTrue(context_crosses_limit(inside["outbound"],60))
+        self.assertTrue(context_crosses_limit(outside["inbound"],120))
+        self.assertTrue(context_crosses_limit(both["inbound"],120))
+        self.assertFalse(context_crosses_limit(inside["outbound"],90))
+        for role in ("outbound","both"):
+            self.assertEqual(p[role]["counts"],(1,1,2,3))
+            self.assertEqual(p[role]["divergent"],0)
+        self.assertEqual(p["outbound"]["with_caveats"],(1,0,0,0))
+        self.assertEqual(p["both"]["with_caveats"],(1,0,1,1))
+        self.assertEqual(p["both"]["outside_limit_disputed"],(0,0,1,0))
+        self.assertEqual(p["outbound"]["outside_limit_disputed"],(0,0,0,0))
+        self.assertEqual(p["both_with_caveats"],(0,0,1,1))
+        root=ET.fromstring(proximity_html(p))
+        self.assertEqual(root.find('.//span[@data-field="proximity_both_60"]').text,"1")
+        self.assertEqual(root.find('.//span[@data-field="proximity_both_120"]/../small').text,"(1)")
+        self.assertIn("Entre parênteses: dos contados",proximity_html(p))
+        self.assertIn("Ida e retorno: 2h: 1",proximity_html(p))
+        self.assertEqual(row,original)
 
     def test_public_colmar_selestat_and_existing_projection(self):
         from rec06_base_research_model import current_projection_options
@@ -469,6 +506,9 @@ class REC14BProximityTest(TestCase):
                     r=p[role]
                     self.assertEqual(r["counts"][-1]+r["over_180"]+r["unknown"]+r["divergent"],
                                      p["nonlocal"])
+                    self.assertTrue(all(0<=c<=n for c,n in zip(r["with_caveats"],r["counts"])))
+                    self.assertTrue(all(0<=c<=p["nonlocal"]-n for c,n in
+                                        zip(r["outside_limit_disputed"],r["counts"])))
                 if row["base_id"] in expected:
                     self.assertEqual(p["both"]["classified_counts"],expected[row["base_id"]])
             self.assertEqual(projected,before)

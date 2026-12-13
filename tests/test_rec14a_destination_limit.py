@@ -38,6 +38,9 @@ class DestinationTimeLimitTest(TestCase):
         disputed["context"]=[{"observation":{"duration_min":179},"original":{"duration_min":181}}]
         self.assertEqual(time_limit_status([disputed],180),"indeterminate")
         self.assertEqual(time_limit_direction(disputed,180),("unknown","referências divergentes"))
+        from practical_trip_comparison_model import context_crosses_limit
+        self.assertTrue(context_crosses_limit(disputed,180))
+        self.assertFalse(context_crosses_limit(disputed,181))
         disputed["context"]=[]
         disputed["alerts"].append("material_context_divergence")
         self.assertEqual(time_limit_status([disputed],180),"indeterminate")
