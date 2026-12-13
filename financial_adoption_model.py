@@ -339,7 +339,7 @@ def adopt_private_quote(state, plan, catalog, collection, quote_id, revision, *,
     pointer={"quote_id":q["id"],"binding_revision":q["binding_revision"],
              "scope":canonical(occurrence["scope"])}
     choices=[r for r in records.get("private_quotes",[])
-             if r["scope"][3]!=pointer["scope"][3]]
+             if r["scope"][3]!=pointer["scope"][3] and r["quote_id"]!=q["id"]]
     choices.append(pointer)
     records["private_quotes"]=choices
     archive_records({"private_quotes":choices},plan)
@@ -391,6 +391,18 @@ def resolve_private_quote_adoptions(plan, records, collection, catalog, groups=N
         except (ValueError,KeyError,TypeError):
             status[quote_id]={"state":"review","reason":"Cotação ou escopo indisponível; reconfirme a adoção"}
     return choices,status
+
+
+def invalidate_private_quote_revisions(records, collection):
+    """Prepare revocation after an authoritative, confirmed collection edit."""
+    from quote_research_model import validate_collection
+    current={q["id"]:q.get("binding_revision")
+             for q in validate_collection(collection)["quotes"]}
+    result=deepcopy(records or {})
+    for record in result.get("private_quotes",[]):
+        if current.get(record["quote_id"])!=record["binding_revision"]:
+            record["invalidated"]=True
+    return result
 
 
 def reconcile_private_quote_adoptions(before, candidate, records, groups, catalog):
