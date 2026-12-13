@@ -125,7 +125,7 @@ class ConsumerProjectionTests(unittest.TestCase):
                     expected_dining=(Decimal(days)*frequency*40*Decimal("6.3")/7).quantize(Decimal(".01"))
                     self.assertEqual(rows["dining"]["amount_brl"],expected_dining)
                     self.assertNotIn("dining",report["stay_automatic_keys"])
-                    self.assertEqual(rows["dining"]["decision_origin"],"manual")
+                    self.assertEqual(rows["dining"]["origin"],"Hipótese manual")
                     if manual_groceries is None:
                         expected,_=_food(p,scope,6.3,external_meals=Decimal(days)*frequency/7)
                         self.assertEqual(rows["groceries"]["amount_brl"],Decimal(str(expected["amount_brl"])))
@@ -136,7 +136,7 @@ class ConsumerProjectionTests(unittest.TestCase):
                     else:
                         self.assertEqual(rows["groceries"]["amount_brl"],Decimal(days)*20*Decimal("6.3"))
                         self.assertNotIn("groceries",report["stay_automatic_keys"])
-                        self.assertEqual(rows["groceries"]["decision_origin"],"manual")
+                        self.assertEqual(rows["groceries"]["origin"],"Hipótese manual")
                     self.assertEqual(sum(r["amount_brl"] for r in report["rows"] if r["amount_brl"] is not None),
                         report["partial_total_brl"])
 
