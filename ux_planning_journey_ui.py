@@ -379,9 +379,9 @@ def _workspace_cards(plan,catalog,view):
                                             else:
                                                 st.caption("Não há atribuição monetária inequívoca para este passeio.")
                                         if stage==FRANCE_STAGE:
-                                            from ux_navigation import set_task
-                                            st.button("Consultar em Despesas",key="fin12b_context_finance_"+key,
-                                                on_click=set_task,args=(st.session_state,"Orçamento","Despesas"))
+                                            from ux64_navigation_model import select_public_task
+                                            st.button("Consultar em Visão financeira",key="fin12b_context_finance_"+key,
+                                                on_click=select_public_task,args=(st.session_state,"Orçamento","Visão financeira"))
                                         if stage==ITALY_STAGE:
                                             st.button("Consultar proposta e logística da Itália",
                                                       key="flow_workspace_italy_research_"+key,
