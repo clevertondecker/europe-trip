@@ -17,6 +17,11 @@ DATA55_IDS = {"selestat:patisser-momo", "selestat:capucins",
 FIN07B_IDS = {"mulhouse:studapart-159328", "metz:lodgis-lpa331715540"}
 
 FIN08_IDS = {
+    "haguenau:appart-azur",
+    "thionville:c2l-petit-nid",
+    "belfort:refuge-cedre",
+    "saverne:coin-tranquille",
+    "saint_louis:adagio-access-bale",
     "saverne:ecluse",
     "selestat:note-boisee",
     "colmar:sunlocation-1201175",
