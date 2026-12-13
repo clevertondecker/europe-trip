@@ -1427,7 +1427,7 @@ elif page == "Orçamento":
         # Preserve the existing shared candidate and duration in that case.
         # Widget keys are discarded by Streamlit when navigating away. Rehydrate
         # from durable shared context before mounting, including explicit handoffs.
-        enter_simulations(st.session_state,active_plan())
+        enter_simulations(st.session_state,active_plan(),consult_first=True)
         local_assumptions_reset=restore_simulation(st.session_state,active_plan())
         st.session_state["ux127_custom_simulation"] = (
             st.session_state.get("ux_mode_value")=="Simulação")
@@ -1730,6 +1730,8 @@ elif page == "Orçamento":
         stay_context.caption(f'{selected_city} · {window["checkin"]} a {window["checkout"]} · '
                              f'{window["nights"]} noites · dois adultos')
         if not custom or inherited_housing is not None:
+            if visual_focus=="housing":
+                st.session_state["ux145_housing_consult_"+("alternative" if custom else "official")]=True
             from housing_finance_ui import render_housing_consultation
             with stay_context:
                 render_housing_consultation(active_plan(),selected_base_id,window,fx,chf_fx,custom=custom)
@@ -1763,6 +1765,7 @@ elif page == "Orçamento":
                         rent_reference+=utilities
             adopted_housing=inherited_housing if inherited_housing is not None else render_housing_evidence(active_plan(),selected_base_id,window,fx,chf_fx,
                 french["reference_tax_provision_brl"],disabled=not custom, rent_reference=rent_reference, scenario_id=scenario_id,
+                focus_housing=visual_focus=="housing",
                 allow_current_adoption=custom and selected_base_id==active_plan()["base_city"]
                 and stay==planned_days and simulated_italy_days==active_plan()["italy_days"]
                 and scenario_id==active_plan()["budget_scenario"])
