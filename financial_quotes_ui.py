@@ -30,7 +30,7 @@ def reference_cards(table, observations=None):
             def field(key):
                 return escape(str(row[key] if row[key] is not None else "A pesquisar"))
             parts.append(
-                f'<div class="ux137f-quote-values"><span>{field("Referência")} · <b>{field("Preço original")}</b></span>'
+                f'<div class="ux137f-quote-values" data-quote-label="{field("Referência")} · {field("Imóvel")} · {field("Preço original")} · {field("Origem")}" data-original="{field("Preço original")}" data-known="{field("Valor conhecido")}" data-status="{field("Compatibilidade")} · {field("Escopo")}"><span>{field("Referência")} · <b>{field("Preço original")}</b></span>'
                 f'<span>Valor conhecido: <b class="ux137f-money">{field("Valor conhecido")}</b></span></div>'
                 f'<small>{field("Compatibilidade")} · {field("Escopo")} · {field("Origem")} · consulta: {field("Consulta")}</small>')
         parts.append("</article>")

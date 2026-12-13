@@ -110,6 +110,18 @@ def capture(browser,url,output,scenario,profile):
         page.get_by_test_id("stMain").evaluate("(el)=>{el.scrollTop=0}")
         page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
         row["diagnostics"]=inspect(page)
+        if scenario.id.startswith("simulations-outings"):
+            summary=page.get_by_test_id("stMain").locator("summary").filter(
+                has_text=__import__("re").compile(r"^(Custos dos passeios|Origem, substituição e referências dos passeios)$"))
+            expect(summary).to_have_count(1)
+            row["ux146_consultation"]=summary.locator("..").evaluate("""el => {
+                const visible=s=>[...el.querySelectorAll(s)].filter(n=>n.getClientRects().length);
+                return {height_px:Math.round(el.getBoundingClientRect().height),
+                    text_chars:el.innerText.length, text_blocks:visible('p').length,
+                    tables:visible('[data-testid="stDataFrame"]').length,
+                    selectors:visible('[role="combobox"]').length};
+            }""")
+            print("UX146 consultation",scenario.id,profile,row["ux146_consultation"],flush=True)
         row["diagnostics"]["readability"]=inspect_readability(page)
         if scenario.id in {"finance","quotes"}:
             critical=[issue for issue in row["diagnostics"]["readability"]["issues"]

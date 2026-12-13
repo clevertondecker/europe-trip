@@ -127,6 +127,30 @@ class QuoteIncidenceTests(unittest.TestCase):
         self.assertEqual(quote_incidence(q,{**report,"available":False},collection),"Incidência não verificada")
         self.assertEqual(quote_incidence(q,{**report,"private_quote_status":{}},collection),"Pesquisa não somada")
 
+    def test_quote_page_uses_single_projection_and_authoritative_read(self):
+        from unittest.mock import patch
+        from streamlit.testing.v1 import AppTest
+        from tests.test_fin12a_quote_consumers import Fin12QuoteConsumerTests
+        from route_budget_model import grounded_itinerary_projection
+        fixture=Fin12QuoteConsumerTests()
+        fixture.setUp()
+        app=AppTest.from_string("""
+import streamlit as st
+from financial_quotes_ui import render_financial_quotes
+from data_model import load_data
+render_financial_quotes(load_data(),st.session_state["advisor_plan"],False)
+""",default_timeout=120)
+        for key,value in fixture.state.items():
+            app.session_state[key]=deepcopy(value)
+        with patch("quote_research_ui.read_current_private_quotes",return_value=fixture.collection) as read, \
+             patch("quote_research_ui._store",return_value=None), \
+             patch("financial_quotes_ui.grounded_itinerary_projection",wraps=grounded_itinerary_projection) as projection:
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(projection.call_count,1)
+            self.assertEqual(read.call_count,1)
+        self.assertEqual(app.session_state["advisor_plan"],fixture.plan)
+
     def test_real_fin12a_report_proves_private_price_and_changed_revision(self):
         from tests.test_fin12a_quote_consumers import Fin12QuoteConsumerTests
         from data_model import load_data

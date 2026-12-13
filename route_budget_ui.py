@@ -89,7 +89,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     core_adopted = {k: v for k, v in adopted.items() if k in LABELS} if result is None else {}
     def render_recovery_controls():
         """Allow explicit removal even if projection/grouping fails."""
-        if not core_adopted and not adopted.get("fares") and not adopted.get("private_quotes"):
+        if result is not None or (not core_adopted and not adopted.get("fares") and not adopted.get("private_quotes")):
             return
         from financial_adoption_model import remove_fare, remove_private_quote_adoption
         with st.expander("Hipóteses adotadas no orçamento atual", expanded=dashboard):
@@ -536,8 +536,8 @@ def _render_destination_references(report,dest,detail,context,scope):
     if not refs:
         return
     st.markdown("**Referências pesquisadas**")
-    st.dataframe([{"Serviço":name,"Preço":price,"Incidência":"Considerada" if ref.get("included_in_budget") else "Não somada",
-                   "Consulta":ref.get("verified_at")} for name,price,ref in refs],hide_index=True,width="stretch")
+    st.dataframe([{"Referência":f"Ref. {i+1:02d}","Serviço":name,"Preço":price,"Incidência":"Considerada" if ref.get("included_in_budget") else "Não somada",
+                   "Consulta":ref.get("verified_at")} for i,(name,price,ref) in enumerate(refs)],hide_index=True,width="stretch")
     with st.expander("Fontes e condições das referências"):
         options=list(range(len(refs)))
         idx=st.selectbox("Consultar referência do passeio",options,
@@ -609,7 +609,7 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
                 if i is None:
                     return "Não incorporar este sentido"
                 item = options[i]
-                return f'€{item["couple_eur"]:g} · {item.get("observed_date") or "data histórica"} · {item["source_url"]}'
+                return f'€{item["couple_eur"]:g} · {item.get("observed_date") or "data histórica"} · Ref. {i+1:02d}'
             prior=(existing or {}).get("choices",{}).get(direction)
             default=1+candidates.index(prior) if prior in candidates else 0
             options=[None,*range(len(candidates))]

@@ -74,6 +74,44 @@ jobs:
           set -e
           printf 'Capture: %s\nReport: %s\n' "$capture_status" "$report_status" >> "$GITHUB_STEP_SUMMARY"
           test "$capture_status" = 0 && test "$report_status" = 0
+      - name: Checkout UX146 baseline
+        if: github.event_name == 'pull_request' && github.head_ref == 'ux146-compact-outing-quote-consultation' && matrix.area == 'Orçamento'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: ux146-baseline
+          persist-credentials: false
+      - name: Capture UX146 baseline with identical scenarios
+        if: github.event_name == 'pull_request' && github.head_ref == 'ux146-compact-outing-quote-consultation' && matrix.area == 'Orçamento'
+        env:
+          PROFILE: ${{ matrix.profile }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/visual-ux146-baseline"
+          ns="qa146-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          python_bin="$(command -v python)"
+          sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.capture --repo "$PWD/ux146-baseline" --output "$RUNNER_TEMP/visual-ux146-baseline" --profile "$PROFILE" --area Orçamento --scenario simulations-outings --scenario simulations-outings-grouped --scenario quotes
+          "$python_bin" -m tools.visual_qa.global_qa.report "$RUNNER_TEMP/visual-ux146-baseline" --expected-sha "$BASE_SHA" --expected-profile "$PROFILE" --expected-area Orçamento
+          "$python_bin" - "$RUNNER_TEMP/visual-ux146-baseline/manifest.json" "$RUNNER_TEMP/visual-global-report/manifest.json" <<'PY'
+          import json, sys
+          baseline,candidate=[{r["id"]:r for r in json.load(open(p))["cases"]} for p in sys.argv[1:]]
+          for key in ("simulations-outings","simulations-outings-grouped","quotes"):
+              old,new=baseline[key],candidate[key]
+              assert old["fixture"]==new["fixture"] and old["viewport"]==new["viewport"]
+              print(key,"baseline",old.get("ux146_consultation",old["diagnostics"]["geometry"]),
+                    "candidate",new.get("ux146_consultation",new["diagnostics"]["geometry"]))
+          PY
+      - name: Preserve UX146 baseline evidence
+        if: always() && github.event_name == 'pull_request' && github.head_ref == 'ux146-compact-outing-quote-consultation' && matrix.area == 'Orçamento'
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-ux146-baseline-${{ matrix.profile }}
+          path: ${{ runner.temp }}/visual-ux146-baseline/
+          retention-days: 14
       - name: Preserve global evidence
         if: always()
         uses: actions/upload-artifact@v4

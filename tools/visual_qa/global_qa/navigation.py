@@ -826,6 +826,22 @@ def open_scenario(page, scenario, *, on_disclosure=None):
             if key not in ("official","changed"):
                 raise ValueError("Unknown QA-B2 simulation mode")
             verify_simulation_mode(page,scenario.fixture,changed=key=="changed")
+        elif kind=="outing_consultation":
+            main=page.get_by_test_id("stMain")
+            summaries=main.get_by_test_id("stExpander").locator("summary")
+            compact=summaries.filter(has_text=re.compile(r"^Custos dos passeios$"))
+            labels=("Custos dos passeios",) if compact.count() else (
+                "Detalhes financeiros e auditoria","Origem, substituição e referências dos passeios")
+            for title in labels:
+                summary=summaries.filter(has_text=re.compile("^"+re.escape(title)+"$"))
+                expect(summary).to_have_count(1)
+                expect(summary).to_be_visible()
+                if summary.locator("..").get_attribute("open") is None:
+                    summary.click()
+                settled(page)
+            if compact.count():
+                expect(main.get_by_text("Consultar passeio ou viagem",exact=True)).to_be_visible()
+                expect(main.locator('[class*="st-key-ux146_selected_outing_detail_"]').filter(visible=True)).to_have_count(1)
         elif kind=="tab":
             tab=page.get_by_role("tab",name=label,exact=True)
             tab.click()
@@ -910,35 +926,49 @@ def open_scenario(page, scenario, *, on_disclosure=None):
         # Require the actual housing references, not a transient dashboard DOM.
         cards=main.locator(".ux137f-quote-list .ux137f-quote-card")
         expect(cards.first).to_be_visible(timeout=30_000)
-        count=main.get_by_text(re.compile(r"^\d+ referências em ")).filter(visible=True)
-        expect(count).to_have_count(1)
-        expected=int(count.inner_text().split()[0])
-        expect(cards).to_have_count(expected)
-        expect(main.locator(".ux137f-quote-list .ux137f-money")).to_have_count(2*expected)
+        observations=main.locator(".ux137f-quote-values[data-quote-label]").filter(visible=True)
+        grouped=observations.count()>0
+        if grouped:
+            count=main.get_by_text(re.compile(r"^\d+ opções de imóvel · \d+ observações em ")).filter(visible=True)
+            expect(count).to_have_count(1)
+            visible_groups=cards.filter(visible=True).count()
+            if not 0<visible_groups<=int(count.inner_text().split()[0]):
+                raise AssertionError("UX146 property grouping is inconsistent")
+            first=observations.first
+            choice=first.get_attribute("data-quote-label")
+            original=first.get_attribute("data-original")
+            known=first.get_attribute("data-known")
+            status=first.get_attribute("data-status")
+        else:
+            count=main.get_by_text(re.compile(r"^\d+ referências em ")).filter(visible=True)
+            expect(count).to_have_count(1)
+            expected=int(count.inner_text().split()[0])
+            expect(cards).to_have_count(expected)
+            expect(main.locator(".ux137f-quote-list .ux137f-money")).to_have_count(2*expected)
+            first=cards.first
+            title=first.locator("strong").inner_text()
+            original=first.locator(".ux137f-money").first.inner_text().removeprefix("Original: ")
+            known=first.locator(".ux137f-money").last.inner_text()
+            status=first.locator("small").first.inner_text()
+            origin=first.locator("small").last.inner_text().split(" · consulta:",1)[0]
+            choice=title+" · "+origin
         expect(main.locator(".st-key-ux137f_quote_detail").get_by_role("combobox")).to_be_visible()
-        settled(page)
-        expect(cards).to_have_count(expected)
-        # Verify the selected public detail using a real control and the
-        # reference's own displayed label, never an injected widget value.
-        first=cards.first
-        title=first.locator("strong").inner_text()
-        original=first.locator(".ux137f-money").first.inner_text().removeprefix("Original: ")
-        known=first.locator(".ux137f-money").last.inner_text()
-        status=first.locator("small").first.inner_text()
-        origin=first.locator("small").last.inner_text().split(" · consulta:",1)[0]
         from .journey import choose
         control=main.locator(".st-key-fin05d_selected").filter(visible=True)
-        choose(page,control,title+" · "+origin)
+        choose(page,control,choice)
         detail=main.locator(".st-key-ux137f_quote_detail")
         expect(detail.get_by_text(re.compile(r"^Janela: .*noites\.$"))).to_be_visible(timeout=30_000)
         expect(detail.get_by_text("Preço original: "+original,exact=True)).to_be_visible()
         expect(detail.get_by_text(status,exact=True)).to_be_visible()
         if known=="Não disponível":
-            expect(detail.get_by_text("Valor conhecido em reais: Não disponível.",exact=True)).to_be_visible()
+            expect(detail.get_by_text(re.compile(r"^(Valor conhecido em reais: Não disponível\.|Preço mensal exibido; total integral da estadia não confirmado\.)$"))).to_be_visible()
         else:
             expect(detail.get_by_test_id("stMetricValue")).to_have_text(known)
         expect(detail.get_by_role("link",name="Abrir fonte do imóvel")).to_be_visible()
-        expect(cards).to_have_count(expected)
+        if grouped:
+            expect(cards.filter(visible=True)).to_have_count(visible_groups)
+        else:
+            expect(cards).to_have_count(expected)
         # Capture the actual selected detail and the responsive inventory.
         # This is a different view from the previous unselected screenshots.
         settled(page)

@@ -17,7 +17,7 @@ class GlobalQAContractTest(unittest.TestCase):
     def test_priority_profiles(self):
         desktop=select_scenarios("desktop","all")
         self.assertEqual(desktop,list(SCENARIOS))
-        for profile,count in (("mobile",33),("ultrawide",20)):
+        for profile,count in (("mobile",35),("ultrawide",23)):
             subset=select_scenarios(profile,"all",priority_only=True)
             self.assertEqual(len(subset),count)
             self.assertEqual({s.id for s in subset},PRIORITY_SCENARIOS[profile])
