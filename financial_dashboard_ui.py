@@ -271,7 +271,8 @@ def render_planning_reserve(report,plan):
         return
     with st.expander("Quanto reservar para a viagem?",expanded=False):
         st.markdown("**Caixa recomendado indicativo (sem caução): "+money_brl(envelope["recommended_brl"])+"**")
-        st.caption("Envelope parcial de planejamento, não custo final, teto ou garantia de suficiência.")
+        st.caption("Envelope parcial de planejamento, não custo final, teto ou garantia de suficiência. "
+                   "Cenários econômico, provável e conservador são hipóteses de faixa, não probabilidades.")
         for label,key in (("Subtotal canônico com reservas","ledger_total_brl"),
                           ("Custo econômico indicativo","economy_brl"),
                           ("Custo provável indicativo","likely_brl"),
@@ -296,7 +297,12 @@ def render_planning_reserve(report,plan):
         if alternative:
             st.markdown("**Alternativa com faixa FIN04A**")
             st.write("Caixa indicativo sem caução: "+" – ".join(money_brl(x) for x in alternative["recommended_brl"]))
-            st.caption("Substitui o complemento provisório, não acumula ambos. Pode não cobrir outras pendências.")
+            st.caption("Hipótese alternativa, não altera a recomendação principal. Substitui o complemento provisório, não acumula ambos.")
+            if alternative["below_historical_provision"]:
+                st.warning("O adicional informado começa abaixo da provisão histórica restante. "
+                           "Não interprete a diferença como economia nem como cobertura das despesas pendentes.")
+            if alternative["cash_with_known_deposit_brl"] is not None:
+                st.caption("Caixa com caução conhecida: "+" – ".join(money_brl(x) for x in alternative["cash_with_known_deposit_brl"]))
         if envelope["italy"]:
             italy=envelope["italy"]
             st.caption("Hospedagem italiana (com tributos conhecidos): "+
@@ -306,13 +312,17 @@ def render_planning_reserve(report,plan):
         st.markdown("**Sensibilidade cambial parcial (não somada ao caixa)**")
         if any(stress["native_exposure"].values()):
             st.caption("Exposição automática reconciliada: "+
-                       " · ".join(f"{cur} {value:,.2f}" for cur,value in stress["native_exposure"].items()))
+                       " · ".join(f"{cur} {value:,.2f}" for cur,value in stress["native_exposure"].items() if value)+
+                       " · equivalente considerado: "+money_brl(stress["exposed_brl"]))
             for case in stress["cases"]:
                 st.write(f'+{case["percent"]}% EUR/CHF: '+money_brl(case["delta_brl"])+" de diferença nas parcelas expostas")
                 st.caption("Câmbio hipotético: "+" · ".join(f'{cur} R$ {rate:.3f}' for cur,rate in case["rates"].items())+
                            " · "+ " / ".join(f'{cur}: {money_brl(value)}' for cur,value in case["delta_by_currency_brl"].items()))
         else:
             st.caption("Sem exposição automática reconciliada; risco cambial não quantificado.")
+        st.caption("Parcelas consideradas fora do stress: "+money_brl(stress["unassessed_brl"])+
+                   " (origem/decisão não reprecificada); BRL fixo documentado: "+money_brl(stress["fixed_brl"])+
+                   f'. {len(stress["unknown_keys"])} rubrica(s) sem valor. Reservas e ajustes não fazem parte desta decomposição.')
         for issue in envelope["issues"]:
             st.caption(issue)
 

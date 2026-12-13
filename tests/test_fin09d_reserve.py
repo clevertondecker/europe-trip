@@ -62,7 +62,10 @@ class Fin09DReserveTests(unittest.TestCase):
         report=self.project(p,groups=groups)
         e=planning_reserve_summary(report,p)
         self.assertEqual(e["outing_hotel_upside_brl"],D("426.00"))
-        self.assertEqual(e["currency_sensitivity"]["native_exposure"]["CHF"],D(420))
+        self.assertGreaterEqual(e["currency_sensitivity"]["native_exposure"]["CHF"],D(420))
+        base=self.project(p)
+        self.assertEqual(e["currency_sensitivity"]["native_exposure"]["CHF"]-
+                         planning_reserve_summary(base,p)["currency_sensitivity"]["native_exposure"]["CHF"],D(420))
 
     def test_explicit_range_is_alternative_not_additional_provision(self):
         p={**fixture(),"vacation_days":30}
@@ -103,6 +106,10 @@ class Fin09DReserveTests(unittest.TestCase):
         self.assertEqual(stress["cases"][1]["delta_brl"],D("83.50"))
         self.assertTrue({"groceries","transport","reference_0","italy_lodging"}.issubset(stress["excluded_keys"]))
         self.assertFalse(stress["complete"])
+        self.assertEqual(stress["exposed_brl"],D(835))
+        self.assertEqual(stress["fixed_brl"],D(500))
+        self.assertEqual(stress["unassessed_brl"],D(289))
+        self.assertEqual(stress["unknown_keys"],("italy_food",))
         self.assertEqual(report,before)
 
     def test_duration_envelope_uses_same_plan_scope(self):
@@ -119,8 +126,44 @@ class Fin09DReserveTests(unittest.TestCase):
                 self.assertEqual(a,b)
                 self.assert_bridge(report,a)
 
+    def test_zero_reserve_deposit_and_unknown_are_distinct(self):
+        p={**fixture(),"vacation_days":30}
+        report=self.project(p)
+        report=deepcopy(report)
+        reserve=next(r for r in report["rows"] if r["key"]=="reserve")
+        report["partial_total_brl"]-=reserve["amount_brl"]
+        reserve["amount_brl"]=report["reserve_brl"]=D(0)
+        # Suppress automatic housing range for the explicit deposit cases.
+        next(r for r in report["rows"] if r["key"]=="rent")["decision_origin"]="manual"
+        for deposit in (None,D(0),D(630)):
+            with self.subTest(deposit=deposit):
+                report["deposit_brl"]=deposit
+                e=planning_reserve_summary(report,p)
+                self.assert_bridge(report,e)
+                self.assertEqual(e["deposit_brl"],deposit)
+                self.assertEqual(e["cash_with_known_deposit_brl"],
+                    None if deposit is None else e["recommended_brl"]+deposit)
+
+    def test_hotel_bad_provenance_does_not_create_a_range(self):
+        p={**fixture(),"vacation_days":30}
+        groups=create_group(empty_groups(p),p,self.catalog,name="Interlaken",
+            destinations=["interlaken"],start_date="2027-10-09",nights=1)
+        report=deepcopy(self.project(p,groups=groups))
+        row=next(r for r in report["rows"] if r["key"]=="excursions")
+        row["provenance"]=[dict(x) for x in row["provenance"]]
+        hotel=next(x for x in row["provenance"] if x["kind"]=="extra_hotel")
+        hotel["reference"]={**hotel["reference"],"quantity":2}
+        e=planning_reserve_summary(report,p)
+        self.assertEqual(e["outing_hotel_upside_brl"],D(0))
+        self.assertTrue(any("faixa de pernoite incompatível" in x for x in e["issues"]))
+        self.assert_bridge(report,e)
+
     def test_unreconciled_ledger_rejected(self):
         p={**fixture(),"vacation_days":30}
         report=self.project(p)
         with self.assertRaisesRegex(ValueError,"Envelope não reconciliado"):
             planning_reserve_summary({**report,"partial_total_brl":report["partial_total_brl"]+D(1)},p)
+        with self.assertRaisesRegex(ValueError,"Escopo do envelope"):
+            planning_reserve_summary(report,{**p,"total_days":50})
+        with self.assertRaisesRegex(ValueError,"Passeios não reconciliados"):
+            planning_reserve_summary({**report,"known_outings_brl":D(999999)},p)

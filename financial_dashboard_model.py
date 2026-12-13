@@ -214,31 +214,47 @@ def _cents(value):
 def _outing_hotel_band(report, row):
     """Only the delta of an already included, explicitly scoped room/night."""
     down=up=ZERO
-    for entry in row.get("provenance") or ():
-        if entry.get("kind")!="extra_hotel":
-            continue
+    issues=[]
+    entries=row.get("provenance") or ()
+    if not isinstance(entries,(list,tuple)) or any(not isinstance(e,dict) for e in entries):
+        return down,up,("Passeios: proveniência inválida; dispersão de pernoites não quantificada.",)
+    hotels=[e for e in entries if e.get("kind")=="extra_hotel"]
+    if not hotels:
+        return down,up,()
+    try:
+        if (row.get("decision_origin")!="automatic" or row.get("amount_brl") is None
+                or sum((amount(e["amount_brl"]) for e in entries),ZERO)!=amount(row["amount_brl"])):
+            raise ValueError("Pernoites não reconciliados")
+        ids=[(e["destination_id"],e["reference"]["id"]) for e in hotels]
+        if len({dest for dest,_ in ids})!=len(ids):
+            raise ValueError("Pernoites duplicados por destino")
+    except (ValueError,KeyError,TypeError,ArithmeticError):
+        return down,up,("Passeios: pernoites sem reconciliação única; dispersão não quantificada.",)
+    for entry in hotels:
         ref=entry.get("reference") or {}
         try:
             if (entry.get("decision_origin")!="automatic" or ref.get("included_in_budget") is not True
                     or entry["unit"]!="room_night" or ref["unit"]!="room_night"
                     or ref["currency"]!=entry["currency"] or ref["destination_id"]!=entry["destination_id"]
                     or type(entry["quantity"]) is not int or entry["quantity"]<=0
-                    or entry["quantity"]!=ref["planned_nights"]):
-                continue
+                    or entry["quantity"]!=ref["planned_nights"]
+                    or entry["quantity"]!=ref["quantity"]):
+                raise ValueError("Escopo do pernoite incompatível")
             fx=amount(report[{"EUR":"fx_eur","CHF":"fx_chf"}[entry["currency"]]],strictly_positive=True)
             low=amount(ref["couple_unit_min"],strictly_positive=True)
             high=amount(ref["couple_unit_max"],strictly_positive=True)
             mid=amount(ref["planning_unit_amount"],strictly_positive=True)
             qty=entry["quantity"]
             if not low<=mid<=high or mid!=(low+high)/2 or amount(entry["known_eur"])!=mid*qty:
-                continue
+                raise ValueError("Faixa incompatível")
             if amount(entry["fx"])!=fx or abs(amount(entry["amount_brl"])-_cents(mid*qty*fx))>Decimal("0.01"):
-                continue
+                raise ValueError("Valor do pernoite incompatível")
             down+=_cents((mid-low)*qty*fx)
             up+=_cents((high-mid)*qty*fx)
-        except (ValueError,KeyError,TypeError,ArithmeticError):
-            continue
-    return down,up
+        except (ValueError,KeyError,TypeError,AttributeError,ArithmeticError):
+            issues.append("Passeios: faixa de pernoite incompatível; alta não quantificada para "+
+                          str(entry.get("destination_id","destino desconhecido"))+".")
+    return down,up,tuple(issues)
 
 
 def currency_sensitivity(report):
@@ -250,25 +266,46 @@ def currency_sensitivity(report):
     exposure={"EUR":ZERO,"CHF":ZERO}
     excluded=[]
     included=[]
+    unknown=[]
+    exposed_brl=ZERO
+    fixed_brl=ZERO
+    unassessed_brl=ZERO
     for row in report.get("rows") or ():
         key=row["key"]
         value=row.get("amount_brl")
         if key in ("reserve","italy_contingency") or _group(row,report["italy_reference_days"])=="reconciliation":
             continue
-        if value is None or money_delta(value)==ZERO:
+        if value is None:
+            if row.get("coverage")!="not_applicable":
+                unknown.append(key)
             continue
-        if row.get("decision_origin")!="automatic" or money_delta(value)<ZERO:
+        value=money_delta(value)
+        if value==ZERO:
+            continue
+        if row.get("decision_origin")!="automatic" or value<ZERO:
             excluded.append(key)
+            unassessed_brl+=value
             continue
         entries=row.get("provenance") or ()
         row_exposure={"EUR":ZERO,"CHF":ZERO}
+        row_exposed_brl=row_fixed_brl=row_unassessed_brl=ZERO
         try:
             if not entries or sum((amount(p["amount_brl"]) for p in entries),ZERO)!=money_delta(value):
                 raise ValueError("Proveniência não reconciliada")
             skipped=False
             for p in entries:
                 cur=p["currency"]
-                if cur=="BRL" or p.get("decision_origin","automatic")!="automatic":
+                if cur=="BRL" and amount(p["fx"])==1:
+                    row_fixed_brl+=amount(p["amount_brl"])
+                    skipped=True
+                    continue
+                if p.get("decision_origin","automatic")!="automatic":
+                    row_unassessed_brl+=amount(p["amount_brl"])
+                    skipped=True
+                    continue
+                # A missing origin on outings is not evidence of automatic pricing.
+                if key=="excursions" and p.get("decision_origin")!="automatic":
+                    row_unassessed_brl+=amount(p["amount_brl"])
                     skipped=True
                     continue
                 fx=amount(report[{"EUR":"fx_eur","CHF":"fx_chf"}[cur]],strictly_positive=True)
@@ -279,14 +316,19 @@ def currency_sensitivity(report):
                 if abs(amount(p["amount_brl"])-_cents(native*fx))>Decimal("0.01"):
                     raise ValueError("Parcela cambial não reconciliada")
                 row_exposure[cur]+=native
+                row_exposed_brl+=amount(p["amount_brl"])
             if skipped:
                 excluded.append(key)
             if any(row_exposure.values()):
                 included.append(key)
             for cur in exposure:
                 exposure[cur]+=row_exposure[cur]
-        except (ValueError,KeyError,TypeError,ArithmeticError):
+            exposed_brl+=row_exposed_brl
+            fixed_brl+=row_fixed_brl
+            unassessed_brl+=row_unassessed_brl
+        except (ValueError,KeyError,TypeError,AttributeError,ArithmeticError):
             excluded.append(key)
+            unassessed_brl+=value
     rates={"EUR":amount(report["fx_eur"],strictly_positive=True),"CHF":amount(report["fx_chf"],strictly_positive=True)}
     cases=[]
     for pct in (5,10):
@@ -294,7 +336,8 @@ def currency_sensitivity(report):
         cases.append({"percent":pct,"rates":{cur:rates[cur]*(1+Decimal(pct)/100) for cur in exposure},
                       "delta_by_currency_brl":deltas,"delta_brl":sum(deltas.values(),ZERO)})
     return {"native_exposure":exposure,"included_keys":tuple(included),"excluded_keys":tuple(dict.fromkeys(excluded)),
-            "cases":tuple(cases),"complete":False}
+            "exposed_brl":exposed_brl,"fixed_brl":fixed_brl,"unassessed_brl":unassessed_brl,
+            "unknown_keys":tuple(unknown),"cases":tuple(cases),"complete":False}
 
 
 def planning_reserve_summary(report,plan):
@@ -307,16 +350,26 @@ def planning_reserve_summary(report,plan):
     """
     if report.get("projection_mode")!="grounded" or not report.get("available") or not report.get("rows"):
         return None
+    if (report.get("base_id")!=plan["base_city"] or report.get("italy_days")!=plan["italy_days"]
+            or report.get("base_days")!=plan["total_days"]-plan["italy_days"]):
+        raise ValueError("Escopo do envelope incompatível com roteiro")
     rows={r["key"]:r for r in report["rows"]}
-    base_total=money_delta(report["partial_total_brl"])
-    general_reserve=money_delta(report["reserve_brl"])
-    italy_margin=money_delta(report.get("italy_contingency_brl",0))
+    base_total=amount(report["partial_total_brl"])
+    general_reserve=amount(report["reserve_brl"])
+    italy_margin=amount(report.get("italy_contingency_brl",0))
     if (len(rows)!=len(report["rows"]) or sum((money_delta(r["amount_brl"]) for r in rows.values()
             if r["amount_brl"] is not None),ZERO)!=base_total
             or money_delta(rows["reserve"]["amount_brl"])!=general_reserve
             or money_delta(rows.get("italy_contingency",{}).get("amount_brl",0))!=italy_margin):
         raise ValueError("Envelope não reconciliado com o ledger")
     expenses=base_total-general_reserve-italy_margin
+    if expenses<ZERO:
+        raise ValueError("Reservas excedem o subtotal")
+    known_outings=report.get("known_outings_brl")
+    outing_row=rows.get("excursions",{})
+    if (known_outings is not None and amount(known_outings)!=amount(outing_row.get("amount_brl") or 0)
+            or known_outings is None and outing_row.get("amount_brl") not in (None,ZERO)):
+        raise ValueError("Passeios não reconciliados com o envelope")
     likely=expenses
     pending_outings=ZERO
     if report.get("pending") or not report.get("destination_ids"):
@@ -329,7 +382,10 @@ def planning_reserve_summary(report,plan):
         issues.append("Ajustes manuais/excesso de catálogo removidos do ledger não são restaurados automaticamente; use a faixa explícita para adicionais.")
     housing=None
     rent=rows.get("rent",{})
-    if rent.get("decision_origin")=="automatic" and rent.get("amount_brl") is not None:
+    if (rent.get("decision_origin")=="automatic" and rent.get("amount_brl") is not None
+            and all(rows[k].get("decision_origin")=="automatic" or
+                    rows[k].get("coverage")=="not_applicable"
+                    for k in ("housing_fees","utilities") if k in rows)):
         from stay_financial_projection import housing_planning_summary
         from rec08_economic_comparison_model import housing_window
         from base_research_expanded_model import load_research
@@ -365,7 +421,8 @@ def planning_reserve_summary(report,plan):
     credit=rows.get("covered_fees",{})
     credit_risk=(max(ZERO,-money_delta(credit["amount_brl"]))
                  if credit.get("origin")=="Conciliação de planejamento" and credit.get("amount_brl") is not None else ZERO)
-    hotel_down,hotel_up=_outing_hotel_band(report,rows.get("excursions",{}))
+    hotel_down,hotel_up,hotel_issues=_outing_hotel_band(report,outing_row)
+    issues.extend(hotel_issues)
     conservative=likely+housing_up+italy_up+hotel_up+credit_risk
     italy_remaining=max(ZERO,italy_margin-italy_up)
     recommended=conservative+general_reserve+italy_remaining
@@ -384,8 +441,14 @@ def planning_reserve_summary(report,plan):
         deposit=max(money_delta(deposit or 0),housing["conservative_deposit_brl"])
     if deposit is None:
         issues.append("Caução: valor desconhecido, disponibilidade de caixa ainda a confirmar.")
-    if pending_outings:
-        issues.append("Passeios: complemento da provisão histórica, não preço dos trechos pendentes.")
+    else:
+        deposit=amount(deposit)
+    if explicit is not None:
+        explicit["cash_with_known_deposit_brl"]=tuple(v+deposit for v in explicit["recommended_brl"]) if deposit is not None else None
+        explicit["below_historical_provision"]=explicit["additional_brl"][0]<pending_outings
+    if report.get("pending") or not report.get("destination_ids"):
+        issues.append("Passeios: complemento da provisão histórica, não preço dos trechos pendentes. "
+                      "Mesmo quando o complemento é zero, os custos sem preço continuam desconhecidos.")
     issues.append("Câmbio: stress parcial das despesas automáticas com moeda demonstrável; "
                   "não inclui reajustes de faixas, reservas, decisões adotadas, cauções ou preços desconhecidos. "
                   "Passagens, pernoites e última milha ainda podem elevar o total.")
