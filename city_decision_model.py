@@ -47,7 +47,7 @@ def _validate_inputs(plan:dict,alternatives:list[str],destinations:list[str],
         or len(set(destinations))!=len(destinations) or
         any(d not in known for d in destinations)):
         raise ValueError("Escolha de um a oito destinos conhecidos, sem repetição")
-    if type(french_days) is not int or not 40<=french_days<=80:
+    if type(french_days) is not int or not 30<=french_days<=80:
         raise ValueError("Dias na temporada europeia fora do intervalo estudado")
     if (not isinstance(eur_fx,(float,int)) or isinstance(eur_fx,bool) or
         not isfinite(eur_fx) or eur_fx<=0):

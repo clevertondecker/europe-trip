@@ -116,6 +116,8 @@ def _form_settings(plan:dict)->None:
                                         max_value=30,value=plan["vacation_days"],step=1)
                 setup=y.number_input("Instalação (dias)",min_value=1,max_value=5,
                                      value=plan["setup_days"],step=1)
+                st.caption("A instalação está incluída nas férias. O último dia é de retorno/checkout; "
+                           "dias úteis e fins de semana do período remoto não garantem disponibilidade.")
             from trip_plan_model import BASES
             official_options=sorted(x for x in names if x in BASES)
             city=st.selectbox("Cidade-base atual (do plano oficial)",

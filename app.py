@@ -2021,7 +2021,14 @@ elif page == "Orçamento":
         route_plan = {**current_plan, "base_city": selected_base_id,"budget_scenario":scenario_id,
                       "italy_days": simulated_italy_days, "total_days": simulated_italy_days + stay} if custom else current_plan
         route_result,route_composition=result,composition
-        if custom and grounded_simulation and composition is not None:
+        timing_conflicts=[]
+        if custom and route_plan["total_days"]!=current_plan["total_days"] and route_plan["italy_days"]==current_plan["italy_days"]:
+            from trip_plan_model import MIN_TOTAL_DAYS, MAX_TOTAL_DAYS
+            from planning_workflow_model import compare_alternative
+            if MIN_TOTAL_DAYS<=route_plan["total_days"]<=MAX_TOTAL_DAYS:
+                timing_conflicts=compare_alternative(current_plan,{"total_days":route_plan["total_days"]},
+                    groups=st.session_state.get("ux48_weekend_groups"))["timing_conflicts"]
+        if custom and grounded_simulation and composition is not None and not timing_conflicts:
             from route_budget_model import simulation_evidence_inputs
             from budget_composition_model import compose_budget
             evidence_inputs=simulation_evidence_inputs(route_plan,simulation_inputs,
@@ -2034,7 +2041,14 @@ elif page == "Orçamento":
                 hypothetical_base=selected_base_id!=current_plan["base_city"],catalog_extra=catalog_extra,
                 use_catalog=(not attraction_ref or use_catalog),window=window,italy=italy_hypothesis)
         with route_estimate_slot:
-            alternative_report = render_route_budget(data, live_finance, route_plan, context="simulation",
+            if timing_conflicts:
+                st.warning("Comparação financeira bloqueada: passeios e grupos incompatíveis foram preservados. "
+                           "Resolva as datas antes de comparar custos.")
+                for conflict in timing_conflicts:
+                    st.caption(conflict)
+                alternative_report=None
+            else:
+                alternative_report = render_route_budget(data, live_finance, route_plan, context="simulation",
                                 result=route_result if custom else None,
                                 composition=route_composition if custom else None,
                                 manual_outing_delta=excursions_delta if custom else 0,

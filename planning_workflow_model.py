@@ -53,10 +53,10 @@ def preview_settings(plan:dict,changes:dict)->dict:
     departure=date.fromisoformat(proposed["departure_date"])
     italy_end=departure+timedelta(days=proposed["italy_days"])
     trip_end=departure+timedelta(days=proposed["total_days"])
-    for day in proposed["assignments"]:
-        chosen=date.fromisoformat(day)
-        if not italy_end<=chosen<trip_end:
-            raise ValueError("A nova duração colocaria passeios fora da temporada europeia")
+    outside=[f"{day} ({dest})" for day,dest in sorted(proposed["assignments"].items())
+             if not italy_end<=date.fromisoformat(day)<trip_end]
+    if outside:
+        raise ValueError("A nova duração colocaria passeios fora da temporada europeia: "+", ".join(outside))
     for item in proposed.get("flexible_visits",[]):
         exact=item.get("exact_date")
         if exact and not departure<=date.fromisoformat(exact)<italy_end:
@@ -147,8 +147,19 @@ def compare_alternative(plan:dict,candidate:dict,*,groups=None,catalog=None)->di
     if requires_italy_review:
         # A hypothetical duration is not a new overnight distribution.
         alternative["italy_proposal"]=None
-    validate_plan(alternative)
     conflicts=[]
+    try:
+        validate_plan(alternative)
+    except ValueError as exc:
+        if str(exc)!="Data fora da etapa italiana" or alternative["italy_days"]==plan["italy_days"]:
+            raise
+        # Validate the rest of the hypothetical structure without dropping
+        # the dates from the returned alternative.
+        checked=deepcopy(alternative)
+        for visit in checked.get("flexible_visits",[]):
+            visit.pop("exact_date",None)
+        validate_plan(checked)
+        conflicts.append(str(exc))
     # The official mutation validator remains authoritative; hypothetical
     # comparisons retain choices even when the new calendar cannot fit them.
     timing=("total_days","italy_days")
@@ -171,6 +182,11 @@ def compare_alternative(plan:dict,candidate:dict,*,groups=None,catalog=None)->di
                         validate_groups({**groups,"groups":[group],"rest_weekends":[]},alternative,catalog)
                     except ValueError as group_error:
                         conflicts.append(f"{group['name']} ({group['start_date']}): {group_error}")
+                for start in groups.get("rest_weekends",[]):
+                    try:
+                        validate_groups({**groups,"groups":[],"rest_weekends":[start]},alternative,catalog)
+                    except ValueError as rest_error:
+                        conflicts.append(f"Descanso ({start}): {rest_error}")
     alternative["base_city"]=candidate.get("base_city",plan["base_city"])
     differences={key:(plan[key],alternative[key]) for key in permitted
                  if plan[key]!=alternative[key]}
