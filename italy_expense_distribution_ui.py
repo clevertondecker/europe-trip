@@ -2,7 +2,7 @@
 import streamlit as st
 from data_model import money_brl
 from financial_dashboard_model import ZERO
-from expense_disclosure_ui import _source_link, _details, expense_row_markup
+from expense_disclosure_ui import source_link as _source_link, expense_details, expense_row_markup
 from money_units import money_delta
 
 _LABELS = {
@@ -94,7 +94,7 @@ def _value_label(item):
 
 def _row_markup(item, distribution):
     return expense_row_markup(item, distribution, value_label=_value_label(item),
-                              details=_details(item), css_class="ux141-expense")
+                              details=expense_details(item), css_class="ux141-expense")
 
 
 def render_italy_distribution(projection, report, *, custom):
