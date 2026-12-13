@@ -2,7 +2,7 @@
 
 No financial values, transport evidence, booking or official data are synthesized.
 """
-FIXTURES=("filled","empty","partial","grouped","dense")
+FIXTURES=("filled","empty","partial","grouped","dense","financial")
 WISHES=("paris","colmar","basel","strasbourg","obernai","wengen","interlaken")
 # A controlled 16-destination European scope resembling the reported screen.
 DENSE_WISHES=(*WISHES,"lauterbrunnen","freiburg","nancy","metz","lille","luxembourg","brussels","bruges","riquewihr")
@@ -50,6 +50,10 @@ def build_fixture(name):
             if identity not in {outing_destination_id(w["destination_id"]) for w in wishes["items"]}:
                 wishes=set_interest(wishes,ids[identity],"interested",discovery)
             if len(seen)==2: break
+    if name=="financial":
+        from italy_honeymoon_model import load_honeymoon, flexible_proposal_snapshot
+        plan["italy_proposal"]=flexible_proposal_snapshot(load_honeymoon(),"balanced",
+            rome_nights=4,coast_nights=5,naples_nights=0,coast_base="minori",reset_editorial=True)
     validate_plan(plan)
     return plan,wishes
 

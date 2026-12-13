@@ -10,6 +10,33 @@ RESET = "fin06b1_reset_confirmed"
 ENTRY = "fin06b1_simulation_entry"
 KINDS = ("flight", "italy", "food", "housing", "outings", "simulation")
 
+# UI-only selection; the tab widget may be cleaned up when visiting Cotações.
+STAGES = ("Itália", "Temporada europeia", "Geral")
+STAGE_WIDGET = "ux140_stage_tabs"
+LAST_STAGE = "ux140_last_stage"
+
+
+def select_review_stage(state, kind):
+    """Apply only when the existing handoff succeeds, never on ordinary reruns."""
+    stage = {"italy": STAGES[0], "food": STAGES[1], "housing": STAGES[1],
+             "outings": STAGES[1], "flight": STAGES[2]}.get(kind)
+    if stage is not None:
+        state[LAST_STAGE] = stage
+        state[STAGE_WIDGET] = stage
+
+
+def restore_review_stage(state):
+    """Explicit widget selection wins over the last valid session selection."""
+    if state.get(STAGE_WIDGET) not in STAGES:
+        stage = state.get(LAST_STAGE)
+        state[STAGE_WIDGET] = stage if stage in STAGES else STAGES[2]
+    return state[STAGE_WIDGET]
+
+
+def remember_review_stage(state):
+    if state.get(STAGE_WIDGET) in STAGES:
+        state[LAST_STAGE] = state[STAGE_WIDGET]
+
 
 def request_review(state, plan, kind):
     if kind not in KINDS:
@@ -88,6 +115,7 @@ def apply_review(state, plan):
         state["fin06b_inherit_"+kind]=False
     state[ENTRY]=scope
     state[FOCUS]={"scope":scope,"kind":kind}
+    select_review_stage(state, kind)
     if kind=="food":
         from financial_adoption_model import decisions
         record=decisions(state,plan).get("food",{})

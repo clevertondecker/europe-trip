@@ -1,0 +1,162 @@
+"""FIN11C public integrated audit; no private state or additional pricing rules."""
+from copy import deepcopy
+from decimal import Decimal as D
+import json
+import unittest
+
+from attractions_model import load_attractions
+from data_model import load_data
+from financial_dashboard_model import dashboard_projection, planning_reserve_summary
+from italy_housing_model import current_duration_rows
+from rec08_economic_comparison_model import housing_window
+from route_budget_model import grounded_itinerary_projection
+from tests.test_fin08_reserve_replay import BASES, fixture
+from ux45_outing_contract import apply_outing
+from ux48_weekend_groups_model import create_group, empty_groups
+
+FX = {"eur_fx": 6.3, "chf_fx": 7.1}
+ZERO = D(0)
+
+
+class Fin11cIntegratedAuditTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load_data()
+        cls.catalog = load_attractions()
+
+    def project(self, plan, groups=None):
+        return grounded_itinerary_projection(self.data, False, plan, groups=groups, **FX)
+
+    def alpine_fixture(self):
+        plan = {**fixture(), "base_city": "colmar", "vacation_days": 30}
+        for dest in ("lauterbrunnen", "wengen"):
+            ids = [a["id"] for a in self.catalog["attractions"] if a["destination_id"] == dest][:1]
+            plan, _ = apply_outing(plan, self.catalog, dest, ids, confirmed=True)
+        groups = create_group(empty_groups(plan), plan, self.catalog, name="Alpes",
+            destinations=["interlaken", "lauterbrunnen", "wengen"],
+            start_date="2027-10-09", strategy="temporary_base",
+            nights=2, overnight_location_id="interlaken")
+        return plan, groups
+
+    def bridge(self, plan, report):
+        self.assertTrue(report["available"], report.get("pending"))
+        before = deepcopy((plan, report))
+        rows = {r["key"]: r for r in report["rows"]}
+        self.assertEqual(len(rows), len(report["rows"]))
+        self.assertEqual(sum((r["amount_brl"] for r in rows.values()
+                              if r["amount_brl"] is not None), ZERO), report["partial_total_brl"])
+        dash = dashboard_projection(report)
+        e = planning_reserve_summary(report, plan)
+        self.assertEqual(dash["total_brl"], e["ledger_total_brl"])
+        self.assertEqual(sum((g["amount_brl"] for g in dash["groups"]), ZERO),
+                         report["partial_total_brl"])
+        self.assertEqual(e["expenses_before_margins_brl"] + e["general_reserve_brl"]
+                         + e["italy_margin_in_ledger_brl"], e["ledger_total_brl"])
+        self.assertEqual(e["likely_brl"], e["expenses_before_margins_brl"]
+                         + e["pending_outings_provision_brl"])
+        self.assertLessEqual(e["economy_brl"], e["likely_brl"])
+        self.assertLessEqual(e["likely_brl"], e["conservative_brl"])
+        self.assertEqual(e["recommended_brl"], e["conservative_brl"]
+                         + e["general_reserve_brl"] + e["italy_margin_remaining_brl"])
+        self.assertEqual(e["cash_with_known_deposit_brl"], None if e["deposit_brl"] is None
+                         else e["recommended_brl"] + e["deposit_brl"])
+        total = sum((D(str(r["amount_brl"])) for r in report["breakdown"]), ZERO)
+        details = list(report["destination_details"].values()) + list(report["group_details"].values())
+        self.assertEqual(sum((d["known_brl"] or ZERO for d in details), ZERO), total)
+        self.assertEqual(total, report["known_outings_brl"] or ZERO)
+        self.assertFalse(e["complete"])
+        self.assertEqual((plan, report), before)
+        return e, rows
+
+    def record(self, cohort, plan, report):
+        e, rows = self.bridge(plan, report)
+        def detail(d):
+            return {"known_brl": d["known_brl"], "pending": d.get("pending", []),
+                    "items": [{"kind": r["kind"], "origin": r.get("origin_id"),
+                               "arrival": r.get("arrival_id"), "currency": r.get("currency"),
+                               "amount_brl": r["amount_brl"],
+                               "basis": (r.get("reference") or {}).get("basis")}
+                              for r in d.get("breakdown", [])]}
+        record = {
+            "cohort": cohort, "base": plan["base_city"], "days": plan["total_days"],
+            "vacation": plan["vacation_days"], "window": housing_window(plan),
+            "destinations": sorted(report["destination_ids"]),
+            "envelope": {k: e[k] for k in ("ledger_total_brl", "expenses_before_margins_brl",
+                "economy_brl", "likely_brl", "conservative_brl", "recommended_brl",
+                "deposit_brl", "cash_with_known_deposit_brl", "general_reserve_brl",
+                "italy_margin_in_ledger_brl", "italy_margin_remaining_brl",
+                "pending_outings_provision_brl", "housing_upside_brl", "italy_upside_brl",
+                "outing_hotel_upside_brl", "tax_allocation_risk_brl")},
+            "rows": {k: {"brl": r["amount_brl"], "origin": r.get("decision_origin", r["origin"]),
+                         "coverage": r.get("coverage"), "evidence": r.get("evidence_kind")}
+                     for k,r in rows.items()},
+            "unquantified": [k for k,r in rows.items() if r["amount_brl"] is None
+                             and r.get("coverage") != "not_applicable"],
+            "pending_outings": report["pending"], "other_pending": report.get("other_pending", []),
+            "group_details": [detail(d) for d in report["group_details"].values()],
+            "destination_details": {k: detail(d) for k,d in report["destination_details"].items()},
+            "fx": e["currency_sensitivity"], "issues": e["issues"],
+            "cap_headroom_arithmetic_only": {str(cap): {
+                "subtotal": D(cap)-report["partial_total_brl"],
+                "recommendation": D(cap)-e["recommended_brl"],
+                "cash": None if e["cash_with_known_deposit_brl"] is None
+                        else D(cap)-e["cash_with_known_deposit_brl"]} for cap in (80000,90000,100000)},
+            "complete": e["complete"],
+        }
+        print("FIN11C_REPLAY", json.dumps(record, default=str, ensure_ascii=False, sort_keys=True))
+
+    def test_duration_consumer(self):
+        plan, groups = self.alpine_fixture()
+        before = deepcopy((plan, groups))
+        for vacation in (20, 30):
+            p = {**plan, "vacation_days": vacation}
+            durations = current_duration_rows(self.data, False, p, 6.3, 7.1, groups=groups)
+            for total in (45,50,55,60,65):
+                with self.subTest(vacation=vacation, days=total):
+                    candidate = {**p, "total_days": total}
+                    row = next(r for r in durations if r["total_days"] == total)
+                    self.assertEqual(row["nights"], total - 16)
+                    self.assertIsNotNone(row["report"], row["conflicts"])
+                    direct = self.project(candidate, groups)
+                    self.assertEqual(row["report"]["partial_total_brl"], direct["partial_total_brl"])
+                    self.assertEqual(row["report"]["group_details"], direct["group_details"])
+                    self.assertEqual(planning_reserve_summary(row["report"], candidate),
+                                     planning_reserve_summary(direct, candidate))
+                    self.record("duration_colmar_alpine", candidate, direct)
+        self.assertEqual((plan, groups), before)
+
+    def test_common_basket_five_bases(self):
+        p = {**fixture(), "vacation_days": 30, "total_days": 65}
+        before = deepcopy(p)
+        selected = None
+        for base in BASES:
+            with self.subTest(base=base):
+                candidate = {**p, "base_city": base}
+                report = self.project(candidate)
+                if selected is None:
+                    selected = sorted(report["destination_ids"])
+                self.assertEqual(sorted(report["destination_ids"]), selected)
+                self.record("five_bases_common_basket", candidate, report)
+        self.assertEqual(p, before)
+
+    def test_zero_residual_does_not_cover_pending_routes(self):
+        plan, groups = self.alpine_fixture()
+        report = self.project(plan, groups)
+        self.assertTrue(report["pending"])
+        known = report["known_outings_brl"]
+        self.assertGreater(known, ZERO)
+        # Controlled sensitivity: reduce the inherited allowance below real
+        # priced outings, without inventing a fare or changing the ledger.
+        stress = deepcopy(report)
+        stress["inherited_outing_provision_brl"] = known / 2
+        before = deepcopy(stress)
+        e,_ = self.bridge(plan, stress)
+        self.assertEqual(e["pending_outings_provision_brl"], ZERO)
+        self.assertTrue(stress["pending"])
+        self.assertTrue(any("Mesmo quando o complemento é zero" in x for x in e["issues"]))
+        self.assertFalse(e["complete"])
+        self.assertEqual(stress, before)
+        print("FIN11C_ZERO_RESIDUAL", json.dumps({"known_outings": known,
+             "synthetic_allowance": stress["inherited_outing_provision_brl"],
+             "residual": e["pending_outings_provision_brl"], "pending": stress["pending"],
+             "complete": e["complete"], "issues": e["issues"]}, default=str, ensure_ascii=False))

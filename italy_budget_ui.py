@@ -89,7 +89,7 @@ def exploratory_italy_plan(plan, data, days, variant, rome, naples, coast_base):
             "italy_proposal": snapshot}
 
 
-def render_alternative_italy_budget(scenario, plan, fx, days, *, french_budget=None):
+def render_alternative_italy_budget(scenario, plan, fx, days, *, french_budget=None, expanded=False):
     """Explicit distribution and fresh consent; no saved itinerary edits."""
     from financial_quote_handoff import revoke_italy_approval
     try:
@@ -111,7 +111,7 @@ def render_alternative_italy_budget(scenario, plan, fx, days, *, french_budget=N
         value = widget(*args, **kwargs)
         rendered[key] = value
         return value
-    with st.expander("Configurar distribuição italiana alternativa"):
+    with st.expander("Configurar distribuição italiana alternativa",expanded=expanded):
         st.caption("Distribuição exclusivamente financeira. As visitas salvas são mantidas como cesta "
                    "de referência; revise sua viabilidade e custos não cobertos. Nenhuma data ou reserva será alterada.")
         variant = tracked(st.selectbox,"Estilo da alternativa italiana", list(variants),
@@ -136,7 +136,7 @@ def render_alternative_italy_budget(scenario, plan, fx, days, *, french_budget=N
     alternative = exploratory_italy_plan(plan, data, days, variant, rome, naples, coast)
     # Never transfer a FIN03B support draft for a saved plan into a financial alternative.
     return render_italy_budget_hypothesis(scenario, alternative, fx,
-        french_budget=french_budget, exploratory=True)
+        french_budget=french_budget, exploratory=True, expanded=expanded)
 
 
 def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french_budget=None, exploratory=False, allow_current_adoption=False, expanded=False,
@@ -166,7 +166,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         rendered[key]=value
         st.session_state[draft_key]={"scope":scope,"values":dict(rendered)}
         return value
-    with st.expander("Etapa Itália · substituir a provisão histórica (opcional)",expanded=expanded):
+    with st.expander("Editar hipótese de custos italianos",expanded=expanded):
         if expanded and not exploratory and not disabled:
             from financial_adoption_model import decisions
             prior=decisions(st.session_state,plan).get("italy",{}).get("inputs")
@@ -227,15 +227,6 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                    f"Costa {coast_nights} ({coast_base.title()}) · "
                    f"Nápoles {selected['naples_nights']}. Hipótese, sem validar reservas.")
         sample=ticket_sample(data,variant,snapshot=snapshot,visits=visits)
-        st.write("Referências de bilhetes selecionadas: "+eur(sample["known_sample_subtotal_eur"],missing=REQUIRED)
-                 +" para dois. Tarifas históricas e grades publicadas para 2027, algumas promocionais, sem garantia para a data.")
-        for title,is_activity in (("Transporte terrestre e ferries",False),("Ingressos e atividades",True)):
-            st.markdown("**"+title+"**")
-            for row in sample["items"]:
-                if (row["unit"]=="person_ticket")!=is_activity:
-                    continue
-                st.caption(row["name"]+" · "+eur(row["couple_sample_eur"],missing=REQUIRED)
-                           +" · "+row["status"]+" · "+row["url"])
         st.caption("A verba aérea é agregada. A fonte não identifica se os traslados terrestres "
                    "de aeroporto já estão nela. Atribua cada amostra a uma única rubrica.")
         allocations={}
@@ -306,6 +297,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                       coast_hotel_night="Hospedagem Costa · estadia",
                       naples_hotel_night="Hospedagem Nápoles · estadia",
                       food_couple_per_day="Alimentação · etapa completa")
+        st.caption("Prévia dos campos em edição; somente a confirmação válida atualiza a alternativa financeira.")
         st.dataframe([{"Categoria":labels[k],"Subtotal (€)":eur(v,missing="Desconhecido")}
                       for k,v in preview["components_eur"].items()],hide_index=True,width="stretch")
         if preview["airfare_covered_sample_eur"]:
@@ -317,6 +309,20 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
             st.caption("• "+item)
         st.caption("As lacunas precisam estar cobertas pelos valores manuais ou pela provisão restante, "
                    "ou ser explicitamente excluídas quando opcionais. Não é necessário lançar a mesma despesa em dois campos.")
+        with st.expander("Referências de bilhetes e fontes (amostras, não despesas adicionais)"):
+            st.write("Referências de bilhetes selecionadas: "+eur(sample["known_sample_subtotal_eur"],missing=REQUIRED)
+                     +" para dois. Tarifas históricas e grades publicadas para 2027, algumas promocionais, sem garantia para a data.")
+            from urllib.parse import urlsplit
+            for title,is_activity in (("Transporte terrestre e ferries",False),("Ingressos e atividades",True)):
+                st.markdown("**"+title+"**")
+                for row in sample["items"]:
+                    if (row["unit"]=="person_ticket")!=is_activity:
+                        continue
+                    st.caption(row["name"]+" · "+eur(row["couple_sample_eur"],missing=REQUIRED)
+                               +" · "+row["status"])
+                    url=row["url"]
+                    if urlsplit(url).scheme in ("http","https") and urlsplit(url).netloc:
+                        st.markdown("[Consultar fonte]("+url+")")
         if exploratory:
             from italy_housing_model import comparison_calendar_conflicts
             from financial_quote_handoff import revoke_italy_approval

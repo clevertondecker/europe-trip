@@ -5,7 +5,7 @@ from data_model import money_brl
 from formatting import brl
 from base_scenario_model import base_options, hypothetical_city_name
 from financial_comparison_model import compare_route_estimates
-from financial_dashboard_model import dashboard_projection
+from financial_dashboard_model import dashboard_projection, ZERO
 from financial_quote_handoff import open_financial_quotes
 from financial_dashboard_ui import render_financial_priorities
 from route_budget_ui import outing_amount_label
@@ -171,3 +171,56 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
                 st.markdown("**" + label + "**")
                 for item in dict.fromkeys((*report["pending"], *report["conditional"], *report["other_pending"])):
                     st.text("• " + item)
+
+
+# Presentation only: use the canonical groups, never estimate missing rows.
+_STAGE_GROUPS = (("italy",), ("housing","food","transport","outings"), ("flight","other"))
+
+
+def _stage_amount(projection, keys):
+    if projection is None:
+        return "Indisponível"
+    groups = [projection["by_key"].get(key) for key in keys]
+    if keys == ("italy",) and groups[0] and groups[0]["rows"] and all(
+            row.get("coverage") == "not_applicable" for row in groups[0]["rows"]):
+        return "Não aplicável"
+    known = [g for g in groups if g is not None and any(
+        row["amount_brl"] is not None for row in g["rows"])]
+    if not known:
+        return "A pesquisar"
+    total = sum((g["amount_brl"] for g in known), ZERO)
+    pending = any(g is None or g["missing"] for g in groups)
+    return money_brl(total) + (" + pendências" if pending else "")
+
+
+def render_stage_summaries(slots, current, alternative, *, custom):
+    """Summarize the same reconciled ledger; no new prices or stage deltas."""
+    def projection(report):
+        try:
+            return dashboard_projection(report) if report is not None else None
+        except ValueError:
+            return None
+    left, right = projection(current), projection(alternative)
+    for slot, keys in zip(slots, _STAGE_GROUPS):
+        with slot:
+            st.caption("Despesas consideradas · subtotal parcial, não custo final")
+            st.markdown("**Roteiro salvo:** " + _stage_amount(left, keys))
+            if custom:
+                st.markdown("**Nesta alternativa:** " + _stage_amount(right, keys))
+            if keys == ("italy",):
+                from italy_expense_distribution_ui import render_italy_distribution
+                render_italy_distribution(right if custom else left,
+                                          alternative if custom else current,custom=custom)
+            projections = [("Roteiro salvo",left,current)]
+            if custom:
+                projections.append(("Nesta alternativa",right,alternative))
+            if keys == ("housing","food","transport","outings"):
+                for label, proj, report in projections:
+                    deposit=report.get("deposit_brl") if report and proj else None
+                    st.caption(label+" · caução reembolsável fora do subtotal: "+brl(deposit,missing="A pesquisar"))
+            if keys == ("flight","other"):
+                for label, proj, _ in projections:
+                    st.caption(label+" · reserva protegida (não é consumo): "+_stage_amount(proj,("reserve",)))
+                    adjustment=proj["by_key"].get("reconciliation") if proj else None
+                    if adjustment is not None:
+                        st.caption(label+" · ajuste de conciliação (não é despesa): "+money_brl(adjustment["amount_brl"]))

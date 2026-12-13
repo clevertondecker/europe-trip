@@ -226,6 +226,10 @@ def apply_reference_request(state, plan):
     state.pop("rec03a_rec04_context", None)
     # The old snapshot must not restore incompatible local values on entry.
     remember_simulation(state, plan, city, days, True)
+    # Only an accepted reference changes the visual stage. ACTIVE is not a
+    # navigation command on later reruns.
+    from financial_review_handoff import select_review_stage
+    select_review_stage(state, "housing")
     from ux64_navigation_model import select_public_task
     select_public_task(state, "Orçamento", "Simulações")
     return True

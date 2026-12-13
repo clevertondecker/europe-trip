@@ -97,7 +97,9 @@ class BudgetParityAppTests(unittest.TestCase):
         self.assertEqual(app.session_state["ux64_public_task"], "Simulações")
         self.assertEqual(app.session_state["advisor_plan"], plan)
         self.assertTrue(any(x.label == "Consultar referência histórica do planejamento" for x in app.expander))
-        self.assertTrue(any(x.label == "Premissas de consumo históricas (opcional)" for x in app.expander))
+        self.assertTrue(any(x.label == "Premissas históricas e controles avançados" for x in app.expander))
+        self.assertEqual(app.segmented_control(key="unified_scenario").value, plan["budget_scenario"])
+        self.assertTrue(app.segmented_control(key="unified_scenario").disabled)
         markdown = [x.value for x in app.markdown]
         primary = next(i for i, v in enumerate(markdown) if "Quanto custará nossa viagem?" in v)
         controls = next(i for i, v in enumerate(markdown) if v == "#### Premissas do roteiro atual")

@@ -54,7 +54,7 @@ SCENARIOS = (
     Scenario("organize", "Planejar", "Organizar", "Organizar nossa viagem"),
     Scenario("organize-europe","Planejar","Organizar","Organizar nossa viagem",steps=(("segment","flow_active_stage","Temporada europeia"),)),
     Scenario("organize-calendar-week","Planejar","Organizar","Organizar a nossa viagem",steps=(("segment","flow_active_stage","Temporada europeia"),("segment","ux120_mode","Calendário"),("segment","ux120_calendar_layout","Semanal")),marker_css=".st-key-ux120_calendar_layout"),
-    Scenario("organize-calendar-full","Planejar","Organizar","Organizar a nossa viagem",steps=(("segment","flow_active_stage","Temporada europeia"),("segment","ux120_mode","Calendário"),("segment","ux120_calendar_layout","Completo")),marker_css=".st-key-ux120_calendar_layout"),
+    Scenario("organize-calendar-full","Planejar","Organizar","Calendário completo · pesquisa e sugestões. Para organizar os dias do roteiro, use Semanal.",steps=(("segment","flow_active_stage","Temporada europeia"),("segment","ux120_mode","Calendário"),("segment","ux120_calendar_layout","Completo")),marker_css=".st-key-ux120_calendar_layout"),
     Scenario("organize-groups","Planejar","Organizar","Organizar viagens de fim de semana",steps=(("segment","flow_active_stage","Temporada europeia"),("segment","ux120_mode","Viagens agrupadas"))),
     Scenario("organize-groups-filled","Planejar","Organizar","Escapada de fim de semana · QA",fixture="grouped",steps=(("segment","flow_active_stage","Temporada europeia"),("segment","ux120_mode","Viagens agrupadas")),marker_css=".st-key-ux49_edit_weekend-qa02-group"),
     Scenario("finance", "Orçamento", "Visão financeira", "Visão financeira",marker_css=".st-key-fin05a_dashboard"),
@@ -62,7 +62,9 @@ SCENARIOS = (
     Scenario("quotes-private","Orçamento","Cotações","Cotações",steps=(("tab","","Minhas cotações"),)),
     Scenario("simulations", "Orçamento", "Simulações", "Simulações financeiras",steps=(("simulation","official",""),),marker_css=".st-key-fin04b_primary_estimate"),
     Scenario("simulations-alternative","Orçamento","Simulações","Simulações financeiras",steps=(("simulation","changed",""),),marker_css=".st-key-fin05c_comparison"),
-    Scenario("simulations-custom","Orçamento","Simulações","Simulações financeiras",steps=(("simulation","changed",""),("tab","","Personalizar gastos"))),
+    Scenario("simulations-custom","Orçamento","Simulações","Simulações financeiras",steps=(("simulation","changed",""),("tab","","Itália"))),
+    Scenario("simulations-handoffs","Orçamento","Visão financeira","Simulações financeiras",fixture="financial",
+             steps=(("financial_handoffs","",""),),marker_css=".st-key-ux140_stay_summary"),
 )
 AREAS = ("Explorar", "Planejar", "Orçamento")
 PROFILES = {"desktop": (1440, 900, "light"), "mobile": (390, 844, "light"),
@@ -79,14 +81,14 @@ PRIORITY_SCENARIOS = {
         "coverage","map","overview","destinations","italy-generated",
         "italy-fifteen","italy-housing","italy-costs","italy-review",
         "organize","organize-calendar-week","organize-groups","organize-groups-filled",
-        "finance","quotes","simulations","simulations-alternative","simulations-custom",
+        "finance","quotes","simulations","simulations-alternative","simulations-custom","simulations-handoffs",
         "comparison-dense-two","comparison-dense-three","comparison-dense-logistics",
     }),
     "ultrawide": frozenset({
         "discover","compare-catalog","comparison-summary","comparison-five",
         "comparison-logistics","comparison-costs","coverage","map",
         "overview","destinations","italy-generated","italy-fifteen","organize-calendar-full",
-        "finance","simulations-alternative","simulations-custom",
+        "finance","simulations-alternative","simulations-custom","simulations-handoffs",
         "comparison-dense-two","comparison-dense-three","comparison-dense-logistics",
     }),
 }
