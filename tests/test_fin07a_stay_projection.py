@@ -138,7 +138,11 @@ from data_model import load_data
 from trip_plan_model import new_plan
 data=load_data()
 plan=new_plan(base="metz")
-basis,kw=itinerary_projection_inputs(data,False,plan,use_researched_stay=True)
+from unittest.mock import patch
+from stay_financial_projection import _unknown
+unknown=_unknown("Encargos sem evidência na fixture")
+with patch("stay_financial_projection._housing",return_value=(unknown,unknown,unknown,None)):
+    basis,kw=itinerary_projection_inputs(data,False,plan,use_researched_stay=True)
 render_route_budget(data,False,plan,result=basis,composition=kw["composition"],target=70000)
 """
         app=AppTest.from_string(script,default_timeout=120).run()

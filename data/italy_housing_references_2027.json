@@ -101,6 +101,15 @@
               "balanced"
             ],
             "reason": "Localização na orla, ar-condicionado, janelas acústicas e café no quarto; preço da temporada anterior, confirmar 2027."
+          },
+          "planning_range": {
+            "economy_eur": 137.5,
+            "conservative_eur": 190,
+            "sources": [
+              "https://www.pensionerealemaiori.it/en/services.html",
+              "https://www.acquamarineamalficoast.it/en/rates/"
+            ],
+            "reason": "EUR95 Acquamarine com café e EUR180 Pensione: ponto intermediário EUR137,50 evita escolher piso isolado; EUR190 categoria vista mar do mesmo hotel. Tarifas 2026/sem ano; risco de reajuste e conforto a validar."
           }
         },
         {
@@ -129,6 +138,14 @@
               "experience"
             ],
             "reason": "Vista mar, localização na orla, café no quarto e ar-condicionado; preço da temporada anterior, confirmar 2027."
+          },
+          "planning_range": {
+            "economy_eur": 180,
+            "conservative_eur": 190,
+            "sources": [
+              "https://www.pensionerealemaiori.it/en/services.html"
+            ],
+            "reason": "Quarto duplo e vista mar, tabela 2026; dispersão de categoria, não de mercado."
           }
         }
       ],
@@ -647,6 +664,14 @@
               "balanced"
             ],
             "reason": "Centro histórico, banheiro dentro do quarto, cama queen, café e guarda de malas; alternativa ao quarto com banheiro externo."
+          },
+          "planning_range": {
+            "economy_eur": 130,
+            "conservative_eur": 160,
+            "sources": [
+              "https://www.salernocentro.it/en/rates-booking/"
+            ],
+            "reason": "Banheiro interno e terraço, duas categorias do mesmo operador; não usar quarto com banheiro externo."
           }
         },
         {
@@ -1763,6 +1788,15 @@
               "experience"
             ],
             "reason": "Prati junto ao Vaticano, quarto com banheiro interno, ar-condicionado, limpeza diária e café no terraço; referência de conforto, não média nem cotação."
+          },
+          "planning_range": {
+            "economy_eur": 220,
+            "conservative_eur": 330,
+            "sources": [
+              "https://quodlibetroma.com/rome-bed-breakfast-rates-html/our-rates/",
+              "https://www.guesthousesantangelo.com/"
+            ],
+            "reason": "Alternativa Sant'Angelo EUR200 + EUR20 café do casal (premissa FIN06C3); Superior Quodlibet EUR330, mesma temporada. Substituição, não média de mercado."
           }
         },
         {
@@ -1802,6 +1836,14 @@
               "experience"
             ],
             "reason": "Prati junto ao Vaticano, quarto com banheiro interno, ar-condicionado, limpeza diária e café no terraço; referência de conforto, não média nem cotação."
+          },
+          "planning_range": {
+            "economy_eur": 175,
+            "conservative_eur": 210,
+            "sources": [
+              "https://quodlibetroma.com/rome-bed-breakfast-rates-html/our-rates/"
+            ],
+            "reason": "Quarto duplo e Superior na mesma faixa; não há alternativa independente mais barata verificada. Confiança baixa."
           }
         }
       ]
@@ -1915,6 +1957,14 @@
             "cleaning_eur": null,
             "service_eur": null,
             "other_eur": null
+          },
+          "planning_range": {
+            "economy_eur": 95,
+            "conservative_eur": 136,
+            "sources": [
+              "https://bebmedea.com/"
+            ],
+            "reason": "Desconto direto condicionado e tarifa nominal; sem alternativa equivalente mais cara verificada."
           }
         }
       ]

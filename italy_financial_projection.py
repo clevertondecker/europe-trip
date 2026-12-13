@@ -326,6 +326,14 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
                 rows["taxes"].append(_entry(offer["id"]+":tax",tax["source_url"],tax["checked_at"],
                     "person_night",tax["per_person_night_eur"],2*charged,fx,
                     {"start":tax.get("effective_from"),"end":tax.get("effective_to")},tax["status"]+" · "+tax_period))
+            elif prop["id"]=="pensione_reale" and cursor.month==9 and (cursor+timedelta(days=nights-1)).month==9:
+                # Same-city 3-star hotel publishes EUR3, while an intermediary
+                # for this property lists EUR1.50 without a verified year.
+                # Use the higher documented proxy; not a municipal quote.
+                rows["taxes"].append(_entry(offer["id"]+":tax","https://www.hotelderosamaiori.it/",
+                    "2026-12-12","person_night",3,2*min(nights,10),fx,"Setembro; proxy de hotel local",
+                    "Provisão prudente, EUR3/adulto/noite; categoria e vigência de Pensione Reale a confirmar."))
+                taxes_notes.append(city+": imposto turístico estimado por referência local; confirmar.")
             elif "taxa turística incluídos" in offer["conditions"].lower():
                 taxes_notes.append(city+": operador anuncia taxa turística incluída; não somar novamente, confirmar 2027.")
             else:
@@ -476,3 +484,51 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
     }
     return normalize_italy_estimate({"italy_days":days,"scope":italy_financial_scope(plan),"components":components,
                                      "contingency_pct":20})
+
+
+def italy_lodging_planning_summary(report,plan):
+    """Read the actual canonical lodging rows, never reselect a hotel.
+    
+    Known lodging-related tax rows remain in the same subtotal. Other ticket
+    taxes are not included. Range is contextual, not another ledger expense.
+    """
+    if report.get("italy_decision_origin")!="automatic":
+        return None
+    by_key={r["key"]:r for r in report.get("rows") or ()}
+    lodging=by_key.get("italy_lodging")
+    if not lodging or lodging["amount_brl"] is None:
+        return None
+    housing=load_italy_housing()
+    offers={o["id"]:(p,o) for p in housing["properties"] for o in p["offers"]}
+    provenance=lodging.get("provenance",[])
+    expected=plan["italy_days"]-1
+    covered=sum(p["quantity"] for p in provenance)
+    if covered!=expected:
+        return None
+    ids={p["reference_id"] for p in provenance}
+    taxes=sum((Decimal(str(r["amount_brl"])) for r in by_key.get("italy_taxes",{}).get("provenance",[])
+               if r["reference_id"].split(":")[0] in ids),Decimal(0))
+    likely=Decimal(str(lodging["amount_brl"]))+taxes
+    economy=likely
+    conservative=likely
+    missing=[]
+    sources=[]
+    for row in provenance:
+        ident=row["reference_id"]
+        price=Decimal(str(row["unit_amount"]))
+        qty=Decimal(str(row["quantity"]))
+        fx=Decimal(str(row["fx"]))
+        match=offers.get(ident)
+        band=match[1].get("planning_range") if match else None
+        if not band:
+            missing.append(ident)
+            continue
+        economy-=max(Decimal(0),price-Decimal(str(band["economy_eur"])))*qty*fx
+        conservative+=max(Decimal(0),Decimal(str(band["conservative_eur"]))-price)*qty*fx
+        sources.extend(band["sources"])
+    return {"economy_brl":economy.quantize(CENT,rounding=ROUND_HALF_UP),
+            "likely_brl":likely.quantize(CENT,rounding=ROUND_HALF_UP),
+            "conservative_brl":conservative.quantize(CENT,rounding=ROUND_HALF_UP),
+            "nights":covered,"missing_ranges":missing,"sources":list(dict.fromkeys(sources)),
+            "confidence":"low","limitations":"Amostra limitada; custos de substituição, reajustes, café e encargos podem variar. "
+            "Não é distribuição representativa nem teto."}

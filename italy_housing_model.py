@@ -82,6 +82,15 @@ def validate_italy_housing(payload):
                         or offer["nightly_eur_min"]!=offer["nightly_eur_max"]
                         or offer["status"] not in SEPTEMBER_REFERENCES):
                     raise ValueError("Referência de conforto sem documentação compatível")
+            if "planning_range" in offer:
+                band=offer["planning_range"]
+                if (set(band)!={"economy_eur","conservative_eur","sources","reason"}
+                        or not band["sources"] or not all(is_https_url(u) for u in band["sources"])
+                        or not band["reason"] or _optional_amount(band["economy_eur"]) is None
+                        or _optional_amount(band["conservative_eur"]) is None
+                        or not 0<band["economy_eur"]<=offer["nightly_eur_min"]
+                        or band["conservative_eur"]<offer["nightly_eur_max"]):
+                    raise ValueError("Faixa complementar de hospedagem inválida")
             if offer.get("evidence_kind","tariff_table") not in {"tariff_table","observed_calendar","indicative_tariff_table"}:
                 raise ValueError("Tipo de evidência inválido")
             if offer.get("evidence_kind")=="indicative_tariff_table" and (
