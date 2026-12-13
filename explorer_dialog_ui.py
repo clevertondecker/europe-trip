@@ -77,17 +77,17 @@ def render_attraction_dialog(destination_id: str, base: str, catalog: dict, rout
             st.caption("Resumo da alteração: "+str(len(picked))+" atração(ões) · "+
                        ("período "+current["period"] if current["period"]!="Ainda não definido" else "período ainda não definido")+
                        " · datas existentes serão preservadas · somente nesta sessão.")
-            if st.button("Atualizar passeio" if previous else "Adicionar ao meu roteiro",
-                         key="explore_save_" + destination_id, disabled=not picked,
-                         width="stretch"):
-                try:
-                    result=save_outing(base, mode, destination_id, picked)
-                    st.session_state["ux45_explore_result"]=asdict(result)
-                    st.session_state.pop("explore_selected_destination", None)
-                    st.rerun()
-                except (ValueError, SimulationWriteBlocked) as exc:
-                    st.error(str(exc))
+            from itinerary_financial_review_ui import reviewed_action,outing_candidate,discard_review
+            ok,result=reviewed_action("Atualizar passeio" if previous else "Adicionar ao meu roteiro",
+                key="explore_save_"+destination_id,disabled=not picked,
+                signature=(base,mode,destination_id,picked),
+                prepare=lambda: outing_candidate(catalog,destination_id,picked),width="stretch")
+            if ok:
+                st.session_state["ux45_explore_result"]=asdict(result)
+                st.session_state.pop("explore_selected_destination",None)
+                st.rerun()
             if previous and st.button("Remover passeio", key="explore_remove_" + destination_id):
+                discard_review()
                 st.session_state["ux45_explore_removing"]=destination_id
                 st.rerun()
             if st.session_state.get("ux45_explore_removing")==destination_id:
@@ -97,16 +97,16 @@ def render_attraction_dialog(destination_id: str, base: str, catalog: dict, rout
                             if assigned else "Não há datas associadas. ")+
                            "As atrações e o período flexível serão removidos.")
                 yes,no=st.columns(2)
-                if yes.button("Confirmar remoção",key="ux45_explore_remove_confirm_"+destination_id):
-                    try:
-                        result=remove_outing(base,mode,destination_id,confirmed=True)
-                        st.session_state["ux45_explore_result"]=asdict(result)
-                        st.session_state.pop("ux45_explore_removing",None)
-                        st.session_state.pop("explore_selected_destination",None)
-                        st.rerun()
-                    except (ValueError,SimulationWriteBlocked) as exc:
-                        st.error(str(exc))
+                ok,result=reviewed_action("Revisar remoção",key="ux45_explore_remove_confirm_"+destination_id,
+                    signature=(base,mode,destination_id,"remove"),
+                    prepare=lambda: outing_candidate(catalog,destination_id,[],remove=True),button_container=yes)
+                if ok:
+                    st.session_state["ux45_explore_result"]=asdict(result)
+                    st.session_state.pop("ux45_explore_removing",None)
+                    st.session_state.pop("explore_selected_destination",None)
+                    st.rerun()
                 if no.button("Cancelar",key="ux45_explore_remove_cancel_"+destination_id):
+                    discard_review()
                     st.session_state.pop("ux45_explore_removing",None)
                     st.rerun()
             with st.expander("Preferências (não adicionam ao roteiro)", expanded=False):
