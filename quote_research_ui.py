@@ -251,17 +251,16 @@ def _rows(quotes):
 def _bound_service_options(plan,catalog,groups):
     """Only choices from the actual dated independent outing basket."""
     from itinerary_flow_model import selected_rows_for_stage, FRANCE_STAGE
-    from financial_adoption_model import group_signature
+    from quote_research_model import independent_dated_occurrence
     from destination_identity import outing_destination_id
     from ux62_supplemental_outings import supplemental_attractions
     index={a["id"]:a for a in (*catalog["attractions"],*supplemental_attractions())}
     base=outing_destination_id(plan["base_city"])
-    window=housing_window(plan)
     options={}
     for row in selected_rows_for_stage(plan,catalog,FRANCE_STAGE):
         dest=row["id"]
         days=row["exact_dates"]
-        if len(days)!=1 or not window["checkin"]<=days[0]<window["checkout"] or group_signature(plan,dest,groups):
+        if len(days)!=1 or not independent_dated_occurrence(plan,dest,days[0],groups):
             continue
         day=days[0]
         for aid in row["attractions"]:
