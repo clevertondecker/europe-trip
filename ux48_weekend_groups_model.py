@@ -268,6 +268,12 @@ def validate_plan_timing_groups(before,candidate,groups,catalog):
         check_checkout=housing_window(before)["checkout"]!=housing_window(candidate)["checkout"])
 
 
+def prepare_group_change(plan,previous,candidate,catalog):
+    """Reuse the checkout/legacy gate of the existing group editor."""
+    return validate_groups(candidate,plan,catalog,check_checkout=True,
+                           previously_approved=previous)
+
+
 def prepare_plan_groups(before,candidate,groups,catalog):
     """Pure preparation for the existing plan mutation boundary.
 

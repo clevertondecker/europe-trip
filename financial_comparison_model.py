@@ -96,3 +96,74 @@ def compare_route_estimates(current, alternative):
                                     ("base_id", "base_days", "italy_days", "basket",
                                      "price_state", "pending", "conditional", "other_pending",
                                      "reference_source", "italy_hypothesis_adopted"))}
+
+
+def review_itinerary_change(data, source_live, before, candidate, *, identity,
+                            groups=None, candidate_groups=None, adoptions=None,
+                            eur_fx=6.3, chf_fx=7.1, current_report=None):
+    """Transient review of a domain-prepared candidate, not a new price engine.
+
+    The caller creates candidate through the existing domain mutation and may
+    supply the current canonical report from this exact render/context.
+    Revalidation on confirmation always recomputes from current evidence.
+    No session writes, no persistence and no projection per editor field.
+    A group-only change supplies the existing plan and its edited sidecar.
+    """
+    from copy import deepcopy
+    from hashlib import sha256
+    import json
+    from trip_plan_model import validate_plan
+    from attractions_model import load_attractions
+    from ux48_weekend_groups_model import (prepare_plan_groups,
+        validate_plan_timing_groups, prepare_group_change)
+    from route_budget_model import grounded_itinerary_projection
+    from financial_dashboard_model import planning_reserve_summary
+
+    validate_plan(before)
+    validate_plan(candidate)
+    if before["plan_id"]!=candidate["plan_id"]:
+        raise ValueError("A alternativa pertence a outro roteiro")
+    group_only=candidate_groups is not None
+    if group_only and candidate!=before:
+        raise ValueError("Revise a alteração do roteiro ou do grupo separadamente")
+    if candidate!=before and candidate["revision"]!=before["revision"]+1:
+        raise ValueError("Revise a alteração sobre a revisão atual do roteiro")
+    catalog=load_attractions()
+    if group_only:
+        prepared_groups=prepare_group_change(before,groups,candidate_groups,catalog)
+    else:
+        validate_plan_timing_groups(before,candidate,groups,catalog)
+        prepared_groups=prepare_plan_groups(before,candidate,groups,catalog)
+    records=deepcopy(adoptions or {})
+    # Existing resolvers evaluate each candidate independently; A3 must
+    # share any permanent invalidations here and at the confirmed boundary.
+    options=dict(eur_fx=eur_fx,chf_fx=chf_fx,catalog=catalog,adoptions=records)
+    current=(grounded_itinerary_projection(data,source_live,before,groups=groups,**options)
+             if current_report is None else deepcopy(current_report))
+    if (current.get("fx_eur")!=eur_fx or current.get("fx_chf")!=chf_fx):
+        raise ValueError("Câmbio da projeção anterior incompatível")
+    previous_envelope=planning_reserve_summary(current,before)
+    if previous_envelope is None:
+        raise ValueError("Projeção anterior indisponível para revisão")
+    alternative=grounded_itinerary_projection(data,source_live,candidate,
+                                               groups=prepared_groups,**options)
+    envelope=planning_reserve_summary(alternative,candidate)
+    if envelope is None:
+        raise ValueError("Projeção candidata indisponível para revisão")
+    # Include independent group edits, decisions and actual evidence-backed
+    # outputs. Revision prevents overwriting unrelated concurrent edits;
+    # it does not invalidate any financial adoption by itself.
+    payload=[identity,before,candidate,groups,prepared_groups,records,source_live,
+             eur_fx,chf_fx,current,alternative,previous_envelope,envelope]
+    token=sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False,
+                            default=str,allow_nan=False).encode()).hexdigest()
+    return {"token":token,"candidate":deepcopy(candidate),"groups":prepared_groups,
+            "group_only":group_only,"before":current,"after":alternative,
+            "before_envelope":previous_envelope,"after_envelope":envelope,
+            "comparison":compare_route_estimates(current,alternative)}
+
+
+def require_current_review(review, refreshed):
+    """Reject a stale confirmation before any plan/group writes."""
+    if not isinstance(review,dict) or review.get("token")!=refreshed["token"]:
+        raise ValueError("O roteiro, os grupos ou as premissas financeiras mudaram; revise novamente")

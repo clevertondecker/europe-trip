@@ -18,16 +18,8 @@ def _state(plan, catalog):
 
 
 def _save(value, message="Agrupamentos atualizados"):
-    previous=st.session_state.get("ux48_weekend_groups")
-    if previous!=value:
-        st.session_state.pop("ux35_review_proposal",None)
-        st.session_state.pop("ux35_proposals",None)
-        st.session_state.pop("ux35_confirm_ack",None)
-    st.session_state["ux48_weekend_groups"] = value
-    st.session_state["ux36_cloud_dirty"] = True
-    st.session_state["ux48_weekend_message"] = message + (
-        ". Alteração registrada nesta sessão. Salve uma cópia privada ou exporte "
-        "um backup para preservar as alterações. Reservas continuam a confirmar.")
+    from planning_session import save_weekend_groups
+    save_weekend_groups(value,message)
 
 
 def _open_editor(plan_id, group=None, destinations=None, start=None, *, origin="top"):

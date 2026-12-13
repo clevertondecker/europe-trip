@@ -67,6 +67,45 @@ def _commit(next_plan:dict)->dict:
     st.session_state["advisor_autosave_pending"]=False
     return next_plan
 
+def save_weekend_groups(value, message="Agrupamentos atualizados"):
+    """Confirmed session mutation; private persistence remains explicit."""
+    previous=st.session_state.get("ux48_weekend_groups")
+    if previous!=value:
+        st.session_state.pop("ux35_review_proposal",None)
+        st.session_state.pop("ux35_proposals",None)
+        st.session_state.pop("ux35_confirm_ack",None)
+    st.session_state["ux48_weekend_groups"]=value
+    st.session_state["ux36_cloud_dirty"]=True
+    st.session_state["ux48_weekend_message"]=message + (
+        ". Alteração registrada nesta sessão. Salve uma cópia privada ou exporte "
+        "um backup para preservar as alterações. Reservas continuam a confirmar.")
+
+
+def confirm_financial_review(data,source_live,review,candidate,*,confirmed=False,
+                             candidate_groups=None,eur_fx=6.3,chf_fx=7.1):
+    """Revalidate the reviewed domain action, then commit once to the session.
+
+    The caller supplies the same candidate action, not a saved financial
+    total. Cancellation never enters the mutation path. This does not
+    publish a private backup or imply successful remote persistence.
+    """
+    if not confirmed:
+        return None
+    from financial_comparison_model import review_itinerary_change,require_current_review
+    from financial_adoption_model import decisions
+    before=bootstrap()
+    refreshed=review_itinerary_change(data,source_live,before,candidate,
+        identity=st.session_state.get("rec03a_identity"),
+        groups=st.session_state.get("ux48_weekend_groups"),candidate_groups=candidate_groups,
+        adoptions=decisions(st.session_state,before),eur_fx=eur_fx,chf_fx=chf_fx)
+    require_current_review(review,refreshed)
+    if refreshed["group_only"]:
+        save_weekend_groups(refreshed["groups"])
+    else:
+        _commit(refreshed["candidate"])
+    return refreshed
+
+
 def accept_approved_plan(next_plan:dict)->dict:
     """Adopt a reviewed optimizer proposal; may queue opt-in persistence."""
     return _commit(next_plan)
