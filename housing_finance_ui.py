@@ -187,7 +187,7 @@ def render_housing_catalog(rows, research, names, scope, window, eur_fx, chf_fx)
     return visible
 
 
-def render_housing_consultation(plan, base_id, window, eur_fx, chf_fx, *, custom=False):
+def render_housing_consultation(plan, base_id, window, eur_fx, chf_fx, *, custom=False, focus=False):
     """Read-only public catalog; retain only scoped presentation filters."""
     from financial_quote_handoff import open_financial_quotes
     context = "alternative" if custom else "official"
@@ -203,7 +203,10 @@ def render_housing_consultation(plan, base_id, window, eur_fx, chf_fx, *, custom
             st.session_state.pop(open_key,None)
             st.session_state.pop(compare_key,None)
         memory = {"scope":scope,"open":False,"cities":[]}
-    st.session_state.setdefault(open_key,memory["open"])
+    if focus:
+        st.session_state[open_key] = True
+    else:
+        st.session_state.setdefault(open_key,memory["open"])
     st.button("Consultar todas as cotações", key="ux145_housing_quotes_"+context,
               on_click=open_financial_quotes,args=(st.session_state,context))
     opened = st.checkbox("Comparar referências de moradia",key=open_key)
