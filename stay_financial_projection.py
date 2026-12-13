@@ -204,6 +204,12 @@ def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None):
         preliminary = _preliminary_housing(plan["base_city"], window, evidence, eur_fx, chf_fx)
         if preliminary is not None:
             return preliminary
+        context.extend(f'{row["name"]}: {row["currency"]} {row["amount"]}/mês exibido '
+                       f'({row["checkin"]}–{row["checkout"]}; referência parcial, '
+                       f'cobrança integral ou agrupamento compatível não demonstrado; {row["source_url"]})'
+                       for row in rows if row["base_id"]==plan["base_city"]
+                       and row["kind"]=="preliminary_monthly"
+                       and (row["checkin"],row["checkout"])==(window["checkin"],window["checkout"]))
     if len(candidates)!=1:
         note=("Nenhuma cobrança integral/proporcional defensável para a janela." if not candidates
               else "Mais de uma alternativa com escopo/condições distintos; não selecionar menor preço.")
