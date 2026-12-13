@@ -483,7 +483,8 @@ def package_cost(attractions: dict, routes: dict, base: str,
                 amounts[currency] += price
                 breakdown.append({"item": f"Transporte {label}: {base} / {dest}",
                                   "currency": currency, "known_eur": price,
-                                  "condition": ref.get("selection_reason","Hipótese direcional histórica, não cotação"),
+                                  "condition": (ref["conditions"] if ref.get("basis")=="private_quote" else
+                                                ref.get("selection_reason","Hipótese direcional histórica, não cotação")),
                                   "destination_id": dest, "kind": "rail_direction",
                                   "direction": direction, "travelers": travelers,
                                   "source_url": ref["source_url"], "checked_at": ref["checked_at"],
