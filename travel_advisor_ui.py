@@ -206,11 +206,16 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
         if base!=p["base_city"]:
             st.warning("Trocar a base aqui altera o roteiro oficial desta sessão. "
                        "Para apenas comparar uma cidade, use Explorar bases.")
-            if st.button("Confirmar mudança da base oficial",key="advisor_confirm_base"):
-                p=update_fields(base_city=base,profile=profile,budget_scenario=ceiling)
+        if base!=p["base_city"] or ceiling!=p["budget_scenario"]:
+            from itinerary_financial_review_ui import reviewed_action
+            from planning_store import change_plan
+            changes={"base_city":base,"profile":profile,"budget_scenario":ceiling}
+            ok,_=reviewed_action("Revisar mudança das premissas",key="advisor_confirm_base",
+                signature=changes,prepare=lambda: (change_plan(active_plan(),changes),None,None))
+            if ok:
                 st.rerun()
-        elif profile!=p["profile"] or ceiling!=p["budget_scenario"]:
-            p=update_fields(profile=profile,budget_scenario=ceiling)
+        elif profile!=p["profile"]:
+            p=update_fields(profile=profile)
         with st.expander("Como o consultor toma decisões",expanded=False):
             st.caption("Prioridades (interesse / custo / conforto / agenda): "+
                        " / ".join(str(x)+"%" for x in objective_weights(profile).values())+
@@ -724,22 +729,21 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
                     st.caption(f"Pontuação relativa: {score['relative_score']:.1f}. "+duration+
                                "O retorno e o acesso local são desconhecidos; a penalidade da "
                                "pontuação usa hipótese simétrica, não viagem confirmada para 2027.")
+                from itinerary_financial_review_ui import reviewed_action,discard_review
+                def prepare_proposal():
+                    updated=apply_proposal(p,proposal,approved=True)
+                    from ux48_weekend_groups_model import validate_groups
+                    sidecar=st.session_state.get("ux48_weekend_groups")
+                    if sidecar is not None:
+                        validate_groups(sidecar,updated,catalog)
+                    return updated,None,None
                 c1,c2=st.columns(2)
-                with c1:
-                    if st.button("Aprovar esta proposta",key=f"advisor_accept_{index}",
-                                 disabled=not diff,width="stretch"):
-                        try:
-                            updated=apply_proposal(p,proposal,approved=True)
-                            from ux48_weekend_groups_model import validate_groups
-                            sidecar=st.session_state.get("ux48_weekend_groups")
-                            if sidecar is not None:
-                                validate_groups(sidecar,updated,catalog)
-                            accept_approved_plan(updated)
-                            st.success("Sugestão aprovada! Seu planejamento tem alterações para salvar.")
-                            st.rerun()
-                        except ValueError as exc:
-                            st.warning(str(exc))
-                with c2:
-                    if st.button("Rejeitar",key=f"advisor_reject_{index}",width="stretch"):
-                        st.session_state["advisor_proposals"]=[x for x in props if x["proposal_id"]!=proposal["proposal_id"]]
-                        st.rerun()
+                ok,_=reviewed_action("Revisar proposta",key=f"advisor_accept_{index}",
+                    signature=proposal,prepare=prepare_proposal,button_container=c1,disabled=not diff,width="stretch")
+                if ok:
+                    st.success("Sugestão aprovada! Seu planejamento tem alterações para salvar.")
+                    st.rerun()
+                if c2.button("Rejeitar",key=f"advisor_reject_{index}",width="stretch"):
+                    discard_review()
+                    st.session_state["advisor_proposals"]=[x for x in props if x["proposal_id"]!=proposal["proposal_id"]]
+                    st.rerun()
