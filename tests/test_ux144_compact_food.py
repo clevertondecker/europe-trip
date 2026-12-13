@@ -61,3 +61,26 @@ class CompactFoodTests(unittest.TestCase):
         self.assertEqual(total,i["value"])
         self.assertGreater(len(parts),0)
         self.assertEqual(report,before)
+
+
+class SummaryContextTests(unittest.TestCase):
+    def test_same_amount_different_base_and_duration_keeps_both_contexts(self):
+        from contextlib import nullcontext
+        from unittest.mock import patch
+        from financial_comparison_ui import render_stage_summaries
+        from tests.test_ux142_stage_expense_distribution import group, row as stage_row
+        rent=group("housing",[stage_row("rent","12000.00")])
+        projected={"by_key":{"housing":rent}}
+        saved={"base_id":"colmar","base_days":35}
+        alternative={"base_id":"metz","base_days":30}
+        with patch("financial_comparison_ui.dashboard_projection",return_value=projected), \
+             patch("financial_comparison_ui.render_stage_distribution"), \
+             patch("italy_expense_distribution_ui.render_italy_distribution"), \
+             patch("financial_comparison_ui.st") as ui:
+            render_stage_summaries([nullcontext() for _ in range(3)],saved,alternative,custom=True)
+            calls=[call.args[0] for call in ui.markdown.call_args_list]
+            self.assertTrue(any(x.startswith("**Roteiro salvo:** R$ 12.000,00") for x in calls))
+            self.assertTrue(any(x.startswith("**Nesta alternativa:** R$ 12.000,00") for x in calls))
+            captions=[call.args[0] for call in ui.caption.call_args_list]
+            self.assertIn("Roteiro salvo · colmar · 35 dias na base",captions)
+            self.assertIn("Nesta alternativa · metz · 30 dias na base",captions)
