@@ -223,7 +223,8 @@ def render_housing_consultation(plan, base_id, window, eur_fx, chf_fx, *, custom
         st.session_state[compare_key] = [city for city in st.session_state.get(compare_key,memory["cities"])
                                          if city in names]
         compare = st.multiselect("Outras cidades para comparar", list(names),
-                                 format_func=lambda x: names[x], key=compare_key)
+                                 format_func=lambda x: names[x], key=compare_key,
+                                 placeholder="Selecione as cidades para comparar")
         st.session_state[memory_key] = {**memory,"cities":list(compare)}
         render_housing_catalog(rows,research,names,set(compare)|{base_id},window,eur_fx,chf_fx)
     except (ValueError, KeyError, TypeError, OSError):

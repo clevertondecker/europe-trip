@@ -123,9 +123,9 @@ render_comparison_access(["mulhouse","strasbourg"],{"mulhouse":"Mulhouse","stras
         def total():
             return next(m.value for m in app.markdown if "page-stat__label'>Total simulado" in m.value)
         clean()
-        self.assertTrue(app.checkbox(key="ux127_custom_simulation").value)
-        # Compare fallback and return against the same read-only mode.
-        app.checkbox(key="ux127_custom_simulation").uncheck().run()
+        self.assertFalse(app.checkbox(key="ux127_custom_simulation").value)
+        self.assertTrue(app.slider(key="unified_stay").disabled)
+        # Compare fallback and return against the initial read-only mode.
         clean()
         baseline=total()
         self.assertTrue(any("Escopo e limitações" in t.value.columns for t in app.dataframe))
