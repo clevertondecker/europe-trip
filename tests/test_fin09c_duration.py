@@ -212,7 +212,12 @@ class Fin09CDurationTests(unittest.TestCase):
 
     def test_short_duration_manual_and_adopted_precedence(self):
         from financial_adoption_model import adopt_italy,adopt_food,adopt_housing,decisions,simulation_adoptions
-        from tests.test_fin06b_financial_adoption import italy_fixture,housing_fixture
+        from tests.test_fin06b_financial_adoption import italy_fixture
+        from tests.test_housing_assisted import sample
+        from base_research_expanded_model import load_research
+        from data26a_housing_evidence_model import project_housing_evidence
+        from rec06_base_research_model import load_rec06
+        from housing_finance_model import housing_finance_options
         p={**fixture(),"vacation_days":30,"total_days":45,"base_city":"metz"}
         data=load_data()
         state={"rec03a_identity":"fin09c-public-fixture"}
@@ -222,7 +227,20 @@ class Fin09CDurationTests(unittest.TestCase):
                    fx=6.3,groceries_eur_day=20,use_budget_dining=False,outings=3,spend=40)
         budget=resolve_french_budget(get_scenario(data,p["budget_scenario"]),False)
         tax=budget["reference_tax_provision_brl"]
-        adopt_housing(state,p,housing_fixture(p),tax)
+        # DATA26A structured public research deliberately covers 56–60 nights.
+        # Short private observations use the existing flexible HOUSING01 adapter.
+        observation=sample(base=p["base_city"],total=2000,checkin=window["checkin"],
+                           checkout=window["checkout"],refundable_deposit=500)
+        research=load_research(include_candidates=True)
+        evidence=project_housing_evidence(research=research)
+        options=housing_finance_options(window,research,evidence,load_rec06(),
+                                       [observation],(),p["plan_id"])
+        row=next(r for r in options if r["kind"]=="assisted")
+        self.assertTrue(row["applicable"])
+        self.assertFalse(row["independently_verified"])
+        adopt_housing(state,p,{"row":row,"window":window,"scenario_id":p["budget_scenario"],
+                              "eur_fx":6.3,"chf_fx":7.1,"charged_months":None,
+                              "supplements":{},"included_fee_brl":0.0},tax)
         records=decisions(state,p)
         before=deepcopy((p,state))
         active,_=simulation_adoptions(p,records,tax,use_adopted=True)
