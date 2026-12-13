@@ -1,5 +1,6 @@
 """FIN11C public integrated audit; no private state or additional pricing rules."""
 from copy import deepcopy
+from unittest.mock import patch
 from decimal import Decimal as D
 import json
 import unittest
@@ -201,13 +202,16 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
         window = housing_window(plan)
         self.assertEqual(window["nights"], 29)
         self.assertEqual((window["checkin"], window["checkout"]), ("2027-09-23", "2027-10-22"))
-        for base, expected in (("colmar", "9882.35"), ("selestat", "9810.26"), ("strasbourg", "13072.17")):
+        for base, expected, tax in (("colmar", "9882.35", "519.17"), ("selestat", "9810.26", "316.45"), ("strasbourg", "13072.17", "702.12")):
             with self.subTest(base=base):
                 rent, fees, utilities, deposit = _preliminary_housing(base, window, evidence, 6.3, 7.1)
-                self.assertEqual(D(str(rent["amount_brl"])), D(expected))
+                self.assertEqual(D(str(rent["amount_brl"])), D(expected) - D(tax))
                 self.assertEqual(rent["coverage"], "partial")
                 self.assertEqual(rent["provenance"][0]["fx"], 1)
-                self.assertIsNone(fees["amount_brl"])
+                self.assertEqual(D(str(fees["amount_brl"])), D(tax))
+                self.assertEqual(fees["coverage"], "partial")
+                self.assertEqual(fees["provenance"][0]["unit"], "mandatory_taxes")
+                self.assertEqual(D(str(rent["amount_brl"])) + D(str(fees["amount_brl"])), D(expected))
                 self.assertIsNone(utilities["amount_brl"])
                 self.assertIsNone(deposit)
         for base in ("metz", "mulhouse"):
@@ -237,13 +241,102 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_housing_observations(invalid)
         stay = researched_stay_estimate(plan, **FX)
-        self.assertEqual(D(str(stay["components"]["rent"]["amount_brl"])), D("9882.35"))
+        self.assertEqual(D(str(stay["components"]["rent"]["amount_brl"])), D("9363.18"))
+        self.assertEqual(D(str(stay["components"]["housing_fees"]["amount_brl"])), D("519.17"))
         self.assertNotIn("rent", stay["historical_fallback"])
         report = self.project(plan)
         envelope, rows = self.bridge(plan, report)
-        self.assertEqual(rows["rent"]["amount_brl"], D("9882.35"))
+        self.assertEqual(rows["rent"]["amount_brl"], D("9363.18"))
+        self.assertEqual(rows["housing_fees"]["amount_brl"], D("519.17"))
+        self.assertEqual(rows["covered_fees"]["amount_brl"], D("-519.17"))
+        self.assertEqual(envelope["tax_allocation_risk_brl"], D("519.17"))
         self.assertIsNone(envelope["cash_with_known_deposit_brl"])
         self.assertTrue(any("referência parcial de planejamento" in x for x in envelope["issues"]))
+
+    def test_preliminary_housing_canonical_replay_and_simulation(self):
+        from base_research_expanded_model import load_research
+        from data26a_housing_evidence_model import project_housing_evidence
+        from rec06_base_research_model import load_rec06
+        from housing_finance_model import housing_finance_options, housing_finance_hypothesis
+        from data_model import get_scenario
+        from unified_budget import resolve_french_budget, scenario_total
+        from budget_composition_model import compose_budget, simulation_origins
+        from route_budget_model import route_budget_projection, simulation_evidence_inputs
+        from stay_financial_projection import researched_stay_estimate
+        from financial_quote_handoff import PUBLIC_KINDS, PRIVATE_KINDS
+
+        research = load_research(include_candidates=True)
+        evidence = project_housing_evidence(research=research)
+        plan = {**fixture(), "total_days": 45, "vacation_days": 30}
+        window = housing_window(plan)
+        refs = housing_finance_options(window, research, evidence, load_rec06())
+        preliminary = [r for r in refs if r["kind"] == "preliminary_monthly"]
+        self.assertEqual(len(preliminary), 4)
+        self.assertEqual({r["base_id"] for r in preliminary}, {"colmar", "selestat", "strasbourg"})
+        for r in preliminary:
+            self.assertIsNotNone(r["amount"])
+            self.assertFalse(r["applicable"])
+            self.assertFalse(r["complete_expense"])
+            self.assertNotIn(r["kind"], (*PUBLIC_KINDS, *PRIVATE_KINDS))
+            with self.assertRaises(ValueError):
+                housing_finance_hypothesis(r, window, **FX)
+
+        for base in BASES:
+            with self.subTest(base=base):
+                p = {**plan, "base_city": base}
+                before = deepcopy(p)
+                with patch("stay_financial_projection._preliminary_housing", return_value=None):
+                    baseline = self.project(p)
+                    old_env, old = self.bridge(p, baseline)
+                current = self.project(p)
+                env, rows = self.bridge(p, current)
+                scoped = {"rent", "housing_fees", "utilities", "covered_fees"}
+                def values(report):
+                    return {r["key"]: r["amount_brl"] for r in report["rows"]}
+                self.assertEqual({k:v for k,v in values(baseline).items() if k not in scoped},
+                                 {k:v for k,v in values(current).items() if k not in scoped})
+                delta = {k:(rows.get(k, {}).get("amount_brl") or ZERO) -
+                           (old.get(k, {}).get("amount_brl") or ZERO) for k in sorted(scoped)}
+                self.assertEqual(sum(delta.values(), ZERO), current["partial_total_brl"] - baseline["partial_total_brl"])
+                used = any(r.get("unit") == "displayed_monthly" for r in rows["rent"].get("provenance", ()))
+                if base == "colmar":
+                    self.assertTrue(used)
+                if base in ("metz", "mulhouse"):
+                    self.assertFalse(used)
+                if used:
+                    self.assertIsNone(env["deposit_brl"])
+                    self.assertIsNone(env["cash_with_known_deposit_brl"])
+                    self.assertEqual(rows["housing_fees"]["coverage"], "partial")
+                print("FIN11C_HOUSING_DELTA", json.dumps({
+                    "base": base, "days": 45, "used_preliminary": used,
+                    "before_rent": old["rent"], "after_rent": rows["rent"],
+                    "delta_rows": delta, "before_subtotal": old_env["ledger_total_brl"],
+                    "after_subtotal": env["ledger_total_brl"],
+                    "before_recommendation": old_env["recommended_brl"],
+                    "after_recommendation": env["recommended_brl"],
+                    "deposit": env["deposit_brl"], "cash": env["cash_with_known_deposit_brl"],
+                }, default=str, ensure_ascii=False, sort_keys=True))
+
+                scenario = get_scenario(self.data, p["budget_scenario"])
+                budget = resolve_french_budget(scenario, False)
+                inputs = dict(french_days=30, lodging_nights=window["nights"], outings_weekly=0,
+                    outing_couple_eur=0, fx_brl_per_eur=6.3, use_budget_dining=True, compare_historical_cap=False)
+                auto = simulation_evidence_inputs(p, inputs, **FX)
+                result = scenario_total(scenario, budget, **inputs, **auto)
+                origins = simulation_origins(budget, result, fx=6.3, chf_fx=7.1, window=window)
+                composition = compose_budget(scenario, budget, result, custom=True, origins=origins,
+                    country="França", italy_days=15, window=window)
+                simulated = route_budget_projection(p, result, composition=composition, use_researched_outings=True, **FX)
+                self.assertEqual(values(current), values(simulated))
+                self.assertEqual(planning_reserve_summary(simulated, p), env)
+                self.assertEqual(p, before)
+
+        p = {**plan, "base_city": "colmar"}
+        for kwargs in ({"manual_components": ("housing",)}, {"active": {"housing": {}}}):
+            # An active housing decision is keyed by presence, even when the
+            # remaining stay categories are still automatically calculated.
+            stay = researched_stay_estimate(p, **FX, **kwargs)
+            self.assertFalse({"rent", "housing_fees", "utilities"} & set(stay["components"]))
 
     def test_zero_residual_does_not_cover_pending_routes(self):
         plan, groups = self.alpine_fixture()
