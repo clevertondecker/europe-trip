@@ -161,6 +161,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     # Populate only after validating the optional inputs in the details section.
     # On every rerun this slot starts empty, preventing stale or invalid ranges.
     range_summary_slot = None if summary_in_comparison else st.container(key="fin04b_range_summary")
+    reserve_slot = st.container(key="fin09d_reserve_"+context) if grounded else None
     state = report["price_state"]
     outing_label = outing_amount_label(report)
     if dashboard:
@@ -176,7 +177,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             from attractions_model import load_attractions
             from continuity_ui import resolve_private_status, _private_store
             durability=resolve_private_status(plan,load_attractions(),store_available=_private_store() is not None)
-        render_financial_dashboard(report, plan, view, reference_view=reference_view, durability=durability)
+        render_financial_dashboard(report, plan, view, reference_view=reference_view, durability=durability,
+                                   show_reserve=reserve_slot is None)
         if grounded and reference_view is not None:
             with st.expander("Consultar referência histórica do roteiro, sem adoções"):
                 st.caption("Subtotal anterior das parcelas consideradas: "+money_brl(reference_view["total_brl"])+
@@ -403,6 +405,10 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             if report["range_difference_to_target_brl"] is not None:
                 a, b = report["range_difference_to_target_brl"]
                 st.caption("Diferença da faixa hipotética para a meta: " + money_brl(a) + " a " + money_brl(b) + ".")
+    if reserve_slot is not None:
+        from financial_dashboard_ui import render_planning_reserve
+        with reserve_slot:
+            render_planning_reserve(report,plan)
     return report
 
 
