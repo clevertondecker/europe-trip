@@ -135,6 +135,7 @@ def _select_quote(label, by_id, key):
 
 def _edit_form(plan,previous=None):
     is_edit=previous is not None
+    bound=bool(previous and previous.get("binding"))
     ident=_form_namespace(previous,plan=plan)
     window=housing_window(plan)
     french_start=date.fromisoformat(window["checkin"])
@@ -175,7 +176,7 @@ def _edit_form(plan,previous=None):
             x,y=st.columns(2)
             start=x.date_input("Início",value=date.fromisoformat(previous["start_date"]) if previous and previous["start_date"] else french_start,
                                key="ux38_"+ident+"_start")
-            end=y.date_input("Fim (exclusivo)",value=date.fromisoformat(previous["end_date"]) if previous and previous["end_date"] else french_end,
+            end=y.date_input("Data do serviço (mesma data do início)" if bound else "Fim (exclusivo)",value=date.fromisoformat(previous["end_date"]) if previous and previous["end_date"] else french_end,
                              key="ux38_"+ident+"_end")
         link=st.text_input("Fonte HTTPS (opcional)",value=previous["source_url"] or "" if previous else "",
                            key="ux38_"+ident+"_source")
@@ -188,7 +189,7 @@ def _edit_form(plan,previous=None):
         done=st.form_submit_button("Atualizar cotação" if is_edit else "Adicionar cotação privada")
     if not done:return None
     data={"name":name,"category":category,"city_id":city or None,
-          "amount":normalize_input_amount(money),"currency":currency,"unit":unit,
+          "amount":normalize_input_amount(money,allow_zero=bool(bound and previous["binding"].get("documented_free"))),"currency":currency,"unit":unit,
           "quantity":int(quantity),"travelers":int(travelers),
           "start_date":start.isoformat() if dated else None,
           "end_date":end.isoformat() if dated else None,
@@ -282,7 +283,7 @@ def render_quotes_details(plan:dict, *, collection_context=None)->None:
         if other is None:
             return
         diff=quote_difference(selected,peer_by_id[other])
-        scope="mesmo período" if selected["category"]=="housing" else "mesmo destino e período"
+        scope="mesmo período" if selected["category"]=="housing" else "mesmo serviço, data e condições"
         st.caption("Diferença entre valores pesquisados, com "+scope+", "
                    "moeda, unidade e número de viajantes: "+str(diff)+" "+selected["currency"]+
                    ". Não é economia confirmada.")
