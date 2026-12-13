@@ -11,7 +11,7 @@ from financial_adoption_model import italy_financial_scope
 from italy_housing_model import (load_italy_housing, validate_italy_housing, stay_reference,
                                  food_profile_components, comparison_calendar_conflicts)
 from italy_honeymoon_model import (load_honeymoon, validate_honeymoon, ticket_sample,
-                                   AIRPORT_TICKET_IDS, UNITS)
+                                   AIRPORT_TICKET_IDS, UNITS, visit_transport_reference_ids)
 from money_units import amount
 from unified_budget import ITALY_ESTIMATE_LABELS, normalize_italy_estimate
 
@@ -432,6 +432,27 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
     activity_index={a["id"]:a for place in honeymoon["itinerary_places"] for a in place["attractions"]}
     counted={x["reference_id"] for x in rows["attractions"]}
     activity_pending=[]
+    # Use canonical visits, not proposed stops or editorial/wishlist text.
+    # Every selected destination has a scoped transport explanation, even
+    # without selected activities or a qualified monetary reference.
+    places={p["id"]:p["name"] for p in honeymoon["itinerary_places"]}
+    counted_transport={r["reference_id"] for r in rows["local_transport"]}
+    counted_taxes={r["reference_id"] for r in rows["taxes"]}
+    overnight={"italy_rome","italy_"+snapshot["coast_base_proposed"]}
+    if counts[2]:
+        overnight.add("italy_naples")
+    for visit in sorted(visits,key=lambda v:v["destination_id"]):
+        dest=visit["destination_id"]
+        name=places.get(dest,dest)
+        refs=visit_transport_reference_ids(honeymoon,snapshot["coast_base_proposed"],dest)
+        if dest in overnight:
+            local_notes.append(name+": hospedagem já prevista na distribuição; deslocamentos específicos da visita a validar.")
+        elif refs and set(refs)<=counted_transport|counted_taxes and set(refs)&counted_transport:
+            local_notes.append(name+": referência de deslocamento considerada; acesso local, condições e operação a confirmar.")
+        else:
+            local_notes.append(name+": deslocamento da visita a pesquisar; percurso, modo e preço não suficientemente demonstrados.")
+        if not visit["attractions"]:
+            activity_pending.append(name+": atividades a definir; nenhum ingresso presumido.")
     for aid in sorted(selected):
         activity=activity_index.get(aid)
         if activity is None:
@@ -461,7 +482,7 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
     other_notes=["Bagagens, serviços de praia e demais despesas a validar."]
     if any(activity_index.get(a,{}).get("details",{}).get("category")=="Praia" for a in selected):
         other_notes.append("Equipamento de praia: referência municipal de Maiori 2025 é contextual; não inferir quantidade nem contratar serviço.")
-    if not selected:
+    if not selected and not visits:
         attraction_component=_not_selected("Nenhuma experiência selecionada; não representa custo zero da etapa.")
     else:
         attraction_component=_component(rows["attractions"],"Acessos/ingressos selecionados; "

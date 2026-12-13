@@ -223,11 +223,19 @@ def reconcile_removed_outings(state,plan,catalog):
     for group in result["groups"]:
         old=group["destinations"]
         group["destinations"]=[x for x in old if outing_destination_id(x) in choices]
+        if not group["destinations"]:
+            continue
         if group["destinations"]!=old:
-            # Preserve the group, notes and dates, but require a new choice.
-            group.pop("strategy",None)
-            group.pop("overnight_location_id",None)
-        if group["destinations"]:kept.append(group)
+            # A confirmed removal preserves the remaining order and explicit
+            # travel intent. Reprice the resulting topology; only revoke intent
+            # when its required overnight location/scope no longer exists.
+            # Arbitrary group edits still follow update_group's confirmation rule.
+            try:
+                validate_strategy(group)
+            except ValueError:
+                group.pop("strategy",None)
+                group.pop("overnight_location_id",None)
+        kept.append(group)
     result["groups"]=kept
     result["rest_weekends"]=[start for start in result["rest_weekends"]
          if isinstance(start,str) and start in season and
