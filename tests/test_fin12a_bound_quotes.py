@@ -99,3 +99,35 @@ class Fin12BoundQuoteTests(unittest.TestCase):
         collection = upsert_quote(remove_quote(collection, original["id"]), original)
         self.assertNotIn(collection["quotes"][0]["binding_revision"],
                          (token, changed, restored))
+
+    def test_occurrence_admission_requires_selection_date_and_current_revision(self):
+        from attractions_model import load_attractions
+        from tests.test_fin08_reserve_replay import fixture
+        from quote_research_model import bound_occurrence, reviewed_bound_quote, remove_quote
+        catalog = load_attractions()
+        plan = fixture()
+        plan["assignments"] = {"2027-10-09": "basel"}
+        quote = self.quote(plan_id=plan["plan_id"], category="intercity_train",
+                           unit="person_oneway", binding={**self.rail_binding,
+                           "origin_id": plan["base_city"]})
+        collection = upsert_quote(empty_collection(), quote)
+        saved = collection["quotes"][0]
+        q, occurrence = reviewed_bound_quote(collection, plan, catalog, saved["id"],
+                                             saved["binding_revision"])
+        self.assertEqual(q, saved)
+        self.assertEqual(occurrence["slot"], ("rail", "basel", "outbound"))
+        self.assertEqual(bound_occurrence(q, plan, catalog), occurrence)
+        for candidate in ({**plan, "assignments": {}},
+                          {**plan, "assignments": {"2027-10-10": "basel"}},
+                          {**plan, "assignments": {"2027-10-09": "basel",
+                                                   "2027-10-10": "basel"}},
+                          {**plan, "base_city": "strasbourg"}):
+            with self.assertRaises(ValueError):
+                bound_occurrence(q, candidate, catalog)
+        with self.assertRaises(ValueError):
+            reviewed_bound_quote(None, plan, catalog, saved["id"], saved["binding_revision"])
+        changed = upsert_quote(collection, {**saved, "amount": "30"})
+        for candidate in (changed, remove_quote(collection, saved["id"])):
+            with self.assertRaises(ValueError):
+                reviewed_bound_quote(candidate, plan, catalog, saved["id"],
+                                     saved["binding_revision"])
