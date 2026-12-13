@@ -102,7 +102,7 @@ def validate_quote(quote:dict)->dict:
     required={"id","plan_id","name","category","city_id","amount","currency","unit",
               "quantity","travelers","start_date","end_date","source_url",
               "researched_at","notes","favorite"}
-    if not isinstance(quote,dict) or not required<=set(quote) or set(quote)-required-{"binding"}:
+    if not isinstance(quote,dict) or not required<=set(quote) or set(quote)-required-{"binding","binding_revision"}:
         raise ValueError("Formato da cotação inválido")
     try:
         ident=UUID(quote["id"])
@@ -144,6 +144,14 @@ def validate_quote(quote:dict)->dict:
         raise ValueError("Favorito inválido")
     if "binding" in quote:
         _validate_binding(quote)
+        try:
+            revision=quote["binding_revision"]
+            if str(UUID(revision))!=revision:
+                raise ValueError()
+        except (KeyError,ValueError,AttributeError,TypeError) as exc:
+            raise ValueError("Revisão do vínculo inválida") from exc
+    elif "binding_revision" in quote:
+        raise ValueError("Revisão sem vínculo")
     return deepcopy(quote)
 
 
@@ -159,6 +167,7 @@ def new_quote(plan_id:str,name:str,category:str,amount:str,currency:str,unit:str
          "notes":notes,"favorite":favorite}
     if binding is not None:
         raw["binding"]=binding
+        raw["binding_revision"]=str(uuid4())
     return validate_quote(raw)
 
 
@@ -196,16 +205,32 @@ def decode_collection(raw:bytes)->dict:
         raise ValueError("JSON de cotações inválido") from exc
 
 
+def _binding_material(quote):
+    """Only structured commercial fields affect the private quote revision."""
+    if "binding" not in quote:
+        return None
+    keys=("plan_id","category","city_id","currency","unit","quantity","travelers",
+          "start_date","end_date","source_url","researched_at","binding")
+    return tuple(quote[k] for k in keys)+(_money(quote["amount"],allow_zero=True),)
+
+
 def upsert_quote(collection:dict,quote:dict)->dict:
     data=validate_collection(collection)
     quote=validate_quote(quote)
     idx=next((i for i,q in enumerate(data["quotes"]) if q["id"]==quote["id"]),None)
     if idx is None:
         if len(data["quotes"])>=LIMIT:raise ValueError("Limite atingido")
+        if "binding" in quote:
+            quote["binding_revision"]=str(uuid4())
         data["quotes"].append(quote)
     else:
         if data["quotes"][idx]["plan_id"]!=quote["plan_id"]:
             raise ValueError("Não transferir cotação entre planos")
+        old=data["quotes"][idx]
+        if "binding" in quote:
+            quote["binding_revision"]=(old["binding_revision"]
+                if _binding_material(old)==_binding_material(quote)
+                else str(uuid4()))
         data["quotes"][idx]=quote
     data["revision"]+=1
     return data
