@@ -181,6 +181,9 @@ def _stage_amount(projection, keys):
     if projection is None:
         return "Indisponível"
     groups = [projection["by_key"].get(key) for key in keys]
+    if keys == ("italy",) and groups[0] and groups[0]["rows"] and all(
+            row.get("coverage") == "not_applicable" for row in groups[0]["rows"]):
+        return "Não aplicável"
     known = [g for g in groups if g is not None and any(
         row["amount_brl"] is not None for row in g["rows"])]
     if not known:
@@ -205,7 +208,9 @@ def render_stage_summaries(slots, current, alternative, *, custom):
             if custom:
                 st.markdown("**Nesta alternativa:** " + _stage_amount(right, keys))
             if keys == ("italy",):
-                st.caption("Inclui a margem italiana quando presente no ledger; não é a reserva global.")
+                from italy_expense_distribution_ui import render_italy_distribution
+                render_italy_distribution(right if custom else left,
+                                          alternative if custom else current,custom=custom)
             projections = [("Roteiro salvo",left,current)]
             if custom:
                 projections.append(("Nesta alternativa",right,alternative))

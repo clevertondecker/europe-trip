@@ -185,7 +185,7 @@ def _insights(report, groups):
             f"Roteiro de {days} dias; provisão histórica de cerca de {reference} dias. "
             + ("O valor não foi recalculado para a nova duração." if days != reference
                else "Hospedagem, alimentação e bilhetes ainda precisam ser validados."),
-            "Abra Etapa Itália · substituir a provisão histórica (opcional) e confirme uma hipótese compatível.")
+            "Abra Editar hipótese de custos italianos e confirme uma hipótese compatível.")
     elif not report.get("confirmed_2027", False):
         add("italy", 3, "Validar preços da hipótese italiana",
             "A hipótese italiana já foi utilizada; ainda não é uma cotação confirmada para 2027.",

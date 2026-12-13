@@ -1435,11 +1435,14 @@ elif page == "Orçamento":
             st.session_state["ux_mode"] = ("Simulação" if st.session_state["ux127_custom_simulation"] else "Oficial")
             _ux_mode_changed()
         focus=review_focus(st.session_state,active_plan()) if st.session_state.get("ux_mode_value")=="Simulação" else None
-        if _fin06b1_pending_review:
-            st.warning("Existe uma alternativa em andamento. Para revisar esta categoria no roteiro atual, confirme a substituição do rascunho. As hipóteses adotadas permanecem.")
-            a,b=st.columns(2)
-            a.button("Revisar no contexto atual",key="fin06b1_confirm_review",on_click=confirm_reset,args=(st.session_state,active_plan(),_fin06b1_pending_review))
-            b.button("Manter alternativa",key="fin06b1_cancel_review",on_click=cancel_review,args=(st.session_state,))
+        # Keep the editor's position stable when the conflict prompt disappears.
+        # A native tab remount at a different delta path can restore stale UI state.
+        with st.container(key="ux140_review_prompt"):
+            if _fin06b1_pending_review:
+                st.warning("Existe uma alternativa em andamento. Para revisar esta categoria no roteiro atual, confirme a substituição do rascunho. As hipóteses adotadas permanecem.")
+                a,b=st.columns(2)
+                a.button("Revisar no contexto atual",key="fin06b1_confirm_review",on_click=confirm_reset,args=(st.session_state,active_plan(),_fin06b1_pending_review))
+                b.button("Manter alternativa",key="fin06b1_cancel_review",on_click=cancel_review,args=(st.session_state,))
         custom=st.checkbox("Editar alternativa (desmarque para consultar o roteiro atual)",key="ux127_custom_simulation",
                            on_change=_ux127_custom_changed,
                            help="Desmarque para voltar à estimativa do roteiro atual, sem alterar o plano.")
@@ -1454,8 +1457,9 @@ elif page == "Orçamento":
         else:
             result_slot=decision.container(key="ux137f_result")
             controls_slot=decision.container(key="ux137f_controls")
-        if local_assumptions_reset:
-            controls_slot.info("Cidade ou duração alterada: revise moradia, taxas e transporte. Hipóteses locais anteriores foram descartadas.")
+        with controls_slot.container(key="ux140_local_notice"):
+            if local_assumptions_reset:
+                st.info("Cidade ou duração alterada: revise moradia, taxas e transporte. Hipóteses locais anteriores foram descartadas.")
         comparison_slot=result_slot.container(key="fin05c_comparison")
         route_estimate_slot=result_slot.container(key="fin04b_primary_estimate")
         comparison_details=st.container(key="ux137f_comparison_details")
@@ -1485,9 +1489,9 @@ elif page == "Orçamento":
         if custom:
             controls_slot.button("Restaurar alternativa ao orçamento atual",key="fin06b1_reset_alternative",
                                  on_click=confirm_reset,args=(st.session_state,active_plan()),width="stretch")
-        restore_review_stage(st.session_state)
+        selected_stage=restore_review_stage(st.session_state)
         italy_tab, stay_tab, general_tab = controls_slot.tabs(
-            list(STAGES), key=STAGE_WIDGET, default="Geral", on_change=remember_review_stage,
+            list(STAGES), key=STAGE_WIDGET, default=selected_stage, on_change=remember_review_stage,
             args=(st.session_state,))
         remember_review_stage(st.session_state)
         # Mount all tabs on every run. Placeholders decouple visual order from
