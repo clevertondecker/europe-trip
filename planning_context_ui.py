@@ -242,7 +242,8 @@ def _form_alternative(plan:dict)->None:
                      "italy_days":int(italy),"budget_scenario":budget,
                      "profile":profile}
         try:
-            comparison=compare_alternative(plan,alternative)
+            comparison=compare_alternative(plan,alternative,
+                 groups=st.session_state.get("ux48_weekend_groups"))
         except (ValueError,KeyError,TypeError) as exc:
             st.warning(str(exc))
             comparison=None
@@ -272,11 +273,16 @@ def _form_alternative(plan:dict)->None:
             st.warning("**Não cotado/comparável:** "+
                        "; ".join(comparison["not_quoted"])+
                        ". Uma alternativa não significa economia garantida.")
-            if "base_city" in comparison["differences"]:
+            if "base_city" in comparison["differences"] and not comparison["timing_conflicts"]:
                 st.button("Ver impactos em passeios, rotas e custos",
                           key="workflow_alt_detailed_impact",
                           on_click=open_detailed_impact)
-            if comparison.get("requires_italy_review"):
+            if comparison["timing_conflicts"]:
+                st.warning("Aplicação oficial bloqueada. Passeios e grupos preservados; "
+                           "resolva os conflitos antes de comparar economias ou confirmar.")
+                for conflict in comparison["timing_conflicts"]:
+                    st.caption(conflict)
+            elif comparison.get("requires_italy_review"):
                 st.info("Para adotar outra duração, revise a distribuição de noites na etapa Itália.")
             elif not comparison["can_apply_official"]:
                 st.info("A candidata tem pesquisa exploratória, mas ainda não integra "

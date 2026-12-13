@@ -122,7 +122,7 @@ def approve_settings(plan:dict,preview:dict,*,confirmed:bool=False)->dict:
     return change_plan(plan,changes) if changes else deepcopy(plan)
 
 
-def compare_alternative(plan:dict,candidate:dict)->dict:
+def compare_alternative(plan:dict,candidate:dict,*,groups=None,catalog=None)->dict:
     """Non-mutating what-if; bases not supported officially stay hypothetical."""
     permitted={"base_city","total_days","italy_days","profile","budget_scenario"}
     if not set(candidate)<=permitted:
@@ -148,6 +148,29 @@ def compare_alternative(plan:dict,candidate:dict)->dict:
         # A hypothetical duration is not a new overnight distribution.
         alternative["italy_proposal"]=None
     validate_plan(alternative)
+    conflicts=[]
+    # The official mutation validator remains authoritative; hypothetical
+    # comparisons retain choices even when the new calendar cannot fit them.
+    timing=("total_days","italy_days")
+    if any(plan[k]!=alternative[k] for k in timing):
+        try:
+            preview_settings(plan,{k:alternative[k] for k in timing if plan[k]!=alternative[k]})
+        except ValueError as exc:
+            conflicts.append(str(exc))
+        if groups is not None:
+            from ux48_weekend_groups_model import validate_groups
+            if catalog is None:
+                from attractions_model import load_attractions
+                catalog=load_attractions()
+            try:
+                validate_groups(groups,alternative,catalog)
+            except ValueError as exc:
+                conflicts.append("Grupos de viagem: "+str(exc))
+                for group in groups.get("groups",[]):
+                    try:
+                        validate_groups({**groups,"groups":[group],"rest_weekends":[]},alternative,catalog)
+                    except ValueError as group_error:
+                        conflicts.append(f"{group['name']} ({group['start_date']}): {group_error}")
     alternative["base_city"]=candidate.get("base_city",plan["base_city"])
     differences={key:(plan[key],alternative[key]) for key in permitted
                  if plan[key]!=alternative[key]}
@@ -157,7 +180,8 @@ def compare_alternative(plan:dict,candidate:dict)->dict:
                          ("proposta italiana oficial preservada; alternativa sem distribuição" if requires_italy_review else "propostas italianas"),"reservas (não confirmadas)",
                          "fontes e decisões do Drive"],
             "official_base_supported":not unsupported,
-            "can_apply_official":not unsupported and not requires_italy_review,
+            "can_apply_official":not unsupported and not requires_italy_review and not conflicts,
+            "timing_conflicts":conflicts,
             "requires_italy_review":requires_italy_review,
             "not_quoted":["hospedagem de 2027","transporte entre etapas",
                           "viagens e bilhetes sem pesquisa equivalente"]}
