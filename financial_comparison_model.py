@@ -135,8 +135,9 @@ def review_itinerary_change(data, source_live, before, candidate, *, identity,
         validate_plan_timing_groups(before,candidate,groups,catalog)
         prepared_groups=prepare_plan_groups(before,candidate,groups,catalog)
     records=deepcopy(adoptions or {})
-    # Existing resolvers evaluate each candidate independently; A3 must
-    # share any permanent invalidations here and at the confirmed boundary.
+    from financial_adoption_model import reconcile_fare_adoptions
+    candidate_records=reconcile_fare_adoptions(before,candidate,records,groups,
+                                               prepared_groups,catalog=catalog)
     options=dict(eur_fx=eur_fx,chf_fx=chf_fx,catalog=catalog,adoptions=records)
     current=(grounded_itinerary_projection(data,source_live,before,groups=groups,**options)
              if current_report is None else deepcopy(current_report))
@@ -146,14 +147,14 @@ def review_itinerary_change(data, source_live, before, candidate, *, identity,
     if previous_envelope is None:
         raise ValueError("Projeção anterior indisponível para revisão")
     alternative=grounded_itinerary_projection(data,source_live,candidate,
-                                               groups=prepared_groups,**options)
+        groups=prepared_groups,**{**options,"adoptions":candidate_records})
     envelope=planning_reserve_summary(alternative,candidate)
     if envelope is None:
         raise ValueError("Projeção candidata indisponível para revisão")
     # Include independent group edits, decisions and actual evidence-backed
     # outputs. Revision prevents overwriting unrelated concurrent edits;
     # it does not invalidate any financial adoption by itself.
-    payload=[identity,before,candidate,groups,prepared_groups,records,source_live,
+    payload=[identity,before,candidate,groups,prepared_groups,records,candidate_records,source_live,
              eur_fx,chf_fx,current,alternative,previous_envelope,envelope]
     token=sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False,
                             default=str,allow_nan=False).encode()).hexdigest()
