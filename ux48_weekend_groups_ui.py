@@ -4,7 +4,8 @@ import streamlit as st
 from ux48_weekend_groups_model import (
     empty_groups, validate_groups, create_group, update_group,
     remove_group, ungrouped_outings, available_weekends, eligible_weekends,
-    set_rest_weekend, export_groups, import_groups, PERIODS,
+    set_rest_weekend, export_groups, import_groups, PERIODS, STRATEGIES, STRATEGY_LABELS,
+    group_strategy_legs,
 )
 from itinerary_flow_model import selected_rows, FRANCE_STAGE
 
@@ -39,6 +40,8 @@ def _open_editor(plan_id, group=None, destinations=None, start=None, *, origin="
         "start": group["start_date"] if group else start,
         "notes": group["notes"] if group else "",
         "status": group["status"] if group else "estudo",
+        "strategy": group.get("strategy","undefined") if group else "undefined",
+        "overnight_location_id": group.get("overnight_location_id") if group else None,
     }
     st.session_state["ux49_editor_origin"] = origin
     for key in list(st.session_state):
@@ -58,6 +61,8 @@ def _editor(plan, catalog, groups, byid):
     draft = st.session_state.get("ux49_editor")
     if not draft or draft["plan_id"] != plan["plan_id"]:
         return
+    draft.setdefault("strategy","undefined")
+    draft.setdefault("overnight_location_id",None)
     group_id = draft["group_id"]
     if group_id and not any(g["id"] == group_id for g in groups["groups"]):
         st.warning("Este agrupamento foi removido. Escolha uma viagem para editar.")
@@ -105,8 +110,38 @@ def _editor(plan, catalog, groups, byid):
         st.caption("O agrupamento ocupa pelo menos sábado e domingo, mesmo sem pernoite. "
                    "Duas noites incluem segunda-feira; três incluem terça-feira. "
                    "Dias úteis exigem verificar sua disponibilidade para viajar.")
+        strategy=st.selectbox("Como pretende realizar esta viagem?",STRATEGIES,
+            format_func=lambda value: STRATEGY_LABELS[value],key="ux49_field_strategy",
+            on_change=_remember,args=("strategy",))
+        st.caption("A estratégia é uma escolha de planejamento; não confirma preços, serviços ou horários.")
+        location=None
+        if nights and strategy in ("continuous","temporary_base"):
+            from destination_identity import outing_destination_id
+            locations=[d for d in selected if outing_destination_id(d)!=outing_destination_id(plan["base_city"])]
+            if draft["overnight_location_id"] not in locations:
+                draft["overnight_location_id"]=None
+                st.session_state["ux49_field_overnight_location_id"]=None
+            location=st.selectbox("Local das noites externas",[None,*locations],
+                format_func=lambda value: byid[value]["name"] if value else "A definir",
+                key="ux49_field_overnight_location_id",on_change=_remember,args=("overnight_location_id",))
+        strategy_error=None
+        if strategy=="independent" and nights:
+            strategy_error="Bate-voltas independentes exigem zero pernoites."
+        elif strategy=="temporary_base" and (not nights or location is None):
+            strategy_error="Escolha o local e as noites da base temporária."
+        if strategy_error:
+            st.warning(strategy_error)
+        elif strategy!="undefined" and selected:
+            topology={"base_city":plan["base_city"],"destinations":selected,"nights":nights,
+                      "strategy":strategy,"overnight_location_id":location}
+            legs=group_strategy_legs(topology)
+            label=lambda d: byid[d]["name"] if d in byid else d.capitalize()
+            st.caption("Trechos pretendidos: "+" · ".join(f"{label(a)} → {label(b)}" for a,b,_ in legs))
+            if strategy=="continuous":
+                st.caption("Ao salvar, você confirma a ordem acima como percurso pretendido.")
         candidates = eligible_weekends(groups, plan, catalog, destinations=selected,
-                                       nights=nights, period=period, group_id=group_id)
+                                       nights=nights, period=period, group_id=group_id,
+                                       strategy=strategy,overnight_location_id=location)
         dates = [r["start"] for r in candidates if r["eligible"]]
         previous = draft["start"]
         invalid = previous is not None and previous not in dates
@@ -137,11 +172,12 @@ def _editor(plan, catalog, groups, byid):
             key="ux49_field_status", on_change=_remember, args=("status",))
         st.caption("Transporte completo, retorno e hospedagem quando houver pernoite precisam ser verificados.")
         save, cancel = st.columns(2)
-        if save.button("Salvar viagem", type="primary", disabled=not selected or (
+        if save.button("Salvar viagem", type="primary", disabled=not selected or bool(strategy_error) or (
                 start is not None and start not in dates)):
             changes = dict(name=draft["name"].strip() or " + ".join(byid[d]["name"] for d in selected),
                            destinations=selected, period=period, nights=nights, start_date=start,
-                           notes=draft["notes"], status=draft["status"])
+                           notes=draft["notes"], status=draft["status"],
+                           strategy=strategy,overnight_location_id=location)
             try:
                 value = update_group(groups, plan, catalog, group_id, **changes) if group_id else create_group(
                     groups, plan, catalog, **changes)
@@ -195,7 +231,11 @@ def render_weekend_planner(plan, catalog):
     for group in groups["groups"]:
         with st.container(border=True,key="ux137d_group_"+group["id"]):
             st.markdown("**" + group["name"] + "**")
-            st.write(" → ".join(byid[d]["name"] for d in group["destinations"]))
+            strategy=group.get("strategy","undefined")
+            st.write((" → " if strategy=="continuous" else " · ").join(byid[d]["name"] for d in group["destinations"]))
+            st.caption("Estratégia: "+STRATEGY_LABELS[strategy]+
+                       (" · Hospedagem: "+byid.get(group["overnight_location_id"],{}).get("name",group["overnight_location_id"])
+                        if group.get("overnight_location_id") else ""))
             status = "Em estudo" if group["status"] == "estudo" else "Planejado · não reservado"
             from ux48_weekend_groups_model import _trip_days
             end = _trip_days(group["start_date"],group["nights"])[-1] if group["start_date"] else None
