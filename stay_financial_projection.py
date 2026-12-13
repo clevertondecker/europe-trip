@@ -279,27 +279,32 @@ def _food(plan,scope,eur_fx,*,external_meals=None):
     counts,rates=french_food_quantities(plan)
     days=scope["days"]
     external=rates["lunch"]+rates["dinner"]+rates["special"]
-    basket=french_grocery_breakdown(routine,days,external if external_meals is None else external_meals)
     period=scope["window"]
     detail=" / ".join(f"{k}: {n} dias" for k,n in counts.items())
-    checked=max(x["checked_at"] for x in routine["rows"])
-    domestic=[]
-    for key,label in (("meal_remaining_eur","Ingredientes de almoço/jantar não substituídos"),
-                      ("recurring_eur","Café da manhã, frutas, bebidas e itens de uso misto preservados")):
-        value=basket[key].quantize(CENT,rounding=ROUND_HALF_UP)
-        if value>0:
-            domestic.append(_entry("fin09a:basket:"+key,ROUTINE_BASKET_URL,checked,"EUR",
-                "couple_period",value,1,eur_fx,period,label+"; "+detail))
-    for row,quantity in basket["household"]:
-        domestic.append(_entry("fin09a:household:"+row["unit"],row["source_url"],row["checked_at"],
-            "EUR",row["unit"],row["amount_eur"],float(quantity),eur_fx,period,
-            row["notes"]+" · Consumo proporcional por casal; não soma compra inicial."))
-    grocery=_component(domestic,"FIN09A: cesta de supermercado e higiene/limpeza; substituição só de ingredientes "
-        f"de almoço/jantar (EUR {basket['meal_replaced_eur']:.2f}); demais itens preservados. "
-        "Amostra francesa não local, preços variáveis, consumo editorial; álcool doméstico e outros itens fora da cesta não quantificados. "+detail)
-    if basket["missing_household"]:
-        grocery["reason"]+=" Referências domésticas pendentes: "+", ".join(basket["missing_household"])+"."
-    grocery["source"]="FIN06C1 / FIN09A"
+    try:
+        basket=french_grocery_breakdown(routine,days,external if external_meals is None else external_meals)
+        checked=max((x["checked_at"] for x in routine["rows"]),default=None)
+        domestic=[]
+        for key,label in (("meal_remaining_eur","Ingredientes de almoço/jantar não substituídos"),
+                          ("recurring_eur","Café da manhã, frutas, bebidas e itens de uso misto preservados")):
+            value=basket[key].quantize(CENT,rounding=ROUND_HALF_UP)
+            if value>0:
+                domestic.append(_entry("fin09a:basket:"+key,ROUTINE_BASKET_URL,checked,"EUR",
+                    "couple_period",value,1,eur_fx,period,label+"; "+detail))
+        for row,quantity in basket["household"]:
+            domestic.append(_entry("fin09a:household:"+row["unit"],row["source_url"],row["checked_at"],
+                "EUR",row["unit"],row["amount_eur"],float(quantity),eur_fx,period,
+                row["notes"]+" · Consumo proporcional por casal; não soma compra inicial."))
+        grocery=_component(domestic,"FIN09A: cesta de supermercado e higiene/limpeza; substituição só de ingredientes "
+            f"de almoço/jantar (EUR {basket['meal_replaced_eur']:.2f}); demais itens preservados. "
+            "Amostra francesa não local, preços variáveis, consumo editorial; álcool doméstico e outros itens fora da cesta não quantificados. "+detail)
+        if not routine["rows"]:
+            grocery["reason"]+=" Cesta de alimentos sem referência."
+        if basket["missing_household"]:
+            grocery["reason"]+=" Referências domésticas pendentes: "+", ".join(basket["missing_household"])+"."
+        grocery["source"]="FIN06C1 / FIN09A"
+    except (OSError, ValueError, KeyError, TypeError):
+        grocery=_unknown("Cesta doméstica indisponível ou incompatível.")
     rows=[]
     missing=[]
     regional=routine["recurring"]
