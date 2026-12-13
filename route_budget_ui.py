@@ -33,7 +33,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                         composition=None, manual_outing_delta=0, catalog_excess=0,
                         eur_fx=6.3, chf_fx=7.1, target=None, details_container=None,
                         summary_in_comparison=False, use_adopted_fares=True, use_researched_outings=False,
-                        grounded=False):
+                        grounded=False, open_simulation_outings=False):
     dashboard = context == "dashboard"
     use_researched_outings=use_researched_outings or grounded
     if not summary_in_comparison and not dashboard:
@@ -219,7 +219,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     if not dashboard and base_country(plan["base_city"]) != "França":
         st.warning("Base fora da França: provisões herdadas de moradia, alimentação e transporte não são preços locais confirmados.")
     from financial_quote_handoff import plan_scope
-    open_outings = dashboard and st.session_state.get("fin06b1_outings_open")==plan_scope(plan,st.session_state.get("rec03a_identity"))
+    open_outings = ((dashboard and st.session_state.get("fin06b1_outings_open")==plan_scope(plan,st.session_state.get("rec03a_identity")))
+                    or (context=="simulation" and open_simulation_outings))
     with (details_container if details_container is not None else nullcontext()):
         if dashboard:
             render_orphans()
