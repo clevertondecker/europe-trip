@@ -3,7 +3,7 @@ import streamlit as st
 from data_model import money_brl
 from budget_composition_model import PROVISION, MANUAL, HOUSING_ORIGINS
 from financial_dashboard_model import ZERO, _state
-from formatting import html_safe
+from formatting import brl, html_safe
 from money_units import money_delta
 from expense_disclosure_ui import _details, _source_link, expense_row_markup
 
@@ -134,17 +134,13 @@ def _p(value):
     return '<p style="margin:6px 0;overflow-wrap:anywhere">' + html_safe(value) + '</p>'
 
 
-def _money(value):
-    return money_brl(money_delta(value)) if value is not None else "A pesquisar"
-
-
 def _outing_component(row):
     label = row.get("item") or row.get("kind") or "Parcela"
     parts = [html_safe(label)]
     if row.get("quantity") is not None:
         parts.append(html_safe("Quantidade: "+str(row["quantity"])))
     if row.get("amount_brl") is not None:
-        parts.append(html_safe(_money(row["amount_brl"])))
+        parts.append(html_safe(brl(row["amount_brl"], missing="A pesquisar")))
     if row.get("known_eur") is not None:
         parts.append(html_safe(str(row.get("currency", ""))+" "+str(row["known_eur"])+" · referência"))
     if row.get("condition"):
@@ -187,7 +183,7 @@ def outing_details(report, canonical):
 
     def destination(d):
         check_breakdown(d)
-        return (_p(d["name"]+" · parcelas do destino: "+_money(d.get("known_brl"))) +
+        return (_p(d["name"]+" · parcelas do destino: "+brl(d.get("known_brl"), missing="A pesquisar")) +
                 "".join(_outing_component(r) for r in d.get("breakdown", ())) +
                 "".join(_p("Pendente: "+p) for p in d.get("pending", ())) +
                 "".join(_p("Condição: "+p) for p in d.get("conditional", ())) +
@@ -199,8 +195,8 @@ def outing_details(report, canonical):
         total = group.get("total_known_brl")
         check_breakdown(group)
         parts.append(_p(group.get("name", gid)+" · viagem agrupada ("+gid+")"))
-        parts.append(_p("Compartilhado: "+_money(shared)+" · Destinos: "+_money(specific)+
-                        " · Subtotal parcial do grupo: "+_money(total)))
+        parts.append(_p("Compartilhado: "+brl(shared, missing="A pesquisar")+" · Destinos: "+brl(specific, missing="A pesquisar")+
+                        " · Subtotal parcial do grupo: "+brl(total, missing="A pesquisar")))
         parts.extend(_outing_component(r) for r in group.get("breakdown", ()))
         # Missing legs are identified by the producer, not synthesized.
         for leg in group.get("legs", ()):
@@ -257,7 +253,7 @@ def _group_details(item, report):
         elif item["state"] == "unknown" and item["key"] == "outings":
             value = state = "A pesquisar"
         else:
-            value = _money(row["amount_brl"])
+            value = brl(row["amount_brl"], missing="A pesquisar")
         parts.append(_p(row["label"]+" · "+value+" · "+state))
         if item["key"] == "outings" and (report.get("group_details") or report.get("destination_details")):
             if row.get("detail"):
@@ -293,7 +289,7 @@ def render_stage_distribution(projection, report, keys, *, custom):
     if distribution["scale"]:
         st.caption("Barras relativas à maior despesa conhecida; não representam cobertura integral.")
     for item in distribution["expenses"]:
-        value = (_money(item["value"]) if item["state"] == "known" else
+        value = (brl(item["value"], missing="A pesquisar") if item["state"] == "known" else
                  {"unknown":"A pesquisar","not_selected":"Não selecionado","not_applicable":"Não aplicável"}[item["state"]])
         st.markdown(expense_row_markup(item, distribution, value_label=value,
                     details=_group_details(item, report), css_class="ux142-expense"),unsafe_allow_html=True)
@@ -311,7 +307,7 @@ def deposit_label(projection, report):
         return "Indisponível"
     value = report.get("deposit_brl")
     if value is not None:
-        return _money(value)
+        return brl(value, missing="A pesquisar")
     if (report.get("stay_deposit_reference") or {}).get("coverage") == "not_applicable":
         return "Não aplicável"
     return "A pesquisar"
