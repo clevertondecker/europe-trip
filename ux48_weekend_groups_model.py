@@ -41,7 +41,7 @@ def empty_groups(plan):
     return {"schema_version":SCHEMA,"plan_id":plan["plan_id"],
             "groups":[],"rest_weekends":[]}
 
-def validate_groups(state,plan,catalog):
+def validate_groups(state,plan,catalog,*,check_checkout=False):
     validate_plan(plan)
     if not isinstance(state,dict) or set(state)!={"schema_version","plan_id","groups","rest_weekends"}:
         raise ValueError("Formato de fins de semana inválido")
@@ -88,6 +88,8 @@ def validate_groups(state,plan,catalog):
         if any(day not in season or season[day]["stage"]!=FRANCE_STAGE or
                season[day]["activity"]=="Instalação" for day in days):
             raise ValueError("Fim de semana coincide com Itália ou instalação")
+        if check_checkout and any(season[day]["day"]==plan["total_days"] for day in days):
+            raise ValueError("Grupo coincide com checkout/retorno")
         for day in days:
             if day in occupied:
                 raise ValueError("Dois grupos ocupam o mesmo fim de semana")
@@ -110,6 +112,8 @@ def validate_groups(state,plan,catalog):
         if any(day not in season or season[day]["stage"]!=FRANCE_STAGE
                or season[day]["activity"]=="Instalação" for day in days):
             raise ValueError("Descanso fora da temporada europeia")
+        if check_checkout and any(season[day]["day"]==plan["total_days"] for day in days):
+            raise ValueError("Descanso coincide com checkout/retorno")
         if any(day in occupied or day in plan["assignments"] for day in days):
             raise ValueError("Descanso conflita com passeio ou compromisso oficial")
     return deepcopy(state)
@@ -203,6 +207,8 @@ def available_weekends(state,plan,catalog):
             trip=scheduled.get(day) or scheduled[sunday]
             status="pernoite possível" if trip["nights"] else "viagem planejada"
         elif day in state["rest_weekends"]:status="descanso escolhido"
+        elif days[sunday]["day"]==plan["total_days"]:
+            status="indisponível · checkout/retorno"
         elif row["activity"]=="Instalação" or days[sunday]["activity"]=="Instalação":
             status="indisponível · instalação"
         elif day in plan["assignments"] or sunday in plan["assignments"]:
@@ -246,6 +252,8 @@ def eligible_weekends(state, plan, catalog, *, destinations, nights=0,
             else:
                 update_group(state, plan, catalog, group_id, **changes)
             activities = [season[day]["activity"] for day in _trip_days(start, nights)]
+            if any(season[day]["day"]==plan["total_days"] for day in _trip_days(start,nights)):
+                reason = "A viagem coincide com checkout/retorno."
             if period == "Férias restantes" and any(
                     activity != "Férias · excursões possíveis" for activity in activities):
                 reason = "A viagem ultrapassa o período de férias escolhido."

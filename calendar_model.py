@@ -33,6 +33,12 @@ def calendar_plan(departure: date, total_days: int, italy_days: int,
     return result
 
 
+def french_full_day_available(row:dict,total_days:int)->bool:
+    """Consumption on checkout is counted, but not a free full-day outing."""
+    return (row["day"]<total_days and row["stage"]=="França"
+            and row["activity"]!="Instalação" and "Trabalho remoto" not in row["activity"])
+
+
 def italy_transfer_days(plan:dict)->set[str]:
     """Calendar dates reserved for arrival, departure or a change of lodging.
 

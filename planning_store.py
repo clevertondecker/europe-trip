@@ -49,13 +49,12 @@ def change_plan(plan:dict,changes:dict)->dict:
     if timing & delta.keys():
         # Compare old and new eligibility, preserving legacy invalid dates
         # without allowing a previously valid visit to become incompatible.
-        from calendar_model import calendar_plan
+        from calendar_model import calendar_plan, french_full_day_available
         def eligible(p):
             return {row["date"] for row in calendar_plan(
                 date.fromisoformat(p["departure_date"]),p["total_days"],
                 p["italy_days"],p["vacation_days"],p["setup_days"])
-                if row["stage"]=="França" and row["activity"]!="Instalação"
-                and "Trabalho remoto" not in row["activity"]}
+                if french_full_day_available(row,p["total_days"])}
         conflicts=sorted(set(candidate["assignments"]) & (eligible(plan)-eligible(candidate)))
         if conflicts:
             raise ValueError("Mudança conflita com passeios já agendados: "+", ".join(conflicts))

@@ -89,7 +89,9 @@ def validate_timing_groups(before:dict,candidate:dict)->None:
     groups=st.session_state.get("ux48_weekend_groups")
     if groups is not None:
         from ux48_weekend_groups_model import validate_groups
-        validate_groups(groups,candidate,load_attractions())
+        from rec08_economic_comparison_model import housing_window
+        validate_groups(groups,candidate,load_attractions(),
+            check_checkout=housing_window(before)["checkout"]!=housing_window(candidate)["checkout"])
 
 
 def update_fields(**changes)->dict:

@@ -1,15 +1,14 @@
 """Bounded, deterministic draft calendar optimization; never commits a proposal."""
 from __future__ import annotations
 from datetime import date
-from calendar_model import calendar_plan
+from calendar_model import calendar_plan, french_full_day_available
 from attractions_model import route_for,route_consultation,provisional_day_input
 from trip_plan_model import validate_plan
 
 def available_days(plan):
     days=calendar_plan(date.fromisoformat(plan["departure_date"]),plan["total_days"],
                        plan["italy_days"],plan["vacation_days"],plan["setup_days"])
-    return [d for d in days if d["stage"]=="França" and d["activity"]!="Instalação"
-            and "Trabalho remoto" not in d["activity"]]
+    return [d for d in days if french_full_day_available(d,plan["total_days"])]
 
 def propose_schedule(plan,attractions,routes,profile="balanced",max_variants=3,*,
                      use_research_references=False,include_unresolved_only=False,weekend_groups=None):

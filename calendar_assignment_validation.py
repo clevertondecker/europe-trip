@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from calendar_model import calendar_plan
+from calendar_model import calendar_plan, french_full_day_available
 from destination_identity import outing_destination_id
 
 
@@ -31,6 +31,7 @@ def validate_new_assignments(plan:dict, assignments:dict, *,
         if not eligible:
             raise ValueError("Passeio agendado sem cidade incluída no roteiro")
         row=schedule[day]
-        if (row["stage"]!="França" or row["activity"]=="Instalação" or
-                "Trabalho remoto" in row["activity"]):
+        if row["day"]==plan["total_days"]:
+            raise ValueError("Passeio de dia inteiro conflita com checkout/retorno")
+        if not french_full_day_available(row,plan["total_days"]):
             raise ValueError("Passeio de dia inteiro conflita com trabalho, Itália ou instalação")

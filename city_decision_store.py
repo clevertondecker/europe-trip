@@ -54,7 +54,7 @@ def validate_city_draft(draft:dict)->dict:
         raise ValueError("Destinos inválidos")
     days=draft["stay_days"]
     fx=draft["eur_fx"]
-    if (type(days) is not int or not 40<=days<=80 or
+    if (type(days) is not int or not 30<=days<=80 or
         not isinstance(fx,(int,float)) or isinstance(fx,bool) or
         not isfinite(fx) or fx<=0):
         raise ValueError("Duração ou câmbio inválido")

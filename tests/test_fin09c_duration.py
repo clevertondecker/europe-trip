@@ -75,6 +75,25 @@ class Fin09CDurationTests(unittest.TestCase):
         shortened=compare_alternative(p,{"total_days":60},groups=groups,catalog=catalog)
         self.assertTrue(shortened["can_apply_official"])
 
+    def test_checkout_is_consumption_not_full_day_availability(self):
+        from smart_calendar_model import availability_matrix
+        from calendar_assignment_validation import validate_new_assignments
+        from travel_optimizer import available_days
+        p={**fixture(),"vacation_days":30,"total_days":46}
+        # 08 Sep + 45 days = Saturday 23 Oct.
+        checkout=housing_window(p)["checkout"]
+        last=availability_matrix(p)[-1]
+        self.assertEqual(last["date"],checkout)
+        self.assertTrue(last["return_day"])
+        self.assertFalse(last["open_full_day"])
+        self.assertNotIn(checkout,{r["date"] for r in available_days(p)})
+        with self.assertRaisesRegex(ValueError,"checkout"):
+            validate_new_assignments(p,{checkout:"basel"})
+        original={**p,"total_days":65,"assignments":{checkout:"basel"}}
+        result=compare_alternative(original,{"total_days":46})
+        self.assertFalse(result["can_apply_official"])
+        self.assertEqual(result["alternative"]["assignments"],original["assignments"])
+
     def test_conflicting_duration_does_not_produce_artificial_subtotal(self):
         p={**fixture(),"vacation_days":30,"assignments":{"2027-10-30":"basel"}}
         data=load_data()

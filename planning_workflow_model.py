@@ -173,18 +173,20 @@ def compare_alternative(plan:dict,candidate:dict,*,groups=None,catalog=None)->di
             if catalog is None:
                 from attractions_model import load_attractions
                 catalog=load_attractions()
+            from rec08_economic_comparison_model import housing_window
+            check_checkout=housing_window(plan)["checkout"]!=housing_window(alternative)["checkout"]
             try:
-                validate_groups(groups,alternative,catalog)
+                validate_groups(groups,alternative,catalog,check_checkout=check_checkout)
             except ValueError as exc:
                 conflicts.append("Grupos de viagem: "+str(exc))
                 for group in groups.get("groups",[]):
                     try:
-                        validate_groups({**groups,"groups":[group],"rest_weekends":[]},alternative,catalog)
+                        validate_groups({**groups,"groups":[group],"rest_weekends":[]},alternative,catalog,check_checkout=check_checkout)
                     except ValueError as group_error:
                         conflicts.append(f"{group['name']} ({group['start_date']}): {group_error}")
                 for start in groups.get("rest_weekends",[]):
                     try:
-                        validate_groups({**groups,"groups":[],"rest_weekends":[start]},alternative,catalog)
+                        validate_groups({**groups,"groups":[],"rest_weekends":[start]},alternative,catalog,check_checkout=check_checkout)
                     except ValueError as rest_error:
                         conflicts.append(f"Descanso ({start}): {rest_error}")
     alternative["base_city"]=candidate.get("base_city",plan["base_city"])
