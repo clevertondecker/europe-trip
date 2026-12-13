@@ -133,6 +133,15 @@ def itinerary_projection_inputs(data, source_live, plan, *, result=None, composi
         composition=itinerary_cost_composition(data,source_live,plan,result,active=active)
     elif composition is None or italy_estimate is not None or stay_estimate is not None:
         raise ValueError("Composição da simulação indisponível ou estimativa duplicada")
+    if use_researched_outings and (adoptions or {}).get("private_quotes"):
+        if private_quote_choices:
+            raise ValueError("Não misture adoções persistidas e escolhas transitórias")
+        from attractions_model import load_attractions
+        from financial_adoption_model import resolve_private_quote_adoptions
+        catalog=load_attractions() if catalog is None else catalog
+        private_quote_choices,private_status=resolve_private_quote_adoptions(
+            plan,adoptions,private_quote_collection,catalog,groups)
+        status={**status,"private_quotes":private_status}
     kwargs=dict(composition=composition,manual_outing_delta=manual_outing_delta,
                 catalog_excess=catalog_excess,eur_fx=eur_fx,chf_fx=chf_fx,target=target,
                 catalog=catalog, adoption_status=status, fare_adoptions=(adoptions or {}).get("fares"), groups=groups,
