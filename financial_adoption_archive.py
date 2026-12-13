@@ -7,7 +7,7 @@ import re
 from urllib.parse import urlsplit
 
 VERSION = 1
-KINDS = {"housing", "italy", "food", "fares"}
+KINDS = {"housing", "italy", "food", "fares", "private_quotes"}
 ROW_FIELDS = {"kind", "id", "base_id", "name", "currency", "source_url", "checked_at",
               "amount", "unit", "components", "deposit", "complete_expense", "applicable",
               "limitations", "checkin", "checkout", "contract_terms", "cancellation_terms",
@@ -276,6 +276,29 @@ def validate_financial_archive(section, plan):
                 for key in FARE_FIELDS - {"couple_eur", "source_url", "observed_date", "checked_at", "eligibility_verified"}:
                     if key in choice and choice[key] != "":
                         _string(choice[key], optional=True)
+    if "private_quotes" in records:
+        from uuid import UUID
+        choices=records["private_quotes"]
+        _require(isinstance(choices,list) and 0<len(choices)<=60)
+        slots=set()
+        for rec in choices:
+            _keys(rec,{"quote_id","binding_revision","scope"},{"invalidated"})
+            for key in ("quote_id","binding_revision"):
+                _string(rec[key],maxlen=36)
+                _require(str(UUID(rec[key]))==rec[key])
+            if "invalidated" in rec:
+                _require(rec["invalidated"] is True)
+            scope=rec["scope"]
+            _require(isinstance(scope,list) and len(scope)==4 and scope[0]==plan["plan_id"])
+            _id(scope[1])
+            _date(scope[2])
+            slot=scope[3]
+            _require(isinstance(slot,list) and len(slot)==3 and slot[0] in ("ticket","rail"))
+            _id(slot[1])
+            _id(slot[2])
+            _require(slot[0]!="rail" or slot[2] in ("outbound","inbound"))
+            _require(tuple(slot) not in slots)
+            slots.add(tuple(slot))
     return section
 
 
@@ -291,7 +314,7 @@ def archive_records(records, plan):
             if "inputs" not in rec:
                 raise ValueError("Hipótese anterior precisa ser reconfirmada antes de salvar")
             clean[kind] = {k: rec[k] for k in ("scope", "inputs", "source_version")}
-        elif kind in ("food", "fares"):
+        elif kind in ("food", "fares", "private_quotes"):
             clean[kind] = rec
         else:
             raise ValueError("Categoria financeira desconhecida")
