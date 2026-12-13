@@ -1,6 +1,6 @@
 # UX141 — Distribuição visual das despesas da lua de mel
 
-Status: proposta em draft, aguardando revisão; sem implementação funcional ou merge.
+Status: revisão complementar aprovada; implementação incremental em draft, sem merge automático.
 Base auditada: main 0ed219c (UX140 integrada). Sincronizar com main antes de implementar.
 
 ## Objetivo
@@ -34,4 +34,10 @@ Não repetir dashboard_projection() para obter os mesmos dados em cada rubrica. 
 6. Validar CI completa, review formal, corrigir achados; registrar limitações (fixtures sintéticas, não conta privada). Não realizar merge automático.
 
 ## 4. Sequência
-Auditar contratos e fixtures → adaptador de apresentação puro com testes de reconciliação → integrar ao resumo existente → compactar amostras/links FIN03B sem mover a avaliação dos widgets → testes de continuidade e visual → review e CI. Um PR pequeno; não implementar até aprovação desta proposta.
+Auditar contratos e fixtures → adaptador de apresentação puro com testes de reconciliação → integrar ao resumo existente → compactar amostras/links FIN03B sem mover a avaliação dos widgets → testes de continuidade e visual → review e CI. Um PR pequeno; validação obrigatória antes do encerramento.
+
+## 5. Revisão complementar — decisões de implementação
+- Ordem: resumo atual/alternativa, distribuição do relatório efetivo, despesas antes da margem/margem/pendências, editor, amostras técnicas recolhidas. Detalhes de rubricas ficam recolhidos junto à respectiva linha; evidências FIN03B abaixo dos campos e tabela de prévia.
+- A distribuição usa apenas o grupo italiano já reconciliado, inclusive agregados quando não houver decomposição comprovada no relatório. Nesta entrega optamos por não reconstruir componentes das hipóteses agregadas a partir do estado do editor.
+- Barras FIN05A com escala do maior valor conhecido, sem percentuais de cobertura; nenhum gráfico de pizza. Valores nulos, não aplicáveis, gratuidade e provisões permanecem distintos.
+- Não alterar ordem de avaliação dos widgets, escopo, consentimento, adoção ou ledger. Validar estado e CI no HEAD final.

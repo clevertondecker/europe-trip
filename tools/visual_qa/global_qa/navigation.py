@@ -181,7 +181,7 @@ def verify_italy_simulation_edit(page):
     main=page.get_by_test_id("stMain")
     section=main.locator(".st-key-ux137f_controls .st-key-ux137f_italy_expense")
     advanced=financial_stage_tab(page,"Itália")
-    summary=section.locator("summary").filter(has_text="Etapa Itália · substituir a provisão histórica (opcional)")
+    summary=section.locator("summary").filter(has_text="Editar hipótese de custos italianos")
     # Playwright evaluates filter(has=...) relative to each candidate,
     # so the inner locator must not include the enclosing section path.
     field=section.get_by_test_id("stNumberInput").filter(
@@ -279,7 +279,7 @@ def verify_financial_handoffs(page, fixture):
     tab("Itália").click()
     active("Itália")
     section=controls.locator(".st-key-ux137f_italy_expense")
-    summary=section.locator("summary").filter(has_text="Etapa Itália · substituir a provisão histórica (opcional)")
+    summary=section.locator("summary").filter(has_text="Editar hipótese de custos italianos")
     if summary.locator("..").get_attribute("open") is None:
         summary.click()
     field=section.get_by_test_id("stNumberInput").filter(

@@ -205,7 +205,9 @@ def render_stage_summaries(slots, current, alternative, *, custom):
             if custom:
                 st.markdown("**Nesta alternativa:** " + _stage_amount(right, keys))
             if keys == ("italy",):
-                st.caption("Inclui a margem italiana quando presente no ledger; não é a reserva global.")
+                from italy_expense_distribution_ui import render_italy_distribution
+                render_italy_distribution(right if custom else left,
+                                          alternative if custom else current,custom=custom)
             projections = [("Roteiro salvo",left,current)]
             if custom:
                 projections.append(("Nesta alternativa",right,alternative))
