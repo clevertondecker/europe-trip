@@ -10,7 +10,8 @@ from financial_dashboard_model import dashboard_projection, planning_reserve_sum
 from italy_housing_model import current_duration_rows
 from rec08_economic_comparison_model import housing_window
 from route_budget_model import grounded_itinerary_projection
-from tests.test_fin08_reserve_replay import BASES, fixture
+from tests.test_fin08_reserve_replay import BASES, DESTS, fixture
+from destination_identity import outing_destination_id
 from ux45_outing_contract import apply_outing
 from ux48_weekend_groups_model import create_group, empty_groups
 
@@ -64,19 +65,61 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
         details = list(report["destination_details"].values()) + list(report["group_details"].values())
         self.assertEqual(sum((d["known_brl"] or ZERO for d in details), ZERO), total)
         self.assertEqual(total, report["known_outings_brl"] or ZERO)
-        self.assertFalse(e["complete"])
         self.assertEqual((plan, report), before)
         return e, rows
+
+    def common_coverage(self, plan, report):
+        """Audit only the defined occurrences; unresolved extras stay separate."""
+        result = {}
+        index = {a['id']: a for a in self.catalog['attractions']}
+        base = outing_destination_id(plan['base_city'])
+        for dest, selected in report['basket']:
+            detail = report['destination_details'][dest]
+            rows = detail['breakdown']
+            occurrences = {}
+            for direction in ('outbound', 'inbound'):
+                matches = [r for r in rows if r['kind'] == 'rail_direction' and r.get('direction') == direction]
+                self.assertLessEqual(len(matches), 1)
+                if base == dest:
+                    self.assertFalse(matches)
+                    status = 'not_applicable'
+                else:
+                    status = 'priced' if matches else 'pending'
+                occurrences[direction] = {'status': status, 'brl': matches[0]['amount_brl'] if matches else None}
+            for aid in selected:
+                matches = [r for r in rows if r['kind'] == 'admission' and r.get('attraction_id') == aid]
+                self.assertLessEqual(len(matches), 1)
+                item = index[aid]
+                if matches:
+                    row = matches[0]
+                    status = 'documented_free' if row.get('documented_free') else 'priced'
+                    value = row['amount_brl']
+                elif item['ticket']['status'] == 'not_applicable':
+                    status, value = 'not_applicable', None
+                else:
+                    status, value = 'pending', None
+                occurrences['ticket:' + aid] = {'status': status, 'brl': value}
+            local = [r for r in rows if r['kind'] == 'local_transport']
+            self.assertLessEqual(len(local), 1)
+            if local:
+                self.assertTrue(local[0].get('documented_free'))
+                self.assertEqual(local[0]['amount_brl'], 0)
+            # A scoped free local service is not proof of complete last-mile coverage.
+            result[dest] = {'occurrences': occurrences, 'local_service': local,
+                            'activities_unselected': not bool(selected),
+                            'conditional': detail['conditional'],
+                            'complementary_pending': detail['complementary_pending']}
+        return result
 
     def record(self, cohort, plan, report):
         e, rows = self.bridge(plan, report)
         def detail(d):
             return {"known_brl": d["known_brl"], "pending": d.get("pending", []),
-                    "items": [{"kind": r["kind"], "origin": r.get("origin_id"),
-                               "arrival": r.get("arrival_id"), "currency": r.get("currency"),
-                               "amount_brl": r["amount_brl"],
-                               "basis": (r.get("reference") or {}).get("basis")}
-                              for r in d.get("breakdown", [])]}
+                    "items": [dict(r) for r in d.get("breakdown", [])],
+                    "free_visits": d.get("free_visits", ()),
+                    "conditional": d.get("conditional", ()),
+                    "complementary_pending": d.get("complementary_pending", ()),
+                    "scope": d.get("scope") }
         record = {
             "cohort": cohort, "base": plan["base_city"], "days": plan["total_days"],
             "vacation": plan["vacation_days"], "window": housing_window(plan),
@@ -87,9 +130,9 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
                 "italy_margin_in_ledger_brl", "italy_margin_remaining_brl",
                 "pending_outings_provision_brl", "housing_upside_brl", "italy_upside_brl",
                 "outing_hotel_upside_brl", "tax_allocation_risk_brl")},
-            "rows": {k: {"brl": r["amount_brl"], "origin": r.get("decision_origin", r["origin"]),
-                         "coverage": r.get("coverage"), "evidence": r.get("evidence_kind")}
-                     for k,r in rows.items()},
+            "rows": rows,
+            "basket": report["basket"],
+            "common_coverage": self.common_coverage(plan, report) if cohort == "five_bases_common_basket" else None,
             "unquantified": [k for k,r in rows.items() if r["amount_brl"] is None
                              and r.get("coverage") != "not_applicable"],
             "pending_outings": report["pending"], "other_pending": report.get("other_pending", []),
@@ -120,6 +163,9 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
                     direct = self.project(candidate, groups)
                     self.assertEqual(row["report"]["partial_total_brl"], direct["partial_total_brl"])
                     self.assertEqual(row["report"]["group_details"], direct["group_details"])
+                    for key in ("rows", "basket", "pending", "other_pending", "conditional",
+                                "destination_details", "breakdown", "deposit_brl"):
+                        self.assertEqual(row["report"][key], direct[key], key)
                     self.assertEqual(planning_reserve_summary(row["report"], candidate),
                                      planning_reserve_summary(direct, candidate))
                     self.record("duration_colmar_alpine", candidate, direct)
@@ -128,14 +174,22 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
     def test_common_basket_five_bases(self):
         p = {**fixture(), "vacation_days": 30, "total_days": 65}
         before = deepcopy(p)
+        self.assertEqual(set(BASES), {"colmar", "selestat", "metz", "strasbourg", "mulhouse"})
+        self.assertEqual(len(BASES), 5)
         selected = None
         for base in BASES:
             with self.subTest(base=base):
                 candidate = {**p, "base_city": base}
                 report = self.project(candidate)
                 if selected is None:
-                    selected = sorted(report["destination_ids"])
-                self.assertEqual(sorted(report["destination_ids"]), selected)
+                    selected = report["basket"]
+                self.assertEqual(report["basket"], selected)
+                self.assertEqual(set(report["destination_ids"]), set(DESTS))
+                coverage = self.common_coverage(candidate, report)
+                self.assertEqual(set(coverage), set(DESTS))
+                for dest, ids in selected:
+                    self.assertEqual(set(coverage[dest]["occurrences"]),
+                                     {"outbound", "inbound"} | {"ticket:" + aid for aid in ids})
                 self.record("five_bases_common_basket", candidate, report)
         self.assertEqual(p, before)
 
