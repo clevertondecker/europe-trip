@@ -139,7 +139,9 @@ def render_alternative_italy_budget(scenario, plan, fx, days, *, french_budget=N
         french_budget=french_budget, exploratory=True)
 
 
-def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french_budget=None, exploratory=False, allow_current_adoption=False, expanded=False):
+def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french_budget=None, exploratory=False, allow_current_adoption=False, expanded=False,
+                                  projection_data=None, projection_live=False,
+                                  projection_eur_fx=None, projection_chf_fx=None):
     scope=italy_session_scope(plan)
     draft_key="fin03b_core_draft"
     stored=st.session_state.get(draft_key,{})
@@ -294,7 +296,9 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         if render_base_comparison and not exploratory:
             comparison_allocations=render_comparison_airports(data,allocations,key)
             render_base_comparison(data,variant,distribution,values,remaining,comparison_allocations,visits,fx,key)
-            render_duration_comparison(data,variant,distribution,values,remaining,comparison_allocations,visits,fx,key,plan,scenario,french_budget)
+            render_duration_comparison(data,variant,distribution,values,remaining,comparison_allocations,visits,fx,key,plan,scenario,french_budget,
+                projection_data=projection_data,projection_live=projection_live,
+                projection_eur_fx=projection_eur_fx,projection_chf_fx=projection_chf_fx)
             render_exit_comparison(distribution,key)
         labels={**ITALY_COST_INPUTS,"known_tickets":"Bilhetes atribuídos à Itália (referências publicadas)",
                 "remaining_allowance":"Provisão restante","airport_scope":"atribuição dos traslados de aeroporto"}

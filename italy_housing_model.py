@@ -519,3 +519,26 @@ def researched_global_examples(examples,scenario,french,plan,fx):
             "calendar_compatible":MIN_TOTAL_DAYS<=row["total_days"]<=MAX_TOTAL_DAYS and plan["vacation_days"]>row["days"]+plan["setup_days"],
             "complete_total_brl":None,"adoptable":False})
     return rows
+
+
+def current_duration_rows(data, source_live, plan, eur_fx, chf_fx, *, adoptions=None, groups=None):
+    """Compare only the duration of the same itinerary through the canonical ledger."""
+    from planning_workflow_model import compare_alternative
+    from route_budget_model import grounded_itinerary_projection
+    from trip_plan_model import MIN_TOTAL_DAYS, MAX_TOTAL_DAYS
+    from stay_financial_projection import food_period_counts
+    from rec08_economic_comparison_model import housing_window
+    rows=[]
+    for total in sorted({MIN_TOTAL_DAYS,50,55,60,65,MAX_TOTAL_DAYS,plan["total_days"]}):
+        comparison=compare_alternative(plan,{"total_days":total},groups=groups)
+        candidate=comparison["alternative"]
+        window=housing_window(candidate)
+        periods=food_period_counts(candidate)
+        row={"total_days":total,"italy_days":candidate["italy_days"],
+             "france_days":total-candidate["italy_days"],"nights":window["nights"],
+             "food_periods":periods,"conflicts":comparison["timing_conflicts"],"report":None}
+        if comparison["can_apply_official"]:
+            row["report"]=grounded_itinerary_projection(data,source_live,candidate,
+                eur_fx=eur_fx,chf_fx=chf_fx,adoptions=adoptions,groups=groups)
+        rows.append(row)
+    return rows

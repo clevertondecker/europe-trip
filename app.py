@@ -88,7 +88,7 @@ if restored_mode in ("Oficial","Simulação"):
 # Restore saved exploratory durations before any Streamlit widget is rendered.
 restored_days=st.session_state.pop("ux_pending_days",None)
 if restored_days is not None:
-    st.session_state["ux_days"]=max(40,min(80,int(restored_days)))
+    st.session_state["ux_days"]=max(30,min(80,int(restored_days)))
     st.session_state["ux_days_value"]=st.session_state["ux_days"]
     st.session_state["unified_stay"]=st.session_state["ux_days"]
 bootstrap_ux(st.session_state)
@@ -1345,7 +1345,8 @@ elif page == "Roteiro":
             depart=st.date_input("Saída candidata",value=date.fromisoformat(current["departure_date"]),
                                  min_value=date(2027,9,5),key="itinerary_departure")
         with col2:
-            total_days=st.slider("Duração total (dias)",65,75,current["total_days"],key="itinerary_total_days")
+            from trip_plan_model import MIN_TOTAL_DAYS, MAX_TOTAL_DAYS
+            total_days=st.slider("Duração total (dias)",MIN_TOTAL_DAYS,MAX_TOTAL_DAYS,current["total_days"],key="itinerary_total_days")
         with col3:
             vacation_days=st.slider("Férias iniciais (dias)",20,30,current["vacation_days"],key="itinerary_vacation_days")
         italy_days=st.slider("Etapa italiana (dias)",min(10,current["italy_days"]),15,current["italy_days"],
@@ -1518,13 +1519,13 @@ elif page == "Orçamento":
                 target=st.number_input("Meta financeira de comparação (R$)",min_value=1000,max_value=10000000,
                                        value=int(scenario["cap_brl"]),step=1000,key="fin01_target")
             st.caption(f"Duração da etapa no roteiro atual: {planned_days} dias. A simulação pode ter outra duração.")
-            if custom and 40<=planned_days<=80:
+            if custom and 30<=planned_days<=80:
                 st.button("Usar duração do roteiro atual",key="fin01_use_plan_duration",
                           on_click=lambda: st.session_state.update(ux_days_value=planned_days,ux_days=planned_days))
             # Restore the durable duration rather than the scenario default on re-entry.
-            st.session_state["unified_stay"] = max(40,min(80,int(
+            st.session_state["unified_stay"] = max(30,min(80,int(
                 st.session_state.get("ux_days_value",french["french_days"]))))
-            stay = st.slider("Dias na cidade-base",min_value=40,max_value=80,
+            stay = st.slider("Dias na cidade-base",min_value=30,max_value=80,
                              step=1,key="unified_stay",
                              on_change=_ux_budget_days_changed,disabled=not custom)
             exploratory_options=base_options(include_candidates=True)
@@ -1837,6 +1838,9 @@ elif page == "Orçamento":
                 else:
                     italy_hypothesis=render_italy_budget_hypothesis(scenario,active_plan(),fx,disabled=not custom,
                                                                      french_budget=french,
+                        projection_data=data,projection_live=live_finance,
+                        projection_eur_fx=fx if fx_override else REFERENCE_EUR_BRL,
+                        projection_chf_fx=chf_fx if fx_override else REFERENCE_CHF_BRL,
                         expanded=focus=="italy",
                         allow_current_adoption=custom and simulated_italy_days==active_plan()["italy_days"]
                         and scenario_id==active_plan()["budget_scenario"])

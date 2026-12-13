@@ -38,7 +38,7 @@ def plan_scope(plan, identity):
 
 
 def window_for_days(plan, days, italy_days=None):
-    if type(days) is not int or not 40 <= days <= 80:
+    if type(days) is not int or not 30 <= days <= 80:
         raise ValueError("Duração da alternativa inválida")
     italy_days = plan["italy_days"] if italy_days is None else italy_days
     if type(italy_days) is not int or not 8 <= italy_days <= 15:
