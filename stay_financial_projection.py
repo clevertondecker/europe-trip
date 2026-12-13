@@ -211,6 +211,67 @@ def _planning_housing_components(planning,window,eur_fx):
     return rent,fees,utilities,deposit
 
 
+# FIN09A consumption hypotheses, not observed market frequencies.
+# Rates per couple per calendar day; each dinner is simple or special.
+FOOD_FREQUENCIES={
+    "vacation":{"lunch":0.8,"dinner":0.45,"special":0.2,"cafe":0.75,"dessert":0.4,"drink":1.0},
+    "remote_weekdays":{"lunch":0.2,"dinner":0.1,"special":0.05,"cafe":0.3,"dessert":0.1,"drink":0.2},
+    "remote_weekends":{"lunch":0.75,"dinner":0.4,"special":0.2,"cafe":0.75,"dessert":0.4,"drink":0.9},
+}
+# Only these ingredients are allocated wholly to domestic lunch/dinner.
+# Eggs, cheese, oil and other mixed-purpose items are deliberately retained.
+MEAL_INGREDIENT_IDS=frozenset(("retail-02","retail-03","retail-05","retail-07","retail-11",
+                              "retail-14","retail-15","retail-17","retail-18","retail-19",
+                              "retail-20","retail-24","retail-27"))
+# Household quantities for two per week; no initial package accumulation.
+# Laundry assumes an in-apartment machine, not paid laundromat.
+HOUSEHOLD_PACKAGES={
+    "papel higiênico 12 rolos":0.5,"detergente de louça 500 ml":0.25,
+    "gel de banho Le Petit Marseillais 250 ml":1,
+    "dentifrício Colgate Max Fresh 75 ml":0.25,
+    "shampoo Head & Shoulders 330 ml":0.25,
+    "sabão líquido mãos 250 ml":0.25,
+    "lessive Savon de Marseille 1,2 L / 24 doses":0.125,
+    "desodorante stick Mennen 60 ml":0.5,
+}
+
+
+def french_food_quantities(plan):
+    counts=food_period_counts(plan)
+    rates={key:sum(Decimal(str(FOOD_FREQUENCIES[period][key]))*n for period,n in counts.items())
+           for key in FOOD_FREQUENCIES["vacation"]}
+    days=sum(counts.values())
+    external=rates["lunch"]+rates["dinner"]+rates["special"]
+    if not 0<=external<=2*days:
+        raise ValueError("Refeições externas excedem consumo")
+    return counts,rates
+
+
+def french_grocery_breakdown(routine,days,external_meals):
+    """Replace only the identified main-meal ingredients; retain recurring basket."""
+    D=lambda v:Decimal(str(v))
+    external=D(external_meals)
+    if type(days) is not int or days<1 or not external.is_finite() or not 0<=external<=2*days:
+        raise ValueError("Quantidade de refeições inválida")
+    scale=D(days)/7
+    meal=sum((D(row["consumed_eur"]) for row in routine["rows"]
+              if row["observation_id"] in MEAL_INGREDIENT_IDS),Decimal(0))
+    recurring=sum((D(row["consumed_eur"]) for row in routine["rows"]
+                   if row["observation_id"] not in MEAL_INGREDIENT_IDS),Decimal(0))
+    household=[]
+    for unit,quantity in HOUSEHOLD_PACKAGES.items():
+        options=[x for x in routine["recurring"] if x["city"]=="franca" and x["unit"]==unit]
+        if len(options)!=1:
+            raise ValueError("Referência doméstica ausente/ambígua: "+unit)
+        row=options[0]
+        household.append((row,D(quantity)*scale))
+    full=meal*scale
+    removed=full*external/(2*days)
+    return {"meal_full_eur":full,"meal_replaced_eur":removed,"meal_remaining_eur":full-removed,
+            "recurring_eur":recurring*scale,"household":household,
+            "household_eur":sum((D(x["amount_eur"])*q for x,q in household),Decimal(0))}
+
+
 def _food(plan,scope,eur_fx):
     routine=routine_cost_examples()
     days=scope["days"]

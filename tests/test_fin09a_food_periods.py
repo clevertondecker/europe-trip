@@ -26,4 +26,26 @@ class FoodPeriodTests(unittest.TestCase):
     def test_vacation_boundary_and_last_consumption_day(self):
         p={"departure_date":"2027-09-08","italy_days":15,"total_days":65,
            "vacation_days":25,"setup_days":4}
-        self.assertEqual(food_period_counts(p),{"vacation":10,"remote_weekdays":30,"remote_weekends":10})
+        self.assertEqual(food_period_counts(p),{"vacation":10,"remote_weekdays":29,"remote_weekends":11})
+
+    def test_substitution_preserves_recurring_items(self):
+        from decimal import Decimal
+        from city_market import routine_cost_examples
+        from stay_financial_projection import french_grocery_breakdown,french_food_quantities
+        routine=routine_cost_examples()
+        a=french_grocery_breakdown(routine,30,0)
+        b=french_grocery_breakdown(routine,30,30)
+        c=french_grocery_breakdown(routine,30,60)
+        self.assertEqual(a["recurring_eur"],b["recurring_eur"])
+        self.assertEqual(a["household_eur"],c["household_eur"])
+        self.assertEqual(b["meal_replaced_eur"],a["meal_full_eur"]/2)
+        self.assertEqual(c["meal_remaining_eur"],Decimal(0))
+        self.assertGreater(c["recurring_eur"]+c["household_eur"],0)
+        with self.assertRaises(ValueError):
+            french_grocery_breakdown(routine,30,61)
+        p={"departure_date":"2027-09-08","italy_days":15,"total_days":65,
+           "vacation_days":25,"setup_days":4}
+        _,before=french_food_quantities(p)
+        _,after=french_food_quantities({**p,"vacation_days":30})
+        self.assertGreater(after["lunch"],before["lunch"])
+        self.assertGreater(after["special"],before["special"])

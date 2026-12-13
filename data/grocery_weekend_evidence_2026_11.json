@@ -1111,6 +1111,66 @@
       "source_url": "https://restaurant-caferapp.com/",
       "checked_at": "2026-12-12",
       "notes": "L45–58; pão, manteiga, geleia, suco, croissant, bebida quente. Contexto, não somar ao café doméstico. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
+    },
+    {
+      "city": "franca",
+      "category": "Higiene",
+      "venue": "KOSTO / E.Leclerc Levallois-Perret",
+      "unit": "gel de banho Le Petit Marseillais 250 ml",
+      "amount_eur": 1.75,
+      "source_url": "https://kostoapp.fr/prix/magasin/e-leclerc-levallois-perret",
+      "checked_at": "2026-12-12",
+      "notes": "Preço observado 24/01/2026, sem promoção indicada para este produto; não local. Plataforma de observação, não preço direto atual."
+    },
+    {
+      "city": "franca",
+      "category": "Higiene",
+      "venue": "Eydo",
+      "unit": "dentifrício Colgate Max Fresh 75 ml",
+      "amount_eur": 2.89,
+      "source_url": "https://eydo.fr/rayon/hygiene-beaute",
+      "checked_at": "2026-12-12",
+      "notes": "Extremo superior de EUR2,29–2,89 em cinco lojas; consulta 12/12/2026, datas individuais não visíveis, proxy francês."
+    },
+    {
+      "city": "franca",
+      "category": "Higiene",
+      "venue": "Eydo",
+      "unit": "shampoo Head & Shoulders 330 ml",
+      "amount_eur": 5.4,
+      "source_url": "https://eydo.fr/rayon/hygiene-beaute",
+      "checked_at": "2026-12-12",
+      "notes": "Extremo superior de EUR4,59–5,40 em quatro lojas; datas individuais não visíveis; proxy francês."
+    },
+    {
+      "city": "franca",
+      "category": "Limpeza",
+      "venue": "Eydo",
+      "unit": "sabão líquido mãos 250 ml",
+      "amount_eur": 0.79,
+      "source_url": "https://eydo.fr/rayon/hygiene-beaute/2",
+      "checked_at": "2026-12-12",
+      "notes": "Recarga 250 ml, faixa EUR0,75–0,79 em duas lojas; data individual não visível."
+    },
+    {
+      "city": "franca",
+      "category": "Limpeza",
+      "venue": "Eydo",
+      "unit": "lessive Savon de Marseille 1,2 L / 24 doses",
+      "amount_eur": 2.03,
+      "source_url": "https://eydo.fr/rayon/hygiene-beaute/2",
+      "checked_at": "2026-12-12",
+      "notes": "Preço em duas lojas; sem data individual e sem vigência futura, proxy."
+    },
+    {
+      "city": "franca",
+      "category": "Higiene",
+      "venue": "Eydo",
+      "unit": "desodorante stick Mennen 60 ml",
+      "amount_eur": 3.99,
+      "source_url": "https://eydo.fr/rayon/hygiene-beaute",
+      "checked_at": "2026-12-12",
+      "notes": "Faixa EUR3,21–3,99 em três lojas; usa extremo superior, data individual não visível."
     }
   ]
 }
