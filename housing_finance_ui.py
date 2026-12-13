@@ -54,7 +54,10 @@ def housing_reference_markup(observations):
                 f'<span>Original: <b class="ux137f-money">{field(display["Preço original"])}</b></span>'
                 f'<span>Valor conhecido: <b class="ux137f-money">{field(display["Valor conhecido (R$)"])}</b></span></div>'
                 f'<small>{field(display["Datas da referência"])} · {field(display["Escopo"])} · {field(display["Compatibilidade"])}</small>'
-                f'<small>{field(display["Evidência"])}</small>')
+                f'<small>{field(display["Evidência"])} · consulta: {field(display.get("Consulta"))}</small>')
+            source = safe_housing_source(display.get("Fonte"))
+            if source:
+                parts.append(f'<small><a href="{escape(source, quote=True)}" target="_blank" rel="noopener noreferrer">Fonte da observação</a></small>')
         parts.append("</article>")
         cards.append("".join(parts))
     return '<div class="ux137f-quote-list">' + "".join(cards) + "</div>"
@@ -203,7 +206,7 @@ def render_housing_consultation(plan, base_id, window, eur_fx, chf_fx, *, custom
         st.warning("Referências indisponíveis; consulte Cotações. O orçamento não foi alterado.")
 
 
-def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision, *, disabled=False, rent_reference=None, scenario_id=None, allow_current_adoption=False):
+def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision, *, disabled=False, rent_reference=None, scenario_id=None, allow_current_adoption=False, focus_housing=False):
     """Simulation confirmation is temporary; explicit adoption can be saved privately."""
     if disabled:
         st.session_state.pop(ACTIVE,None)
@@ -229,7 +232,9 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
         return widget(*args, **kwargs)
     handoff=comparison_housing_reference(st.session_state.get("rec08_hypotheses",{}).get(base_id),
         window,plan_id=context[0],identity=context[1],scope=st.session_state.get("rec03a_scope"))
-    with st.expander("Pesquisar e utilizar referências de hospedagem", expanded=bool(quote_ctx)):
+    if focus_housing:
+        st.session_state[ns+"open"] = True
+    with st.expander("Pesquisar e utilizar referências de hospedagem", expanded=bool(quote_ctx) or focus_housing):
         if quote_ctx:
             st.caption("Referência encaminhada de Cotações. Revise as condições e confirme explicitamente.")
             st.button("Voltar às cotações",key=ns+"return_quotes",on_click=select_public_task,
