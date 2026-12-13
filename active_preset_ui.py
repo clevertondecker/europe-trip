@@ -71,8 +71,15 @@ def render_active_preset(plan:dict,preset:dict,catalog:dict,*,routes:dict|None=N
         return
     if st.button("Usar este roteiro em Meus passeios",key="active_preset_start",
                  type="primary",width="stretch"):
-        st.session_state["active_preset_review_open"]=True
-        st.session_state["active_preset_review_signature"]=signature
+        from itinerary_financial_review_ui import start_review
+        from recommended_itineraries import approve_profile_scenario
+        try:
+            start_review(key="active_preset_confirm",signature=option,
+                prepare=lambda: (approve_profile_scenario(plan,option,approved=True),None,None))
+            st.session_state["active_preset_review_open"]=True
+            st.session_state["active_preset_review_signature"]=signature
+        except (ValueError,KeyError,TypeError,OSError) as exc:
+            st.error("Não foi possível preparar a revisão: "+str(exc))
     if st.session_state.get("active_preset_review_open"):
         st.markdown("#### Confirme os passeios que serão adicionados")
         st.caption("Suas escolhas existentes serão mantidas. Não há reservas automáticas.")
@@ -85,12 +92,15 @@ def render_active_preset(plan:dict,preset:dict,catalog:dict,*,routes:dict|None=N
             st.markdown("**Datas sugeridas, ainda não confirmadas:**")
             for day,destination in sorted(proposed_dates.items()):
                 st.write("• "+day+" — "+names.get(destination,destination))
+        from itinerary_financial_review_ui import render_existing_review,discard_review
+        ready=render_existing_review("active_preset_confirm",option)
         col1,col2=st.columns(2)
         with col1:
-            st.button("Confirmar e usar roteiro",key="active_preset_confirm",
-                      on_click=_confirm_preset,args=(plan,option),width="stretch")
+            if st.button("Confirmar e usar roteiro",key="active_preset_confirm",disabled=not ready,width="stretch"):
+                _confirm_preset(plan,option,key="active_preset_confirm")
         with col2:
             if st.button("Cancelar",key="active_preset_cancel",width="stretch"):
+                discard_review("active_preset_confirm")
                 st.session_state["active_preset_review_open"]=False
                 st.rerun()
     error=st.session_state.pop("budget_preset_error",None)
