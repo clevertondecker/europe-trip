@@ -234,6 +234,12 @@ class Fin10GroupFinancialTests(unittest.TestCase):
         current=self.project(state)
         self.bridge(simulation)
         self.assertEqual(current["group_details"],simulation["group_details"])
+        # Compare canonical monetary rows, not consumer-specific presentation labels.
+        def amounts(report):
+            return {row["key"]: row["amount_brl"] for row in report["rows"]}
+        self.assertEqual(amounts(current), amounts(simulation))
+        for key in ("basket", "pending", "conditional", "destination_details", "breakdown"):
+            self.assertEqual(current[key], simulation[key], key)
         for key in ("partial_total_brl","known_outings_brl","deposit_brl"):
             self.assertEqual(current[key],simulation[key],key)
         a=planning_reserve_summary(current,plan)
