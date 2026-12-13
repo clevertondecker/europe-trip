@@ -355,8 +355,33 @@ def _workspace_cards(plan,catalog,view):
                                         routes=load_base_routes() if stage==FRANCE_STAGE else None
                                         details=destination_card_view(plan,catalog,routes,row)
                                         st.caption(details["transport"])
-                                        st.caption(details["cost"])
+                                        st.caption("Referência de logística: "+details["cost"])
                                         st.caption(details["data_basis"])
+                                        if stage==FRANCE_STAGE and st.button("Consultar parcelas consideradas",
+                                                key="fin12b_context_cost_"+key):
+                                            from itinerary_financial_review_ui import contextual_cost,finance_context
+                                            from financial_adoption_model import decisions
+                                            from quote_research_ui import projection_quote_collection
+                                            from route_budget_model import grounded_itinerary_projection
+                                            from data_model import money_brl
+                                            records=decisions(st.session_state,plan)
+                                            data,live=finance_context()
+                                            report=grounded_itinerary_projection(data,live,plan,adoptions=records,
+                                                groups=st.session_state.get("ux48_weekend_groups"),
+                                                private_quote_collection=projection_quote_collection(records))
+                                            cost=contextual_cost(report,key)
+                                            if cost:
+                                                st.caption(cost["label"]+" · "+(money_brl(cost["amount"]) if cost["amount"] is not None else "A pesquisar")+
+                                                    (" · inclui parcelas compartilhadas" if cost["shared"] else "")+
+                                                    " · parcelas consideradas, cobertura parcial.")
+                                                if cost["pending"]:
+                                                    st.caption(cost["pending"][0])
+                                            else:
+                                                st.caption("Não há atribuição monetária inequívoca para este passeio.")
+                                        if stage==FRANCE_STAGE:
+                                            from ux_navigation import set_task
+                                            st.button("Consultar em Despesas",key="fin12b_context_finance_"+key,
+                                                on_click=set_task,args=(st.session_state,"Orçamento","Despesas"))
                                         if stage==ITALY_STAGE:
                                             st.button("Consultar proposta e logística da Itália",
                                                       key="flow_workspace_italy_research_"+key,
