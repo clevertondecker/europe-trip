@@ -92,7 +92,7 @@ def clear_planning_context(state):
 def clear_workflow_context(state):
     """Only on plan replacement/identity transition, not ordinary navigation."""
     for key in list(state.keys()):
-        if isinstance(key,str) and key.startswith(("workflow_","ux37_return_")):
+        if isinstance(key,str) and key.startswith(("workflow_","ux37_return_","fin12b_")):
             state.pop(key,None)
 
 
