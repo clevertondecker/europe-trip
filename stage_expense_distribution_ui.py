@@ -259,7 +259,7 @@ def _group_details(item, report):
             if row.get("detail"):
                 parts.append(_p(row["detail"]))
         else:
-            parts.append(expense_details({"row":row,"value":row["amount_brl"],
+            evidence=expense_details({"row":row,"value":row["amount_brl"],
                                    "aggregate":row["key"].startswith("reference_")},
                                   link_embedded_sources=True,
                                   unit_labels={"month":"mês","30_nights":"30 noites",
@@ -267,7 +267,9 @@ def _group_details(item, report):
                                                "refundable_deposit":"caução reembolsável",
                                                "planning_deposit":"caução de planejamento",
                                                "person_main_dish":"prato principal por pessoa",
-                                               "person_consumption":"consumo por pessoa"}))
+                                               "person_consumption":"consumo por pessoa"})
+            if evidence:
+                parts.append('<details class="ux144-evidence"><summary>Fontes e condições</summary>'+evidence+'</details>')
     if item["key"] == "outings" and not group.get("no_selection"):
         parts.append(outing_details(report, item["value"]))
     return "".join(parts)
