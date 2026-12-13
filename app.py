@@ -94,6 +94,8 @@ if restored_days is not None:
 bootstrap_ux(st.session_state)
 apply_navigation_request(st.session_state)
 apply_recommendation_navigation(st.session_state)
+if st.session_state.pop("fin12b_preset_navigation",None)==(st.session_state.get("advisor_plan") or {}).get("plan_id") and st.session_state.get("advisor_plan"):
+    st.session_state["itinerary_section"]="Meus passeios"
 apply_planning_request(st.session_state)
 if apply_simulation_request(st.session_state):
     st.session_state["ux127_custom_simulation"]=True
