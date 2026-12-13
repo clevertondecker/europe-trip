@@ -327,24 +327,21 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
         if custom:
             expect(toggle).to_be_checked()
             expect(comparison.get_by_text("Roteiro atual × alternativa",exact=True)).to_be_visible(timeout=30_000)
-            # Reparenting the native editor during mode change may leave
-            # the old disabled thumb in the DOM until the next delta. Require
-            # exactly one actual control before asserting its state.
-            expect(duration).to_have_count(1,timeout=30_000)
-            expect(duration).to_be_enabled(timeout=30_000)
+            # The stay slider is mounted in a different tab. Its accessibility
+            # role is only exposed after selecting that tab below.
         else:
             expect(toggle).not_to_be_checked()
             expect(estimate.get_by_text("Roteiro atual · dois adultos · a meta não limita o cálculo.",exact=True)).to_be_visible(timeout=30_000)
             expect(comparison.get_by_text("Roteiro atual × alternativa",exact=True)).to_have_count(0,timeout=30_000)
-            expect(duration).to_have_count(1,timeout=30_000)
-            expect(duration).to_be_disabled(timeout=30_000)
+
         settled(page)
         select_stay()
-        expect(duration).to_have_count(1)
+        expect(duration).to_have_count(1,timeout=30_000)
+        expect(duration).to_be_visible()
         if custom:
-            expect(duration).to_be_enabled()
+            expect(duration).to_be_enabled(timeout=30_000)
         else:
-            expect(duration).to_be_disabled()
+            expect(duration).to_be_disabled(timeout=30_000)
 
     def scope(expected_days):
         return f"{italy+expected_days} dias · Itália {italy} · base {expected_days}"
