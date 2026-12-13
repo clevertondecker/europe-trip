@@ -115,6 +115,7 @@ def itinerary_projection_inputs(data, source_live, plan, *, result=None, composi
                                 private_quote_choices=()):
     """Single composition path for all standard and hypothetical route estimates."""
     status = {}
+    private_status = {}
     if use_researched_stay and (result is not None or stay_estimate is not None):
         raise ValueError("Escolha apenas uma origem de estimativa da temporada")
     if use_researched_italy and (result is not None or italy_estimate is not None):
@@ -141,12 +142,12 @@ def itinerary_projection_inputs(data, source_live, plan, *, result=None, composi
         catalog=load_attractions() if catalog is None else catalog
         private_quote_choices,private_status=resolve_private_quote_adoptions(
             plan,adoptions,private_quote_collection,catalog,groups)
-        status={**status,"private_quotes":private_status}
     kwargs=dict(composition=composition,manual_outing_delta=manual_outing_delta,
                 catalog_excess=catalog_excess,eur_fx=eur_fx,chf_fx=chf_fx,target=target,
                 catalog=catalog, adoption_status=status, fare_adoptions=(adoptions or {}).get("fares"), groups=groups,
                 use_researched_outings=use_researched_outings,
-                private_quote_collection=private_quote_collection,private_quote_choices=private_quote_choices)
+                private_quote_collection=private_quote_collection,private_quote_choices=private_quote_choices,
+                private_quote_status=private_status)
     return result,kwargs
 
 
@@ -201,7 +202,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
                             pending_range=None, target=None, composition=None,
                             manual_outing_delta=0, catalog_excess=0, adoption_status=None, fare_adoptions=None, groups=None,
                             use_researched_outings=False,private_quote_collection=None,
-                            private_quote_choices=()):
+                            private_quote_choices=(),private_quote_status=None):
     """Distinct, partial planning projection from a reconciled cost basis.
 
     The target is used only after calculating the amount. The return fare is
@@ -517,8 +518,11 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             f"Hipótese de {LABELS[kind].lower()} precisa de revisão: {v['reason']}; "
             +("projeção fundamentada reavaliada." if (kind=="italy" and result.get("italy_estimate")
                 or kind in ("housing","food") and result.get("stay_estimate")) else "provisão histórica mantida.")
-            for kind, v in (adoption_status or {}).items() if v["state"] == "review"),
+            for kind, v in (adoption_status or {}).items() if v["state"] == "review") + tuple(
+            "Cotação privada precisa de revisão; referência automática reavaliada."
+            for v in (private_quote_status or {}).values() if v["state"]=="review"),
         "adoption_status": adoption_status or {},
+        **({"private_quote_status":private_quote_status} if private_quote_status else {}),
         "housing_conditions_pending": composition.get("housing_conditions_pending") if composition else None,
         "reference_tax_provision_brl":composition.get("reference_tax_provision_brl") if composition else None,
         "deposit_brl": composition["deposit_brl"] if composition else None,
