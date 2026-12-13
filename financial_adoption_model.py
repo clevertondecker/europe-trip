@@ -313,7 +313,13 @@ def adopt_fare(state, plan, dest, choices):
     fares = records.setdefault("fares", {})
     fares[dest] = {"scope": _fare_scope(plan, dest, reference, groups), "choices": deepcopy(choices)}
     from financial_adoption_archive import archive_records
-    archive_records({"fares": {dest: fares[dest]}}, plan)
+    # Explicit historical selection supersedes only the chosen private direction.
+    # Keep its research and revoked pointer for review, not automatic reactivation.
+    for pointer in records.get("private_quotes",[]):
+        kind,target,direction=pointer["scope"][3]
+        if kind=="rail" and target==dest and choices.get(direction) is not None:
+            pointer["invalidated"]=True
+    archive_records({k:records[k] for k in ("fares","private_quotes") if k in records},plan)
     _publish(state, plan, records)
 
 
@@ -342,7 +348,17 @@ def adopt_private_quote(state, plan, catalog, collection, quote_id, revision, *,
              if r["scope"][3]!=pointer["scope"][3] and r["quote_id"]!=q["id"]]
     choices.append(pointer)
     records["private_quotes"]=choices
-    archive_records({"private_quotes":choices},plan)
+    kind,dest,service=occurrence["slot"]
+    # Replace historical choice for precisely this direction. Removing the
+    # private adoption later returns to automatic pricing, not the old decision.
+    if kind=="rail" and dest in records.get("fares",{}):
+        fare=records["fares"][dest]
+        fare["choices"][service]=None
+        if not any(fare["choices"].values()):
+            records["fares"].pop(dest)
+        if not records["fares"]:
+            records.pop("fares")
+    archive_records({k:records[k] for k in ("fares","private_quotes") if k in records},plan)
     _publish(state,plan,records)
 
 
