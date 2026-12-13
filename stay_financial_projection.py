@@ -485,7 +485,8 @@ def housing_planning_summary(base,window,rows,evidence,eur_fx,chf_fx):
                 if band and band["scenarios"]["conservative"]["deposit_eur"] is not None else deposit_value),
             "basis":("Planejamento · dispersão de aluguel insuficiente" if band and not band["rent_dispersion_supported"] else
                      "Planejamento · amostra única + substituição documental" if band and band["count"]==1 else
-                     "Planejamento · amostra limitada" if band else "Referência FIN02 compatível"),
+                     "Planejamento · amostra limitada" if band else "Preço mensal parcial · não é total integral" if any(
+                         p.get("unit")=="displayed_monthly" for p in rent.get("provenance",[])) else "Referência FIN02 compatível"),
             "count":band["count"] if band else 1,
             "rent_dispersion_supported":band["rent_dispersion_supported"] if band else False,
             "replacement_count":band["replacement"]["count"] if band and band["replacement"] else 0,
