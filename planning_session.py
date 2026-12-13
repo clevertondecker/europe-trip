@@ -40,6 +40,8 @@ def _commit(next_plan:dict)->dict:
     groups=st.session_state.get("ux48_weekend_groups")
     from ux48_weekend_groups_model import prepare_plan_groups
     reconciled=prepare_plan_groups(before,next_plan,groups,load_attractions()) if groups is not None else None
+    from financial_adoption_model import reconcile_session_fares
+    reconcile_session_fares(st.session_state,before,next_plan,groups,reconciled)
     st.session_state["advisor_plan"]=next_plan
     if reconciled!=groups:
         st.session_state["ux48_weekend_groups"]=reconciled
@@ -71,6 +73,9 @@ def save_weekend_groups(value, message="Agrupamentos atualizados"):
     """Confirmed session mutation; private persistence remains explicit."""
     previous=st.session_state.get("ux48_weekend_groups")
     if previous!=value:
+        from financial_adoption_model import reconcile_session_fares
+        plan=bootstrap()
+        reconcile_session_fares(st.session_state,plan,plan,previous,value)
         st.session_state.pop("ux35_review_proposal",None)
         st.session_state.pop("ux35_proposals",None)
         st.session_state.pop("ux35_confirm_ack",None)
