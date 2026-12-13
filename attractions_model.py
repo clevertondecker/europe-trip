@@ -492,7 +492,9 @@ def package_cost(attractions: dict, routes: dict, base: str,
                                       "coverage":"partial","selection_reason":ref["selection_reason"],
                                       "unit":"couple_oneway","quantity":1}
                                      if "decision_origin" in ref else {})})
-            conditional.append(f"{base} ↔ {dest}: referências direcionais históricas, condições e disponibilidade não confirmadas")
+            private=any(ref and ref.get("basis")=="private_quote" for ref in chosen.values())
+            qualifier="cotações privadas e/ou referências direcionais" if private else "referências direcionais históricas"
+            conditional.append(f"{base} ↔ {dest}: {qualifier}, condições e disponibilidade não confirmadas")
         elif route is None or route["fare_eur_person_oneway"] is None:
             missing.append(f"Transporte entre {base} e {dest}")
         else:
@@ -512,7 +514,8 @@ def package_cost(attractions: dict, routes: dict, base: str,
             missing.append(f"Atividades a definir em {dest}")
         supplement=researched_supplements.get(dest,{})
         ticket_refs=supplement.get("tickets",{})
-        if set(ticket_refs)-{item["id"] for item in items}:
+        private_tickets=supplement.get("private_tickets",{})
+        if (set(ticket_refs)|set(private_tickets))-{item["id"] for item in items} or set(ticket_refs)&set(private_tickets):
             raise ValueError("Ingresso complementar fora da seleção")
         def add_documented(ref,kind,ident,label):
             from money_units import amount
@@ -533,6 +536,25 @@ def package_cost(attractions: dict, routes: dict, base: str,
                 "documented_free":value==0,"unit":ref["unit"],"quantity":quantity,
                 **({"attraction_id":ident} if ident is not None else {})})
         for item in items:
+            if item["id"] in private_tickets:
+                from quote_research_model import validate_quote
+                from money_units import amount
+                q=validate_quote(private_tickets[item["id"]])
+                b=q.get("binding",{})
+                if (q["category"]!="ticket" or b.get("destination_id")!=dest
+                        or b.get("attraction_id")!=item["id"] or q["currency"] not in amounts
+                        or item["ticket"]["status"]=="not_applicable"):
+                    raise ValueError("Cotação privada de ingresso incompatível")
+                value=float(amount(q["amount"])*q["quantity"])
+                amounts[q["currency"]]+=value
+                breakdown.append({"item":item["name"],"currency":q["currency"],"known_eur":value,
+                    "condition":b["conditions"],"destination_id":dest,"kind":"admission",
+                    "attraction_id":item["id"],"travelers":travelers,"source_url":q["source_url"],
+                    "checked_at":q["researched_at"],"reference":{"quote_id":q["id"],
+                    "binding_revision":q["binding_revision"],"observed_date":q["start_date"]},
+                    "decision_origin":"adopted","evidence_kind":"estimate","coverage":"partial",
+                    "unit":q["unit"],"quantity":q["quantity"],"documented_free":value==0})
+                continue
             price = attraction_cost(item["ticket"],travelers)
             if price is None and item["id"] in ticket_refs:
                 add_documented(ticket_refs[item["id"]],"admission",item["id"],item["name"])
