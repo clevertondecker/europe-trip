@@ -110,3 +110,64 @@ class Fin09BTourismTests(unittest.TestCase):
         self.assertEqual(report["partial_total_brl"],Decimal("103457.34"))
         self.assertEqual(report["known_outings_brl"],Decimal("0.00"))
         self.assertEqual(report["deposit_brl"],Decimal("630.00"))
+
+    def test_grouped_hotel_parity_across_duration_comparison_and_simulation(self):
+        from italy_housing_model import current_duration_rows
+        from rec08_economic_comparison_model import housing_window
+        from data_model import get_scenario
+        from route_budget_model import route_budget_projection,simulation_evidence_inputs
+        from unified_budget import resolve_french_budget,scenario_total
+        from budget_composition_model import compose_budget,simulation_origins
+        p=self.plan
+        groups=create_group(empty_groups(p),p,self.catalog,name="Interlaken",
+                            destinations=["interlaken"],start_date="2027-10-09",nights=1)
+        original=deepcopy((p,groups))
+        comparisons={r["total_days"]:r["report"] for r in
+                     current_duration_rows(self.data,False,p,6.3,7.1,groups=groups)}
+        scenario=get_scenario(self.data,p["budget_scenario"])
+        budget=resolve_french_budget(scenario,False)
+        for total,expected in ((45,"88974.90"),(50,"94870.97"),(65,"103457.34")):
+            with self.subTest(total=total):
+                candidate={**p,"total_days":total}
+                window=housing_window(candidate)
+                report=self.project(candidate,groups=groups)
+                baseline=self.project(candidate)
+                self.assertEqual(baseline["partial_total_brl"],Decimal(expected))
+                self.assertEqual(report["partial_total_brl"]-baseline["partial_total_brl"],Decimal("1491.00"))
+                self.assertEqual(comparisons[total]["rows"],report["rows"])
+                inputs=dict(french_days=total-15,lodging_nights=window["nights"],
+                    outings_weekly=0,outing_couple_eur=0,fx_brl_per_eur=6.3,
+                    use_budget_dining=True,compare_historical_cap=False)
+                automatic=simulation_evidence_inputs(candidate,inputs,eur_fx=6.3,chf_fx=7.1)
+                result=scenario_total(scenario,budget,**inputs,**automatic)
+                origins=simulation_origins(budget,result,fx=6.3,chf_fx=7.1,window=window)
+                composition=compose_budget(scenario,budget,result,custom=True,origins=origins,
+                    country="França",italy_days=15,window=window)
+                simulation=route_budget_projection(candidate,result,composition=composition,
+                    use_researched_outings=True,groups=groups,eur_fx=6.3,chf_fx=7.1)
+                amounts=lambda r:{row["key"]:row["amount_brl"] for row in r["rows"]}
+                self.assertEqual(amounts(simulation),amounts(report))
+                self.assertEqual(simulation["pending"],report["pending"])
+                self.assertEqual(simulation["deposit_brl"],baseline["deposit_brl"])
+                self.assertEqual(simulation["breakdown"],report["breakdown"])
+                self.assertEqual({k:v for k,v in amounts(report).items() if k!="excursions"},
+                                 {k:v for k,v in amounts(baseline).items() if k!="excursions"})
+                print("FIN09B_GROUP_REPLAY",{"days":total,"baseline":expected,
+                      "revised":str(report["partial_total_brl"]),"delta":"1491.00",
+                      "deposit":str(report["deposit_brl"]),"pending":report["pending"]})
+        self.assertEqual((p,groups),original)
+
+    def test_new_selected_museum_price_reaches_canonical_ledger_once(self):
+        from trip_plan_model import new_plan
+        from itinerary_flow_model import add_undated_choices,upsert_choice,FRANCE_STAGE
+        p=add_undated_choices(new_plan(base="mulhouse"),self.catalog,["mulhouse"],FRANCE_STAGE)
+        p=upsert_choice(p,self.catalog,"mulhouse",["mulhouse_auto","mulhouse_historical"])
+        report=self.project(p)
+        tickets=[r for r in report["breakdown"] if r["kind"]=="admission"]
+        self.assertEqual({r["attraction_id"]:r["known_eur"] for r in tickets},
+                         {"mulhouse_auto":38,"mulhouse_historical":0})
+        self.assertEqual(report["known_outings_brl"],Decimal("239.40"))
+        self.assertEqual(next(r["amount_brl"] for r in report["rows"] if r["key"]=="excursions"),
+                         Decimal("239.40"))
+        self.assertEqual(sum(r["amount_brl"] for r in report["rows"] if r["amount_brl"] is not None),
+                         report["partial_total_brl"])
