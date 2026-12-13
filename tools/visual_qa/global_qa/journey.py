@@ -304,6 +304,7 @@ def run_path(page, output, report):
     require(draft["groups_hash"]==before_group["groups_hash"],"Group changed before save")
     capture("10-group-draft",draft)
     action("Salvar viagem",lambda:editor.get_by_role("button",name="Salvar viagem",exact=True).click())
+    click("fin12b_confirm_fin12b_group_save","Confirmar impacto da viagem")
     grouped=wait_checkpoint(output,lambda s:len(s["groups"])==1,after=draft["sequence"])
     same_plan(arrived,grouped)
     group=grouped["groups"][0]
@@ -418,7 +419,8 @@ def run_path(page, output, report):
     expect(widget(page,"ux35_confirm").get_by_role("button")).to_be_disabled()
     action("Autorizar data no roteiro",lambda:ack.locator("label").click())
     expect(widget(page,"ux35_confirm").get_by_role("button")).to_be_enabled()
-    click("ux35_confirm","Confirmar data de Roma")
+    click("ux35_confirm","Revisar impacto da data de Roma")
+    click("fin12b_confirm_ux35_confirm","Confirmar data de Roma")
     dated=wait_checkpoint(output,lambda s:not s["calendar_review_pending"] and
                            any(v["destination_id"]=="italy_rome" and v.get("exact_date")==target for v in s["visits"]),
                            after=reviewed["sequence"])
