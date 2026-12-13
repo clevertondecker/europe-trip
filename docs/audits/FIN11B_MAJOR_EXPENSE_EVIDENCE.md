@@ -24,3 +24,36 @@ Delta 45→50 = R$17.660,72; 50→65 = R$5.110,58. Não comparar como economia d
 Mesmo grupo e cesta FIN10B; 45/50/55/60/65 para 20 férias (baseline) e 30 férias (principal, instalação incluída). FIN11B_LEDGER registra rubricas, origem, cobertura, períodos, subtotal, recomendação antes da caução, caução e caixa com caução conhecida. FIN11B_DELTA reconcilia diferença centavo a centavo (None só usado como ausência de parcela no delta; desconhecidos listados). FIN11B_HOUSING registra termos e grupos reais, seleção, proveniência, fallback, faixa sazonal, taxas e utilidades. Não congela preços; invariantes de reconciliação e ausência de mutação. Usar resultados CI para confirmar diagnóstico, antes de pesquisar/corrigir. **Resultados do novo teste pendentes; a inspeção estática não confirma a decomposição.**
 
 Próximo gate: registrar logs observados e explicar 45→50, identificar se há bug ou lacuna de dados. Depois pesquisa focal, priorizando Colmar 29/34 noites, sem repetir toda a FIN08; Itália, voos e seguro ainda não pesquisados nesta rodada.
+
+## Etapa A.1 — diagnóstico confirmado pela CI
+HEAD e4563ff, Validate Streamlit app 49130050179 (todos os quatro shards e validate passaram), Visual QA 49130050077 success. Logs do shard 2, job 151130913041, FIN11B_LEDGER/DELTA/HOUSING; dez replays públicos executados sem mutação. Nenhuma alteração de cálculo entre o baseline FIN10B e esta execução.
+
+| Total | Férias | Subtotal canônico | Recomendação antes da caução | Caução | Caixa com caução conhecida |
+|---:|---:|---:|---:|---:|---:|
+|45|20|83.296,74|83.722,74|Desconhecida|Desconhecido|
+|50|20|100.957,46|106.521,49|11.970,00|118.491,49|
+|55|20|102.683,34|108.532,94|11.970,00|120.502,94|
+|60|20|104.544,43|111.353,28|11.970,00|123.323,28|
+|65|20|106.068,04|115.628,92|11.970,00|127.598,92|
+|45|30|85.846,84|86.272,84|Desconhecida|Desconhecido|
+|50|30|103.507,58|109.071,61|11.970,00|121.041,61|
+|55|30|105.233,45|111.083,05|11.970,00|123.053,05|
+|60|30|107.094,55|113.903,40|11.970,00|125.873,40|
+|65|30|108.618,22|118.179,10|11.970,00|130.149,10|
+
+20 férias, delta 45→50: aluguel +9.399,50; encargos +6.799,59 (anteriormente desconhecidos); utilidades +628,68 (antes desconhecidas); crédito de taxas −792,54; refeições externas +1.219,54; supermercado +405,95. Soma R$17.660,72. Parcela habitacional líquida R$16.035,23 (90,8%); não é aumento de mercado do mesmo imóvel. 30 férias: delta R$17.660,74. Para 45 dias: todos mínimos mensais incompatíveis, tarifa PAP cruza faixas, sem grupo/seleção; fallback histórico R$5.468,50, encargos/contas e caução desconhecidos. Para 50–65 dias: único grupo elegível Alsace Chic 45779, REC06 €1.180/mês, 2 períodos arredondados, aluguel R$14.868; taxa/utilidades/depósito são escopos distintos. 45245 e demais registros não passaram a qualificação mensal, apesar de alguns mínimos satisfeitos. Não foi empate. Encargos 50/55/60/65: 6799,59/6916,14/7032,69/7149,24; contas 628,68/729,04/829,33/929,69. Não há prova de cobrança efetiva de 2 meses pelo fornecedor; trata-se de premissa conservadora do produtor. A causa é descontinuidade de cobertura somada a uma hipótese de cobrança, não bug aritmético demonstrado. Nenhuma interpolação ou relaxamento de elegibilidade autorizado. Necessário obter referências de estadias completas comparáveis; não declarar viabilidade de 45 dias a partir do fallback. Cenário 30 férias tem 15 dias de consumo francês em férias incluindo 4 de instalação, 11 livres; no de 20, 5 incluindo instalação, 1 livre. Preservar essa diferença.
+
+## Etapa B — pesquisa focal de moradia (13/12/2026)
+Lote documental detalhado no review 6320736834; preserva FIN08. PAP 208701124 reconferido, datas/limites incompatíveis com agregação não demonstrada; Alsace Chic com mínimo de um mês, cobrança proporcional não confirmada. 45245 tem conflito de layout aberto vs quarto separado e fica fora de equivalência. Colmar Sweet Home (https://www.gites-professionnels.com/hebergement/colmar-sweet-home/) T3 desde €80/noite, descontos anunciados semanal 15%/mensal 50%, sem validade/total; Alsalori (https://www.gites-professionnels.com/hebergement/alsalori-gite/) T2 €40/noite indicativo, descontos 10%/20%; não extrapolar. Les Quatre Saisons (https://www.tourisme-colmar.com/fr/toutes-les-fiches/F235014626_les-quatre-saisons-de-bernard-moser-colmar) €710–890/semana, sem condições aplicáveis à janela. Sélestat, Metz, Strasbourg, Mulhouse: alternativas FIN08 preservadas, sem promoção de fontes incompletas.
+
+### Airbnb — observações públicas com datas
+Navegador interativo, sem login, reserva, pagamento ou contato; casal, check-in 23/09/2027, checkout 22/10 (29 noites) e 27/10 (34 noites), BRL exibido, sem reconversão. Primeira rodada registrada no review 6320782426. Segunda rodada verificou popover:
+| Cidade / unidade | Noites | Preço médio mensal | Desconto longo | Desconto Airbnb | Impostos | Total mensal exibido |
+|---|---:|---:|---:|---:|---:|---:|
+|Colmar 969487796081367564|29|19.102,20|−9.439,50|−299,52|519,17|9.882,35|
+|Colmar 969487796081367564|34|20.055,72|−9.927,75|−313,96|546,02|10.360,03|
+|Strasbourg 8650525|29|25.531,60|−12.765,80|−395,75|702,12|13.072,17|
+
+Fontes: https://www.airbnb.com.br/rooms/969487796081367564?adults=2&check_in=2027-09-23&check_out=2027-10-22 ; https://www.airbnb.com.br/rooms/969487796081367564?adults=2&check_in=2027-09-23&check_out=2027-10-27 ; https://www.airbnb.com.br/rooms/8650525?adults=2&check_in=2027-09-23&check_out=2027-10-22 .
+Rótulo literal "Total mensal … por mês". Soma dos itens reconcilia com total mensal, não prova preço integral do contrato. Impostos discriminados; limpeza/serviço não discriminados, depósito desconhecido. Ajuda oficial https://www.airbnb.com.br/help/article/245 e https://www.airbnb.com.br/help/article/3409: primeiro mês antecipado e restante em parcelas para estadias longas; calendário de pagamentos na página de confirmação. 29 noites compatíveis com uma cobrança mensal, mas não declarar total completo/encargos verificados sem confirmação específica; 34 noites saldo desconhecido, não multiplicar automaticamente por 34/30 nem por 2. Nenhuma reserva efetuada. Colmar 50m², cama king, 1 quarto, 1,5 banheiros, cozinha, Wi-Fi/Ethernet, lavadora, mesa de jantar, dois postos não confirmados. Strasbourg duplex, cama queen, quarto separado, banheiro, cozinha, Wi-Fi, um espaço de trabalho exclusivo, avaliação relata trabalho remoto; não comprova dois postos. Primeira rodada Dav&Co beliche/sofá-cama, valores mensais 8942/9377; anúncio multiunidade 15643822 desde 6329/6623 não comparável por identidade/layout. Não confundir preço mensal com total nem preço desde com unidade específica.
+Limite da segunda sessão: não chegou a Sélestat/Mulhouse/Metz nem a 34 noites em Strasbourg; não significa falta de imóveis. Evidência contextual datada, não cotação integral qualificada no DATA26A. **0 alterações de preço no ledger nesta etapa.** Próxima coleta focal: esclarecer total e encargos para 29/34 noites, buscar pares e completar cidades não consultadas; reduzir escopo por sessão. Não repetir grandes buscas sem nova abordagem. Itália/voos/seguro ainda pendentes. Review e CI final do PR ainda necessários.
