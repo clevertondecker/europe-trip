@@ -176,7 +176,7 @@ def financial_stage_tab(page, label):
     return tab
 
 
-def verify_italy_simulation_edit(page):
+def verify_italy_simulation_edit(page, *, on_disclosure=None):
     """Exercise the real expanded Italy editor without adopting the official budget."""
     main=page.get_by_test_id("stMain")
     section=main.locator(".st-key-ux137f_controls .st-key-ux137f_italy_expense")
@@ -220,11 +220,15 @@ def verify_italy_simulation_edit(page):
         detail.locator("summary").click()
     expect(detail).not_to_have_attribute("open","")
     before_rows=rows.locator("summary").all_inner_texts()
+    if on_disclosure:
+        on_disclosure("collapsed",detail.locator("summary"))
     detail.locator("summary").click()
     expect(detail).to_have_attribute("open","")
     expect(detail.locator(":scope > div")).to_be_visible()
     if distribution.evaluate("el => el.scrollWidth-el.clientWidth")>2:
         raise AssertionError("UX141 expanded expense detail overflows")
+    if on_disclosure:
+        on_disclosure("expanded",detail.locator("summary"))
     detail.locator("summary").click()
     expect(detail).not_to_have_attribute("open","")
     samples=section.locator("summary").filter(has_text="Referências de bilhetes e fontes (amostras, não despesas adicionais)")
@@ -233,6 +237,8 @@ def verify_italy_simulation_edit(page):
     samples.click()
     expect(samples.locator("..")).to_have_attribute("open","")
     expect(samples.locator("..").get_by_role("link",name="Consultar fonte").first).to_be_visible()
+    if on_disclosure:
+        on_disclosure("sources",samples)
     samples.click()
     comparison=main.locator(".st-key-fin05c_comparison")
     metrics=comparison.get_by_test_id("stMetricValue")
@@ -263,7 +269,7 @@ def verify_italy_simulation_edit(page):
     return value
 
 
-def verify_financial_handoffs(page, fixture):
+def verify_financial_handoffs(page, fixture, *, on_disclosure=None):
     """Real dashboard/quote CTAs and native tabs, without injecting session state."""
     from .fixtures import build_fixture
     from .journey import choose
@@ -286,7 +292,7 @@ def verify_financial_handoffs(page, fixture):
         expect(main.locator(".st-key-fin05a_dashboard")).to_be_visible()
     click("fin06b1_card_italy")
     active("Itália")
-    value=verify_italy_simulation_edit(page)
+    value=verify_italy_simulation_edit(page,on_disclosure=on_disclosure)
     click("fin05c_open_quotes")
     expect(main.locator(".st-key-fin05d_context").get_by_text("Alternativa simulada",exact=True)).to_be_visible()
     plan,_=build_fixture(fixture)
@@ -631,7 +637,7 @@ def verify_ux138b_selection(page):
     toggle_gallery_checkbox(page,selection,before)
 
 
-def open_scenario(page, scenario):
+def open_scenario(page, scenario, *, on_disclosure=None):
     open_public_area(page, scenario.area)
     segment(page,"ux64_public_task",scenario.task)
     if scenario.subtab:
@@ -677,7 +683,7 @@ def open_scenario(page, scenario):
         elif kind=="slider":
             set_slider_value(page,key,label)
         elif kind=="financial_handoffs":
-            verify_financial_handoffs(page,scenario.fixture)
+            verify_financial_handoffs(page,scenario.fixture,on_disclosure=on_disclosure)
         elif kind=="simulation":
             if key not in ("official","changed"):
                 raise ValueError("Unknown QA-B2 simulation mode")
@@ -746,7 +752,7 @@ def open_scenario(page, scenario):
         # Recheck the exact ordered sequence after the app settles.
         expect(days).to_have_text(expected,timeout=30_000)
     if scenario.id=="simulations-custom":
-        verify_italy_simulation_edit(page)
+        verify_italy_simulation_edit(page,on_disclosure=on_disclosure)
     if scenario.id=="finance":
         subtotal=main.locator(".st-key-fin06b2_total").filter(visible=True)
         kpis=main.locator(".st-key-fin06b2_kpis").filter(visible=True)

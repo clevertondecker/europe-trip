@@ -21,7 +21,7 @@ _LABELS = {
 }
 _ORIGINS = {
     "published_price": "Preço publicado",
-    "estimate": "Estimativa com referências",
+    "estimate": "Estimativa automática",
     "quote": "Cotação de referência",
     "provision": "Provisão",
 }
@@ -127,6 +127,10 @@ def _details(item):
         if fields:
             parts.append(" · ".join(fields))
     if row.get("provenance"):
+        entries=row["provenance"]
+        amounts=[money_delta(entry["amount_brl"]) for entry in entries if entry.get("amount_brl") is not None]
+        if item["value"] is not None and (len(amounts)!=len(entries) or sum(amounts,ZERO)!=item["value"]):
+            parts.append("Detalhamento parcial: as referências exibidas não decompõem integralmente a rubrica considerada.")
         parts.append("Referências explicam o valor da rubrica; não são despesas adicionais.")
     return "".join('<p style="margin:6px 0;overflow-wrap:anywhere">' + part + '</p>' for part in parts)
 
@@ -143,7 +147,7 @@ def _row_markup(item, distribution):
             '<span style="display:inline-flex;width:calc(100% - 24px);justify-content:space-between;'
             'align-items:baseline;gap:4px 12px;flex-wrap:wrap;vertical-align:top">'
             '<strong>' + html_safe(item["label"]) + '</strong>'
-            '<strong class="ux137f-money" style="font-variant-numeric:tabular-nums">'
+            '<strong class="ux137f-money" style="font-variant-numeric:tabular-nums;white-space:nowrap">'
             + html_safe(_value_label(item)) + '</strong></span>'
             '<span style="display:block;font-size:.85em;margin-top:3px">' + html_safe(item["status"]) + '</span>'
             + bar + '</summary><div style="font-size:.85em;padding:5px 10px;overflow-wrap:anywhere">'
@@ -174,6 +178,9 @@ def render_italy_distribution(projection, report, *, custom):
         pct = (report or {}).get("italy_contingency_pct")
         label = "Margem de segurança italiana" + (f" ({pct}%)" if pct else "")
         st.markdown("**" + label + ":** " + money_brl(margin))
+        base=(report or {}).get("italy_contingency_base_brl")
+        if base is not None and pct:
+            st.caption("Base da margem registrada: "+money_brl(money_delta(base))+".")
         st.caption("Provisão de planejamento, não preço pesquisado nem reserva de emergência global.")
     else:
         st.caption("Margem italiana: não identificada separadamente no relatório.")
