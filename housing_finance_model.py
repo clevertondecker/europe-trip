@@ -589,6 +589,15 @@ def seasonal_housing_context(base_ids, window, *, eur_fx, chf_fx):
     return rows
 
 
+def planning_central_samples(samples, price_key):
+    """FIN08 median contributors; preserve their paired price components."""
+    ordered=sorted(samples,key=lambda x:(x[price_key],x["id"]))
+    n=len(ordered)
+    if not n:
+        raise ValueError("Amostra de moradia vazia")
+    return ordered,ordered[(n-1)//2:n//2+1]
+
+
 def planning_housing_groups(base_ids, window, rows, evidence):
     """Same-scope documentary rent scenarios using existing FIN02 adapters.
 
@@ -640,9 +649,8 @@ def planning_housing_groups(base_ids, window, rows, evidence):
             seen.add((base,key))
     result=[]
     for (base,platform,bedrooms,unit,included),samples in groups.items():
-        samples.sort(key=lambda x:(x["rent_eur"],x["id"]))
+        samples,middle=planning_central_samples(samples,"rent_eur")
         n=len(samples)
-        middle=samples[(n-1)//2:n//2+1]
         central=sum((s["rent_eur"] for s in middle),Decimal(0))/len(middle)
         result.append({"base_id":base,"platform":platform,"bedrooms":bedrooms,"unit":unit,
                        "utilities_included":included,"count":n,"samples":samples,

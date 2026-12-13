@@ -80,7 +80,7 @@ def _billing_months(window):
 
 
 def _preliminary_housing(base, window, evidence, eur_fx, chf_fx):
-    """Use one observed monthly display as a partial planning proxy only.
+    """Use comparable observed monthly displays as partial planning proxies.
 
     Exact requested dates, one monthly billing period at most. Longer
     windows need documented complete billing; never multiply a display.
@@ -101,29 +101,59 @@ def _preliminary_housing(base, window, evidence, eur_fx, chf_fx):
                     or obs["internet_advertised"] is False or obs["workspace"] == "inadequate"):
                 continue
             matches.append((candidate, obs))
-    if len(matches) != 1:
-        return None  # No cheapest-property selection or mixing of scopes.
-    candidate, obs = matches[0]
-    fx = {"BRL": 1, "EUR": eur_fx, "CHF": chf_fx}[obs["currency"]]
+    if not matches:
+        return None
+    from housing_finance_model import known_property_key, planning_central_samples
+    # Same dated display and fee scope; never pool different platforms or
+    # native currencies when mandatory extras and aliasing are unresolved.
+    unique = {}
+    for candidate, obs in matches:
+        property_key = known_property_key(candidate["source_url"])
+        key = property_key or candidate["id"]
+        sample = {"id": candidate["id"], "gross": amount(obs["amount"]),
+                  "candidate": candidate, "observation": obs, "property_key": property_key}
+        if key in unique:
+            previous = unique[key]["observation"]
+            if any(previous[k] != obs[k] for k in ("currency", "unit", "amount", "components")):
+                return None  # Conflicting observations of one property.
+            continue
+        unique[key] = sample
+    samples = list(unique.values())
+    scopes = {(s["property_key"].split(":",1)[0] if s["property_key"] else None,
+               s["observation"]["currency"], s["observation"]["unit"]) for s in samples}
+    if len(scopes) != 1 or (len(samples)>1 and any(not s["property_key"] for s in samples)):
+        return None
+    ordered, middle = planning_central_samples(samples, "gross")
+    currency = middle[0]["observation"]["currency"]
+    fx = {"BRL": 1, "EUR": eur_fx, "CHF": chf_fx}[currency]
     reason = ("Preço mensal anunciado para as datas e casal, usado uma única vez como "
               "referência parcial de planejamento; não é total integral da estadia. "
               "Impostos discriminados já incluídos, não somar novamente. "
               "Confirmar limpeza, serviço, contas, disponibilidade e caução; "
               "mesa confortável para duas pessoas e internet adequada antes de reservar. "
               "Dois escritórios independentes são opcionais.")
-    tax = amount(obs["components"]["tax"])
-    net = amount(obs["amount"]) - tax
+    if len(ordered)>1:
+        reason += (f' Mediana FIN08 de {len(ordered)} imóveis distintos; faixa observada mensal '
+                   f'{currency} {ordered[0]["gross"]:.2f}–{ordered[-1]["gross"]:.2f}. '
+                   "Amostra limitada, não faixa integral nem previsão de mercado.")
     period = [window["checkin"], window["checkout"]]
-    entry = _entry(candidate["id"] + ":planning", obs["source_url"], candidate["checked_at"],
-                   obs["currency"], "displayed_monthly", net, 1, fx, period, reason)
-    rent = _component([entry], reason)
-    rent["source"] = "DATA26A / FIN11C — referência mensal parcial"
+    weight = 1/len(middle)
+    rent_entries, fee_entries = [], []
     fee_reason = ("Imposto discriminado no preço mensal, separado do aluguel para conciliação. "
                   "Limpeza, serviço e demais encargos continuam desconhecidos.")
-    fees = (_component([_entry(candidate["id"] + ":tax", obs["source_url"], candidate["checked_at"],
-                               obs["currency"], "mandatory_taxes", tax, 1, fx, period, fee_reason)],
-                       fee_reason) if tax > 0 else _unknown(fee_reason))
-    if tax > 0:
+    for s in middle:
+        candidate, obs = s["candidate"], s["observation"]
+        tax = amount(obs["components"]["tax"])
+        net = amount(obs["amount"]) - tax
+        rent_entries.append(_entry(candidate["id"] + ":planning", obs["source_url"], candidate["checked_at"],
+                                   currency, "displayed_monthly", net, weight, fx, period, reason))
+        if tax > 0:
+            fee_entries.append(_entry(candidate["id"] + ":tax", obs["source_url"], candidate["checked_at"],
+                                      currency, "mandatory_taxes", tax, weight, fx, period, fee_reason))
+    rent = _component(rent_entries, reason)
+    rent["source"] = "DATA26A / FIN11C — referência mensal parcial"
+    fees = _component(fee_entries, fee_reason)
+    if fee_entries:
         fees["source"] = rent["source"]
     return rent, fees, _unknown("Contas adicionais e internet a confirmar."), None
 

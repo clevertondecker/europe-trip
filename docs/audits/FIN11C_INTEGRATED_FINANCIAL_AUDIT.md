@@ -71,3 +71,61 @@ Não exigir dois escritórios: uma mesa/bancada confortável para duas pessoas s
 Reutilizar DATA26A candidates com observações de preço mensal datadas, sem promover a quotes, disponibilidade ou condições confirmadas. FIN02 e referências mais fortes conservam precedência; somente na ausência de referência mais forte e sem empate de candidatos, o produtor de estadia pode considerar um único preço mensal exibido para janela exata de até um período mensal (máximo 30 noites), como proxy parcial, não total da estadia. Taxas exibidas já incluídas; outras taxas/contas e caução continuam desconhecidas. Preço BRL não reconvertido. Sem multiplicação ou prorrata para períodos maiores sem regra demonstrada. Sem nova faixa arbitrária; envelope sinaliza a limitação.
 
 Observações reutilizadas: Colmar 29 noites R$9.882,35; Sélestat 29 noites R$9.810,26; Strasbourg 29 noites R$13.072,17. Colmar 34 noites R$10.360,03 permanece contextual; outros valores rejeitados na FIN11B continuam rejeitados. Para Colmar 29 noites, a alteração esperada isolada da rubrica histórica R$5.468,50 é +R$4.413,85 antes de eventuais efeitos de conciliação; confirmar nos replays. Não comparar orçamento total de 29/34 noites como custo marginal do mesmo imóvel. Nenhuma mudança de preço confirmada para 34–49 noites, nem para Itália. Próxima validação: CI integral, replays comparáveis antes/depois e revisão formal; FIN11A ainda pendente.
+
+
+## Revisão complementar dos critérios — baseline observado cf366bc (13/12/2026)
+
+CI [49140223833](https://github.com/clevertondecker/europe-trip/actions/runs/49140223833), quatro shards concluídos com sucesso (696 + 698 + 725 + 652 = 2771 testes executados); [QA 49140223838](https://github.com/clevertondecker/europe-trip/actions/runs/49140223838) success. Resultados extraídos do job 151163299450/151163299592 conforme logs dos shards; replays FIN11C_REPLAY e FIN11C_HOUSING_DELTA observados no shard 2 (151163299592). Não são resultados de commits posteriores.
+
+### Inventário antes de nova pesquisa
+| Base | Candidatos DATA26A | Ofertas mensais | Observações datadas preliminares | Cotações integrais | Tarifas sazonais | Alternativas FIN08 |
+|---|---:|---:|---:|---:|---:|---:|
+| Colmar |8|4|2|0|1|2|
+| Sélestat |13|2|1|0|1|2|
+| Strasbourg |6|12|1|0|0|2|
+| Metz |7|4|0|0|0|2|
+| Mulhouse |5|7|0|0|0|1|
+Contagens de registros, não de imóveis exclusivos; categorias podem se sobrepor. Nenhuma cidade/janela tem duas observações datadas compatíveis. FIN08 já considera tarifas sazonais e alternativas documentais; não promover histórico/estúdios/condições conflitantes. Requisito de trabalho remoto é adequação para duas pessoas, inclusive mesa compartilhada; dois escritórios, Ethernet, lavadora, metragem, varanda, isolamento e estação são diferenciais, não gates. Internet anunciada não verificada/unknown é pendência; indisponibilidade comprovada de internet ou espaço inadequado exclui. Confirmar disponibilidade, ergonomia, condições, integral, taxas e caução antes de contratar.
+
+### Pesquisa focal complementar (não vinculante)
+- Sessão pública Airbnb 4e16b142-d3db-4aef-98cb-5ffaab7734b0, imóvel 969487796081367564, casal, 23/09–27/10/2027: popover reproduz BRL 20.055,72 −9.927,75 −313,96 +546,02 = 10.360,03, literalmente "Total mensal". Sem limpeza/serviço discriminados, diária ou parcelas. Reconfirma observação existente, não nova amostra nem total integral. Tentativa 49 noites retornou 11/11–30/12, janela errada; descartar inclusive a alegação de indisponibilidade. Abertura direta das URLs de 34 e 49 noites não retornou página utilizável na busca web. Nenhuma reserva, contato ou login.
+- Airbnb https://www.airbnb.com/help/article/245 confirma primeiro pagamento e parcelas mensais nas estadias >=28 noites; https://www.airbnb.com/help/article/125 distingue taxas de serviço e outros componentes; https://www.airbnb.com/help/article/2858 descreve pagamentos recorrentes. Nenhuma fonte prova pró-rata do valor exibido nem total para o imóvel/datas. Não aplicar descontos novamente.
+- PAP Metz https://www.papvacances.fr/annonce/location-appartement-metz-57000-r209408212 reproduz EUR790/semana e contradição EUR120/125 por noite, caução EUR500, tributo EUR2/adulto/noite; já FIN08, não promover. Colmar Haut Schwendi https://www.gitescolmar.com/fran%C3%A7ais/g%C3%AEte-haut-schwendi-1/ reproduz EUR600/semana, EUR95/noite setembro–novembro, sem ano/estadia longa confirmados: alias do FIN08, não contar de novo. https://www.papvacances.fr/annonce/location-appartement-mundolsheim-r206600145 fica fora de Strasbourg; descrição EUR350/semana e EUR800/mês conflita com tabela EUR400/semana e limpeza EUR40/45, não admitir na base. Metz https://locamoi.fr/listings/triplex-meuble-au-coeur-de-metz-c3f447 declara EUR795/mês para longa duração e ideal para uma pessoa, contas à parte; não equivalente a casal. Colmar https://www.leboncoin.fr/ad/locations/3319112908 disponibilidade anunciada apenas janeiro–março/abril 2027; fora da janela. Abritel https://www.abritel.fr/tgp/lodging/theme/longstay/6644/colmar?equalTargetTab=tab-1 exibe vitrine de 28 noites, sem janela e escopo comprovados. Busca complementar não produziu nova observação admissível; preservar contexto, não ampliar buscas idênticas. Sélestat, Strasbourg e Mulhouse conservam fontes FIN08/FIN11B; nenhum novo total longo verificável obtido.
+- Sem condições comerciais para 34/49 noites, manter preço mensal como contextual. Tarifas de 34–49 noites já selecionadas pelo produtor anterior continuam hipóteses e não ofertas integrais; especialmente Colmar dois períodos mensais arredondados. Não afirmar economia real entre 29 e 34 noites. Sem novo catálogo ou nova faixa sintética.
+
+### Replays observados — Colmar com Alpes, mesmas entradas
+Casal, 15 Itália, 4 dias instalação dentro das férias, EUR6,30/CHF7,10, check-in 23/09/2027. Valores BRL, caução fora da despesa.
+| Total dias | Noites França | Aluguel anterior | Aluguel novo | Taxas | Contas | Crédito de taxas | Moradia bruta nova |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+|45|29|5468,50|9363,18|519,17|?|−519,17|9882,35 parcial|
+|50|34|14868,00|14868,00|6799,59|628,68|−792,54|22296,27|
+|55|39|14868,00|14868,00|6916,14|729,04|−909,09|22513,18|
+|60|44|14868,00|14868,00|7032,69|829,33|−1000,00|22730,02|
+|65|49|14868,00|14868,00|7149,24|929,69|−1000,00|22946,93|
+45 dias: mudança líquida do ledger +3894,68; recomendação +4413,85 (crédito histórico protegido no cenário conservador). Não é aumento de preço de mercado; substitui histórico. Outras durações não mudaram. Contas, demais encargos e caução de 45 continuam desconhecidos. Passeios do grupo Alpes e demais despesas pendentes preservados, inclusive ida/volta Colmar–Interlaken; seguro, voos, alimentação etc permanecem conforme auditoria anterior.
+| Dias | Férias | Subtotal | Provável | Conservador | Recomendação antes da caução | Caução | Caixa conhecido |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+|45|30|89741,52|78440,57|82000,24|90686,69|?|?|
+|50|30|103507,58|92206,63|100385,16|109071,61|11970,00|121041,61|
+|55|30|105233,45|93932,50|102396,60|111083,05|11970,00|123053,05|
+|60|30|107094,55|95793,60|105216,95|113903,40|11970,00|125873,40|
+|65|30|108618,22|97317,27|109492,65|118179,10|11970,00|130149,10|
+|45|20|87191,42|75890,47|79450,14|88136,59|?|?|
+|50|20|100957,46|89656,51|97835,04|106521,49|11970,00|118491,49|
+|55|20|102683,34|91382,39|99846,49|108532,94|11970,00|120502,94|
+|60|20|104544,43|93243,48|102666,83|111353,28|11970,00|123323,28|
+|65|20|106068,04|94767,09|106942,47|115628,92|11970,00|127598,92|
+65→50: recomendação −9107,49 com mesmas hipóteses mensais (não economia contratual confirmada); 65→45: −27492,41 no modelo, mas muda a evidência e a cobertura; não tratar como economia real. 50→45: −18384,92 recomendação, diferença dominada por escopos/hipóteses de moradia. A alteração de 30 para 20 férias muda consumo, não moradia. 45 dias principal supera R$90 mil na recomendação, ainda incompleta; nenhuma caução estimada por ausência de fonte.
+
+### Cinco bases, 29 noites, 30 férias, cesta comum sem grupo
+| Base | Aluguel anterior | Aluguel atual | Delta subtotal | Recomendação anterior | Recomendação atual | Caução |
+|---|---:|---:|---:|---:|---:|---:|
+| Sélestat |11875,50|11875,50|0|91990,88|91990,88|1890,00|
+| Colmar |5468,50|9363,18|3894,68|83485,32|87899,17|?|
+| Metz |5468,50|5468,50|0|83541,07|83541,07|?|
+| Strasbourg |5468,50|12370,05|6901,55|83981,13|91584,80|?|
+| Mulhouse |5468,50|5468,50|0|84325,58|84325,58|?|
+Sélestat mantém tarifa sazonal FIN08 (precedência mais forte); Colmar e Strasbourg usam preços parciais; Metz/Mulhouse continuam históricos. Strasbourg imposto 702,12 separado e conciliado, recomendação +7603,67. CI confirmou delta isolado, paridade dos valores e envelope com Simulações e não adoção da observação em Cotações. Não ranquear a cesta parcial. Cesta comum 65 dias permanece a tabela do HEAD inicial, com mesmos resultados observados. Não houve alteração do roteiro privado.
+
+### Ajuste de múltiplas observações
+Reutilizar seleção mediana FIN08 (mesmos contribuintes centrais) para grupo estritamente comparável de preços mensais exibidos, mesma base/janela/casal, plataforma e moeda nativa, mesma unidade e decomposição de escopo; deduplicar identidade conhecida, conflito do mesmo imóvel bloqueia combinação. Não agrupar plataformas/identidades não demonstradas ou moedas diferentes. Mediana do bruto seleciona os componentes de aluguel e impostos emparelhados (dois centrais ponderados se par); cada parcela em BRL arredondada no ledger canônico, diferença de centavos em média ponderada não é mudança de preço. Faixa observada min–max apenas para duas ou mais observações únicas, não faixa integral/conservadora: demais encargos não quantificados, não alimentar banda FIN09D artificialmente. Uma observação mantém estado parcial e sem dispersão. Nenhuma amostra real hoje aciona a nova mediana; testes sintéticos cobrem cenários. Precedência integral/FIN08, manual/adotado, 29/30/34 noites, BRL/EUR/CHF e caução nula/zero testados. Sem alteração de FIN11A, FIN10C ou UX142. CI do novo HEAD ainda precisa ser confirmada; sem merge automático.

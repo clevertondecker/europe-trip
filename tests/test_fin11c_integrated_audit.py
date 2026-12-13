@@ -228,6 +228,11 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
             obs["workspace"] = workspace
             result = _preliminary_housing("colmar", window, modified, 6.3, 7.1)
             self.assertEqual(result is None, workspace == "inadequate")
+        modified = deepcopy(evidence)
+        obs = next(c for c in modified["candidates"]["by_base"]["colmar"]
+                   if c.get("planning_observations"))["planning_observations"][0]
+        obs["internet_advertised"] = None
+        self.assertIsNotNone(_preliminary_housing("colmar", window, modified, **FX))
         for key in ("private_unit", "separate_bedroom", "private_bathroom", "kitchen", "internet_advertised"):
             modified = deepcopy(evidence)
             obs = next(c for c in modified["candidates"]["by_base"]["colmar"]
@@ -252,6 +257,70 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
         self.assertEqual(envelope["tax_allocation_risk_brl"], D("519.17"))
         self.assertIsNone(envelope["cash_with_known_deposit_brl"])
         self.assertTrue(any("referência parcial de planejamento" in x for x in envelope["issues"]))
+
+    def test_preliminary_comparable_samples_and_billing_boundary(self):
+        from data26a_housing_evidence_model import project_housing_evidence
+        from stay_financial_projection import _preliminary_housing, _housing
+        from housing_finance_model import _row
+        evidence = project_housing_evidence()
+        p = {**fixture(), "base_city": "colmar", "total_days": 45}
+        w = housing_window(p)
+        original = next(c for c in evidence["candidates"]["by_base"]["colmar"] if c.get("planning_observations"))
+        def sample(ident, total, tax, currency="BRL", checkout=w["checkout"]):
+            c = deepcopy(original)
+            c["id"] = "colmar:airbnb-" + ident
+            c["source_url"] = "https://www.airbnb.com.br/rooms/" + ident
+            o = deepcopy(c["planning_observations"][0])
+            o.update(amount=total, currency=currency, checkout=checkout,
+                     source_url=c["source_url"]+"?adults=2&check_in="+w["checkin"]+"&check_out="+checkout,
+                     components={"base":total-tax,"long_discount":0,"platform_discount":0,"tax":tax})
+            c["planning_observations"] = [o]
+            return c
+        def projected(samples, window=w):
+            return _preliminary_housing("colmar", window,
+                {"candidates":{"by_base":{"colmar":samples}}}, **FX)
+        a,b,c = sample("100001",9800,300),sample("100002",10500,500),sample("100003",12000,600)
+        for samples in ([a,b,c],[c,a,b,deepcopy(a)]):
+            rent,fees,utilities,deposit = projected(samples)
+            self.assertEqual(D(str(rent["amount_brl"])), D("10000"))
+            self.assertEqual(D(str(fees["amount_brl"])), D("500"))
+            self.assertIn("3 imóveis distintos",rent["reason"])
+            self.assertIn("9800.00–12000.00",rent["reason"])
+            self.assertIsNone(utilities["amount_brl"])
+            self.assertIsNone(deposit)
+        rent,fees,_,_ = projected([a,b])
+        self.assertEqual(D(str(rent["amount_brl"]))+D(str(fees["amount_brl"])),D("10150"))
+        self.assertEqual(len(rent["provenance"]),2)
+        self.assertTrue(all(x["quantity"]==0.5 for x in rent["provenance"]))
+        self.assertIsNone(projected([a,sample("100002",1000,50,"EUR")]))
+        conflict=sample("100001",9900,300)
+        self.assertIsNone(projected([a,conflict]))
+        for currency,rate in (("BRL",D("1")),("EUR",D("6.3")),("CHF",D("7.1"))):
+            rent,fees,_,_ = projected([sample("100002",1000,50,currency)])
+            self.assertEqual(D(str(rent["amount_brl"])),D(950)*rate)
+            self.assertEqual(D(str(fees["amount_brl"])),D(50)*rate)
+            self.assertEqual(D(str(rent["provenance"][0]["fx"])),rate)
+            self.assertNotIn("faixa observada",rent["reason"])
+        w30 = housing_window({**p,"total_days":46})
+        self.assertEqual(w30["nights"],30)
+        self.assertIsNotNone(projected([sample("100004",10000,500,checkout=w30["checkout"])],w30))
+        w34 = housing_window({**p,"total_days":50})
+        self.assertIsNone(projected([sample("100004",10000,500,checkout=w34["checkout"])],w34))
+        # Exact full-window documented expense has precedence over preliminaries.
+        for deposit in (None,0):
+            row=_row("structured","synthetic","colmar","Synthetic","EUR",
+                     "https://example.org/room","2026-12-13",amount=1000,unit="stay",
+                     components={"rent_total":1000,"cleaning_fee":0,"service_fee":0,
+                                 "mandatory_taxes":0,"utilities_total":0},
+                     deposit=deposit,complete_expense=True,applicable=True,
+                     checkin=w["checkin"],checkout=w["checkout"],
+                     planning_window=[w["checkin"],w["checkout"]])
+            with patch("stay_financial_projection._preliminary_housing", side_effect=AssertionError("stronger evidence lost")):
+                rent,fees,utilities,caution = _housing(p,w,**FX,rows=[row],evidence=evidence)
+            self.assertEqual(D(str(rent["amount_brl"])),D(6300))
+            self.assertEqual(fees["coverage"],"not_applicable")
+            self.assertEqual(utilities["coverage"],"not_applicable")
+            self.assertEqual(None if caution is None else caution["amount_brl"],deposit)
 
     def test_preliminary_housing_canonical_replay_and_simulation(self):
         from base_research_expanded_model import load_research
