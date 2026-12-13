@@ -8,6 +8,7 @@ from ux48_weekend_groups_model import (
     group_strategy_legs,
 )
 from itinerary_flow_model import selected_rows, FRANCE_STAGE
+from itinerary_financial_review_ui import reviewed_action, discard_review
 
 
 def _state(plan, catalog):
@@ -168,22 +169,28 @@ def _editor(plan, catalog, groups, byid):
             key="ux49_field_status", on_change=_remember, args=("status",))
         st.caption("Transporte completo, retorno e hospedagem quando houver pernoite precisam ser verificados.")
         save, cancel = st.columns(2)
-        if save.button("Salvar viagem", type="primary", disabled=not selected or bool(strategy_error) or (
-                start is not None and start not in dates)):
-            changes = dict(name=draft["name"].strip() or " + ".join(byid[d]["name"] for d in selected),
-                           destinations=selected, period=period, nights=nights, start_date=start,
-                           notes=draft["notes"], status=draft["status"],
-                           strategy=strategy,overnight_location_id=location)
-            try:
-                value = update_group(groups, plan, catalog, group_id, **changes) if group_id else create_group(
-                    groups, plan, catalog, **changes)
-                _save(value, "Viagem salva · " + changes["name"])
-                del st.session_state["ux49_editor"]
-                st.session_state.pop("ux49_editor_origin",None)
-                st.rerun()
-            except (ValueError, TypeError) as exc:
-                st.error(str(exc))
+        changes = dict(name=draft["name"].strip() or " + ".join(byid[d]["name"] for d in selected),
+                       destinations=selected, period=period, nights=nights, start_date=start,
+                       notes=draft["notes"], status=draft["status"],
+                       strategy=strategy,overnight_location_id=location)
+        def prepare_group():
+            value = update_group(groups, plan, catalog, group_id, **changes) if group_id else create_group(
+                groups, plan, catalog, **changes)
+            return plan,value,None
+        previous=next((g for g in groups["groups"] if g["id"]==group_id),None)
+        # Status, name and notes are editorial, not routing or commercial inputs.
+        material=previous is None or any(previous.get(k)!=changes[k] for k in
+            ("destinations","period","nights","start_date","strategy","overnight_location_id"))
+        ok,_=reviewed_action("Salvar viagem",key="fin12b_group_save",
+            signature=(group_id,changes),prepare=prepare_group,material=material,
+            group_message="Viagem salva · "+changes["name"],button_container=save,type="primary",
+            disabled=not selected or bool(strategy_error) or (start is not None and start not in dates))
+        if ok:
+            del st.session_state["ux49_editor"]
+            st.session_state.pop("ux49_editor_origin",None)
+            st.rerun()
         if cancel.button("Fechar edição"):
+            discard_review()
             del st.session_state["ux49_editor"]
             st.session_state.pop("ux49_editor_origin",None)
             st.rerun()
@@ -253,8 +260,10 @@ def render_weekend_planner(plan, catalog):
                     st.caption("Bruxelas ↔ Bruges: média histórica de 1h04. Verifique o trajeto completo e os horários de 2027.")
                     st.markdown("[Consultar SNCB](https://www.belgiantrain.be/en/travel-info/origin-destination/brussels-bruges)")
                 if st.checkbox("Confirmar remoção do agrupamento", key="ux49_ack_" + group["id"]):
-                    if st.button("Remover agrupamento", key="ux49_delete_" + group["id"]):
-                        _save(remove_group(groups, plan, catalog, group["id"]), "Agrupamento removido; passeios preservados")
+                    ok,_=reviewed_action("Revisar remoção do agrupamento",key="ux49_delete_"+group["id"],
+                        signature=(group["id"],"remove"),group_message="Agrupamento removido; passeios preservados",
+                        prepare=lambda: (plan,remove_group(groups,plan,catalog,group["id"]),None))
+                    if ok:
                         st.rerun()
     st.markdown("#### Passeios ainda não organizados")
     if free:
@@ -292,6 +301,7 @@ def render_weekend_planner(plan, catalog):
                         if not rest and free and st.button("Criar viagem neste período", key="ux49_slot_create_" + slot["start"]):
                             _open_editor(plan["plan_id"], start=slot["start"], origin="slot:"+slot["start"])
                             st.rerun()
+                        # Rest reservations do not select any service or expense.
                         if st.button("Desmarcar descanso" if rest else "Marcar descanso", key="ux49_rest_" + slot["start"]):
                             _save(set_rest_weekend(groups, plan, catalog, slot["start"], not rest),
                                   "Descanso removido" if rest else "Fim de semana reservado para descanso")
@@ -312,12 +322,14 @@ def render_weekend_planner(plan, catalog):
     st.caption("Arquivo .json exportado por este app")
     uploaded=st.file_uploader("Importar rascunho anterior (mesmo planejamento)",
         type=["json"],key="ux48_import_weekends", max_upload_size=5)
-    if uploaded and st.button("Validar e importar rascunho",key="ux48_confirm_import"):
-        try:
-            _save(import_groups(uploaded.getvalue().decode("utf-8"),plan,catalog))
+    if uploaded:
+        from hashlib import sha256
+        raw=uploaded.getvalue()
+        ok,_=reviewed_action("Validar e importar rascunho",key="ux48_confirm_import",
+            signature=sha256(raw).hexdigest(),group_message="Rascunho de viagens importado",
+            prepare=lambda: (plan,import_groups(raw.decode("utf-8"),plan,catalog),None))
+        if ok:
             st.rerun()
-        except (UnicodeDecodeError,ValueError,TypeError) as exc:
-            st.error("Rascunho não importado: "+str(exc))
 
 
 def _period_label(value):
