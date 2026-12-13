@@ -163,6 +163,8 @@ try:
 except Exception as exc:
     sync_error = type(exc).__name__
 
+# FIN12B uses the same current financial inputs as Despesas, not a stale snapshot.
+st.session_state["fin12b_finance_context"]={"data":data,"source_live":sync_sources["finance"]["status"]=="live"}
 
 st.markdown("<style>" + (Path(__file__).resolve().parent / "assets" / "styles.css").read_text(encoding="utf-8") + "</style>", unsafe_allow_html=True)
 
