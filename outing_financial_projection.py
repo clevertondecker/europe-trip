@@ -210,16 +210,17 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
             supplement["pending"].extend(direction+": "+reason for direction,reason in reasons.items()
                                          if chosen[direction] is None)
         supplements[dest]=supplement
-        # A zero-night group contributes only its start day. A multi-day
-        # single-destination group permits an occasion on any explicit day.
+        # UX48 reserves at least Saturday and Sunday even with zero nights.
+        # Exact destination assignments take precedence over a group window;
+        # otherwise a lunch on any allowed day remains only a hypothesis.
         lunch_dates=tuple(visit["dates"])
         lunch_group_window=None
         if signature:
             lunch_group_window=(signature[0],signature[1],signature[3],signature[4])
-            if signature[3] and not grouped:
+            if signature[3] and not grouped and not lunch_dates:
                 start=date.fromisoformat(signature[3])
                 lunch_dates=tuple((start+timedelta(days=i)).isoformat()
-                                  for i in range(signature[4]+1))
+                                  for i in range(max(2,signature[4]+1)))
         decisions[dest]={"lunch_dates":lunch_dates,"lunch_group_window":lunch_group_window,
                          "grouping_unresolved":grouped,"dates_incompatible":incompatible_dates,"direction_reasons":reasons,
                          "direction_days":dict(zip(("outbound","inbound"),days)),

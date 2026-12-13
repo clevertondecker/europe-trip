@@ -226,18 +226,26 @@ class Fin09BTourismTests(unittest.TestCase):
             return lunch_replacement_reference(report,ref)
         def scope(report):
             return outing_hypothesis_scope("fixture",p,report)
-        sunday=project_group("2027-10-10")
+        # UX48 accepts Saturday starts only, and reserves both weekend days.
+        with self.assertRaisesRegex(ValueError,"Fim de semana inválido"):
+            project_group("2027-10-10")
         saturday=project_group("2027-10-09")
-        self.assertIsNone(delta(sunday))
+        self.assertEqual(saturday["destination_details"]["interlaken"]["financial_selection"]["lunch_dates"],
+                         ("2027-10-09","2027-10-10"))
         self.assertIsNotNone(delta(saturday))
         self.assertIsNotNone(delta(project_group("2027-10-09",1)))
         self.assertIsNotNone(delta(self.project(p)))
-        self.assertNotEqual(scope(sunday),scope(saturday))
+        self.assertNotEqual(scope(project_group("2027-10-16")),scope(saturday))
         self.assertEqual(scope(saturday),scope(project_group("2027-10-09",name="Outro nome")))
-        assigned=self.project({**p,"assignments":{"2027-10-10":"interlaken"}})
-        self.assertIsNone(delta(assigned))
-        assigned=self.project({**p,"assignments":{"2027-10-09":"interlaken"}})
-        self.assertIsNotNone(delta(assigned))
+        for day,eligible in (("2027-10-10",False),("2027-10-09",True)):
+            with self.subTest(day=day):
+                assigned={**p,"assignments":{day:"interlaken"}}
+                self.assertEqual(delta(self.project(assigned)) is not None,eligible)
+                groups=create_group(empty_groups(assigned),assigned,self.catalog,
+                    name="Interlaken",destinations=["interlaken"],start_date="2027-10-09",nights=0)
+                report=self.project(assigned,groups=groups)
+                self.assertEqual(report["destination_details"]["interlaken"]["financial_selection"]["lunch_dates"],(day,))
+                self.assertEqual(delta(report) is not None,eligible)
 
     def test_lunch_invalid_provenance_fails_closed(self):
         from outing_cost_evidence import lunch_replacement_reference
