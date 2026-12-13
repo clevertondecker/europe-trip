@@ -1,6 +1,6 @@
 # UX140 — Simulações financeiras organizadas por etapa
 
-Status: proposta para revisão; nenhuma implementação funcional autorizada neste momento.
+Status: proposta aprovada conceitualmente, implementação incremental em andamento; sem merge automático.
 Base auditada: main `f1d48e8`. UX139 já integrada.
 
 ## 1. Problema e objetivo
@@ -61,3 +61,8 @@ Não inferir preço zero para valores ausentes ou apresentar uma etapa como comp
 Novos cálculos de alimentação, hospedagem, transportes, viagens agrupadas, fontes, pesquisas de preços, margens, rateios de despesas, alterações de persistência ou novas entidades de domínio. FIN09/FIN10 e futuras mudanças financeiras continuam independentes. Se a auditoria descobrir incoerência contábil preexistente, registrar como achado separado em vez de corrigir silenciosamente na UX140.
 
 Implementar em um único PR após aprovação da proposta: composição/navegação → subtotais derivados → testes → review → correções → gate de CI e revisão visual. Não mergear este draft de proposta sozinho.
+
+
+## 8. Revisão complementar aprovada
+
+Usar abas nativas com estado (Streamlit >=1.66), todas montadas, com uma chave visual e a última seleção válida da sessão. Somente apply_review() e apply_reference_request() bem-sucedidos selecionam uma etapa; FOCUS/ACTIVE persistentes não comandam seleção em reruns. Cancelamento e reset geral não forçam mudança de etapa. Preservações individuais ficam junto aos editores; seleção da base de adoções continua em controles avançados. Geral prioriza passagens, câmbio, reserva e meta. Reserva e caução aparecem separadas das despesas; nenhum delta novo é calculado. Validar handoffs, navegação, ledger e capturas reais no HEAD final.

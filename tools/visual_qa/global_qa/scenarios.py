@@ -62,7 +62,7 @@ SCENARIOS = (
     Scenario("quotes-private","Orçamento","Cotações","Cotações",steps=(("tab","","Minhas cotações"),)),
     Scenario("simulations", "Orçamento", "Simulações", "Simulações financeiras",steps=(("simulation","official",""),),marker_css=".st-key-fin04b_primary_estimate"),
     Scenario("simulations-alternative","Orçamento","Simulações","Simulações financeiras",steps=(("simulation","changed",""),),marker_css=".st-key-fin05c_comparison"),
-    Scenario("simulations-custom","Orçamento","Simulações","Simulações financeiras",steps=(("simulation","changed",""),("tab","","Personalizar gastos"))),
+    Scenario("simulations-custom","Orçamento","Simulações","Simulações financeiras",steps=(("simulation","changed",""),("tab","","Itália"))),
 )
 AREAS = ("Explorar", "Planejar", "Orçamento")
 PROFILES = {"desktop": (1440, 900, "light"), "mobile": (390, 844, "light"),

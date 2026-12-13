@@ -169,7 +169,7 @@ def verify_italy_simulation_edit(page):
     """Exercise the real expanded Italy editor without adopting the official budget."""
     main=page.get_by_test_id("stMain")
     section=main.locator(".st-key-ux137f_controls .st-key-ux137f_italy_expense")
-    advanced=main.locator(".st-key-ux137f_controls").get_by_role("tab",name="Personalizar gastos",exact=True)
+    advanced=main.locator(".st-key-ux137f_controls").get_by_role("tab",name="Itália",exact=True)
     summary=section.locator("summary").filter(has_text="Etapa Itália · substituir a provisão histórica (opcional)")
     # Playwright evaluates filter(has=...) relative to each candidate,
     # so the inner locator must not include the enclosing section path.
@@ -243,6 +243,13 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     comparison=main.locator(".st-key-fin05c_comparison")
     estimate=main.locator(".st-key-fin04b_primary_estimate")
     duration=main.locator(".st-key-unified_stay").get_by_role("slider")
+    def select_stay():
+        tab=main.locator(".st-key-ux137f_controls").get_by_role("tab",name="Temporada europeia",exact=True)
+        if tab.get_attribute("aria-selected")!="true":
+            tab.click()
+        expect(tab).to_have_attribute("aria-selected","true")
+        settled(page)
+
     def set_mode(custom):
         expect(toggle).to_be_visible(timeout=30_000)
         if toggle.is_checked()!=custom:
@@ -266,6 +273,7 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
             expect(duration).to_have_count(1,timeout=30_000)
             expect(duration).to_be_disabled(timeout=30_000)
         settled(page)
+        select_stay()
         expect(duration).to_have_count(1)
         if custom:
             expect(duration).to_be_enabled()
@@ -304,6 +312,7 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     initial_current=pair(days)
     target=days+1 if days<80 else days-1
     def alter():
+        select_stay()
         duration.scroll_into_view_if_needed()
         duration.press("ArrowRight" if target>days else "ArrowLeft")
         expect(main.get_by_text(re.compile(rf"^Dias de consumo: {target} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
@@ -319,6 +328,7 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     expect(toggle).to_be_checked(timeout=30_000)
     if pair(target)!=initial_current:
         raise AssertionError("Returning to the simulation changed current projection")
+    expect(main.locator(".st-key-ux137f_controls").get_by_role("tab",name="Temporada europeia",exact=True)).to_have_attribute("aria-selected","true")
     expect(main.get_by_text(re.compile(rf"^Dias de consumo: {target} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
     checkpoint("returned")
     main.locator(".st-key-fin06b1_reset_alternative").get_by_role("button").click()
