@@ -68,7 +68,7 @@ class Fin12QuoteConsumerTests(TestCase):
 
 
     def test_directional_private_and_historical_choices_replace_each_other(self):
-        from financial_adoption_model import adopt_fare, remove_private_quote_adoption, _fare_scope, KEY
+        from financial_adoption_model import adopt_fare, remove_private_quote_adoption
         from financial_adoption_archive import archive_records
         from log01d_fare_planning_model import itinerary_fare_references
         from financial_adoption_model import resolve_private_quote_adoptions
@@ -148,3 +148,24 @@ class Fin12QuoteConsumerTests(TestCase):
             confirmed=planning_session.confirm_financial_review(data,False,review,candidate,confirmed=True)
         self.assertEqual(confirmed["after"],review["after"])
         self.assertTrue(decisions(self.state,candidate)["private_quotes"][0]["invalidated"])
+
+
+    def test_adjacent_city_invalidates_independent_quote_without_blocking_budget(self):
+        from financial_adoption_model import reconcile_fare_adoptions, resolve_private_quote_adoptions
+        from quote_research_model import bound_occurrence
+        from route_budget_model import grounded_itinerary_projection
+        from data_model import load_data
+        changed={**self.plan,"assignments":{**self.plan["assignments"],"2027-10-10":"interlaken"}}
+        with self.assertRaises(ValueError):
+            bound_occurrence(self.quote,changed,self.catalog)
+        self.assertNotIn(("ticket","basel","basel_munster","2027-10-09"),
+                         ui._bound_service_options(changed,self.catalog,None))
+        records=decisions(self.state,self.plan)
+        self.assertFalse(resolve_private_quote_adoptions(changed,records,self.collection,self.catalog)[0])
+        revoked=reconcile_fare_adoptions(self.plan,changed,records,catalog=self.catalog)
+        self.assertTrue(revoked["private_quotes"][0]["invalidated"])
+        self.assertFalse(resolve_private_quote_adoptions(self.plan,revoked,self.collection,self.catalog)[0])
+        report=grounded_itinerary_projection(load_data(),False,changed,adoptions=records,
+                                             private_quote_collection=self.collection)
+        self.assertTrue(report["available"])
+        self.assertEqual(report["private_quote_status"][self.quote["id"]]["state"],"review")
