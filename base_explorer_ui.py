@@ -223,9 +223,12 @@ def _choose_base(data:dict,plan:dict,base_id:str)->None:
             approved=st.checkbox("Confirmo que quero trocar a cidade-base "
                                 "do meu roteiro oficial para "+name,
                                 value=False,key="base_explore_apply_confirmation_"+base_id)
-            if st.button("Aplicar base suportada ao roteiro oficial",
-                         key="base_explore_apply",disabled=not approved):
-                update_fields(base_city=base_id)
+            from itinerary_financial_review_ui import reviewed_action
+            from planning_store import change_plan
+            ok,_=reviewed_action("Revisar impacto da base oficial",key="base_explore_apply",
+                signature=base_id,disabled=not approved,
+                prepare=lambda: (change_plan(plan,{"base_city":base_id}),None,None))
+            if ok:
                 st.success("Base alterada no planejamento desta sessão. "
                            "Revise os transportes e salve explicitamente se desejar.")
                 st.rerun()
