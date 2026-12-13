@@ -75,6 +75,9 @@ class Fin11bDurationAuditTests(unittest.TestCase):
                     self.assertEqual(sum((v for v in ledger.values() if v is not None), D(0)),
                                      report["partial_total_brl"])
                     self.assertEqual(report["deposit_brl"], reserve["deposit_brl"])
+                    if report["rows"] and next(r for r in report["rows"] if r["key"]=="rent").get("decision_origin")=="historical":
+                        self.assertTrue(any("não interpretar a diferença" in issue
+                                            for issue in reserve["issues"]))
                     emit("FIN11B_LEDGER", {
                         "days": total, "vacation": vacation, "window": w,
                         "food_periods": stay["scope"]["food_periods"],
@@ -100,6 +103,12 @@ class Fin11bDurationAuditTests(unittest.TestCase):
                     if vacation != 20:
                         continue
                     rows = housing_finance_options(w, research, evidence, rec06)
+                    # Airbnb contextual candidates never become prices or eligible offers.
+                    candidate_rows = [r for r in rows if r["id"] ==
+                                      "candidate:colmar:airbnb-969487796081367564"]
+                    self.assertEqual(len(candidate_rows), 1)
+                    self.assertIsNone(candidate_rows[0]["amount"])
+                    self.assertFalse(candidate_rows[0]["applicable"])
                     choices = planning_housing_groups(["colmar"], w, rows, evidence)
                     selected = planning_housing_reference("colmar", w, rows, evidence, **FX)
                     records = evidence["monthly_offers"]["records_by_base"].get("colmar", [])

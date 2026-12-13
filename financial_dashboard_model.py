@@ -409,7 +409,12 @@ def planning_reserve_summary(report,plan):
         if ref and ref["expense_brl"]==gross and ref.get("band_brl"):
             housing=ref
     if not housing:
-        issues.append("Moradia: sem faixa automática reconciliada; manter escolha manual ou investigar fallback histórico.")
+        if rent.get("decision_origin")=="historical" and "rent" in rows:
+            issues.append("Moradia: aluguel histórico genérico, sem preço compatível com esta janela. "
+                          "A recomendação não cobre necessariamente a moradia real; "
+                          "não interpretar a diferença para outra duração com referência pesquisada como economia.")
+        else:
+            issues.append("Moradia: sem faixa automática reconciliada; manter escolha manual ou investigar fallback histórico.")
     elif not housing["rent_dispersion_supported"]:
         issues.append("Moradia: faixa de encargos não cobre indisponibilidade do imóvel.")
     from italy_financial_projection import italy_lodging_planning_summary

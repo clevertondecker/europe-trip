@@ -165,11 +165,22 @@ def verify_centered_simulation_editor(page):
         raise AssertionError(f"UX139 editor has horizontal overflow: {overflow}px")
 
 
+def financial_stage_tab(page, label):
+    """Locate only the stage tablist, not nested editors or a stale rerun."""
+    controls=page.get_by_test_id("stMain").locator(".st-key-ux137f_controls")
+    stages=controls.get_by_role("tablist").filter(
+        has=page.get_by_role("tab",name="Temporada europeia",exact=True))
+    expect(stages).to_have_count(1,timeout=30_000)
+    tab=stages.get_by_role("tab",name=label,exact=True)
+    expect(tab).to_have_count(1,timeout=30_000)
+    return tab
+
+
 def verify_italy_simulation_edit(page):
     """Exercise the real expanded Italy editor without adopting the official budget."""
     main=page.get_by_test_id("stMain")
     section=main.locator(".st-key-ux137f_controls .st-key-ux137f_italy_expense")
-    advanced=main.locator(".st-key-ux137f_controls").get_by_role("tab",name="Personalizar gastos",exact=True)
+    advanced=financial_stage_tab(page,"Itália")
     summary=section.locator("summary").filter(has_text="Etapa Itália · substituir a provisão histórica (opcional)")
     # Playwright evaluates filter(has=...) relative to each candidate,
     # so the inner locator must not include the enclosing section path.
@@ -210,8 +221,9 @@ def verify_italy_simulation_edit(page):
     field.press("Enter")
     expect(field).to_have_value(re.compile(rf"^{value}(?:[.,]0+)?$"))
     expect(preview).not_to_have_text(previous,timeout=30_000)
-    # The last QA run reached the new value but the field was hidden after
-    # the rerun. Reopen the native controls before checking durable values.
+    # UX140 must retain the selected tab after the input rerun.
+    settled(page)
+    expect(advanced).to_have_attribute("aria-selected","true")
     open_editor()
     expect(field).to_have_value(re.compile(rf"^{value}(?:[.,]0+)?$"))
     expect(preview).to_be_visible()
@@ -219,6 +231,71 @@ def verify_italy_simulation_edit(page):
     expect(metrics).to_have_text(before)
     # A partial, unconfirmed hypothesis updates its preview, not the saved
     # itinerary or the official/alternative totals. FIN03B AppTest covers consent.
+    verify_centered_simulation_editor(page)
+    return value
+
+
+def verify_financial_handoffs(page, fixture):
+    """Real dashboard/quote CTAs and native tabs, without injecting session state."""
+    from .fixtures import build_fixture
+    from .journey import choose
+    from financial_quote_handoff import load_housing_references, window_for_days, PUBLIC_KINDS
+    from housing_finance_ui import LABELS
+    main=page.get_by_test_id("stMain")
+    controls=main.locator(".st-key-ux137f_controls")
+    def tab(label):
+        return financial_stage_tab(page,label)
+    def active(label):
+        settled(page)
+        expect(tab(label)).to_have_attribute("aria-selected","true",timeout=30_000)
+    def click(key):
+        button=main.locator(".st-key-"+key).get_by_role("button")
+        expect(button).to_be_visible()
+        button.click()
+        settled(page)
+    def dashboard():
+        segment(page,"ux64_public_task","Visão financeira")
+        expect(main.locator(".st-key-fin05a_dashboard")).to_be_visible()
+    click("fin06b1_card_italy")
+    active("Itália")
+    value=verify_italy_simulation_edit(page)
+    click("fin05c_open_quotes")
+    expect(main.locator(".st-key-fin05d_context").get_by_text("Alternativa simulada",exact=True)).to_be_visible()
+    plan,_=build_fixture(fixture)
+    window=window_for_days(plan,plan["total_days"]-plan["italy_days"],plan["italy_days"])
+    research,rows=load_housing_references(window,plan["plan_id"])
+    city="nancy"
+    names={r["id"]:r["name"] for r in research["cities"]}
+    choose(page,main.locator(".st-key-fin05d_city_alternative"),names[city])
+    ordered=sorted((r for r in rows if r["base_id"]==city),
+                   key=lambda r:(not r["applicable"],r.get("property_key") or r["id"],r["kind"],r["id"]))
+    number,row=next((i,r) for i,r in enumerate(ordered,1)
+                    if r["applicable"] and r["amount"] is not None and r["kind"] in PUBLIC_KINDS)
+    choose(page,main.locator(".st-key-fin05d_selected_alternative"),
+           f'Ref. {number:02d} · {row["name"]} · {LABELS[row["kind"]]}')
+    click("fin05d_send_reference")
+    active("Temporada europeia")
+    expect(controls.get_by_text("Imóvel encaminhado de Cotações: revise as condições nesta etapa.",exact=False)).to_be_visible()
+    tab("Itália").click()
+    active("Itália")
+    section=controls.locator(".st-key-ux137f_italy_expense")
+    summary=section.locator("summary").filter(has_text="Etapa Itália · substituir a provisão histórica (opcional)")
+    if summary.locator("..").get_attribute("open") is None:
+        summary.click()
+    field=section.get_by_test_id("stNumberInput").filter(
+        has=page.get_by_text("Comida e cafés (€ por dia do casal)",exact=True)).locator("input")
+    expect(field).to_be_visible()
+    expect(field).to_have_value(re.compile(rf"^{value}(?:[.,]0+)?$"))
+    verify_centered_simulation_editor(page)
+    dashboard()
+    click("fin06b1_card_flight")
+    click("fin06b1_confirm_review")
+    active("Geral")
+    dashboard()
+    click("fin06b1_card_food")
+    click("fin06b1_confirm_review")
+    active("Temporada europeia")
+    expect(controls.get_by_text("Informe seu consumo e compare. Adotar é uma ação separada.",exact=True)).to_be_visible()
     verify_centered_simulation_editor(page)
 
 
@@ -243,6 +320,13 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     comparison=main.locator(".st-key-fin05c_comparison")
     estimate=main.locator(".st-key-fin04b_primary_estimate")
     duration=main.locator(".st-key-unified_stay").get_by_role("slider")
+    def select_stay():
+        tab=financial_stage_tab(page,"Temporada europeia")
+        if tab.get_attribute("aria-selected")!="true":
+            tab.click()
+        expect(tab).to_have_attribute("aria-selected","true")
+        settled(page)
+
     def set_mode(custom):
         expect(toggle).to_be_visible(timeout=30_000)
         if toggle.is_checked()!=custom:
@@ -254,23 +338,21 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
         if custom:
             expect(toggle).to_be_checked()
             expect(comparison.get_by_text("Roteiro atual × alternativa",exact=True)).to_be_visible(timeout=30_000)
-            # Reparenting the native editor during mode change may leave
-            # the old disabled thumb in the DOM until the next delta. Require
-            # exactly one actual control before asserting its state.
-            expect(duration).to_have_count(1,timeout=30_000)
-            expect(duration).to_be_enabled(timeout=30_000)
+            # The stay slider is mounted in a different tab. Its accessibility
+            # role is only exposed after selecting that tab below.
         else:
             expect(toggle).not_to_be_checked()
             expect(estimate.get_by_text("Roteiro atual · dois adultos · a meta não limita o cálculo.",exact=True)).to_be_visible(timeout=30_000)
             expect(comparison.get_by_text("Roteiro atual × alternativa",exact=True)).to_have_count(0,timeout=30_000)
-            expect(duration).to_have_count(1,timeout=30_000)
-            expect(duration).to_be_disabled(timeout=30_000)
+
         settled(page)
-        expect(duration).to_have_count(1)
+        select_stay()
+        expect(duration).to_have_count(1,timeout=30_000)
+        expect(duration).to_be_visible()
         if custom:
-            expect(duration).to_be_enabled()
+            expect(duration).to_be_enabled(timeout=30_000)
         else:
-            expect(duration).to_be_disabled()
+            expect(duration).to_be_disabled(timeout=30_000)
 
     def scope(expected_days):
         return f"{italy+expected_days} dias · Itália {italy} · base {expected_days}"
@@ -304,6 +386,7 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     initial_current=pair(days)
     target=days+1 if days<80 else days-1
     def alter():
+        select_stay()
         duration.scroll_into_view_if_needed()
         duration.press("ArrowRight" if target>days else "ArrowLeft")
         expect(main.get_by_text(re.compile(rf"^Dias de consumo: {target} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
@@ -319,6 +402,7 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     expect(toggle).to_be_checked(timeout=30_000)
     if pair(target)!=initial_current:
         raise AssertionError("Returning to the simulation changed current projection")
+    expect(financial_stage_tab(page,"Temporada europeia")).to_have_attribute("aria-selected","true")
     expect(main.get_by_text(re.compile(rf"^Dias de consumo: {target} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
     checkpoint("returned")
     main.locator(".st-key-fin06b1_reset_alternative").get_by_role("button").click()
@@ -564,6 +648,8 @@ def open_scenario(page, scenario):
             settled(page)
         elif kind=="slider":
             set_slider_value(page,key,label)
+        elif kind=="financial_handoffs":
+            verify_financial_handoffs(page,scenario.fixture)
         elif kind=="simulation":
             if key not in ("official","changed"):
                 raise ValueError("Unknown QA-B2 simulation mode")

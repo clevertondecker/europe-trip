@@ -89,7 +89,7 @@ def exploratory_italy_plan(plan, data, days, variant, rome, naples, coast_base):
             "italy_proposal": snapshot}
 
 
-def render_alternative_italy_budget(scenario, plan, fx, days, *, french_budget=None):
+def render_alternative_italy_budget(scenario, plan, fx, days, *, french_budget=None, expanded=False):
     """Explicit distribution and fresh consent; no saved itinerary edits."""
     from financial_quote_handoff import revoke_italy_approval
     try:
@@ -111,7 +111,7 @@ def render_alternative_italy_budget(scenario, plan, fx, days, *, french_budget=N
         value = widget(*args, **kwargs)
         rendered[key] = value
         return value
-    with st.expander("Configurar distribuição italiana alternativa"):
+    with st.expander("Configurar distribuição italiana alternativa",expanded=expanded):
         st.caption("Distribuição exclusivamente financeira. As visitas salvas são mantidas como cesta "
                    "de referência; revise sua viabilidade e custos não cobertos. Nenhuma data ou reserva será alterada.")
         variant = tracked(st.selectbox,"Estilo da alternativa italiana", list(variants),
@@ -136,7 +136,7 @@ def render_alternative_italy_budget(scenario, plan, fx, days, *, french_budget=N
     alternative = exploratory_italy_plan(plan, data, days, variant, rome, naples, coast)
     # Never transfer a FIN03B support draft for a saved plan into a financial alternative.
     return render_italy_budget_hypothesis(scenario, alternative, fx,
-        french_budget=french_budget, exploratory=True)
+        french_budget=french_budget, exploratory=True, expanded=expanded)
 
 
 def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french_budget=None, exploratory=False, allow_current_adoption=False, expanded=False,
