@@ -503,5 +503,6 @@ def simulation_evidence_inputs(plan, inputs, *, eur_fx, chf_fx, adopted_food=Fal
         manual.add("dining")
     if inputs.get("local_transport_delta_brl"):
         manual.add("transport")
-    return {"stay_estimate":researched_stay_estimate(plan,eur_fx,chf_fx,manual_components=manual),
+    return {"stay_estimate":researched_stay_estimate(plan,eur_fx,chf_fx,manual_components=manual,
+                manual_outings_weekly=inputs.get("outings",0) if not inputs.get("use_budget_dining",True) else None),
             "italy_estimate":None if inputs.get("italy_override_brl") is not None else researched_italy_estimate(plan,eur_fx)}
