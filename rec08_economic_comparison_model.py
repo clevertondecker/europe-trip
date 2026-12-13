@@ -428,7 +428,7 @@ def compare_explicit_hypotheses(projection, entries):
 def relevant_products(products, bases, destinations):
     """Curated geographic relevance only; not a coverage or fare calculator."""
     bases=set(bases); destinations=set(destinations)
-    alsace={"mulhouse","colmar","strasbourg","obernai","riquewihr","haut_koenigsbourg","basel","kehl"}
+    alsace={"mulhouse","colmar","strasbourg","selestat","obernai","riquewihr","haut_koenigsbourg","basel","kehl"}
     grand_est=alsace|{"metz","nancy","reims","luxembourg","paris"}
     swiss={"basel","interlaken","bern","lucerne","zurich","wengen","lauterbrunnen"}
     def relevant(p):

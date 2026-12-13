@@ -91,3 +91,22 @@ class Fin09BTourismTests(unittest.TestCase):
         self.assertEqual(empty["tickets"],{})
         harder=_supplements("interlaken",["interlaken_harder"],self.catalog,evidence,False,visit,None,"selestat")
         self.assertEqual(harder["tickets"],{})
+
+    def test_regional_alternatives_and_dining_context_do_not_change_ledger(self):
+        p=self.plan
+        report=self.project(p)
+        details=report["destination_details"]
+        expected={"obernai":{"fluo_group_weekend":40,"alsa_group_alsace":45,"alsa_group_department":28},
+                  "basel":{"fluo_group_weekend":40,"alsa_group_alsace":45},
+                  "interlaken":{"sbb_saver_day_no_card":104}}
+        for dest,prices in expected.items():
+            alternatives=details[dest]["directional_references"]["regional_alternatives"]
+            self.assertEqual({r["id"]:r["couple_amount"] for r in alternatives},prices)
+            self.assertTrue(all(not r["included_in_budget"] for r in alternatives))
+        self.assertEqual(details["basel"]["dining_references"][0]["amount"],28)
+        self.assertEqual(details["interlaken"]["dining_references"][0]["amount"],16.5)
+        self.assertFalse(any(r.get("included_in_budget") for d in details.values()
+                             for r in d["dining_references"]))
+        self.assertEqual(report["partial_total_brl"],Decimal("103457.34"))
+        self.assertEqual(report["known_outings_brl"],Decimal("0.00"))
+        self.assertEqual(report["deposit_brl"],Decimal("630.00"))

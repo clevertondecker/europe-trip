@@ -133,6 +133,13 @@ def regional_price_options(products):
 def corridor_candidates(base,destination,products):
     base,destination=map(outing_destination_id,(base,destination))
     ids=set()
+    # Curated alternatives only; a product price is not a directional fare.
+    if base=="selestat" and destination=="obernai":
+        ids.update(("fluo_group_weekend","alsa_group_alsace","alsa_group_department"))
+    if base in {"selestat","colmar","mulhouse","strasbourg"} and destination=="basel":
+        ids.update(("fluo_group_weekend","alsa_group_alsace"))
+    if base in {"selestat","colmar","mulhouse","strasbourg","metz"} and destination=="interlaken":
+        ids.add("sbb_saver_day_no_card")  # Swiss portion only, never entire journey.
     if {base,destination}=={"mulhouse","freiburg"}:
         ids.update(("dual_1","dual_2_rvf","dual_2_combi_rvf"))
     if (base,destination)==("trier","luxembourg"):
@@ -204,4 +211,10 @@ def itinerary_fare_references(plan, destination_ids):
     from rec08_economic_comparison_model import project_itinerary_intercity
     projection = project_itinerary_intercity(plan, destination_ids)
     base = outing_destination_id(plan["base_city"])
-    return project_fare_planning(projection, financial_metadata=True)["cities"][base]["visits"]
+    report=project_fare_planning(projection, financial_metadata=True)
+    visits=report["cities"][base]["visits"]
+    for visit in visits.values():
+        ids=set(visit["regional_candidates"])
+        visit["regional_alternatives"]=[{**p,"included_in_budget":False}
+            for p in report["regional_products"] if p["id"] in ids]
+    return visits

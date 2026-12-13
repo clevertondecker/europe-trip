@@ -318,6 +318,11 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                     st.caption(ref["validity_period"]+" · "+ref["notes"]+
                                (" · Incluído nesta projeção, não no catálogo histórico." if ref.get("included_in_budget") else
                                 " · Ainda não substitui o catálogo histórico."))
+                for ref in detail.get("dining_references",[]):
+                    price=ref["amount"]*(2 if ref["unit"]=="person" else 1)
+                    st.markdown(f'Alimentação contextual (não somada) · {ref["currency"]} {price:g} para o casal · [fonte]({ref["source_url"]})')
+                    st.caption(ref["validity_period"]+" · "+ref["notes"]+
+                               " · FIN09A já inclui alimentação; diferencial depende da ocasião efetivamente substituída.")
                 if detail.get("complementary_references"):
                     st.markdown("**Referências complementares — incluídas ou pendentes**" if any(
                         r.get("included_in_budget") for r in detail["complementary_references"]) else
@@ -405,6 +410,11 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
         st.warning("Viagem agrupada: não adote bilhetes independentes sem revisar o percurso.")
     if not refs:
         return
+    for product in refs.get("regional_alternatives",[]):
+        st.markdown(f'Alternativa regional não somada: [{product["name"]}]({product["source_url"]}) · {product["currency"]} {product["couple_amount"]:g} para o casal / dia'+
+                    (" (desde)" if product["price_kind"]=="from" else ""))
+        st.caption(product["validity"]+" · "+product["geography"]+" · "+product["conditions"]+
+                   " · Não é tarifa direcional, não acumular com bilhetes cobertos.")
     choices = {}
     suffix = sha256(repr((plan["base_city"], plan["departure_date"], plan["total_days"],
                          plan["italy_days"], dest, refs)).encode()).hexdigest()[:14]

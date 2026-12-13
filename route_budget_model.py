@@ -349,9 +349,12 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
                 for r in evidence_for_outing(dest,entry["attraction_ids"],supplementary)["items"]
                 if r["category"]=="ticket" and r.get("attraction_id") in entry["attraction_ids"]
                 and r["status"] in ("official_published","conditional") and r["amount"] is not None),
+            "dining_references":tuple({**r,"included_in_budget":False}
+                for r in evidence_for_outing(dest,entry["attraction_ids"],supplementary)["items"]
+                if r["category"]=="dining" and r["status"]=="conditional" and r["amount"] is not None),
             "complementary_pending": ("Última milha e transporte local: quantidade/cobertura a confirmar",
                 "Pernoite externo, apenas se necessário: confirmar noites e preço; não duplicar moradia principal",
-                "Alimentação: não repetir FIN06C1; apenas excedentes não cobertos"),
+                "Alimentação: FIN09A já cobre consumo na temporada; somente diferencial de ocasião comparável, ainda pendente"),
         }
         previous_brl = cumulative_brl
     if available and previous_brl != known_brl:
