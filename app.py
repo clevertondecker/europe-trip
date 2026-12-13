@@ -1481,7 +1481,7 @@ elif page == "Orçamento":
             })
         elif "unified_scenario" not in st.session_state:
             st.session_state["unified_scenario"]=active_plan()["budget_scenario"]
-        controls_slot.markdown("#### "+("Configurar alternativa" if custom else "Premissas do roteiro atual"))
+        controls_slot.markdown("#### Despesas por etapa")
         if custom:
             controls_slot.button("Restaurar alternativa ao orçamento atual",key="fin06b1_reset_alternative",
                                  on_click=confirm_reset,args=(st.session_state,active_plan()),width="stretch")
@@ -1494,12 +1494,13 @@ elif page == "Orçamento":
         # the existing financial evaluation order below.
         italy_tab.markdown("##### Lua de mel na Itália")
         italy_summary = italy_tab.container(key="ux140_italy_summary")
-        italy_duration = italy_tab.container()
+        italy_duration = (italy_tab.expander("Personalizar duração da lua de mel", expanded=focus=="italy")
+                          if custom else italy_tab.container())
         italy_inherit = italy_tab.container()
         italy_section = italy_tab.container(key="ux137f_italy_expense")
         stay_tab.markdown("##### Temporada europeia")
         stay_summary = stay_tab.container(key="ux140_stay_summary")
-        stay_scope = stay_tab.container()
+        stay_scope = stay_tab.expander("Cidade-base e duração", expanded=bool(local_assumptions_reset))
         housing_section = stay_tab.expander("Moradia e condições", expanded=bool(st.session_state.get(FIN05D_ACTIVE)))
         food_section = stay_tab.expander("Alimentação e consumo — temporada europeia",
             expanded=focus=="food" and not st.session_state.get(FIN05D_ACTIVE))
@@ -1509,7 +1510,7 @@ elif page == "Orçamento":
         travel_section = general_tab.expander("Passagens aéreas",expanded=focus=="flight")
         exchange_section = general_tab.expander("Câmbio")
         reserve_section = general_tab.expander("Reserva de emergência")
-        target_section = general_tab.container()
+        target_section = general_tab.expander("Meta financeira opcional")
         general_advanced = general_tab.expander("Premissas históricas e controles avançados")
         with general_advanced:
             scenario_id = st.segmented_control(
@@ -1883,21 +1884,20 @@ elif page == "Orçamento":
                     max_value=100000,value=0,step=250,key="unified_flight_extra",disabled=not custom)
                 if len(flight_components)==1:
                     st.caption("Total de Passagens hipotético do casal: "+money_brl(flight_budget+flight_delta)+". Não é cotação nem adoção persistida.")
-        with controls_slot:
-            if custom:
-                with st.container(key="ux137f_active_assumptions",border=True):
-                    st.markdown("**Hipóteses desta alternativa**")
-                    st.caption("Alimentação: "+("hipótese adotada preservada" if inherited_food is not None
-                        else "consumo personalizado" if grocery_override is not None or not use_budget_dining
-                        else "estimativa fundamentada" if grounded_simulation else "provisão histórica"))
-                    st.caption("Moradia: "+("referência selecionada" if adopted_housing is not None
-                        else "aluguel mensal hipotético" if quoted_rent is not None else "estimativa fundamentada" if grounded_simulation else "provisão histórica"))
-                    italy_assumption_slot=st.empty()
-                    italy_assumption_slot.caption("Itália: cálculo a reconciliar na composição.")
-                    st.caption("Câmbio: "+("hipótese aplicada" if fx_override else "referências de origem"))
-                    st.caption("Reserva: "+("personalizada" if reserve_override is not None else "referência histórica"))
-                    if any((flight_delta,transit_delta,rent_delta,excursions_delta)):
-                        st.caption("Há ajustes manuais adicionais; consulte a composição para verificar seu escopo.")
+        # Keep assumptions beside the inputs they describe; the summary slots
+        # above still show the evaluated result. No widget is mounted twice.
+        if custom:
+            food_section.caption("Alimentação: "+("hipótese adotada preservada" if inherited_food is not None
+                else "consumo personalizado" if grocery_override is not None or not use_budget_dining
+                else "estimativa fundamentada" if grounded_simulation else "provisão histórica"))
+            housing_section.caption("Moradia: "+("referência selecionada" if adopted_housing is not None
+                else "aluguel mensal hipotético" if quoted_rent is not None else "estimativa fundamentada" if grounded_simulation else "provisão histórica"))
+            italy_assumption_slot=italy_inherit.empty()
+            italy_assumption_slot.caption("Itália: cálculo a reconciliar na composição.")
+            exchange_section.caption("Câmbio: "+("hipótese aplicada" if fx_override else "referências de origem"))
+            reserve_section.caption("Reserva: "+("personalizada" if reserve_override is not None else "referência histórica"))
+            if any((flight_delta,transit_delta,rent_delta,excursions_delta)):
+                general_advanced.caption("Há ajustes manuais adicionais; consulte a composição para verificar seu escopo.")
         route_details_slot = st.container(key="fin04b_route_details")
         # Reference is intentionally only a known ticket subtotal. It must never
         # replace the entire tour allowance nor create a discount for missing quotes.
