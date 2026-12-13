@@ -112,7 +112,7 @@ def capture(browser,url,output,scenario,profile):
         row["diagnostics"]=inspect(page)
         if scenario.id.startswith("simulations-outings"):
             summary=page.get_by_test_id("stMain").locator("summary").filter(
-                has_text=__import__("re").compile(r"^(Custos dos passeios|Origem, substituição e referências dos passeios)$"))
+                has=page.get_by_text(__import__("re").compile(r"^(Custos dos passeios|Origem, substituição e referências dos passeios)$"),exact=True))
             expect(summary).to_have_count(1)
             row["ux146_consultation"]=summary.locator("..").evaluate("""el => {
                 const visible=s=>[...el.querySelectorAll(s)].filter(n=>n.getClientRects().length);
@@ -248,6 +248,8 @@ def main():
                             row=capture(browser,url,out,scenario,args.profile)
                             manifest["cases"].append(row)
                             print(scenario.id,"screens",len(row["images"]),"errors",len(row["errors"]),flush=True)
+                            if row.get("failure_traceback"):
+                                print(row["failure_traceback"],flush=True)
                             # Save incremental evidence for an interrupted job.
                             (out/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
                 manifest["cases"].sort(key=lambda row: manifest["expected"].index(row["id"]))

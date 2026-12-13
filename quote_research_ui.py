@@ -394,7 +394,8 @@ def render_quotes_details(plan:dict, *, collection_context=None, private_quote_s
             st.caption("A pesquisa pode estar indisponível ou excluída. Remover o vínculo não exclui pesquisa.")
             for p in orphaned:
                 _,dest,service=p["scope"][3]
-                st.button("Remover adoção · "+_location_choices().get(dest,dest)+" · "+service,
+                service_label={"outbound":"Ida","inbound":"Retorno"}.get(service,"Ingresso/serviço")
+                st.button("Remover adoção · "+_location_choices().get(dest,dest)+" · "+service_label,
                     key="ux146_orphan_quote_"+p["quote_id"],on_click=remove_private_quote_adoption,
                     args=(st.session_state,plan,p["quote_id"]))
     if store is None:return

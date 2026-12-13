@@ -67,10 +67,18 @@ elif os.environ["QA02_FIXTURE"]=="quote-linked":
             binding={"destination_id":"basel","attraction_id":"basel_munster","documented_free":False,
                      "conditions":"Ingresso adulto · fixture sintética"})
         state["_qa146_collection"]=upsert_quote(empty_collection(),quote)
-    with patch.object(quote_ui,"_store",return_value=SimpleNamespace(key="qa-only/ux38_quotes.json")), \
-         patch.object(quote_ui,"cloud_load",return_value=(state["_qa146_collection"],1)), \
-         patch.object(quote_ui,"cloud_save",side_effect=StorageUnavailable("QA somente leitura")):
-        runpy.run_path(str(repo / "app.py"), run_name="__main__")
+    # This fixture has its own loopback-only process. Use session-local
+    # functions, not nested temporary module patches that can race on rerun.
+    def qa_store():
+        return SimpleNamespace(key="qa-only/ux38_quotes.json")
+    def qa_load(_store):
+        return st.session_state["_qa146_collection"],1
+    def qa_save(*args,**kwargs):
+        raise StorageUnavailable("QA somente leitura")
+    quote_ui._store=qa_store
+    quote_ui.cloud_load=qa_load
+    quote_ui.cloud_save=qa_save
+    runpy.run_path(str(repo / "app.py"), run_name="__main__")
 elif journey:
     from tools.visual_qa.global_qa.journey_observer import observe_script
     observe_script(lambda:runpy.run_path(str(repo / "app.py"),run_name="__main__"),

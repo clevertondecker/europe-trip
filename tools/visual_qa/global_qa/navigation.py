@@ -390,8 +390,15 @@ def verify_financial_handoffs(page, fixture, *, on_disclosure=None):
                    key=lambda r:(not r["applicable"],r.get("property_key") or r["id"],r["kind"],r["id"]))
     number,row=next((i,r) for i,r in enumerate(ordered,1)
                     if r["applicable"] and r["amount"] is not None and r["kind"] in PUBLIC_KINDS)
-    choose(page,main.locator(".st-key-fin05d_selected_alternative"),
-           f'Ref. {number:02d} · {row["name"]} · {LABELS[row["kind"]]}')
+    # Both the baseline and candidate must choose the same numbered observation.
+    control=main.locator(".st-key-fin05d_selected_alternative")
+    prefix=f'Ref. {number:02d} · {row["name"]}'
+    cards=main.locator(".ux137f-quote-values[data-quote-label]")
+    label=prefix+" · "+LABELS[row["kind"]]
+    if cards.count():
+        price=f'{row["currency"]} {row["amount"]:,.2f} / '+("mês exibido" if row["kind"]=="preliminary_monthly" else row["unit"])
+        label=prefix+" · "+price+" · "+LABELS[row["kind"]]
+    choose(page,control,label)
     click("fin05d_send_reference")
     active("Temporada europeia")
     expect(controls.get_by_text("Imóvel encaminhado de Cotações: revise as condições nesta etapa.",exact=False)).to_be_visible()
@@ -829,15 +836,20 @@ def open_scenario(page, scenario, *, on_disclosure=None):
         elif kind=="outing_consultation":
             main=page.get_by_test_id("stMain")
             summaries=main.get_by_test_id("stExpander").locator("summary")
-            compact=summaries.filter(has_text=re.compile(r"^Custos dos passeios$"))
+            def disclosure(title):
+                return summaries.filter(has=page.get_by_text(title,exact=True))
+            compact=disclosure("Custos dos passeios")
+            legacy=disclosure("Detalhes financeiros e auditoria")
+            expect(compact.or_(legacy).first).to_be_visible(timeout=30_000)
             labels=("Custos dos passeios",) if compact.count() else (
                 "Detalhes financeiros e auditoria","Origem, substituição e referências dos passeios")
             for title in labels:
-                summary=summaries.filter(has_text=re.compile("^"+re.escape(title)+"$"))
+                summary=disclosure(title)
                 expect(summary).to_have_count(1)
                 expect(summary).to_be_visible()
                 if summary.locator("..").get_attribute("open") is None:
                     summary.click()
+                expect(summary.locator("..")).to_have_attribute("open","")
                 settled(page)
             if compact.count():
                 expect(main.get_by_text("Consultar passeio ou viagem",exact=True)).to_be_visible()

@@ -40,18 +40,21 @@ def outing_consultation_rows(report):
     for gid,g in groups.items():
         for dest in g["scope"]["destinations"]:
             memberships.setdefault(dest,[]).append(gid)
+    ambiguous={gid for gid,g in groups.items()
+               if any(len(memberships[d])>1 for d in g["scope"]["destinations"])}
     result={}
     for gid,g in groups.items():
         members=tuple(g["scope"]["destinations"])
-        overlaps=any(len(memberships[d])>1 for d in members)
+        overlaps=gid in ambiguous
         result[("group",gid)]={"name":g["name"],"amount":g["known_brl"] if overlaps else g["total_known_brl"],
             "members":members,"overlap":overlaps,
             "pending":tuple(g["pending"])+tuple(p for d in members if d in destinations for p in destinations[d]["pending"])}
     for dest,d in destinations.items():
-        if len(memberships.get(dest,()))==1:
+        member_groups=memberships.get(dest,())
+        if len(member_groups)==1 and member_groups[0] not in ambiguous:
             continue
         result[("destination",dest)]={"name":d["name"],"amount":d["known_brl"],
-            "members":(dest,),"overlap":len(memberships.get(dest,()))>1,"pending":tuple(d["pending"])}
+            "members":(dest,),"overlap":bool(member_groups),"pending":tuple(d["pending"])}
     return result
 
 
@@ -338,7 +341,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         dest=None
         if selected_group is not None:
             members=[d for d in items[selected]["members"] if d in destination_details and
-                     sum(d in g["scope"]["destinations"] for g in report["group_details"].values())==1]
+                     ("destination",d) not in items]
             if members:
                 dest=st.selectbox("Destino da viagem",members,format_func=lambda d:destination_details[d]["name"],
                     **widget_state("ux146_member_"+context+"_"+visual_scope+"_"+selected_group,members[0],lambda v:v in members))
@@ -366,8 +369,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 if detail["breakdown"]:
                     st.dataframe([{"Despesa":r["item"],"Valor considerado":money_brl(r["amount_brl"]) if r.get("amount_brl") is not None else "Não discriminado em reais",
                         "Referência":f'{r["currency"]} {r["known_eur"]:g}',
-                        "Cobertura":"Parcial" if r.get("coverage") in (None,"partial") else "Completa no escopo" if r.get("coverage")=="complete" else "A revisar",
-                        "Origem":{"estimate":"Estimativa","published_price":"Preço publicado"}.get(r.get("evidence_kind"),"Referência histórica"),
+                        "Cobertura":{"partial":"Parcial","complete":"Completa no escopo","unknown":"Desconhecida"}.get(r.get("coverage"),"Escopo a conferir"),
+                        "Origem":{"estimate":"Estimativa","published_price":"Preço publicado","manual":"Manual"}.get(r.get("evidence_kind"),"Referência"),
                         "Decisão":"Adotada" if r.get("decision_origin")=="adopted" else "Automática / referência"}
                         for r in detail["breakdown"]],hide_index=True,width="stretch")
                     with st.expander("Fontes das despesas consideradas"):
