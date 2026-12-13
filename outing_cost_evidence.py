@@ -33,6 +33,10 @@ def validate_evidence(data:dict,catalog:dict|None=None)->dict:
             raise ValueError("Unknown destination")
         if item.get("attraction_id") is not None and attraction_ids is not None and item["attraction_id"] not in attraction_ids:
             raise ValueError("Unknown attraction")
+        if "occasion" in item and (item["occasion"]!="simple_lunch_main_dish"
+                or item["category"]!="dining" or item["status"]!="conditional"
+                or item["unit"]!="person" or item["currency"] not in ("EUR","CHF")):
+            raise ValueError("Ocasião alimentar sem escopo compatível")
         value=item.get("amount")
         if value is None:
             if item["status"]!="unknown":raise ValueError("Known status without price")
@@ -143,3 +147,47 @@ def complementary_range(selections, eur_fx, chf_fx):
     if not seen:
         raise ValueError("Nenhuma unidade selecionada")
     return tuple(float(x.quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)) for x in (low,high))
+
+
+def lunch_replacement_reference(report, ref):
+    """One explicitly hypothetical couple lunch, compared with the actual automatic ledger.
+
+    The FIN09A frequency is unchanged. This is a unit difference, not a new
+    meal, an automatic itinerary cost, or a credit against the grocery basket.
+    """
+    from decimal import ROUND_HALF_UP
+    if (ref.get("occasion")!="simple_lunch_main_dish" or ref.get("status")!="conditional"
+            or ref.get("unit")!="person" or ref.get("currency") not in ("EUR","CHF")
+            or ref.get("category")!="dining"):
+        return None
+    if "dining" not in report.get("stay_automatic_keys",()):
+        return None
+    row=next((r for r in report.get("rows",[]) if r["key"]=="dining"),None)
+    if not row or row.get("decision_origin")!="automatic" or row.get("amount_brl") is None:
+        return None
+    lunches=[x for x in row.get("provenance",[]) if x["reference_id"].startswith("fin09a:lunch:")]
+    if not lunches:
+        return None
+    try:
+        from money_units import amount
+        fx=amount(report["fx_eur"],strictly_positive=True)
+        if any(x["currency"]!="EUR" or x["unit"]!="person_consumption"
+               or amount(x["fx"])!=fx for x in lunches):
+            return None
+        quantity=sum((amount(x["quantity"]) for x in lunches),Decimal(0))
+        if quantity<2:
+            return None
+        average=sum((amount(x["unit_amount"])*amount(x["quantity"]) for x in lunches),Decimal(0))/quantity
+        rate=amount(report["fx_chf"] if ref["currency"]=="CHF" else report["fx_eur"],strictly_positive=True)
+        cents=Decimal("0.01")
+        baseline=(average*2*fx).quantize(cents,rounding=ROUND_HALF_UP)
+        alternative=(amount(ref["amount"],strictly_positive=True)*2*rate).quantize(cents,rounding=ROUND_HALF_UP)
+        # No credit or automatic consumption change from a contextual menu.
+        if alternative<baseline:
+            return None
+        return {"baseline_brl":baseline,"alternative_brl":alternative,
+                "difference_brl":alternative-baseline,
+                "max_couple_lunches":int(quantity/2),
+                "baseline_sources":tuple(dict.fromkeys(x["source_url"] for x in lunches))}
+    except (ValueError,KeyError,TypeError,ArithmeticError):
+        return None

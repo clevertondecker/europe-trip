@@ -319,10 +319,17 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                                (" · Incluído nesta projeção, não no catálogo histórico." if ref.get("included_in_budget") else
                                 " · Ainda não substitui o catálogo histórico."))
                 for ref in detail.get("dining_references",[]):
+                    from outing_cost_evidence import lunch_replacement_reference
                     price=ref["amount"]*(2 if ref["unit"]=="person" else 1)
                     st.markdown(f'Alimentação contextual (não somada) · {ref["currency"]} {price:g} para o casal · [fonte]({ref["source_url"]})')
                     st.caption(ref["validity_period"]+" · "+ref["notes"]+
                                " · FIN09A já inclui alimentação; diferencial depende da ocasião efetivamente substituída.")
+                    delta=lunch_replacement_reference(report,ref)
+                    if delta is not None:
+                        st.caption("Hipótese de substituir um almoço simples do casal já previsto: "+
+                            money_brl(delta["alternative_brl"])+" − "+money_brl(delta["baseline_brl"])+
+                            " = "+money_brl(delta["difference_brl"])+
+                            " de adicional, sem bebida nem sobremesa novas. Não somado automaticamente.")
                 if detail.get("complementary_references"):
                     st.markdown("**Referências complementares — incluídas ou pendentes**" if any(
                         r.get("included_in_budget") for r in detail["complementary_references"]) else
@@ -470,11 +477,16 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
 
 def _prepare_complementary_range(report, scope, eur_fx, chf_fx):
     """Copy an explicit unit-based hypothesis into the existing FIN04A range."""
-    from outing_cost_evidence import complementary_range
+    from outing_cost_evidence import complementary_range,lunch_replacement_reference
     available={}
+    lunches={}
     for dest, detail in report.get("destination_details", {}).items():
-        if detail.get("grouping_unresolved"):
+        if detail.get("grouping_unresolved") or detail.get("financial_selection",{}).get("dates_incompatible"):
             continue
+        for ref in detail.get("dining_references",[]):
+            delta=lunch_replacement_reference(report,ref)
+            if delta is not None:
+                lunches.setdefault(dest,[]).append((ref,delta))
         for ref in detail.get("complementary_references", []):
             if ref.get("included_in_budget"):
                 continue  # Already in the same ledger; never transfer it as an extra.
@@ -485,7 +497,7 @@ def _prepare_complementary_range(report, scope, eur_fx, chf_fx):
                         or (detail.get("directional_references") or {}).get("kind")=="dated_day"):
                     continue
             available.setdefault((dest, ref["category"]), []).append(ref)
-    if not available or not st.checkbox("Preparar adicionais pesquisados", key="fin04a_prepare_"+scope):
+    if not (available or lunches) or not st.checkbox("Preparar adicionais pesquisados", key="fin04a_prepare_"+scope):
         return
     st.caption("Escolha uma alternativa por destino e categoria e informe a quantidade de unidades. Não soma automaticamente passes, descontos ou pernoites.")
     chosen=[]
@@ -503,12 +515,32 @@ def _prepare_complementary_range(report, scope, eur_fx, chf_fx):
                                 value=0, step=1, key=key+"_"+ref["id"]+"_qty")
             if qty:
                 chosen.append((ref,int(qty)))
-    if not chosen:
+    from decimal import Decimal
+    meal_choices=[]
+    for dest,options in sorted(lunches.items()):
+        # One replacement per selected destination, not one meal per night.
+        labels={"Não substituir":None}
+        for ref,delta in options:
+            labels[f'{ref["currency"]} {ref["amount"]:g}/adulto · adicional {money_brl(delta["difference_brl"])}']= (ref,delta)
+        label=st.selectbox(dest+" · Substituir um almoço simples já previsto",list(labels),
+                           key="fin04a_lunch_"+scope+"_"+dest)
+        if labels[label] is not None:
+            meal_choices.append(labels[label])
+    if meal_choices and len(meal_choices)>min(d["max_couple_lunches"] for _,d in meal_choices):
+        st.warning("Mais substituições do que almoços simples previstos no orçamento.")
         return
-    low,high=complementary_range(chosen,eur_fx,chf_fx)
+    if not chosen and not meal_choices:
+        return
+    low,high=complementary_range(chosen,eur_fx,chf_fx) if chosen else (0,0)
+    difference=sum((d["difference_brl"] for _,d in meal_choices),Decimal(0))
+    low=float(Decimal(str(low))+difference)
+    high=float(Decimal(str(high))+difference)
+    if meal_choices:
+        st.caption("Somente a diferença de almoços simples já previstos: "+money_brl(difference)+
+                   ". Confirme a ocasião escolhida e o funcionamento do local; não representa reserva.")
     st.caption("Adicional pesquisado parcial: "+money_brl(low)+" – "+money_brl(high)+". Outros custos podem continuar desconhecidos.")
     from hashlib import sha256
-    signature=sha256(repr((scope,chosen,eur_fx,chf_fx)).encode()).hexdigest()[:16]
+    signature=sha256(repr((scope,chosen,meal_choices,eur_fx,chf_fx)).encode()).hexdigest()[:16]
     confirmed=st.checkbox("Verifiquei que não duplica bilhetes, passes, refeições nem moradia já contabilizados.",
                           key="fin04a_confirm_extra_"+signature)
     existing=tuple(st.session_state.get("fin04a_"+field+"_"+scope+"_shadow") for field in ("low","high"))

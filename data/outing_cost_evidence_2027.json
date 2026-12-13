@@ -1120,7 +1120,8 @@
       "verified_at": "2026-12-13",
       "validity_period": "Cardápio consultado em 13/12/2026; preço histórico, não serviço confirmado em 2027.",
       "confidence": "official",
-      "notes": "Atelier: almoço com salada, preço por pessoa; serviço quente 12h–13h30. Bebidas e outros consumos não presumidos. Alternativa de preço de uma ocasião, não frequência nem adicional integral."
+      "notes": "Atelier: almoço com salada, preço por pessoa; serviço quente 12h–13h30. Bebidas e outros consumos não presumidos. Alternativa de preço de uma ocasião, não frequência nem adicional integral.",
+      "occasion": "simple_lunch_main_dish"
     },
     {
       "destination_id": "interlaken",
@@ -1134,7 +1135,8 @@
       "verified_at": "2026-12-13",
       "validity_period": "Menu de 23/10/2026 e anúncio geral na página; reconfirmar preço e funcionamento.",
       "confidence": "official",
-      "notes": "Brasserie 17: prato do dia no almoço; vegetariano CHF15,50 é alternativa. A página alemã indica abertura aos domingos somente às 16h30; não presumir almoço domingo. Página inglesa tem valor divergente mais antigo; usar somente referência datada em alemão. Sem frequência ou escolha de refeição demonstrada."
+      "notes": "Brasserie 17: prato do dia no almoço; vegetariano CHF15,50 é alternativa. A página alemã indica abertura aos domingos somente às 16h30; não presumir almoço domingo. Página inglesa tem valor divergente mais antigo; usar somente referência datada em alemão. Sem frequência ou escolha de refeição demonstrada.",
+      "occasion": "simple_lunch_main_dish"
     }
   ],
   "planning_references": [
