@@ -139,7 +139,7 @@ def review_focus(state,plan):
     return None
 
 
-def enter_simulations(state,plan):
+def enter_simulations(state,plan, *, consult_first=False):
     """Default once per plan/window; respect explicit read-only mode and handoffs."""
     scope=plan_scope(plan,state.get("rec03a_identity"))
     previous=state.get(ENTRY)
@@ -161,6 +161,8 @@ def enter_simulations(state,plan):
             state[CONTEXT]=handoff
         return
     _start_current(state,plan,preserve_range=previous is None)
+    if consult_first:
+        state.update(ux_mode="Oficial",ux_mode_value="Oficial",ux127_custom_simulation=False)
 
 
 def housing_review(state,plan):

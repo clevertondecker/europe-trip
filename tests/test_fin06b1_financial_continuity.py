@@ -262,7 +262,7 @@ class FinancialReviewNavigationTests(unittest.TestCase):
         self.assertEqual(decisions(state,plan),before)
         self.assertEqual(state["advisor_plan"],plan)
 
-    def test_first_simulation_is_editable_and_reset_preserves_decisions(self):
+    def test_first_simulation_consults_then_edits_and_reset_preserves_decisions(self):
         from pathlib import Path
         from streamlit.testing.v1 import AppTest
         from decimal import Decimal
@@ -272,6 +272,12 @@ class FinancialReviewNavigationTests(unittest.TestCase):
         plan=deepcopy(app.session_state["advisor_plan"])
         app.button(key="ux64_sidebar_nav_2").click().run()
         app.segmented_control(key="ux64_public_task").set_value("Simulações").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertFalse(app.checkbox(key="ux127_custom_simulation").value)
+        self.assertTrue(app.slider(key="unified_stay").disabled)
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        self.assertNotIn("fin05d_simulation_draft",app.session_state)
+        app.checkbox(key="ux127_custom_simulation").check().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertFalse(app.slider(key="unified_stay").disabled)
         def totals():

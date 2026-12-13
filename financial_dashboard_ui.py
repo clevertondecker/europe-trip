@@ -17,21 +17,29 @@ def _amount(group):
     return money_brl(group["amount_brl"]) + (" + pendências" if group["missing"] else "")
 
 
-def render_financial_priorities(priorities, *, official=False):
+def render_financial_priorities(priorities, *, official=False, compact=False, on_priority=None, context="official"):
     """Same priority presentation for the saved plan and simulated alternative."""
     for item in priorities:
-        st.markdown("**" + item["title"] + "**")
         value = item["amount_brl"]
         status = item["status"]
-        if value is not None:
-            status += " · Valor considerado: " + money_brl(value)
-        else:
-            status += " · Valor não quantificado"
-        st.caption(status)
+        amount = "Valor considerado: " + money_brl(value) if value is not None else "Valor não quantificado"
         action = item["action"]
         if official and item["key"] in ("italy", "flight"):
             action = "Use a ação ao lado da rubrica para abrir a revisão. " + action
-        st.caption(item["fact"] + " " + action)
+        if compact:
+            st.markdown("**" + item["title"] + "** · " + amount)
+            st.caption(status + " · " + item["fact"] + (" " + action if on_priority is None else ""))
+        else:
+            st.markdown("**" + item["title"] + "**")
+            st.caption(status + " · " + amount)
+            st.caption(item["fact"] + " " + action)
+        if on_priority is not None:
+            label = {"housing": "Comparar imóveis", "italy": "Revisar Itália",
+                     "flight": "Revisar passagens", "outings": "Ver custos dos passeios",
+                     "food": "Revisar alimentação"}.get(item["key"])
+            if label:
+                st.button(label, key="ux145_priority_"+context+"_"+item["key"],
+                          on_click=on_priority,args=(item["key"],))
     if not priorities:
         st.caption("Nenhuma prioridade específica identificada; consulte as limitações na memória de cálculo.")
 

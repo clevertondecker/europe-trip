@@ -129,14 +129,16 @@ result = scenario_total(scenario, budget, french_days=60, outings_weekly=0,
                         outing_couple_eur=0, fx_brl_per_eur=6.3, use_budget_dining=True,
                         excursions_delta_brl=2000, compare_historical_cap=False)
 composition = compose_budget(scenario, budget, result, custom=True, italy_days=15)
+audit=st.expander("Detalhes financeiros e auditoria")
 render_route_budget(data, False, plan, result=result, composition=composition,
-                    manual_outing_delta=2000)
+                    manual_outing_delta=2000,details_container=audit)
 """
         app = AppTest.from_string(script, default_timeout=120).run()
         self.assertFalse(app.exception, [x.message for x in app.exception])
         self.assertTrue(any("12 dias" in x.value and "15 dias" in x.value for x in app.warning))
         warning = next(x.value for x in app.warning if "ajuste manual anterior" in x.value)
         self.assertIn("Selecione destinos", warning)
+        self.assertFalse(any("ajuste manual anterior" in x.value for x in app.expander[0].warning))
         self.assertNotIn("faixa adicional abaixo", warning)
         self.assertFalse(any(x.key and x.key.startswith("fin04a_range_") for x in app.checkbox))
         app.session_state["test_packages"] = {"colmar": []}
