@@ -1459,6 +1459,25 @@ elif page == "Orçamento":
         comparison_slot=result_slot.container(key="fin05c_comparison")
         route_estimate_slot=result_slot.container(key="fin04b_primary_estimate")
         comparison_details=st.container(key="ux137f_comparison_details")
+        from financial_review_handoff import select_review_stage, request_review
+        from financial_quote_handoff import plan_scope
+        focus_scope=plan_scope(active_plan(),st.session_state.get("rec03a_identity"))
+        requested_focus=st.session_state.pop("ux145_priority_focus",None)
+        visual_focus=(requested_focus[1] if requested_focus and requested_focus[0]==focus_scope
+                      and requested_focus[2]==custom else focus)
+        def focus_priority(kind):
+            # Explicit action; only existing saved-plan review may enter edit mode.
+            if not custom and kind in ("italy","flight","food"):
+                request_review(st.session_state,active_plan(),kind)
+                return
+            select_review_stage(st.session_state,kind)
+            st.session_state["ux145_priority_focus"]=(focus_scope,kind,custom)
+            if not custom and kind=="housing":
+                st.session_state["ux145_housing_consult_official"]=True
+        financial_audit=st.expander("Detalhes financeiros e auditoria",expanded=visual_focus=="outings")
+        comparison_audit=financial_audit.container()
+        route_details_slot=financial_audit.container(key="fin04b_route_details")
+        historical_details=financial_audit.expander("Referência histórica e conciliação")
         planned_days = active_plan()["total_days"] - active_plan()["italy_days"]
         if not custom:
             # Restore before mounting controls. No stale hypothetical inputs
@@ -1494,20 +1513,21 @@ elif page == "Orçamento":
         # the existing financial evaluation order below.
         italy_tab.markdown("##### Lua de mel na Itália")
         italy_summary = italy_tab.container(key="ux140_italy_summary")
-        italy_duration = (italy_tab.expander("Personalizar duração da lua de mel", expanded=focus=="italy")
+        italy_duration = (italy_tab.expander("Personalizar duração da lua de mel", expanded=visual_focus=="italy")
                           if custom else italy_tab.container())
         italy_inherit = italy_tab.container()
         italy_section = italy_tab.container(key="ux137f_italy_expense")
         stay_tab.markdown("##### Temporada europeia")
         stay_summary = stay_tab.container(key="ux140_stay_summary")
+        stay_context = stay_tab.container()
         stay_scope = stay_tab.expander("Cidade-base e duração", expanded=bool(local_assumptions_reset))
-        housing_section = stay_tab.expander("Moradia e condições", expanded=bool(st.session_state.get(FIN05D_ACTIVE)))
+        housing_section = stay_tab.expander("Moradia e condições", expanded=bool(st.session_state.get(FIN05D_ACTIVE)) or visual_focus=="housing")
         food_section = stay_tab.expander("Alimentação e consumo — temporada europeia",
-            expanded=focus=="food" and not st.session_state.get(FIN05D_ACTIVE))
+            expanded=visual_focus=="food" and not st.session_state.get(FIN05D_ACTIVE))
         stay_adjustments = stay_tab.expander("Transporte urbano e passeios europeus")
         general_tab.markdown("##### Despesas compartilhadas")
         general_summary = general_tab.container(key="ux140_general_summary")
-        travel_section = general_tab.expander("Passagens aéreas",expanded=focus=="flight")
+        travel_section = general_tab.expander("Passagens aéreas",expanded=visual_focus=="flight")
         exchange_section = general_tab.expander("Câmbio")
         reserve_section = general_tab.expander("Reserva de emergência")
         target_section = general_tab.expander("Meta financeira opcional")
@@ -1525,7 +1545,7 @@ elif page == "Orçamento":
         french = resolve_french_budget(scenario,live_finance)
         reference_context=st.session_state.get(FIN05D_ACTIVE)
         if reference_context:
-            housing_section.info("Imóvel encaminhado de Cotações: revise as condições nesta etapa. A adoção atual permanece no roteiro.")
+            housing_section.info("Imóvel encaminhado de Cotações: revise as condições nesta etapa. Adoções anteriores só integram o cálculo quando compatíveis.")
         with general_advanced:
             grounded_simulation=(not custom or st.radio("Base do cálculo da alternativa",
                 ["Projeção fundamentada","Referência histórica"],key="fin07a_simulation_mode",
@@ -1600,7 +1620,7 @@ elif page == "Orçamento":
                         LABELS[kind]+": "+item["reason"]+". Provisão histórica até revisão.")
             for kind, record in compatible.items():
                 if kind=="housing" and reference_context:
-                    housing_section.caption("Imóvel encaminhado de Cotações será analisado nesta alternativa; adoção atual preservada no roteiro.")
+                    housing_section.caption("Imóvel encaminhado de Cotações será analisado nesta alternativa; a adoção anterior não é aplicada automaticamente.")
                     continue
                 if adoption_slots.get(kind,general_advanced).checkbox(
                     "Preservar hipótese adotada de "+LABELS[kind],value=True,key="fin06b_inherit_"+kind):
@@ -1707,6 +1727,12 @@ elif page == "Orçamento":
             if st.checkbox("Personalizar reserva de emergência",key="fin01_reserve_override",disabled=not custom) and custom:
                 reserve_override=st.number_input("Reserva de emergência (R$)",min_value=0.,max_value=100000.,
                     value=float(scenario["emergency_reserve_brl"]),step=500.,key="fin01_reserve")
+        stay_context.caption(f'{selected_city} · {window["checkin"]} a {window["checkout"]} · '
+                             f'{window["nights"]} noites · dois adultos')
+        if not custom or inherited_housing is not None:
+            from housing_finance_ui import render_housing_consultation
+            with stay_context:
+                render_housing_consultation(active_plan(),selected_base_id,window,fx,chf_fx,custom=custom)
         with housing_section:
             st.caption("A ausência de aluguel pesquisado não significa custo zero.")
             st.caption("O aluguel da cidade é um valor de referência editorial de 2026, NÃO uma oferta para 2027. "
@@ -1847,7 +1873,7 @@ elif page == "Orçamento":
                     st.caption("Hipótese italiana adotada preservada. Desmarque a opção de preservação acima para editar esta alternativa.")
                 elif custom and needs_exploratory_italy(active_plan(),simulated_italy_days):
                     italy_hypothesis=render_alternative_italy_budget(scenario,active_plan(),fx,
-                        simulated_italy_days,french_budget=french,expanded=focus=="italy")
+                        simulated_italy_days,french_budget=french,expanded=visual_focus=="italy")
                     if italy_hypothesis is None:
                         st.warning("Duração italiana alternativa: distribuição e custos a revisar; "
                                    +("parcelas incompatíveis ficam pendentes na projeção fundamentada." if grounded_simulation else
@@ -1858,7 +1884,7 @@ elif page == "Orçamento":
                         projection_data=data,projection_live=live_finance,
                         projection_eur_fx=fx if fx_override else REFERENCE_EUR_BRL,
                         projection_chf_fx=chf_fx if fx_override else REFERENCE_CHF_BRL,
-                        expanded=focus=="italy",
+                        expanded=visual_focus=="italy",
                         allow_current_adoption=custom and simulated_italy_days==active_plan()["italy_days"]
                         and scenario_id==active_plan()["budget_scenario"])
             # Render the earlier placeholders after FIN03B resolves the actual
@@ -1898,7 +1924,6 @@ elif page == "Orçamento":
             reserve_section.caption("Reserva: "+("personalizada" if reserve_override is not None else "referência histórica"))
             if any((flight_delta,transit_delta,rent_delta,excursions_delta)):
                 general_advanced.caption("Há ajustes manuais adicionais; consulte a composição para verificar seu escopo.")
-        route_details_slot = st.container(key="fin04b_route_details")
         # Reference is intentionally only a known ticket subtotal. It must never
         # replace the entire tour allowance nor create a discount for missing quotes.
         catalog_extra=0.0
@@ -1954,7 +1979,6 @@ elif page == "Orçamento":
         result=scenario_total(scenario,french,**simulation_inputs) if custom else official_simulation_result(official)
         # Historical calculations still run on every rerun: composition and
         # origins below are inputs of the alternative projection.
-        historical_details=st.expander("Referência histórica e conciliação")
         with historical_details:
             st.markdown("#### Referência histórica do planejamento")
             if official["country_budget_notice"]:
@@ -2074,7 +2098,8 @@ elif page == "Orçamento":
                                 eur_fx=fx if custom and fx_override else REFERENCE_EUR_BRL,
                                 chf_fx=chf_fx if custom and fx_override else REFERENCE_CHF_BRL,
                                 target=target if custom else None, details_container=route_details_slot,
-                                summary_in_comparison=custom,use_adopted_fares=reuse_adopted,grounded=grounded_simulation)
+                                summary_in_comparison=custom,use_adopted_fares=reuse_adopted,grounded=grounded_simulation,
+                                open_simulation_outings=visual_focus=="outings")
         if custom:
             from italy_financial_status import italy_status
             italy_assumption_slot.caption("Itália: "+(italy_status(alternative_report)["short"] if alternative_report and alternative_report.get("available") else "estimativa indisponível"))
@@ -2088,7 +2113,8 @@ elif page == "Orçamento":
                 current_report = None
             with comparison_slot:
                 render_financial_comparison(current_report, alternative_report, primary_summary=True,
-                                            details_container=comparison_details)
+                                            details_container=comparison_details,audit_container=comparison_audit,
+                                            priority_action=focus_priority)
                 st.caption("Para consultar somente o roteiro atual, desmarque Editar alternativa. "
                            "A duração italiana alternativa não altera o roteiro salvo.")
         from financial_comparison_ui import render_stage_summaries
@@ -2112,7 +2138,8 @@ elif page == "Orçamento":
                 if priority_view is None:
                     st.caption("Prioridades indisponíveis: consulte as limitações da estimativa.")
                 else:
-                    render_financial_priorities(priority_view["priorities"], compact=True)
+                    render_financial_priorities(priority_view["priorities"], compact=True,
+                                                on_priority=focus_priority,context="official")
                 st.button("Consultar cotações",key="ux145_official_quotes",on_click=open_financial_quotes,
                           args=(st.session_state,"official"))
         actual_rent=next((row["amount_brl"] for row in (alternative_report or {}).get("rows") or [] if row["key"]=="rent"),None)
