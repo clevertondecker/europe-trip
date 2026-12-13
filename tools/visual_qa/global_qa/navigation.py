@@ -176,7 +176,7 @@ def financial_stage_tab(page, label):
     return tab
 
 
-def verify_italy_simulation_edit(page, *, on_disclosure=None):
+def verify_italy_simulation_edit(page, *, on_disclosure=None, require_food=False):
     """Exercise the real expanded Italy editor without adopting the official budget."""
     main=page.get_by_test_id("stMain")
     section=main.locator(".st-key-ux137f_controls .st-key-ux137f_italy_expense")
@@ -231,6 +231,34 @@ def verify_italy_simulation_edit(page, *, on_disclosure=None):
         on_disclosure("expanded",detail.locator(":scope > summary"))
     detail.locator(":scope > summary").click()
     expect(detail).not_to_have_attribute("open","")
+    if require_food:
+        # The handoff fixture has canonical positive food parcels.
+        food=rows.filter(has=page.locator("summary").filter(has_text="Alimentação e bebidas"))
+        expect(food).to_have_count(1)
+        expect(food).not_to_have_attribute("open","")
+        food.locator(":scope > summary").click()
+        expect(food).to_have_attribute("open","")
+        parcels=food.locator(".ux144-food-parts")
+        expect(parcels).to_have_count(1)
+        expect(parcels.get_by_text("Almoço",exact=True)).to_be_visible()
+        expect(parcels.get_by_text("Jantar",exact=True)).to_be_visible()
+        evidence=food.locator("details.ux143-evidence")
+        expect(evidence).to_have_count(1)
+        expect(evidence).not_to_have_attribute("open","")
+        if distribution.evaluate("el => el.scrollWidth-el.clientWidth")>2:
+            raise AssertionError("UX144 food disclosure overflows")
+        if on_disclosure:
+            on_disclosure("ux144-food-expanded",food.locator(":scope > summary"))
+        evidence.locator(":scope > summary").click()
+        expect(evidence).to_have_attribute("open","")
+        expect(evidence.get_by_text("Fonte interna:",exact=False).first).to_be_visible()
+        if on_disclosure:
+            on_disclosure("ux144-food-evidence",evidence.locator(":scope > summary"))
+        evidence.locator(":scope > summary").click()
+        expect(evidence).not_to_have_attribute("open","")
+        food.locator(":scope > summary").click()
+        expect(food).not_to_have_attribute("open","")
+        expect(rows.locator(":scope > summary")).to_have_text(before_rows,use_inner_text=True)
     samples=section.locator("summary").filter(has_text="Referências de bilhetes e fontes (amostras, não despesas adicionais)")
     expect(samples).to_have_count(1)
     expect(samples.locator("..")).not_to_have_attribute("open","")
@@ -347,7 +375,7 @@ def verify_financial_handoffs(page, fixture, *, on_disclosure=None):
         expect(main.locator(".st-key-fin05a_dashboard")).to_be_visible()
     click("fin06b1_card_italy")
     active("Itália")
-    value=verify_italy_simulation_edit(page,on_disclosure=on_disclosure)
+    value=verify_italy_simulation_edit(page,on_disclosure=on_disclosure,require_food=True)
     click("fin05c_open_quotes")
     expect(main.locator(".st-key-fin05d_context").get_by_text("Alternativa simulada",exact=True)).to_be_visible()
     plan,_=build_fixture(fixture)
