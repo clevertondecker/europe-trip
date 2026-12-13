@@ -44,19 +44,19 @@ def _legacy_exclusion(row):
     return None
 
 
-def _direction(calendar, legacy, *, financial_metadata=False):
+def _direction(calendar, legacy, *, financial_metadata=False, currency="EUR"):
     """Use one evidence tier per direction; observations are alternatives."""
     refs=[]
     rejected=[]
     for r in calendar:
-        if (r.get("status")=="observed_calendar" and r.get("currency")=="EUR"
+        if (r.get("status")=="observed_calendar" and r.get("currency")==currency
                 and r.get("passengers")==1 and r.get("direction")=="oneway"
                 and r.get("kind")=="advertised_from" and r.get("transport_mode")=="rail_label"
                 and r.get("fare_class") in (None,"second")
                 and type(r.get("amount_minor")) is int and r["amount_minor"]>0
                 and official_source(r.get("source_url")) and r.get("travel_date")
                 and r.get("researched_at")):
-            refs.append({"couple_eur":_rounded(Decimal(r["amount_minor"])/50),
+            refs.append({("couple_eur" if currency=="EUR" else "couple_amount"):_rounded(Decimal(r["amount_minor"])/50),
                          "source_url":r["source_url"],"observed_date":r["travel_date"],
                          "checked_at":r["researched_at"],"basis":"calendar_from",
                          "brand":r.get("commercial_brand"),"fare_class":r.get("fare_class"),
@@ -87,9 +87,9 @@ def _direction(calendar, legacy, *, financial_metadata=False):
         if financial_metadata:
             legacy_refs[-1].update(origin_station=r.get("origin_station"), destination_station=r.get("destination_station"))
     if not refs:
-        refs=legacy_refs
+        refs=legacy_refs if currency=="EUR" else []
     refs=list({tuple(r.items()):r for r in refs}.values())
-    return {"range_eur":_range([r["couple_eur"] for r in refs]),"references":refs,
+    return {("range_eur" if currency=="EUR" else "range_native"):_range([r["couple_eur" if currency=="EUR" else "couple_amount"] for r in refs]),"references":refs,
             "rejected":rejected,"eligible_legacy_references":legacy_refs}
 
 
@@ -222,3 +222,52 @@ def itinerary_fare_references(plan, destination_ids):
         visit["regional_alternatives"]=[{**p,"potentially_relevant":True,"included_in_budget":False}
             for p in report["regional_products"] if p["id"] in ids]
     return visits
+
+
+def directed_fare_references(pairs, *, sources=None):
+    """Sparse directional references, never a base comparison or inferred return.
+
+    Keep the existing EUR LOG01D contract for the legacy producer. CHF
+    observations are separately qualified, never relabeled EUR. No roundtrip
+    quote is split into legs and no timetable is treated as a price.
+    """
+    from rec08_economic_comparison_model import directional_reference_indexes,_itinerary_rail_sources
+    keys=sorted({(outing_destination_id(a),outing_destination_id(b)) for a,b in pairs
+                 if outing_destination_id(a)!=outing_destination_id(b)})
+    if not keys:
+        return {}
+    sources=_itinerary_rail_sources() if sources is None else sources
+    refs,legacy=directional_reference_indexes(sources)
+    from data26b1_fare_reference_model import validate_published_directional_tariffs
+    published=sources["fares"].get("published_directional_tariffs",[])
+    if published:
+        from datetime import date
+        validate_published_directional_tariffs(published,date.fromisoformat(sources["fares"]["checked_at"]))
+    result={}
+    for key in keys:
+        calendar=refs.get(key,[])
+        direction=_direction([r for r in calendar if r.get("currency")=="EUR"],
+                             legacy.get(key,[]),financial_metadata=True)
+        # CHF uses the same admission rules but keeps its native currency.
+        swiss=_direction([r for r in calendar if r.get("currency")=="CHF"],[],
+                         financial_metadata=True,currency="CHF")
+        combined=[]
+        for cur,part in (("EUR",direction),("CHF",swiss)):
+            for ref in part["references"]:
+                value=ref["couple_eur"] if cur=="EUR" else ref["couple_amount"]
+                combined.append({**ref,"currency":cur,"couple_amount":value,
+                                 "origin_id":key[0],"destination_id":key[1]})
+        for row in published:
+            if (outing_destination_id(row["origin_id"]),outing_destination_id(row["destination_id"]))!=key:
+                continue
+            combined.append({"origin_id":key[0],"destination_id":key[1],"currency":row["currency"],
+                "couple_amount":_rounded(Decimal(row["amount_minor"])/50),
+                "source_url":row["source_url"],"source_page":row["source_page"],
+                "observed_date":None,"checked_at":row["researched_at"],"basis":"published_tariff",
+                "brand":row["operator"],"fare_class":row["fare_class"],
+                "origin_station":row["origin_station"],"destination_station":row["destination_station"],
+                "conditions":row["evidence_note"],"valid_from":row["valid_from"],"valid_until":row["valid_until"],
+                "eligibility_verified":False,"original_amount_minor":row["amount_minor"],
+                "original_passengers":row["passengers"],"tax_included":row["tax_included"]})
+        result[key]={"references":combined,"rejected":direction["rejected"]+swiss["rejected"]}
+    return result

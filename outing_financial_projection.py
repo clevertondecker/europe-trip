@@ -14,26 +14,36 @@ from outing_cost_evidence import evidence_for_outing,planning_references_for_des
 from money_units import amount
 
 
-def _select_direction(direction,day):
+def _select_direction(direction,day,*,window=None):
     references=(direction or {}).get("references",[])
     valid=[]
     for ref in references:
         notes=(ref.get("conditions") or "").casefold()
         if (not notes or any(x in notes for x in ("carte fluo","carte avantage","half fare","bahncard",
                                                   "desconto obrigatório","discount required","reseller","revendedor"))
-                or ref.get("basis") not in ("calendar_from","historical_from")):
+                or ref.get("basis") not in ("calendar_from","historical_from","published_tariff")):
             continue
         if not is_https_url(ref.get("source_url")) or not ref.get("checked_at"):
             continue
         try:
             parse_iso_date(ref["checked_at"])
-            amount(ref["couple_eur"],strictly_positive=True)
+            if ref.get("currency","EUR") not in ("EUR","CHF"):
+                continue
+            amount(ref.get("couple_amount",ref.get("couple_eur")),strictly_positive=True)
             if ref.get("observed_date"):
                 date.fromisoformat(ref["observed_date"])
+            if ref["basis"]=="published_tariff":
+                first,last=(day,day) if day else window or (None,None)
+                if not first or not last or not date.fromisoformat(ref["valid_from"])<=date.fromisoformat(first)<=date.fromisoformat(last)<=date.fromisoformat(ref["valid_until"]):
+                    continue
+            elif day is None and window is not None:
+                continue  # No assumed weekday for an advertised price.
         except (ValueError,KeyError,TypeError):
             continue
         valid.append(ref)
     if not valid:
+        if day is None and window is not None:
+            return None,"Sem tarifa publicada para toda a janela; dia exato ainda a definir."
         return None,"Sem referência direcional compatível; descontos não presumidos."
     # A dated visit can use the same weekday historical calendar, never a
     # different weekday as an equivalent confirmed fare. Undated visits
@@ -44,14 +54,17 @@ def _select_direction(direction,day):
                date.fromisoformat(r["observed_date"]).weekday()==weekday]
         if not valid:
             return None,"Sem observação de calendário para o dia da semana selecionado."
+    published=[r for r in valid if r["basis"]=="published_tariff"]
     calendars=[r for r in valid if r["basis"]=="calendar_from"]
-    if calendars:
+    if published:
+        valid=published
+    elif calendars:
         valid=calendars
     # Alias observations of the same commercial/service scope and price
     # can be equivalent across dates. Differences in price, brand, station
     # or class cannot be resolved by cheapest/newest.
     def signature(ref):
-        return (ref["couple_eur"],ref.get("brand"),ref.get("fare_class"),
+        return (ref.get("currency","EUR"),ref.get("couple_amount",ref.get("couple_eur")),ref.get("brand"),ref.get("fare_class"),
                 ref.get("origin_station"),ref.get("destination_station"),
                 ref.get("source_scope"),ref.get("eligibility_verified"),
                 # Ignore dates, not contractual wording. A same-price offer
@@ -59,11 +72,13 @@ def _select_direction(direction,day):
                 re.sub(r"\b\d{1,4}[/-]\d{1,2}(?:[/-]\d{1,4})?\b","DATE",
                        " ".join((ref.get("conditions") or "").casefold().split())))
     if len({signature(r) for r in valid})!=1:
-        alternatives="; ".join(f'{r["couple_eur"]} EUR/casal · {r.get("observed_date") or "histórico"} · {r["source_url"]}'
+        alternatives="; ".join(f'{r.get("couple_amount",r.get("couple_eur"))} {r.get("currency","EUR")}/casal · {r.get("observed_date") or "histórico"} · {r["source_url"]}'
                                for r in valid)
         return None,"Alternativas direcionais não equivalentes; "+alternatives
     chosen=sorted(valid,key=lambda r:(r["checked_at"],r.get("observed_date") or "",r["source_url"]),reverse=True)[0]
-    reason="Referência direcional histórica de preço desde; não comprova elegibilidade, serviço ou dois lugares em 2027."
+    reason=("Tarifa individual publicada para o período; sujeita a alteração, sem confirmação de serviço ou disponibilidade."
+            if chosen["basis"]=="published_tariff" else
+            "Referência direcional histórica de preço desde; não comprova elegibilidade, serviço ou dois lugares em 2027.")
     return {**chosen,"decision_origin":"automatic","selection_reason":reason},reason
 
 
@@ -93,7 +108,7 @@ def _hotel_context(ref,visit,signature,base,dest):
     return {**ref,"planned_nights":None,"scope_note":"Pernoite e janela ainda não atribuídos a este destino."}
 
 
-def _supplements(dest,selected,catalog,evidence,grouped,visit,signature,base):
+def _supplements(dest,selected,catalog,evidence,grouped,visit,signature,base,*,shared=False):
     from ux62_supplemental_outings import supplemental_attractions
     index={a["id"]:a for a in (*catalog["attractions"],*supplemental_attractions())}
     items=evidence_for_outing(dest,selected,evidence)["items"]
@@ -121,6 +136,8 @@ def _supplements(dest,selected,catalog,evidence,grouped,visit,signature,base):
     hotel_candidates=[]
     for ref in planning_references_for_destination(dest,evidence):
         if ref["category"]=="extra_hotel":
+            if shared:
+                continue  # The group owns hotel selection and nights.
             compatible=_hotel_context(ref,visit,signature,base,dest)
             if compatible is not None:
                 refs.append(compatible)
@@ -149,10 +166,10 @@ def _supplements(dest,selected,catalog,evidence,grouped,visit,signature,base):
         pending.append("Pernoite: "+ref["id"]+" — preço indicativo; confirmar tarifa e disponibilidade, sem deduzir aluguel da base.")
     elif hotel_candidates:
         pending.append("Pernoite: alternativas concorrentes; não somar quartos nem selecionar menor preço.")
-    if visit.get("kind")=="dated_span" and hotel is None:
+    if visit.get("kind")=="dated_span" and hotel is None and not shared:
         pending.append("Pernoite potencial: "+str(visit.get("candidate_external_nights"))+
                        " noite(s); confirmar hospedagem externa e tarifa compatível.")
-    if grouped:
+    if grouped and not shared:
         pending.append("Agrupamento: trechos explícitos não definidos; não duplicar bate-voltas.")
     return {"tickets":tickets,"local":local,"hotel":hotel,"pending":pending,"contextual_references":refs}
 
@@ -166,7 +183,7 @@ def _direction_days(visit,signature,base):
     return (dates[0],dates[-1]) if dates else (None,None)
 
 
-def resolve_researched_outings(plan,by_destination,references,adopted,catalog,evidence,groups=None):
+def resolve_researched_outings(plan,by_destination,references,adopted,catalog,evidence,groups=None,*,shared_destinations=()):
     overrides={}
     supplements={}
     decisions={}
@@ -174,7 +191,7 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
     for dest,selected in by_destination.items():
         visit=visits[dest]
         current=references.get(dest) or {}
-        grouped=(grouped_journey(plan,dest,groups) or visit["kind"]=="grouping_unresolved"
+        grouped=(dest in shared_destinations or grouped_journey(plan,dest,groups) or visit["kind"]=="grouping_unresolved"
                  or current.get("kind")=="grouping_unresolved")
         base=outing_destination_id(plan["base_city"])
         local=base==dest
@@ -195,7 +212,8 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
             if local or grouped or incompatible_dates:
                 chosen[direction]=None
                 reasons[direction]=("Deslocamento interurbano não aplicável." if local else
-                    "Datas do passeio incompatíveis com a janela simulada." if incompatible_dates else "Percurso agrupado sem trecho definido.")
+                    "Datas do passeio incompatíveis com a janela simulada." if incompatible_dates else
+                    "Transporte tratado no grupo." if dest in shared_destinations else "Percurso agrupado sem trecho definido.")
             elif (adopted.get(dest) or {}).get(direction) is not None:
                 chosen[direction]={**adopted[dest][direction],"decision_origin":"adopted",
                                    "selection_reason":"Escolha direcional explícita e compatível."}
@@ -203,10 +221,11 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
             else:
                 chosen[direction],reasons[direction]=_select_direction(current.get(direction),days[index])
         overrides[dest]=chosen
-        supplement=_supplements(dest,selected,catalog,evidence,grouped,visit,signature if not incompatible_dates else None,base)
+        supplement=_supplements(dest,selected,catalog,evidence,grouped,visit,signature if not incompatible_dates else None,base,
+                                shared=dest in shared_destinations)
         if incompatible_dates:
             supplement["pending"].append("Datas do passeio incompatíveis com a temporada; revise a distribuição. Ingressos selecionados são referências históricas.")
-        if not local:
+        if not local and dest not in shared_destinations:
             supplement["pending"].extend(direction+": "+reason for direction,reason in reasons.items()
                                          if chosen[direction] is None)
         supplements[dest]=supplement
@@ -215,7 +234,7 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
         # otherwise a lunch on any allowed day remains only a hypothesis.
         lunch_dates=tuple(visit["dates"])
         lunch_group_window=None
-        if signature:
+        if signature and dest not in shared_destinations:
             lunch_group_window=(signature[0],signature[1],signature[3],signature[4])
             if signature[3] and not grouped and not lunch_dates:
                 start=date.fromisoformat(signature[3])
@@ -230,3 +249,208 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
                          "hotel_reference_id":supplement["hotel"]["id"] if supplement["hotel"] else None,
                          "contextual_references":supplement["contextual_references"]}
     return overrides,supplements,decisions
+
+
+def resolve_grouped_outings(plan,by_destination,catalog,evidence,groups,*,fare_records=None,active_fares=None,lookup=None):
+    """Selections only: shared occurrences belong to the UX48 group.
+
+    Dates are intentionally conservative. An editorial weekend without exact
+    visit dates is not a dated itinerary. Unknown legs remain pending even
+    when a compatible reference exists. No new persistent decisions.
+    """
+    from ux48_weekend_groups_model import group_strategy_legs,validate_strategy,validate_groups,_trip_days
+    from log01d_fare_planning_model import directed_fare_references
+    if not groups or groups.get("plan_id")!=plan["plan_id"]:
+        return {},{},{}
+    window=housing_window(plan)
+    base=outing_destination_id(plan["base_city"])
+    output={}
+    used=set()
+    pairs=set()
+    adopted={}
+    fare_records=fare_records or {}
+    active_fares=active_fares or {}
+    # Check conflicts against the whole saved calendar, not only the isolated
+    # group. A bad date in another group need not invalidate an unrelated trip.
+    occupied={}
+    for g in groups["groups"]:
+        if g.get("start_date"):
+            for day in _trip_days(g["start_date"],g["nights"]):
+                occupied.setdefault(day,[]).append(g["id"])
+    for rest in groups["rest_weekends"]:
+        for day in _trip_days(rest,1):
+            occupied.setdefault(day,[]).append(None)
+    for group in groups["groups"]:
+        strategy,location=validate_strategy(group)
+        if strategy=="undefined":
+            continue
+        ids=tuple(outing_destination_id(d) for d in group["destinations"])
+        if strategy!="continuous":
+            # Independent excursions have no implied order; an editorial
+            # reorder does not alter their financial occurrence identities.
+            ids=tuple(sorted(ids))
+        if len(set(ids))!=len(ids) or not set(ids)<=set(by_destination) or used.intersection(ids) or group["id"] in output:
+            raise ValueError("Escopo de viagem agrupada incompatível")
+        used.update(ids)
+        dates={d:tuple(sorted(day for day,value in plan.get("assignments",{}).items()
+                             if outing_destination_id(value)==d)) for d in ids}
+        start=group["start_date"]
+        nights=group["nights"]
+        scope={"strategy":strategy,"base_city":group["base_city"],"destinations":ids,
+               "start_date":start,"nights":nights,"overnight_location_id":location,
+               "dates":tuple((d,dates[d]) for d in ids)}
+        detail={"name":group["name"],"scope":scope,"legs":[],"hotel":None,"pending":[]}
+        output[group["id"]]=detail
+        compatible=True
+        try:
+            validate_groups({**groups,"groups":[group],"rest_weekends":[]},plan,catalog,check_checkout=True)
+            if (group["base_city"]!=plan["base_city"] or not start
+                    or any(occupied[day]!=[group["id"]] for day in _trip_days(start,nights))):
+                raise ValueError("base, data ou ocupação incompatível")
+        except (ValueError,TypeError,KeyError):
+            compatible=False
+            detail["pending"].append("Base ou janela da viagem agrupada a revisar.")
+        end=_trip_days(start,nights)[-1] if compatible else None
+        if compatible and strategy=="continuous":
+            # A single night location covers the whole external stay. Visits
+            # before/after it must not contradict the declared order/window.
+            dated=[(i,day) for i,d in enumerate(ids) for day in dates[d]]
+            if any(i<j and day>other for i,day in dated for j,other in dated):
+                compatible=False
+                detail["pending"].append("Ordem do percurso contradiz as datas escolhidas.")
+            if nights and location is not None:
+                pivot=ids.index(location)
+                if any((i<pivot and day!=start) or (i>pivot and day!=end) for i,day in dated):
+                    compatible=False
+                    detail["pending"].append("Datas não demonstram todas as noites no local escolhido.")
+            if not nights and len({day for _,day in dated})>1:
+                compatible=False
+                detail["pending"].append("Percurso contínuo sem noite externa deve caber em um único dia.")
+        # An independent excursion is one out-and-back occurrence. Do not
+        # treat multiple assigned days as one such occurrence or assume that
+        # three undated day trips fit a two-day window.
+        ambiguous=set()
+        if compatible and strategy in ("independent","temporary_base"):
+            pole=base if strategy=="independent" else location
+            excursions=[d for d in ids if d!=pole]
+            ambiguous={d for d in excursions if len(dates[d])>1}
+            occupied_days={day for values in dates.values() for day in values}
+            free_days=len(set(_trip_days(start,nights))-occupied_days)
+            undated={d for d in excursions if not dates[d]}
+            if len(undated)>free_days:
+                ambiguous.update(undated)
+            if ambiguous:
+                detail["pending"].append("Datas de bate-volta insuficientes ou repetidas; revise a distribuição.")
+        topology=group_strategy_legs({**group,"destinations":ids})
+        for i,(origin,dest,role) in enumerate(topology):
+            day=None
+            if compatible:
+                if strategy=="independent":
+                    visit=dest if role=="entry" else origin
+                    if len(dates[visit])==1:
+                        day=dates[visit][0]
+                elif strategy=="temporary_base":
+                    if i==0:
+                        day=start
+                    elif i==len(topology)-1:
+                        day=end
+                    else:
+                        visit=dest if role=="entry" else origin
+                        if len(dates[visit])==1:
+                            day=dates[visit][0]
+                elif nights:
+                    if i==0:
+                        day=start
+                    elif i==len(topology)-1:
+                        day=end
+                    # Internal day not proven by two adjacent visits.
+                else:
+                    assigned={day for values in dates.values() for day in values}
+                    if len(assigned)==1:
+                        day=next(iter(assigned))
+            leg={"origin_id":origin,"destination_id":dest,"role":role,"day":day,
+                 "sequence":i,"reference":None,"reason":None,
+                 "date_window":(start,end) if compatible else None}
+            if not compatible or (strategy in ("independent","temporary_base") and
+                    (dest if role=="entry" else origin) in ambiguous):
+                leg["reason"]="Data ou sequência ainda não demonstrada."
+            elif origin==dest:
+                leg["reason"]="Trecho local; transporte urbano a verificar."
+            else:
+                pairs.add((origin,dest))
+            detail["legs"].append(leg)
+        if nights:
+            if compatible and location is not None:
+                candidates=[]
+                for ref in planning_references_for_destination(location,evidence):
+                    if ref["category"]!="extra_hotel":
+                        continue
+                    # Reuse the exact same seasonal qualification and unit.
+                    scoped=_hotel_context(ref,{"kind":"hypothetical_one_visit","dates":[]},
+                                          ((location,),base,group["period"],start,nights),base,location)
+                    if (scoped and scoped["planned_nights"]==nights and
+                            re.match(r"\d{2}/\d{2}[–-]\d{2}/\d{2}",ref["validity_period"])):
+                        candidates.append(scoped)
+                if len(candidates)==1:
+                    ref=candidates[0]
+                    detail["hotel"]={**ref,"planning_unit_amount":float(
+                        (amount(ref["couple_unit_min"])+amount(ref["couple_unit_max"]))/2),
+                        "quantity":nights,"included_in_budget":True,
+                        "scope_note":"Hipótese sazonal do mesmo quarto para dois; preço e disponibilidade de 2027 pendentes."}
+            if detail["hotel"] is None:
+                detail["pending"].append(f"{nights} noite(s) externas sem preço ou local compatível.")
+            else:
+                detail["pending"].append("Pernoite indicativo; confirmar condições e disponibilidade.")
+    try:
+        references=(lookup or directed_fare_references)(pairs) if pairs else {}
+    except (ValueError,OSError,KeyError,TypeError):
+        references={}
+    for gid,detail in output.items():
+        scope=detail["scope"]
+        for leg in detail["legs"]:
+            if leg["reason"] is None:
+                pair=(leg["origin_id"],leg["destination_id"])
+                direction=references.get(pair)
+                # Preserve previously adopted independent leg if its old
+                # date, base, window, destination and exact reference agree.
+                chosen=None
+                if leg["day"] and (scope["strategy"]=="independent" or len(scope["destinations"])==1):
+                    dest=pair[1] if leg["role"]=="entry" else pair[0]
+                    direction_name="outbound" if leg["role"]=="entry" else "inbound"
+                    saved=fare_records.get(dest) or {}
+                    old=saved.get("scope") or ()
+                    choice=(saved.get("choices") or {}).get(direction_name)
+                    # An unchanged single-destination adoption was already
+                    # validated by resolve_fares. Otherwise only an exact
+                    # independent day can carry over from the old scope.
+                    single_compatible=(len(scope["destinations"])==1 and
+                        (active_fares.get(dest) or {}).get(direction_name)==choice)
+                    independent_compatible=(scope["strategy"]=="independent" and
+                        len(old)==6 and old[0]==plan["base_city"] and old[1]==window and
+                        old[2]==dest and old[3]=="dated_day" and list(old[4])==[leg["day"]]
+                        and (old[5] is None or
+                             (len(old[5])==5 and list(old[5][0])==[dest] and
+                              old[5][1]==plan["base_city"] and old[5][4]==0)))
+                    if choice is not None and (single_compatible or independent_compatible):
+                        for ref in (direction or {}).get("references",[]):
+                            if (ref.get("currency")=="EUR" and
+                                    {k:v for k,v in ref.items() if k not in
+                                     ("currency","couple_amount","origin_id","destination_id")}==choice):
+                                chosen={**ref,"decision_origin":"adopted",
+                                        "selection_reason":"Escolha direcional anterior compatível com o trecho e seu escopo."}
+                                adopted.setdefault(dest,set()).add(direction_name)
+                                break
+                if chosen is None:
+                    chosen,reason=_select_direction(direction,leg["day"],window=leg["date_window"])
+                else:
+                    reason=chosen["selection_reason"]
+                leg["reference"]=chosen
+                leg["reason"]=reason
+            if leg["reference"] is None:
+                detail["pending"].append(f'{leg["origin_id"]} → {leg["destination_id"]}: {leg["reason"]}')
+    # Only mark an old per-destination decision adopted if every selected
+    # direction survived; otherwise retain explicit review status.
+    statuses={dest:"adopted" if adopted.get(dest,set())=={
+                  k for k,v in fare_records[dest]["choices"].items() if v is not None}
+              else "review" for dest in used if dest in fare_records}
+    return output,used,statuses

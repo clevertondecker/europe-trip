@@ -290,6 +290,29 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 st.dataframe([{"Item": r["item"], "Moeda": r["currency"],
                                "Valor de referência": r["known_eur"], "Condição": r["condition"]}
                               for r in report["breakdown"]], hide_index=True, width="stretch")
+            if report.get("group_details"):
+                from ux48_weekend_groups_model import STRATEGY_LABELS
+                st.markdown("**Despesas compartilhadas por viagem**")
+                for gid,group in report["group_details"].items():
+                    st.markdown("**"+group["name"]+"** · "+STRATEGY_LABELS[group["scope"]["strategy"]])
+                    st.caption("Subtotal parcial da viagem: "+(money_brl(group["total_known_brl"]) if group["total_known_brl"] is not None else "A pesquisar")+
+                               " · Compartilhado: "+(money_brl(group["known_brl"]) if group["known_brl"] is not None else "A pesquisar")+
+                               " · Destinos: "+(money_brl(group["destination_known_brl"]) if group["destination_known_brl"] is not None else "A pesquisar")+
+                               ". A soma é apenas uma visão do ledger, não outro custo.")
+                    by_occurrence={row["occurrence_id"]:row for row in group["breakdown"]}
+                    st.dataframe([{"Trecho":leg["origin_id"]+" → "+leg["destination_id"],
+                                   "Dia":leg["day"] or ("No intervalo da viagem" if leg["reference"] else "A definir"),
+                                   "Moeda / casal":(f'{leg["reference"]["currency"]} {leg["reference"]["couple_amount"]:g}'
+                                                    if leg["reference"] else "A pesquisar"),
+                                   "Valor":money_brl(by_occurrence[f'{gid}:leg:{leg["sequence"]}']["amount_brl"])
+                                           if f'{gid}:leg:{leg["sequence"]}' in by_occurrence else "A pesquisar",
+                                   "Condição":leg["reason"],"Fonte":leg["reference"]["source_url"] if leg["reference"] else None}
+                                  for leg in group["legs"]],hide_index=True,width="stretch")
+                    for row in group["breakdown"]:
+                        if row["kind"]=="extra_hotel":
+                            st.caption(f'{row["quantity"]} noite(s) · {row["overnight_location_id"]} · '+money_brl(row["amount_brl"]))
+                    for pending in group["pending"]:
+                        st.caption("• "+pending)
             if report.get("destination_details"):
                 st.dataframe([{"Destino":d["name"],"Parcelas consideradas":money_brl(d["known_brl"]) if d["known_brl"] is not None else "A pesquisar",
                                "Atividades selecionadas":len(d["attraction_ids"]),
@@ -582,7 +605,9 @@ def _render_outing_components(report):
               for direction in ("outbound","inbound")}
         from destination_identity import outing_destination_id
         local=outing_destination_id(dest)==outing_destination_id(report["base_id"])
-        if local:
+        if d.get("group_id"):
+            legs=dict.fromkeys(legs,"Consultar despesas da viagem")
+        elif local:
             legs=dict.fromkeys(legs,"Não aplicável (interurbano)")
         legacy=[r for r in rows if r.get("kind")=="legacy_roundtrip"]
         admissions=[r for r in rows if r.get("kind")=="admission"]
@@ -607,7 +632,7 @@ def _render_outing_components(report):
                 "Não indicado na visita de um dia" if kind=="dated_day" else
                 f"{hotel_refs} referência(s); necessidade a verificar" if hotel_refs else "A verificar se necessário"),
             "Subtotal do ledger":money_brl(d["known_brl"]) if d["known_brl"] is not None else "Desconhecido",
-            "Agrupamento":"Revisar" if d["grouping_unresolved"] else "Não confirmado"})
+            "Agrupamento":"Estratégia definida · custos no grupo" if d.get("group_id") else "Revisar" if d["grouping_unresolved"] else "Não confirmado"})
     st.dataframe(records,hide_index=True,width="stretch")
     st.caption("Valores por moeda antes de conversão; subtotal usa o mesmo ledger. "+
                ("Sentidos automáticos e adotados são distinguidos nas fontes; complementos sem escopo não somados. "

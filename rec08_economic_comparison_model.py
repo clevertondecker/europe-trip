@@ -130,7 +130,8 @@ def _housing(base,city,basket,sources):
                 if all(x["amenities"].get(k) is True for k in ("internet_verified","work_space_verified","kitchen_verified"))]),
             "status":"documented_observations" if matched else "unknown","booking_confirmed":False}
 
-def _rail(base,basket,local_ids,sources):
+def directional_reference_indexes(sources):
+    """Same exact-pair index for REC08 and sparse itinerary lookups."""
     refs=defaultdict(list)
     for row in sources["fares"].get("references",[])+sources["fares"].get("return_references",[])+sources["fares"].get("additional_directional_references",[]):
         # Do not double-count corroborated historical claims and calendar rows.
@@ -145,6 +146,11 @@ def _rail(base,basket,local_ids,sources):
             continue
         key=(outing_destination_id(row["origin_id"]),outing_destination_id(row["destination_id"]))
         legacy[key].append(deepcopy(row))
+    return refs,legacy
+
+
+def _rail(base,basket,local_ids,sources):
+    refs,legacy=directional_reference_indexes(sources)
     quotes=defaultdict(list)
     for record in sources["rail_quotes"]["records"]:
         q=record["quote"]; out=record["outbound"]; back=record["inbound"]
