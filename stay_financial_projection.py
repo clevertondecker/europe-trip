@@ -272,12 +272,12 @@ def french_grocery_breakdown(routine,days,external_meals):
             "household_eur":sum((D(x["amount_eur"])*q for x,q in household),Decimal(0))}
 
 
-def _food(plan,scope,eur_fx):
+def _food(plan,scope,eur_fx,*,external_meals=None):
     routine=routine_cost_examples()
     counts,rates=french_food_quantities(plan)
     days=scope["days"]
     external=rates["lunch"]+rates["dinner"]+rates["special"]
-    basket=french_grocery_breakdown(routine,days,external)
+    basket=french_grocery_breakdown(routine,days,external if external_meals is None else external_meals)
     period=scope["window"]
     detail=" / ".join(f"{k}: {n} dias" for k,n in counts.items())
     checked=max(x["checked_at"] for x in routine["rows"])
@@ -297,6 +297,7 @@ def _food(plan,scope,eur_fx):
         "Amostra francesa não local, preços variáveis, consumo editorial. "+detail)
     grocery["source"]="FIN06C1 / FIN09A"
     rows=[]
+    missing=[]
     regional=routine["recurring"]
     # Each alternative receives an equal share of the assumed consumption,
     # not an asserted booking or probability. All prices are per person.
@@ -314,7 +315,8 @@ def _food(plan,scope,eur_fx):
         if rates[key]==0:
             continue
         if not options:
-            raise ValueError("Referência de alimentação ausente: "+key)
+            missing.append(key)
+            continue
         quantity=float(2*rates[key]/len(options))
         for x in options:
             proxy=x["city"]!=plan["base_city"]
@@ -328,6 +330,8 @@ def _food(plan,scope,eur_fx):
         "em ocasião separada. Água da torneira presumida; menu especial já inclui sobremesa. "
         "Frequências do casal, proxies regionais quando necessário; mantém consumo em dias de passeio; "
         "diferencial internacional e pernoites pendentes FIN09B. "+detail)
+    if missing:
+        dining["reason"]+=" Referências pendentes: "+", ".join(missing)+"."
     dining["source"]="FIN06C1 / FIN09A"
     return grocery,dining
 
@@ -354,7 +358,7 @@ def _transport(plan,scope,eur_fx):
     return _component([entry],"Passe urbano: períodos documentados de cobrança para dois adultos; cartão e condições de 2027 pendentes.")
 
 
-def researched_stay_estimate(plan,eur_fx,chf_fx,*,active=None,manual_components=()):
+def researched_stay_estimate(plan,eur_fx,chf_fx,*,active=None,manual_components=(),manual_outings_weekly=None):
     amount(eur_fx,strictly_positive=True)
     amount(chf_fx,strictly_positive=True)
     scope=stay_financial_scope(plan)
@@ -373,7 +377,9 @@ def researched_stay_estimate(plan,eur_fx,chf_fx,*,active=None,manual_components=
     if "food" not in active and not {"groceries","dining"}<=manual:
         if scope["country"]=="França":
             try:
-                groceries,dining=_food(plan,scope,eur_fx)
+                groceries,dining=(_food(plan,scope,eur_fx,external_meals=Decimal(str(manual_outings_weekly))*scope["days"]/7)
+                                  if "dining" in manual and manual_outings_weekly is not None
+                                  else _food(plan,scope,eur_fx))
             except (OSError,ValueError,KeyError,TypeError):
                 groceries=dining=_unknown("Catálogo de consumo indisponível ou incompatível.")
         else:
