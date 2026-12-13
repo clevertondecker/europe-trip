@@ -165,7 +165,7 @@ def lodging_city_markup(view):
     parts = ['<div class="ux143-lodging-cities">', p("Hospedagem por cidade · quartos para o casal, sem taxas separadas.")]
     if view["complete"]:
         parts.append(p("Faixa indicativa da hospedagem: " + money(view["low"]) + " – " + money(view["high"])))
-        parts.append(p("Aumento até o limite superior pesquisado: " + money(max(ZERO, view["high"] - view["total"])) + ". Não é teto."))
+        parts.append(p("Diferença para o cenário superior indicado: " + money(max(ZERO, view["high"] - view["total"])) + ". Não é teto."))
     else:
         parts.append(p("Faixa total incompleta; não representa todas as noites e referências do roteiro."))
     for c in cities:
@@ -195,9 +195,8 @@ def lodging_city_markup(view):
             parts.append(p(seg["property"] + " · " + str(seg["nights"]) + " noite(s) · "
                            + eur(seg["daily"], missing="—") + "/noite · " + money(seg["value"])))
             if seg["band"]:
-                parts.append(p(seg["band"]["reason"]))
                 links = [_source_link(url, "Fonte da faixa") for url in seg["band"]["sources"]]
-                parts.append('<p style="margin:4px 0">' + " · ".join(link for link in links if link) + '</p>')
+                parts.append('<details class="ux143-evidence"><summary>Premissas e fontes da faixa</summary>' + p(seg["band"]["reason"]) + '<p style="margin:4px 0">' + " · ".join(link for link in links if link) + '</p></details>')
         parts.append("</div>")
     parts.append(p("Faixas de substituição indicativas, não cotações nem garantia para 2027. Inclusões (como café), condições e taxas podem variar."))
     parts.append(p("Barra clara: faixa indicativa · marcador escuro: valor considerado."))
