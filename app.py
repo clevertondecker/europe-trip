@@ -2097,11 +2097,9 @@ elif page == "Orçamento":
             current_report if custom else alternative_report,
             alternative_report if custom else None, custom=custom,
             city_names={item["id"]:item["name"] for item in _all_bases})
-        actual_rent=next((row["amount_brl"] for row in (alternative_report or {}).get("rows") or [] if row["key"]=="rent"),None)
+        from financial_quote_handoff import housing_snapshot
         remember_simulation(st.session_state,current_plan,selected_base_id,stay,custom,
-            housing={"basis":[scenario_id,fx,chf_fx,french["reference_tax_provision_brl"]],
-                     "rent":float(actual_rent),"fees":housing_terms["applied_fee_brl"],
-                     "covered":housing_terms["included_fee_brl"]} if custom and actual_rent is not None else None)
+            housing=housing_snapshot(alternative_report) if custom else None)
         st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
                    +("Projeção fundamentada: novos preços em EUR/CHF usam o câmbio da alternativa; adoções preservam seu câmbio. Provisões em reais não são convertidas como se fossem cotações." if grounded_simulation else
                      "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente."))

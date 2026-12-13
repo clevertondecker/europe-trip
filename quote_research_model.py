@@ -182,7 +182,10 @@ def comparable_quotes(a:dict,b:dict)->bool:
         except ValueError:
             return False
         return True
-    return a["city_id"]==b["city_id"]
+    # Legacy non-housing records have no structured service identity,
+    # direction or commercial conditions. Same city is not equivalence.
+    # FIN12A A3 may admit only explicitly bound, compatible references.
+    return False
 
 
 def quote_difference(a:dict,b:dict)->Decimal|None:

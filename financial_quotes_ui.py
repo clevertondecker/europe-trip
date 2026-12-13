@@ -63,9 +63,20 @@ def _render_housing(data, plan, finance_live, collection):
     if alternative:
         housing = draft.get("housing")
         if housing is not None:
-            st.metric("Moradia considerada na alternativa", money_brl(housing["rent"]))
-            st.caption(f"{_name(default_city)} · {days} dias · aluguel, sem taxas ou caução. "
-                       "Última simulação calculada; não é cotação.")
+            if housing.get("net_brl") is not None:
+                st.metric("Moradia considerada na alternativa",money_brl(housing["net_brl"]))
+                st.caption(f"{_name(default_city)} · {days} dias · parcelas conhecidas líquidas, caução separada. "
+                           "Última simulação calculada; valores parciais não são cotação.")
+                with st.expander("Composição da última simulação"):
+                    for key,label in (("rent","Aluguel"),("fees","Taxas"),("utilities","Utilidades"),
+                                      ("gross_brl","Despesa bruta conhecida"),("covered","Conciliação (dedução)"),
+                                      ("net_brl","Impacto líquido conhecido"),("deposit_brl","Caução")):
+                        value=housing.get(key)
+                        st.caption(label+": "+(money_brl(value) if value is not None else "Não discriminado/a confirmar"))
+            else:
+                st.metric("Moradia considerada na alternativa", money_brl(housing["rent"]))
+                st.caption(f"{_name(default_city)} · {days} dias · memória legada: apenas aluguel, sem taxas ou caução. "
+                           "Última simulação calculada; não é cotação.")
         else:
             st.caption("Valor da alternativa ainda não calculado.")
     try:

@@ -288,7 +288,8 @@ def render_quotes_details(plan:dict, *, collection_context=None)->None:
                    ". Não é economia confirmada.")
     else:
         st.caption("Nenhuma outra cotação com escopo equivalente. "
-                   "Não comparar períodos, moedas ou tipos de tarifa diferentes.")
+                   "Não comparar períodos, moedas ou tipos de tarifa diferentes. "
+                   "Pesquisas de outros serviços sem vínculo e condições verificáveis permanecem contextuais.")
 
 
 def render_quotes_summary(data:dict,plan:dict,finance_live:bool)->None:
