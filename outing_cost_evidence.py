@@ -162,7 +162,7 @@ def lunch_replacement_reference(report, ref):
         return None
     if "dining" not in report.get("stay_automatic_keys",()):
         return None
-    row=next((r for r in report.get("rows",[]) if r["key"]=="dining"),None)
+    row=next((r for r in (report.get("rows") or ()) if r["key"]=="dining"),None)
     if not row or row.get("decision_origin")!="automatic" or row.get("amount_brl") is None:
         return None
     lunches=[x for x in row.get("provenance",[]) if x["reference_id"].startswith("fin09a:lunch:")]

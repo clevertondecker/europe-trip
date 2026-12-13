@@ -199,6 +199,20 @@ class Fin09BTourismTests(unittest.TestCase):
                             outing_hypothesis_scope("fixture",self.plan,manual))
         self.assertEqual(report["partial_total_brl"],Decimal("103457.34"))
 
+    def test_lunch_context_without_ledger_preserves_legacy_scope(self):
+        from outing_cost_evidence import lunch_replacement_reference
+        from route_budget_model import outing_hypothesis_scope
+        report=self.project(self.plan)
+        ref=report["destination_details"]["basel"]["dining_references"][0]
+        original=outing_hypothesis_scope("fixture",self.plan,report)
+        missing={k:v for k,v in report.items() if k!="rows"}
+        for legacy in (missing,{**report,"rows":None},{**report,"rows":[]}):
+            with self.subTest(rows=legacy.get("rows")):
+                self.assertIsNone(lunch_replacement_reference(legacy,ref))
+                scope=outing_hypothesis_scope("fixture",self.plan,legacy)
+                self.assertEqual(scope,outing_hypothesis_scope("fixture",self.plan,missing))
+                self.assertNotEqual(scope,original)
+
     def test_lunch_hypothesis_explicit_confirmation_and_no_full_meal_addition(self):
         from streamlit.testing.v1 import AppTest
         report=self.project(self.plan)

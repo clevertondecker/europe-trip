@@ -177,7 +177,7 @@ def outing_hypothesis_scope(identity, plan, report):
     if dining_context:
         # Reset the manual additional range if the comparable lunch baseline
         # or the contextual meal alternatives change.
-        dining=next((row for row in report.get("rows",[]) if row["key"]=="dining"),{})
+        dining=next((row for row in (report.get("rows") or ()) if row["key"]=="dining"),{})
         payload.append([dining_context,dining.get("decision_origin"),
                         [p for p in dining.get("provenance",[]) if p["reference_id"].startswith("fin09a:lunch:")]])
     return sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:24]
