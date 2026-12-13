@@ -234,6 +234,12 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
                     component["reason"],category="housing",decision_origin="automatic",
                     coverage=component["coverage"],evidence_kind=component["evidence_kind"],
                     source=component["source"],provenance=component["provenance"])
+    auto_credit=_ledger_cents(result.get("automatic_housing_fee_credit_brl",0))
+    if auto_credit:
+        add("covered_fees","Alocação da provisão histórica de taxas",0,-auto_credit,"Conciliação de planejamento",
+            "Hipótese: alocar a taxa turística à verba histórica identificada; limpeza, serviço e seguro não deduzidos. "
+            "Seguro viagem preservado; validar despesas diversas remanescentes.")
+        pending.append("Taxa turística: alocação de planejamento na provisão histórica, não comprovação de pagamento.")
     # FIN01 deliberately subtracts the explicitly identified portion of
     # existing fees. Keep the inherited aggregate unmodified and show this
     # credit as a separate signed reconciliation, not a second expense.

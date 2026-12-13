@@ -89,10 +89,11 @@ def _housing(plan,window,eur_fx,chf_fx):
         hyp=housing_finance_hypothesis(row,window,eur_fx=eur_fx,chf_fx=chf_fx,
                                        charged_months=months if row["unit"]=="month" else None)
         candidates.append((row,hyp))
-    # FIN08: fill the planning gap without booking or adopting a property.
-    # Exact structured evidence and the original non-finalist path keep precedence.
-    if plan["base_city"] in {"selestat","colmar","mulhouse","strasbourg","metz"} and not any(
-            row["kind"]=="structured" for row,_ in candidates):
+    # Same policy for every catalog base; exact full-window evidence wins.
+    exact=[(row,hyp) for row,hyp in candidates if row["kind"]=="structured"]
+    if exact:
+        candidates=exact
+    else:
         from housing_finance_model import planning_housing_reference
         planning=planning_housing_reference(plan["base_city"],window,rows,evidence,eur_fx=eur_fx,chf_fx=chf_fx)
         if planning is not None:
@@ -116,17 +117,18 @@ def _housing(plan,window,eur_fx,chf_fx):
     if amount(entry["amount_brl"])!=amount(hyp["rent_brl"]):
         raise ValueError("Aluguel e proveniência divergentes")
     rent=_component([entry],"Referência única compatível com janela e cobrança; condições e disponibilidade a confirmar.")
-    # The historical general tax/insurance aggregate is not decomposable.
-    # Preserve even documented fees as contextual pending evidence, not a
-    # second expense or a fabricated deduction.
     from housing_finance_model import FEE_FIELDS
     known_fees={k:row["components"].get(k) for k in FEE_FIELDS if row["components"].get(k) is not None}
-    if set(known_fees)==set(FEE_FIELDS) and all(v==0 for v in known_fees.values()):
-        fees=_na("Sem taxa adicional na decomposição documentada da referência; revalidar 2027.")
+    fee_entries=[_entry(row["id"]+":"+k,row["source_url"],row["checked_at"],currency,k,v,1,fx,
+                      [window["checkin"],window["checkout"]],"Encargo publicado separado do aluguel.")
+                 for k,v in known_fees.items() if v>0]
+    if fee_entries:
+        fees=_component(fee_entries,"Encargos publicados; demais parcelas a validar.",
+                        complete=set(known_fees)==set(FEE_FIELDS) and row["complete_expense"])
+    elif set(known_fees)==set(FEE_FIELDS):
+        fees=_na("Sem taxa adicional na decomposição documentada.")
     else:
-        notes="; ".join(f"{k}: {currency} {v:g}" for k,v in known_fees.items())
-        fees=_unknown("Taxas obrigatórias: atribuição frente à provisão geral não confirmada. "
-                      +("Referências não somadas: "+notes if notes else "Nenhuma taxa completa documentada."))
+        fees=_unknown("Taxas obrigatórias ainda não quantificadas.")
     utilities_included=set(row.get("utilities_included",[]))
     fully_included={"water","electricity","heating","internet"}<=utilities_included
     utility_value=row["components"].get("utilities_total")
@@ -150,47 +152,40 @@ def _housing(plan,window,eur_fx,chf_fx):
 
 
 def _planning_housing_components(planning,window,eur_fx):
+    from housing_finance_model import (planning_housing_band,_SERVICE_URL,_ENERGY_URL,_INSURANCE_URL)
     period=[window["checkin"],window["checkout"]]
+    band=planning_housing_band(planning,window)
+    p=band["scenarios"]["likely"]
     if planning["kind"]=="seasonal":
         r=planning["row"]
-        rent=_component([_entry(r["id"],r["source_url"],r["checked_at"],"EUR","seasonal_stay_rent",
-                                r["rent_eur"],1,eur_fx,period,r["reason"])],
-                        "FIN08 — Referência sazonal individual de 2027, amostra única; hipótese de aluguel, não cotação nem média.")
-        rent["source"]="FIN08 / tarifa sazonal publicada"
-        fees=_unknown(f'Taxas fora do aluguel: limpeza EUR {r["cleaning_eur"]}; tributo hipotético EUR {r["tourist_tax_eur"]}. '
-                      "Não somadas automaticamente: possível sobreposição com provisão geral e encargos desconhecidos.")
-        return rent,fees,_unknown("Contas e internet: inclusão/custo não confirmados."),None
-    group=planning["group"]
-    samples=group["samples"]
-    middle=group["central_samples"]
-    conditions=("Hipótese de cobrança por períodos mensais inteiros, arredondados para cima; não regra contratual."
-                if group["unit"]=="month" else "Hipótese proporcional da tarifa publicada por 30 dias.")
+        middle=[{"id":r["id"],"source_url":r["source_url"],"checked_at":r["checked_at"],
+                  "rent_eur":r["rent_eur"],"conditions":r["reason"]}]
+        label="Tarifa sazonal individual de 2027"
+    else:
+        g=planning["group"]; middle=g["central_samples"]
+        label=("Referência individual" if g["count"]==1 else f'Mediana de {g["count"]} anúncios de mesmo escopo')
+    first=middle[0]
     entries=[_entry(s["id"],s["source_url"],s["checked_at"],"EUR","weighted_stay_rent",
-                    s["rent_eur"],1/len(middle),eur_fx,period,conditions+" "+s["conditions"]) for s in middle]
-    evidence="; ".join(f'{s["name"]}: EUR {s["rent_eur"]} ({s["source_url"]})' for s in samples)
-    label=("Referência individual, amostra única" if len(samples)==1 else
-           f'Mediana de {len(samples)} anúncios de mesmo escopo')
-    rent=_component(entries,f"FIN08 — {label}; não é média de mercado nem cotação. "
-                    f"Faixa de aluguel: EUR {group['min_eur']}–{group['max_eur']}. "
-                    f"{conditions} Fontes: {evidence}. Preço para o casal, condições de trabalho e 2027 a validar.")
-    rent["source"]="FIN08 / DATA47B / FIN02"
-    # Each fee/deposit belongs to an alternative, not to the median as a property.
-    # No automatic fee reconciliation against the indivisible tax provision.
-    def stated(key,sample):
-        value=sample[key]
-        return "desconhecido" if value is None else f"EUR {value:g}"
-    details="; ".join(f'{s["name"]}: limpeza {stated("cleaning_eur",s)}, '
-                      f'caução {stated("deposit_eur",s)}' for s in samples)
-    platform_note=(" MorningCroissant anuncia taxa de serviço do locatário entre EUR 149 e um mês "
-                   "de aluguel, sem valor individual confirmado (https://www.morningcroissant.fr/page/frais-de-service, "
-                   "consulta 12/12/2026)." if group["platform"]=="morningcroissant" else "")
-    fees=_unknown("Limpeza, serviço e tributos não integralmente quantificados; não somar nem deduzir da provisão geral sem conciliação. "
-                  "Cauções reembolsáveis fora da despesa; nenhuma propriedade selecionada. "
-                  +details+"."+platform_note)
-    utilities=(_na("Contas anunciadas incluídas na amostra; consumo excedente e condições ainda a validar.")
-               if len(group["utilities_included"])==4 else
-               _unknown("Contas parcialmente incluídas; custo das demais e internet efetiva a confirmar."))
-    return rent,fees,utilities,None
+                    s["rent_eur"],1/len(middle),eur_fx,period,s["conditions"]) for s in middle]
+    rent=_component(entries,label+"; não cotação. "+band["reason"])
+    rent["source"]="FIN08 / FIN02"
+    fee_entries=[]
+    for k,url in (("cleaning_eur",first["source_url"]),("tax_eur",first["source_url"]),
+                  ("service_eur",_SERVICE_URL),("insurance_eur",_INSURANCE_URL)):
+        if p[k]>0:
+            fee_entries.append(_entry("fin08:"+k,url,"2026-12-12","EUR",k,p[k],1,eur_fx,
+                period,"Premissa de planejamento; "+band["reason"]))
+    fees=_component(fee_entries,"Encargos previstos; limpeza, tributo, serviço e seguro conforme escopo. "+band["reason"])
+    utilities=(_component([_entry("fin08:energy",_ENERGY_URL,"2026-12-12","EUR",
+                "planning_energy",p["utilities_eur"],1,eur_fx,period,band["reason"])],
+                "Provisão de energia/aquecimento; não medição do imóvel.") if p["utilities_eur"]>0
+               else _na("Energia e aquecimento anunciados incluídos; limites e outras contas a verificar."))
+    deposit=None
+    if p["deposit_eur"] is not None:
+        deposit=_component([_entry("fin08:deposit",first["source_url"],first["checked_at"],"EUR",
+            "planning_deposit",p["deposit_eur"],1,eur_fx,period,"Caução de referência, não despesa.")],
+            "Caução de planejamento; confirmar valor e devolução.")
+    return rent,fees,utilities,deposit
 
 
 def _food(plan,scope,eur_fx):

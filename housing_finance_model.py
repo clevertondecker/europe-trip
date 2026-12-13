@@ -1,5 +1,5 @@
 """FIN02 read-only adapters; pricing and booking evidence retain original scope."""
-from datetime import date
+from datetime import date, timedelta
 from hashlib import sha256
 from decimal import Decimal, ROUND_HALF_UP
 from math import isfinite
@@ -621,6 +621,8 @@ def planning_housing_reference(base,window,rows,evidence,*,eur_fx,chf_fx):
     full=[g for g in groups if len(g["utilities_included"])==4]
     seasonal=[r for r in seasonal_housing_context([base],window,eur_fx=eur_fx,chf_fx=chf_fx)
               if r["rent_eur"] is not None]
+    if len(seasonal)==1 and not any(g["count"]>=3 for g in full):
+        return {"kind":"seasonal","row":seasonal[0],"groups":groups}
     if full:
         group=full[0]
     elif len(seasonal)==1:
@@ -634,3 +636,93 @@ def planning_housing_reference(base,window,rows,evidence,*,eur_fx,chf_fx):
     if sum(rank(g)==rank(group) for g in groups)>1:
         return None
     return {"kind":"monthly","group":group,"groups":groups}
+
+
+# Planning references, not supplier quotes. Documented ranges from the source
+# audit are kept here beside the existing FIN02 planning adapter.
+_SERVICE_URL="https://www.morningcroissant.fr/page/frais-de-service"
+_ENERGY_URL="https://www.totalenergies.fr/particuliers/electricite/tout-savoir-electricite/consommation-electricite"
+_ENERGY_HIGH_URL="https://www.lesfurets.com/energie/guide/facture-moyenne-electricite-appartement"
+_INSURANCE_URL="https://www.lesfurets.com/assurance-habitation/contrat/prix"
+
+
+def planning_housing_band(planning,window):
+    """Complementary planning range. One central amount drives FIN07.
+    
+    Existing min/central/max are descriptive, not guaranteed market prices.
+    Small samples keep rent fixed; expense uncertainty comes from documented
+    charges. No new scenario ledger and no implied probability.
+    """
+    from statistics import median
+    D=lambda v:Decimal(str(v))
+    cents=lambda v:v.quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
+    nights=window["nights"]
+    start=date.fromisoformat(window["checkin"])
+    cold=sum((start+timedelta(days=i)).month in (10,11,12,1,2,3) for i in range(nights))
+    # Published 50 m² / two occupants: EUR 485–775 annually, excluding
+    # subscription; second source EUR 1521 including subscription.
+    # Conservative proxy for autumn: 1521 annual profile, with a 50%
+    # uplift on cold nights (explicit stress assumption, not tariff).
+    energy=[D(485)*nights/365,D(775)*(nights+D("0.5")*cold)/365,
+            D(1521)*(nights+D("0.5")*cold)/365]
+    service=[D(0)]*3
+    insurance=[D(0)]*3
+    if planning["kind"]=="seasonal":
+        r=planning["row"]
+        rent=[D(r["rent_eur"])]*3
+        cleaning=[D(r["cleaning_eur"])]*3
+        tax=[D(r["tourist_tax_eur"])]*3
+        deposit=[r["deposit_eur"]]*3
+        if r.get("duration_pricing") and r["base_id"]=="haguenau":
+            # Published supplement EUR40/month Nov–Mar; partial month
+            # billed in full in central/conservative planning.
+            winter={(day.year,day.month) for i in range(nights)
+                    if (day:=start+timedelta(days=i)).month in (11,12,1,2,3)}
+            energy=[D(40)*sum((start+timedelta(days=i)).month in (11,12,1,2,3)
+                              for i in range(nights))/30,D(40)*len(winter),D(40)*len(winter)]
+        count=1
+        note=("Tarifa sazonal individual; aluguel fixo na faixa. Limpeza e tributo anunciados; "
+              "serviço não publicado, seguro e demais condições pendentes. Energia estimada, não medida.")
+    else:
+        g=planning["group"]
+        samples=g["samples"]; count=len(samples)
+        center=D(g["central_eur"])
+        ordered=[D(s["rent_eur"]) for s in samples]
+        # Interior observed values when there are enough alternatives.
+        rent=[ordered[count//4],center,ordered[(3*count-1)//4]] if count>=4 else [center]*3
+        rent=[min(rent[0],center),center,max(rent[2],center)]
+        known=[D(s["cleaning_eur"]) for s in samples if s["cleaning_eur"] is not None]
+        # Existing PAP and MorningCroissant observations EUR45–150;
+        # when incomplete, use them as explicitly cross-property proxies.
+        if len(known)<count:
+            known.extend([D(45),D(150)])
+        cleaning=[min(known),D(median(known)),max(known)]
+        if g["platform"]=="morningcroissant":
+            periods=D(g["billing_months"]) if g["billing_months"] else D(nights)/30
+            caps=[max(D(149),v/periods) for v in rent]
+            service=[D(149),(D(149)+caps[1])/2,caps[2]]
+        # Tourist tax depends on the legal contract; economy assumes exempt,
+        # central/upper use actual PAP observations 1.85/3 per adult/night.
+        tax=[D(0),D("1.85")*2*nights,D(3)*2*nights]
+        insurance=[D(0),D(139),D(139)]  # published annual furnished tenant mean; no prorata assumed
+        if {"electricity","heating"}<=set(g["utilities_included"]):
+            energy=[D(0)]*3
+        known_deposits=[D(s["deposit_eur"]) for s in samples if s["deposit_eur"] is not None]
+        deposit=([min(known_deposits),D(median(known_deposits)),max(known_deposits)]
+                 if known_deposits else [None]*3)
+        note=("Aluguel temporário; cobrança por períodos inteiros ou 30 noites conforme modalidade. "
+              "Serviço, tributo e seguro são premissas contratuais, não preços confirmados. "
+              "Limpeza ausente usa proxy de anúncios; energia usa perfis anuais com estresse de outono. "
+              "Água, internet, limites e demais encargos não comprovados continuam pendentes.")
+    values={}
+    for i,key in enumerate(("economy","likely","conservative")):
+        fees=cents(cleaning[i]+tax[i]+service[i]+insurance[i])
+        utilities=cents(energy[i])
+        values[key]={"rent_eur":cents(rent[i]),"cleaning_eur":cents(cleaning[i]),
+                     "tax_eur":cents(tax[i]),"service_eur":cents(service[i]),
+                     "insurance_eur":cents(insurance[i]),"fees_eur":fees,
+                     "utilities_eur":utilities,"expense_eur":cents(rent[i])+fees+utilities,
+                     "deposit_eur":None if deposit[i] is None else cents(D(deposit[i]))}
+    return {"scenarios":values,"count":count,"confidence":"low" if count<3 else "limited",
+            "reason":note,"sources":[_SERVICE_URL,_ENERGY_URL,_ENERGY_HIGH_URL,_INSURANCE_URL],
+            "confirmed":False}

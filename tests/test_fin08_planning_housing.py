@@ -49,8 +49,8 @@ class Fin08PlanningTests(unittest.TestCase):
                 self.assertEqual(estimate["components"]["rent"]["amount_brl"],rent)
                 self.assertEqual(estimate["components"]["rent"]["evidence_kind"],"estimate")
                 self.assertEqual(estimate["components"]["rent"]["coverage"],"partial")
-                self.assertIsNone(estimate["components"]["housing_fees"]["amount_brl"])
-                self.assertIsNone(estimate["deposit"])
+                self.assertGreater(estimate["components"]["housing_fees"]["amount_brl"],0)
+                self.assertEqual(estimate["components"]["housing_fees"]["coverage"],"partial")
 
     def test_seasonal_rent_enters_canonical_ledger_once(self):
         p=self.plan("selestat")
@@ -63,8 +63,9 @@ class Fin08PlanningTests(unittest.TestCase):
         self.assertEqual(rows["rent"]["amount_brl"],Decimal("19404.00"))
         self.assertEqual(rows["rent"]["coverage"],"partial")
         self.assertEqual(rows["rent"]["evidence_kind"],"estimate")
-        self.assertIsNone(rows["housing_fees"]["amount_brl"])
-        self.assertIsNone(report["deposit_brl"])
+        self.assertEqual(rows["housing_fees"]["amount_brl"],Decimal("962.64"))
+        self.assertEqual(report["deposit_brl"],Decimal("630.00"))
+        self.assertEqual(rows["covered_fees"]["amount_brl"],Decimal("-679.14"))
         self.assertEqual(sum(r["amount_brl"] for r in report["rows"] if r["amount_brl"] is not None),report["partial_total_brl"])
         self.assertEqual(grounded_itinerary_projection(data,False,p,eur_fx=6.3,target=100000)["partial_total_brl"],report["partial_total_brl"])
         self.assertEqual(p,before)
@@ -73,14 +74,34 @@ class Fin08PlanningTests(unittest.TestCase):
               "planned_rent":str(rows["rent"]["amount_brl"]),"historical_subtotal":str(legacy["partial_total_brl"]),
               "grounded_subtotal":str(report["partial_total_brl"])})
 
-    def test_monthly_fee_context_not_added_as_expense(self):
+    def test_monthly_fee_and_cash_context(self):
         estimate=researched_stay_estimate(self.plan("colmar"),6.3,7.1)
         fees=estimate["components"]["housing_fees"]
-        self.assertIsNone(fees["amount_brl"])
-        self.assertIn("limpeza EUR 150",fees["reason"])
-        self.assertIn("caução EUR 1900",fees["reason"])
-        self.assertIn("EUR 149",fees["reason"])
-        self.assertIsNone(estimate["deposit"])
+        self.assertGreater(fees["amount_brl"],0)
+        self.assertEqual(fees["coverage"],"partial")
+        self.assertEqual(estimate["deposit"]["amount_brl"],11970)
+        self.assertGreater(estimate["components"]["utilities"]["amount_brl"],0)
+
+    def test_generic_policy_for_existing_smaller_base(self):
+        estimate=researched_stay_estimate(self.plan("haguenau"),6.3,7.1)
+        self.assertNotIn("rent",estimate["historical_fallback"])
+        self.assertGreater(estimate["components"]["rent"]["amount_brl"],0)
+        self.assertGreater(estimate["components"]["housing_fees"]["amount_brl"],0)
+
+    def test_planning_band_is_not_a_ledger(self):
+        from housing_finance_model import planning_housing_band,planning_housing_reference
+        w=housing_window(self.plan("colmar"))
+        research=load_research(include_candidates=True)
+        evidence=project_housing_evidence(research=research)
+        rows=housing_finance_options(w,research,evidence,load_rec06())
+        p=planning_housing_reference("colmar",w,rows,evidence,eur_fx=6.3,chf_fx=7.1)
+        band=planning_housing_band(p,w)
+        scenarios=band["scenarios"]
+        self.assertLessEqual(scenarios["economy"]["expense_eur"],scenarios["likely"]["expense_eur"])
+        self.assertLessEqual(scenarios["likely"]["expense_eur"],scenarios["conservative"]["expense_eur"])
+        for s in scenarios.values():
+            self.assertEqual(s["expense_eur"],s["rent_eur"]+s["fees_eur"]+s["utilities_eur"])
+        self.assertFalse(band["confirmed"])
 
     def test_fin08_planning_reprices_and_preserves_manual(self):
         p=self.plan("selestat")

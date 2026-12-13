@@ -171,8 +171,8 @@ def normalize_stay_estimate(estimate):
     # Explicit simulation inputs may replace individual routine components.
     # Housing remains atomic for rent, utilities and charges.
     normalized={key:normalize_estimate_component(item) for key,item in components.items()}
-    if normalized.get("housing_fees",{}).get("amount_brl") is not None:
-        raise ValueError("Taxas automáticas exigem atribuição sem sobreposição")
+    if normalized.get("housing_fees",{}).get("amount_brl") is not None and normalized.get("rent",{}).get("amount_brl") is None:
+        raise ValueError("Taxas automáticas exigem aluguel de escopo conhecido")
     if normalized.get("utilities",{}).get("amount_brl") is not None and normalized.get("rent",{}).get("amount_brl") is None:
         raise ValueError("Contas adicionais exigem aluguel de escopo conhecido")
     fallback=estimate.get("historical_fallback",[])
@@ -346,10 +346,7 @@ def scenario_total(scenario: dict, budget: dict, *,
             # Numeric zero is internal to the existing total only; the ledger
             # preserves unknown as null and never exposes zero as a price.
             new_items[key]=component["amount_brl"] if component["amount_brl"] is not None else 0.
-        # Mandatory charges are not added without scope separation from the
-        # historical insurance/tax aggregate. Explicit adopted fees stay legacy.
-        if stay_estimate["components"].get("housing_fees",{}).get("amount_brl") is not None:
-            raise ValueError("Taxas automáticas quantificadas exigem reconciliação explícita")
+        # Automatic fees and the tax provision are reconciled below.
     # A negative delta is valid only if the *resulting* expense remains valid.
     if any(not isfinite(float(v)) or float(v)<0 for v in new_items.values()):
         raise ValueError("A economia excede a despesa desta categoria")
@@ -357,7 +354,14 @@ def scenario_total(scenario: dict, budget: dict, *,
     original_reserve = scenario["emergency_reserve_brl"]
     reserve = original_reserve if reserve_override_brl is None else reserve_override_brl
     automatic_utilities=(stay_estimate or {}).get("components",{}).get("utilities",{}).get("amount_brl") or 0.
-    fee_delta=housing_fee_brl-included_housing_fee_brl+automatic_utilities
+    auto_fee_component=(stay_estimate or {}).get("components",{}).get("housing_fees",{})
+    automatic_fees=auto_fee_component.get("amount_brl") or 0.
+    # Only the tourism tax portion may consume the historical tax allowance;
+    # do not treat cleaning, platform or insurance as already paid.
+    auto_tax=sum(float(p["amount_brl"]) for p in auto_fee_component.get("provenance",[])
+                 if p.get("unit") in ("tax_eur","mandatory_taxes"))
+    automatic_fee_credit=min(automatic_fees,auto_tax,tax_provision or 0.)
+    fee_delta=housing_fee_brl-included_housing_fee_brl+automatic_utilities+automatic_fees-automatic_fee_credit
     italy_amount = italy_override_brl
     italy_fallback = False
     italy_margin=Decimal(0)
@@ -400,6 +404,7 @@ def scenario_total(scenario: dict, budget: dict, *,
         "reserve_delta_brl": round(reserve-original_reserve,2),
         "housing_fee_delta_brl": round(fee_delta,2),
         "housing_fee_brl": round(housing_fee_brl,2),
+        "automatic_housing_fee_credit_brl":round(automatic_fee_credit,2),
         "included_housing_fee_brl": round(included_housing_fee_brl,2),
         "lodging_nights": lodging_nights,
         "fx_repriced": reprice_euro_components and reference_fx is not None,
