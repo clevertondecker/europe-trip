@@ -1,5 +1,5 @@
 """UX141: read-only presentation of the already reconciled Italian group."""
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from formatting import html_safe, eur
 import streamlit as st
 from data_model import money_brl
@@ -105,6 +105,8 @@ def lodging_city_view(item, report, housing):
         return None
     offers = {o["id"]: (p, o) for p in housing["properties"] for o in p["offers"]}
     cities = {}
+    def cents(value):
+        return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     try:
         for entry in entries:
             if entry.get("unit") != "couple_night" or entry.get("currency") != "EUR":
@@ -115,7 +117,8 @@ def lodging_city_view(item, report, housing):
             fx = Decimal(str(entry["fx"]))
             value = money_delta(entry["amount_brl"])
             if (not nights.is_finite() or nights <= 0 or nights != nights.to_integral_value()
-                    or daily < 0 or fx <= 0 or value != money_delta(daily * nights * fx)):
+                    or not daily.is_finite() or not fx.is_finite()
+                    or daily < 0 or fx <= 0 or value != cents(daily * nights * fx)):
                 return None
             city = cities.setdefault(prop["city"], {"city": prop["city"], "nights": 0,
                 "value": ZERO, "low": ZERO, "high": ZERO, "segments": [], "complete": True})
@@ -132,8 +135,8 @@ def lodging_city_view(item, report, housing):
                     return None
                 # Same reference scenarios as the existing planning envelope,
                 # excluding taxes (which belong to their own ledger row).
-                city["low"] += money_delta(lo * nights * fx)
-                city["high"] += money_delta(hi * nights * fx)
+                city["low"] += cents(lo * nights * fx)
+                city["high"] += cents(hi * nights * fx)
             else:
                 city["complete"] = False
             city["segments"].append(segment)
