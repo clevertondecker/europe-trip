@@ -243,6 +243,9 @@ def render_financial_quotes(data, plan, finance_live):
     if simulation_draft(st.session_state,plan):
         resume.button("Voltar à simulação em andamento",key="fin05d_resume_simulation",
                       on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
+    else:
+        resume.button("Voltar a Simulações",key="ux145_return_consultation",on_click=select_public_task,
+                      args=(st.session_state,"Orçamento","Simulações"))
     public, private, italy = st.tabs(["Moradia · referências", "Minhas cotações", "Lua de mel · referências"])
     with italy:
         from financial_adoption_model import decisions
