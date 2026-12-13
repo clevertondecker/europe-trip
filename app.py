@@ -1475,7 +1475,7 @@ elif page == "Orçamento":
             if not custom and kind=="housing":
                 st.session_state["ux145_housing_consult_official"]=True
         financial_audit=st.expander("Detalhes financeiros e auditoria",expanded=visual_focus=="outings")
-        comparison_audit=financial_audit.container()
+        comparison_audit=financial_audit.container(key="ux145_comparison_audit")
         route_details_slot=financial_audit.container(key="fin04b_route_details")
         historical_details=financial_audit.expander("Referência histórica e conciliação")
         planned_days = active_plan()["total_days"] - active_plan()["italy_days"]
@@ -1727,6 +1727,8 @@ elif page == "Orçamento":
             if st.checkbox("Personalizar reserva de emergência",key="fin01_reserve_override",disabled=not custom) and custom:
                 reserve_override=st.number_input("Reserva de emergência (R$)",min_value=0.,max_value=100000.,
                     value=float(scenario["emergency_reserve_brl"]),step=500.,key="fin01_reserve")
+        catalog_eur_fx=fx if custom and fx_override else REFERENCE_EUR_BRL
+        catalog_chf_fx=chf_fx if custom and fx_override else REFERENCE_CHF_BRL
         stay_context.caption(f'{selected_city} · {window["checkin"]} a {window["checkout"]} · '
                              f'{window["nights"]} noites · dois adultos')
         if not custom or inherited_housing is not None:
@@ -1734,7 +1736,7 @@ elif page == "Orçamento":
                 st.session_state["ux145_housing_consult_"+("alternative" if custom else "official")]=True
             from housing_finance_ui import render_housing_consultation
             with stay_context:
-                render_housing_consultation(active_plan(),selected_base_id,window,fx,chf_fx,custom=custom)
+                render_housing_consultation(active_plan(),selected_base_id,window,catalog_eur_fx,catalog_chf_fx,custom=custom)
         with housing_section:
             st.caption("A ausência de aluguel pesquisado não significa custo zero.")
             st.caption("O aluguel da cidade é um valor de referência editorial de 2026, NÃO uma oferta para 2027. "
@@ -1766,6 +1768,7 @@ elif page == "Orçamento":
             adopted_housing=inherited_housing if inherited_housing is not None else render_housing_evidence(active_plan(),selected_base_id,window,fx,chf_fx,
                 french["reference_tax_provision_brl"],disabled=not custom, rent_reference=rent_reference, scenario_id=scenario_id,
                 focus_housing=visual_focus=="housing",
+                catalog_fx=(catalog_eur_fx,catalog_chf_fx),
                 allow_current_adoption=custom and selected_base_id==active_plan()["base_city"]
                 and stay==planned_days and simulated_italy_days==active_plan()["italy_days"]
                 and scenario_id==active_plan()["budget_scenario"])
@@ -2098,8 +2101,7 @@ elif page == "Orçamento":
                                 composition=route_composition if custom else None,
                                 manual_outing_delta=excursions_delta if custom else 0,
                                 catalog_excess=catalog_extra if custom else 0,
-                                eur_fx=fx if custom and fx_override else REFERENCE_EUR_BRL,
-                                chf_fx=chf_fx if custom and fx_override else REFERENCE_CHF_BRL,
+                                eur_fx=catalog_eur_fx,chf_fx=catalog_chf_fx,
                                 target=target if custom else None, details_container=route_details_slot,
                                 summary_in_comparison=custom,use_adopted_fares=reuse_adopted,grounded=grounded_simulation,
                                 open_simulation_outings=visual_focus=="outings")
