@@ -59,13 +59,14 @@ def _billing_months(window):
     return None
 
 
-def _housing(plan,window,eur_fx,chf_fx):
-    from base_research_expanded_model import load_research
-    from data26a_housing_evidence_model import project_housing_evidence
-    from rec06_base_research_model import load_rec06
-    research=load_research(include_candidates=True)
-    evidence=project_housing_evidence(research=research)
-    rows=housing_finance_options(window,research,evidence,load_rec06())
+def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None):
+    if rows is None or evidence is None:
+        from base_research_expanded_model import load_research
+        from data26a_housing_evidence_model import project_housing_evidence
+        from rec06_base_research_model import load_rec06
+        research=load_research(include_candidates=True)
+        evidence=project_housing_evidence(research=research)
+        rows=housing_finance_options(window,research,evidence,load_rec06())
     # REC06 must correspond to a qualified whole-unit DATA47 identity, as in
     # REC08 scenario_housing_options; maintain the original alias precedence.
     qualified={listing_key(r["source_url"]) for r in monthly_finance_rows(
@@ -179,7 +180,9 @@ def _planning_housing_components(planning,window,eur_fx):
     utilities=(_component([_entry("fin08:energy",_ENERGY_URL,"2026-12-12","EUR",
                 "planning_energy",p["utilities_eur"],1,eur_fx,period,band["reason"])],
                 "Provisão de energia/aquecimento; não medição do imóvel.") if p["utilities_eur"]>0
-               else _na("Energia e aquecimento anunciados incluídos; limites e outras contas a verificar."))
+               else _na("Contas anunciadas incluídas; limites a verificar.")
+               if planning["kind"]=="monthly" and len(planning["group"]["utilities_included"])==4
+               else _unknown("Energia adicional não quantificada; confirmar inclusão e demais contas."))
     deposit=None
     if p["deposit_eur"] is not None:
         deposit=_component([_entry("fin08:deposit",first["source_url"],first["checked_at"],"EUR",

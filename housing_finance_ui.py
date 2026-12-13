@@ -89,7 +89,28 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
         scope=set(compare)|{base_id}
         from housing_finance_model import seasonal_housing_context, planning_housing_groups
         from data26a_housing_evidence_model import project_housing_evidence
-        groups=planning_housing_groups(scope,window,rows,project_housing_evidence(research=research))
+        from fin08_base_tradeoff_model import _rent_context
+        evidence=project_housing_evidence(research=research)
+        summary=[]
+        for city in sorted(scope):
+            ref=_rent_context(city,window,rows,evidence,eur_fx,chf_fx)
+            if not ref:
+                summary.append({"Cidade":names[city],"Provável":"A pesquisar","Confiança":"Sem referência qualificada"})
+                continue
+            band=ref["band_brl"] or {}
+            def money(v):
+                return money_brl(v) if v is not None else "A pesquisar"
+            summary.append({"Cidade":names[city],"Econômica":money(band.get("economy")),
+                            "Provável":money(ref["expense_brl"]),"Conservadora":money(band.get("conservative")),
+                            "Caução conservadora (fora da despesa)":money(ref["conservative_deposit_brl"]),
+                            "Confiança":ref["basis"]})
+        if summary:
+            st.markdown("**Quanto reservar para hospedagem?**")
+            st.caption("Referência pública automática, sem hipóteses manuais. O provável usa o mesmo produtor do orçamento; "
+                       "econômica e conservadora são alternativas de planejamento, não despesas adicionais. "
+                       "Valores brutos de moradia antes da alocação da taxa turística histórica. Encargos não comprovados ainda podem variar.")
+            st.dataframe(summary,hide_index=True,width="stretch")
+        groups=planning_housing_groups(scope,window,rows,evidence)
         if groups:
             st.markdown("**Faixas de aluguel — amostras comparáveis**")
             st.caption("Somente aluguel/encargos anunciados, sem taxas adicionais ou caução. "

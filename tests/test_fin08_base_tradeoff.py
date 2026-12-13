@@ -49,6 +49,14 @@ class TradeoffTests(unittest.TestCase):
         self.assertEqual(result["nights"],49)
         self.assertEqual(result["cities"]["haguenau"]["rent"]["amount_eur"],Decimal("1435.00"))
         self.assertEqual(result["cities"]["selestat"]["rent"]["amount_eur"],Decimal("3080.00"))
+        from stay_financial_projection import researched_stay_estimate
+        for base in ("selestat","haguenau","colmar","strasbourg"):
+            rent=result["cities"][base]["rent"]
+            estimate=researched_stay_estimate({**plan,"base_city":base},6.3,7.1)
+            components=estimate["components"]
+            expected=sum((Decimal(str(components[k]["amount_brl"])) for k in ("rent","housing_fees","utilities")
+                          if components[k]["amount_brl"] is not None),Decimal(0))
+            self.assertEqual(rent["expense_brl"],expected)
         self.assertTrue(all(p["winner"] is None and p["net_savings_brl"] is None for p in result["pairs"]))
         self.assertTrue(all(set(p["shared_destination_ids"])|set(p["omitted_destination_ids"])==set(result["destination_ids"])
                             for p in result["pairs"]))

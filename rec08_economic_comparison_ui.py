@@ -319,9 +319,13 @@ def render_rent_transport_tradeoff(projection,names):
     city_names={k:r["name"] for k,r in projection["cities"].items()}
     st.markdown("**Moradia versus deslocamentos · mesma cesta de passeios**")
     st.caption(f'{report["nights"]} noites · casal · câmbio de referência R$ {report["eur_fx"]:.2f}/€. '
-               "Aluguel indicativo, sem equivalência de imóveis nem taxas completas. Tarifas de ida e volta históricas, "
+               "Moradia provável (aluguel e encargos previstos), sem equivalência de imóveis nem custos confirmados. Tarifas de ida e volta históricas, "
                "sem confirmação de 2027. Não altera a simulação ou o roteiro.")
     st.dataframe([{"Base":city_names[base],"Aluguel de referência":money(r["rent"]["amount_brl"]) if r["rent"] else "A pesquisar",
+                   "Moradia provável":money(r["rent"].get("expense_brl")) if r["rent"] else "A pesquisar",
+                   "Econômica":money((r["rent"].get("band_brl") or {}).get("economy")) if r["rent"] else "A pesquisar",
+                   "Conservadora":money((r["rent"].get("band_brl") or {}).get("conservative")) if r["rent"] else "A pesquisar",
+                   "Caução conservadora":money(r["rent"].get("conservative_deposit_brl")) if r["rent"] else "A pesquisar",
                    "Evidência":r["rent"]["basis"] if r["rent"] else "Sem referência qualificada",
                    "Contas incluídas":r["rent"]["utilities_scope"] if r["rent"] else "A pesquisar",
                    "Destinos com ida e volta":len(r["paired_destinations"]),
@@ -334,12 +338,12 @@ def render_rent_transport_tradeoff(projection,names):
             st.markdown(f'**{city_names[a]} × {city_names[b]}**')
             lower=pair["lower_rent_base"]
             if lower:
-                st.caption(f'{city_names[lower]} tem aluguel indicativo menor. '
+                st.caption(f'{city_names[lower]} tem moradia indicativa menor. '
                            f'Diferença: {money(pair["break_even_extra_transport_brl"])}. '
-                           "Esse é o limite teórico de gasto extra em transporte antes de anular a diferença de aluguel, "
+                           "Esse é o limite teórico de gasto extra em transporte antes de anular a diferença de moradia, "
                            "não economia líquida.")
             elif pair["rent_difference_brl"] is not None:
-                st.caption("Referências de aluguel com mesmo valor; não significa equivalência de conforto.")
+                st.caption("Referências de moradia com mesmo valor; não significa equivalência de conforto.")
             else:
                 st.caption("Sem referência de aluguel para uma das bases; ponto de equilíbrio indisponível.")
             st.caption("Destinos comuns com ida e volta: "+
@@ -350,9 +354,9 @@ def render_rent_transport_tradeoff(projection,names):
                 st.write(f'Diferença indicativa de transporte ({city_names[a]} menos {city_names[b]}): '
                          +interval(pair["common_transport_difference_brl"]))
             if pair["partial_difference_brl"] is not None:
-                st.caption("Diferença parcial aluguel + destinos comuns (A menos B): "+
+                st.caption("Diferença parcial moradia + destinos comuns (A menos B): "+
                            interval(pair["partial_difference_brl"])+
-                           ". Não inclui taxas, pernoites, última milha, trajetos pendentes ou diferenças de conforto.")
+                           ". Não inclui encargos ainda desconhecidos, pernoites, última milha, trajetos pendentes ou diferenças de conforto.")
     st.caption("Não há vencedor nem economia líquida certificada. Confira frequência, horários de retorno e tempo de viagem na comparação logística existente.")
 
 
