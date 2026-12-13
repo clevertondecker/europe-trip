@@ -1855,6 +1855,51 @@
           }
         }
       ]
+    },
+    {
+      "id": "medea_naples",
+      "city": "naples",
+      "name": "B&B Medea",
+      "region": "Via San Giovanni Maggiore Pignatelli 48, centro histórico",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://bebmedea.com/",
+      "checked_at": "2026-12-12",
+      "features": [
+        "banheiro privativo",
+        "ar-condicionado",
+        "Wi-Fi anunciado",
+        "café incluído"
+      ],
+      "notes": "Tabela 2027/2028, quarto duplo. Preço inferior condicionado a desconto direto e confirmação. Operador anuncia IVA e taxa turística incluídos; não adicionar novamente. Sem cotação ou seleção automática.",
+      "extra_sources": [],
+      "offers": [
+        {
+          "id": "medea_naples_double",
+          "room": "Camera matrimoniale",
+          "nightly_eur_min": 95,
+          "nightly_eur_max": 136,
+          "status": "published_2027_season",
+          "evidence_kind": "indicative_tariff_table",
+          "period": "Setembro e outubro de 2027; desconto direto condicionado",
+          "period_start": "2027-09-01",
+          "period_end": "2027-10-31",
+          "breakfast": "included",
+          "conditions": "EUR 136 nominal, EUR 95 com desconto direto anunciado; café, IVA e taxa turística anunciados incluídos. Confirmar demais taxas, disponibilidade e preço do período.",
+          "tax": null,
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
+        }
+      ]
     }
   ],
   "food_evidence": [

@@ -87,6 +87,19 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                                format_func=lambda x:names[x],key=ns+"compare",
                                placeholder="Selecione as cidades para comparar")
         scope=set(compare)|{base_id}
+        from housing_finance_model import seasonal_housing_context
+        seasonal = seasonal_housing_context(scope, window, eur_fx=eur_fx, chf_fx=chf_fx)
+        if seasonal:
+            st.markdown("**Tarifas sazonais publicadas — cenário ilustrativo**")
+            st.caption("Subtotal hipotético para a janela, não cotação nem adoção. "
+                       "Cauções fora da despesa; taxas e condições incompletas. Não somar ao orçamento.")
+            st.dataframe([{"Cidade": names[r["base_id"]], "Imóvel": r["name"],
+                           "Tarifas publicadas": r["tariffs"],
+                           "Subtotal parcial (EUR)": str(r["partial_expense_eur"]) if r["partial_expense_eur"] is not None else "Pendente",
+                           "Subtotal parcial (R$)": money_brl(r["partial_expense_brl"]) if r["partial_expense_brl"] is not None else "Pendente",
+                           "Caução (EUR)": str(r["deposit_eur"]) if r["deposit_eur"] is not None else "Desconhecida",
+                           "Condições": r["reason"], "Fonte": r["source_url"], "Consulta": r["checked_at"]}
+                          for r in seasonal], hide_index=True, width="stretch")
         visible=[x for x in rows if x["base_id"] in scope]
         if not visible:
             st.session_state.pop(ACTIVE,None)

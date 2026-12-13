@@ -440,3 +440,57 @@ def housing_reconciliation_limit(hypothesis, tax_provision_brl):
     if tax_provision_brl is None:
         return 0.
     return max(0.,min(float(tax_provision_brl),hypothesis["reconcilable_fee_brl"]))
+
+
+# FIN08: published seasonal tariff context; never an adoptable FIN02 offer.
+# End dates are exclusive (the following band begins on the same day).
+_SEASONAL_TARIFFS = (
+    ("selestat", "PAP 208002658", "https://www.papvacances.fr/annonce/location-gite-selestat-67600-r208002658",
+     (("2027-08-28", "2027-11-28", 440, 125, 3),), 45, "1.10", 100,
+     "Aquecimento, serviço, limite do tributo e permanência contínua a confirmar."),
+    ("colmar", "PAP 208701124", "https://www.papvacances.fr/annonce/location-gite-colmar-68000-r208701124",
+     (("2027-07-03", "2027-09-25", 700, 100, 7),
+      ("2027-09-25", "2027-11-20", 490, 80, 3)), 0, "1.85", None,
+     "Limpeza anunciada incluída; caução, aquecimento, serviço, limite do tributo e permanência a confirmar."),
+)
+
+
+def seasonal_housing_context(base_ids, window, *, eur_fx, chf_fx):
+    """Read-only illustration of a published tariff, not a quote or ledger input.
+
+    Whole weeks plus residual nights is an explicit billing assumption. Do not
+    extrapolate outside a single documented band, infer long-stay discounts,
+    or treat a tax with unknown cap as a confirmed amount.
+    """
+    start, end = (date.fromisoformat(window[k]) for k in ("checkin", "checkout"))
+    nights = (end-start).days
+    if (type(window["nights"]) is not int or nights != window["nights"]
+            or not 1 <= nights <= 100 or window.get("travelers") != 2):
+        raise ValueError("Janela sazonal incompatível")
+    rows = []
+    for base, name, url, bands, cleaning, tax, deposit, limits in _SEASONAL_TARIFFS:
+        if base not in base_ids:
+            continue
+        matching = [b for b in bands if date.fromisoformat(b[0]) <= start
+                    and end <= date.fromisoformat(b[1]) and nights >= b[4]]
+        rent = tourist = subtotal = None
+        reason = "Janela fora de uma única faixa publicada ou mínimo não atendido; não extrapolar."
+        if len(matching) == 1:
+            _, _, weekly, nightly, _ = matching[0]
+            weeks, remainder = divmod(nights, 7)
+            rent = Decimal(weeks * weekly + remainder * nightly)
+            tourist = Decimal(tax) * 2 * nights
+            subtotal = rent + Decimal(cleaning) + tourist
+            reason = ("Hipótese: semanas completas + noites restantes à tarifa diária; "
+                      "tributo anunciado para todas as noites, sem confirmação de limite.")
+        rows.append({"base_id": base, "name": name, "source_url": url,
+                     "checked_at": "2026-12-12", "nights": nights,
+                     "tariffs": "; ".join(f"{a} a {b} (saída): EUR {w}/semana, {n}/noite, mínimo {m} noites"
+                                          for a,b,w,n,m in bands),
+                     "rent_eur": rent, "cleaning_eur": cleaning, "tourist_tax_eur": tourist,
+                     "partial_expense_eur": subtotal,
+                     "partial_expense_brl": _brl(float(subtotal), "EUR", eur_fx, chf_fx) if subtotal is not None else None,
+                     "deposit_eur": deposit, "reason": reason + " " + limits,
+                     "confirmed_total_eur": None, "availability_confirmed": False,
+                     "adoptable": False})
+    return rows
