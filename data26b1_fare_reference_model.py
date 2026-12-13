@@ -225,6 +225,49 @@ def validate_published_directional_tariffs(rows, checked):
         seen.add(key)
 
 
+def validate_observed_regular_directions(rows, checked):
+    """FIN11A: dated regular offers, separate products, not annual tariffs."""
+    fields={"origin_id","destination_id","origin_station","destination_station",
+            "travel_date","source_url","products","amount_minor","currency",
+            "passengers","direction","fare_class","discount_eligibility",
+            "researched_at","operator","offer","through_ticket","evidence_note"}
+    stations={"colmar":"Colmar","interlaken":"Interlaken Ost"}
+    seen=set()
+    for r in rows:
+        if not isinstance(r,dict) or set(r)!=fields:
+            raise ValueError("Campos da observação FIN11A inválidos")
+        origin,dest=pair(r)
+        key=(origin,dest,r["travel_date"],r["researched_at"])
+        if (origin==dest or set((origin,dest))!=set(stations) or key in seen
+                or r["origin_station"]!=stations[origin] or r["destination_station"]!=stations[dest]
+                or r["operator"]!="SBB" or r["offer"]!="regular" or r["through_ticket"] is not False
+                or r["currency"]!="CHF" or type(r["amount_minor"]) is not int or r["amount_minor"]<=0
+                or type(r["passengers"]) is not int or r["passengers"]!=1
+                or r["direction"]!="oneway" or r["fare_class"]!="second"
+                or r["discount_eligibility"]!="none"
+                or _day(r["researched_at"])>min(checked,_day(r["travel_date"]))
+                or not official_source(r["source_url"]) or urlsplit(r["source_url"]).hostname!="www.sbb.ch"
+                or not isinstance(r["evidence_note"],str) or not r["evidence_note"].strip()):
+            raise ValueError("Observação FIN11A incompatível")
+        from urllib.parse import parse_qs
+        query=parse_qs(urlsplit(r["source_url"]).query)
+        source_day="day" if origin=="colmar" else "retDay"
+        if query.get(source_day)!=[r["travel_date"]]:
+            raise ValueError("Data da consulta FIN11A incompatível")
+        products=r["products"]
+        if not isinstance(products,list) or len(products)!=2:
+            raise ValueError("Produtos da observação FIN11A inválidos")
+        for leg,(a,b) in zip(products,((origin,"basel"),("basel",dest))):
+            if (not isinstance(leg,dict) or set(leg)!={"origin_id","destination_id","amount_minor","label"}
+                    or (leg["origin_id"],leg["destination_id"])!=(a,b)
+                    or type(leg["amount_minor"]) is not int or leg["amount_minor"]<=0
+                    or leg["label"]!=("Tarif Normal" if "colmar" in (a,b) else "Regular offer International")):
+                raise ValueError("Trecho da observação FIN11A inválido")
+        if sum(p["amount_minor"] for p in products)!=r["amount_minor"]:
+            raise ValueError("Preço FIN11A não reconciliado")
+        seen.add(key)
+
+
 def validate_fare_references(data):
     if type(data["schema_version"]) is not int or data["schema_version"] != 2:
         raise ValueError("Versão inválida")
@@ -302,6 +345,7 @@ def validate_fare_references(data):
     _validate_return_references(data.get("return_references", []), checked)
     _validate_additional_directions(data.get("additional_directional_references", []), checked)
     validate_published_directional_tariffs(data.get("published_directional_tariffs", []), checked)
+    validate_observed_regular_directions(data.get("observed_regular_directions", []), checked)
     _validate_regional_products(data.get("regional_products", []), checked)
     return data
 

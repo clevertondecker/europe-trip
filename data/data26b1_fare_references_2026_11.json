@@ -3645,5 +3645,73 @@
       "operator": "Jungfrau Railways",
       "tax_included": true
     }
+  ],
+  "observed_regular_directions": [
+    {
+      "origin_id": "colmar",
+      "destination_id": "interlaken",
+      "origin_station": "Colmar",
+      "destination_station": "Interlaken Ost",
+      "travel_date": "2027-01-16",
+      "source_url": "https://www.sbb.ch/en?stops=Colmar_I8718201~Interlaken+Ost_I8507492&day=2027-01-16&time=08_00&moment=dep&reduction=none",
+      "products": [
+        {
+          "origin_id": "colmar",
+          "destination_id": "basel",
+          "amount_minor": 1700,
+          "label": "Tarif Normal"
+        },
+        {
+          "origin_id": "basel",
+          "destination_id": "interlaken",
+          "amount_minor": 6200,
+          "label": "Regular offer International"
+        }
+      ],
+      "amount_minor": 7900,
+      "currency": "CHF",
+      "passengers": 1,
+      "direction": "oneway",
+      "fare_class": "second",
+      "discount_eligibility": "none",
+      "researched_at": "2026-12-13",
+      "operator": "SBB",
+      "offer": "regular",
+      "through_ticket": false,
+      "evidence_note": "Tarifa normal observada na consulta SBB de janeiro de 2027; dois produtos separados via Basel SBB, troca/reembolso possível. Adulto sem cartão de desconto; assento/seguro opcionais não incluídos. Sem confirmação da tarifa, proteção de conexão ou disponibilidade no outono de 2027."
+    },
+    {
+      "origin_id": "interlaken",
+      "destination_id": "colmar",
+      "origin_station": "Interlaken Ost",
+      "destination_station": "Colmar",
+      "travel_date": "2027-01-18",
+      "source_url": "https://www.sbb.ch/en/plan/international-return?stops=Interlaken+Ost_I8507492~Colmar_I8718201&day=2027-01-16&time=08_23&moment=dep&trip=0_0&retDay=2027-01-18&retTime=15_00&retMoment=dep",
+      "products": [
+        {
+          "origin_id": "interlaken",
+          "destination_id": "basel",
+          "amount_minor": 6200,
+          "label": "Regular offer International"
+        },
+        {
+          "origin_id": "basel",
+          "destination_id": "colmar",
+          "amount_minor": 1700,
+          "label": "Tarif Normal"
+        }
+      ],
+      "amount_minor": 7900,
+      "currency": "CHF",
+      "passengers": 1,
+      "direction": "oneway",
+      "fare_class": "second",
+      "discount_eligibility": "none",
+      "researched_at": "2026-12-13",
+      "operator": "SBB",
+      "offer": "regular",
+      "through_ticket": false,
+      "evidence_note": "Tarifa normal observada na consulta SBB de janeiro de 2027; dois produtos separados via Basel SBB, troca/reembolso possível. Adulto sem cartão de desconto; assento/seguro opcionais não incluídos. Sem confirmação da tarifa, proteção de conexão ou disponibilidade no outono de 2027."
+    }
   ]
 }

@@ -224,6 +224,35 @@ def itinerary_fare_references(plan, destination_ids):
     return visits
 
 
+def regular_direction_references(pairs, *, sources=None):
+    """Same sparse directional contract, with a distinct dated-offer basis."""
+    from datetime import date
+    from rec08_economic_comparison_model import _itinerary_rail_sources
+    from data26b1_fare_reference_model import validate_observed_regular_directions
+    keys=set(pairs)
+    if not keys:
+        return {}
+    sources=_itinerary_rail_sources() if sources is None else sources
+    rows=sources["fares"].get("observed_regular_directions",[])
+    if rows:
+        validate_observed_regular_directions(rows,date.fromisoformat(sources["fares"]["checked_at"]))
+    result={}
+    for row in rows:
+        key=(outing_destination_id(row["origin_id"]),outing_destination_id(row["destination_id"]))
+        if key not in keys:
+            continue
+        result.setdefault(key,[]).append({"origin_id":key[0],"destination_id":key[1],
+            "currency":row["currency"],"couple_amount":_rounded(Decimal(row["amount_minor"])/50),
+            "source_url":row["source_url"],"observed_date":row["travel_date"],
+            "checked_at":row["researched_at"],"basis":"observed_regular",
+            "brand":row["operator"],"fare_class":row["fare_class"],
+            "origin_station":row["origin_station"],"destination_station":row["destination_station"],
+            "conditions":row["evidence_note"],"eligibility_verified":True,
+            "original_amount_minor":row["amount_minor"],"original_passengers":row["passengers"],
+            "products":row["products"],"through_ticket":False})
+    return result
+
+
 def directed_fare_references(pairs, *, sources=None):
     """Sparse directional references, never a base comparison or inferred return.
 
@@ -243,6 +272,7 @@ def directed_fare_references(pairs, *, sources=None):
     if published:
         from datetime import date
         validate_published_directional_tariffs(published,date.fromisoformat(sources["fares"]["checked_at"]))
+    regular=regular_direction_references(keys,sources=sources)
     result={}
     for key in keys:
         calendar=refs.get(key,[])
@@ -269,5 +299,5 @@ def directed_fare_references(pairs, *, sources=None):
                 "conditions":row["evidence_note"],"valid_from":row["valid_from"],"valid_until":row["valid_until"],
                 "eligibility_verified":False,"original_amount_minor":row["amount_minor"],
                 "original_passengers":row["passengers"],"tax_included":row["tax_included"]})
-        result[key]={"references":combined,"rejected":direction["rejected"]+swiss["rejected"]}
+        result[key]={"references":combined+regular.get(key,[]),"rejected":direction["rejected"]+swiss["rejected"]}
     return result

@@ -476,11 +476,14 @@ def package_cost(attractions: dict, routes: dict, base: str,
                     missing.append(f"Transporte {label} entre {base} e {dest}")
                     continue
                 from money_units import amount
-                price = float(amount(ref["couple_eur"], strictly_positive=True))
-                amounts["EUR"] += price
+                currency=ref.get("currency","EUR")
+                if currency not in amounts:
+                    raise ValueError("Moeda direcional incompatível")
+                price = float(amount(ref.get("couple_amount",ref.get("couple_eur")), strictly_positive=True))
+                amounts[currency] += price
                 breakdown.append({"item": f"Transporte {label}: {base} / {dest}",
-                                  "currency": "EUR", "known_eur": price,
-                                  "condition": "Hipótese direcional histórica, não cotação",
+                                  "currency": currency, "known_eur": price,
+                                  "condition": ref.get("selection_reason","Hipótese direcional histórica, não cotação"),
                                   "destination_id": dest, "kind": "rail_direction",
                                   "direction": direction, "travelers": travelers,
                                   "source_url": ref["source_url"], "checked_at": ref["checked_at"],
