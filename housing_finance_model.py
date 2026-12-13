@@ -293,6 +293,16 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
         for x in items:
             rows.append(_row("candidate",x["id"],base,x["name"],None,x["source_url"],x["checked_at"],
                          limitations=["Candidato documental sem cotação, taxas, caução ou disponibilidade comprovadas."]))
+            for obs in x.get("planning_observations", []):
+                rows.append(_row("preliminary_monthly", x["id"] + ":" + obs["checkin"] + ":" + obs["checkout"],
+                    base, x["name"], obs["currency"], obs["source_url"], x["checked_at"],
+                    amount=obs["amount"], unit="displayed_monthly",
+                    checkin=obs["checkin"], checkout=obs["checkout"],
+                    components={"mandatory_taxes":obs["components"]["tax"]},
+                    requires_confirmation=True, applicable=False,
+                    limitations=["Preço mensal exibido para as datas e dois adultos; não é total integral nem cotação adotável.",
+                                 "Imposto discriminado já incluído no preço anunciado; demais encargos e caução a confirmar.",
+                                 "Mesa confortável para duas pessoas e internet adequada a confirmar; dois escritórios opcionais."]))
     for x in validate_collection(list(market_records),list(cities)):
         scope={"checkin":x["checkin"],"checkout":x["checkout"]}
         complete=x["mandatory_fees_included"] is True and x["total"] is not None
