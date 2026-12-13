@@ -13,3 +13,5 @@ Pendências: integração visual, verificar consumidores, testes dirigidos, repl
 - P2: stress cambial não exibia o montante fora de escopo; decomposição de parcelas expostas, BRL documentado, parcelas não reprecificadas e rubricas desconhecidas. Origem ausente em passeios não é automática.
 - P2: não aplicar banda de moradia sobre taxas/utilidades editadas; validar origem. Testes de caução zero/desconhecida, escopo e proveniência corrompida.
 - Não altera preços, frequências, ledger, metas, adoções nem catálogo. Cotações permanecem fonte por rubrica. CI e replays do novo HEAD ainda não confirmados.
+
+Complemento do review: o escopo de apresentação inclui data de partida e cenário financeiro, sem persistência adicional. Faixa FIN04A só é admissível com passeios pendentes. Regressões dirigidas à absorção da margem italiana em ambos os limites e paridade com Simulações foram adicionadas. Logs do HEAD e455948: os cinco testes FIN09D originais apareceram como ok no shard 2, mas o workflow foi cancelado após atualização; não constitui validação do HEAD final.

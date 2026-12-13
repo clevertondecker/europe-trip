@@ -295,7 +295,10 @@ def currency_sensitivity(report):
             skipped=False
             for p in entries:
                 cur=p["currency"]
-                if cur=="BRL" and amount(p["fx"])==1:
+                if cur=="BRL":
+                    if (amount(p["fx"])!=1 or key=="excursions" or
+                            _cents(amount(p["unit_amount"])*amount(p["quantity"]))!=amount(p["amount_brl"])):
+                        raise ValueError("Parcela BRL não reconciliada")
                     row_fixed_brl+=amount(p["amount_brl"])
                     skipped=True
                     continue
@@ -351,7 +354,9 @@ def planning_reserve_summary(report,plan):
     if report.get("projection_mode")!="grounded" or not report.get("available") or not report.get("rows"):
         return None
     if (report.get("base_id")!=plan["base_city"] or report.get("italy_days")!=plan["italy_days"]
-            or report.get("base_days")!=plan["total_days"]-plan["italy_days"]):
+            or report.get("base_days")!=plan["total_days"]-plan["italy_days"]
+            or ("departure_date" in report and report["departure_date"]!=plan["departure_date"])
+            or ("budget_scenario" in report and report["budget_scenario"]!=plan["budget_scenario"])):
         raise ValueError("Escopo do envelope incompatível com roteiro")
     rows={r["key"]:r for r in report["rows"]}
     base_total=amount(report["partial_total_brl"])
@@ -428,6 +433,8 @@ def planning_reserve_summary(report,plan):
     recommended=conservative+general_reserve+italy_remaining
     explicit=None
     if report.get("conditional_range_brl") is not None:
+        if not report.get("destination_ids") or not report.get("pending"):
+            raise ValueError("Faixa adicional sem passeios pendentes")
         low,high=(money_delta(x)-base_total for x in report["conditional_range_brl"])
         if not ZERO<=low<=high:
             raise ValueError("Faixa adicional incompatível com subtotal")

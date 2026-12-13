@@ -158,6 +158,47 @@ class Fin09DReserveTests(unittest.TestCase):
         self.assertTrue(any("faixa de pernoite incompatível" in x for x in e["issues"]))
         self.assert_bridge(report,e)
 
+    def test_italy_margin_absorbs_only_compatible_upside(self):
+        from unittest.mock import patch
+        p={**fixture(),"vacation_days":30}
+        report=self.project(p)
+        margin=report["italy_contingency_brl"]
+        self.assertGreater(margin,D(0))
+        for upside in (D(0),margin/2,margin,margin+D(100)):
+            with self.subTest(upside=upside),patch(
+                    "italy_financial_projection.italy_lodging_planning_summary",
+                    return_value={"likely_brl":D(10000),"economy_brl":D(10000),
+                                  "conservative_brl":D(10000)+upside,"missing_ranges":[]}):
+                e=planning_reserve_summary(report,p)
+                self.assert_bridge(report,e)
+                self.assertEqual(e["italy_upside_brl"]+e["italy_margin_remaining_brl"],max(upside,margin))
+
+    def test_simulation_envelope_parity_with_same_inputs(self):
+        from data_model import get_scenario
+        from rec08_economic_comparison_model import housing_window
+        from unified_budget import resolve_french_budget,scenario_total
+        from budget_composition_model import compose_budget,simulation_origins
+        from route_budget_model import route_budget_projection,simulation_evidence_inputs
+        plan={**fixture(),"vacation_days":30}
+        window=housing_window(plan)
+        scenario=get_scenario(self.data,plan["budget_scenario"])
+        budget=resolve_french_budget(scenario,False)
+        inputs=dict(french_days=50,lodging_nights=window["nights"],outings_weekly=0,
+            outing_couple_eur=0,fx_brl_per_eur=6.3,use_budget_dining=True,compare_historical_cap=False)
+        automatic=simulation_evidence_inputs(plan,inputs,eur_fx=6.3,chf_fx=7.1)
+        result=scenario_total(scenario,budget,**inputs,**automatic)
+        origins=simulation_origins(budget,result,fx=6.3,chf_fx=7.1,window=window)
+        composition=compose_budget(scenario,budget,result,custom=True,origins=origins,
+            country="França",italy_days=15,window=window)
+        simulation=route_budget_projection(plan,result,composition=composition,use_researched_outings=True,
+            eur_fx=6.3,chf_fx=7.1)
+        current=self.project(plan)
+        a=planning_reserve_summary(current,plan)
+        b=planning_reserve_summary(simulation,plan)
+        for key in ("ledger_total_brl","likely_brl","conservative_brl","recommended_brl",
+                    "deposit_brl","cash_with_known_deposit_brl","currency_sensitivity"):
+            self.assertEqual(a[key],b[key],key)
+
     def test_unreconciled_ledger_rejected(self):
         p={**fixture(),"vacation_days":30}
         report=self.project(p)
@@ -165,5 +206,7 @@ class Fin09DReserveTests(unittest.TestCase):
             planning_reserve_summary({**report,"partial_total_brl":report["partial_total_brl"]+D(1)},p)
         with self.assertRaisesRegex(ValueError,"Escopo do envelope"):
             planning_reserve_summary(report,{**p,"total_days":50})
+        with self.assertRaisesRegex(ValueError,"Escopo do envelope"):
+            planning_reserve_summary(report,{**p,"departure_date":"2027-09-09"})
         with self.assertRaisesRegex(ValueError,"Passeios não reconciliados"):
             planning_reserve_summary({**report,"known_outings_brl":D(999999)},p)
