@@ -106,7 +106,9 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
                     row=next(r for r in report["rows"] if r["key"]=="rent")
                     automatic=row.get("decision_origin")=="automatic"
                     st.metric("Estimativa de moradia do roteiro atual" if automatic else "Provisão de moradia do roteiro atual",money_brl(rent))
-                    st.caption(f"{_name(plan['base_city'])} · {official_days} dias. "+row["detail"])
+                    st.caption(f"{_name(plan['base_city'])} · {official_days} dias. Estimativa, não cotação confirmada.")
+                    with st.expander("Origem e condições da estimativa"):
+                        st.caption(row["detail"])
                     if adoption.get("state") == "review":
                         st.warning(adoption["reason"] + ". Revise a hipótese.")
         else:

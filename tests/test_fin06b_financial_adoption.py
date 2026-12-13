@@ -404,6 +404,9 @@ render_route_budget(load_data(),False,st.session_state["test_plan"])
         suffix = sha256(repr((plan["base_city"], plan["departure_date"], plan["total_days"],
                              plan["italy_days"], "colmar", refs)).encode()).hexdigest()[:14]
         prefix = "fin06b_fare_summary_" + suffix
+        selector=next(w for w in app.selectbox if w.label=="Consultar passeio ou viagem")
+        selector.set_value(("destination","colmar")).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
         idx = next(i for i,r in enumerate(refs["outbound"]["references"]) if r["couple_eur"]==58)
         app.selectbox(key=prefix+"_outbound").set_value(idx).run()
         self.assertFalse(app.exception, [e.message for e in app.exception])

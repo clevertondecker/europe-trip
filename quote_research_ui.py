@@ -365,7 +365,7 @@ def _render_bound_adoption(plan,selected,catalog,groups,quote_snapshot,report=No
         st.caption(f'{selected["name"]} · {selected["start_date"]} · {total} {selected["currency"]} / casal.')
         st.caption("Adoção substitui somente o ingresso ou sentido indicado. Não é reserva. Salve o roteiro para preservar a escolha.")
         if st.button("Adotar preço pesquisado",key="ux38_adopt_"+selected["id"],
-                     disabled=status=="adopted" and quote_incidence(selected,report,quote_snapshot)=="Considerada"):
+                     disabled=status=="adopted" and record is not None and record["binding_revision"]==selected.get("binding_revision")):
             try:
                 current=read_current_private_quotes()
                 adopt_private_quote(state,plan,catalog,current,selected["id"],
@@ -404,6 +404,7 @@ def render_quotes_details(plan:dict, *, collection_context=None, private_quote_s
                        "Incidência":quote_incidence(q,report,private_quote_snapshot)}
                       for q,r in zip(quotes,rows)],hide_index=True,width="stretch")
     else:st.info("Ainda não há cotações neste planejamento.")
+    detail_slot=st.container(key="ux146_private_quote_detail")
     with st.expander("Adicionar cotação",expanded=not quotes):
         try:
             fresh=_edit_form(plan)
@@ -432,89 +433,92 @@ def render_quotes_details(plan:dict, *, collection_context=None, private_quote_s
                 st.error("Conflito: atualize a coleção antes de salvar.")
             except (ValueError,KeyError,TypeError,StorageUnavailable) as exc:
                 st.error("Pesquisa vinculada não salva: "+str(exc))
-    if not quotes:return
-    by_id={q["id"]:q for q in quotes}
-    context=_plan_namespace(plan)
-    chosen=_select_quote("Gerenciar cotação",by_id,"ux38_chosen_"+context)
-    if chosen is None:
-        return
-    selected=by_id[chosen]
-    st.markdown("**"+selected["name"]+"**")
-    st.caption(selected["amount"]+" "+selected["currency"]+" / "+UNIT_LABELS[selected["unit"]]+
-               " · "+str(selected["quantity"])+" unidade(s) · "+quote_incidence(selected,report,private_quote_snapshot))
-    with st.expander("Fonte e condições da cotação"):
-        st.caption("Pesquisa em "+selected["researched_at"]+" · "+(selected["start_date"] or "Sem período")+
-                   " → "+(selected["end_date"] or "Sem período"))
-        if selected["source_url"]:
-            st.link_button("Consultar fonte",selected["source_url"])
-        if selected.get("binding"):
-            st.caption(selected["binding"]["conditions"])
-        if selected["notes"]:
-            st.caption(selected["notes"])
-    _render_bound_adoption(plan,selected,catalog,groups,private_quote_snapshot,report)
-    # A confirmation belongs only to the currently selected quote, and must
-    # be repeated after switching away or when the collection changes.
-    delete_context=(context,chosen,data["revision"],st.session_state.get("ux38_generation"),selected.get("binding_revision"))
-    if st.session_state.get("ux38_delete_context")!=delete_context:
-        st.session_state.pop("ux38_delete_ack",None)
-        st.session_state["ux38_delete_context"]=delete_context
-    # Preserve server-known draft fields between selections. A changed
-    # source row must not overwrite a newer revision with stale form values.
-    prefix="ux38_"+context+"_edit_"
-    fingerprints=st.session_state.setdefault("ux38_edit_fingerprints_"+context,{})
-    for q in quotes:
-        ident=_form_namespace(q,plan=plan)
-        fingerprint=sha256(repr(q).encode()).hexdigest()
-        if ident in fingerprints and fingerprints[ident]!=fingerprint:
-            for key in list(st.session_state):
-                if key.startswith("ux38_"+ident+"_"):
-                    st.session_state.pop(key,None)
-        fingerprints[ident]=fingerprint
-    for key in list(st.session_state):
-        if key.startswith(prefix):
-            st.session_state[key]=st.session_state[key]
-    with st.expander("Editar cotação"):
-        try:
-            edited=_edit_form(plan,selected)
-            if edited is not None:
-                _persist(store,upsert_quote(data,edited))
-                st.success("Cotação atualizada na nuvem.")
-                st.rerun()
-        except StorageConflict:
-            st.error("Conflito de revisão. Atualize e confira as alterações.")
-        except ValueError as exc:
-            st.error("Edição não salva: "+str(exc))
-        except (TypeError,KeyError,StorageUnavailable):
-            st.error("Não foi possível salvar a edição no armazenamento privado.")
-    with st.expander("Excluir cotação"):
-        ack=st.checkbox("Confirmo a exclusão desta pesquisa",key="ux38_delete_ack")
-        if st.button("Excluir cotação",disabled=not ack,key="ux38_delete"):
-            try:
-                _persist(store,remove_quote(data,chosen))
-                st.success("Cotação excluída da coleção privada.")
-                st.rerun()
-            except StorageConflict:
-                st.error("Conflito: atualize antes de excluir.")
-            except (ValueError,TypeError,KeyError,StorageUnavailable):
-                st.error("Exclusão não confirmada.")
-    st.markdown("**Comparar alternativas equivalentes**")
-    peers=[q for q in quotes if q["id"]!=selected["id"]]
-    from quote_research_model import comparable_quotes
-    peers=[q for q in peers if comparable_quotes(selected,q)]
-    if peers:
-        peer_by_id={q["id"]:q for q in peers}
-        other=_select_quote("Comparar com",peer_by_id,"ux38_compare_"+context+"_"+chosen)
-        if other is None:
+    with detail_slot:
+        if not quotes:return
+        by_id={q["id"]:q for q in quotes}
+        context=_plan_namespace(plan)
+        chosen=_select_quote("Gerenciar cotação",by_id,"ux38_chosen_"+context)
+        if chosen is None:
             return
-        diff=quote_difference(selected,peer_by_id[other])
-        scope="mesmo período" if selected["category"]=="housing" else "mesmo serviço, data e condições"
-        st.caption("Diferença entre valores pesquisados, com "+scope+", "
-                   "moeda, unidade e número de viajantes: "+str(diff)+" "+selected["currency"]+
-                   ". Não é economia confirmada.")
-    else:
-        st.caption("Nenhuma outra cotação com escopo equivalente. "
-                   "Não comparar períodos, moedas ou tipos de tarifa diferentes. "
-                   "Pesquisas de outros serviços sem vínculo e condições verificáveis permanecem contextuais.")
+        selected=by_id[chosen]
+        st.markdown("**"+selected["name"]+"**")
+        st.caption(selected["amount"]+" "+selected["currency"]+" / "+UNIT_LABELS[selected["unit"]]+
+                   " · "+str(selected["quantity"])+" unidade(s) · "+quote_incidence(selected,report,private_quote_snapshot))
+        with st.expander("Fonte e condições da cotação"):
+            st.caption(_location_choices(selected["city_id"]).get(selected["city_id"],"Sem cidade específica")+
+                       " · "+str(selected["travelers"])+" viajante(s) · "+("Favorita" if selected["favorite"] else "Pesquisa"))
+            st.caption("Pesquisa em "+selected["researched_at"]+" · "+(selected["start_date"] or "Sem período")+
+                       " → "+(selected["end_date"] or "Sem período"))
+            if selected["source_url"]:
+                st.link_button("Consultar fonte",selected["source_url"])
+            if selected.get("binding"):
+                st.caption(selected["binding"]["conditions"])
+            if selected["notes"]:
+                st.caption(selected["notes"])
+        _render_bound_adoption(plan,selected,catalog,groups,private_quote_snapshot,report)
+        # A confirmation belongs only to the currently selected quote, and must
+        # be repeated after switching away or when the collection changes.
+        delete_context=(context,chosen,data["revision"],st.session_state.get("ux38_generation"),selected.get("binding_revision"))
+        if st.session_state.get("ux38_delete_context")!=delete_context:
+            st.session_state.pop("ux38_delete_ack",None)
+            st.session_state["ux38_delete_context"]=delete_context
+        # Preserve server-known draft fields between selections. A changed
+        # source row must not overwrite a newer revision with stale form values.
+        prefix="ux38_"+context+"_edit_"
+        fingerprints=st.session_state.setdefault("ux38_edit_fingerprints_"+context,{})
+        for q in quotes:
+            ident=_form_namespace(q,plan=plan)
+            fingerprint=sha256(repr(q).encode()).hexdigest()
+            if ident in fingerprints and fingerprints[ident]!=fingerprint:
+                for key in list(st.session_state):
+                    if key.startswith("ux38_"+ident+"_"):
+                        st.session_state.pop(key,None)
+            fingerprints[ident]=fingerprint
+        for key in list(st.session_state):
+            if key.startswith(prefix):
+                st.session_state[key]=st.session_state[key]
+        with st.expander("Editar cotação"):
+            try:
+                edited=_edit_form(plan,selected)
+                if edited is not None:
+                    _persist(store,upsert_quote(data,edited))
+                    st.success("Cotação atualizada na nuvem.")
+                    st.rerun()
+            except StorageConflict:
+                st.error("Conflito de revisão. Atualize e confira as alterações.")
+            except ValueError as exc:
+                st.error("Edição não salva: "+str(exc))
+            except (TypeError,KeyError,StorageUnavailable):
+                st.error("Não foi possível salvar a edição no armazenamento privado.")
+        with st.expander("Excluir cotação"):
+            ack=st.checkbox("Confirmo a exclusão desta pesquisa",key="ux38_delete_ack")
+            if st.button("Excluir cotação",disabled=not ack,key="ux38_delete"):
+                try:
+                    _persist(store,remove_quote(data,chosen))
+                    st.success("Cotação excluída da coleção privada.")
+                    st.rerun()
+                except StorageConflict:
+                    st.error("Conflito: atualize antes de excluir.")
+                except (ValueError,TypeError,KeyError,StorageUnavailable):
+                    st.error("Exclusão não confirmada.")
+        st.markdown("**Comparar alternativas equivalentes**")
+        peers=[q for q in quotes if q["id"]!=selected["id"]]
+        from quote_research_model import comparable_quotes
+        peers=[q for q in peers if comparable_quotes(selected,q)]
+        if peers:
+            peer_by_id={q["id"]:q for q in peers}
+            other=_select_quote("Comparar com",peer_by_id,"ux38_compare_"+context+"_"+chosen)
+            if other is None:
+                return
+            diff=quote_difference(selected,peer_by_id[other])
+            scope="mesmo período" if selected["category"]=="housing" else "mesmo serviço, data e condições"
+            st.caption("Diferença entre valores pesquisados, com "+scope+", "
+                       "moeda, unidade e número de viajantes: "+str(diff)+" "+selected["currency"]+
+                       ". Não é economia confirmada.")
+        else:
+            st.caption("Nenhuma outra cotação com escopo equivalente. "
+                       "Não comparar períodos, moedas ou tipos de tarifa diferentes. "
+                       "Pesquisas de outros serviços sem vínculo e condições verificáveis permanecem contextuais.")
 
 
 def render_quotes_summary(data:dict,plan:dict,finance_live:bool)->None:

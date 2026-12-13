@@ -102,7 +102,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                           on_click=remove_adoption, args=(st.session_state, plan, kind))
             if result is None:
                 for dest in sorted(adopted.get("fares",{})):
-                    st.button("Remover referência de "+hypothetical_city_name(dest,base_options(include_candidates=True)), key=("fin06b2_recovery_fare_" if dashboard else "ux146_recovery_fare_"+context+"_")+dest,
+                    st.button("Remover referência de "+dest.replace("_"," ").title(), key=("fin06b2_recovery_fare_" if dashboard else "ux146_recovery_fare_"+context+"_")+dest,
                               on_click=remove_fare, args=(st.session_state,plan,dest))
             if result is None:
                 for pointer in adopted.get("private_quotes",[]):
@@ -283,7 +283,9 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                    money_brl(report["removed_manual_outing_delta_brl"]) +
                    ") não foi transferido automaticamente. " + guidance)
     with st.expander("Custos dos passeios",expanded=open_outings):
-        st.caption("Valores conhecidos para o casal; despesas sem preço não são zero. Custos compartilhados aparecem na viagem.")
+        city=hypothetical_city_name(plan["base_city"],base_options(include_candidates=True))
+        st.caption(f'{city} · {report["base_days"]} dias na base · dois adultos. '
+                   "Despesas sem preço não são zero; custos compartilhados aparecem na viagem.")
         items=outing_consultation_rows(report)
         selected=None
         selected_group=None
@@ -312,17 +314,22 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                            " · Destinos: "+(money_brl(group["destination_known_brl"]) if group["destination_known_brl"] is not None and not items[selected]["overlap"] else "A pesquisar")+
                            ". A soma é apenas uma visão do ledger, não outro custo.")
                 by_occurrence={row["occurrence_id"]:row for row in group["breakdown"]}
-                st.dataframe([{"Trecho":leg["origin_id"]+" → "+leg["destination_id"],
+                names={k:d["name"] for k,d in report["destination_details"].items()}
+                names[plan["base_city"]]=city
+                def place_label(v):
+                    return names.get(v,v.replace("_"," ").title())
+                st.dataframe([{"Trecho":place_label(leg["origin_id"])+" → "+place_label(leg["destination_id"]),
                                "Dia":leg["day"] or ("No intervalo da viagem" if leg["reference"] else "A definir"),
                                "Moeda / casal":(f'{leg["reference"]["currency"]} {leg["reference"]["couple_amount"]:g}'
                                                 if leg["reference"] else "A pesquisar"),
                                "Valor":money_brl(by_occurrence[f'{gid}:leg:{leg["sequence"]}']["amount_brl"])
                                        if f'{gid}:leg:{leg["sequence"]}' in by_occurrence else "A pesquisar",
                                "Condição":leg["reason"],"Fonte":leg["reference"]["source_url"] if leg["reference"] else None}
-                              for leg in group["legs"]],hide_index=True,width="stretch")
+                              for leg in group["legs"]],hide_index=True,width="stretch",
+                              column_config={"Fonte":st.column_config.LinkColumn("Fonte",display_text="Consultar")})
                 for row in group["breakdown"]:
                     if row["kind"]=="extra_hotel":
-                        st.caption(f'{row["quantity"]} noite(s) · {row["overnight_location_id"]} · '+money_brl(row["amount_brl"]))
+                        st.caption(f'{row["quantity"]} noite(s) · {place_label(row["overnight_location_id"])} · '+money_brl(row["amount_brl"]))
                 if group["pending"]:
                     with st.expander("Pendências da viagem"):
                         for pending in group["pending"]:
@@ -357,9 +364,11 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                         for condition in detail["conditional"]:
                             st.caption("• "+condition)
                 if detail["breakdown"]:
-                    st.dataframe([{"Despesa":r["item"],"Valor considerado":money_brl(r["amount_brl"]) if r.get("amount_brl") is not None else "A pesquisar",
+                    st.dataframe([{"Despesa":r["item"],"Valor considerado":money_brl(r["amount_brl"]) if r.get("amount_brl") is not None else "Não discriminado em reais",
                         "Referência":f'{r["currency"]} {r["known_eur"]:g}',
-                        "Origem":"Adotada" if r.get("decision_origin")=="adopted" else "Automática / referência"}
+                        "Cobertura":"Parcial" if r.get("coverage") in (None,"partial") else "Completa no escopo" if r.get("coverage")=="complete" else "A revisar",
+                        "Origem":{"estimate":"Estimativa","published_price":"Preço publicado"}.get(r.get("evidence_kind"),"Referência histórica"),
+                        "Decisão":"Adotada" if r.get("decision_origin")=="adopted" else "Automática / referência"}
                         for r in detail["breakdown"]],hide_index=True,width="stretch")
                     with st.expander("Fontes das despesas consideradas"):
                         for item in detail["breakdown"]:
@@ -370,6 +379,33 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 _render_destination_references(report,dest,detail,context,scope)
                 _render_directional_choice(plan, dest, detail, context, adopted,
                                            editable=result is None and not detail["grouping_unresolved"] and not detail.get("financial_selection",{}).get("dates_incompatible"))
+    if can_add_range:
+        with st.expander("Faixa com hipóteses adicionais dos passeios"):
+            st.caption("Informe uma faixa para despesas ainda não incluídas acima, sem repetir "
+                       "bilhetes conhecidos, alimentação diária ou moradia principal. "
+                       "Esta faixa é uma hipótese sua, não uma cotação pesquisada.")
+            enabled = st.checkbox("Incluir faixa hipotética",
+                                  **widget_state("fin04a_range_" + scope, False, lambda v: type(v) is bool))
+            if enabled:
+                _prepare_complementary_range(report, scope, eur_fx, chf_fx)
+                c1, c2 = st.columns(2)
+                def valid_amount(value):
+                    return value is None or (type(value) in (int, float) and 0 <= value <= 10000000)
+                low = c1.number_input("Adicional mínimo (R$)", min_value=0., max_value=10000000.,
+                                      value=None, step=100.,
+                                      **widget_state("fin04a_low_" + scope, None, valid_amount))
+                high = c2.number_input("Adicional máximo (R$)", min_value=0., max_value=10000000.,
+                                       value=None, step=100.,
+                                       **widget_state("fin04a_high_" + scope, None, valid_amount))
+                if low is None or high is None:
+                    st.caption("Informe os dois valores; campos vazios não significam zero.")
+                else:
+                    try:
+                        report = route_budget_projection(plan, basis, pending_range=(low, high), **kwargs)
+                    except ValueError as exc:
+                        st.warning(str(exc))
+                    else:
+                        st.caption("Faixa válida. Consulte o resultado junto ao subtotal no início da seção.")
     with (details_container if details_container is not None else nullcontext()):
         if dashboard:
             render_orphans()
@@ -462,33 +498,6 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             for item in report["other_pending"]:
                 if not item.startswith(("Passeios do roteiro oficial:", "Bilhetes do roteiro oficial", "Passeios:")):
                     st.text("• " + item)
-        if can_add_range:
-            with st.expander("Faixa com hipóteses adicionais dos passeios"):
-                st.caption("Informe uma faixa para despesas ainda não incluídas acima, sem repetir "
-                           "bilhetes conhecidos, alimentação diária ou moradia principal. "
-                           "Esta faixa é uma hipótese sua, não uma cotação pesquisada.")
-                enabled = st.checkbox("Incluir faixa hipotética",
-                                      **widget_state("fin04a_range_" + scope, False, lambda v: type(v) is bool))
-                if enabled:
-                    _prepare_complementary_range(report, scope, eur_fx, chf_fx)
-                    c1, c2 = st.columns(2)
-                    def valid_amount(value):
-                        return value is None or (type(value) in (int, float) and 0 <= value <= 10000000)
-                    low = c1.number_input("Adicional mínimo (R$)", min_value=0., max_value=10000000.,
-                                          value=None, step=100.,
-                                          **widget_state("fin04a_low_" + scope, None, valid_amount))
-                    high = c2.number_input("Adicional máximo (R$)", min_value=0., max_value=10000000.,
-                                           value=None, step=100.,
-                                           **widget_state("fin04a_high_" + scope, None, valid_amount))
-                    if low is None or high is None:
-                        st.caption("Informe os dois valores; campos vazios não significam zero.")
-                    else:
-                        try:
-                            report = route_budget_projection(plan, basis, pending_range=(low, high), **kwargs)
-                        except ValueError as exc:
-                            st.warning(str(exc))
-                        else:
-                            st.caption("Faixa válida. Consulte o resultado junto ao subtotal no início da seção.")
     if not summary_in_comparison and report["conditional_range_brl"] is not None:
         with range_summary_slot:
             a, b = report["conditional_range_brl"]
