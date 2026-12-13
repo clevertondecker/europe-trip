@@ -275,7 +275,7 @@ def render_financial_quotes(data, plan, finance_live):
     # collection with the reference selector, not a second private store.
     with private:
         context = private_quote_collection(key="ux38_load")
-        render_quotes_details(plan, collection_context=context)
+        render_quotes_details(plan, collection_context=context, private_quote_snapshot=private_quote_snapshot)
     with public:
         _render_housing(data, plan, finance_live, context[1],private_quote_snapshot=private_quote_snapshot)
 
