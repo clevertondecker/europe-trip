@@ -111,13 +111,21 @@ def _preliminary_housing(base, window, evidence, eur_fx, chf_fx):
               "Confirmar limpeza, serviço, contas, disponibilidade e caução; "
               "mesa confortável para duas pessoas e internet adequada antes de reservar. "
               "Dois escritórios independentes são opcionais.")
+    tax = amount(obs["components"]["tax"])
+    net = amount(obs["amount"]) - tax
+    period = [window["checkin"], window["checkout"]]
     entry = _entry(candidate["id"] + ":planning", obs["source_url"], candidate["checked_at"],
-                   obs["currency"], "displayed_monthly", obs["amount"], 1, fx,
-                   [window["checkin"], window["checkout"]], reason)
+                   obs["currency"], "displayed_monthly", net, 1, fx, period, reason)
     rent = _component([entry], reason)
     rent["source"] = "DATA26A / FIN11C — referência mensal parcial"
-    return (rent, _unknown("Encargos adicionais não demonstrados; impostos exibidos já incluídos."),
-            _unknown("Contas adicionais e internet a confirmar."), None)
+    fee_reason = ("Imposto discriminado no preço mensal, separado do aluguel para conciliação. "
+                  "Limpeza, serviço e demais encargos continuam desconhecidos.")
+    fees = (_component([_entry(candidate["id"] + ":tax", obs["source_url"], candidate["checked_at"],
+                               obs["currency"], "mandatory_taxes", tax, 1, fx, period, fee_reason)],
+                       fee_reason) if tax > 0 else _unknown(fee_reason))
+    if tax > 0:
+        fees["source"] = rent["source"]
+    return rent, fees, _unknown("Contas adicionais e internet a confirmar."), None
 
 
 def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None):
