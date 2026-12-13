@@ -168,7 +168,7 @@ def lodging_city_markup(view):
     scale = max((max(c["value"], c["high"] or ZERO) for c in cities), default=ZERO)
     parts = ['<div class="ux143-lodging-cities">', p("Hospedagem por cidade · quartos para o casal, sem taxas separadas.")]
     if view["complete"]:
-        parts.append(p("Faixa indicativa de substituição (quartos): " + money(view["low"]) + " – " + money(view["high"])))
+        parts.append(p("Faixa indicativa de substituição: " + money(view["low"]) + " – " + money(view["high"])))
         delta = view["high"] - view["total"]
         if delta > ZERO:
             parts.append(p("Limite superior das alternativas: " + money(delta) + " acima do valor considerado."))
@@ -208,12 +208,12 @@ def lodging_city_markup(view):
         for seg in c["segments"]:
             parts.append(p(seg["property"] + " · " + str(seg["nights"]) + " noite(s) · "
                            + brl(seg["daily"] * seg["fx"], missing="—") + "/noite · "
-                           + eur(seg["daily"], missing="—") + "/noite na moeda original"))
+                           + eur(seg["daily"], missing="—") + "/noite na moeda original · parcela " + money(seg["value"])))
             if seg["band"]:
                 links = [_source_link(url, "Fonte da faixa") for url in seg["band"]["sources"]]
                 parts.append('<details class="ux143-evidence"><summary>Premissas e fontes da faixa</summary>' + p(seg["band"]["reason"]) + p("Período da tarifa considerada: " + str(seg["period"] or "não informado") + " · câmbio: " + str(seg["fx"])) + '<p style="margin:4px 0">' + " · ".join(link for link in links if link) + '</p></details>')
         parts.append("</div>")
-    parts.append(p("Alternativas documentadas, não cenários econômico/conservador da reserva nem teto. Mesmo com faixa para todas as noites, preços, café, taxas e disponibilidade continuam sujeitos a confirmação. Nenhuma diferença é somada ao orçamento."))
+    parts.append(p("Alternativas documentadas, não cenários econômico/conservador da reserva nem teto. Algumas alternativas incluem uma premissa de café; consulte as fontes. Mesmo com faixa para todas as noites, preços, café, taxas e disponibilidade continuam sujeitos a confirmação. Nenhuma diferença é somada ao orçamento."))
     parts.append(p("Barra clara: alternativas documentadas · marcador escuro: valor considerado · mesma escala em reais."))
     return "".join(parts) + "</div>"
 

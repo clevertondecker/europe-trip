@@ -94,3 +94,54 @@ class LodgingCityTests(unittest.TestCase):
         item = self.item()
         item["row"]["decision_origin"] = "adopted"
         self.assertIsNone(lodging_city_view(item, self.report, self.catalog))
+
+    def test_real_ledger_with_known_lodging_and_separate_tax(self):
+        from data_model import load_data
+        from financial_dashboard_model import dashboard_projection, planning_reserve_summary
+        from route_budget_model import grounded_itinerary_projection
+        from italy_housing_model import load_italy_housing
+        from tests.test_fin08_reserve_replay import fixture
+        plan = fixture()
+        report = grounded_itinerary_projection(load_data(), False, plan, eur_fx=6.3, chf_fx=7.1)
+        before = deepcopy(report)
+        projection = dashboard_projection(report)
+        item = next(i for i in italy_distribution(projection)["expenses"] if i["key"] == "italy_lodging")
+        result = lodging_city_view(item, report, load_italy_housing())
+        self.assertIsNotNone(result)
+        self.assertEqual(result["nights"], plan["italy_days"] - 1)
+        self.assertEqual(result["total"], item["value"])
+        self.assertEqual({c["city"] for c in result["cities"]}, {"rome", "maiori", "naples"})
+        reserve = planning_reserve_summary(report, plan)
+        self.assertIsNotNone(reserve["italy"])
+        self.assertEqual(report, before)
+
+    def test_reference_comparison_uses_actual_checkin_and_historical_flags(self):
+        from italy_housing_ui import comparison_stay_window, reference_context, reference_price_label, BREAKFAST_LABELS
+        from italy_housing_model import load_italy_housing, stay_reference
+        plan = {"departure_date": "2027-09-09"}
+        distribution = {"rome_nights": 4, "coast_nights": 8, "naples_nights": 1,
+                        "coast_base_proposed": "maiori"}
+        self.assertEqual(comparison_stay_window(plan, distribution, "rome"), (4, "2027-09-09"))
+        self.assertEqual(comparison_stay_window(plan, distribution, "maiori"), (8, "2027-09-13"))
+        self.assertEqual(comparison_stay_window(plan, distribution, "naples"), (1, "2027-09-21"))
+        self.assertEqual(comparison_stay_window(plan, distribution, "minori"), (8, None))
+        distribution["rome_nights"] = 5
+        self.assertEqual(comparison_stay_window(plan, distribution, "maiori"), (8, "2027-09-14"))
+        props = {p["id"]: p for p in load_italy_housing()["properties"]}
+        prop = props["prima_prati"]
+        offer = prop["offers"][0]
+        ref = stay_reference(prop, offer, 4, checkin="2027-09-09")
+        self.assertTrue(ref["extrapolated"])
+        label = reference_context(prop, offer, ref, "2027-09-09")
+        self.assertIn("Extrapolada", label)
+        self.assertIn("Histórica", label)
+        prop = props["medea_naples"]
+        offer = prop["offers"][0]
+        ref = stay_reference(prop, offer, 8, checkin="2027-10-26")
+        self.assertIn("Datas incompatíveis", reference_context(prop, offer, ref, "2027-10-26"))
+        prop = props["nanninella"]
+        offer = prop["offers"][0]
+        ref = stay_reference(prop, offer, 8)
+        self.assertIn("Sem preço", reference_context(prop, offer, ref, None))
+        self.assertEqual(reference_price_label(None, None), "Sem preço")
+        self.assertEqual(BREAKFAST_LABELS["unknown"], "Não confirmado")

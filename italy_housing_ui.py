@@ -188,6 +188,7 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
                              "Estadia indicativa (sem taxas)":reference_price_label(low,high),
                              "Contexto":context,
                              "Café":BREAKFAST_LABELS[o["breakfast"]],
+                             "Localização":p["region"],
                              "Taxa turística (referência)":eur(reference["tax_reference_eur"],missing="A confirmar"),
                              "Período":LABELS[o["status"]]})
         if overview:
