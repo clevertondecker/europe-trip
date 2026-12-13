@@ -1,0 +1,7 @@
+# FIN09D — auditoria inicial e incremento de implementação
+
+Base bca0c39, FIN09B mergeada. FIN08 já possui planning_reserve_summary; o ledger e as decisões não devem ser recalculados pela UI. Este incremento reutiliza esse produtor, com reconciliação de reservas, dispersão de pernoites já incluídos, alternativa separada FIN04A (sem somar provisões concorrentes) e stress parcial de moeda demonstrada. As faixas de moradia e Itália permanecem no contrato original. A taxa da adoção não é reprecificada.
+
+Baselines de referência confirmados na FIN09B: Sélestat 45/50/65 dias, férias 30, Itália 15, EUR6,30 e CHF7,10: R$88.974,90 / R$94.870,97 / R$103.457,34; +R$1.491,00 para uma noite de Interlaken explicitamente atribuída; caução R$630,00. Não são replays executados neste HEAD. Risco cambial limitado à parcela automática cuja proveniência reconcilia com o ledger, excluindo BRL, manual/adotado, reservas, ajustes e custos desconhecidos. +5/+10% são hipóteses editoriais, não previsões nem incrementos automáticos ao caixa recomendado.
+
+Pendências: integração visual, verificar consumidores, testes dirigidos, replays, QA e CI no HEAD final; ausência de preço não resolvida nesta tarefa. Não mergear.

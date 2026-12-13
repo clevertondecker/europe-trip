@@ -1,8 +1,8 @@
 """FIN05A: read-only presentation of the reconciled FIN04A ledger."""
 from collections import defaultdict
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from budget_composition_model import FLIGHT, PROVISION, MANUAL, HOUSING_ORIGINS
-from money_units import money_delta
+from money_units import money_delta, amount
 
 GROUPS = {
     "flight": "Passagens e deslocamentos aéreos",
@@ -207,6 +207,96 @@ def _insights(report, groups):
     return tuple(item[4] for item in sorted(items)[:4])
 
 
+def _cents(value):
+    return value.quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
+
+
+def _outing_hotel_band(report, row):
+    """Only the delta of an already included, explicitly scoped room/night."""
+    down=up=ZERO
+    for entry in row.get("provenance") or ():
+        if entry.get("kind")!="extra_hotel":
+            continue
+        ref=entry.get("reference") or {}
+        try:
+            if (entry.get("decision_origin")!="automatic" or ref.get("included_in_budget") is not True
+                    or entry["unit"]!="room_night" or ref["unit"]!="room_night"
+                    or ref["currency"]!=entry["currency"] or ref["destination_id"]!=entry["destination_id"]
+                    or type(entry["quantity"]) is not int or entry["quantity"]<=0
+                    or entry["quantity"]!=ref["planned_nights"]):
+                continue
+            fx=amount(report[{"EUR":"fx_eur","CHF":"fx_chf"}[entry["currency"]]],strictly_positive=True)
+            low=amount(ref["couple_unit_min"],strictly_positive=True)
+            high=amount(ref["couple_unit_max"],strictly_positive=True)
+            mid=amount(ref["planning_unit_amount"],strictly_positive=True)
+            qty=entry["quantity"]
+            if not low<=mid<=high or mid!=(low+high)/2 or amount(entry["known_eur"])!=mid*qty:
+                continue
+            if amount(entry["fx"])!=fx or abs(amount(entry["amount_brl"])-_cents(mid*qty*fx))>Decimal("0.01"):
+                continue
+            down+=_cents((mid-low)*qty*fx)
+            up+=_cents((high-mid)*qty*fx)
+        except (ValueError,KeyError,TypeError,ArithmeticError):
+            continue
+    return down,up
+
+
+def currency_sensitivity(report):
+    """Partial stress of reconciled automatic foreign-currency expenses only.
+
+    No repricing of adopted/manual, BRL, reserves, reconciliation or unpriced
+    amounts. Outing provenance carries allocated cents, not unit prices.
+    """
+    exposure={"EUR":ZERO,"CHF":ZERO}
+    excluded=[]
+    included=[]
+    for row in report.get("rows") or ():
+        key=row["key"]
+        value=row.get("amount_brl")
+        if key in ("reserve","italy_contingency") or _group(row,report["italy_reference_days"])=="reconciliation":
+            continue
+        if value is None or money_delta(value)==ZERO:
+            continue
+        if row.get("decision_origin")!="automatic" or money_delta(value)<ZERO:
+            excluded.append(key)
+            continue
+        entries=row.get("provenance") or ()
+        row_exposure={"EUR":ZERO,"CHF":ZERO}
+        try:
+            if not entries or sum((amount(p["amount_brl"]) for p in entries),ZERO)!=money_delta(value):
+                raise ValueError("Proveniência não reconciliada")
+            skipped=False
+            for p in entries:
+                cur=p["currency"]
+                if cur=="BRL" or p.get("decision_origin","automatic")!="automatic":
+                    skipped=True
+                    continue
+                fx=amount(report[{"EUR":"fx_eur","CHF":"fx_chf"}[cur]],strictly_positive=True)
+                if amount(p["fx"])!=fx:
+                    raise ValueError("Câmbio divergente")
+                native=(amount(p["known_eur"]) if key=="excursions" else
+                        amount(p["unit_amount"])*amount(p["quantity"]))
+                if abs(amount(p["amount_brl"])-_cents(native*fx))>Decimal("0.01"):
+                    raise ValueError("Parcela cambial não reconciliada")
+                row_exposure[cur]+=native
+            if skipped:
+                excluded.append(key)
+            if any(row_exposure.values()):
+                included.append(key)
+            for cur in exposure:
+                exposure[cur]+=row_exposure[cur]
+        except (ValueError,KeyError,TypeError,ArithmeticError):
+            excluded.append(key)
+    rates={"EUR":amount(report["fx_eur"],strictly_positive=True),"CHF":amount(report["fx_chf"],strictly_positive=True)}
+    cases=[]
+    for pct in (5,10):
+        deltas={cur:_cents(exposure[cur]*rates[cur]*Decimal(pct)/100) for cur in exposure}
+        cases.append({"percent":pct,"rates":{cur:rates[cur]*(1+Decimal(pct)/100) for cur in exposure},
+                      "delta_by_currency_brl":deltas,"delta_brl":sum(deltas.values(),ZERO)})
+    return {"native_exposure":exposure,"included_keys":tuple(included),"excluded_keys":tuple(dict.fromkeys(excluded)),
+            "cases":tuple(cases),"complete":False}
+
+
 def planning_reserve_summary(report,plan):
     """Complementary cash envelope from the same reconciled ledger.
     
@@ -221,7 +311,13 @@ def planning_reserve_summary(report,plan):
     base_total=money_delta(report["partial_total_brl"])
     general_reserve=money_delta(report["reserve_brl"])
     italy_margin=money_delta(report.get("italy_contingency_brl",0))
-    likely=base_total-general_reserve-italy_margin
+    if (len(rows)!=len(report["rows"]) or sum((money_delta(r["amount_brl"]) for r in rows.values()
+            if r["amount_brl"] is not None),ZERO)!=base_total
+            or money_delta(rows["reserve"]["amount_brl"])!=general_reserve
+            or money_delta(rows.get("italy_contingency",{}).get("amount_brl",0))!=italy_margin):
+        raise ValueError("Envelope não reconciliado com o ledger")
+    expenses=base_total-general_reserve-italy_margin
+    likely=expenses
     pending_outings=ZERO
     if report.get("pending") or not report.get("destination_ids"):
         pending_outings=max(ZERO,money_delta(report.get("removed_outing_amount_brl",0))-
@@ -266,8 +362,20 @@ def planning_reserve_summary(report,plan):
     credit=rows.get("covered_fees",{})
     credit_risk=(max(ZERO,-money_delta(credit["amount_brl"]))
                  if credit.get("origin")=="Conciliação de planejamento" and credit.get("amount_brl") is not None else ZERO)
-    conservative=likely+housing_up+italy_up+credit_risk
-    recommended=conservative+general_reserve+max(ZERO,italy_margin-italy_up)
+    hotel_down,hotel_up=_outing_hotel_band(report,rows.get("excursions",{}))
+    conservative=likely+housing_up+italy_up+hotel_up+credit_risk
+    italy_remaining=max(ZERO,italy_margin-italy_up)
+    recommended=conservative+general_reserve+italy_remaining
+    explicit=None
+    if report.get("conditional_range_brl") is not None:
+        low,high=(money_delta(x)-base_total for x in report["conditional_range_brl"])
+        if not ZERO<=low<=high:
+            raise ValueError("Faixa adicional incompatível com subtotal")
+        # No proof that a FIN04A range prices every pending outing. Present
+        # it as a separate alternative, replacing (not stacking) the floor.
+        explicit={"additional_brl":(low,high),
+                  "recommended_brl":(recommended-pending_outings+low,recommended-pending_outings+high)}
+        issues.append("Faixa FIN04A: alternativa à provisão histórica, não confirmação de cobertura de todas as pendências.")
     deposit=report.get("deposit_brl")
     if housing and housing["conservative_deposit_brl"] is not None:
         deposit=max(money_delta(deposit or 0),housing["conservative_deposit_brl"])
@@ -275,13 +383,18 @@ def planning_reserve_summary(report,plan):
         issues.append("Caução: valor desconhecido, disponibilidade de caixa ainda a confirmar.")
     if pending_outings:
         issues.append("Passeios: complemento da provisão histórica, não preço dos trechos pendentes.")
-    issues.append("Câmbio: valores na hipótese atual; simule EUR e CHF mais altos na tela de Simulações. "
-                  "Passagens, pernoites, última milha e despesas sem preço podem elevar o total.")
-    return {"ledger_total_brl":base_total,"economy_brl":max(ZERO,likely-housing_down-italy_down),
+    issues.append("Câmbio: stress parcial das despesas automáticas com moeda demonstrável; "
+                  "não inclui reajustes de faixas, reservas, decisões adotadas, cauções ou preços desconhecidos. "
+                  "Passagens, pernoites e última milha ainda podem elevar o total.")
+    return {"ledger_total_brl":base_total,"expenses_before_margins_brl":expenses,
+            "economy_brl":max(ZERO,likely-housing_down-italy_down-hotel_down),
             "likely_brl":likely,"conservative_brl":conservative,
             "recommended_brl":recommended,"deposit_brl":deposit,
             "cash_with_known_deposit_brl":recommended+money_delta(deposit) if deposit is not None else None,
             "pending_outings_provision_brl":pending_outings,"general_reserve_brl":general_reserve,
-            "italy_margin_remaining_brl":max(ZERO,italy_margin-italy_up),
+            "italy_margin_remaining_brl":italy_remaining,"italy_margin_in_ledger_brl":italy_margin,
+            "housing_upside_brl":housing_up,"italy_upside_brl":italy_up,"outing_hotel_upside_brl":hotel_up,
+            "outing_hotel_downside_brl":hotel_down,"explicit_outing_alternative":explicit,
+            "currency_sensitivity":currency_sensitivity(report),
             "tax_allocation_risk_brl":credit_risk,"housing":housing,"italy":italy,
             "issues":issues,"complete":False}
