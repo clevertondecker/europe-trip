@@ -2058,6 +2058,9 @@ elif page == "Orçamento":
                 outing_missing=official["missing"],outings_available=official["outings_available"],
                 hypothetical_base=selected_base_id!=current_plan["base_city"],catalog_extra=catalog_extra,
                 use_catalog=(not attraction_ref or use_catalog),window=window,italy=italy_hypothesis)
+        from quote_research_ui import projection_quote_collection
+        # Both sides of the comparison must see one authoritative collection.
+        private_quote_snapshot=projection_quote_collection(saved_adoptions) if grounded_simulation or custom else None
         with route_estimate_slot:
             if timing_conflicts:
                 st.warning("Comparação financeira bloqueada: passeios e grupos incompatíveis foram preservados. "
@@ -2074,7 +2077,8 @@ elif page == "Orçamento":
                                 eur_fx=fx if custom and fx_override else REFERENCE_EUR_BRL,
                                 chf_fx=chf_fx if custom and fx_override else REFERENCE_CHF_BRL,
                                 target=target if custom else None, details_container=route_details_slot,
-                                summary_in_comparison=custom,use_adopted_fares=reuse_adopted,grounded=grounded_simulation)
+                                summary_in_comparison=custom,use_adopted_fares=reuse_adopted,grounded=grounded_simulation,
+                                private_quote_collection=private_quote_snapshot)
         if custom:
             from italy_financial_status import italy_status
             italy_assumption_slot.caption("Itália: "+(italy_status(alternative_report)["short"] if alternative_report and alternative_report.get("available") else "estimativa indisponível"))
@@ -2083,7 +2087,8 @@ elif page == "Orçamento":
             try:
                 from financial_adoption_model import decisions
                 current_report = grounded_itinerary_projection(data, live_finance, current_plan,
-                    adoptions=decisions(st.session_state,current_plan), groups=st.session_state.get("ux48_weekend_groups"))
+                    adoptions=decisions(st.session_state,current_plan), groups=st.session_state.get("ux48_weekend_groups"),
+                    private_quote_collection=private_quote_snapshot)
             except ValueError:
                 current_report = None
             with comparison_slot:
