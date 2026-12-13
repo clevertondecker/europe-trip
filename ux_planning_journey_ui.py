@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import streamlit as st
 from itinerary_flow_model import ITALY_STAGE, FRANCE_STAGE, UNASSIGNED
-from planning_session import active_plan, commit_undated_destinations
+from planning_session import active_plan
+from itinerary_financial_review_ui import reviewed_action, batch_candidate, discard_review
 from ux502_destination_interests_model import empty_interests, LABELS
 from ux61_destination_board_ui import _discovery
 from ux_planning_journey_model import project_planning, clear_planning_context
@@ -199,27 +200,17 @@ def render_build(plan, catalog, view):
             picked=st.multiselect("Destinos para incluir",list(by_id),key=key,
                                   max_selections=50,
                                   format_func=lambda x:by_id[x]["name"]+" · "+LABELS.get(by_id[x]["priority"],""), placeholder="Escolha uma ou mais opções")
-            if st.button(f"Incluir {len(picked)} destino(s) no roteiro · "+LABELS_STAGE[stage],
-                         key=key+"_confirm",disabled=not picked):
-                try:
-                    latest=project_planning(active_plan(),st.session_state.get("ux502_interests",empty_interests()),
-                                            _discovery(),catalog)
-                    available={r["id"] for r in latest["batches"][stage]["eligible"]}
-                    if not set(picked)<=available:
-                        raise ValueError("Sua lista mudou. Revise a seleção.")
-                    commit_undated_destinations(list(picked),stage,confirmed=True)
-                    st.session_state["flow_journey_notice"]=f"{len(picked)} destino(s) incluído(s) sem data."
-                    # Review immediately if there is no further eligible batch.
-                    after=project_planning(active_plan(),st.session_state.get("ux502_interests",empty_interests()),
-                                           _discovery(),catalog)
-                    if not after["eligible_count"]:
-                        # Already on Planejar > Meus destinos. The public task
-                        # widget was rendered earlier in this run, so never
-                        # mutate its key while handling an inline confirm.
-                        _show("review", navigate=False)
-                    st.rerun()
-                except (ValueError,KeyError) as exc:
-                    st.error(str(exc))
+            available=tuple(sorted(by_id))
+            ok,_=reviewed_action(f"Incluir {len(picked)} destino(s) no roteiro · "+LABELS_STAGE[stage],
+                key=key+"_confirm",disabled=not picked,signature=(stage,picked,available),
+                prepare=lambda: batch_candidate(catalog,picked,stage,available))
+            if ok:
+                st.session_state["flow_journey_notice"]=f"{len(picked)} destino(s) incluído(s) sem data."
+                after=project_planning(active_plan(),st.session_state.get("ux502_interests",empty_interests()),
+                                       _discovery(),catalog)
+                if not after["eligible_count"]:
+                    _show("review", navigate=False)
+                st.rerun()
     st.button("Cancelar seleção não confirmada",key="flow_journey_cancel_batch",on_click=_cancel_batch)
     _render_unavailable(view)
     if view["rows"]:
@@ -245,6 +236,7 @@ def _open_catalog():
 
 
 def _cancel_batch():
+    discard_review()
     for key in list(st.session_state.keys()):
         if key.startswith("flow_journey_batch_"):
             st.session_state.pop(key,None)
@@ -252,6 +244,7 @@ def _cancel_batch():
 
 
 def _workspace_cancel_edit():
+    discard_review()
     state=st.session_state
     old=state.pop("flow_journey_workspace_edit",None)
     if old:
@@ -362,8 +355,33 @@ def _workspace_cards(plan,catalog,view):
                                         routes=load_base_routes() if stage==FRANCE_STAGE else None
                                         details=destination_card_view(plan,catalog,routes,row)
                                         st.caption(details["transport"])
-                                        st.caption(details["cost"])
+                                        st.caption("Referência de logística: "+details["cost"])
                                         st.caption(details["data_basis"])
+                                        if stage==FRANCE_STAGE and st.button("Consultar parcelas consideradas",
+                                                key="fin12b_context_cost_"+key):
+                                            from itinerary_financial_review_ui import contextual_cost,finance_context
+                                            from financial_adoption_model import decisions
+                                            from quote_research_ui import projection_quote_collection
+                                            from route_budget_model import grounded_itinerary_projection
+                                            from data_model import money_brl
+                                            records=decisions(st.session_state,plan)
+                                            data,live=finance_context()
+                                            report=grounded_itinerary_projection(data,live,plan,adoptions=records,
+                                                groups=st.session_state.get("ux48_weekend_groups"),
+                                                private_quote_collection=projection_quote_collection(records))
+                                            cost=contextual_cost(report,key)
+                                            if cost:
+                                                st.caption(cost["label"]+" · "+(money_brl(cost["amount"]) if cost["amount"] is not None else "A pesquisar")+
+                                                    (" · inclui parcelas compartilhadas" if cost["shared"] else "")+
+                                                    " · parcelas consideradas, cobertura parcial.")
+                                                if cost["pending"]:
+                                                    st.caption(cost["pending"][0])
+                                            else:
+                                                st.caption("Não há atribuição monetária inequívoca para este passeio.")
+                                        if stage==FRANCE_STAGE:
+                                            from ux64_navigation_model import select_public_task
+                                            st.button("Consultar em Visão financeira",key="fin12b_context_finance_"+key,
+                                                on_click=select_public_task,args=(st.session_state,"Orçamento","Visão financeira"))
                                         if stage==ITALY_STAGE:
                                             st.button("Consultar proposta e logística da Itália",
                                                       key="flow_workspace_italy_research_"+key,

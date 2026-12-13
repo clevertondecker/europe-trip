@@ -81,9 +81,10 @@ class WishlistOrganizerBridgeTests(unittest.TestCase):
 
 
 class OrganizerIntegrationSmokeTests(WishlistOrganizerBridgeTests):
+    @patch("itinerary_flow_ui.reviewed_action",return_value=(False,None))
     @patch("ux61_destination_board_ui._discovery")
     @patch("itinerary_flow_ui.st")
-    def test_organizer_surfaces_wishlist_even_when_no_visits_confirmed(self, st, discovery):
+    def test_organizer_surfaces_wishlist_even_when_no_visits_confirmed(self, st, discovery, review):
         from itinerary_flow_ui import _render_organizer_wishlist
         discovery.return_value=self.discovery
         st.session_state={"ux502_interests":self.wishes}
@@ -92,9 +93,10 @@ class OrganizerIntegrationSmokeTests(WishlistOrganizerBridgeTests):
         _render_organizer_wishlist(self.plan,self.catalog,FRANCE_STAGE)
         self.assertEqual(st.multiselect.call_args.args[0],"Destinos para incluir no roteiro")
         self.assertIn("colmar",st.multiselect.call_args.args[1])
-        st.button.assert_any_call("Incluir selecionados no roteiro",
-                                  type="primary",disabled=False,
-                                  key="flow_wishlist_confirm_França")
+        self.assertEqual(review.call_args.args,("Incluir selecionados no roteiro",))
+        self.assertEqual(review.call_args.kwargs["key"],"flow_wishlist_confirm_França")
+        self.assertFalse(review.call_args.kwargs["disabled"])
+        st.rerun.assert_not_called()
 
     @patch("ux61_destination_board_ui._discovery")
     @patch("itinerary_flow_ui.st")
@@ -113,10 +115,10 @@ class OrganizerIntegrationSmokeTests(WishlistOrganizerBridgeTests):
                          "flow_wishlist_to_plan_França")
 
     @patch("ux61_destination_board_ui._discovery")
-    @patch("itinerary_flow_ui.commit_undated_destinations")
+    @patch("itinerary_flow_ui.reviewed_action",return_value=(False,None))
     @patch("itinerary_flow_ui.active_plan")
     @patch("itinerary_flow_ui.st")
-    def test_organizer_promotes_only_after_explicit_click(self, st, active, commit, discovery):
+    def test_organizer_promotes_only_after_explicit_click(self, st, active, review, discovery):
         from itinerary_flow_ui import _render_organizer_wishlist
         discovery.return_value=self.discovery
         active.return_value=self.plan
@@ -124,7 +126,11 @@ class OrganizerIntegrationSmokeTests(WishlistOrganizerBridgeTests):
         st.multiselect.return_value=["colmar"]
         st.button.return_value=True
         _render_organizer_wishlist(self.plan,self.catalog,FRANCE_STAGE)
-        commit.assert_called_once_with(["colmar"],FRANCE_STAGE,confirmed=True)
+        self.assertEqual(review.call_args.kwargs["signature"],(FRANCE_STAGE,["colmar"],("colmar",)))
+        st.rerun.assert_not_called()
+        self.assertNotIn("flow_notice",st.session_state)
+        review.return_value=(True,None)
+        _render_organizer_wishlist(self.plan,self.catalog,FRANCE_STAGE)
         st.rerun.assert_called_once()
         self.assertIn("incluído",st.session_state["flow_notice"])
 

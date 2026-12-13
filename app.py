@@ -91,6 +91,8 @@ if restored_days is not None:
     st.session_state["ux_days"]=max(30,min(80,int(restored_days)))
     st.session_state["ux_days_value"]=st.session_state["ux_days"]
     st.session_state["unified_stay"]=st.session_state["ux_days"]
+if st.session_state.pop("fin12b_preset_navigation",None)==(st.session_state.get("advisor_plan") or {}).get("plan_id") and st.session_state.get("advisor_plan"):
+    st.session_state["itinerary_section"]="Meus passeios"
 bootstrap_ux(st.session_state)
 apply_navigation_request(st.session_state)
 apply_recommendation_navigation(st.session_state)
@@ -163,6 +165,8 @@ try:
 except Exception as exc:
     sync_error = type(exc).__name__
 
+# FIN12B uses the same current financial inputs as Despesas, not a stale snapshot.
+st.session_state["fin12b_finance_context"]={"data":data,"source_live":sync_sources["finance"]["status"]=="live"}
 
 st.markdown("<style>" + (Path(__file__).resolve().parent / "assets" / "styles.css").read_text(encoding="utf-8") + "</style>", unsafe_allow_html=True)
 

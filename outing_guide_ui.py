@@ -161,10 +161,14 @@ def render_outing_guide(guide:dict,*,key_prefix:str,
         for extra in guide["optional"][:3]:
             st.write("**"+extra["name"]+"** · "+extra["summary"])
             if allow_add_optional and len(guide["selected"])<5:
-                st.button("＋ Adicionar "+extra["name"],key=key_prefix+"_add_"+extra["id"],
-                          on_click=_add_optional,
-                          args=(guide["destination_id"],
-                                [a["id"] for a in guide["selected"]],extra["id"]))
+                from itinerary_financial_review_ui import reviewed_action,outing_candidate
+                from attractions_model import load_attractions
+                selected=[a["id"] for a in guide["selected"]]+[extra["id"]]
+                ok,_=reviewed_action("＋ Adicionar "+extra["name"],key=key_prefix+"_add_"+extra["id"],
+                    signature=(guide["destination_id"],selected),
+                    prepare=lambda: outing_candidate(load_attractions(),guide["destination_id"],selected))
+                if ok:
+                    st.rerun()
             else:
                 st.caption("Sugestão opcional: não incluída automaticamente no seu roteiro.")
 

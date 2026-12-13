@@ -45,6 +45,7 @@ class PublicWishlistJourneyAppTests(unittest.TestCase):
         batch="flow_journey_batch_"+FRANCE_STAGE
         app.multiselect(key=batch).set_value(["strasbourg"]).run()
         app.button(key=batch+"_confirm").click().run()
+        app.button(key="fin12b_confirm_"+batch+"_confirm").click().run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
         plan=deepcopy(app.session_state["advisor_plan"])
         self.assertGreater(plan["revision"],original["revision"])

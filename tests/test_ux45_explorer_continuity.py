@@ -25,6 +25,8 @@ class ExplorerOutingContinuity(unittest.TestCase):
                if a["destination_id"]=="strasbourg"]
         app.multiselect(key="explore_package_select_strasbourg").set_value(attrs[:2]).run()
         app.button(key="explore_save_strasbourg").click().run()
+        self.assertEqual(app.session_state["advisor_plan"],original)
+        app.button(key="fin12b_confirm_explore_save_strasbourg").click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         planned=app.session_state["advisor_plan"]
         self.assertEqual(planned["packages"]["strasbourg"],attrs[:2])

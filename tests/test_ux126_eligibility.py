@@ -94,7 +94,10 @@ class DiscoveryAppTests(unittest.TestCase):
         self.assertFalse(app.exception,[x.message for x in app.exception])
         batch="flow_journey_batch_"+FRANCE_STAGE
         app.multiselect(key=batch).set_value(["colmar"]).run()
+        before_review=deepcopy(app.session_state["advisor_plan"])
         app.button(key=batch+"_confirm").click().run()
+        self.assertEqual(app.session_state["advisor_plan"],before_review)
+        app.button(key="fin12b_confirm_"+(batch+"_confirm")).click().run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertTrue(is_selected(app.session_state["advisor_plan"],"colmar"))
         self.assertFalse(is_selected(app.session_state["advisor_plan"],"aachen"))

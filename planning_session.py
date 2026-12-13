@@ -87,7 +87,7 @@ def save_weekend_groups(value, message="Agrupamentos atualizados"):
 
 
 def confirm_financial_review(data,source_live,review,candidate,*,confirmed=False,
-                             candidate_groups=None,eur_fx=6.3,chf_fx=7.1):
+                             candidate_groups=None,eur_fx=6.3,chf_fx=7.1,group_message=None):
     """Revalidate the reviewed domain action, then commit once to the session.
 
     The caller supplies the same candidate action, not a saved financial
@@ -100,10 +100,8 @@ def confirm_financial_review(data,source_live,review,candidate,*,confirmed=False
     from financial_adoption_model import decisions
     before=bootstrap()
     records=decisions(st.session_state,before)
-    collection=None
-    if records.get("private_quotes"):
-        from quote_research_ui import read_current_private_quotes
-        collection=read_current_private_quotes()
+    from quote_research_ui import projection_quote_collection
+    collection=projection_quote_collection(records)
     refreshed=review_itinerary_change(data,source_live,before,candidate,
         identity=st.session_state.get("rec03a_identity"),
         groups=st.session_state.get("ux48_weekend_groups"),candidate_groups=candidate_groups,
@@ -111,7 +109,7 @@ def confirm_financial_review(data,source_live,review,candidate,*,confirmed=False
         private_quote_collection=collection)
     require_current_review(review,refreshed)
     if refreshed["group_only"]:
-        save_weekend_groups(refreshed["groups"])
+        save_weekend_groups(refreshed["groups"],group_message or "Agrupamentos atualizados")
     else:
         _commit(refreshed["candidate"])
     return refreshed

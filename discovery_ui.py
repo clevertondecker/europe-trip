@@ -157,31 +157,32 @@ def _render_suggestion(rec,plan,catalog,routes,trip_data,live,eurfx,chffx,use_ci
                                ("sem data definida" if not info["dates"]
                                 else str(len(info["dates"]))+" data(s) preservada(s)")+
                                " · retorno ferroviário a confirmar · alteração apenas na sessão.")
+                    from itinerary_financial_review_ui import reviewed_action,outing_candidate,discard_review,KEY
+                    action_key="ux45_discovery_confirm_"+rec["destination_id"]
+                    pending=st.session_state.get(KEY) or {}
+                    prior_review=pending.get("review") if pending.get("key")==action_key else None
+                    def prepare_discovery():
+                        candidate,groups,result=outing_candidate(catalog,rec["destination_id"],picked,period)
+                        return candidate,groups,result
                     confirm,cancel=st.columns(2)
-                    if confirm.button("Confirmar "+("atualização" if info["already_exists"]
-                                                   else "inclusão"),
-                                      key="ux45_discovery_confirm_"+rec["destination_id"],
-                                      disabled=not picked):
-                        try:
-                            before=_financial_snapshot(plan,catalog,routes,trip_data,
-                                                       live,eurfx,chffx,use_city_rent)
-                            result=commit_outing(rec["destination_id"],picked,period,
-                                                 confirmed=True)
-                            after=_financial_snapshot(active_plan(),catalog,routes,trip_data,
-                                                      live,eurfx,chffx,use_city_rent)
-                            st.session_state["discovery_last_added"]={
-                                "name":result.name,"destination_id":result.destination_id,
-                                "attraction_count":result.attraction_count,
-                                "period":result.period,"dates":list(result.dates),
-                                "action":result.action,"before":before,"after":after}
-                            st.session_state["discovery_last_destination"]=rec["destination_id"]
-                            st.session_state.pop("ux45_discovery_review",None)
-                            st.session_state.pop("ux45_discovery_revision",None)
-                            st.rerun()
-                        except (ValueError,KeyError) as exc:
-                            st.error("Não foi possível confirmar a alteração: "+str(exc))
+                    ok,result=reviewed_action("Revisar impacto da "+("atualização" if info["already_exists"] else "inclusão"),
+                        key="ux45_discovery_confirm_"+rec["destination_id"],disabled=not picked,
+                        signature=(rec["destination_id"],picked,period),prepare=prepare_discovery,button_container=confirm)
+                    if ok:
+                        st.session_state["discovery_last_added"]={
+                            "name":result.name,"destination_id":result.destination_id,
+                            "attraction_count":result.attraction_count,
+                            "period":result.period,"dates":list(result.dates),
+                            "action":result.action,
+                            "before":prior_review["before_envelope"]["expenses_before_margins_brl"] if prior_review else None,
+                            "after":prior_review["after_envelope"]["expenses_before_margins_brl"] if prior_review else None}
+                        st.session_state["discovery_last_destination"]=rec["destination_id"]
+                        st.session_state.pop("ux45_discovery_review",None)
+                        st.session_state.pop("ux45_discovery_revision",None)
+                        st.rerun()
                     if cancel.button("Cancelar revisão",
                                       key="ux45_discovery_cancel_"+rec["destination_id"]):
+                        discard_review()
                         st.session_state.pop("ux45_discovery_review",None)
                         st.session_state.pop("ux45_discovery_revision",None)
                         st.rerun()
@@ -216,7 +217,7 @@ def render_discovery(plan,catalog,routes,trip_data,sync_sources,eurfx,chffx,use_
             "da matriz específica dessa base (revisão "+str(routes.get("checked_at","não informada"))+
             "). Não são preços ao vivo nem horários confirmados de 2027.")
     st.caption("Revise atrações e período antes de confirmar a inclusão em Meu planejamento. "
-               "A projeção financeira será atualizada apenas após sua confirmação; "
+               "Consulte o impacto antes de confirmar; "
                "o salvamento remoto é separado.")
     live=sync_sources["finance"]["status"]=="live"
     current=_financial_snapshot(plan,catalog,routes,trip_data,live,eurfx,chffx,use_city_rent)
@@ -230,14 +231,11 @@ def render_discovery(plan,catalog,routes,trip_data,sync_sources,eurfx,chffx,use_
                    (" · "+str(len(notice.get("dates",[])))+" data(s) preservada(s)"
                     if notice.get("dates") else " · sem data definida")+
                    " · retorno ferroviário pendente · alteração somente na sessão.")
-        before,after=notice["before"],notice["after"]
-        delta=after["total"]-before["total"]
-        st.caption("Projeção recalculada: "+money(before["total"])+" → "+
-                   money(after["total"])+" · alteração "+money(delta)+
-                   ". Margem atual: "+money(after["margin"])+".")
-        if abs(delta)<0.005:
-            st.caption("O total não mudou porque os gastos conhecidos ainda cabem na "
-                       "verba de passeios já prevista, ou não há valores novos cotados.")
+        before,after=notice.get("before"),notice.get("after")
+        if before is not None and after is not None:
+            from data_model import money_brl
+            st.caption("Parcelas consideradas: "+money_brl(before)+" → "+money_brl(after)+
+                       " · alteração "+money_brl(after-before)+". Não é custo final garantido.")
         continue_col,go_col=st.columns(2)
         if continue_col.button("Continuar descobrindo",key="ux45_discovery_continue"):
             st.session_state.pop("discovery_last_added",None)

@@ -85,14 +85,14 @@ def clear_planning_context(state):
     """Discard ephemeral planning UI state after a restore or identity change."""
     for key in list(state.keys()):
         if isinstance(key,str) and (key.startswith(("flow_journey_","ita01_","ita05c_","italy_honeymoon_"))
-                                    or key=="italy_starter_pending"):
+                                    or key in ("italy_starter_pending","fin12b_pending_review","fin12b_preset_navigation")):
             state.pop(key,None)
 
 
 def clear_workflow_context(state):
     """Only on plan replacement/identity transition, not ordinary navigation."""
     for key in list(state.keys()):
-        if isinstance(key,str) and key.startswith(("workflow_","ux37_return_")):
+        if isinstance(key,str) and key.startswith(("workflow_","ux37_return_","fin12b_")):
             state.pop(key,None)
 
 

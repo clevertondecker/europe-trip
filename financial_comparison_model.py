@@ -104,9 +104,9 @@ def review_itinerary_change(data, source_live, before, candidate, *, identity,
                             private_quote_collection=None):
     """Transient review of a domain-prepared candidate, not a new price engine.
 
-    The caller creates candidate through the existing domain mutation and may
-    supply the current canonical report from this exact render/context.
-    Revalidation on confirmation always recomputes from current evidence.
+    The caller creates candidate through the existing pure domain operation.
+    Legacy current_report is accepted but not trusted without proof of context;
+    recompute using current evidence, including on confirmation.
     No session writes, no persistence and no projection per editor field.
     A group-only change supplies the existing plan and its edited sidecar.
     """
@@ -141,8 +141,7 @@ def review_itinerary_change(data, source_live, before, candidate, *, identity,
                                                prepared_groups,catalog=catalog)
     options=dict(eur_fx=eur_fx,chf_fx=chf_fx,catalog=catalog,adoptions=records,
                  private_quote_collection=private_quote_collection)
-    current=(grounded_itinerary_projection(data,source_live,before,groups=groups,**options)
-             if current_report is None else deepcopy(current_report))
+    current=grounded_itinerary_projection(data,source_live,before,groups=groups,**options)
     if (current.get("fx_eur")!=eur_fx or current.get("fx_chf")!=chf_fx):
         raise ValueError("Câmbio da projeção anterior incompatível")
     previous_envelope=planning_reserve_summary(current,before)
@@ -156,7 +155,12 @@ def review_itinerary_change(data, source_live, before, candidate, *, identity,
     # Include independent group edits, decisions and actual evidence-backed
     # outputs. Revision prevents overwriting unrelated concurrent edits;
     # it does not invalidate any financial adoption by itself.
+    relevant_ids={r["quote_id"] for r in records.get("private_quotes",[]) if not r.get("invalidated")}
+    private_context=(None if private_quote_collection is None else
+                     sorted((q["id"],q.get("binding_revision")) for q in private_quote_collection["quotes"]
+                            if q["id"] in relevant_ids)) if relevant_ids else None
     payload=[identity,before,candidate,groups,prepared_groups,records,candidate_records,source_live,
+             data.get("budget_scenarios"),private_context,
              eur_fx,chf_fx,current,alternative,previous_envelope,envelope]
     token=sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False,
                             default=str,allow_nan=False).encode()).hexdigest()

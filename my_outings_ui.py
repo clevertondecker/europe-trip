@@ -9,6 +9,7 @@ from html import escape
 import streamlit as st
 
 from planning_session import commit_outing,delete_outing
+from itinerary_financial_review_ui import reviewed_action, outing_candidate, discard_review
 from attractions_model import package_cost
 from advisor_finance import advisor_projection
 from destination_labels import place_label
@@ -75,15 +76,17 @@ def _edit_card(dest_id: str, plan: dict, attractions: dict) -> None:
         format_func=lambda key: labels[key],
         key="outing_edit_attractions_" + dest_id, placeholder="Escolha uma ou mais opções"
     )
-    if st.button("Salvar alterações", key="outing_edit_save_" + dest_id,
-                 width="stretch"):
-        try:
-            _commit_selection(dest_id, picked, set(labels))
-            st.session_state["outing_edit_open"] = None
-            st.success("Passeio atualizado no planejamento. Salve online para manter a alteração.")
-            st.rerun()
-        except ValueError as exc:
-            st.error(str(exc))
+    def prepare():
+        from attractions_model import load_attractions
+        if not picked or len(picked)>5 or not set(picked)<=set(labels):
+            raise ValueError("Selecione de uma a cinco atrações válidas.")
+        return outing_candidate(load_attractions(),dest_id,picked)
+    ok,_=reviewed_action("Salvar alterações",key="outing_edit_save_"+dest_id,
+        signature=(dest_id,picked),prepare=prepare,width="stretch")
+    if ok:
+        st.session_state["outing_edit_open"]=None
+        st.success("Passeio atualizado no planejamento. Salve online para manter a alteração.")
+        st.rerun()
 
 
 def render_my_outings(plan: dict, catalog: dict, *, routes: dict | None = None,
@@ -160,16 +163,15 @@ def render_my_outings(plan: dict, catalog: dict, *, routes: dict | None = None,
                     "Atrações (selecione de 1 a 5)",
                     options=list(labels), key="outing_new_attractions",
                     format_func=lambda key: labels[key], placeholder="Escolha uma ou mais opções")
-                if st.button("Adicionar ao meu roteiro", type="primary",
-                             key="outing_add_save", width="stretch"):
-                    try:
-                        _commit_selection(destination, picked, set(labels))
-                        st.session_state["outing_adding"] = False
-                        st.success("Passeio adicionado ao seu roteiro. Salve online para manter a alteração.")
-                        st.rerun()
-                    except ValueError as exc:
-                        st.error(str(exc))
+                ok,_=reviewed_action("Adicionar ao meu roteiro",type="primary",key="outing_add_save",
+                    signature=(destination,picked),disabled=not picked,width="stretch",
+                    prepare=lambda: outing_candidate(catalog,destination,picked))
+                if ok:
+                    st.session_state["outing_adding"]=False
+                    st.success("Passeio adicionado ao seu roteiro. Salve online para manter a alteração.")
+                    st.rerun()
             if st.button("Cancelar", key="outing_add_cancel"):
+                discard_review()
                 st.session_state["outing_adding"] = False
                 st.rerun()
 
@@ -218,19 +220,17 @@ def render_my_outings(plan: dict, catalog: dict, *, routes: dict | None = None,
                 st.warning("Remover " + card["name"] +
                            " do seu roteiro? As datas associadas também serão removidas.")
                 yes, no = st.columns(2)
-                with yes:
-                    if st.button("Confirmar remoção", type="primary",
-                                 key="outing_confirm_remove_" + dest_id,
-                                 width="stretch"):
-                        delete_outing(dest_id,confirmed=True)
-                        st.session_state["outing_remove_pending"] = None
-                        st.success("Passeio removido do planejamento. Salve online para manter a alteração.")
-                        st.rerun()
-                with no:
-                    if st.button("Cancelar", key="outing_cancel_remove_" + dest_id,
-                                 width="stretch"):
-                        st.session_state["outing_remove_pending"] = None
-                        st.rerun()
+                ok,_=reviewed_action("Revisar remoção",key="outing_confirm_remove_"+dest_id,
+                    signature=(dest_id,"remove"),prepare=lambda: outing_candidate(catalog,dest_id,[],remove=True),
+                    button_container=yes,type="primary",width="stretch")
+                if ok:
+                    st.session_state["outing_remove_pending"]=None
+                    st.success("Passeio removido do planejamento. Salve online para manter a alteração.")
+                    st.rerun()
+                if no.button("Cancelar",key="outing_cancel_remove_"+dest_id,width="stretch"):
+                    discard_review()
+                    st.session_state["outing_remove_pending"]=None
+                    st.rerun()
     st.caption("Alterações aparecem imediatamente no mapa e no orçamento da sessão. "
                "Para recuperá-las em outro dispositivo, use Salvar planejamento, "
                "se a autenticação do proprietário estiver configurada.")

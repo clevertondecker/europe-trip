@@ -211,31 +211,27 @@ def _review_panel(plan,catalog):
             st.warning(str(len(report["unresolved"]))+
                        " passeio(s) permanecem sem data: "+
                        "; ".join(item["reason"] for item in report["unresolved"]))
-        st.info("**Diferença de custo: não calculável** sem tarifas normais de "
-                "ida/volta para as datas de 2027. A verba de passeios já prevista "
-                "não é cobrada novamente.")
+        from itinerary_financial_review_ui import reviewed_action,discard_review
+        st.caption("Tarifas de 2027 ainda não confirmadas; a revisão considera somente as parcelas sustentadas pelo cálculo.")
         st.caption("Inalterados: "+", ".join(report["unchanged"])+". "
                    "Nenhuma reserva foi criada.")
         approved=st.checkbox("Revisei as datas e quero aplicá-las somente ao roteiro",
                              key="ux35_confirm_ack",value=False)
         a,b=st.columns(2)
-        if a.button("Confirmar datas no meu plano",key="ux35_confirm",
-                    type="primary",disabled=not approved):
-            try:
-                if active_plan()["revision"]!=report["base_revision"]:
-                    raise ValueError("Revisão mudou; revise novamente")
-                next_plan=apply_calendar_change(active_plan(),proposal,catalog,
-                                                confirmed=True)
-                accept_approved_plan(next_plan)
-                st.session_state.pop("ux35_review_proposal",None)
-                st.session_state.pop("ux35_proposals",None)
-                st.session_state["ux35_message"]=(
-                    "Datas aprovadas no roteiro desta sessão. "
-                    "Ainda não foram salvas remotamente nem reservadas.")
-                st.rerun()
-            except (ValueError,TypeError,KeyError) as exc:
-                st.error(str(exc))
+        def prepare_calendar():
+            if active_plan()["revision"]!=report["base_revision"]:
+                raise ValueError("Revisão mudou; revise novamente")
+            return apply_calendar_change(active_plan(),proposal,catalog,confirmed=True),None,None
+        ok,_=reviewed_action("Revisar impacto das datas",key="ux35_confirm",signature=proposal,
+            prepare=prepare_calendar,button_container=a,type="primary",disabled=not approved)
+        if ok:
+            st.session_state.pop("ux35_review_proposal",None)
+            st.session_state.pop("ux35_proposals",None)
+            st.session_state["ux35_message"]=(
+                "Datas aprovadas no roteiro desta sessão. Ainda não foram salvas remotamente nem reservadas.")
+            st.rerun()
         if b.button("Cancelar proposta",key="ux35_cancel"):
+            discard_review("ux35_confirm")
             st.session_state.pop("ux35_review_proposal",None)
             st.rerun()
 

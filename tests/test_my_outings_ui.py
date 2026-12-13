@@ -42,6 +42,7 @@ class DirectOutingsTests(unittest.TestCase):
                 if a["destination_id"]=="colmar"]
         app.multiselect(key="outing_new_attractions").set_value(colmar[:2]).run()
         app.button(key="outing_add_save").click().run()
+        app.button(key="fin12b_confirm_outing_add_save").click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(app.session_state["advisor_plan"]["packages"]["colmar"],colmar[:2])
         self.assertEqual(app.session_state["advisor_plan"]["packages"],
@@ -50,6 +51,7 @@ class DirectOutingsTests(unittest.TestCase):
         self.assertFalse(app.exception,[e.message for e in app.exception])
         app.multiselect(key="outing_edit_attractions_colmar").set_value(colmar[:1]).run()
         app.button(key="outing_edit_save_colmar").click().run()
+        app.button(key="fin12b_confirm_outing_edit_save_colmar").click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(app.session_state["advisor_plan"]["packages"]["colmar"],colmar[:1])
         app.button(key="outing_remove_colmar").click().run()
@@ -58,6 +60,7 @@ class DirectOutingsTests(unittest.TestCase):
         self.assertIn("colmar",app.session_state["advisor_plan"]["packages"])
         app.button(key="outing_remove_colmar").click().run()
         app.button(key="outing_confirm_remove_colmar").click().run()
+        app.button(key="fin12b_confirm_outing_confirm_remove_colmar").click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertNotIn("colmar",app.session_state["advisor_plan"]["packages"])
         self.assertIsNone(app.session_state.get("advisor_github_sha"))

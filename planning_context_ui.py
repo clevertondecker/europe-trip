@@ -161,6 +161,15 @@ def _form_settings(plan:dict)->None:
                 if {"departure_date","total_days","italy_days","vacation_days","setup_days"} & review["changes"].keys():
                     from planning_session import validate_timing_groups
                     validate_timing_groups(active_plan(),review["proposed_plan"])
+                from itinerary_financial_review_ui import start_review
+                from planning_store import change_plan
+                from planning_workflow_model import reviewed_changes
+                changes=reviewed_changes(active_plan(),review)
+                material=bool(set(changes)&{"departure_date","total_days","italy_days","vacation_days",
+                    "setup_days","base_city","budget_scenario"})
+                if changes:
+                    start_review(key="workflow_settings_confirm",signature=review,
+                        prepare=lambda: (change_plan(active_plan(),changes),None,None),material=material)
                 st.session_state["workflow_settings_preview"]=review
             except (ValueError,TypeError,KeyError) as exc:
                 st.session_state.pop("workflow_settings_preview",None)
@@ -186,12 +195,14 @@ def _form_settings(plan:dict)->None:
                 st.warning("Passeios escolhidos, datas, fontes e reservas não "
                            "serão alterados por esta configuração. Revise calendários "
                            "dependentes da duração antes de confirmar.")
+                from itinerary_financial_review_ui import render_existing_review,commit_pending,discard_review
+                ready=render_existing_review("workflow_settings_confirm",review)
                 left,right=st.columns(2)
                 if left.button("Confirmar mudanças do meu plano",
-                               key="workflow_settings_confirm",type="primary"):
+                               key="workflow_settings_confirm",type="primary",disabled=not ready):
                     try:
-                        changes=reviewed_changes(active_plan(),review)
-                        update_fields(**changes)
+                        reviewed_changes(active_plan(),review)
+                        commit_pending("workflow_settings_confirm",review)
                         st.session_state["workflow_settings_open"]=False
                         st.session_state.pop("workflow_settings_preview",None)
                         st.session_state["workflow_change_notice"]=(
@@ -201,6 +212,7 @@ def _form_settings(plan:dict)->None:
                     except (ValueError,KeyError,TypeError) as exc:
                         st.error(str(exc))
                 if right.button("Cancelar revisão",key="workflow_settings_cancel"):
+                    discard_review("workflow_settings_confirm")
                     st.session_state.pop("workflow_settings_preview",None)
                     st.rerun()
         with st.expander("Configurações avançadas"):
@@ -208,6 +220,8 @@ def _form_settings(plan:dict)->None:
                        "disponíveis em Orçamento → Simulações. "
                        "Não é necessário definir taxas para escolher passeios.")
         if st.button("Fechar configurações",key="workflow_settings_close"):
+            from itinerary_financial_review_ui import discard_review
+            discard_review("workflow_settings_confirm")
             st.session_state["workflow_settings_open"]=False
             st.session_state.pop("workflow_settings_preview",None)
             st.rerun()
@@ -299,6 +313,10 @@ def _form_alternative(plan:dict)->None:
                         preview=preview_settings(plan,changes)
                         from planning_session import validate_timing_groups
                         validate_timing_groups(plan,preview["proposed_plan"])
+                        from itinerary_financial_review_ui import start_review
+                        from planning_store import change_plan
+                        start_review(key="workflow_alt_confirm",signature=preview,
+                            prepare=lambda: (change_plan(active_plan(),changes),None,None))
                         st.session_state["workflow_alt_preview"]=preview
                     except (ValueError,KeyError,TypeError) as exc:
                         st.session_state.pop("workflow_alt_preview",None)
@@ -311,11 +329,13 @@ def _form_alternative(plan:dict)->None:
                     else:
                         st.warning("A aplicação exige confirmação e poderá alterar "
                                    "dias e premissas, mas não cria reservas.")
+                        from itinerary_financial_review_ui import render_existing_review,commit_pending
+                        ready=render_existing_review("workflow_alt_confirm",approved)
                         if st.button("Confirmar aplicação ao plano atual",
-                                     key="workflow_alt_confirm"):
+                                     key="workflow_alt_confirm",disabled=not ready):
                             try:
-                                changes=reviewed_changes(active_plan(),approved,expected_changes=current_changes)
-                                update_fields(**changes)
+                                reviewed_changes(active_plan(),approved,expected_changes=current_changes)
+                                commit_pending("workflow_alt_confirm",approved)
                                 st.session_state.pop("workflow_alt_preview",None)
                                 st.session_state["workflow_change_notice"]=(
                                     "Alternativa aplicada ao plano da sessão; salve sua revisão.")
@@ -324,6 +344,8 @@ def _form_alternative(plan:dict)->None:
                                 st.session_state.pop("workflow_alt_preview",None)
                                 st.error(str(exc))
         if st.button("Fechar comparação",key="workflow_alt_close"):
+            from itinerary_financial_review_ui import discard_review
+            discard_review("workflow_alt_confirm")
             st.session_state["workflow_compare_open"]=False
             st.session_state.pop("workflow_alt_preview",None)
             st.rerun()

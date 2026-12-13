@@ -17,16 +17,17 @@ def _money(value:float)->str:
     return brl(value, decimals=0, missing=REQUIRED)
 
 
-def _confirm_preset(plan:dict,option:dict)->None:
-    """Runs before widgets instantiate, so navigation is safe."""
+def _confirm_preset(plan:dict,option:dict,*,key="budget_preset_confirm")->None:
+    """Commit after current financial inputs load; queue navigation for the next run."""
     try:
-        next_plan=approve_profile_scenario(plan,option,approved=True)
-        accept_approved_plan(next_plan)
+        from itinerary_financial_review_ui import commit_pending
+        commit_pending(key,option)
         st.session_state["budget_preset_review"]=False
         st.session_state.pop("budget_preset_review_profile",None)
         st.session_state["budget_preset_applied"]=option["label"]
-        st.session_state["itinerary_section"]="Meus passeios"
-    except ValueError as exc:
+        st.session_state["fin12b_preset_navigation"]=plan["plan_id"]
+        st.rerun()
+    except (ValueError,KeyError,TypeError,OSError) as exc:
         st.session_state["budget_preset_error"]=str(exc)
 
 
@@ -100,8 +101,14 @@ def render_predefined_budget_adoption(plan:dict,scenarios:list[dict],catalog:dic
     if st.button("Revisar e adotar roteiro "+summary["label"],
                  key="budget_preset_review_button",type="primary",
                  disabled=not bool(summary["new"]),width="stretch"):
-        st.session_state[review_key]=True
-        st.session_state[pending_key]=chosen
+        from itinerary_financial_review_ui import start_review
+        try:
+            start_review(key="budget_preset_confirm",signature=selected,
+                prepare=lambda: (approve_profile_scenario(plan,selected,approved=True),None,None))
+            st.session_state[review_key]=True
+            st.session_state[pending_key]=chosen
+        except (ValueError,KeyError,TypeError,OSError) as exc:
+            st.error("Não foi possível preparar a revisão: "+str(exc))
     if st.session_state.get(review_key) and st.session_state.get(pending_key)==chosen:
         st.markdown("#### Confirmação — o que será adicionado?")
         st.caption("Os passeios que você já escolheu serão mantidos.")
@@ -116,13 +123,16 @@ def render_predefined_budget_adoption(plan:dict,scenarios:list[dict],catalog:dic
                 st.write("• "+day+" — "+names.get(dest,dest))
         st.warning("A aprovação altera o planejamento da sessão. "
                    "Não compra ingressos nem salva automaticamente online.")
+        from itinerary_financial_review_ui import render_existing_review,discard_review
+        ready=render_existing_review("budget_preset_confirm",selected)
         yes,no=st.columns(2)
         with yes:
-            st.button("Confirmar e incluir nos Meus passeios",
-                      key="budget_preset_confirm",width="stretch",
-                      on_click=_confirm_preset,args=(plan,selected))
+            if st.button("Confirmar e incluir nos Meus passeios",
+                         key="budget_preset_confirm",width="stretch",disabled=not ready):
+                _confirm_preset(plan,selected)
         with no:
             if st.button("Cancelar",key="budget_preset_cancel",width="stretch"):
+                discard_review("budget_preset_confirm")
                 st.session_state[review_key]=False
                 st.session_state.pop(pending_key,None)
                 st.rerun()

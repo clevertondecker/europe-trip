@@ -296,6 +296,10 @@ def _review_official_change(plan:dict,comparison:dict,
         try:
             review=review_base_application(plan,comparison,chosen)
             _discard_review()
+            from itinerary_financial_review_ui import start_review
+            from planning_store import change_plan
+            start_review(key="ux34_confirm_apply",signature=review,
+                prepare=lambda: (change_plan(active_plan(),{"base_city":chosen}),None,None))
             st.session_state["ux34_review"]=review
             st.session_state["ux34_review_candidate"]=chosen
             st.session_state["ux34_review_signature"]=_review_signature(comparison,chosen)
@@ -319,10 +323,12 @@ def _review_official_change(plan:dict,comparison:dict,
     confirmation=(True if contextual_base is not None else st.checkbox(
         "Confirmo que desejo alterar minha cidade-base oficial",
         key="ux34_apply_ack",value=False))
+    from itinerary_financial_review_ui import render_existing_review,commit_pending,discard_review
+    ready=render_existing_review("ux34_confirm_apply",pending)
     left,right=st.columns(2)
     if left.button("Confirmar troca na sessão" if contextual_base is not None else
                    "Aplicar mudança ao meu plano",key="ux34_confirm_apply",
-                   type="primary",disabled=not confirmation):
+                   type="primary",disabled=not confirmation or not ready):
         try:
             fresh=active_plan()
             if (fresh["plan_id"]!=pending["plan_id"] or
@@ -335,7 +341,7 @@ def _review_official_change(plan:dict,comparison:dict,
                 ctx=validate_base_review(fresh)
                 if ctx is None or ctx["base"]!=chosen:
                     raise ValueError("O contexto da escolha mudou. Revise novamente.")
-            update_fields(base_city=chosen)
+            commit_pending("ux34_confirm_apply",pending)
             _discard_review()
             st.session_state["ux34_notice"]=(
                 "Cidade-base oficial atualizada apenas nesta sessão. "
@@ -344,6 +350,7 @@ def _review_official_change(plan:dict,comparison:dict,
         except (ValueError,KeyError) as exc:
             st.error(str(exc))
     if right.button("Cancelar revisão",key="ux34_cancel_review"):
+        discard_review("ux34_confirm_apply")
         _discard_review()
         if contextual_base is not None:
             from rec03a_suggestions_ui import close_base_review

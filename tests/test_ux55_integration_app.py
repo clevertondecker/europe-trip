@@ -25,12 +25,18 @@ class UX55AppIntegrationTests(unittest.TestCase):
         self.assertEqual(at.session_state["advisor_plan"], before)
         at.multiselect(key="flow_pick_italy_amalfi").set_value(["italy_amalfi__1"]).run()
         self.assertEqual(at.session_state["advisor_plan"], before)
+        before_review=deepcopy(at.session_state["advisor_plan"])
         at.button(key="flow_add_confirm").click().run()
+        self.assertEqual(at.session_state["advisor_plan"],before_review)
+        at.button(key="fin12b_confirm_"+("flow_add_confirm")).click().run()
         self.assertFalse(at.exception, [e.message for e in at.exception])
         self.assertEqual(at.session_state["advisor_plan"]["revision"], before["revision"] + 1)
         at.multiselect(key="flow_pick_italy_amalfi").set_value(
             ["italy_amalfi__1", "italy_amalfi__2"]).run()
+        before_review=deepcopy(at.session_state["advisor_plan"])
         at.button(key="flow_add_update").click().run()
+        self.assertEqual(at.session_state["advisor_plan"],before_review)
+        at.button(key="fin12b_confirm_"+("flow_add_update")).click().run()
         self.assertFalse(at.exception, [e.message for e in at.exception])
         self.assertEqual(len(at.session_state["advisor_plan"]["flexible_visits"][0]["attractions"]), 2)
 

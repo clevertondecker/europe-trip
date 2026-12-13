@@ -145,7 +145,10 @@ class OutingGuideUITests(unittest.TestCase):
         catalog=load_attractions()
         ids=[a["id"] for a in catalog["attractions"] if a["destination_id"]=="colmar"]
         app.multiselect(key="outing_new_attractions").set_value(ids[:2]).run()
+        before_review=deepcopy(app.session_state["advisor_plan"])
         app.button(key="outing_add_save").click().run()
+        self.assertEqual(app.session_state["advisor_plan"],before_review)
+        app.button(key="fin12b_confirm_"+("outing_add_save")).click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         current_guide=build_outing_guide(app.session_state["advisor_plan"],catalog,
                                         load_base_routes(),"colmar",ids[:2])
@@ -155,7 +158,10 @@ class OutingGuideUITests(unittest.TestCase):
         original=deepcopy(app.session_state["advisor_plan"])
         app.selectbox(key="advisor_base").set_value("strasbourg").run()
         self.assertEqual(app.session_state["advisor_plan"]["base_city"],"mulhouse")
+        before_review=deepcopy(app.session_state["advisor_plan"])
         app.button(key="advisor_confirm_base").click().run()
+        self.assertEqual(app.session_state["advisor_plan"],before_review)
+        app.button(key="fin12b_confirm_"+("advisor_confirm_base")).click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         current_guide=build_outing_guide(app.session_state["advisor_plan"],catalog,
                                         load_base_routes(),"colmar",ids[:2])
@@ -170,7 +176,10 @@ class OutingGuideUITests(unittest.TestCase):
                                  load_base_routes(),"colmar",ids[:2])
         if guide["optional"]:
             extra=guide["optional"][0]["id"]
+            before_review=deepcopy(app.session_state["advisor_plan"])
             app.button(key="official_guide_colmar_add_"+extra).click().run()
+            self.assertEqual(app.session_state["advisor_plan"],before_review)
+            app.button(key="fin12b_confirm_"+("official_guide_colmar_add_"+extra)).click().run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
             self.assertIn(extra,app.session_state["advisor_plan"]["packages"]["colmar"])
             self.assertEqual(app.session_state["explore_packages"],
