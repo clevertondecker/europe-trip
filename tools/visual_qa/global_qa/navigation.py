@@ -153,10 +153,12 @@ def verify_centered_simulation_editor(page):
     }""")
     if not (d and c and r and outer):
         raise AssertionError("UX139 missing decision geometry")
-    if not (r["y"]>=c["y"]+c["height"]-2
+    candidate=main.get_by_test_id("stExpander").locator("summary").filter(has_text="Cidade-base e duração").count()>0
+    ordered=(c["y"]>=r["y"]+r["height"]-2) if candidate else (r["y"]>=c["y"]+c["height"]-2)
+    if not (ordered
             and abs(r["x"]-c["x"])<4 and abs(r["width"]-c["width"])<4
             and abs(c["x"]-d["x"])<4 and abs(c["width"]-d["width"])<4):
-        raise AssertionError(f"UX139 editor and result must stack at equal width: {c}, {r}")
+        raise AssertionError(f"UX145 result must precede equal-width editor: {c}, {r}")
     expected_width=min(1040,outer["width"])
     if abs(d["width"]-expected_width)>4 or abs(d["x"]+d["width"]/2-outer["x"]-outer["width"]/2)>6:
         raise AssertionError(f"UX139 editor must be centered and use available width: {d}, {outer}")
@@ -446,6 +448,16 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
         expect(tab).to_have_attribute("aria-selected","true")
         settled(page)
 
+    def open_duration():
+        summary=main.get_by_test_id("stExpander").locator("summary").filter(has_text="Cidade-base e duração")
+        if summary.count():
+            expect(summary).to_have_count(1)
+            expect(summary).to_be_visible()
+            if summary.locator("..").get_attribute("open") is None:
+                summary.click()
+            expect(summary.locator("..")).to_have_attribute("open","")
+        expect(duration).to_be_visible(timeout=30_000)
+
     def set_mode(custom):
         expect(toggle).to_be_visible(timeout=30_000)
         if toggle.is_checked()!=custom:
@@ -466,6 +478,7 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
 
         settled(page)
         select_stay()
+        open_duration()
         expect(duration).to_have_count(1,timeout=30_000)
         expect(duration).to_be_visible()
         if custom:
@@ -531,6 +544,7 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     target=days+1 if days<80 else days-1
     def alter():
         select_stay()
+        open_duration()
         duration.scroll_into_view_if_needed()
         duration.press("ArrowRight" if target>days else "ArrowLeft")
         expect(main.get_by_text(re.compile(rf"^Dias de consumo: {target} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
@@ -549,9 +563,13 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     if pair(target)!=initial_current:
         raise AssertionError("Returning to the simulation changed current projection")
     expect(financial_stage_tab(page,"Temporada europeia")).to_have_attribute("aria-selected","true")
+    open_duration()
     expect(main.get_by_text(re.compile(rf"^Dias de consumo: {target} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
     checkpoint("returned")
     main.locator(".st-key-fin06b1_reset_alternative").get_by_role("button").click()
+    settled(page)
+    select_stay()
+    open_duration()
     expect(main.get_by_text(re.compile(rf"^Dias de consumo: {days} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
     if pair(days)!=initial_current:
         raise AssertionError("Reset changed the current projection")
@@ -570,7 +588,15 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     # while secondary provenance is below it, not in each summary card.
     expect(result.get_by_test_id("stMetric")).to_have_count(2)
     expect(result.get_by_text("Escopo, câmbio e fontes dos dois roteiros",exact=True)).to_have_count(0)
-    expect(main.locator(".st-key-ux137f_comparison_details").get_by_text("Escopo, câmbio e fontes dos dois roteiros",exact=True)).to_be_visible()
+    audit=main.get_by_test_id("stExpander").locator("summary").filter(has_text="Detalhes financeiros e auditoria")
+    if audit.count():
+        expect(audit).to_have_count(1)
+        if audit.locator("..").get_attribute("open") is None:
+            audit.click()
+        expect(main.locator(".st-key-ux145_comparison_audit").get_by_text("Escopo, câmbio e fontes dos dois roteiros",exact=True)).to_be_visible()
+        audit.click()
+    else:
+        expect(main.locator(".st-key-ux137f_comparison_details").get_by_text("Escopo, câmbio e fontes dos dois roteiros",exact=True)).to_be_visible()
 
 
 def verify_ux138b_highlights(page,highlights):
