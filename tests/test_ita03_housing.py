@@ -79,8 +79,22 @@ class ItalyHousingTests(unittest.TestCase):
     def test_date_and_unknown_cap_not_confirmed(self):
         p=next(p for p in self.research["properties"] if p["id"]=="mamma_rosa")
         o=p["offers"][0]
-        self.assertFalse(stay_reference(p,o,8,checkin="2027-09-26")["date_match"])
-        self.assertTrue(stay_reference(p,o,8,checkin="2027-09-10")["date_match"])
+        # The former Mamma Rosa rates page no longer reproduces a tariff.
+        self.assertEqual(o["status"],"candidate_only")
+        for checkin in ("2027-09-26","2027-09-10"):
+            ref=stay_reference(p,o,8,checkin=checkin)
+            self.assertIsNone(ref["date_match"])
+            self.assertFalse(ref["eligible_reference"])
+            self.assertIsNone(ref["confirmed_total_eur"])
+        # Exercise the original calendar-boundary invariant with a currently
+        # documented 2027 tariff, without assuming confirmed availability.
+        p=next(p for p in self.research["properties"] if p["id"]=="medea_naples")
+        o=p["offers"][0]
+        self.assertIs(stay_reference(p,o,8,checkin="2027-10-26")["date_match"],False)
+        valid=stay_reference(p,o,8,checkin="2027-09-10")
+        self.assertIs(valid["date_match"],True)
+        self.assertFalse(valid["availability_confirmed"])
+        self.assertIsNone(valid["confirmed_total_eur"])
         p=next(p for p in self.research["properties"] if p["id"]=="acquamarine")
         self.assertIsNone(stay_reference(p,p["offers"][0],8)["tax_reference_eur"])
 
