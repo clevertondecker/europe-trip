@@ -1,4 +1,6 @@
 """UX141: read-only presentation of the already reconciled Italian group."""
+from decimal import Decimal
+from formatting import html_safe, eur
 import streamlit as st
 from data_model import money_brl
 from financial_dashboard_model import ZERO
@@ -92,9 +94,131 @@ def _value_label(item):
     return money_brl(item["value"])
 
 
-def _row_markup(item, distribution):
+
+def lodging_city_view(item, report, housing):
+    """Explain applied room-only parcels; ranges are contextual, not ledger inputs."""
+    if (not report or report.get("italy_decision_origin") != "automatic"
+            or item["value"] is None or item["value"] < ZERO):
+        return None
+    entries = item["row"].get("provenance") or ()
+    if not entries:
+        return None
+    offers = {o["id"]: (p, o) for p in housing["properties"] for o in p["offers"]}
+    cities = {}
+    try:
+        for entry in entries:
+            if entry.get("unit") != "couple_night" or entry.get("currency") != "EUR":
+                return None
+            prop, offer = offers[entry["reference_id"]]
+            nights = Decimal(str(entry["quantity"]))
+            daily = Decimal(str(entry["unit_amount"]))
+            fx = Decimal(str(entry["fx"]))
+            value = money_delta(entry["amount_brl"])
+            if (not nights.is_finite() or nights <= 0 or nights != nights.to_integral_value()
+                    or daily < 0 or fx <= 0 or value != money_delta(daily * nights * fx)):
+                return None
+            city = cities.setdefault(prop["city"], {"city": prop["city"], "nights": 0,
+                "value": ZERO, "low": ZERO, "high": ZERO, "segments": [], "complete": True})
+            city["nights"] += int(nights)
+            city["value"] += value
+            band = offer.get("planning_range")
+            segment = {"property": prop["name"], "daily": daily, "nights": int(nights),
+                       "value": value, "period": entry.get("period"), "band": band,
+                       "source": entry.get("source_url")}
+            if band:
+                lo = Decimal(str(band["economy_eur"]))
+                hi = Decimal(str(band["conservative_eur"]))
+                if not lo.is_finite() or not hi.is_finite() or not 0 <= lo <= hi:
+                    return None
+                # Same reference scenarios as the existing planning envelope,
+                # excluding taxes (which belong to their own ledger row).
+                city["low"] += money_delta(lo * nights * fx)
+                city["high"] += money_delta(hi * nights * fx)
+            else:
+                city["complete"] = False
+            city["segments"].append(segment)
+    except (KeyError, ValueError, TypeError, ArithmeticError):
+        return None
+    values = list(cities.values())
+    if sum((c["value"] for c in values), ZERO) != item["value"]:
+        return None
+    nights = sum(c["nights"] for c in values)
+    complete = nights == report.get("italy_days", 0) - 1 and all(c["complete"] for c in values)
+    for c in values:
+        if not c["complete"]:
+            c["low"] = c["high"] = None
+    return {"cities": values, "nights": nights, "complete": complete,
+            "total": item["value"], "low": sum((c["low"] for c in values), ZERO) if complete else None,
+            "high": sum((c["high"] for c in values), ZERO) if complete else None}
+
+
+def lodging_city_markup(view):
+    """Compact common-scale ranges; text remains informative without colors."""
+    def p(text):
+        return '<p style="margin:4px 0">' + html_safe(text) + '</p>'
+    def money(value):
+        return money_brl(value)
+    if view is None:
+        return p("Distribuição por cidade não demonstrada pelas referências desta hipótese.")
+    cities = view["cities"]
+    scale = max((max(c["value"], c["high"] or ZERO) for c in cities), default=ZERO)
+    parts = ['<div class="ux143-lodging-cities">', p("Hospedagem por cidade · quartos para o casal, sem taxas separadas.")]
+    if view["complete"]:
+        parts.append(p("Faixa indicativa da hospedagem: " + money(view["low"]) + " – " + money(view["high"])))
+        parts.append(p("Aumento até o limite superior pesquisado: " + money(max(ZERO, view["high"] - view["total"])) + ". Não é teto."))
+    else:
+        parts.append(p("Faixa total incompleta; não representa todas as noites e referências do roteiro."))
+    for c in cities:
+        name = {"rome": "Roma", "naples": "Nápoles"}.get(c["city"], c["city"].title())
+        share = c["value"] / view["total"] * 100 if view["total"] else None
+        label = name + " · " + str(c["nights"]) + (" noite" if c["nights"] == 1 else " noites")
+        parts.append('<div class="ux143-lodging-city" style="padding:8px 0;border-top:1px solid rgba(120,140,145,.25)">'
+                     '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px"><strong>'
+                     + html_safe(label) + '</strong><strong class="ux137f-money" style="white-space:nowrap">'
+                     + html_safe(money(c["value"])) + '</strong></div>')
+        if share is not None:
+            parts.append(p(f"{share:.1f}% da hospedagem considerada".replace(".", ",")))
+        if c["complete"]:
+            parts.append(p("Faixa indicativa: " + money(c["low"]) + " – " + money(c["high"])))
+            if scale > ZERO:
+                left = c["low"] / scale * 100
+                width = (c["high"] - c["low"]) / scale * 100
+                point = c["value"] / scale * 100
+                parts.append(f'<div role="img" aria-label="{html_safe("Faixa e valor considerado em escala monetária comum")}" '
+                             'style="height:18px;position:relative;margin:5px 5px">'
+                             '<div style="position:absolute;top:7px;left:0;right:0;height:4px;background:rgba(120,140,145,.2);border-radius:2px"></div>'
+                             f'<div style="position:absolute;top:5px;left:{left:.4f}%;width:{width:.4f}%;height:8px;background:#8db8be;border-radius:4px"></div>'
+                             f'<div style="position:absolute;top:0;left:{point:.4f}%;height:18px;width:3px;background:#397b85;transform:translateX(-50%)"></div></div>')
+        else:
+            parts.append(p("Faixa incompleta para esta cidade."))
+        for seg in c["segments"]:
+            parts.append(p(seg["property"] + " · " + str(seg["nights"]) + " noite(s) · "
+                           + eur(seg["daily"], missing="—") + "/noite · " + money(seg["value"])))
+            if seg["band"]:
+                parts.append(p(seg["band"]["reason"]))
+                links = [_source_link(url, "Fonte da faixa") for url in seg["band"]["sources"]]
+                parts.append('<p style="margin:4px 0">' + " · ".join(link for link in links if link) + '</p>')
+        parts.append("</div>")
+    parts.append(p("Faixas de substituição indicativas, não cotações nem garantia para 2027. Inclusões (como café), condições e taxas podem variar."))
+    parts.append(p("Barra clara: faixa indicativa · marcador escuro: valor considerado."))
+    return "".join(parts) + "</div>"
+
+
+def _row_markup(item, distribution, report=None):
+    details = expense_details(item)
+    if item["key"] == "italy_lodging" and report and report.get("italy_decision_origin") == "automatic":
+        from italy_housing_model import load_italy_housing
+        try:
+            city_view = lodging_city_view(item, report, load_italy_housing())
+        except (ValueError, KeyError, OSError, TypeError):
+            city_view = None
+        details = lodging_city_markup(city_view) + (
+            '<details class="ux143-evidence"><summary>Fontes, condições e composição detalhada</summary>'
+            + details + '</details>')
+    elif item["row"].get("provenance"):
+        details = '<details class="ux143-evidence"><summary>Composição, fontes e condições</summary>' + details + '</details>'
     return expense_row_markup(item, distribution, value_label=_value_label(item),
-                              details=expense_details(item), css_class="ux141-expense")
+                              details=details, css_class="ux141-expense")
 
 
 def render_italy_distribution(projection, report, *, custom):
@@ -112,7 +236,7 @@ def render_italy_distribution(projection, report, *, custom):
         st.caption("Barras relativas à maior despesa conhecida; não representam cobertura integral.")
     # Native HTML disclosure, not a second set of Streamlit widgets or state.
     for item in distribution["expenses"]:
-        st.markdown(_row_markup(item, distribution), unsafe_allow_html=True)
+        st.markdown(_row_markup(item, distribution, report), unsafe_allow_html=True)
     known = distribution["expense_total"]
     expense_label = ("Não aplicável" if distribution["expense_not_applicable"] else
                      money_brl(known) if known is not None else "A pesquisar")
