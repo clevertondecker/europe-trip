@@ -189,7 +189,7 @@ def _validate_candidate_planning_observations(candidate):
         values = [obs["amount"], *components.values()]
         if any(type(v) not in (int, float) or not isfinite(v) for v in values):
             raise ValueError("Valor preliminar inválido")
-        if (obs["amount"] <= 0 or components["base"] <= 0 or components["tax"] < 0
+        if (obs["amount"] <= 0 or components["base"] <= 0 or not 0 <= components["tax"] < obs["amount"]
                 or components["long_discount"] > 0 or components["platform_discount"] > 0
                 or sum(Decimal(str(v)) for v in components.values()) != Decimal(str(obs["amount"]))):
             raise ValueError("Preço mensal preliminar não reconciliado")
