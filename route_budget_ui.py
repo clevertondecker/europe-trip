@@ -446,6 +446,11 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
         st.warning("Hipótese anterior incompatível; selecione novamente as referências.")
     if detail.get("grouping_unresolved"):
         st.warning("Viagem agrupada: não adote bilhetes independentes sem revisar o percurso.")
+    for ref in detail.get("financial_selection",{}).get("regular_direction_context",()):
+        label="Ida" if ref["direction"]=="outbound" else "Retorno"
+        state="Incluída no subtotal" if ref["included_in_budget"] else "Referência contextual, não somada"
+        st.markdown(f'[{label}: tarifa normal observada]({ref["source_url"]}) · {ref["currency"]} {ref["couple_amount"]:g} para dois · {state}')
+        st.caption(f'Data observada: {ref["observed_date"]} · {ref["conditions"]} Não é opção do editor histórico em EUR.')
     if not refs:
         return
     for product in refs.get("regional_alternatives",[]):
@@ -463,7 +468,9 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
         bounds = section.get("range_eur")
         candidates = section.get("references", [])
         if not bounds:
-            st.caption(label + ": sem referência monetária direcional qualificada.")
+            st.caption(label + (": sem referência histórica em EUR no editor de adoção."
+                if any(r["direction"]==direction for r in detail.get("financial_selection",{}).get("regular_direction_context",()))
+                else ": sem referência monetária direcional qualificada."))
             choices[direction] = None
             continue
         st.caption(f"{label}: €{bounds[0]:g}–{bounds[1]:g} para dois · referência histórica, não cotação.")

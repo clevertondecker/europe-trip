@@ -21,7 +21,7 @@ def _select_direction(direction,day,*,window=None):
         notes=(ref.get("conditions") or "").casefold()
         if (not notes or any(x in notes for x in ("carte fluo","carte avantage","half fare","bahncard",
                                                   "desconto obrigatório","discount required","reseller","revendedor"))
-                or ref.get("basis") not in ("calendar_from","historical_from","published_tariff")):
+                or ref.get("basis") not in ("calendar_from","historical_from","published_tariff","observed_regular")):
             continue
         if not is_https_url(ref.get("source_url")) or not ref.get("checked_at"):
             continue
@@ -36,6 +36,10 @@ def _select_direction(direction,day,*,window=None):
                 first,last=(day,day) if day else window or (None,None)
                 if not first or not last or not date.fromisoformat(ref["valid_from"])<=date.fromisoformat(first)<=date.fromisoformat(last)<=date.fromisoformat(ref["valid_until"]):
                     continue
+            elif ref["basis"]=="observed_regular":
+                if (not day or not ref.get("observed_date") or ref.get("eligibility_verified") is not True
+                        or ref.get("through_ticket") is not False):
+                    continue  # Dated, comparable weekday only, no invented through fare.
             elif day is None and window is not None:
                 continue  # No assumed weekday for an advertised price.
         except (ValueError,KeyError,TypeError):
@@ -55,9 +59,12 @@ def _select_direction(direction,day,*,window=None):
         if not valid:
             return None,"Sem observação de calendário para o dia da semana selecionado."
     published=[r for r in valid if r["basis"]=="published_tariff"]
+    regular=[r for r in valid if r["basis"]=="observed_regular"]
     calendars=[r for r in valid if r["basis"]=="calendar_from"]
     if published:
         valid=published
+    elif regular:
+        valid=regular
     elif calendars:
         valid=calendars
     # Alias observations of the same commercial/service scope and price
@@ -67,6 +74,7 @@ def _select_direction(direction,day,*,window=None):
         return (ref.get("currency","EUR"),ref.get("couple_amount",ref.get("couple_eur")),ref.get("brand"),ref.get("fare_class"),
                 ref.get("origin_station"),ref.get("destination_station"),
                 ref.get("source_scope"),ref.get("eligibility_verified"),
+                tuple((p["origin_id"],p["destination_id"],p["amount_minor"],p["label"]) for p in ref.get("products",[])),
                 # Ignore dates, not contractual wording. A same-price offer
                 # with a materially different restriction is still an alternative.
                 re.sub(r"\b\d{1,4}[/-]\d{1,2}(?:[/-]\d{1,4})?\b","DATE",
@@ -78,6 +86,7 @@ def _select_direction(direction,day,*,window=None):
     chosen=sorted(valid,key=lambda r:(r["checked_at"],r.get("observed_date") or "",r["source_url"]),reverse=True)[0]
     reason=("Tarifa individual publicada para o período; sujeita a alteração, sem confirmação de serviço ou disponibilidade."
             if chosen["basis"]=="published_tariff" else
+            "Oferta normal observada em outro dia comparável; estimativa para o casal, não cotação do roteiro. Dois produtos separados, confirmar conexão e preços." if chosen["basis"]=="observed_regular" else
             "Referência direcional histórica de preço desde; não comprova elegibilidade, serviço ou dois lugares em 2027.")
     return {**chosen,"decision_origin":"automatic","selection_reason":reason},reason
 
@@ -188,6 +197,13 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
     supplements={}
     decisions={}
     visits={v["destination_id"]:v for v in comparison_basket(by_destination,plan)["visits"]}
+    from log01d_fare_planning_model import regular_direction_references
+    base=outing_destination_id(plan["base_city"])
+    pairs={(a,b) for d in by_destination for a,b in ((base,d),(d,base)) if a!=b}
+    try:
+        regular=regular_direction_references(pairs)
+    except (OSError,ValueError,KeyError,TypeError):
+        regular={}
     for dest,selected in by_destination.items():
         visit=visits[dest]
         current=references.get(dest) or {}
@@ -219,7 +235,11 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
                                    "selection_reason":"Escolha direcional explícita e compatível."}
                 reasons[direction]=chosen[direction]["selection_reason"]
             else:
-                chosen[direction],reasons[direction]=_select_direction(current.get(direction),days[index])
+                pair=(base,dest) if direction=="outbound" else (dest,base)
+                options=current.get(direction) or {}
+                extra=regular.get(pair,[])
+                chosen[direction],reasons[direction]=_select_direction(
+                    {**options,"references":options.get("references",[])+extra},days[index])
         overrides[dest]=chosen
         supplement=_supplements(dest,selected,catalog,evidence,grouped,visit,signature if not incompatible_dates else None,base,
                                 shared=dest in shared_destinations)
@@ -240,7 +260,15 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
                 start=date.fromisoformat(signature[3])
                 lunch_dates=tuple((start+timedelta(days=i)).isoformat()
                                   for i in range(max(2,signature[4]+1)))
+        regular_context=[]
+        if not local and dest not in shared_destinations:
+            for direction,pair in (("outbound",(base,dest)),("inbound",(dest,base))):
+                for ref in regular.get(pair,[]):
+                    regular_context.append({**ref,"direction":direction,
+                        "included_in_budget":bool(chosen[direction] and
+                            all(chosen[direction].get(k)==v for k,v in ref.items()))})
         decisions[dest]={"lunch_dates":lunch_dates,"lunch_group_window":lunch_group_window,
+                         "regular_direction_context":tuple(regular_context),
                          "grouping_unresolved":grouped,"dates_incompatible":incompatible_dates,"direction_reasons":reasons,
                          "direction_days":dict(zip(("outbound","inbound"),days)),
                          "direction_origins":{k:v["decision_origin"] if v else "unknown" for k,v in chosen.items()},

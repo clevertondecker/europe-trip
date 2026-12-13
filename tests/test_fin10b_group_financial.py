@@ -166,6 +166,75 @@ class Fin10GroupFinancialTests(unittest.TestCase):
                     "reserve":str(envelope["recommended_brl"]),"deposit":str(envelope["deposit_brl"]),
                     "pending":group["pending"]})
 
+    def test_fin11a_regular_dated_reference_and_delta(self):
+        from data26b1_fare_reference_model import load_fare_references, validate_observed_regular_directions
+        from log01d_fare_planning_model import regular_direction_references
+        from outing_financial_projection import _select_direction
+        from datetime import date
+        from italy_housing_model import current_duration_rows
+        raw=load_fare_references()
+        samples=raw["observed_regular_directions"]
+        self.assertEqual(len(samples),2)
+        for change in ({"amount_minor":7901},{"discount_eligibility":"card"},{"passengers":2},
+                       {"currency":"EUR"},{"travel_date":"2027-01-17"}):
+            broken=deepcopy(samples)
+            broken[0].update(change)
+            with self.assertRaises(ValueError):
+                validate_observed_regular_directions(broken,date.fromisoformat(raw["checked_at"]))
+        refs=regular_direction_references([("colmar","interlaken"),("interlaken","colmar")])
+        out=refs[("colmar","interlaken")][0]
+        self.assertEqual((out["currency"],out["couple_amount"]),( "CHF",158))
+        self.assertIsNone(_select_direction({"references":[out]},None)[0])
+        self.assertIsNone(_select_direction({"references":[out]},"2027-10-10")[0])
+        self.assertEqual(_select_direction({"references":[out]},"2027-10-09")[0]["basis"],"observed_regular")
+        self.assertIsNone(_select_direction({"references":[out,{**out,"couple_amount":160}]},"2027-10-09")[0])
+        state=self.group(strategy="temporary_base",nights=2,overnight_location_id="interlaken")
+        gid=state["groups"][0]["id"]
+        for vacation in (20,30):
+            for total in (45,50,65):
+                plan={**self.plan,"total_days":total,"vacation_days":vacation}
+                snapshot=deepcopy((plan,state))
+                with patch("log01d_fare_planning_model.regular_direction_references",return_value={}):
+                    before=self.project(state,plan)
+                after=self.project(state,plan)
+                self.bridge(after)
+                old={r["key"]:r["amount_brl"] for r in before["rows"]}
+                new={r["key"]:r["amount_brl"] for r in after["rows"]}
+                self.assertEqual({k:v for k,v in old.items() if k!="excursions"},
+                                 {k:v for k,v in new.items() if k!="excursions"})
+                self.assertEqual(after["partial_total_brl"]-before["partial_total_brl"],D("2243.60"))
+                legs=[r for r in after["group_details"][gid]["breakdown"] if
+                      r.get("reference",{}).get("basis")=="observed_regular"]
+                self.assertEqual(len(legs),2)
+                self.assertEqual(sum(D(str(r["amount_brl"])) for r in legs),D("2243.60"))
+                self.assertEqual(after["group_details"][gid]["known_brl"],D("5901.52"))
+                self.assertEqual(after["deposit_brl"],before["deposit_brl"])
+                e=planning_reserve_summary(after,plan)
+                self.assertFalse(e["complete"])
+                print("FIN11A_REGULAR_REPLAY",{"days":total,"vacation":vacation,
+                    "before":str(before["partial_total_brl"]),"after":str(after["partial_total_brl"]),
+                    "recommendation":str(e["recommended_brl"]),"deposit":str(e["deposit_brl"]),
+                    "cash":str(e["cash_with_known_deposit_brl"]),"pending":after["pending"]})
+                self.assertEqual((plan,state),snapshot)
+        # Independent undated outings keep the same coverage as FIN11C.
+        direct=self.project()
+        self.assertFalse(any(r.get("reference",{}).get("basis")=="observed_regular"
+                             for r in direct["breakdown"]))
+        context=direct["destination_details"]["interlaken"]["financial_selection"]["regular_direction_context"]
+        self.assertEqual(len(context),2)
+        self.assertFalse(any(r["included_in_budget"] for r in context))
+        # A scheduled single destination has a real occurrence in either direction.
+        plan={**self.plan,"assignments":{"2027-10-09":"interlaken"}}
+        report=self.project(plan=plan)
+        self.bridge(report)
+        legs=[r for r in report["destination_details"]["interlaken"]["breakdown"]
+              if r.get("reference",{}).get("basis")=="observed_regular"]
+        self.assertEqual(len(legs),1)
+        self.assertEqual(legs[0]["direction"],"outbound")
+        self.assertEqual(D(str(legs[0]["amount_brl"])),D("1121.80"))
+        context=report["destination_details"]["interlaken"]["financial_selection"]["regular_direction_context"]
+        self.assertEqual([r["direction"] for r in context if r["included_in_budget"]],["outbound"])
+
     def test_independent_editorial_order_does_not_change_scope(self):
         self.plan["assignments"]={"2027-10-09":"lauterbrunnen","2027-10-10":"wengen"}
         state=self.group(strategy="independent")
