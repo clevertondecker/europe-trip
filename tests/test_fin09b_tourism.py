@@ -171,3 +171,67 @@ class Fin09BTourismTests(unittest.TestCase):
                          Decimal("239.40"))
         self.assertEqual(sum(r["amount_brl"] for r in report["rows"] if r["amount_brl"] is not None),
                          report["partial_total_brl"])
+
+    def test_lunch_difference_uses_actual_automatic_ledger_only(self):
+        from outing_cost_evidence import lunch_replacement_reference
+        from route_budget_model import outing_hypothesis_scope
+        report=self.project(self.plan)
+        refs={d:report["destination_details"][d]["dining_references"][0]
+              for d in ("basel","interlaken")}
+        expected={"basel":("397.60","209.23"),"interlaken":("234.30","45.93")}
+        for dest,(alternative,difference) in expected.items():
+            ref=refs[dest]
+            delta=lunch_replacement_reference(report,ref)
+            self.assertIsNotNone(delta)
+            self.assertEqual(delta["baseline_brl"],Decimal("188.37"))
+            self.assertEqual(delta["alternative_brl"],Decimal(alternative))
+            self.assertEqual(delta["difference_brl"],Decimal(difference))
+            self.assertEqual(len(delta["baseline_sources"]),2)
+            self.assertGreaterEqual(delta["max_couple_lunches"],2)
+            self.assertIsNone(lunch_replacement_reference(report,{**ref,"amount":1}))
+        manual=deepcopy(report)
+        row=next(r for r in manual["rows"] if r["key"]=="dining")
+        row["decision_origin"]="manual"
+        self.assertIsNone(lunch_replacement_reference(manual,refs["basel"]))
+        row["decision_origin"]="adopted"
+        self.assertIsNone(lunch_replacement_reference(manual,refs["basel"]))
+        self.assertNotEqual(outing_hypothesis_scope("fixture",self.plan,report),
+                            outing_hypothesis_scope("fixture",self.plan,manual))
+        self.assertEqual(report["partial_total_brl"],Decimal("103457.34"))
+
+    def test_lunch_hypothesis_explicit_confirmation_and_no_full_meal_addition(self):
+        from streamlit.testing.v1 import AppTest
+        report=self.project(self.plan)
+        app=AppTest.from_string("""
+import streamlit as st
+from route_budget_ui import _prepare_complementary_range
+from ux_widget_state import widget_state
+_prepare_complementary_range(st.session_state["report"],"fin09b",6.3,7.1)
+for name in ("low","high"):
+    st.number_input(name,min_value=0.,value=None,
+        **widget_state("fin04a_"+name+"_fin09b",None,lambda x:x is None or x>=0))
+""",default_timeout=60)
+        app.session_state["report"]=report
+        app.run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        app.checkbox(key="fin04a_prepare_fin09b").check().run()
+        for dest in ("basel","interlaken"):
+            widget=app.selectbox(key="fin04a_lunch_fin09b_"+dest)
+            widget.set_value(widget.options[1]).run()
+        self.assertIsNone(app.number_input(key="fin04a_low_fin09b").value)
+        self.assertTrue(next(b for b in app.button if b.key.startswith("fin04a_copy_extra_")).disabled)
+        next(c for c in app.checkbox if c.key.startswith("fin04a_confirm_extra_")).check().run()
+        next(b for b in app.button if b.key.startswith("fin04a_copy_extra_")).click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.number_input(key="fin04a_low_fin09b").value,255.16)
+        self.assertEqual(app.number_input(key="fin04a_high_fin09b").value,255.16)
+        self.assertEqual(app.session_state["report"]["partial_total_brl"],Decimal("103457.34"))
+
+    def test_itinerary_regional_alternatives_leave_base_comparison_unchanged(self):
+        from data26b1_fare_reference_model import load_fare_references
+        from log01d_fare_planning_model import regional_price_options,corridor_candidates
+        products=regional_price_options(load_fare_references()["regional_products"])
+        self.assertEqual(corridor_candidates("selestat","obernai",products),[])
+        self.assertEqual(corridor_candidates("colmar","basel",products),[])
+        self.assertEqual(set(corridor_candidates("selestat","obernai",products,itinerary=True)),
+                         {"fluo_group_weekend","alsa_group_alsace","alsa_group_department"})

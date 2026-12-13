@@ -22,6 +22,7 @@ class EvidenceTests(unittest.TestCase):
  def test_conditional_numeric_couple_reference_never_sums(self):
   data=deepcopy(self.data)
   row=next(x for x in data["items"] if x["category"]=="dining" and x["status"]=="conditional")
+  row.pop("occasion",None)
   row["unit"]="couple"
   result=evidence_for_outing(row["destination_id"],[],data)
   self.assertIn(row,result["pending"])
