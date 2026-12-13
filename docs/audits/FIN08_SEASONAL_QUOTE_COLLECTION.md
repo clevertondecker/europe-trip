@@ -137,3 +137,19 @@ Envelope financeiro complementar: subtotal canônico menos reservas já incluíd
 - [Strasbourg Au Pied du Dôme](https://www.visitstrasbourg.fr/fiche-sit/F223009054_meuble-au-pied-du-dome-2-pieces-strasbourg/): EUR450/semana, 95/noite, quarto e cozinha privativos, Wi-Fi. [Saint Fiacre](https://www.citybreaklesaintfiacre.fr/tarifs/): outono 2026 EUR535–659/semana, imposto EUR1,10/adulto/noite, usa faixa alta para stress semanal (sem extrapolar diárias).
 - Alternativas têm vigência, disponibilidade prolongada e dois postos não comprovados; não contam como amostra homogênea. Quartil superior interpolado dos custos totais de substituição em vez da mediana para cobrir alternativas mais caras sem usar automaticamente o máximo. Compara intervalos de diferenças de moradia e transporte comum, sinalizando possibilidade de inversão, sem vencedor.
 - Replay público em tests/test_fin08_reserve_replay.py: 08/09/2027, 65 dias, 15 Itália (5 Roma / 8 Maiori / 1 Nápoles), 49 noites França, casal, EUR 6,30 e CHF 7,10, cesta Obernai/Basel/Interlaken. Registra subtotais históricos e novos (cobertura distinta), componentes de reserva e caução, paridade com comparação de bases, estresse cambial, sem alteração de dados privados. CI deve confirmar resultados; não há garantia de custo máximo.
+
+
+## Validação integrada do HEAD 7f483b4 — 12/12/2026
+CI: checks, QA visual global, QA visual de comparação e benchmark aprovados. Lotes funcionais 0/1/2: 656/603/738 testes sem falhas; lote 3: 701 testes, duas falhas na caracterização do contrato legado UX127 (cenários com e sem aluguel de referência). Novo campo automatic_housing_fee_credit_brl aparecia mesmo sem stay_estimate. Correção: retornar o campo somente quando houver estimativa automática da temporada; consumidor usa get(...,0). Manter snapshot legado e testes intactos. Sem mudança no cálculo. Nova CI necessária.
+
+Replay FIN08_FINAL_REPLAY executado nas cinco finalistas, com 65 dias, 15 Itália (5 Roma, 8 Maiori, 1 Nápoles), 49 noites França, EUR6,30/CHF7,10, destinos Obernai/Basel/Interlaken. Valores BRL arredondados na tabela; logs preservam centavos. Reserva é indicativa/parcial, não teto nem cotação.
+
+| Base | Antes histórico | Ledger | Moradia econ./prov./cons. | Custo provável | Custo conservador | Reserva indicada | Caução cons. | Caixa com caução |
+|---|---:|---:|---|---:|---:|---:|---:|---:|
+| Sélestat | 61862 | 98147 | 20777 / 21982 / 23763 | 89045 | 94121 | 103524 | 1890 | 105414 |
+| Colmar | 61862 | 99671 | 17162 / 22947 / 31082 | 90116 | 101865 | 111269 | 11970 | 123239 |
+| Metz | 61862 | 94091 | 12846 / 17812 / 26767 | 84989 | 97559 | 106962 | 6300 | 113262 |
+| Strasbourg | 61862 | 97667 | 15013 / 21986 / 30500 | 88125 | 100253 | 109657 | 7497 | 117154 |
+| Mulhouse | 61980 | 103928 | 20280 / 26553 / 31519 | 94725 | 103306 | 112709 | 3150 | 115859 |
+
+Hospedagem italiana com tributos conhecidos: R$14855 / 18138 / 20752. Aluguel isolado Sélestat: R$9114 histórico contra R$19404 automático. Amostras centrais 1/1/2/3/1; alternativas documentais 2/2/2/2/1. Custo de passeios conhecido (mesma ordem): 0 / 453,60 / 0 / 441 / 100,80; complemento histórico indicativo 2916,67 / 2463,07 / 2916,67 / 2475,67 / 2815,87. Zero conhecido significa nenhum preço integrado, não passeio gratuito. Interlaken pendente em todas; outras rotas pendentes variam. Não ranquear bases. Diferença antes/depois inclui mudança de escopo e produtor italiano, não atribuir integralmente à moradia. Testes de replay, câmbio, paridade e não alteração de plano passaram neste lote; duas falhas UX127 impedem aprovação geral. Alimentação/turismo e duração continuam escopo FIN09. Não mergear automaticamente.
