@@ -1,4 +1,4 @@
-# UX144 — Despoluição visual da distribuição financeira
+# UX144 — Despoluição visual e composição compacta das despesas
 
 ## Problema e objetivo
 
@@ -43,3 +43,10 @@ Preços, margens, câmbio, ledger, regras de cálculo, reservas, catálogo, pers
 
 ## Estado
 Proposta para revisão. Base inicial: `f4bde87` (UX143 integrada). Nenhum código de produção alterado.
+
+## Revisão integrada UX144/145 — requisitos aprovados
+- Manter os dois contextos salvo/alternativa quando a equivalência não estiver demonstrada. Igualdade monetária ou comparabilidade não prova equivalência: considerar cidade, duração, moeda, hipóteses, cobertura, pendências, adoções e caução. Auditar compare_route_estimates(), dashboard_projection() e render_stage_summaries(); não criar comparador na UI. Na ausência de contrato conclusivo, não unificar.
+- Hospedagem: faixa documental de substituição distinta do cenário conservador FIN09D; diferença assinada = limite superior documental menos valor considerado; marcador fora da faixa continua visível. Metodologia única recolhida, nota breve de cobertura visível. Manter fontes, períodos, moeda, múltiplas tarifas e hotel aplicado.
+- Alimentação: somente parcelas/quantidades canônicas comprovadas. Ausência de entrada de café não prova inclusão; não reconstruir catálogo, inferir resíduos ou deduzir novamente. Preservar cobertura parcial e agregados. Não generalizar regras de uma categoria.
+- Validação: comparar mesmas fixtures antes/depois, registrar blocos visíveis, redundâncias, profundidade e interações reais. CI completa, benchmark aplicável, replays e QA real nas três resoluções. Preservar oráculos anteriores.
+- Independente de FIN12 quando não houver conflito; não antecipar equivalência financeira, memória ou impacto FIN12A/B. UX145 consome a apresentação da UX144. UX134 permanece backlog. Sem merge automático.
