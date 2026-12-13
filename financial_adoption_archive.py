@@ -281,6 +281,7 @@ def validate_financial_archive(section, plan):
         choices=records["private_quotes"]
         _require(isinstance(choices,list) and 0<len(choices)<=60)
         slots=set()
+        quote_ids=set()
         for rec in choices:
             _keys(rec,{"quote_id","binding_revision","scope"},{"invalidated"})
             for key in ("quote_id","binding_revision"):
@@ -299,6 +300,8 @@ def validate_financial_archive(section, plan):
             _require(slot[0]!="rail" or slot[2] in ("outbound","inbound"))
             _require(tuple(slot) not in slots)
             slots.add(tuple(slot))
+            _require(rec["quote_id"] not in quote_ids)
+            quote_ids.add(rec["quote_id"])
     return section
 
 
@@ -326,7 +329,7 @@ def export_financial_decisions(state, plan):
     return archive_records(decisions(state, plan), plan)
 
 
-def restore_financial_records(section, plan):
+def restore_financial_records(section, plan, *, local_backup=False):
     """Rehydrate input-only decisions without consulting a source or requiring current scope."""
     records = validate_financial_archive(section, plan)["records"]
     for kind in ("housing", "italy"):
@@ -335,6 +338,10 @@ def restore_financial_records(section, plan):
             rec["eur_fx"] = rec["inputs"]["eur_fx" if kind == "housing" else "fx"]
             if kind == "housing":
                 rec["chf_fx"] = rec["inputs"]["chf_fx"]
+    if local_backup:
+        # A historical backup must never reactivate a revoked choice.
+        for rec in records.get("private_quotes",[]):
+            rec["invalidated"]=True
     return records
 
 
