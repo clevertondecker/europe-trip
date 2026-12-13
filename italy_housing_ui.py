@@ -342,10 +342,35 @@ def render_base_comparison(payload,variant,distribution,values,remaining,allocat
 
 
 def render_duration_comparison(payload,variant,distribution,values,remaining,allocations,
-                               visits,fx,key,plan,scenario,french):
+                               visits,fx,key,plan,scenario,french,*,projection_data=None,
+                               projection_live=False,projection_eur_fx=None,projection_chf_fx=None):
     if not st.checkbox("Comparar durações da Itália e impacto na França",key=key+"ita03_duration"):
         return
     from italy_honeymoon_model import flexible_proposal_snapshot, ticket_sample, AIRPORT_TICKET_IDS
+    if projection_data is not None:
+        from italy_housing_model import current_duration_rows
+        from financial_adoption_model import decisions
+        from official_budget_model import REFERENCE_EUR_BRL, REFERENCE_CHF_BRL
+        st.markdown("**Comparação fundamentada — mesma seleção e duração italiana**")
+        st.caption("Subtotais parciais do roteiro, com as decisões adotadas compatíveis. "
+                   "Não incorpora hipóteses manuais ainda não adotadas deste editor. "
+                   "Datas e grupos incompatíveis bloqueiam o subtotal comparativo, sem excluir passeios.")
+        try:
+            current=current_duration_rows(projection_data,projection_live,plan,
+                projection_eur_fx if projection_eur_fx is not None else REFERENCE_EUR_BRL,
+                projection_chf_fx if projection_chf_fx is not None else REFERENCE_CHF_BRL,
+                adoptions=decisions(st.session_state,plan),groups=st.session_state.get("ux48_weekend_groups"))
+        except (ValueError,KeyError,TypeError,OSError) as exc:
+            st.warning("Comparação fundamentada indisponível: "+str(exc))
+        else:
+            st.dataframe([{"Total dias":r["total_days"],"Itália":r["italy_days"],"Temporada":r["france_days"],
+                "Noites temporada":r["nights"],"Férias temporada":r["food_periods"]["vacation"],
+                "Remoto úteis":r["food_periods"]["remote_weekdays"],"Remoto fim de semana":r["food_periods"]["remote_weekends"],
+                "Subtotal parcial":brl((r["report"] or {}).get("partial_total_brl"),missing="Pendente"),
+                "Caução (separada)":brl((r["report"] or {}).get("deposit_brl"),missing="Pendente"),
+                "Calendário":"; ".join(r["conflicts"]) if r["conflicts"] else "Sem novos conflitos"}
+                for r in current],hide_index=True,width="stretch")
+        st.divider()
     if st.checkbox("Consultar exemplo pesquisado Roma + Maiori (não aplicar)",key=key+"fin06c3_reference_duration"):
         from italy_housing_model import researched_duration_examples
         try:
@@ -463,10 +488,10 @@ def render_duration_comparison(payload,variant,distribution,values,remaining,all
     rows=global_duration_rows(compared,scenario,french,plan,fx,rent_month=rent)
     st.dataframe([{"Itália":r["italy_days"],"França":r["france_days"],"Total dias":r["total_days"],
                     "Calendário":"Compatível com limites de duração/férias" if r["compatible"] else "Fora dos limites atuais",
-                    "França estimada":brl(r["france_brl"],missing="—"),
+                    "França — provisões históricas":brl(r["france_brl"],missing="—"),
                     "Disponível para França":brl(r["available_for_france_brl"],missing="—"),
-                    "Total viagem":brl(r["total_brl"],missing="—"),
-                    "Margem vs referência":brl(r["margin_brl"],missing="—")} for r in rows],hide_index=True,width="stretch")
+                    "Sensibilidade histórica/manual":brl(r["total_brl"],missing="—"),
+                    "Margem aritmética histórica":brl(r["margin_brl"],missing="—")} for r in rows],hide_index=True,width="stretch")
 
 
 def render_exit_comparison(distribution,key):

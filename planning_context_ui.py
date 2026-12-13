@@ -91,6 +91,7 @@ def return_to_edit()->None:
 
 
 def _form_settings(plan:dict)->None:
+    from trip_plan_model import MIN_TOTAL_DAYS, MAX_TOTAL_DAYS
     names={x["id"]:x["name"] for x in base_options(include_candidates=True)}
     with st.container(border=True):
         st.markdown("### Configurar minha viagem")
@@ -102,7 +103,7 @@ def _form_settings(plan:dict)->None:
                                  min_value=date(2027,9,5),key="workflow_departure_date")
             st.caption("A data de chegada dependerá do voo; o calendário usa a partida como referência ilustrativa.")
             a,b,c=st.columns(3)
-            total=a.number_input("Duração total (dias)",min_value=65,max_value=75,
+            total=a.number_input("Duração total (dias)",min_value=MIN_TOTAL_DAYS,max_value=MAX_TOTAL_DAYS,
                                  value=plan["total_days"],step=1)
             italy=b.number_input("Dias na Itália",min_value=8,max_value=15,
                                  value=plan["italy_days"],step=1,disabled=bool(plan.get("italy_proposal")))
@@ -115,6 +116,8 @@ def _form_settings(plan:dict)->None:
                                         max_value=30,value=plan["vacation_days"],step=1)
                 setup=y.number_input("Instalação (dias)",min_value=1,max_value=5,
                                      value=plan["setup_days"],step=1)
+                st.caption("A instalação está incluída nas férias. O último dia é de retorno/checkout; "
+                           "dias úteis e fins de semana do período remoto não garantem disponibilidade.")
             from trip_plan_model import BASES
             official_options=sorted(x for x in names if x in BASES)
             city=st.selectbox("Cidade-base atual (do plano oficial)",
@@ -222,7 +225,8 @@ def _form_alternative(plan:dict)->None:
         a,b=st.columns(2)
         base=a.selectbox("Cidade-base alternativa",list(labels),
                          key="workflow_alt_base",format_func=lambda k:labels[k])
-        total=b.number_input("Dias totais da alternativa",min_value=65,max_value=75,
+        from trip_plan_model import MIN_TOTAL_DAYS, MAX_TOTAL_DAYS
+        total=b.number_input("Dias totais da alternativa",min_value=MIN_TOTAL_DAYS,max_value=MAX_TOTAL_DAYS,
                              value=plan["total_days"],step=1,
                              key="workflow_alt_total_days")
         c,d=st.columns(2)
@@ -240,7 +244,8 @@ def _form_alternative(plan:dict)->None:
                      "italy_days":int(italy),"budget_scenario":budget,
                      "profile":profile}
         try:
-            comparison=compare_alternative(plan,alternative)
+            comparison=compare_alternative(plan,alternative,
+                 groups=st.session_state.get("ux48_weekend_groups"))
         except (ValueError,KeyError,TypeError) as exc:
             st.warning(str(exc))
             comparison=None
@@ -270,11 +275,16 @@ def _form_alternative(plan:dict)->None:
             st.warning("**Não cotado/comparável:** "+
                        "; ".join(comparison["not_quoted"])+
                        ". Uma alternativa não significa economia garantida.")
-            if "base_city" in comparison["differences"]:
+            if "base_city" in comparison["differences"] and not comparison["timing_conflicts"]:
                 st.button("Ver impactos em passeios, rotas e custos",
                           key="workflow_alt_detailed_impact",
                           on_click=open_detailed_impact)
-            if comparison.get("requires_italy_review"):
+            if comparison["timing_conflicts"]:
+                st.warning("Aplicação oficial bloqueada. Passeios e grupos preservados; "
+                           "resolva os conflitos antes de comparar economias ou confirmar.")
+                for conflict in comparison["timing_conflicts"]:
+                    st.caption(conflict)
+            elif comparison.get("requires_italy_review"):
                 st.info("Para adotar outra duração, revise a distribuição de noites na etapa Itália.")
             elif not comparison["can_apply_official"]:
                 st.info("A candidata tem pesquisa exploratória, mas ainda não integra "

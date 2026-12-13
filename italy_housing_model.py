@@ -343,6 +343,7 @@ def global_duration_rows(compared,scenario,french,plan,fx,*,rent_month=None):
     Invalid total durations are displayed as outside the current plan, not projected.
     """
     from unified_budget import scenario_total
+    from trip_plan_model import MIN_TOTAL_DAYS, MAX_TOTAL_DAYS
     rows=[]
     for item in compared:
         p=item["preview"]
@@ -352,7 +353,7 @@ def global_duration_rows(compared,scenario,french,plan,fx,*,rent_month=None):
             periods.add(55)
         for days in sorted(periods):
             total_days=item["days"]+days
-            compatible=(65<=total_days<=75 and
+            compatible=(MIN_TOTAL_DAYS<=total_days<=MAX_TOTAL_DAYS and
                         plan["vacation_days"]>item["days"]+plan["setup_days"])
             row={"italy_days":item["days"],"france_days":days,"total_days":total_days,
                  "compatible":compatible,"italy_brl":p["replacement_brl"],
@@ -500,6 +501,7 @@ def researched_global_examples(examples,scenario,french,plan,fx):
     """Sensitivity only: substitute the partial Italy amount, retaining other
     historical provisions. Never label this a complete or adoptable total."""
     from unified_budget import scenario_total, italy_reference_amount
+    from trip_plan_model import MIN_TOTAL_DAYS, MAX_TOTAL_DAYS
     rows=[]
     for row in examples:
         days=row["europe_days"]
@@ -514,6 +516,29 @@ def researched_global_examples(examples,scenario,french,plan,fx):
             "partial_italy_brl":partial,"historical_comparison_brl":baseline["total"],
             "partial_sensitivity_brl":result["total"],
             "europe_components_brl":round(sum(result["new_components"].values()),2),
-            "calendar_compatible":65<=row["total_days"]<=75 and plan["vacation_days"]>row["days"]+plan["setup_days"],
+            "calendar_compatible":MIN_TOTAL_DAYS<=row["total_days"]<=MAX_TOTAL_DAYS and plan["vacation_days"]>row["days"]+plan["setup_days"],
             "complete_total_brl":None,"adoptable":False})
+    return rows
+
+
+def current_duration_rows(data, source_live, plan, eur_fx, chf_fx, *, adoptions=None, groups=None):
+    """Compare only the duration of the same itinerary through the canonical ledger."""
+    from planning_workflow_model import compare_alternative
+    from route_budget_model import grounded_itinerary_projection
+    from trip_plan_model import MIN_TOTAL_DAYS, MAX_TOTAL_DAYS
+    from stay_financial_projection import food_period_counts
+    from rec08_economic_comparison_model import housing_window
+    rows=[]
+    for total in sorted({MIN_TOTAL_DAYS,50,55,60,65,MAX_TOTAL_DAYS,plan["total_days"]}):
+        comparison=compare_alternative(plan,{"total_days":total},groups=groups)
+        candidate=comparison["alternative"]
+        window=housing_window(candidate)
+        periods=food_period_counts(candidate)
+        row={"total_days":total,"italy_days":candidate["italy_days"],
+             "france_days":total-candidate["italy_days"],"nights":window["nights"],
+             "food_periods":periods,"conflicts":comparison["timing_conflicts"],"report":None}
+        if comparison["can_apply_official"]:
+            row["report"]=grounded_itinerary_projection(data,source_live,candidate,
+                eur_fx=eur_fx,chf_fx=chf_fx,adoptions=adoptions,groups=groups)
+        rows.append(row)
     return rows

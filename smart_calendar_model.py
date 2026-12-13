@@ -77,13 +77,15 @@ def availability_matrix(plan:dict,work_preferences:dict|None=None)->list[dict]:
         index=row["day"]-1
         editorial=proposal["days_detail"][index] if proposal and row["stage"]==ITALY_STAGE else None
         transfer=row["date"] in transfers
+        returning=row["day"]==plan["total_days"]
         result.append({
             **row,"occupied_by":occupied,
-            "workday":is_work,"setup":is_setup,
+            "workday":is_work and not returning,"setup":is_setup,"return_day":returning,
             "italy_editorial":deepcopy(editorial),
             "italy_transfer":transfer,
-            "open_full_day":not occupied and not is_setup and not is_work and not transfer,
+            "open_full_day":not occupied and not is_setup and not is_work and not transfer and not returning,
             "date_status":("Aprovado no roteiro (não reservado)" if occupied
+                           else "Checkout/retorno; disponibilidade a verificar" if returning
                            else "Dia de trabalho, período noturno a verificar" if is_work
                            else "Instalação, sem passeio de dia inteiro" if is_setup
                            else "Chegada, saída ou deslocamento; sem passeio automático de dia inteiro" if transfer
@@ -103,6 +105,8 @@ def assess_day(plan:dict,visit:dict,day:str,evidence:dict|None=None,
         return {"allowed":False,"reason":"A visita pertence a outra etapa"}
     if row.get("italy_transfer") and row["occupied_by"]!=visit["id"]:
         return {"allowed":False,"reason":"Chegada, saída ou troca de hospedagem: planeje atividade parcial manualmente"}
+    if row.get("return_day") and row["occupied_by"]!=visit["id"]:
+        return {"allowed":False,"reason":"Checkout/retorno: não agendar passeio de dia inteiro"}
     if row["setup"] or row["workday"]:
         return {"allowed":False,"reason":(
             "Dia de instalação" if row["setup"] else

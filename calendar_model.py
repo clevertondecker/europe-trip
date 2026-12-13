@@ -9,7 +9,9 @@ def calendar_plan(departure: date, total_days: int, italy_days: int,
                   initial_vacation_days: int, setup_days: int) -> list[dict]:
     if departure <= WEDDING:
         raise ValueError("Partida deve ser depois do casamento")
-    if not 50 <= total_days <= 100 or not 5 <= italy_days <= 20:
+    # Exploratory simulations can combine 8 Italian and 30 European days;
+    # the official TripPlan separately enforces 45–75 days.
+    if not 38 <= total_days <= 100 or not 5 <= italy_days <= 20:
         raise ValueError("Duração fora da faixa planejada")
     if not italy_days < initial_vacation_days < total_days:
         raise ValueError("Férias iniciais devem incluir etapa italiana")
@@ -31,6 +33,12 @@ def calendar_plan(departure: date, total_days: int, italy_days: int,
         result.append({"day":index+1,"date":day.isoformat(),"weekday":day.strftime("%a"),
                        "stage":stage,"activity":kind,"confirmed":False})
     return result
+
+
+def french_full_day_available(row:dict,total_days:int)->bool:
+    """Consumption on checkout is counted, but not a free full-day outing."""
+    return (row["day"]<total_days and row["stage"]=="França"
+            and row["activity"]!="Instalação" and "Trabalho remoto" not in row["activity"])
 
 
 def italy_transfer_days(plan:dict)->set[str]:

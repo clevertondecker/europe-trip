@@ -41,7 +41,11 @@ def empty_groups(plan):
     return {"schema_version":SCHEMA,"plan_id":plan["plan_id"],
             "groups":[],"rest_weekends":[]}
 
-def validate_groups(state,plan,catalog):
+def validate_groups(state,plan,catalog,*,check_checkout=False,previously_approved=None,calendar=None):
+    """Validate the existing sidecar; unchanged legacy dates may be grandfathered.
+
+    A supplied calendar is a read-only hypothetical window over the same choices.
+    """
     validate_plan(plan)
     if not isinstance(state,dict) or set(state)!={"schema_version","plan_id","groups","rest_weekends"}:
         raise ValueError("Formato de fins de semana inválido")
@@ -52,7 +56,10 @@ def validate_groups(state,plan,catalog):
         raise ValueError("Quantidade de viagens inválida")
     from destination_identity import outing_destination_id
     chosen=_selected(plan,catalog)
-    season=_season_days(plan)
+    season=_season_days(plan) if calendar is None else {r["date"]:r for r in calendar}
+    checkout=max(season)
+    approved_groups={g["id"]:g for g in (previously_approved or {}).get("groups",[])}
+    approved_rests=set((previously_approved or {}).get("rest_weekends",[]))
     occupied={}
     used=set()
     assigned_to_group=set()
@@ -88,6 +95,11 @@ def validate_groups(state,plan,catalog):
         if any(day not in season or season[day]["stage"]!=FRANCE_STAGE or
                season[day]["activity"]=="Instalação" for day in days):
             raise ValueError("Fim de semana coincide com Itália ou instalação")
+        previous=approved_groups.get(gid)
+        same_dates=(previous is not None and previous["start_date"]==start
+                    and _trip_days(start,previous["nights"])==days)
+        if check_checkout and checkout in days and not same_dates:
+            raise ValueError("Grupo coincide com checkout/retorno")
         for day in days:
             if day in occupied:
                 raise ValueError("Dois grupos ocupam o mesmo fim de semana")
@@ -110,6 +122,8 @@ def validate_groups(state,plan,catalog):
         if any(day not in season or season[day]["stage"]!=FRANCE_STAGE
                or season[day]["activity"]=="Instalação" for day in days):
             raise ValueError("Descanso fora da temporada europeia")
+        if check_checkout and checkout in days and start not in approved_rests:
+            raise ValueError("Descanso coincide com checkout/retorno")
         if any(day in occupied or day in plan["assignments"] for day in days):
             raise ValueError("Descanso conflita com passeio ou compromisso oficial")
     return deepcopy(state)
@@ -120,7 +134,7 @@ def create_group(state,plan,catalog,*,name,destinations,period="Ainda não defin
     draft["groups"].append({"id":"weekend-"+uuid4().hex[:12],"name":name,
         "destinations":list(destinations),"period":period,"start_date":start_date,
         "nights":nights,"base_city":plan["base_city"],"notes":notes,"status":status})
-    return validate_groups(draft,plan,catalog)
+    return validate_groups(draft,plan,catalog,check_checkout=True,previously_approved=state)
 
 def update_group(state,plan,catalog,group_id,**changes):
     draft=deepcopy(state)
@@ -129,7 +143,7 @@ def update_group(state,plan,catalog,group_id,**changes):
     if set(changes)-{"name","destinations","period","start_date","nights","notes","status"}:
         raise ValueError("Campos de grupo imutáveis")
     group.update(changes)
-    return validate_groups(draft,plan,catalog)
+    return validate_groups(draft,plan,catalog,check_checkout=True,previously_approved=state)
 
 def remove_group(state,plan,catalog,group_id):
     draft=deepcopy(state)
@@ -203,6 +217,8 @@ def available_weekends(state,plan,catalog):
             trip=scheduled.get(day) or scheduled[sunday]
             status="pernoite possível" if trip["nights"] else "viagem planejada"
         elif day in state["rest_weekends"]:status="descanso escolhido"
+        elif days[sunday]["day"]==plan["total_days"]:
+            status="indisponível · checkout/retorno"
         elif row["activity"]=="Instalação" or days[sunday]["activity"]=="Instalação":
             status="indisponível · instalação"
         elif day in plan["assignments"] or sunday in plan["assignments"]:
@@ -218,7 +234,7 @@ def set_rest_weekend(state,plan,catalog,start,rest:bool):
     if rest:value.add(start)
     else:value.discard(start)
     draft["rest_weekends"]=sorted(value)
-    return validate_groups(draft,plan,catalog)
+    return validate_groups(draft,plan,catalog,check_checkout=True,previously_approved=state)
 
 def export_groups(state,plan,catalog):
     return json.dumps(validate_groups(state,plan,catalog),ensure_ascii=False,indent=2)

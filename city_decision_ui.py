@@ -484,7 +484,7 @@ def render_city_decision(plan:dict,trip_data:dict,finance_live:bool,
                    "validado para 2027. Deixe €0 para indicar que não há cotação.")
         if "ux34_days" not in st.session_state:
             st.session_state["ux34_days"]=int(french_days)
-        days=int(st.number_input("Dias na temporada europeia",min_value=40,
+        days=int(st.number_input("Dias na temporada europeia",min_value=30,
                                  max_value=80,step=1,key="ux34_days"))
         if "ux34_fx" not in st.session_state:
             st.session_state["ux34_fx"]=float(

@@ -14,6 +14,9 @@ from tests.test_fin08_reserve_replay import fixture, BASES
 CONFIRMED={"selestat":"98146.89","colmar":"99670.64","metz":"94090.92",
            "strasbourg":"97667.43","mulhouse":"103927.68"}
 
+FIN09A_CONFIRMED={25:{"selestat":"102189.84","colmar":"103685.24","metz":"98223.64","strasbourg":"103465.56","mulhouse":"108108.18"},
+                  30:{"selestat":"103457.34","colmar":"104960.30","metz":"99467.20","strasbourg":"104733.06","mulhouse":"109449.39"}}
+
 def _fin08_food(plan,scope,eur_fx):
     routine=routine_cost_examples()
     days=scope["days"]
@@ -72,6 +75,7 @@ class Fin09ABaselineTests(unittest.TestCase):
                 if vacation==25:
                     self.assertEqual(report["partial_total_brl"],Decimal(CONFIRMED[base]))
                 self.assertTrue({"groceries","dining","italy_food"}<=set(rows))
+                self.assertEqual(after["partial_total_brl"],Decimal(FIN09A_CONFIRMED[vacation][base]))
                 revised={r["key"]:r["amount_brl"] for r in after["rows"]}
                 self.assertEqual(set(rows),set(revised))
                 allowed={"groceries","dining","italy_food","italy_contingency"}

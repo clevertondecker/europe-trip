@@ -29,8 +29,8 @@ def scenario_impact(plan:dict,trip_data:dict,finance_live:bool,base_id:str,
     preview=deepcopy(plan)
     preview["base_city"]=base_id
     if french_days is not None:
-        if type(french_days) is not int or not 40<=french_days<=80:
-            raise ValueError("Duração exploratória deve ser de 40 a 80 dias")
+        if type(french_days) is not int or not 30<=french_days<=80:
+            raise ValueError("Duração exploratória deve ser de 30 a 80 dias")
         preview["total_days"]=preview["italy_days"]+french_days
     costs=planned_outing_costs(preview)
     finance=advisor_projection(trip_data,finance_live,preview,costs,
