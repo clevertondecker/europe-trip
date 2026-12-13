@@ -211,28 +211,41 @@ class Fin09CDurationTests(unittest.TestCase):
         self.assertEqual((p,groups),before)
 
     def test_short_duration_manual_and_adopted_precedence(self):
-        from financial_adoption_model import adopt_italy,adopt_food,decisions
-        from tests.test_fin06b_financial_adoption import italy_fixture
-        p={**fixture(),"vacation_days":30,"total_days":45}
+        from financial_adoption_model import adopt_italy,adopt_food,adopt_housing,decisions,simulation_adoptions
+        from tests.test_fin06b_financial_adoption import italy_fixture,housing_fixture
+        p={**fixture(),"vacation_days":30,"total_days":45,"base_city":"metz"}
         data=load_data()
         state={"rec03a_identity":"fin09c-public-fixture"}
         adopt_italy(state,p,italy_fixture(p))
         window=housing_window(p)
         adopt_food(state,p,base_id=p["base_city"],window=window,scenario_id=p["budget_scenario"],
                    fx=6.3,groceries_eur_day=20,use_budget_dining=False,outings=3,spend=40)
+        budget=resolve_french_budget(get_scenario(data,p["budget_scenario"]),False)
+        tax=budget["reference_tax_provision_brl"]
+        adopt_housing(state,p,housing_fixture(p),tax)
         records=decisions(state,p)
         before=deepcopy((p,state))
+        active,_=simulation_adoptions(p,records,tax,use_adopted=True)
+        self.assertEqual(set(active),{"italy","food","housing"})
+        active,status=simulation_adoptions({**p,"total_days":50},records,tax,use_adopted=True)
+        self.assertEqual(set(active),{"italy"})
+        self.assertEqual(status["housing"]["state"],"review")
+        self.assertEqual(status["food"]["state"],"review")
         reports={r["total_days"]:r["report"] for r in current_duration_rows(data,False,p,6.3,7.1,adoptions=records)}
         current=grounded_itinerary_projection(data,False,p,eur_fx=6.3,chf_fx=7.1,adoptions=records)
         self.assertEqual(reports[45]["partial_total_brl"],current["partial_total_brl"])
         self.assertEqual(reports[45]["rows"],current["rows"])
         self.assertEqual(current["adoption_status"]["food"]["state"],"adopted")
+        self.assertEqual(current["adoption_status"]["housing"]["state"],"adopted")
+        self.assertEqual(reports[50]["adoption_status"]["housing"]["state"],"review")
+        self.assertEqual(current["deposit_brl"],Decimal("3150.00"))
         self.assertEqual(reports[50]["adoption_status"]["food"]["state"],"review")
         self.assertEqual(reports[50]["adoption_status"]["italy"]["state"],"adopted")
         self.assertNotIn("groceries",current["stay_automatic_keys"])
         self.assertIn("groceries",reports[50]["stay_automatic_keys"])
         adopted_rows={r["key"]:r["amount_brl"] for r in current["rows"]}
         self.assertEqual(adopted_rows["groceries"],Decimal("3780.00"))
+        self.assertEqual(adopted_rows["rent"],Decimal("12600.00"))
         scenario=get_scenario(data,p["budget_scenario"])
         budget=resolve_french_budget(scenario,False)
         inputs=dict(french_days=30,lodging_nights=29,outings_weekly=3,outing_couple_eur=40,
@@ -251,3 +264,24 @@ class Fin09CDurationTests(unittest.TestCase):
             self.assertEqual(rows[key]["origin"],"Hipótese manual")
             self.assertNotIn(key,manual["stay_automatic_keys"])
         self.assertEqual((p,state),before)
+
+    def test_full_app_changed_italy_window_blocks_grounded_comparison(self):
+        from pathlib import Path
+        from streamlit.testing.v1 import AppTest
+        p={**fixture(),"vacation_days":30,"italy_days":10,"italy_proposal":None,
+           "assignments":{"2027-09-22":"basel"}}
+        app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/"app.py"),default_timeout=120)
+        app.session_state["advisor_plan"]=deepcopy(p)
+        with patch("quote_research_ui._store",return_value=None):
+            app.run()
+            app.button(key="ux64_sidebar_nav_2").click().run()
+            app.segmented_control(key="ux64_public_task").set_value("Simulações").run()
+            app.checkbox(key="ux127_custom_simulation").check().run()
+            app.button(key="fin01_use_plan_duration").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            app.slider(key="fin05c_italy_days").set_value(15).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any("Comparação financeira bloqueada" in w.value for w in app.warning))
+            self.assertTrue(any("Comparação indisponível" in w.value for w in app.warning))
+            self.assertTrue(any("2027-09-22" in c.value for c in app.caption))
+            self.assertEqual(app.session_state["advisor_plan"],p)
