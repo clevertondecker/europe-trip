@@ -99,10 +99,16 @@ def confirm_financial_review(data,source_live,review,candidate,*,confirmed=False
     from financial_comparison_model import review_itinerary_change,require_current_review
     from financial_adoption_model import decisions
     before=bootstrap()
+    records=decisions(st.session_state,before)
+    collection=None
+    if records.get("private_quotes"):
+        from quote_research_ui import read_current_private_quotes
+        collection=read_current_private_quotes()
     refreshed=review_itinerary_change(data,source_live,before,candidate,
         identity=st.session_state.get("rec03a_identity"),
         groups=st.session_state.get("ux48_weekend_groups"),candidate_groups=candidate_groups,
-        adoptions=decisions(st.session_state,before),eur_fx=eur_fx,chf_fx=chf_fx)
+        adoptions=records,eur_fx=eur_fx,chf_fx=chf_fx,
+        private_quote_collection=collection)
     require_current_review(review,refreshed)
     if refreshed["group_only"]:
         save_weekend_groups(refreshed["groups"])
