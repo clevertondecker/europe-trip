@@ -175,7 +175,8 @@ def verify_italy_simulation_edit(page):
     if summary.locator("..").get_attribute("open") is None:
         summary.click()
     expect(summary.locator("..")).to_have_attribute("open","")
-    field=section.locator('[class*="st-key-fin03b_"][class$="_food_couple_per_day"] input')
+    field=section.get_by_test_id("stNumberInput").filter(
+        has=section.get_by_text("Comida e cafés (€ por dia do casal)",exact=True)).locator("input")
     expect(field).to_have_count(1)
     expect(field).to_be_visible()
     expect(field).to_be_enabled()
