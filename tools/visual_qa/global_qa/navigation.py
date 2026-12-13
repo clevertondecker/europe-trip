@@ -134,6 +134,94 @@ def wait_for_italy_editor(page, *, applied=False):
         raise AssertionError(f"Italy {'personalized' if applied else 'initial'} handoff failed: {snapshot}\n{exc}") from exc
 
 
+def verify_centered_simulation_editor(page):
+    """Check the actual editor geometry on every viewport, including ultrawide."""
+    main=page.get_by_test_id("stMain")
+    decision=main.locator(".st-key-ux137f_decision")
+    controls=decision.locator(".st-key-ux137f_controls")
+    result=decision.locator(".st-key-ux137f_result")
+    expect(controls).to_be_visible()
+    expect(result).to_be_visible()
+    d,c,r=decision.bounding_box(),controls.bounding_box(),result.bounding_box()
+    workspace=main.locator(".st-key-ux139_edit_workspace")
+    expect(workspace).to_have_count(1)
+    outer=main.locator(".block-container").evaluate("""el=>{
+        const rect=el.getBoundingClientRect(), style=getComputedStyle(el);
+        const left=parseFloat(style.paddingLeft)+parseFloat(style.borderLeftWidth);
+        const right=parseFloat(style.paddingRight)+parseFloat(style.borderRightWidth);
+        return {x:rect.x+left,width:rect.width-left-right};
+    }""")
+    if not (d and c and r and outer):
+        raise AssertionError("UX139 missing decision geometry")
+    if not (r["y"]>=c["y"]+c["height"]-2
+            and abs(r["x"]-c["x"])<4 and abs(r["width"]-c["width"])<4
+            and abs(c["x"]-d["x"])<4 and abs(c["width"]-d["width"])<4):
+        raise AssertionError(f"UX139 editor and result must stack at equal width: {c}, {r}")
+    expected_width=min(1040,outer["width"])
+    if abs(d["width"]-expected_width)>4 or abs(d["x"]+d["width"]/2-outer["x"]-outer["width"]/2)>6:
+        raise AssertionError(f"UX139 editor must be centered and use available width: {d}, {outer}")
+    overflow=controls.evaluate("el => el.scrollWidth-el.clientWidth")
+    if overflow>2:
+        raise AssertionError(f"UX139 editor has horizontal overflow: {overflow}px")
+
+
+def verify_italy_simulation_edit(page):
+    """Exercise the real expanded Italy editor without adopting the official budget."""
+    main=page.get_by_test_id("stMain")
+    section=main.locator(".st-key-ux137f_controls .st-key-ux137f_italy_expense")
+    advanced=main.locator(".st-key-ux137f_controls").get_by_role("tab",name="Personalizar gastos",exact=True)
+    summary=section.locator("summary").filter(has_text="Etapa Itália · substituir a provisão histórica (opcional)")
+    # Playwright evaluates filter(has=...) relative to each candidate,
+    # so the inner locator must not include the enclosing section path.
+    field=section.get_by_test_id("stNumberInput").filter(
+        has=page.get_by_text("Comida e cafés (€ por dia do casal)",exact=True)).locator("input")
+
+    def open_editor():
+        # Native tab/expander visibility may reset after a Streamlit rerun.
+        # Reopen through actual user controls, then require the expanded UI.
+        settled(page)
+        expect(advanced).to_have_count(1)
+        if advanced.get_attribute("aria-selected")!="true":
+            advanced.click()
+        expect(advanced).to_have_attribute("aria-selected","true")
+        expect(section).to_be_visible()
+        expect(summary).to_have_count(1)
+        if summary.locator("..").get_attribute("open") is None:
+            summary.click()
+        expect(summary.locator("..")).to_have_attribute("open","")
+        expect(field).to_have_count(1)
+        expect(field).to_be_visible()
+        expect(field).to_be_enabled()
+        settled(page)
+        verify_centered_simulation_editor(page)
+
+    open_editor()
+    comparison=main.locator(".st-key-fin05c_comparison")
+    metrics=comparison.get_by_test_id("stMetricValue")
+    expect(metrics).to_have_count(2)
+    before=metrics.all_inner_texts()
+    preview=section.get_by_text(re.compile(r"^Subtotal parcial: .*A verba histórica permanece integralmente; faltam"))
+    expect(preview).to_be_visible()
+    previous=preview.inner_text()
+    # These are synthetic user-entered hypotheses, not researched prices.
+    initial=field.input_value().strip().replace(",",".")
+    value="85" if initial and float(initial)==75 else "75"
+    field.fill(value)
+    field.press("Enter")
+    expect(field).to_have_value(re.compile(rf"^{value}(?:[.,]0+)?$"))
+    expect(preview).not_to_have_text(previous,timeout=30_000)
+    # The last QA run reached the new value but the field was hidden after
+    # the rerun. Reopen the native controls before checking durable values.
+    open_editor()
+    expect(field).to_have_value(re.compile(rf"^{value}(?:[.,]0+)?$"))
+    expect(preview).to_be_visible()
+    expect(preview).not_to_have_text(previous,timeout=30_000)
+    expect(metrics).to_have_text(before)
+    # A partial, unconfirmed hypothesis updates its preview, not the saved
+    # itinerary or the official/alternative totals. FIN03B AppTest covers consent.
+    verify_centered_simulation_editor(page)
+
+
 def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, leave_changed=True):
     """QA-B2: actual native input, projection scope, round trip and reset.
 
@@ -204,6 +292,13 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     set_mode(False)
     checkpoint("official")
     if not changed:
+        controls=main.locator(".st-key-ux137f_controls")
+        result=main.locator(".st-key-ux137f_result")
+        expect(controls).to_be_visible()
+        expect(result).to_be_visible()
+        c,r=controls.bounding_box(),result.bounding_box()
+        if not (c and r and c["y"]>=r["y"]+r["height"]-2):
+            raise AssertionError("UX139 official projection must precede read-only controls")
         return
     set_mode(True)
     initial_current=pair(days)
@@ -236,19 +331,8 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     # journey ends with the actual reset, without another edit.
     if leave_changed:
         alter()
-    controls=main.locator(".st-key-ux137f_controls")
+    verify_centered_simulation_editor(page)
     result=main.locator(".st-key-ux137f_result")
-    expect(controls).to_be_visible()
-    expect(result).to_be_visible()
-    c,r=controls.bounding_box(),result.bounding_box()
-    if not (c and r):
-        raise AssertionError("UX137F missing decision geometry")
-    if page.viewport_size["width"]>=1200:
-        if not (c["x"]>r["x"] and abs(r["y"]-c["y"])<40):
-            raise AssertionError("UX137F result and controls must share a desktop row, result first")
-    elif page.viewport_size["width"]<=780:
-        if not (c["y"]>=r["y"]+r["height"]-2 and abs(r["x"]-c["x"])<4 and abs(r["width"]-c["width"])<4):
-            raise AssertionError("UX137F comparison must precede controls on mobile")
     delta=main.locator(".st-key-ux137f_delta")
     expect(delta).to_be_visible()
     expect(delta.get_by_text(re.compile(r"^Diferença aritmética dos subtotais parciais:"))).to_be_visible()
@@ -547,6 +631,8 @@ def open_scenario(page, scenario):
         settled(page)
         # Recheck the exact ordered sequence after the app settles.
         expect(days).to_have_text(expected,timeout=30_000)
+    if scenario.id=="simulations-custom":
+        verify_italy_simulation_edit(page)
     if scenario.id=="finance":
         subtotal=main.locator(".st-key-fin06b2_total").filter(visible=True)
         kpis=main.locator(".st-key-fin06b2_kpis").filter(visible=True)

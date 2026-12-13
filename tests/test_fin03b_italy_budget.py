@@ -230,6 +230,11 @@ class ItalyBudgetAppTests(unittest.TestCase):
         clean()
         self.assertEqual(italy_row()["Simulado (R$)"],initial)
         self.assertFalse(consent())
+        def comparison_totals():
+            current=next(w.value for w in app.metric if w.label=="Subtotal parcial · roteiro atual")
+            alternative=next(w.value for w in app.metric if w.label=="Subtotal das despesas consideradas")
+            return current,alternative
+        initial_totals=comparison_totals()
         for field,value in {**VALUES,"remaining_allowance":200}.items():
             widget=next(w for w in app.number_input if w.key and w.key.startswith("fin03b_") and w.key.endswith("_"+field))
             widget.set_value(float(value))
@@ -240,8 +245,12 @@ class ItalyBudgetAppTests(unittest.TestCase):
         next(w for w in app.radio if w.key and w.key.endswith("_airport_fco_termini")).set_value("italy").run()
         clean()
         self.assertEqual(len(consent()),1)
+        self.assertEqual(comparison_totals(),initial_totals)
         consent()[0].check().run()
         clean()
+        current,alternative=comparison_totals()
+        self.assertEqual(current,initial_totals[0])
+        self.assertNotEqual(alternative,initial_totals[1])
         self.assertEqual(italy_row()["Categoria"],"Itália (hipótese manual)")
         self.assertNotEqual(italy_row()["Simulado (R$)"],initial)
         self.assertTrue(any("Composição reconciliada" in x.value for x in app.info))
