@@ -100,7 +100,8 @@ def compare_route_estimates(current, alternative):
 
 def review_itinerary_change(data, source_live, before, candidate, *, identity,
                             groups=None, candidate_groups=None, adoptions=None,
-                            eur_fx=6.3, chf_fx=7.1, current_report=None):
+                            eur_fx=6.3, chf_fx=7.1, current_report=None,
+                            private_quote_collection=None):
     """Transient review of a domain-prepared candidate, not a new price engine.
 
     The caller creates candidate through the existing domain mutation and may
@@ -138,7 +139,8 @@ def review_itinerary_change(data, source_live, before, candidate, *, identity,
     from financial_adoption_model import reconcile_fare_adoptions
     candidate_records=reconcile_fare_adoptions(before,candidate,records,groups,
                                                prepared_groups,catalog=catalog)
-    options=dict(eur_fx=eur_fx,chf_fx=chf_fx,catalog=catalog,adoptions=records)
+    options=dict(eur_fx=eur_fx,chf_fx=chf_fx,catalog=catalog,adoptions=records,
+                 private_quote_collection=private_quote_collection)
     current=(grounded_itinerary_projection(data,source_live,before,groups=groups,**options)
              if current_report is None else deepcopy(current_report))
     if (current.get("fx_eur")!=eur_fx or current.get("fx_chf")!=chf_fx):
