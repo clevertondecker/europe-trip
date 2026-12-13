@@ -972,6 +972,12 @@ def open_scenario(page, scenario, *, on_disclosure=None):
         # Capture the actual selected detail and the responsive inventory.
         # This is a different view from the previous unselected screenshots.
         settled(page)
+    if scenario.id=="quotes-linked":
+        expect(main.get_by_text("Gerenciar cotação",exact=True)).to_be_visible(timeout=30_000)
+        expect(main.get_by_text("Usar cotação no roteiro",exact=True)).to_be_visible()
+        expect(main.get_by_role("combobox").filter(visible=True).first).to_be_visible()
+        if main.locator(".st-key-ux146_private_quote_detail").count():
+            expect(main.get_by_text(re.compile(r"Pesquisa não somada")).filter(visible=True).first).to_be_visible()
     if scenario.id=="italy-review":
         wait_for_italy_editor(page,applied=True)
         expect(main.locator(".st-key-italy_starter_confirm").get_by_role("button")).to_be_enabled()

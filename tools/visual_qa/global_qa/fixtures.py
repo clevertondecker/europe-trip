@@ -2,7 +2,7 @@
 
 No financial values, transport evidence, booking or official data are synthesized.
 """
-FIXTURES=("filled","empty","partial","grouped","dense","financial")
+FIXTURES=("filled","empty","partial","grouped","dense","financial","quote-linked")
 WISHES=("paris","colmar","basel","strasbourg","obernai","wengen","interlaken")
 # A controlled 16-destination European scope resembling the reported screen.
 DENSE_WISHES=(*WISHES,"lauterbrunnen","freiburg","nancy","metz","lille","luxembourg","brussels","bruges","riquewihr")
@@ -16,6 +16,14 @@ def build_fixture(name):
     from destination_identity import outing_destination_id
     if name not in FIXTURES:
         raise ValueError("Unknown QA fixture")
+    if name=="quote-linked":
+        # Synthetic research fixture only; no actual private account.
+        plan={**new_plan(base="selestat"),"departure_date":"2027-09-08","italy_days":15,"total_days":65}
+        plan["plan_id"]="trip-qa02-quote-linked"
+        plan=upsert_choice(plan,load_attractions(),"basel",["basel_munster"],UNASSIGNED)
+        plan["assignments"]={"2027-10-09":"basel"}
+        validate_plan(plan)
+        return plan,empty_interests()
     plan=new_plan()
     plan["plan_id"]="trip-qa02-"+name
     wishes=empty_interests()

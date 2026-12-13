@@ -225,6 +225,10 @@ def _edit_form(plan,previous=None):
         fav=st.checkbox("Favorita para comparar (não é reserva)",
                         value=previous["favorite"] if previous else False,key="ux38_"+ident+"_fav")
         done=st.form_submit_button("Atualizar cotação" if is_edit else "Adicionar cotação privada")
+        draft=st.form_submit_button("Guardar rascunho nesta sessão") if is_edit else False
+    if draft:
+        st.caption("Rascunho mantido nesta sessão. Nenhuma alteração publicada.")
+        return None
     if not done:return None
     data={"name":name,"category":category,"city_id":city or None,
           "amount":normalize_input_amount(money,allow_zero=bool(bound and previous["binding"].get("documented_free"))),"currency":currency,"unit":unit,
@@ -478,6 +482,7 @@ def render_quotes_details(plan:dict, *, collection_context=None, private_quote_s
             if key.startswith(prefix):
                 st.session_state[key]=st.session_state[key]
         with st.expander("Editar cotação"):
+            st.caption("Para alternar de cotação sem publicar a edição, guarde o rascunho nesta sessão.")
             try:
                 edited=_edit_form(plan,selected)
                 if edited is not None:

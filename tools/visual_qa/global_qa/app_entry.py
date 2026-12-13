@@ -19,7 +19,22 @@ journey = os.environ.get("QA02_JOURNEY") == "1"
 if journey and os.environ["QA02_FIXTURE"] != "filled":
     raise RuntimeError("Integrated journey requires the synthetic filled fixture")
 if not state.get("_qa02_initialized"):
-    plan,wishes=build_fixture(os.environ["QA02_FIXTURE"])
+    fixture_name=os.environ["QA02_FIXTURE"]
+    # The QA harness can exercise the previous main, whose fixture module
+    # does not yet know quote-linked. Construct the identical public plan.
+    if fixture_name=="quote-linked":
+        from trip_plan_model import new_plan,validate_plan
+        from itinerary_flow_model import upsert_choice,UNASSIGNED
+        from attractions_model import load_attractions
+        from ux502_destination_interests_model import empty_interests
+        plan={**new_plan(base="selestat"),"departure_date":"2027-09-08","italy_days":15,"total_days":65}
+        plan["plan_id"]="trip-qa02-quote-linked"
+        plan=upsert_choice(plan,load_attractions(),"basel",["basel_munster"],UNASSIGNED)
+        plan["assignments"]={"2027-10-09":"basel"}
+        validate_plan(plan)
+        wishes=empty_interests()
+    else:
+        plan,wishes=build_fixture(fixture_name)
     state["advisor_plan"] = plan
     state["ux502_interests"] = wishes
     if os.environ["QA02_FIXTURE"]=="grouped":
@@ -39,6 +54,22 @@ if not journey and state.get("rec03a_scope", {}).get("confirmed") and not state.
 if os.environ["QA02_FIXTURE"]=="partial":
     import rec08_economic_comparison_ui as economy
     with patch.object(economy,"preview_stay_scenarios",side_effect=ValueError("QA02 synthetic unavailable preview")):
+        runpy.run_path(str(repo / "app.py"), run_name="__main__")
+elif os.environ["QA02_FIXTURE"]=="quote-linked":
+    from types import SimpleNamespace
+    import quote_research_ui as quote_ui
+    from quote_research_model import new_quote,empty_collection,upsert_quote
+    from private_continuity_store import StorageUnavailable
+    if "_qa146_collection" not in state:
+        quote=new_quote(state["advisor_plan"]["plan_id"],"Ingresso Basel · exemplo QA","ticket","12.50","CHF","person",
+            city_id="basel",quantity=2,travelers=2,start_date="2027-10-09",end_date="2027-10-09",
+            source_url="https://example.org/ticket",researched_at="2026-11-16",
+            binding={"destination_id":"basel","attraction_id":"basel_munster","documented_free":False,
+                     "conditions":"Ingresso adulto · fixture sintética"})
+        state["_qa146_collection"]=upsert_quote(empty_collection(),quote)
+    with patch.object(quote_ui,"_store",return_value=SimpleNamespace(key="qa-only/ux38_quotes.json")), \
+         patch.object(quote_ui,"cloud_load",return_value=(state["_qa146_collection"],1)), \
+         patch.object(quote_ui,"cloud_save",side_effect=StorageUnavailable("QA somente leitura")):
         runpy.run_path(str(repo / "app.py"), run_name="__main__")
 elif journey:
     from tools.visual_qa.global_qa.journey_observer import observe_script

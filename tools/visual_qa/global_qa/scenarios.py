@@ -60,6 +60,8 @@ SCENARIOS = (
     Scenario("finance", "Orçamento", "Visão financeira", "Visão financeira",marker_css=".st-key-fin05a_dashboard"),
     Scenario("quotes", "Orçamento", "Cotações", "Cotações"),
     Scenario("quotes-private","Orçamento","Cotações","Cotações",steps=(("tab","","Minhas cotações"),)),
+    Scenario("quotes-linked","Orçamento","Cotações","Cotações",fixture="quote-linked",
+             steps=(("tab","","Minhas cotações"),("button","ux38_load",""))),
     Scenario("simulations", "Orçamento", "Simulações", "Simulações financeiras",steps=(("simulation","official",""),),marker_css=".st-key-fin04b_primary_estimate"),
     Scenario("simulations-outings", "Orçamento", "Simulações", "Simulações financeiras", steps=(("simulation","official",""),("outing_consultation","","")),marker_css=".st-key-fin04b_primary_estimate"),
     Scenario("simulations-outings-grouped", "Orçamento", "Simulações", "Simulações financeiras", fixture="grouped",steps=(("simulation","official",""),("outing_consultation","","")),marker_css=".st-key-fin04b_primary_estimate"),
@@ -84,7 +86,7 @@ PRIORITY_SCENARIOS = {
         "italy-fifteen","italy-housing","italy-costs","italy-review",
         "organize","organize-calendar-week","organize-groups","organize-groups-filled",
         "finance","quotes","simulations","simulations-alternative","simulations-custom","simulations-handoffs",
-        "simulations-outings","simulations-outings-grouped",
+        "simulations-outings","simulations-outings-grouped","quotes-linked",
         "comparison-dense-two","comparison-dense-three","comparison-dense-logistics",
     }),
     "ultrawide": frozenset({
@@ -92,7 +94,7 @@ PRIORITY_SCENARIOS = {
         "comparison-logistics","comparison-costs","coverage","map",
         "overview","destinations","italy-generated","italy-fifteen","organize-calendar-full",
         "finance","simulations-alternative","simulations-custom","simulations-handoffs",
-        "quotes","simulations-outings","simulations-outings-grouped",
+        "quotes","simulations-outings","simulations-outings-grouped","quotes-linked",
         "comparison-dense-two","comparison-dense-three","comparison-dense-logistics",
     }),
 }
