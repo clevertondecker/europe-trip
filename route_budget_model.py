@@ -172,6 +172,14 @@ def outing_hypothesis_scope(identity, plan, report):
                  if detail.get("complementary_references")]
     if supplements:
         payload.append(supplements)
+    from outing_cost_evidence import lunch_baseline_context,lunch_calendar_context
+    dining_context=[(dest,d.get("dining_references",[]),lunch_calendar_context(d))
+                    for dest,d in sorted(report.get("destination_details",{}).items())
+                    if d.get("dining_references")]
+    if dining_context:
+        # Invalidate on a changed comparable baseline, alternative or calendar,
+        # not on group titles, notes or unrelated itinerary edits.
+        payload.append([dining_context,lunch_baseline_context(report)])
     return sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:24]
 
 
@@ -344,14 +352,17 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
                 "coverage":"partial" if rows else "unknown"} if use_researched_outings else {}),
             "complementary_references": (researched_decisions[dest]["contextual_references"] if use_researched_outings else
                                          planning_references_for_destination(dest,supplementary)),
-            "selected_ticket_research":tuple({**r,**({"included_in_budget":r.get("attraction_id") in
+            "selected_ticket_research":tuple({**r,**({"included_in_budget":r["status"]=="official_published" and r.get("attraction_id") in
                 researched_decisions[dest]["included_supplement_ids"]} if use_researched_outings else {})}
                 for r in evidence_for_outing(dest,entry["attraction_ids"],supplementary)["items"]
                 if r["category"]=="ticket" and r.get("attraction_id") in entry["attraction_ids"]
-                and r["status"]=="official_published" and r["amount"] is not None),
+                and r["status"] in ("official_published","conditional") and r["amount"] is not None),
+            "dining_references":tuple({**r,"included_in_budget":False}
+                for r in evidence_for_outing(dest,entry["attraction_ids"],supplementary)["items"]
+                if r["category"]=="dining" and r["status"]=="conditional" and r["amount"] is not None),
             "complementary_pending": ("Última milha e transporte local: quantidade/cobertura a confirmar",
                 "Pernoite externo, apenas se necessário: confirmar noites e preço; não duplicar moradia principal",
-                "Alimentação: não repetir FIN06C1; apenas excedentes não cobertos"),
+                "Alimentação: FIN09A já cobre consumo na temporada; somente diferencial de ocasião comparável, ainda pendente"),
         }
         previous_brl = cumulative_brl
     if available and previous_brl != known_brl:

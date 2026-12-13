@@ -314,18 +314,36 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                                 if item.get("decision_origin") else ""))
                 for ref in detail.get("selected_ticket_research",[]):
                     price=ref["amount"]*(2 if ref["unit"]=="person" else 1)
-                    st.markdown(f'Ingresso pesquisado · {ref["currency"]} {price:g} para o casal · [fonte]({ref["source_url"]})')
+                    st.markdown(f'{"Acesso opcional pesquisado (não incluído)" if ref["status"]=="conditional" else "Ingresso pesquisado"} · {ref["currency"]} {price:g} para o casal · [fonte]({ref["source_url"]})')
                     st.caption(ref["validity_period"]+" · "+ref["notes"]+
                                (" · Incluído nesta projeção, não no catálogo histórico." if ref.get("included_in_budget") else
                                 " · Ainda não substitui o catálogo histórico."))
+                for ref in detail.get("dining_references",[]):
+                    from outing_cost_evidence import lunch_replacement_reference
+                    price=ref["amount"]*(2 if ref["unit"]=="person" else 1)
+                    st.markdown(f'Alimentação contextual (não somada) · {ref["currency"]} {price:g} para o casal · [fonte]({ref["source_url"]})')
+                    st.caption(ref["validity_period"]+" · "+ref["notes"]+
+                               " · FIN09A já inclui alimentação; diferencial depende da ocasião efetivamente substituída.")
+                    delta=lunch_replacement_reference(report,ref)
+                    if delta is None and ref.get("excluded_weekdays"):
+                        st.caption("Diferencial não disponível se o calendário ou a referência de almoço não forem compatíveis.")
+                    if delta is not None:
+                        st.caption("Hipótese de substituir um almoço simples do casal já previsto: "+
+                            money_brl(delta["alternative_brl"])+" − "+money_brl(delta["baseline_brl"])+
+                            " = "+money_brl(delta["difference_brl"])+
+                            " de adicional, sem bebida nem sobremesa novas. Não somado automaticamente.")
                 if detail.get("complementary_references"):
-                    st.markdown("**Referências complementares — ainda não somadas**")
+                    st.markdown("**Referências complementares — incluídas ou pendentes**" if any(
+                        r.get("included_in_budget") for r in detail["complementary_references"]) else
+                        "**Referências complementares — ainda não somadas**")
                     labels={"person_day":"casal/dia","group_day":"grupo/dia","person_oneway":"casal/trecho","person_ticket":"casal/bilhete","room_night":"quarto/noite"}
                     for ref in detail["complementary_references"]:
                         lo,hi=ref["couple_unit_min"],ref["couple_unit_max"]
                         price=f"{lo:g}" if lo==hi else f"{lo:g}–{hi:g}"
                         st.markdown(f'[{ref["id"]}]({ref["source_url"]}) · {ref["currency"]} {price} / {labels[ref["unit"]]}')
                         st.caption(ref["validity_period"]+" · "+ref["verified_at"]+" · "+ref["notes"])
+                        if ref.get("included_in_budget"):
+                            st.caption(f'Incluído como hipótese: {ref["currency"]} {ref["planning_unit_amount"]:g} × {ref["quantity"]} · {ref["scope_note"]}')
                         for i,url in enumerate(ref.get("additional_source_urls",[]),1):
                             st.markdown(f"[Fonte complementar {i}]({url})")
                     st.caption("Use a faixa adicional existente somente para despesas não cobertas; não há adoção persistida destas unidades.")
@@ -401,6 +419,12 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
         st.warning("Viagem agrupada: não adote bilhetes independentes sem revisar o percurso.")
     if not refs:
         return
+    for product in refs.get("regional_alternatives",[]):
+        unit={"group_day":"dia","person_day":"dia","person_roundtrip":"ida e volta"}[product["price_unit"]]
+        st.markdown(f'Alternativa regional não somada: [{product["name"]}]({product["source_url"]}) · {product["currency"]} {product["couple_amount"]:g} para o casal / {unit}'+
+                    (" (desde)" if product["price_kind"]=="from" else ""))
+        st.caption(product["validity"]+" · "+product["geography"]+" · "+product["conditions"]+
+                   " · Não é tarifa direcional, não acumular com bilhetes cobertos.")
     choices = {}
     suffix = sha256(repr((plan["base_city"], plan["departure_date"], plan["total_days"],
                          plan["italy_days"], dest, refs)).encode()).hexdigest()[:14]
@@ -455,12 +479,19 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
 
 def _prepare_complementary_range(report, scope, eur_fx, chf_fx):
     """Copy an explicit unit-based hypothesis into the existing FIN04A range."""
-    from outing_cost_evidence import complementary_range
+    from outing_cost_evidence import complementary_range,lunch_replacement_reference
     available={}
+    lunches={}
     for dest, detail in report.get("destination_details", {}).items():
-        if detail.get("grouping_unresolved"):
+        if detail.get("grouping_unresolved") or detail.get("financial_selection",{}).get("dates_incompatible"):
             continue
+        for ref in detail.get("dining_references",[]):
+            delta=lunch_replacement_reference(report,ref)
+            if delta is not None:
+                lunches.setdefault(dest,[]).append((ref,delta))
         for ref in detail.get("complementary_references", []):
+            if ref.get("included_in_budget"):
+                continue  # Already in the same ledger; never transfer it as an extra.
             # A hotel in the base itself would duplicate the principal stay.
             if ref["category"]=="extra_hotel":
                 from destination_identity import outing_destination_id
@@ -468,7 +499,7 @@ def _prepare_complementary_range(report, scope, eur_fx, chf_fx):
                         or (detail.get("directional_references") or {}).get("kind")=="dated_day"):
                     continue
             available.setdefault((dest, ref["category"]), []).append(ref)
-    if not available or not st.checkbox("Preparar adicionais pesquisados", key="fin04a_prepare_"+scope):
+    if not (available or lunches) or not st.checkbox("Preparar adicionais pesquisados", key="fin04a_prepare_"+scope):
         return
     st.caption("Escolha uma alternativa por destino e categoria e informe a quantidade de unidades. Não soma automaticamente passes, descontos ou pernoites.")
     chosen=[]
@@ -486,12 +517,33 @@ def _prepare_complementary_range(report, scope, eur_fx, chf_fx):
                                 value=0, step=1, key=key+"_"+ref["id"]+"_qty")
             if qty:
                 chosen.append((ref,int(qty)))
-    if not chosen:
+    from decimal import Decimal
+    meal_choices=[]
+    for dest,options in sorted(lunches.items()):
+        # One replacement per selected destination, not one meal per night.
+        labels={"Não substituir":None}
+        for ref,delta in options:
+            restriction=" · confirmar dia permitido" if ref.get("excluded_weekdays") else ""
+            labels[f'{ref["currency"]} {ref["amount"]:g}/adulto · adicional {money_brl(delta["difference_brl"])}'+restriction]= (ref,delta)
+        label=st.selectbox(dest+" · Substituir um almoço simples já previsto",list(labels),
+                           key="fin04a_lunch_"+scope+"_"+dest)
+        if labels[label] is not None:
+            meal_choices.append(labels[label])
+    if meal_choices and len(meal_choices)>min(d["max_couple_lunches"] for _,d in meal_choices):
+        st.warning("Mais substituições do que almoços simples previstos no orçamento.")
         return
-    low,high=complementary_range(chosen,eur_fx,chf_fx)
+    if not chosen and not meal_choices:
+        return
+    low,high=complementary_range(chosen,eur_fx,chf_fx) if chosen else (0,0)
+    difference=sum((d["difference_brl"] for _,d in meal_choices),Decimal(0))
+    low=float(Decimal(str(low))+difference)
+    high=float(Decimal(str(high))+difference)
+    if meal_choices:
+        st.caption("Somente a diferença de almoços simples já previstos: "+money_brl(difference)+
+                   ". Confirme a ocasião escolhida e o funcionamento do local; não representa reserva.")
     st.caption("Adicional pesquisado parcial: "+money_brl(low)+" – "+money_brl(high)+". Outros custos podem continuar desconhecidos.")
     from hashlib import sha256
-    signature=sha256(repr((scope,chosen,eur_fx,chf_fx)).encode()).hexdigest()[:16]
+    signature=sha256(repr((scope,chosen,meal_choices,eur_fx,chf_fx)).encode()).hexdigest()[:16]
     confirmed=st.checkbox("Verifiquei que não duplica bilhetes, passes, refeições nem moradia já contabilizados.",
                           key="fin04a_confirm_extra_"+signature)
     existing=tuple(st.session_state.get("fin04a_"+field+"_"+scope+"_shadow") for field in ("low","high"))
@@ -536,6 +588,7 @@ def _render_outing_components(report):
         refs=d.get("complementary_references",[])
         local_refs=sum(r["category"]=="local_transport" for r in refs)
         hotel_refs=sum(r["category"]=="extra_hotel" for r in refs)
+        hotels=[r for r in rows if r.get("kind")=="extra_hotel"]
         kind=(d.get("directional_references") or {}).get("kind")
         researched=report.get("outing_estimate_coverage") is not None
         records.append({"Destino":d["name"],("Ida considerada" if researched else "Ida adotada"):legs["outbound"],
@@ -543,7 +596,8 @@ def _render_outing_components(report):
             "Ida/volta legada (ilustração)":amounts(legacy) if legacy else "—",
             "Atrações consideradas":admission_text,
             "Urbano / última milha":f"{local_refs} referência(s); revisar cobertura" if local_refs else "Revisar cobertura",
-            "Pernoite externo":("Não aplicável à visita local" if local else
+            "Pernoite externo":(amounts(hotels)+" · hipótese sazonal" if hotels else
+                "Não aplicável à visita local" if local else
                 "Não indicado na visita de um dia" if kind=="dated_day" else
                 f"{hotel_refs} referência(s); necessidade a verificar" if hotel_refs else "A verificar se necessário"),
             "Subtotal do ledger":money_brl(d["known_brl"]) if d["known_brl"] is not None else "Desconhecido",

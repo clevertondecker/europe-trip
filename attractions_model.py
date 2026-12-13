@@ -540,6 +540,31 @@ def package_cost(attractions: dict, routes: dict, base: str,
             if ref["category"]!="local_transport" or ref.get("attraction_id") is not None or ref["amount"]!=0:
                 raise ValueError("Transporte complementar sem necessidade/quantidade demonstrada")
             add_documented(ref,"local_transport",None,"Transporte público doméstico: "+dest)
+        hotel=supplement.get("hotel")
+        if hotel is not None:
+            from money_units import amount
+            if (hotel.get("category")!="extra_hotel" or hotel.get("unit")!="room_night"
+                    or hotel.get("destination_id")!=dest or hotel.get("currency") not in amounts
+                    or not is_https_url(hotel.get("source_url")) or not hotel.get("validity_period")
+                    or type(hotel.get("quantity")) is not int or not 1<=hotel["quantity"]<=100
+                    or hotel["quantity"]!=hotel.get("planned_nights")
+                    or hotel.get("included_in_budget") is not True
+                    or canonical_destination_id(base)==canonical_destination_id(dest)):
+                raise ValueError("Pernoite complementar sem escopo compatível")
+            parse_iso_date(hotel["verified_at"])
+            low=amount(hotel["couple_unit_min"],strictly_positive=True)
+            high=amount(hotel["couple_unit_max"],strictly_positive=True)
+            price=amount(hotel["planning_unit_amount"],strictly_positive=True)
+            if high<low or price!=(low+high)/2:
+                raise ValueError("Pernoite sem hipótese sazonal reconciliável")
+            value=float(price*hotel["quantity"])
+            amounts[hotel["currency"]]+=value
+            breakdown.append({"item":"Pernoite externo: "+dest,"currency":hotel["currency"],
+                "known_eur":value,"condition":hotel["scope_note"],"destination_id":dest,
+                "kind":"extra_hotel","travelers":travelers,"source_url":hotel["source_url"],
+                "checked_at":hotel["verified_at"],"reference":hotel,"decision_origin":"automatic",
+                "evidence_kind":"estimate","coverage":"partial","unit":"room_night",
+                "quantity":hotel["quantity"],"documented_free":False})
         missing.extend(supplement.get("pending",[]))
         details[dest] = {"breakdown": breakdown[start[0]:],
                          "pending": sorted(set(missing[start[1]:])),

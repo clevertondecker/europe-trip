@@ -130,9 +130,17 @@ def regional_price_options(products):
     return result
 
 
-def corridor_candidates(base,destination,products):
+def corridor_candidates(base,destination,products,*,itinerary=False):
     base,destination=map(outing_destination_id,(base,destination))
     ids=set()
+    # FIN09B extends the selected itinerary only, not the base comparison.
+    if itinerary:
+        if base=="selestat" and destination=="obernai":
+            ids.update(("fluo_group_weekend","alsa_group_alsace","alsa_group_department"))
+        if base in {"selestat","colmar","mulhouse","strasbourg"} and destination=="basel":
+            ids.update(("fluo_group_weekend","alsa_group_alsace"))
+        if base in {"selestat","colmar","mulhouse","strasbourg","metz"} and destination=="interlaken":
+            ids.add("sbb_saver_day_no_card")  # Swiss portion only, never entire journey.
     if {base,destination}=={"mulhouse","freiburg"}:
         ids.update(("dual_1","dual_2_rvf","dual_2_combi_rvf"))
     if (base,destination)==("trier","luxembourg"):
@@ -204,4 +212,13 @@ def itinerary_fare_references(plan, destination_ids):
     from rec08_economic_comparison_model import project_itinerary_intercity
     projection = project_itinerary_intercity(plan, destination_ids)
     base = outing_destination_id(plan["base_city"])
-    return project_fare_planning(projection, financial_metadata=True)["cities"][base]["visits"]
+    report=project_fare_planning(projection, financial_metadata=True)
+    visits=report["cities"][base]["visits"]
+    for dest,visit in visits.items():
+        ids=set(corridor_candidates(base,dest,report["regional_products"],itinerary=True)
+                if visit["status"] not in ("local_intercity_only","grouping_unresolved")
+                and visit["kind"]!="dated_span" else [])
+        visit["regional_candidates"]=[p["id"] for p in report["regional_products"] if p["id"] in ids]
+        visit["regional_alternatives"]=[{**p,"potentially_relevant":True,"included_in_budget":False}
+            for p in report["regional_products"] if p["id"] in ids]
+    return visits

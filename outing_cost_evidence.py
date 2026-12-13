@@ -33,6 +33,16 @@ def validate_evidence(data:dict,catalog:dict|None=None)->dict:
             raise ValueError("Unknown destination")
         if item.get("attraction_id") is not None and attraction_ids is not None and item["attraction_id"] not in attraction_ids:
             raise ValueError("Unknown attraction")
+        if "occasion" in item and (item["occasion"]!="simple_lunch_main_dish"
+                or item["category"]!="dining" or item["status"]!="conditional"
+                or item["unit"]!="person" or item["currency"] not in ("EUR","CHF")):
+            raise ValueError("Ocasião alimentar sem escopo compatível")
+        if "excluded_weekdays" in item:
+            weekdays=item["excluded_weekdays"]
+            if (item.get("occasion")!="simple_lunch_main_dish" or not isinstance(weekdays,list)
+                    or any(type(day) is not int or not 0<=day<=6 for day in weekdays)
+                    or len(set(weekdays))!=len(weekdays) or len(weekdays)==7):
+                raise ValueError("Restrição semanal de almoço inválida")
         value=item.get("amount")
         if value is None:
             if item["status"]!="unknown":raise ValueError("Known status without price")
@@ -91,7 +101,7 @@ def evidence_for_outing(destination_id:str,attraction_ids:list[str],
     amounts={cur:Decimal("0") for cur in CURRENCIES}
     pending=[]
     for item in items:
-        if item["amount"] is None:pending.append(item)
+        if item["amount"] is None or item["status"]=="conditional":pending.append(item)
         else:
             # No automatic multiplication of per-night/per-person costs without
             # nights and number of visitors explicitly modeled.
@@ -132,6 +142,8 @@ def complementary_range(selections, eur_fx, chf_fx):
     low=high=Decimal("0")
     for ref, qty in selections:
         key=(ref["destination_id"],ref["category"])
+        if ref.get("included_in_budget"):
+            raise ValueError("Referência já incluída no orçamento; não duplicar")
         if key in seen or type(qty) is not int or not 1<=qty<=100:
             raise ValueError("Seleção complementar duplicada ou quantidade inválida")
         seen.add(key)
@@ -141,3 +153,85 @@ def complementary_range(selections, eur_fx, chf_fx):
     if not seen:
         raise ValueError("Nenhuma unidade selecionada")
     return tuple(float(x.quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)) for x in (low,high))
+
+
+def lunch_baseline_context(report):
+    """Shared, fail-closed snapshot for the differential and hypothesis scope."""
+    try:
+        row=next((r for r in (report.get("rows") or ()) if r["key"]=="dining"),{})
+        provenance=row.get("provenance") or ()
+        if not isinstance(provenance,(list,tuple)):
+            return None
+        if any(not isinstance(x,dict) or not isinstance(x.get("reference_id"),str)
+               for x in provenance):
+            return None
+        lunches=tuple(x for x in provenance if x["reference_id"].startswith("fin09a:lunch:"))
+        return {"decision_origin":row.get("decision_origin"),
+                "amount_brl":str(row["amount_brl"]) if row.get("amount_brl") is not None else None,
+                "automatic":"dining" in (report.get("stay_automatic_keys") or ()),
+                "lunches":lunches}
+    except (KeyError,TypeError,AttributeError):
+        return None
+
+
+def lunch_calendar_context(detail):
+    """Only calendar fields that can affect an explicitly selected lunch."""
+    selection=detail.get("financial_selection") or {}
+    return {"grouping_unresolved":bool(detail.get("grouping_unresolved")),
+            "dates_incompatible":bool(selection.get("dates_incompatible")),
+            "dates":selection.get("lunch_dates",()),
+            "group_window":selection.get("lunch_group_window")}
+
+
+def lunch_replacement_reference(report, ref):
+    """One explicitly hypothetical couple lunch, compared with the actual automatic ledger.
+
+    The FIN09A frequency is unchanged. This is a unit difference, not a new
+    meal, an automatic itinerary cost, or a credit against the grocery basket.
+    """
+    from decimal import ROUND_HALF_UP
+    if (ref.get("occasion")!="simple_lunch_main_dish" or ref.get("status")!="conditional"
+            or ref.get("unit")!="person" or ref.get("currency") not in ("EUR","CHF")
+            or ref.get("category")!="dining"):
+        return None
+    try:
+        from datetime import date
+        from evidence_validation import is_https_url
+        from money_units import amount
+        detail=report["destination_details"][ref["destination_id"]]
+        calendar=lunch_calendar_context(detail)
+        if calendar["grouping_unresolved"] or calendar["dates_incompatible"]:
+            return None
+        dates=calendar["dates"]
+        excluded=ref.get("excluded_weekdays",[])
+        if dates and not any(date.fromisoformat(day).weekday() not in excluded for day in dates):
+            return None
+        baseline_context=lunch_baseline_context(report)
+        if (not baseline_context or not baseline_context["automatic"]
+                or baseline_context["decision_origin"]!="automatic"
+                or baseline_context["amount_brl"] is None):
+            return None
+        lunches=baseline_context["lunches"]
+        if not lunches or any(not is_https_url(x.get("source_url")) for x in lunches):
+            return None
+        fx=amount(report["fx_eur"],strictly_positive=True)
+        if any(x["currency"]!="EUR" or x["unit"]!="person_consumption"
+               or amount(x["fx"])!=fx for x in lunches):
+            return None
+        quantity=sum((amount(x["quantity"]) for x in lunches),Decimal(0))
+        if quantity<2:
+            return None
+        average=sum((amount(x["unit_amount"])*amount(x["quantity"]) for x in lunches),Decimal(0))/quantity
+        rate=amount(report["fx_chf"] if ref["currency"]=="CHF" else report["fx_eur"],strictly_positive=True)
+        cents=Decimal("0.01")
+        baseline=(average*2*fx).quantize(cents,rounding=ROUND_HALF_UP)
+        alternative=(amount(ref["amount"],strictly_positive=True)*2*rate).quantize(cents,rounding=ROUND_HALF_UP)
+        # No credit or automatic consumption change from a contextual menu.
+        if alternative<baseline:
+            return None
+        return {"baseline_brl":baseline,"alternative_brl":alternative,
+                "difference_brl":alternative-baseline,
+                "max_couple_lunches":int(quantity/2),
+                "baseline_sources":tuple(dict.fromkeys(x["source_url"] for x in lunches))}
+    except (ValueError,KeyError,TypeError,AttributeError,ArithmeticError):
+        return None
