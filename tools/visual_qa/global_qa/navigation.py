@@ -215,21 +215,21 @@ def verify_italy_simulation_edit(page, *, on_disclosure=None):
     if not (d and e and d["y"]+d["height"]<=e["y"]+2):
         raise AssertionError("UX141 distribution must precede hypothesis editor")
     detail=rows.first
-    expect(detail.locator("summary")).to_be_visible()
+    expect(detail.locator(":scope > summary")).to_be_visible()
     if detail.get_attribute("open") is not None:
-        detail.locator("summary").click()
+        detail.locator(":scope > summary").click()
     expect(detail).not_to_have_attribute("open","")
-    before_rows=rows.locator("summary").all_inner_texts()
+    before_rows=rows.locator(":scope > summary").all_inner_texts()
     if on_disclosure:
-        on_disclosure("collapsed",detail.locator("summary"))
-    detail.locator("summary").click()
+        on_disclosure("collapsed",detail.locator(":scope > summary"))
+    detail.locator(":scope > summary").click()
     expect(detail).to_have_attribute("open","")
     expect(detail.locator(":scope > div")).to_be_visible()
     if distribution.evaluate("el => el.scrollWidth-el.clientWidth")>2:
         raise AssertionError("UX141 expanded expense detail overflows")
     if on_disclosure:
-        on_disclosure("expanded",detail.locator("summary"))
-    detail.locator("summary").click()
+        on_disclosure("expanded",detail.locator(":scope > summary"))
+    detail.locator(":scope > summary").click()
     expect(detail).not_to_have_attribute("open","")
     samples=section.locator("summary").filter(has_text="Referências de bilhetes e fontes (amostras, não despesas adicionais)")
     expect(samples).to_have_count(1)
@@ -244,6 +244,27 @@ def verify_italy_simulation_edit(page, *, on_disclosure=None):
     metrics=comparison.get_by_test_id("stMetricValue")
     expect(metrics).to_have_count(2)
     before=metrics.all_inner_texts()
+    # Open the real research expander, without editing or applying a hypothesis.
+    research=section.locator("summary").filter(has_text="Comparar hospedagens e personalizar custos")
+    expect(research).to_have_count(1)
+    expect(research.locator("..")).not_to_have_attribute("open","")
+    research.click()
+    panel=research.locator("..")
+    expect(panel).to_have_attribute("open","")
+    expect(panel.get_by_text("Cidade para comparar hospedagens",exact=True)).to_be_visible()
+    expect(panel.get_by_text(re.compile(r"^Referências disponíveis · \d+ noite\(s\)$"))).to_be_visible()
+    table=panel.get_by_test_id("stDataFrame").filter(visible=True)
+    expect(table).to_have_count(1)
+    expect(table).to_be_visible()
+    expect(panel.get_by_text("Estadia = diária × noites, sem taxas.",exact=False)).to_be_visible()
+    if panel.evaluate("el => el.scrollWidth-el.clientWidth")>2:
+        raise AssertionError("UX143 lodging research panel overflows")
+    if on_disclosure:
+        on_disclosure("ux143-lodging-comparison",table)
+    research.click()
+    expect(panel).not_to_have_attribute("open","")
+    expect(metrics).to_have_text(before)
+    expect(rows.locator(":scope > summary")).to_have_text(before_rows,use_inner_text=True)
     preview=section.get_by_text(re.compile(r"^Subtotal parcial: .*A verba histórica permanece integralmente; faltam"))
     expect(preview).to_be_visible()
     previous=preview.inner_text()
@@ -263,7 +284,7 @@ def verify_italy_simulation_edit(page, *, on_disclosure=None):
     expect(preview).not_to_have_text(previous,timeout=30_000)
     expect(metrics).to_have_text(before)
     # Compare the same rendered-text representation as all_inner_texts().
-    expect(rows.locator("summary")).to_have_text(before_rows,use_inner_text=True)
+    expect(rows.locator(":scope > summary")).to_have_text(before_rows,use_inner_text=True)
     # A partial, unconfirmed hypothesis updates its preview, not the saved
     # itinerary or the official/alternative totals. FIN03B AppTest covers consent.
     verify_centered_simulation_editor(page)
@@ -464,17 +485,17 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
         expect(summary.get_by_text("Valores considerados na alternativa financeira",exact=True)).to_have_count(0)
         details=summary.locator("details.ux141-expense")
         expect(details.first).to_be_visible()
-        before=details.locator("summary").all_inner_texts()
+        before=details.locator(":scope > summary").all_inner_texts()
         first=details.first
         if first.get_attribute("open") is None:
-            first.locator("summary").click()
+            first.locator(":scope > summary").click()
         expect(first).to_have_attribute("open","")
         expect(first.locator(":scope > div")).to_be_visible()
         if summary.evaluate("el => el.scrollWidth-el.clientWidth")>2:
             raise AssertionError("UX141 official details overflow")
-        first.locator("summary").click()
+        first.locator(":scope > summary").click()
         expect(first).not_to_have_attribute("open","")
-        expect(details.locator("summary")).to_have_text(before,use_inner_text=True)
+        expect(details.locator(":scope > summary")).to_have_text(before,use_inner_text=True)
         expect(toggle).not_to_be_checked()
         return
     set_mode(True)
