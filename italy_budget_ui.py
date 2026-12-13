@@ -192,9 +192,8 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         except (ValueError, KeyError, OSError) as exc:
             st.warning("Não foi possível identificar a referência italiana: "+str(exc))
             return None
-        st.caption("Casal · referência selecionada "+scenario["label"]+" · Itália "+brl(reference,missing=REQUIRED)
-                   +" · câmbio "+brl(fx,decimals=5,missing=REQUIRED)+"/€. "
-                   "Usar nesta simulação não altera o orçamento atual. A adoção explícita pode atualizar o orçamento; não altera datas, roteiro, planilha ou reservas.")
+        st.caption("Casal · referência "+scenario["label"]+" · Itália "+brl(reference,missing=REQUIRED)
+                   +" · câmbio "+brl(fx,decimals=5,missing=REQUIRED)+"/€. Personalizar é opcional: revise e confirme antes de aplicar à simulação ou ao roteiro salvo.")
         variants={s["id"]:s for s in data["scenarios"]}
         proposed=(plan.get("italy_proposal") or {}).get("variant")
         default=proposed if proposed in variants else "balanced"
@@ -227,22 +226,6 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                    f"Costa {coast_nights} ({coast_base.title()}) · "
                    f"Nápoles {selected['naples_nights']}. Hipótese, sem validar reservas.")
         sample=ticket_sample(data,variant,snapshot=snapshot,visits=visits)
-        st.caption("A verba aérea é agregada. A fonte não identifica se os traslados terrestres "
-                   "de aeroporto já estão nela. Atribua cada amostra a uma única rubrica.")
-        allocations={}
-        for row in sample["items"]:
-            if row["id"] not in AIRPORT_TICKET_IDS:
-                continue
-            allocations[row["id"]]=tracked(st.radio,row["name"]+" · onde contabilizar?",
-                ("italy","airfare"),index=None,key=key+"airport_"+row["id"],
-                format_func=lambda v:{"italy":"Na Itália (não está nas passagens)",
-                                      "airfare":"Já contemplado em Passagens; excluir da Itália"}[v])
-        st.caption("A atribuição é uma declaração sua, não uma verificação da planilha. "
-                   "Não inclua novamente esses trechos nos transportes complementares.")
-        st.caption("Informe apenas custos que ainda não estão nos bilhetes acima. "
-                   "Inclua taxas de hotel na hipótese de hospedagem se não cobertas em outra verba. "
-                   "Não inclua voos, seguro, reserva global ou despesas já provisionadas em outras rubricas. "
-                   "Campo vazio é desconhecido; zero é uma hipótese explícita.")
         fields=[f for f in ITALY_COST_INPUTS if f!="naples_hotel_night" or selected["naples_nights"]>0]
         if not exploratory:
             _copy_support_inputs(scope,variant,key,fields)
@@ -257,7 +240,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                                           render_duration_comparison,render_exit_comparison,
                                           render_comparison_airports)
         except (ImportError,ValueError,OSError) as exc:
-            st.warning("Apoio ITA03 indisponível; continue com os valores manuais FIN03B: "+str(exc))
+            st.warning("Pesquisa de hospedagem indisponível; você ainda pode informar os custos manualmente: "+str(exc))
             # Do not silently restore an approval when the supporting editor
             # cannot revalidate the copied evidence.
             for name in list(st.session_state):
@@ -271,6 +254,18 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         housing_draft_changed=render_housing_inputs(plan,distribution,key,fields,simulation_only=exploratory) if render_housing_inputs else False
         if st.session_state.pop("fin03b_revoke_core_approval",False) or housing_draft_changed:
             saved={k:v for k,v in saved.items() if not k.startswith("fin03b_apply_")}
+        allocations={}
+        st.markdown("**Traslados e demais custos**")
+        st.caption("Informe em qual rubrica cada traslado está incluído. Não conte a mesma despesa duas vezes.")
+        for row in sample["items"]:
+            if row["id"] not in AIRPORT_TICKET_IDS:
+                continue
+            allocations[row["id"]]=tracked(st.radio,row["name"]+" · onde contabilizar?",
+                ("italy","airfare"),index=None,key=key+"airport_"+row["id"],
+                format_func=lambda v:{"italy":"Na Itália (não está nas passagens)",
+                                      "airfare":"Já contemplado em Passagens; excluir da Itália"}[v])
+        st.caption("Inclua taxas de hotel somente se não estiverem em outra verba. Não some voos, seguro ou reserva global. Campo vazio = desconhecido; zero = hipótese explícita.")
+        st.markdown("**Valores a revisar antes de aplicar**")
         values={}
         for field,label in ITALY_COST_INPUTS.items():
             if field=="naples_hotel_night" and selected["naples_nights"]==0:
@@ -339,7 +334,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                     +", ".join(labels[k] for k in preview["missing_inputs"])+".")
             return None
         if housing_draft_changed:
-            st.info("Revise a alteração na pesquisa ITA03 antes de confirmar novamente a hipótese italiana.")
+            st.info("Revise os valores alterados antes de confirmar novamente os custos da Itália.")
             return None
         total=preview["replacement_brl"]
         st.write("Hipótese da etapa: **"+brl(total,missing=REQUIRED)+"** · variação sobre a referência: "
