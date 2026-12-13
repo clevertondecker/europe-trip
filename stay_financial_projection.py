@@ -17,6 +17,26 @@ from unified_budget import normalize_stay_estimate
 CENT=Decimal("0.01")
 
 
+def food_period_counts(plan):
+    """Disjoint French consumption periods, not persisted daily entities.
+
+    Vacation includes setup. Remote weekdays are Mon–Fri; weekends are
+    Sat/Sun, without assuming extra holidays. The checkout day is still a
+    consumption day. Works for isolated shorter-duration producer tests.
+    """
+    start=date.fromisoformat(plan["departure_date"])+timedelta(days=plan["italy_days"])
+    days=plan["total_days"]-plan["italy_days"]
+    vacation=min(days,max(0,plan["vacation_days"]-plan["italy_days"]))
+    if days<1:
+        raise ValueError("Período francês inválido")
+    remote=days-vacation
+    full_weeks,remainder=divmod(remote,7)
+    remote_start=start+timedelta(days=vacation)
+    weekends=2*full_weeks+sum((remote_start+timedelta(days=i)).weekday()>=5
+                             for i in range(remainder))
+    return {"vacation":vacation,"remote_weekdays":remote-weekends,"remote_weekends":weekends}
+
+
 def stay_financial_scope(plan):
     window=housing_window(plan)
     away=sorted(day for day,destination in plan.get("assignments",{}).items()

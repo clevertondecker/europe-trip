@@ -971,6 +971,146 @@
       "source_url": "https://www.carrefour.fr/r/entretien-et-nettoyage/vaisselle/liquides-vaisselle?page=1",
       "checked_at": "2026-12-08",
       "notes": "Exemplo de catálogo, preço varia por loja; não aplicar desconto de múltiplas unidades."
+    },
+    {
+      "city": "metz",
+      "category": "Almoço simples",
+      "venue": "Brasserie ABC",
+      "unit": "prato do dia, pessoa",
+      "amount_eur": 12.9,
+      "source_url": "https://www.brasserieabc-metz.fr/menus-carte/",
+      "checked_at": "2026-12-12",
+      "notes": "L974–989; segunda–sexta almoço, sem feriados; bebida não incluída, não usar como oferta de fim de semana. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
+    },
+    {
+      "city": "colmar",
+      "category": "Almoço simples",
+      "venue": "Winstub Le Cygne",
+      "unit": "tarte flambée, pessoa",
+      "amount_eur": 9.8,
+      "source_url": "https://www.winstublecygne.fr/index.html",
+      "checked_at": "2026-12-12",
+      "notes": "L49–84; carta regular; fechamento domingo. Alternativa simples, não menu completo. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
+    },
+    {
+      "city": "selestat",
+      "category": "Almoço tradicional",
+      "venue": "Le Couvert",
+      "unit": "menu tradição, pessoa",
+      "amount_eur": 28,
+      "source_url": "https://www.lecouvert.fr/la-carte-du-midi/",
+      "checked_at": "2026-12-12",
+      "notes": "L27–37: entrada, prato e sobremesa ou café; bebida extra. Almoço, não todos os dias. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
+    },
+    {
+      "city": "colmar",
+      "category": "Almoço tradicional",
+      "venue": "La Cocotte de Grand-Mère",
+      "unit": "menu do dia, pessoa",
+      "amount_eur": 26,
+      "source_url": "https://www.la-cocotte-de-grandmere.com/la-carte",
+      "checked_at": "2026-12-12",
+      "notes": "Entrada, prato e sobremesa; dias de serviço e bebida a confirmar. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
+    },
+    {
+      "city": "metz",
+      "category": "Bebida",
+      "venue": "Brasserie ABC",
+      "unit": "taça Riesling 12 cl, pessoa",
+      "amount_eur": 5.5,
+      "source_url": "https://www.brasserieabc-metz.fr/menus-carte/",
+      "checked_at": "2026-12-12",
+      "notes": "L268–278; vinho por taça, não garrafa. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
+    },
+    {
+      "city": "metz",
+      "category": "Bebida",
+      "venue": "Chez Baptiste",
+      "unit": "taça de vinho, pessoa",
+      "amount_eur": 6,
+      "source_url": "https://www.chez-baptiste.com/",
+      "checked_at": "2026-12-12",
+      "notes": "L125–132; preço inicial da carta de vinhos. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
+    },
+    {
+      "city": "metz",
+      "category": "Café e doce",
+      "venue": "Brasserie ABC",
+      "unit": "café gourmand, pessoa",
+      "amount_eur": 7.9,
+      "source_url": "https://www.brasserieabc-metz.fr/menus-carte/",
+      "checked_at": "2026-12-12",
+      "notes": "L248–252; inclui café e pequenas pâtisseries. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
+    },
+    {
+      "city": "colmar",
+      "category": "Café e doce",
+      "venue": "La Fleur de Sel",
+      "unit": "café e doces, pessoa",
+      "amount_eur": 11,
+      "source_url": "https://www.lafleurdeselcolmar.fr/menu/",
+      "checked_at": "2026-12-12",
+      "notes": "L70–75; café e doces juntos, não somar outro café. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
+    },
+    {
+      "city": "metz",
+      "category": "Café",
+      "venue": "Brasserie ABC",
+      "unit": "cappuccino, pessoa",
+      "amount_eur": 4.9,
+      "source_url": "https://www.brasserieabc-metz.fr/menus-carte/",
+      "checked_at": "2026-12-12",
+      "notes": "L808–810; preço por bebida. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
+    },
+    {
+      "city": "metz",
+      "category": "Sobremesa",
+      "venue": "Brasserie ABC",
+      "unit": "crème brûlée, pessoa",
+      "amount_eur": 7.9,
+      "source_url": "https://www.brasserieabc-metz.fr/menus-carte/",
+      "checked_at": "2026-12-12",
+      "notes": "L237–239; uma sobremesa. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
+    },
+    {
+      "city": "colmar",
+      "category": "Sobremesa",
+      "venue": "La Fleur de Sel",
+      "unit": "kougelhopf glacé, pessoa",
+      "amount_eur": 8,
+      "source_url": "https://www.lafleurdeselcolmar.fr/menu/",
+      "checked_at": "2026-12-12",
+      "notes": "L82–85; preço por sobremesa. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
+    },
+    {
+      "city": "selestat",
+      "category": "Sobremesa",
+      "venue": "Le Couvert",
+      "unit": "duas bolas de sorvete, pessoa",
+      "amount_eur": 5.7,
+      "source_url": "https://www.lecouvert.fr/la-carte-du-midi/",
+      "checked_at": "2026-12-12",
+      "notes": "L68–70; duas bolas, não dois pedidos. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
+    },
+    {
+      "city": "metz",
+      "category": "Jantar especial",
+      "venue": "Brasserie ABC",
+      "unit": "menu Délice de Rabelais, pessoa",
+      "amount_eur": 49.9,
+      "source_url": "https://www.brasserieabc-metz.fr/menus-carte/",
+      "checked_at": "2026-12-12",
+      "notes": "L949–971; entrada, prato, queijo e sobremesa, bebida não presumida. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
+    },
+    {
+      "city": "colmar",
+      "category": "Café da manhã",
+      "venue": "Café Rapp",
+      "unit": "fórmula café da manhã, pessoa",
+      "amount_eur": 12.5,
+      "source_url": "https://restaurant-caferapp.com/",
+      "checked_at": "2026-12-12",
+      "notes": "L45–58; pão, manteiga, geleia, suco, croissant, bebida quente. Contexto, não somar ao café doméstico. Cardápio consultado em 2026, vigência setembro 2027 não confirmada."
     }
   ]
 }
