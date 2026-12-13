@@ -1442,13 +1442,13 @@ elif page == "Orçamento":
         custom=st.checkbox("Editar alternativa (desmarque para consultar o roteiro atual)",key="ux127_custom_simulation",
                            on_change=_ux127_custom_changed,
                            help="Desmarque para voltar à estimativa do roteiro atual, sem alterar o plano.")
-        # Keep result first in DOM and visual order on every viewport.
-        # Fill placeholders after resolving inputs; no second projection.
+        # Editing is a single-column workspace; keep the official view
+        # result-first. Fill the result placeholders after resolving inputs.
+        # The same widget keys, projection and adoption flow serve both modes.
         decision=st.container(key="ux137f_decision")
         if custom:
-            result_col,controls_col=decision.columns([3,2],gap="medium")
-            result_slot=result_col.container(key="ux137f_result",border=True)
-            controls_slot=controls_col.container(key="ux137f_controls",border=True)
+            controls_slot=decision.container(key="ux137f_controls",border=True)
+            result_slot=decision.container(key="ux137f_result")
         else:
             result_slot=decision.container(key="ux137f_result")
             controls_slot=decision.container(key="ux137f_controls")
@@ -1495,8 +1495,8 @@ elif page == "Orçamento":
             controls_slot.button("Restaurar alternativa ao orçamento atual",key="fin06b1_reset_alternative",
                                  on_click=confirm_reset,args=(st.session_state,active_plan()),width="stretch")
         reference_context=st.session_state.get(FIN05D_ACTIVE)
-        # Keep the native tabs and focus contract, but scope them to the
-        # editor. The comparison stays visible when changing either tab.
+        # Keep the native tabs and focus contract scoped to the editor.
+        # The comparison remains mounted below either tab.
         if custom and (reference_context or focus in ("food","italy","flight")):
             if reference_context:
                 controls_slot.info("Imóvel encaminhado de Cotações: revise as condições no editor de hospedagem em Personalizar gastos.")

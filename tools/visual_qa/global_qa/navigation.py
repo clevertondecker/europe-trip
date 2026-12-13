@@ -134,6 +134,26 @@ def wait_for_italy_editor(page, *, applied=False):
         raise AssertionError(f"Italy {'personalized' if applied else 'initial'} handoff failed: {snapshot}\n{exc}") from exc
 
 
+def verify_centered_simulation_editor(page):
+    """Check the actual editor geometry on every viewport, including ultrawide."""
+    main=page.get_by_test_id("stMain")
+    decision=main.locator(".st-key-ux137f_decision")
+    controls=decision.locator(".st-key-ux137f_controls")
+    result=decision.locator(".st-key-ux137f_result")
+    expect(controls).to_be_visible()
+    expect(result).to_be_visible()
+    d,c,r=decision.bounding_box(),controls.bounding_box(),result.bounding_box()
+    outer=main.locator(".block-container").bounding_box()
+    if not (d and c and r and outer):
+        raise AssertionError("UX139 missing decision geometry")
+    if not (r["y"]>=c["y"]+c["height"]-2
+            and abs(r["x"]-c["x"])<4 and abs(r["width"]-c["width"])<4
+            and abs(c["x"]-d["x"])<4 and abs(c["width"]-d["width"])<4):
+        raise AssertionError(f"UX139 editor and result must stack at equal width: {c}, {r}")
+    if d["width"]>1042 or abs(d["x"]+d["width"]/2-outer["x"]-outer["width"]/2)>6:
+        raise AssertionError(f"UX139 editor must be centered and width-limited: {d}, {outer}")
+
+
 def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, leave_changed=True):
     """QA-B2: actual native input, projection scope, round trip and reset.
 
@@ -204,6 +224,13 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     set_mode(False)
     checkpoint("official")
     if not changed:
+        controls=main.locator(".st-key-ux137f_controls")
+        result=main.locator(".st-key-ux137f_result")
+        expect(controls).to_be_visible()
+        expect(result).to_be_visible()
+        c,r=controls.bounding_box(),result.bounding_box()
+        if not (c and r and c["y"]>=r["y"]+r["height"]-2):
+            raise AssertionError("UX139 official projection must precede read-only controls")
         return
     set_mode(True)
     initial_current=pair(days)
@@ -236,19 +263,8 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     # journey ends with the actual reset, without another edit.
     if leave_changed:
         alter()
-    controls=main.locator(".st-key-ux137f_controls")
+    verify_centered_simulation_editor(page)
     result=main.locator(".st-key-ux137f_result")
-    expect(controls).to_be_visible()
-    expect(result).to_be_visible()
-    c,r=controls.bounding_box(),result.bounding_box()
-    if not (c and r):
-        raise AssertionError("UX137F missing decision geometry")
-    if page.viewport_size["width"]>=1200:
-        if not (c["x"]>r["x"] and abs(r["y"]-c["y"])<40):
-            raise AssertionError("UX137F result and controls must share a desktop row, result first")
-    elif page.viewport_size["width"]<=780:
-        if not (c["y"]>=r["y"]+r["height"]-2 and abs(r["x"]-c["x"])<4 and abs(r["width"]-c["width"])<4):
-            raise AssertionError("UX137F comparison must precede controls on mobile")
     delta=main.locator(".st-key-ux137f_delta")
     expect(delta).to_be_visible()
     expect(delta.get_by_text(re.compile(r"^Diferença aritmética dos subtotais parciais:"))).to_be_visible()
@@ -547,6 +563,12 @@ def open_scenario(page, scenario):
         settled(page)
         # Recheck the exact ordered sequence after the app settles.
         expect(days).to_have_text(expected,timeout=30_000)
+    if scenario.id=="simulations-custom":
+        # Recheck after selecting the advanced tab that contains the Italian
+        # editor and other expenses, not just the initial Principal tab.
+        expect(main.locator(".st-key-ux137f_controls .st-key-ux137f_italy_expense")).to_be_visible()
+        verify_centered_simulation_editor(page)
+        expect(main.locator(".st-key-fin05c_comparison").get_by_test_id("stMetric")).to_have_count(2)
     if scenario.id=="finance":
         subtotal=main.locator(".st-key-fin06b2_total").filter(visible=True)
         kpis=main.locator(".st-key-fin06b2_kpis").filter(visible=True)

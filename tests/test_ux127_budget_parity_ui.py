@@ -122,6 +122,15 @@ class BudgetParityAppTests(unittest.TestCase):
         app.checkbox(key="ux127_custom_simulation").check().run()
         self.assertEqual(app.session_state["ux_mode_value"], "Simulação")
         self.assertFalse(app.slider(key="unified_stay").disabled)
+        # UX139: the editor precedes the comparison in real tree order;
+        # the official projection and saved itinerary must remain intact.
+        markdown = [x.value for x in app.markdown]
+        editor = markdown.index("#### Configurar alternativa")
+        comparison = next(i for i, value in enumerate(markdown)
+                          if "Roteiro atual × alternativa" in value)
+        self.assertLess(editor, comparison)
+        self.assert_route_subtotal(app, plan)
+        self.assertEqual(app.session_state["advisor_plan"], plan)
         alternative="60k" if plan["budget_scenario"]=="70k" else "70k"
         app.segmented_control(key="unified_scenario").set_value(alternative).run()
         self.assert_clean(app)
