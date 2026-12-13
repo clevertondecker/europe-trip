@@ -225,6 +225,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
     available = costs.get("available", True)
     references, fare_status, fare_error = {}, {}, None
     researched_decisions={}
+    shared_destinations=set()
     from outing_cost_evidence import load_outing_evidence, planning_references_for_destination, evidence_for_outing
     supplementary=None
     supplement_error=False
@@ -246,7 +247,8 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         if use_researched_outings:
             from outing_financial_projection import resolve_researched_outings,resolve_grouped_outings
             shared,shared_destinations,shared_status=resolve_grouped_outings(
-                plan,costs["by_destination"],catalog,supplementary,groups,fare_records=fare_adoptions)
+                plan,costs["by_destination"],catalog,supplementary,groups,fare_records=fare_adoptions,
+                active_fares=overrides)
             fare_status.update(shared_status)
             overrides,supplements,researched_decisions=resolve_researched_outings(
                 plan,costs["by_destination"],references,overrides,catalog,supplementary,groups,
@@ -299,7 +301,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
     conditional = list(costs.get("conditional", ()))
     overnight = {d["id"]: d["name"] for d in catalog["destinations"] if d["kind"] == "overnight"}
     for dest in ids:
-        if dest in overnight:
+        if dest in overnight and dest not in shared_destinations:
             missing.append("Pernoite a verificar: " + overnight[dest])
     if ids:
         missing.append("Retornos, última milha e despesas complementares dos passeios a validar")
@@ -334,11 +336,11 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
                 enriched_breakdown.append(row)
         cumulative_brl = _nonnegative_cents(convert_known_brl(cumulative, eur_fx, chf_fx))
         pending = [readable(p) for p in entry["pending"]]
-        if dest in overnight:
+        if dest in overnight and dest not in shared_destinations:
             pending.append("Pernoite a verificar: " + overnight[dest])
         grouped=grouped_journey(plan,dest,groups) or (use_researched_outings and
             researched_decisions.get(dest,{}).get("grouping_unresolved",False))
-        if grouped:
+        if grouped and dest not in shared_destinations:
             pending.append("Viagem agrupada: tarifas independentes excluídas do subtotal; percurso e custo conjunto pendentes."
                            if use_researched_outings else "Viagem agrupada: tarifas independentes são apenas ilustração; percurso e custo conjunto pendentes.")
         if use_researched_outings and researched_decisions.get(dest,{}).get("dates_incompatible") and fare_status.get(dest)=="adopted":
@@ -354,6 +356,8 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             "pending": tuple(pending), "conditional": tuple(readable(p) for p in entry["conditional"]),
             "directional_references": references.get(dest), "fare_adoption_state": fare_status.get(dest),
             "grouping_unresolved": grouped,
+            **({"group_id":next(gid for gid,group in costs["group_details"].items()
+                                if dest in group["scope"]["destinations"])} if dest in shared_destinations else {}),
             **({"financial_selection":researched_decisions.get(dest,{}),
                 "coverage":"partial" if rows else "unknown"} if use_researched_outings else {}),
             "complementary_references": (researched_decisions[dest]["contextual_references"] if use_researched_outings else
@@ -382,13 +386,18 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
                        amount_brl=float(after-before),rounding_basis="cumulative_cent_allocation")
             enriched_breakdown.append(row)
         cumulative_brl=_nonnegative_cents(convert_known_brl(cumulative,eur_fx,chf_fx))
-        group_details[gid]={**detail,"breakdown":tuple(rows),
-                            "known_brl":cumulative_brl-previous_brl if rows else None}
+        shared_amount=cumulative_brl-previous_brl if rows else None
+        destination_amounts=[destination_details[d]["known_brl"] for d in detail["scope"]["destinations"]
+                             if destination_details[d]["known_brl"] is not None]
+        group_details[gid]={**detail,"breakdown":tuple(rows),"known_brl":shared_amount,
+                            "destination_known_brl":sum(destination_amounts,Decimal(0)) if destination_amounts else None,
+                            "total_known_brl":sum(destination_amounts,shared_amount or Decimal(0))
+                                if destination_amounts or rows else None}
         previous_brl=cumulative_brl
     if available and previous_brl != known_brl:
         raise ValueError("Composição dos passeios por destino/grupo não reconciliada")
     for dest in ids:
-        if grouped_journey(plan, dest, groups) or (use_researched_outings and researched_decisions.get(dest,{}).get("grouping_unresolved")):
+        if dest not in shared_destinations and (grouped_journey(plan, dest, groups) or (use_researched_outings and researched_decisions.get(dest,{}).get("grouping_unresolved"))):
             missing.append("Percurso e custo agrupados a revisar: " + names[dest])
     for dest, status in fare_status.items():
         if status == "review":
