@@ -17,6 +17,10 @@ DATA55_IDS = {"selestat:patisser-momo", "selestat:capucins",
 FIN07B_IDS = {"mulhouse:studapart-159328", "metz:lodgis-lpa331715540"}
 
 FIN08_IDS = {
+    "selestat:pap-208002658",
+    "colmar:pap-208701124",
+    "selestat:entre-ville-et-campagne",
+    "metz:mosl-latelier",
     "selestat:patisser-nenette",
     "selestat:petit-gite-herisson",
     "selestat:airbnb-783108719021891690",

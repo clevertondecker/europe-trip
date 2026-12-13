@@ -55,6 +55,23 @@ class ConsumerProjectionTests(unittest.TestCase):
                             row["alternative_origin"],str(row["delta_brl"]),row["status"]) for row in comparison["rows"]],
              "deposit":str(report["deposit_brl"]),"unknown":[row["key"] for row in report["rows"] if row["amount_brl"] is None]})
 
+    def test_fin08_historical_rent_is_not_a_city_quote(self):
+        from stay_financial_projection import _unknown
+        unknown = _unknown("Sem cotação para a janela.")
+        with patch("stay_financial_projection._housing",
+                   return_value=(unknown, unknown, unknown, None)):
+            report = grounded_itinerary_projection(self.data, False, self.plan)
+        rent = next(r for r in report["rows"] if r["key"] == "rent")
+        self.assertEqual(rent["evidence_kind"], "provision")
+        self.assertEqual(rent["coverage"], "partial")
+        self.assertEqual(rent["decision_origin"], "historical")
+        self.assertIsNotNone(rent["amount_brl"])
+        dashboard = dashboard_projection(report)
+        self.assertTrue(dashboard["by_key"]["housing"]["missing"])
+        housing = next(p for p in dashboard["priorities"] if p["key"] == "housing")
+        self.assertIn("não uma cotação da cidade", housing["fact"])
+        self.assertIn("subestimar", housing["fact"])
+
     def test_simulation_unedited_parity_and_manual_precedence(self):
         p=self.plan
         scenario=get_scenario(self.data,p["budget_scenario"])

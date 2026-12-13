@@ -155,7 +155,8 @@ def _insights(report, groups):
                 "Consulte Cotações para a cidade e período deste relatório.")
         elif "Provisão" in rent_state:
             add("housing", 2, "Validar a moradia",
-                "O aluguel ainda inclui provisão de referência; taxas e condições podem mudar o valor." + deposit_note,
+                "O aluguel ainda inclui provisão de referência, não uma cotação da cidade para estas datas; "
+                "o valor pode subestimar a despesa real. Taxas e condições também precisam ser confirmadas." + deposit_note,
                 "Consulte Cotações para a cidade e período deste relatório.")
         else:
             expense_pending = conditions or housing["missing"] or any(
