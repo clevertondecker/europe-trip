@@ -117,7 +117,7 @@ class ConsumerProjectionTests(unittest.TestCase):
                     automatic=simulation_evidence_inputs(p,inputs,eur_fx=6.3,chf_fx=7.1)
                     result=scenario_total(scenario,budget,**inputs,**automatic)
                     origins=simulation_origins(budget,result,fx=6.3,chf_fx=7.1,window=window,
-                        use_budget_dining=False,outings=frequency,spend=40)
+                        use_budget_dining=False,outings=frequency,spend=40,groceries_override=manual_groceries)
                     composition=compose_budget(scenario,budget,result,custom=True,origins=origins,
                         country="França",italy_days=p["italy_days"],window=window)
                     report=route_budget_projection(p,result,composition=composition,use_researched_outings=True)
@@ -125,6 +125,7 @@ class ConsumerProjectionTests(unittest.TestCase):
                     expected_dining=(Decimal(days)*frequency*40*Decimal("6.3")/7).quantize(Decimal(".01"))
                     self.assertEqual(rows["dining"]["amount_brl"],expected_dining)
                     self.assertNotIn("dining",report["stay_automatic_keys"])
+                    self.assertEqual(rows["dining"]["decision_origin"],"manual")
                     if manual_groceries is None:
                         expected,_=_food(p,scope,6.3,external_meals=Decimal(days)*frequency/7)
                         self.assertEqual(rows["groceries"]["amount_brl"],Decimal(str(expected["amount_brl"])))
@@ -135,6 +136,7 @@ class ConsumerProjectionTests(unittest.TestCase):
                     else:
                         self.assertEqual(rows["groceries"]["amount_brl"],Decimal(days)*20*Decimal("6.3"))
                         self.assertNotIn("groceries",report["stay_automatic_keys"])
+                        self.assertEqual(rows["groceries"]["decision_origin"],"manual")
                     self.assertEqual(sum(r["amount_brl"] for r in report["rows"] if r["amount_brl"] is not None),
                         report["partial_total_brl"])
 
