@@ -510,6 +510,22 @@ def project_selected_logistics(recommendation, scope, base_ids, destinations, *,
             "ranking_available":False,"valid_for_2027":False}
 
 
+def context_crosses_limit(direction, limit):
+    """A retained observation crosses a selected documentary time threshold.
+
+    The observation is contextual only; it never replaces the selection.
+    Use the original and reviewed observations without introducing new bands.
+    """
+    minutes=direction.get("minutes")
+    if type(minutes) is not int:
+        return False
+    above=minutes>limit
+    return any((value["duration_min"] > limit) != above
+               for item in direction.get("context", ())
+               for value in (item["observation"], item.get("original"))
+               if value and type(value.get("duration_min")) is int)
+
+
 def time_limit_direction(d, limit):
     """Explain why one documentary direction can or cannot meet a limit."""
     if d["state"] != "classified":
@@ -523,10 +539,7 @@ def time_limit_direction(d, limit):
     # A contextual observation can cross this particular limit without
     # crossing an existing effort band. Context is not another selection.
     if ("material_context_divergence" in d["alerts"]
-            or any((value["duration_min"] > limit) != above
-                   for item in d["context"]
-                   for value in (item["observation"], item.get("original"))
-                   if value and type(value.get("duration_min")) is int)):
+            or context_crosses_limit(d,limit)):
         return "unknown", "referências divergentes"
     return ("above", "acima do limite") if above else ("within", "dentro do limite")
 

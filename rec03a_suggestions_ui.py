@@ -466,7 +466,19 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
             from ux99_base_cards_presentation import logistics_distribution
             st.markdown("**Proximidade dos seus destinos**")
             st.markdown(logistics_distribution(facts),unsafe_allow_html=True)
-            st.caption("Tempos de ida ferroviários utilizáveis; conexões integrais por outros modos e ressalvas separadas." if qualification else "Referências mínimas de ida por trem; locais e outros modos separados.")
+            if qualification:
+                from practical_trip_comparison_ui import cumulative_counts, PROXIMITY_LABELS
+                # REC10 already selected these minutes; do not project returns
+                # or reinterpret proximity as another recommendation score.
+                durations=[candidate["evidence"][d]["display_min"] for d in qualification["rail_ids"]]
+                durations+=list(qualification["integral_other_minutes"].values())
+                n=facts["scope_count"]-facts["local_count"]
+                st.caption("Idas utilizáveis (trem e outros modos integrais) · "+
+                           " · ".join(f"até {label}: {count}" for label,count in
+                                      zip(PROXIMITY_LABELS,cumulative_counts(durations)))+
+                           f" · {n} não locais de {facts['scope_count']} ({facts['local_count']} locais). Retornos não avaliados aqui.")
+            else:
+                st.caption("Referências mínimas de ida por trem; locais e outros modos separados.")
             if facts["advantage"]:
                 st.markdown("**Ponto observado:** "+facts["advantage"])
             if facts["limitation"]:

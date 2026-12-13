@@ -402,3 +402,115 @@ class SelectedCompositionPresentationTest(TestCase):
         self.assertEqual(sum(k[2]=="inbound" for k in found),31)
         self.assertEqual(sum(v[1] for v in found.values()),5)
         self.assertTrue(all(k[2]=="inbound" for k,v in found.items() if v[1]))
+
+
+class REC14BProximityTest(TestCase):
+    def test_inclusive_counts_and_scope_conservation(self):
+        from practical_trip_comparison_ui import proximity_counts, proximity_html, cumulative_counts
+        cells=[make_cell("a",str(m),m) for m in (60,61,90,91,120,121,180,181)]
+        cells += [make_cell("a","local",local=True),make_cell("a","one",60,missing=True)]
+        divergent=make_cell("a","divergent",90)
+        divergent["inbound"]["alerts"].append("material_context_divergence")
+        cells.append(divergent)
+        incompatible=make_cell("a","different",90)
+        incompatible["state"]="two_directions_incompatible"
+        incompatible["effort"]=None
+        cells.append(incompatible)
+        unknown=make_cell("a","missing",60)
+        unknown["outbound"]["state"]="unknown"
+        unknown["outbound"]["minutes"]=None
+        cells.append(unknown)
+        row={"base_id":"a","destinations":cells}
+        before=deepcopy(row)
+        result=proximity_counts(row)
+        self.assertEqual(cumulative_counts([60,90,120,180]),(1,2,3,4))
+        self.assertEqual(result["outbound"]["counts"],(2,6,8,10))
+        self.assertEqual(result["both"]["counts"],(1,4,6,8))
+        self.assertEqual(result["both"]["classified_counts"],(1,5,7,9))
+        self.assertEqual(result["both"]["unknown"],2)
+        self.assertEqual(result["both"]["divergent"],1)
+        self.assertEqual(result["both_with_caveats"],(0,1,1,1))
+        for role in ("outbound","both"):
+            r=result[role]
+            self.assertEqual(r["counts"][-1]+r["over_180"]+r["unknown"]+r["divergent"],
+                             result["nonlocal"])
+            self.assertEqual(tuple(sorted(r["counts"])),r["counts"])
+        self.assertEqual(result["local"],1)
+        self.assertEqual(row,before)
+        html=proximity_html(result)
+        self.assertIn('data-field="proximity_both_90"',html)
+        self.assertIn("1 divergentes excluídos por faixa de esforço",html)
+        self.assertIn("acima de 3h em pelo menos um sentido",html)
+        self.assertIn("não bate-volta confirmado",html)
+        self.assertEqual(proximity_html(proximity_counts({"destinations":[cells[8]]})),"")
+
+    def test_context_threshold_caveats_and_equivalence_subsets(self):
+        from practical_trip_comparison_ui import proximity_counts, proximity_html
+        from practical_trip_comparison_model import context_crosses_limit
+        from xml.etree import ElementTree as ET
+        inside=make_cell("a","inside",59)
+        inside["outbound"]["context"]=[{"observation":{"duration_min":61}}]
+        outside=make_cell("a","outside",121)
+        outside["inbound"]["context"]=[{"observation":{"duration_min":122},
+                                       "original":{"duration_min":119}}]
+        both=make_cell("a","both",119)
+        both["inbound"]["context"]=[{"observation":{"duration_min":118},
+                                    "original":{"duration_min":121}}]
+        both["state"]="two_directions_incompatible"
+        both["effort"]=None
+        row={"destinations":[inside,outside,both]}
+        original=deepcopy(row)
+        p=proximity_counts(row)
+        self.assertTrue(context_crosses_limit(inside["outbound"],60))
+        self.assertTrue(context_crosses_limit(outside["inbound"],120))
+        self.assertTrue(context_crosses_limit(both["inbound"],120))
+        self.assertFalse(context_crosses_limit(inside["outbound"],90))
+        for role in ("outbound","both"):
+            self.assertEqual(p[role]["counts"],(1,1,2,3))
+            self.assertEqual(p[role]["divergent"],0)
+        self.assertEqual(p["outbound"]["with_caveats"],(1,0,0,0))
+        self.assertEqual(p["both"]["with_caveats"],(1,0,1,1))
+        self.assertEqual(p["both"]["outside_limit_disputed"],(0,0,1,0))
+        self.assertEqual(p["outbound"]["outside_limit_disputed"],(0,0,0,0))
+        self.assertEqual(p["both_with_caveats"],(0,0,1,1))
+        root=ET.fromstring(proximity_html(p))
+        self.assertEqual(root.find('.//span[@data-field="proximity_both_60"]').text,"1")
+        self.assertEqual(root.find('.//span[@data-field="proximity_both_120"]/../small').text,"(1)")
+        self.assertIn("Entre parênteses: dos contados",proximity_html(p))
+        self.assertIn("Ida e retorno: 2h: 1",proximity_html(p))
+        self.assertEqual(row,original)
+
+    def test_public_colmar_selestat_and_existing_projection(self):
+        from rec06_base_research_model import current_projection_options
+        from rec13a_discovery_model import project_discovery
+        from practical_trip_comparison_ui import proximity_counts
+        from ux136d_summary_presentation import logistics_facts
+        discovery=build_exploration_discovery()
+        interests,scope=public_scope(discovery,False)
+        options=current_projection_options()
+        result=recommend_bases(interests,scope,discovery=discovery,
+            research=load_research(include_candidates=True),projection_options=options)
+        original=deepcopy(result)
+        groups=project_discovery(result)
+        expected={"colmar":(3,4,5,7),"selestat":(5,7,7,9)}
+        for bases in (["colmar","selestat"],["colmar","selestat","metz","strasbourg","mulhouse"]):
+            projected=project_selected_logistics(result,scope,bases,result["destinations"],
+                rec06_overlay=options["rec06_overlay"])
+            before=deepcopy(projected)
+            for row in projected["rows"]:
+                p=proximity_counts(row)
+                self.assertEqual(logistics_facts(row)["proximity"],p)
+                self.assertEqual(p["nonlocal"],row["coverage"]["nonlocal"])
+                self.assertEqual(p["outbound"]["counts"][1],distribution(row)["near"])
+                for role in ("outbound","both"):
+                    r=p[role]
+                    self.assertEqual(r["counts"][-1]+r["over_180"]+r["unknown"]+r["divergent"],
+                                     p["nonlocal"])
+                    self.assertTrue(all(0<=c<=n for c,n in zip(r["with_caveats"],r["counts"])))
+                    self.assertTrue(all(0<=c<=p["nonlocal"]-n for c,n in
+                                        zip(r["outside_limit_disputed"],r["counts"])))
+                if row["base_id"] in expected:
+                    self.assertEqual(p["both"]["classified_counts"],expected[row["base_id"]])
+            self.assertEqual(projected,before)
+        self.assertEqual(result,original)
+        self.assertEqual(project_discovery(result),groups)
