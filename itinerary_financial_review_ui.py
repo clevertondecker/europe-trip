@@ -99,6 +99,15 @@ def _preserved_shared(before,after):
     return result
 
 
+def _ambiguous_groups(groups):
+    """A member repeated across trips makes each involved aggregate ambiguous."""
+    memberships={}
+    for gid,group in groups.items():
+        for dest in set(group["scope"]["destinations"]):
+            memberships.setdefault(dest,set()).add(gid)
+    return {gid for ids in memberships.values() if len(ids)>1 for gid in ids}
+
+
 def impact_summary(review):
     """Read-only presentation of canonical reports/envelopes; no new pricing."""
     before,after=review["before"],review["after"]
@@ -110,7 +119,8 @@ def impact_summary(review):
     known=False
     # Scope to the same affected trip only when its change explains the entire
     # monetary variation. Never divide a shared aggregate across destinations.
-    if len(affected)==1 and affected[0] in left and affected[0] in right:
+    if (len(affected)==1 and affected[0] in left and affected[0] in right
+            and affected[0] not in (_ambiguous_groups(left)|_ambiguous_groups(right))):
         g,h=left[affected[0]],right[affected[0]]
         ga,gb=g.get("total_known_brl"),h.get("total_known_brl")
         if ga is not None and gb is not None and gb-ga==b-a:
@@ -203,12 +213,13 @@ def contextual_cost(report,destination):
     """Use canonical group/destination amounts only, never historical card cost."""
     if not report or not report.get("available"):
         return None
-    matches=[g for g in report.get("group_details",{}).values()
+    groups=report.get("group_details",{})
+    matches=[gid for gid,g in groups.items()
              if destination in g["scope"]["destinations"]]
-    if len(matches)>1:
+    if len(matches)>1 or (matches and matches[0] in _ambiguous_groups(groups)):
         return None
     if matches:
-        group=matches[0]
+        group=groups[matches[0]]
         pending=list(group.get("pending",()))
         for member in group["scope"]["destinations"]:
             detail=report.get("destination_details",{}).get(member,{})
