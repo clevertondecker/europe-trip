@@ -271,6 +271,76 @@ def quote_difference(a:dict,b:dict)->Decimal|None:
     return ((_money(b["amount"],allow_zero=True)-_money(a["amount"],allow_zero=True))*a["quantity"]).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
 
 
+def bound_occurrence(quote, plan, catalog, groups=None):
+    """Resolve only unambiguous, explicitly dated canonical occurrences.
+
+    Return a stable service slot and its material scope. A research binding
+    alone does not prove selection, date, group coverage or current adoption.
+    The first producer integration is limited to the European stay, independent
+    day outings, and native EUR/CHF; other research remains contextual.
+    """
+    q=validate_quote(quote)
+    if q["plan_id"]!=plan["plan_id"] or "binding" not in q:
+        raise ValueError("Pesquisa sem vínculo com este roteiro")
+    if q["currency"] not in ("EUR","CHF"):
+        raise ValueError("Moeda ainda não suportada na projeção vinculada")
+    from itinerary_flow_model import selected_rows_for_stage, FRANCE_STAGE
+    from destination_identity import outing_destination_id
+    from rec08_economic_comparison_model import housing_window
+    from financial_adoption_model import group_signature
+    b=q["binding"]
+    direction=b.get("direction")
+    dest=b["origin_id"] if direction=="inbound" else b["destination_id"]
+    if outing_destination_id(dest)!=dest:
+        raise ValueError("Utilize a identidade canônica do destino")
+    row=next((r for r in selected_rows_for_stage(plan,catalog,FRANCE_STAGE)
+              if r["id"]==dest),None)
+    day=q["start_date"]
+    window=housing_window(plan)
+    if row is None or row["exact_dates"]!=[day] or not window["checkin"]<=day<window["checkout"]:
+        raise ValueError("Ocorrência única e datada não encontrada no roteiro")
+    if group_signature(plan,dest,groups) is not None:
+        raise ValueError("Cotação de passeio agrupado ainda não suportada")
+    base=outing_destination_id(plan["base_city"])
+    if q["category"]=="ticket":
+        aid=b["attraction_id"]
+        if aid not in row["attractions"]:
+            raise ValueError("Experiência não selecionada")
+        from ux62_supplemental_outings import supplemental_attractions
+        item=next((a for a in (*catalog["attractions"],*supplemental_attractions())
+                   if a["id"]==aid),None)
+        if item is None or outing_destination_id(item["destination_id"])!=dest:
+            raise ValueError("Experiência fora do destino")
+        if item["ticket"]["status"]=="not_applicable":
+            raise ValueError("Ingresso não aplicável à experiência selecionada")
+        slot=("ticket",dest,aid)
+    else:
+        pair=(base,dest) if direction=="outbound" else (dest,base)
+        if base==dest or pair!=(b["origin_id"],b["destination_id"]):
+            raise ValueError("Trecho incompatível com a base e o sentido selecionados")
+        # Existing ordinary independent fare producer has no first-class
+        # eligibility contract. Keep those quotes as research for now.
+        if b["fare_class"]!="second":
+            raise ValueError("Classe ainda não suportada para adoção")
+        slot=("rail",dest,direction)
+    return {"slot":slot,"scope":(plan["plan_id"],base,day,slot)}
+
+
+def reviewed_bound_quote(collection, plan, catalog, quote_id, revision, groups=None):
+    """Pure admission gate. The caller must supply a current authoritative read.
+
+    No collection (or a different revision) means no active private price.
+    This does not assert that an arbitrary caller's cache is authoritative.
+    """
+    if collection is None:
+        raise ValueError("Coleção privada indisponível; reconfirme a pesquisa")
+    data=validate_collection(collection)
+    q=next((q for q in data["quotes"] if q["id"]==quote_id),None)
+    if q is None or q.get("binding_revision")!=revision or not revision:
+        raise ValueError("Cotação removida ou alterada; revise a escolha")
+    return q,bound_occurrence(q,plan,catalog,groups)
+
+
 def housing_quote_amount(quote, *, charged_months=None):
     """Normalize a validated housing quote for its own dated window.
 
