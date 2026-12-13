@@ -262,7 +262,8 @@ def verify_italy_simulation_edit(page, *, on_disclosure=None):
     expect(preview).to_be_visible()
     expect(preview).not_to_have_text(previous,timeout=30_000)
     expect(metrics).to_have_text(before)
-    expect(rows.locator("summary")).to_have_text(before_rows)
+    # Compare the same rendered-text representation as all_inner_texts().
+    expect(rows.locator("summary")).to_have_text(before_rows,use_inner_text=True)
     # A partial, unconfirmed hypothesis updates its preview, not the saved
     # itinerary or the official/alternative totals. FIN03B AppTest covers consent.
     verify_centered_simulation_editor(page)
