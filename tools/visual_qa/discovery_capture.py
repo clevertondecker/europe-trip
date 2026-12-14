@@ -133,9 +133,102 @@ def run(repo, out):
         finally:
             browser.close()
 
+
+def run_regional(repo, out):
+    """Exercise actual comparison navigation and capture the new logistics section."""
+    out.mkdir(parents=True, exist_ok=True)
+    records = []
+    with sync_playwright() as pw, server(repo, out, "light") as url:
+        browser = pw.chromium.launch()
+        try:
+            for width, height in ((1440, 900), (390, 844)):
+                page = browser.new_page(viewport={"width": width, "height": height},
+                                        locale="pt-BR", reduced_motion="reduce")
+                errors = []
+                page.on("pageerror", lambda err: errors.append(str(err)))
+                page.route("**/*", lambda route: route.continue_()
+                           if route.request.url.startswith(url + "/") else route.abort())
+                page.set_default_timeout(120000)
+                result = {"viewport": [width, height], "images": [], "status": "failed"}
+                records.append(result)
+                try:
+                    def settled():
+                        expect(page.get_by_test_id("stApp")).to_have_attribute(
+                            "data-test-script-state", "notRunning")
+                        expect(page.get_by_test_id("stException")).to_have_count(0)
+                        if errors:
+                            raise RuntimeError(str(errors))
+                    page.goto(url + "/?case=regional&sidebar=collapsed", wait_until="domcontentloaded")
+                    page.get_by_role("button", name="Confirmar destinos e analisar", exact=True).click()
+                    expect(page.locator(".st-key-ux112_active_view")).to_be_visible()
+                    settled()
+                    page.locator(".st-key-ux112_active_view").get_by_text("Minha comparação", exact=True).click()
+                    settled()
+                    page.locator(".st-key-ux135_area").get_by_text("Logística", exact=True).click()
+                    heading = page.get_by_role("heading", name="Ida e volta · amostras multimodais", exact=True)
+                    expect(heading).to_be_visible()
+                    settled()
+                    samples = page.get_by_text(re.compile(r"^Ida: .*Volta: .*trocas$"))
+                    expect(samples).to_have_count(36)
+                    expect(page.get_by_text(re.compile(r"^.* · data alternativa · .*"))).to_have_count(7)
+                    expect(page.get_by_text("Sem amostra pareada pesquisada; não significa inviabilidade.",
+                                            exact=True)).to_have_count(0)
+                    expect(page.get_by_role("link", name="Kut’zig · €64/casal/dia", exact=True)).to_have_count(1)
+                    expect(page.get_by_role("link", name="Europass Family 24h · €16,60/casal desde Strasbourg",
+                                            exact=True)).to_have_count(1)
+                    main = page.get_by_test_id("stMain")
+                    last = page.get_by_text(re.compile(r"^Destinos relacionados:")).last
+                    expect(last).to_be_visible()
+                    def absolute(locator):
+                        return locator.evaluate(
+                            "(el, main) => el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop",
+                            main.element_handle())
+                    top = absolute(heading)
+                    end = absolute(last) + last.bounding_box()["height"]
+                    geometry = main.evaluate("""el => ({
+                        clientWidth: el.clientWidth, scrollWidth: el.scrollWidth,
+                        clientHeight: el.clientHeight, scrollHeight: el.scrollHeight
+                    })""")
+                    result.update(geometry=geometry, sample_count=samples.count())
+                    if geometry["scrollWidth"] > geometry["clientWidth"] + 2:
+                        raise RuntimeError("Horizontal overflow in regional comparison")
+                    header = page.get_by_test_id("stHeader")
+                    overlay = max(0, header.bounding_box()["y"] + header.bounding_box()["height"]
+                                  - main.bounding_box()["y"]) if header.count() else 0
+                    start = max(0, top - overlay - 24)
+                    for tile in range(60):
+                        main.evaluate("(el, y) => { el.scrollTop = y; }", start)
+                        page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                        actual = main.evaluate("(el) => el.scrollTop")
+                        name = f"regional-{width}-{tile+1:02d}.png"
+                        page.screenshot(path=out/name, animations="disabled", caret="hide")
+                        result["images"].append(name)
+                        if actual + geometry["clientHeight"] >= end - 2:
+                            break
+                        next_start = actual + geometry["clientHeight"] - overlay - 80
+                        if next_start <= start + 1:
+                            raise RuntimeError("Regional section cannot be fully scrolled")
+                        start = next_start
+                    else:
+                        raise RuntimeError("Regional screenshot coverage exceeded tile limit")
+                    settled()
+                    result["status"] = "passed"
+                except Exception as exc:
+                    result["error"] = str(exc)
+                    page.screenshot(path=out/f"regional-failure-{width}.png", timeout=5000)
+                    raise
+                finally:
+                    (out/"report.json").write_text(json.dumps(records, ensure_ascii=False, indent=2),
+                                                   encoding="utf-8")
+                    page.close()
+        finally:
+            browser.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     run(args.repo.resolve(), args.output.resolve())
+    run_regional(args.repo.resolve(), args.output.resolve() / "regional")
