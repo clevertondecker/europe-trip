@@ -143,10 +143,10 @@ def _regional_fare_references(destination_id, base_ids):
     if destination_id in ("eguisheim", "kaysersberg"):
         rows.extend([
             ("Fluo Haut-Rhin · €16/casal em quatro bilhetes",
-             "Ônibus regular, duas direções separadas por mais de 4h. Não duplicar trecho coberto por TER; não inclui TRACE ou Kut’zig.",
+             "Trecho regular Haut-Rhin, duas direções separadas por mais de 4h; acesso desde outras bases pode custar mais. Não duplicar trecho coberto por TER; não inclui TRACE ou Kut’zig.",
              "https://www.fluo.grandest.fr/tarifs/?_sft_frequences=occasionnel&_sft_profils=grand-public&_sft_reseaux=68-haut-rhin"),
             ("Kut’zig · €64/casal/dia",
-             "Passe compartilhado no circuito de Colmar, incluindo Eguisheim, Kaysersberg e Riquewihr; temporada observada 03/04–11/10/2026. Não cobrar por vila; 2027 não confirmado.",
+             "Passe compartilhado no circuito de Colmar, incluindo Eguisheim, Kaysersberg e Riquewihr; temporada observada 03/04–11/10/2026. Não cobrar por vila; acesso ao circuito desde outras bases não incluído; 2027 não confirmado.",
              "https://kutzig.fr/en/produit/ticket/"),
         ])
     if destination_id == "gengenbach" and "strasbourg" in base_ids:
@@ -162,6 +162,25 @@ def _regional_fare_references(destination_id, base_ids):
                      "Oferta mínima sujeita a cotas, sem Half Fare. Confirmar rede GA; não inclui trecho francês ou First por inferência.",
                      "https://www.sbb.ch/en/offers/saver-day-pass"))
     return rows
+
+
+def _select_multimodal_samples(by_base):
+    """Maximize same-date coverage; retain a dated alternative for every base."""
+    counts = Counter(day for samples in by_base.values()
+                     for day in {obs["service_date"] for obs in samples})
+    if not counts:
+        return {}, None
+    chosen = max(counts, key=lambda day: (counts[day], day))
+    selected = {}
+    for base, samples in by_base.items():
+        if not samples:
+            continue
+        day = chosen if any(o["service_date"] == chosen for o in samples) else max(
+            o["service_date"] for o in samples)
+        selected[base] = min(
+            (o for o in samples if o["service_date"] == day),
+            key=lambda o: (o["selection"] != "first_same_day", o["selection"]))
+    return selected, chosen
 
 
 def _render_multimodal_comparison(projection):
@@ -180,31 +199,26 @@ def _render_multimodal_comparison(projection):
     for destination in destinations:
         by_base = {base: rows[(base, destination["id"])].get("journey_observations", [])
                    for base in projection["base_ids"]}
-        dates = sorted({obs["service_date"] for samples in by_base.values() for obs in samples})
-        # Prefer the latest shared date, not the shortest heterogeneous itinerary.
-        common = set(dates)
-        for samples in by_base.values():
-            if samples:
-                common.intersection_update(obs["service_date"] for obs in samples)
-        chosen = max(common) if common else max(dates)
+        selected, chosen = _select_multimodal_samples(by_base)
         with st.container(border=True):
             st.markdown("**" + destination["name"] + "**")
-            st.caption("Data de serviço: " + date.fromisoformat(chosen).strftime("%d/%m/%Y"))
-            selected = {}
-            for base, samples in by_base.items():
-                same = [obs for obs in samples if obs["service_date"] == chosen]
-                if same:
-                    selected[base] = sorted(same, key=lambda obs: (
-                        obs["selection"] != "first_same_day", obs["selection"]))[0]
+            st.caption("Data de referência: " + date.fromisoformat(chosen).strftime("%d/%m/%Y"))
+            if any(obs["service_date"] != chosen for obs in selected.values()):
+                st.caption("Datas diferentes: comparação apenas exploratória, não equivalente.")
             metrics = {base: journey_observation_metrics(obs) for base, obs in selected.items()}
             scale = max((m["travel_minutes"] + m["visit_window_minutes"]
                          for m in metrics.values()), default=1)
             for base in projection["base_ids"]:
                 st.markdown("**" + projection["names"][base] + "**")
                 if base not in selected:
-                    st.caption("Sem amostra pareada nesta data; não significa inviabilidade.")
+                    st.caption("Sem amostra pareada pesquisada; não significa inviabilidade.")
                     continue
                 obs, m = selected[base], metrics[base]
+                method = ("Primeira opção no dia" if obs["selection"] == "first_same_day"
+                          else "Menor duração retornada no dia")
+                alternative = " · data alternativa" if obs["service_date"] != chosen else ""
+                st.caption(date.fromisoformat(obs["service_date"]).strftime("%d/%m/%Y")
+                           + alternative + " · " + method)
                 st.caption(f'Ida: {format_minutes(obs["outbound"]["duration_min"])} · '
                            f'Volta: {format_minutes(obs["inbound"]["duration_min"])} · '
                            f'{m["transfers"]} trocas')
@@ -217,7 +231,8 @@ def _render_multimodal_comparison(projection):
                     unsafe_allow_html=True)
                 st.caption(f'{format_minutes(m["travel_minutes"])} em transporte · '
                            f'{format_minutes(m["visit_window_minutes"])} no destino (janela bruta)')
-            st.caption("Barras na mesma escala. Amostras de outras datas, método e fontes nos detalhes.")
+                st.caption(obs["notes"])
+            st.caption("Barras na mesma escala dentro deste destino; não equivalem a ranking. Outras amostras e fontes nos detalhes.")
             fares = _regional_fare_references(destination["id"], projection["base_ids"])
             if fares:
                 st.caption("Referências tarifárias de 14/12/2026 · não são cotação integral nem valores garantidos de 2027.")
