@@ -100,9 +100,14 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
         with column:
             with st.container(key="ux137f_compare_"+("current" if label=="Roteiro atual" else "alternative"),border=True,gap="small"):
                 st.markdown("**" + label + "**")
-                st.markdown(hypothetical_city_name(report["base_id"], options))
-                st.caption(f'{report["italy_days"] + report["base_days"]} dias · '
-                           f'Itália {report["italy_days"]} · base {report["base_days"]}')
+                city=hypothetical_city_name(report["base_id"], options)
+                duration=(f'{report["italy_days"] + report["base_days"]} dias · '
+                          f'Itália {report["italy_days"]} · base {report["base_days"]}')
+                if primary_summary:
+                    st.caption(city+" · "+duration)
+                else:
+                    st.markdown(city)
+                    st.caption(duration)
                 metric_label = ("Subtotal das despesas consideradas" if primary_summary and label == "Alternativa simulada"
                                 else "Subtotal parcial · " + label.lower())
                 st.metric(metric_label, money_brl(projection["total_brl"]))
@@ -110,8 +115,13 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
                            " · Caução fora do subtotal: " + brl(report["deposit_brl"], missing="A pesquisar"))
                 # Source, currency and selected outings remain available below;
                 # avoid repeating secondary data inside the two primary cards.
-                st.caption(("Projeção fundamentada" if report.get("projection_mode")=="grounded" else "Referência histórica"))
-                st.caption("Passeios: " + outing_amount_label(report))
+                source_label="Projeção fundamentada" if report.get("projection_mode")=="grounded" else "Referência histórica"
+                outings_label="Passeios: " + outing_amount_label(report)
+                if primary_summary:
+                    st.caption(source_label+" · "+outings_label)
+                else:
+                    st.caption(source_label)
+                    st.caption(outings_label)
                 if not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]) and report["italy_days"] != report["italy_reference_days"]:
                     st.warning(f'Itália: provisão de {report["italy_reference_days"]} dias não recalculada.')
     with st.container(key="ux137f_delta",border=True,gap="small"):
