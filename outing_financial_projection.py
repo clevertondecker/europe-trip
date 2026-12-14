@@ -126,19 +126,20 @@ def _regional_seasonal_ticket(item, visit, *, dates_compatible=True):
     if not dates_compatible or not days or visit.get("kind") == "grouping_unresolved":
         return None
     dates = [date.fromisoformat(day) for day in days]
-    if item["id"] != "grindelwald_first_cliff":
-        return None  # Triberg's summer/winter tariff is not confirmed for 2027.
-    first, last = date(2027, 5, 1), date(2027, 10, 24)
-    if not all(first <= day <= last for day in dates):
-        return None
-    source = "https://dam.media.jungfrau.ch/image/upload/v1796629497/Jungfraubahnen_Fahrpreise_Preisliste_2027.pdf"
-    if source not in item.get("source_urls", []) or not item.get("checked_at"):
-        return None
-    return {"id": "regional_first_2027_season2", "destination_id": item["destination_id"],
+    options = []
+    for row in item.get("seasonal_tickets", []):
+        first = max(date.fromisoformat(row["valid_from"]), date.fromisoformat(row["operation_from"]))
+        last = min(date.fromisoformat(row["valid_until"]), date.fromisoformat(row["operation_until"]))
+        if not all(first <= day <= last for day in dates):
+            continue
+        options.append({"id": row["id"], "destination_id": item["destination_id"],
             "attraction_id": item["id"], "category": "ticket", "status": "official_published",
-            "amount": 80, "currency": "CHF", "unit": "person", "source_url": source,
-            "verified_at": item["checked_at"], "validity_period": "01/05/2027–24/10/2027 (interseção tarifa e operação anunciada)",
-            "notes": "Teleférico First ida e volta, adulto sem desconto; Cliff Walk sem cobrança separada. Operação, clima e tarifa sujeitos a confirmação."}
+            "amount": row["amount"], "currency": row["currency"], "unit": row["unit"],
+            "source_url": row["source_url"], "operation_source_url": row["operation_source_url"],
+            "verified_at": item["checked_at"],
+            "validity_period": f"{first:%d/%m/%Y}–{last:%d/%m/%Y} (interseção tarifa e operação anunciada)",
+            "notes": row["notes"]})
+    return options[0] if len(options) == 1 else None
 
 
 def _supplements(dest,selected,catalog,evidence,grouped,visit,signature,base,*,shared=False,dates_compatible=True):

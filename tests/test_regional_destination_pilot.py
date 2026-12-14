@@ -315,6 +315,35 @@ render_data8_destination_preview("heidelberg", attraction_names={"heidelberg_cas
                          "Ingresso: EUR 12/adulto", "Última milha e disponibilidade em 2027 a confirmar"):
             self.assertIn(expected, captions)
 
+    def test_comparison_projects_exact_base_samples_without_qualification(self):
+        from ux503_destination_base_comparison_model import build_destination_matrix
+        discovery = build_exploration_discovery()
+        result = build_destination_matrix(["strasbourg", "selestat"], ["gengenbach"], discovery=discovery)
+        rows = {r["base_id"]: r for r in result["rows"]}
+        self.assertTrue(rows["strasbourg"]["journey_observations"])
+        self.assertTrue(all(o["base_id"] == "strasbourg" for o in rows["strasbourg"]["journey_observations"]))
+        self.assertEqual([], rows["selestat"]["journey_observations"])
+        self.assertTrue(any(o["service_date"] == "2027-01-17" for o in rows["strasbourg"]["journey_observations"]))
+        self.assertFalse(result["quality_ranking_available"])
+        self.assertFalse(rows["strasbourg"]["return_weekend_verified"])
+
+    def test_seasonal_evidence_is_data_driven_and_rejects_bad_windows(self):
+        from copy import deepcopy
+        from ux62_supplemental_outings import supplemental_destination
+        from trip01_supplemental_discovery import validate_seasonal_tickets
+        from outing_financial_projection import _regional_seasonal_ticket
+        raw = supplemental_destination("grindelwald")["attractions"][0]
+        validate_seasonal_tickets(raw)
+        bad = deepcopy(raw)
+        bad["seasonal_tickets"][0]["operation_until"] = "2026-11-01"
+        with self.assertRaises(ValueError):
+            validate_seasonal_tickets(bad)
+        record = next(a for a in supplemental_attractions() if a["id"] == raw["id"])
+        visit = {"kind": "dated_day", "dates": ["2027-10-24"]}
+        self.assertEqual(raw["seasonal_tickets"][0]["amount"], _regional_seasonal_ticket(record, visit)["amount"])
+        record["seasonal_tickets"] = []
+        self.assertIsNone(_regional_seasonal_ticket(record, visit))
+
 
 if __name__ == "__main__":
     unittest.main()

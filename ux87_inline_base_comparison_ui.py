@@ -338,6 +338,22 @@ def _render_logistics_details(projection,selected,*,grouped=False):
                                      ("confidence","Confiança"),("gap_checked_at","Fonte consultada em")):
                     if cell.get(field):
                         st.caption(prefix+": "+str(cell[field]))
+                if "journey_observations" in route:
+                    from trip01_supplemental_discovery import journey_observation_metrics
+                    st.markdown("**Amostras multimodais de ida e volta**")
+                    st.caption("Observações de pesquisa, não selecionadas para ranking, "
+                               "sem confirmação de operação no outono de 2027 ou tarifa.")
+                    for obs in route["journey_observations"]:
+                        metrics = journey_observation_metrics(obs)
+                        outbound, inbound = obs["outbound"], obs["inbound"]
+                        st.markdown(f'{obs["service_date"]} · '
+                                    f'[Ida: {format_minutes(outbound["duration_min"])}]({outbound["source_url"]}) · '
+                                    f'[Volta: {format_minutes(inbound["duration_min"])}]({inbound["source_url"]})')
+                        st.caption(f'Transporte total: {format_minutes(metrics["travel_minutes"])} · '
+                                   f'Janela bruta: {format_minutes(metrics["visit_window_minutes"])} · '
+                                   f'{metrics["transfers"]} trocas. {obs["notes"]}')
+                    if not route["journey_observations"]:
+                        st.caption("Ainda não há amostra pareada para esta base; não significa inviabilidade.")
                 transfers=route.get("transfers")
                 st.caption("Transferências: "+(str(transfers) if transfers is not None else "Não pesquisadas"))
                 st.caption("Data histórica: "+str(route.get("source_date") or "Não informada"))

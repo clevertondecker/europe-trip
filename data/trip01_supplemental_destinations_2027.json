@@ -1127,7 +1127,22 @@
             "https://www.jungfrau.ch/en-gb/grindelwaldfirst/",
             "https://dam.media.jungfrau.ch/image/upload/v1796629497/Jungfraubahnen_Fahrpreise_Preisliste_2027.pdf"
           ],
-          "seasonal_ticket_reference": "CHF 80/adulto ida e volta 01/05–31/10/2027; CHF 76/adulto temporada 1 conforme tabela. Operação não garantida no período tarifário; não duplicar teleférico e passarela."
+          "seasonal_ticket_reference": "CHF 80/adulto ida e volta 01/05–31/10/2027; CHF 76/adulto temporada 1 conforme tabela. Operação não garantida no período tarifário; não duplicar teleférico e passarela.",
+          "seasonal_tickets": [
+            {
+              "id": "regional_first_2027_season2",
+              "amount": 80,
+              "currency": "CHF",
+              "unit": "person",
+              "valid_from": "2027-05-01",
+              "valid_until": "2027-10-31",
+              "operation_from": "2026-11-28",
+              "operation_until": "2027-10-24",
+              "source_url": "https://dam.media.jungfrau.ch/image/upload/v1796629497/Jungfraubahnen_Fahrpreise_Preisliste_2027.pdf",
+              "operation_source_url": "https://www.jungfrau.ch/en-gb/grindelwaldfirst/first-cliff-walk-by-tissot/",
+              "notes": "Teleférico First ida e volta, adulto sem desconto; Cliff Walk sem cobrança separada. Operação, clima e tarifa sujeitos a confirmação."
+            }
+          ]
         }
       ],
       "photo": {

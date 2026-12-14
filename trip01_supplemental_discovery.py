@@ -35,6 +35,32 @@ def validate_supplemental_ticket(attraction: dict) -> None:
         raise ValueError("Supplemental admission requires observation date")
 
 
+def validate_seasonal_tickets(attraction: dict) -> None:
+    """Validate scoped published fares separately from announced operation."""
+    rows = attraction.get("seasonal_tickets", [])
+    if not isinstance(rows, list):
+        raise ValueError("Invalid seasonal tickets")
+    seen = set()
+    for row in rows:
+        if (set(row) != {"id", "amount", "currency", "unit", "valid_from", "valid_until",
+                         "operation_from", "operation_until", "source_url",
+                         "operation_source_url", "notes"}
+                or not row["id"] or row["id"] in seen
+                or type(row["amount"]) not in (int, float) or not isfinite(row["amount"])
+                or row["amount"] <= 0 or row["currency"] not in ("EUR", "CHF")
+                or row["unit"] != "person" or not row["notes"]
+                or not all(row[k] in attraction.get("source_urls", [])
+                           and row[k].startswith("https://")
+                           for k in ("source_url", "operation_source_url"))):
+            raise ValueError("Invalid seasonal admission evidence")
+        seen.add(row["id"])
+        start, end, opening, closing = (date.fromisoformat(row[key]) for key in
+            ("valid_from", "valid_until", "operation_from", "operation_until"))
+        if start > end or opening > closing or max(start, opening) > min(end, closing):
+            raise ValueError("Invalid seasonal admission window")
+        date.fromisoformat(attraction["checked_at"])
+
+
 def journey_observation_metrics(row: dict) -> dict:
     """Arithmetic on a paired sample; the gap is not attraction opening time."""
     outbound, inbound = row["outbound"], row["inbound"]
@@ -132,6 +158,7 @@ def append_trip01_candidates(discovery: dict, path: Path = DATA, *, include_regi
         existing_attractions.update(a["id"] for a in attrs)
         for attr in attrs:
             validate_supplemental_ticket(attr)
+            validate_seasonal_tickets(attr)
         selected = [
             {"id": a["id"], "name": a["name"], "category": a["category"],
              "source_url": a["source_url"], "kind": "supplemental_exploratory",

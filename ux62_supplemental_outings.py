@@ -39,7 +39,7 @@ def supplemental_attractions():
         "visit_minutes": a.get("visit_minutes"),
         "visit_minutes_status": a.get("visit_minutes_status", "unknown"),
         **{key: deepcopy(a[key]) for key in ("visit_minutes_reason", "opening_hours", "seasonality",
-                  "reservation_required", "seasonal_ticket_reference") if key in a},
+                  "reservation_required", "seasonal_ticket_reference", "seasonal_tickets") if key in a},
     } for d in _entries() for a in d["attractions"]]
 
 
