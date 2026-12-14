@@ -12,19 +12,22 @@ def render_timeline(plan, catalog, stage, *, on_organize=None, pending_first=Fal
     from itinerary_flow_model import ITALY_STAGE
     stats = timeline_metrics(rows)
     italian = stage == ITALY_STAGE
-    st.markdown("#### Organizar a lua de mel" if italian else "#### Organização da temporada")
+    heading="Organizar a lua de mel" if italian else "Organização da temporada"
     if compact:
         with st.container(key="ux137d_visit_summary"):
+            st.markdown("#### "+heading)
             st.caption(f'{stats["visits"]} visitas · {stats["visits"]-stats["organized"]} a organizar · '
                        f'{stats["organized"]} com período ou data'+
                        (f' · {stats["grouped"]} agrupadas' if not italian else ""))
             st.caption("Definir datas é opcional; um grupo sem período ou data não é uma visita agendada.")
     elif italian:
+        st.markdown("#### "+heading)
         a,c=st.columns(2)
         a.metric("Visitas no roteiro",stats["visits"])
         c.metric("Com período ou data",stats["organized"])
         st.caption("Escolha atrações, períodos ou datas quando quiser. A proposta diária é apenas uma sugestão.")
     else:
+        st.markdown("#### "+heading)
         a,b,c=st.columns(3)
         a.metric("Visitas no roteiro",stats["visits"])
         b.metric("Em viagens agrupadas",stats["grouped"])
@@ -64,7 +67,9 @@ def render_timeline(plan, catalog, stage, *, on_organize=None, pending_first=Fal
                 top.caption("● Em edição")
             if row["group_name"]:
                 top.caption("Viagem: "+row["group_name"])
-            status.caption(row["status"])
+            with status:
+                with st.container(key="ux149_visit_status_"+key,gap="xxsmall"):
+                    st.caption(row["status"])
             if row["dates"]:
                 st.caption("Data individual: "+", ".join(row["dates"]))
             if row["period"]:

@@ -221,7 +221,8 @@ def render_weekend_planner(plan, catalog):
     origin=st.session_state.get("ux49_editor_origin","top")
     if origin not in origins or (origin=="selection" and not free):
         origin="top"
-    st.markdown("#### Minhas viagens")
+    with st.container(key="ux149_group_heading_groups",gap="xxsmall"):
+        st.markdown("#### Minhas viagens")
     if not free:
         st.caption("Inclua outros passeios no roteiro ou retire-os de um agrupamento existente para criar outra viagem.")
     if st.button("+ Criar viagem", disabled=not free):
@@ -265,7 +266,8 @@ def render_weekend_planner(plan, catalog):
                         prepare=lambda: (plan,remove_group(groups,plan,catalog,group["id"]),None))
                     if ok:
                         st.rerun()
-    st.markdown("#### Passeios ainda não organizados")
+    with st.container(key="ux149_group_heading_ungrouped",gap="xxsmall"):
+        st.markdown("#### Passeios ainda não organizados")
     if free:
         selected = st.multiselect("Passeios para uma nova viagem", [r["id"] for r in free],
                                   format_func=lambda value: byid[value]["name"], max_selections=6, placeholder="Escolha uma ou mais opções")
@@ -277,7 +279,8 @@ def render_weekend_planner(plan, catalog):
     else:
         st.caption("Todos os passeios escolhidos já estão agrupados." if byid else
                    "Adicione passeios em Meu planejamento para começar.")
-    st.markdown("#### Fins de semana da temporada")
+    with st.container(key="ux149_group_heading_weekends",gap="xxsmall"):
+        st.markdown("#### Fins de semana da temporada")
     st.caption("Livre indica espaço no planejamento. Confira transporte e hospedagem antes de reservar.")
     for slot in slots:
         with st.container(border=True,key="ux137d_weekend_"+slot["start"]):
