@@ -385,5 +385,48 @@ render_data8_destination_preview("heidelberg", attraction_names={"heidelberg_cas
         self.assertIsNone(_regional_seasonal_ticket(record, visit))
 
 
+    def test_regional_main_comparison_renders_paired_samples_and_scoped_fares(self):
+        from streamlit.testing.v1 import AppTest
+        script = """
+from trip01_supplemental_discovery import build_exploration_discovery
+from ux503_destination_base_comparison_model import build_destination_matrix
+from ux87_inline_base_comparison_ui import _render_multimodal_comparison
+bases = ["strasbourg", "selestat", "mulhouse"]
+raw = build_destination_matrix(bases, ["gengenbach"], discovery=build_exploration_discovery())
+projection = {"base_ids": bases,
+              "names": {s["base_id"]: s["base_name"] for s in raw["summaries"]},
+              "destinations": raw["destinations"],
+              "raw_rows": {(r["base_id"], r["destination_id"]): r for r in raw["rows"]}}
+_render_multimodal_comparison(projection)
+"""
+        app = AppTest.from_string(script, default_timeout=120).run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        captions = "\n".join(c.value for c in app.caption)
+        markdown = "\n".join(m.value for m in app.markdown)
+        self.assertIn("17/01/2027", captions)
+        self.assertIn("janela bruta", captions)
+        self.assertIn("fora do ranking", captions)
+        self.assertIn("€16,60/casal desde Strasbourg", markdown)
+        self.assertIn("não são cotação integral", captions)
+        self.assertIn("Barras na mesma escala", captions)
+        self.assertIn("Gengenbach", markdown)
+        self.assertIn("Strasbourg", markdown)
+
+    def test_regional_fares_are_scoped_and_not_a_total(self):
+        from ux87_inline_base_comparison_ui import _regional_fare_references
+        self.assertEqual([], _regional_fare_references("gengenbach", ["mulhouse"]))
+        rows = _regional_fare_references("gengenbach", ["strasbourg", "mulhouse"])
+        self.assertEqual(1, len(rows))
+        self.assertIn("desde Strasbourg", rows[0][0])
+        self.assertIn("Não inclui ICE", rows[0][1])
+        for destination in ("eguisheim", "kaysersberg"):
+            rows = _regional_fare_references(destination, ["colmar"])
+            self.assertEqual(2, len(rows))
+            self.assertIn("Não cobrar por vila", rows[1][1])
+            self.assertIn("Não duplicar", rows[0][1])
+        self.assertIn("desde CHF104", _regional_fare_references("thun", ["mulhouse"])[0][0])
+        self.assertEqual([], _regional_fare_references("paris", ["colmar"]))
+
+
 if __name__ == "__main__":
     unittest.main()
