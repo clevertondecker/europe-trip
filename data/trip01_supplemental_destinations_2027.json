@@ -87,7 +87,8 @@
           "name": "Circuito medieval e ruas concêntricas de Eguisheim",
           "category": "Patrimônio e arquitetura",
           "source_url": "https://pro.visit.alsace/en/the-favourite-villages-of-france/",
-          "checked_at": "2026-12-14"
+          "checked_at": "2026-12-14",
+          "summary": "Circuito a pé pelas ruas concêntricas do núcleo medieval de Eguisheim; a visita ao exterior não inclui degustações ou ingressos de atividades privadas."
         }
       ],
       "photo": {
@@ -111,7 +112,8 @@
           "name": "Centro histórico de Gengenbach",
           "category": "Patrimônio e arquitetura",
           "source_url": "https://www.gengenbach.info/gengenbach-entdecken/altstadt",
-          "checked_at": "2026-12-14"
+          "checked_at": "2026-12-14",
+          "summary": "Passeio pelo centro histórico de Gengenbach, com a praça do mercado e arquitetura em enxaimel."
         }
       ],
       "photo": {
@@ -135,7 +137,8 @@
           "name": "Lago Titisee e caminhada pela margem",
           "category": "Natureza",
           "source_url": "https://www.hochschwarzwald.de/en/attractions/the-titisee-9405f647ed",
-          "checked_at": "2026-12-14"
+          "checked_at": "2026-12-14",
+          "summary": "Passeio pelas margens do lago Titisee; o circuito completo de 7,4 km é uma opção distinta de uma visita curta à orla."
         }
       ],
       "photo": {
@@ -159,7 +162,8 @@
           "name": "Circuito histórico, ponte fortificada e castelo de Kaysersberg",
           "category": "Patrimônio e arquitetura",
           "source_url": "https://www.visit.alsace/en/sit/230103851-historic-circuit/",
-          "checked_at": "2026-12-14"
+          "checked_at": "2026-12-14",
+          "summary": "Percurso pelo núcleo histórico de Kaysersberg, com ponte fortificada e ruínas do castelo. A subida ao castelo é uma etapa distinta do passeio urbano."
         }
       ],
       "photo": {
@@ -183,7 +187,8 @@
           "name": "Cachoeiras de Triberg",
           "category": "Natureza",
           "source_url": "https://www.triberg.de/english/tourismus-1/natural-experience-1/germanys-highest-waterfalls-1",
-          "checked_at": "2026-12-14"
+          "checked_at": "2026-12-14",
+          "summary": "Cachoeiras de Triberg, com diferentes percursos de acesso. A extensão acessível e o preço de entrada dependem da temporada e das condições locais."
         }
       ],
       "photo": {
@@ -215,14 +220,16 @@
             "per": "adult",
             "validity": "tarifa anunciada a partir de 01/01/2027; reconfirmar antes da visita",
             "notes": "Inclui funicular, pátio, Grande Tonel e Museu Alemão da Farmácia; visita guiada opcional não incluída."
-          }
+          },
+          "summary": "Visita ao castelo de Heidelberg, com funicular incluído no ingresso publicado; a visita guiada é opcional e tem cobrança separada."
         },
         {
           "id": "heidelberg_oldtown",
           "name": "Centro histórico e Alte Brücke",
           "category": "Passeios urbanos",
           "source_url": "https://www.heidelberg-marketing.de/en/discover",
-          "checked_at": "2026-12-14"
+          "checked_at": "2026-12-14",
+          "summary": "Passeio pelo centro histórico de Heidelberg e pela Alte Brücke sobre o Neckar."
         }
       ],
       "photo": {
@@ -254,14 +261,16 @@
             "per": "adult",
             "validity": "preço observado em 14/12/2026; confirmar em 2027",
             "notes": "Entrada regular do castelo-museu; exposição temporária não incluída."
-          }
+          },
+          "summary": "Castelo e museu de Thun, com acesso pela cidade antiga. A abertura depende da época do ano."
         },
         {
           "id": "thun_oldtown",
           "name": "Centro histórico e passeio à margem do Aar",
           "category": "Passeios urbanos",
           "source_url": "https://www.myswitzerland.com/en-gb/destinations/thun/",
-          "checked_at": "2026-12-14"
+          "checked_at": "2026-12-14",
+          "summary": "Passeio pela cidade antiga de Thun e pelas margens do rio Aar."
         }
       ],
       "photo": {
@@ -293,7 +302,8 @@
             "per": "adult",
             "validity": "acesso gratuito publicado em 14/12/2026; confirmar em 2027",
             "notes": "Somente acesso pela margem norte Schlössli Wörth; barcos não incluídos."
-          }
+          },
+          "summary": "Visita à margem norte das Cataratas do Reno, no entorno de Schlössli Wörth. A entrada na área externa é gratuita; barco e outras atividades não estão incluídos."
         },
         {
           "id": "rhine_falls_laufen",
@@ -308,7 +318,8 @@
             "per": "adult",
             "validity": "preço observado em 14/12/2026; confirmar em 2027",
             "notes": "Margem sul, Historama e plataformas; não inclui barcos."
-          }
+          },
+          "summary": "Visita à margem sul, pelo Schloss Laufen, com plataformas panorâmicas e Historama no ingresso regular. O barco não está incluído."
         }
       ],
       "photo": {
@@ -332,7 +343,8 @@
           "name": "Grindelwald-First e Cliff Walk",
           "category": "Natureza",
           "source_url": "https://www.jungfrau.ch/en-gb/grindelwaldfirst/first-cliff-walk-by-tissot/",
-          "checked_at": "2026-12-14"
+          "checked_at": "2026-12-14",
+          "summary": "Excursão à montanha First e à passarela panorâmica. O acesso depende do teleférico, da operação sazonal e do clima; não equivale a um passeio pelo centro de Grindelwald."
         }
       ],
       "photo": {
