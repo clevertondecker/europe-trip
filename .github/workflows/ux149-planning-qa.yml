@@ -1,0 +1,103 @@
+name: Visual QA — UX149 planning and isolation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/styles.css'
+      - 'app.py'
+      - 'ux*_ui.py'
+      - 'ux_shared_ui_presentation.py'
+      - 'planning_context_ui.py'
+      - 'smart_calendar_ui.py'
+      - 'itinerary_flow_ui.py'
+      - 'tools/visual_qa/global_qa/**'
+      - '.github/workflows/ux149-planning-qa.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ux149-planning-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  paired-planning:
+    if: github.head_ref == 'ux149-planning-visual-hierarchy'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: desktop, area: Planejar, scenarios: 'overview destinations destinations-empty destinations-review-agenda organize organize-europe organize-calendar-week organize-calendar-full organize-groups organize-groups-filled'}
+          - {profile: notebook, area: Planejar, scenarios: 'overview destinations-review-agenda organize-europe'}
+          - {profile: mobile, area: Planejar, scenarios: 'overview destinations-review-agenda organize organize-calendar-week organize-calendar-full organize-groups-filled'}
+          - {profile: dark, area: Planejar, scenarios: 'overview destinations-review-agenda organize organize-europe organize-calendar-week organize-calendar-full organize-groups-filled'}
+          - {profile: desktop, area: Explorar, scenarios: 'discover wishlist compare-catalog comparison-summary'}
+          - {profile: dark, area: Explorar, scenarios: 'discover wishlist comparison-summary'}
+          - {profile: desktop, area: Orçamento, scenarios: 'finance quotes simulations simulations-outings'}
+          - {profile: dark, area: Orçamento, scenarios: 'finance quotes simulations'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: ux149-baseline
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install identical dependencies
+        run: |
+          diff -u requirements.txt ux149-baseline/requirements.txt
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Capture identical synthetic scenarios against base and head
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PROFILE: ${{ matrix.profile }}
+          AREA: ${{ matrix.area }}
+          SCENARIOS: ${{ matrix.scenarios }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/ux149-visual"
+          mkdir -p "$out/base" "$out/head"
+          ns="qa149-$GITHUB_RUN_ID"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          python_bin="$(command -v python)"
+          args=()
+          for scenario in $SCENARIOS; do args+=(--scenario "$scenario"); done
+          failed=0
+          for version in base head; do
+            repo="$GITHUB_WORKSPACE"; sha="$HEAD_SHA"
+            if [[ "$version" == base ]]; then repo="$GITHUB_WORKSPACE/ux149-baseline"; sha="$BASE_SHA"; fi
+            (cd "$repo" && sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PYTHONPATH="$repo" PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.capture --repo "$repo" --output "$out/$version" --profile "$PROFILE" --area "$AREA" "${args[@]}") || failed=1
+            (cd "$repo" && "$python_bin" -m tools.visual_qa.global_qa.report "$out/$version" --expected-sha "$sha" --expected-profile "$PROFILE" --expected-area "$AREA") || failed=1
+          done
+          "$python_bin" - "$out" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          base,head=[json.loads((root/v/"manifest.json").read_text()) for v in ("base","head")]
+          for key in ("profile","area","requested_scenarios","expected"):
+              assert base[key]==head[key],key
+          b,h=[{r["id"]:r for r in m["cases"]} for m in (base,head)]
+          assert b.keys()==h.keys()
+          for key in b:
+              for field in ("fixture","viewport","theme"):
+                  assert b[key][field]==h[key][field],(key,field)
+              print(key,"same fixture, viewport and theme")
+          PY
+          test "$failed" = 0
+      - name: Preserve paired evidence for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ux149-${{ matrix.area }}-${{ matrix.profile }}
+          path: ${{ runner.temp }}/ux149-visual/
+          if-no-files-found: error
+          retention-days: 14
