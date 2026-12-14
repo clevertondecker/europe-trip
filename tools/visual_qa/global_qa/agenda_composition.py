@@ -150,6 +150,9 @@ def main():
             expect(agenda.last.locator(".ux147-agenda-name")).to_have_count(10)
             proof["expanded"] = measure(page)
             proof["expanded_tiles"] = tiles(page,out,"expanded")
+            def save_proof():
+                (out/"proof.json").write_text(json.dumps(proof,ensure_ascii=False,indent=2),encoding="utf-8")
+            save_proof()
             from tools.visual_qa.contrast import evaluate_contrast
             proof["contrast"] = evaluate_contrast(page,root_selector='[class*="st-key-flow_review_agenda_"]')
             # Exercise the long-name row using the native keyboard controls,
@@ -159,6 +162,7 @@ def main():
             search.fill(names[-1])
             search.press("Enter")
             settled(page)
+            expect(agenda.last.locator(".ux147-agenda-name")).to_have_count(1,timeout=15000)
             expect(agenda.last.locator(".ux147-agenda-name")).to_have_text(names[-1])
             details = agenda.last.get_by_role("button",name="Detalhes",exact=True)
             details.scroll_into_view_if_needed()
@@ -185,6 +189,7 @@ def main():
             search.fill("")
             search.press("Enter")
             settled(page)
+            expect(agenda.last.locator(".ux147-agenda-name")).to_have_count(len(names),timeout=15000)
             expect(agenda.last.locator(".ux147-agenda-name")).to_have_text(names)
             proof["after_editor"] = measure(page)
             proof["tasks"] = {"search":names[-1],"editor_cancelled":True,"order_preserved":True}
