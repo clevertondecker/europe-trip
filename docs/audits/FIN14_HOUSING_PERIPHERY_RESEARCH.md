@@ -1024,3 +1024,33 @@ Consulta web pública, sem TinyFish, login, contato ou reserva. Foco em validar 
 - Airbnb 12452948, 1375258144557754741 e 807254 com parâmetros 2 adultos e 23/09–22/10/2027 não abriram via web; Abritel Scherwiller longstay também não abriu. Sem inferência de preço ou calendário. Índices Justacote Grimer 2491284, Jehl 2491287 e Aubach 2491285 e Un air de campagne 222007629 não acessíveis individualmente, não contabilizar preços. Não repetir caminho TinyFish anteriormente recusado.
 
 Resultado: uma nova referência residencial incompatível, três fichas conhecidas revalidadas, uma tarifa sazonal de 2027 fora das candidatas como controle, diretório oficial para reconciliação e bloqueios de leitura datada documentados. Zero novas amostras comparáveis nas janelas FIN14, zero cotações integrais; lacuna anterior 15–19 permanece. A estratégia de acumular tarifas avulsas tem retorno marginal baixo; próxima coleta deve priorizar as cotações datadas ou triagem logística efetiva, sem inflar cobertura. Catálogo produtivo, ranking, orçamento, roteiro e ledger inalterados.
+
+## Rodada pública — serviços ferroviários específicos de fim de semana (14/12/2026)
+
+Pesquisa sem TinyFish, contato, reserva ou login. Releitura do escopo FIN14 e catálogo data/attractions_2027.json no HEAD 36f928e7fea92bcd6ac536f2ab7552ed82b052aa: 18 destinos neste arquivo histórico de atrações, incluindo Mulhouse, Strasbourg, Metz, Nancy, Colmar, Basel, Freiburg, Luxemburgo, Interlaken, Oeschinensee, Lauterbrunnen, Bruxelas, Bruges, Rotterdam, Wengen, Riquewihr, Haut-Koenigsbourg e Vianden. Não confundir este subconjunto com universo completo de descoberta ou wishlist/TripPlan privado. Não alterar catálogo.
+
+### Serviços específicos de sábado/domingo
+
+Fonte secundária Tchou Tchou declara horários teóricos SNCF/GTFS; não comprova circulação efetiva ou último retorno. Datas diferentes explicitadas, inclusive mudança de dia após meia-noite. Horários em hora local.
+
+| Data | Serviço | Sequência relevante | Fonte |
+|---|---|---|---|
+| 13/12/2026 domingo | TER 96292 | Basel 16:39, Mulhouse 17:01, Rouffach 17:20, Colmar 17:29, Sélestat 17:41, Benfeld 17:51, Strasbourg 18:10 | [Ficha](https://tchou-tchou.com/train/96292?date=2026-12-13), L4–23 |
+| 20/12/2026 domingo | TER 832334 | Mulhouse 23:38, Rouffach 23:54, Colmar 00:02, Sélestat 00:14, Benfeld 00:23, Strasbourg 00:40 (chegadas depois da meia-noite em 21/12) | [Ficha](https://tchou-tchou.com/train/832334), L4–19, captura mostra 20/12 |
+| 12/12/2026 sábado | TER 832338 | Mulhouse 20:04, Rouffach 20:23, Colmar 20:31, Sélestat 20:43, Benfeld 20:52, Strasbourg 21:09 | [Ficha](https://tchou-tchou.com/train/832338?date=2026-12-12), L4–20 |
+| 13/12/2026 domingo | TER 832054 | Sélestat 20:05, Benfeld 20:18, Strasbourg 20:49, Brumath 21:09, Saverne 21:37 | [Ficha](https://tchou-tchou.com/train/832054?date=2026-12-13), L4–32 |
+| 13/12/2026 domingo | TER 830328 | Strasbourg 18:48, Brumath 18:58, Saverne 19:14, Metz 20:17 | [Ficha](https://tchou-tchou.com/train/830328?date=2026-12-13), L4–16 |
+| 13/12/2026 domingo | TER 835049 | Nancy 11:13, Saverne 12:13, Brumath 12:28, Strasbourg 12:40 | [Ficha](https://tchou-tchou.com/train/835049?date=2026-12-13), L4–17 |
+| 13/12/2026 domingo | TER 831773 | Sélestat 08:22, Scherwiller 08:26, Barr 08:43, Obernai 08:56, Strasbourg 09:30 | [Ficha](https://tchou-tchou.com/train/831773?date=2026-12-13), L4–24 |
+| 13/12/2026 domingo | TER 831671 | Barr 10:47, Obernai 10:57, Strasbourg 11:30 | [Ficha](https://tchou-tchou.com/train/831671?date=2026-12-13) |
+| 13/12/2026 domingo | TER 831674 | Strasbourg 13:00, Obernai 13:29, Barr 13:41 | [Ficha](https://tchou-tchou.com/train/831674?date=2026-12-13), L4–20 |
+| 20/12/2026 domingo | TER 831786 | Strasbourg 19:00, Obernai 19:29, Barr 19:41, Scherwiller 20:00, Sélestat 20:04 | [Ficha](https://tchou-tchou.com/train/831786), L4–25, captura mostra 20/12 |
+
+Exemplos derivados: Basel→Rouffach 41min, Basel→Benfeld 72min; Mulhouse→Rouffach 16min e →Benfeld 45min no serviço tardio de 20/12; Strasbourg→Brumath 20min no 832054 ou 10min no 830328; Strasbourg→Barr 41min e →Scherwiller 60min no 831786; Nancy→Brumath 75min (exemplo diurno, não retorno noturno). Não montar passeio ida/volta misturando datas sem explicitar; preços, última milha, janela útil, último retorno, frequência estrutural e grade 2027 pendentes. Serviços 831786 com parâmetro 13/12, 830329 e 830327 com data 13/12 não abriram; não atribuir horários de 20/12 a 13/12.
+
+### Hospedagem — nova fonte e exclusão
+- Benfeld [Shared House 59087](https://www.shared-house.com/Louer/Benfeld,fr,59087.htm), L43–90: 54m², 1 quarto e mezanino, entrada independente, cozinha/banheiro, internet anunciada (Wi-Fi ou outra modalidade), lavadora. EUR350/semana baixa, 490 média, 430 alta; limpeza EUR40, encargos extras, caução EUR200, adiantamento 25%. Disponibilidade sob consulta. Endereço, área, configuração e anunciante compatíveis com L'Alcôve des p'tits coeurs, provável alias; não contar nova unidade nem substituir a captura Dormira EUR490 pela tarifa de menor valor. Vigência, 29–49 noites e dois postos não comprovados.
+- Benfeld [Appartement vacances 24002038](https://annu-hotel.com/fr/fiche/benfeld/location-de-vacances/24002038-appartement-vacances.html), L45–76,177–184: agregador de dados Booking/Google informa 20m², kitchenette, quarto e banheiro compartilhado; excluir da triagem de imóvel integral privativo. Preço dinâmico não recuperado, distância de 740m/13min à gare indicativa, não verificada porta a porta.
+- Leboncoin 3282523464 novamente inacessível em abertura. Outras buscas retornam ofertas residenciais ou operadores já registrados, não duplicar nem utilizar preços do índice.
+
+Resultado: dez serviços ferroviários específicos documentados, duas fichas de hospedagem (um provável alias e uma exclusão), zero novas amostras datadas ou cotações integrais. Lacuna estimada 15–19 mantém-se, não confundir quantidade de serviços com pares logísticos completos. Nenhuma execução TinyFish; nenhuma alteração de dados produtivos, ranking, orçamento, roteiro ou ledger. 
