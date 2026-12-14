@@ -77,8 +77,17 @@ def ux147_baseline(page, scenario, output, row):
                  '[class*="st-key-flow_review_name_"] p, [class*="st-key-flow_review_experiences_"] p, '
                  '.st-key-ux137f_quote_detail, .st-key-ux137f_quote_list')
     def snapshot(label, target):
-        target.scroll_into_view_if_needed()
-        target.evaluate("(el) => el.scrollIntoView({block:'center',inline:'nearest'})")
+        # Reruns can replace the target between layout and scroll. Re-resolve
+        # the locator on each attempt; fail explicitly if the surface never settles.
+        for attempt in range(3):
+            try:
+                settled(page)
+                expect(target).to_be_visible(timeout=15000)
+                target.evaluate("(el) => el.scrollIntoView({block:'center',inline:'nearest'})",timeout=15000)
+                break
+            except Exception as exc:
+                if attempt==2 or not any(s in str(exc).lower() for s in ("detached","not attached","context was destroyed")):
+                    raise
         page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
         measurements = main.evaluate("""(root, selectors) => {
             const box = el => {const r=el.getBoundingClientRect();
@@ -108,9 +117,10 @@ def ux147_baseline(page, scenario, output, row):
         for label,key in (("Itália","italy"),("Temporada europeia","stay"),("Geral","general")):
             tab=tabs.filter(has_text=label)
             expect(tab).to_have_count(1)
-            tab.click()
-            expect(tab).to_have_attribute("aria-selected","true")
+            if tab.get_attribute("aria-selected")!="true":
+                tab.click()
             settled(page)
+            expect(tab).to_have_attribute("aria-selected","true")
             snapshot(key+"-tabs",tab)
             summary=main.locator(".st-key-ux140_"+key+"_summary")
             expect(summary).to_be_visible()
@@ -136,6 +146,19 @@ def ux147_baseline(page, scenario, output, row):
             general=main.locator(".st-key-fin06c3_quote_context").get_by_role("checkbox")
             if general.count():
                 snapshot("general-entry",general)
+                # Use the actual native label, as in the simulation toggle.
+                if not general.is_checked():
+                    main.locator(".st-key-fin06c3_quote_context").locator("label").click()
+                    settled(page)
+                expect(general).to_be_checked()
+                for label,key in (("Passagens","airfare"),("Seguro","insurance"),("Instalação","setup")):
+                    tab=main.get_by_role("tab",name=label,exact=True)
+                    expect(tab).to_be_visible()
+                    if tab.get_attribute("aria-selected")!="true":
+                        tab.click()
+                        settled(page)
+                    expect(tab).to_have_attribute("aria-selected","true")
+                    snapshot("general-"+key,tab)
     else:
         agenda=main.locator('[class*="st-key-flow_review_agenda_"]').filter(visible=True)
         expect(agenda.first).to_be_visible()
