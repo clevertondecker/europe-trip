@@ -1,17 +1,16 @@
 """Regional pilot: preserve historical catalog and unknown evidence semantics."""
-import json
-from pathlib import Path
 import unittest
 
 from attractions_model import load_attractions
 from catalog_plan_validation import allowed_attractions
-from trip01_supplemental_discovery import build_exploration_discovery, DATA
+from trip01_supplemental_discovery import build_exploration_discovery
 from ux62_supplemental_outings import supplemental_attractions, supplemental_choices
-from ux502_destination_interests_model import empty_interests, set_interest, validate_interests
+from ux502_destination_interests_model import empty_interests, set_interest, validate_interests, export_interests, import_interests, remove_interest
 from ux501_destination_discovery_model import build_destination_discovery
 
 PILOT = {"eguisheim": "eguisheim_medieval_circuit",
-         "gengenbach": "gengenbach_altstadt", "titisee": "titisee_lake"}
+         "gengenbach": "gengenbach_altstadt", "titisee": "titisee_lake",
+         "kaysersberg": "kaysersberg_historic_circuit", "triberg": "triberg_waterfalls"}
 
 
 class RegionalDestinationPilotTest(unittest.TestCase):
@@ -41,6 +40,34 @@ class RegionalDestinationPilotTest(unittest.TestCase):
             self.assertIn(dest, choices)
             self.assertEqual({attraction}, allowed_attractions(catalog, dest))
         validate_interests(document, discovery=discovery)
+
+    def test_backup_and_remove_preserve_existing_wishlist(self):
+        discovery = build_exploration_discovery()
+        original = set_interest(empty_interests(), "colmar", "must_visit", discovery)
+        updated = original
+        for dest in PILOT:
+            updated = set_interest(updated, dest, "interested", discovery)
+        restored = import_interests(export_interests(updated, discovery), discovery)
+        self.assertEqual(updated, restored)
+        for dest in PILOT:
+            restored = remove_interest(restored, dest, discovery)
+        self.assertEqual(original["items"], restored["items"])
+
+    def test_comparison_does_not_fabricate_confirmed_routes_or_modify_existing_rows(self):
+        from ux503_destination_base_comparison_model import build_destination_matrix
+        bases = ["colmar", "strasbourg"]
+        core = build_destination_discovery()
+        expanded = build_exploration_discovery()
+        old = build_destination_matrix(bases, ["freiburg"], discovery=core)
+        new = build_destination_matrix(bases, ["freiburg", *PILOT], discovery=expanded)
+        existing = [r for r in new["rows"] if r["destination_id"] == "freiburg"]
+        self.assertEqual(old["rows"], existing)
+        for row in new["rows"]:
+            if row["destination_id"] in PILOT:
+                self.assertFalse(row["return_weekend_verified"])
+                self.assertFalse(row["local_access_verified"])
+        self.assertFalse(new["official_plan_modified"])
+        self.assertFalse(new["quality_ranking_available"])
 
     def test_supplemental_unknowns_are_not_zero(self):
         records = {a["id"]: a for a in supplemental_attractions()}
