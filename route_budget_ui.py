@@ -242,9 +242,17 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     elif not summary_in_comparison:
         with st.container(key="ux147_route_resources_"+context,gap="small"):
             reserve_col, outing_col = st.columns(2,gap="small")
-            reserve_col.markdown("Reserva de emergência (já incluída): **" + money_brl(report["reserve_brl"]) + "**")
-            outing_col.markdown("Passeios europeus: **" + outing_label + "**")
-            st.caption(outing_status_text(report)+" Demais despesas ainda incluem provisões ou hipóteses; não são preços finais.")
+            if context=="simulation":
+                reserve_col.markdown("Reserva de emergência (já incluída): **" + money_brl(report["reserve_brl"]) + "**")
+                outing_col.markdown("Passeios europeus: **" + outing_label + "**")
+                st.caption(outing_status_text(report)+" Demais despesas ainda incluem provisões ou hipóteses; não são preços finais.")
+            else:
+                reserve_col.caption("Reserva de emergência (já incluída)")
+                reserve_col.markdown("**" + money_brl(report["reserve_brl"]) + "**")
+                outing_col.caption("Passeios europeus")
+                outing_col.markdown("**" + outing_label + "**")
+                st.caption(outing_status_text(report))
+                st.caption("Demais despesas ainda incluem provisões ou hipóteses; não são preços finais.")
     if not summary_in_comparison and report["target_brl"] is not None:
         difference = report["partial_difference_to_target_brl"]
         st.caption("Meta de comparação: " + money_brl(report["target_brl"]) +
