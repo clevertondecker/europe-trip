@@ -51,7 +51,8 @@ FIN11B_IDS = {"colmar:airbnb-969487796081367564", "selestat:airbnb-26680951", "s
 
 
 FIN13_IDS = {"metz:edgarez-vous", "metz:petit-clement", "colmar:alsalori",
-             "colmar:sweet-home-professionnels", "mulhouse:jadore-operator"}
+             "colmar:sweet-home-professionnels", "mulhouse:jadore-operator",
+             "colmar:airbnb-52953248", "colmar:airbnb-47127014"}
 
 
 class HousingCandidateTests(unittest.TestCase):
