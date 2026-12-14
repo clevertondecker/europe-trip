@@ -5,11 +5,14 @@ from commons_client import is_image_url
 from copy import deepcopy
 import json
 from math import isfinite
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from urllib.parse import urlsplit, parse_qs
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data" / "trip01_supplemental_destinations_2027.json"
+# Approximate research points used in the recorded queries, not station coordinates.
+JOURNEY_BASE_POINTS = {"colmar": (48.077, 7.358), "selestat": (48.259, 7.454),
+                       "strasbourg": (48.583, 7.745), "mulhouse": (47.750, 7.335)}
 
 
 def validate_supplemental_ticket(attraction: dict) -> None:
@@ -63,8 +66,15 @@ def validate_journey_observations(entry: dict) -> None:
                     or not query["time"][0].startswith(day.isoformat() + "T")
                     or any(len(query.get(k, [])) != 1 for k in ("fromPlace", "toPlace"))):
                 raise ValueError("Invalid directional itinerary evidence")
-            endpoints.append((query["fromPlace"][0], query["toPlace"][0]))
-        if endpoints[0] != endpoints[1][::-1]:
+            request_time = datetime.fromisoformat(query["time"][0].replace("Z", "+00:00"))
+            departure = datetime.combine(day, start.time(), tzinfo=timezone.utc)
+            if request_time.utcoffset() != timezone.utc.utcoffset(None) or departure < request_time:
+                raise ValueError("Departure predates directional query")
+            origin, target = (tuple(map(float, query[k][0].split(",")))
+                              for k in ("fromPlace", "toPlace"))
+            endpoints.append((origin, target))
+        expected = (JOURNEY_BASE_POINTS[row["base_id"]], (entry["lat"], entry["lon"]))
+        if endpoints[0] != expected or endpoints[1] != expected[::-1]:
             raise ValueError("Supplemental journey endpoints differ by direction")
 
 
@@ -79,6 +89,7 @@ def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
         raise ValueError("Supplemental trip candidate schema not supported")
     output = deepcopy(discovery)
     by_id = {item["id"]: item for item in output["destinations"]}
+    existing_attractions = {a["id"] for item in by_id.values() for a in item["attractions"]}
     for entry in payload["destinations"]:
         if entry["id"] in by_id or not entry["source_url"].startswith("https://"):
             raise ValueError("Supplemental destination duplicated or missing source")
@@ -94,8 +105,10 @@ def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
         attrs = entry.get("attractions", [])
         if not attrs or any(not a["source_url"].startswith("https://") for a in attrs):
             raise ValueError("Supplemental attraction missing source")
-        if len({a["id"] for a in attrs}) != len(attrs):
+        if (len({a["id"] for a in attrs}) != len(attrs)
+                or any(a["id"] in existing_attractions for a in attrs)):
             raise ValueError("Supplemental attraction IDs duplicated")
+        existing_attractions.update(a["id"] for a in attrs)
         for attr in attrs:
             validate_supplemental_ticket(attr)
         selected = [
