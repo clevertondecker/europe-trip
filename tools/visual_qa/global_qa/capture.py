@@ -324,6 +324,24 @@ def capture(browser,url,output,scenario,profile):
             expect(page.get_by_test_id("stAppViewContainer")).to_have_css("background-color","rgb(16, 24, 32)")
             if issues:
                 row["errors"].append("UX147 dark planning contrast: "+str(issues))
+        # The first dark run exposed unreadable native metrics, disclosure
+        # headers and primary actions even though navigation checks passed.
+        if theme=="dark" and scenario.id in {"simulations","simulations-custom","simulations-handoffs",
+                                              "quotes","quotes-private","quotes-linked"}:
+            prefixes=("Subtotal das despesas consideradas","Subtotal parcial · roteiro atual",
+                      "Estimativa de moradia do roteiro atual","Despesa conhecida da estadia",
+                      "Quanto reservar para a viagem?","Caixa recomendado indicativo",
+                      "Custos dos passeios","Faixa com hipóteses adicionais dos passeios",
+                      "Origem e condições da estimativa","Condições e composição da referência",
+                      "Revisar imóvel em Simulações","Imóveis sem preço",
+                      "Fonte e condições da cotação","Usar cotação no roteiro","Editar cotação")
+            issues=[item for item in row["contrast"]["issues"]
+                    if (item["scope"]=="main" and (item["text"].startswith(prefixes)
+                        or item["text"].startswith("R$ ")))
+                    or (item["scope"]=="sidebar" and item["text"]=="Orçamento")]
+            row["ux147_dark_financial_contrast"]={"issues":issues}
+            if issues:
+                row["errors"].append("UX147 dark financial contrast: "+str(issues))
         # Gate only the newly corrected gallery and shared scope caveat.
         # The legacy global audit remains diagnostic outside this scope.
         if theme=="dark" and scenario.id in {"compare-catalog","compare-suggestions","compare-dense-suggestions"}:
