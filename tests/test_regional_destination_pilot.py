@@ -317,18 +317,33 @@ render_data8_destination_preview("heidelberg", attraction_names={"heidelberg_cas
             self.assertIn(expected, captions)
 
     def test_comparison_projects_exact_base_samples_without_qualification(self):
+        from copy import deepcopy
         from ux503_destination_base_comparison_model import build_destination_matrix
         discovery = build_exploration_discovery()
-        result = build_destination_matrix(["strasbourg", "selestat", "mulhouse"], ["gengenbach"], discovery=discovery)
+        bases = ["strasbourg", "selestat", "mulhouse", "colmar"]
+        destination = next(d for d in discovery["destinations"] if d["id"] == "gengenbach")
+        result = build_destination_matrix(bases, ["gengenbach"], discovery=discovery)
         rows = {r["base_id"]: r for r in result["rows"]}
-        self.assertTrue(rows["strasbourg"]["journey_observations"])
-        self.assertTrue(all(o["base_id"] == "strasbourg" for o in rows["strasbourg"]["journey_observations"]))
-        self.assertTrue(rows["selestat"]["journey_observations"])
-        self.assertTrue(all(o["base_id"] == "selestat" for o in rows["selestat"]["journey_observations"]))
-        self.assertEqual([], rows["mulhouse"]["journey_observations"])
+        for base in bases:
+            expected = [o for o in destination["journey_observations"] if o["base_id"] == base]
+            self.assertEqual(expected, rows[base]["journey_observations"])
+            self.assertFalse(rows[base]["return_weekend_verified"])
         self.assertTrue(any(o["service_date"] == "2027-01-17" for o in rows["strasbourg"]["journey_observations"]))
         self.assertFalse(result["quality_ranking_available"])
-        self.assertFalse(rows["strasbourg"]["return_weekend_verified"])
+        # Exercise missing evidence with a controlled fixture rather than
+        # relying on a research gap that a future collection may fill.
+        fixture = deepcopy(discovery)
+        target = next(d for d in fixture["destinations"] if d["id"] == "gengenbach")
+        target["journey_observations"] = [o for o in target["journey_observations"]
+                                          if o["base_id"] != "mulhouse"]
+        missing = build_destination_matrix(bases, ["gengenbach"], discovery=fixture)
+        missing_rows = {r["base_id"]: r for r in missing["rows"]}
+        self.assertEqual([], missing_rows["mulhouse"]["journey_observations"])
+        for base in bases:
+            if base != "mulhouse":
+                self.assertEqual(rows[base], missing_rows[base])
+        self.assertFalse(missing["quality_ranking_available"])
+
 
     def test_seasonal_evidence_is_data_driven_and_rejects_bad_windows(self):
         from copy import deepcopy
