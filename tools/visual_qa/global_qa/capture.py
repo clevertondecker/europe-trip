@@ -4,6 +4,7 @@ import argparse
 import contextlib
 import json
 import os
+import re
 from pathlib import Path
 import socket
 import subprocess
@@ -67,7 +68,7 @@ def server(repo, output, theme, fixture, *, journey=False):
 def ux147_baseline(page, scenario, output, row):
     """Read-only browser diagnostics on synthetic fixtures, separate from normal tiles."""
     if scenario.id not in {"simulations", "simulations-custom", "simulations-handoffs",
-                           "quotes", "quotes-private", "quotes-linked", "destinations"}:
+                           "quotes", "quotes-private", "quotes-linked", "destinations", "destinations-review-agenda"}:
         return
     main = page.get_by_test_id("stMain")
     records = row["ux147_baseline"] = []
@@ -158,6 +159,29 @@ def ux147_baseline(page, scenario, output, row):
                 snapshot(key+"-expanded",header)
                 if not opened:
                     header.click()
+        if scenario.id=="simulations" and row["profile"] in {"desktop","dark"}:
+            # Exercise the actual native keyboard interaction. Accept either
+            # automatic or manual activation, but require a visible focus.
+            first=tabs.filter(has_text="Itália")
+            second=tabs.filter(has_text="Temporada europeia")
+            first.click()
+            settled(page)
+            first.press("ArrowRight")
+            settled(page)
+            if second.get_attribute("aria-selected")!="true":
+                expect(second).to_be_focused()
+                second.press("Enter")
+                settled(page)
+            expect(second).to_have_attribute("aria-selected","true")
+            second.focus()
+            page.keyboard.press("Shift")
+            focus=second.evaluate("""el=>({visible:el.matches(':focus-visible'),
+                outline:getComputedStyle(el).outlineStyle,
+                width:parseFloat(getComputedStyle(el).outlineWidth)})""")
+            if not focus["visible"] or focus["outline"]=="none" or focus["width"]<2:
+                raise AssertionError("UX147 selected tab keyboard focus is not visible: "+str(focus))
+            row["ux147_keyboard"]={"stage":"Temporada europeia","focus":focus}
+            snapshot("keyboard",second)
     elif scenario.id.startswith("quotes"):
         tab=main.get_by_role("tab").filter(visible=True).first
         expect(tab).to_be_visible()
@@ -226,6 +250,72 @@ def ux147_baseline(page, scenario, output, row):
                     }""")
                     if geometry["width"]>982 or abs(geometry["name"]-geometry["action"])>4 or abs(geometry["day"]-geometry["action"])>4:
                         raise AssertionError("UX147 review agenda geometry: "+str(geometry))
+        if scenario.id=="destinations-review-agenda":
+            # One exact date plus flexible visits, a stage longer than eight,
+            # search and editor cancellation; no save or plan mutation.
+            days=main.locator(".ux147-agenda-day")
+            expect(days.filter(has_text=re.compile(r"^\\d{2} [a-z]{3}$"))).to_have_count(1)
+            date_text=days.filter(has_text=re.compile(r"^\\d{2} [a-z]{3}$")).inner_text()
+            expect(days.filter(has_text="Flexível").first).to_be_visible()
+            lines='[class*="st-key-flow_review_line_"]'
+            long_stage=next(agenda.nth(i) for i in range(agenda.count())
+                            if agenda.nth(i).locator(lines).count()==8)
+            more=main.get_by_role("button",name=re.compile(r"^Mostrar mais \\d+ destinos$"))
+            expect(more).to_be_visible()
+            more.click()
+            settled(page)
+            names=long_stage.locator(".ux147-agenda-name").all_inner_texts()
+            if len(names)<=8 or len(set(names))!=len(names):
+                raise AssertionError("UX147 pagination did not reveal distinct destinations")
+            snapshot("long-agenda",long_stage.locator(lines).last)
+            search=main.get_by_role("textbox",name="Buscar destino nesta etapa")
+            expect(search).to_be_visible()
+            search.fill(names[-1])
+            search.press("Enter")
+            settled(page)
+            expect(long_stage.locator(lines)).to_have_count(1)
+            expect(long_stage.locator(".ux147-agenda-name")).to_have_text(names[-1])
+            details=long_stage.get_by_role("button",name="Detalhes",exact=True)
+            details.press("Enter")
+            edit=page.get_by_role("button",name="Editar passeio",exact=True).filter(visible=True)
+            expect(edit).to_be_visible()
+            edit.click()
+            settled(page)
+            cancel=main.get_by_role("button",name="Cancelar edição",exact=True)
+            expect(cancel).to_be_visible()
+            snapshot("editor-open",cancel)
+            cancel.click()
+            settled(page)
+            expect(cancel).to_have_count(0)
+            expect(long_stage.locator(".ux147-agenda-name")).to_have_text(names[-1])
+            search.fill("")
+            search.press("Enter")
+            settled(page)
+            expect(long_stage.locator(".ux147-agenda-name")).to_have_text(names)
+            expect(days.filter(has_text=re.compile(r"^\\d{2} [a-z]{3}$"))).to_have_text(date_text)
+            row["ux147_agenda_tasks"]={"exact_date":date_text,"expanded_count":len(names),
+                "search_result":names[-1],"editor_cancelled":True,"order_preserved":True}
+    # Effective CSS viewport at 200% of a 1440px desktop, plus the requested
+    # narrow mobile width. This is reflow evidence, not native browser zoom.
+    if scenario.id in {"simulations","quotes","destinations-review-agenda"} and row["profile"] in {"desktop","mobile"}:
+        original=page.viewport_size
+        width,height=(720,450) if row["profile"]=="desktop" else (360,original["height"])
+        page.set_viewport_size({"width":width,"height":height})
+        settled(page)
+        close_mobile_sidebar(page)
+        if scenario.id=="simulations":
+            target=main.locator(".st-key-ux140_stage_tabs").get_by_role("tab").filter(has_text="Temporada europeia")
+        elif scenario.id=="quotes":
+            target=main.locator(".st-key-ux147_quote_tabs").get_by_role("tab",name="Geral",exact=True)
+        else:
+            target=main.locator(".ux147-agenda-name").first
+        expect(target).to_be_visible()
+        overflow=main.evaluate("el=>({scroll:el.scrollWidth,client:el.clientWidth})")
+        if overflow["scroll"]>overflow["client"]+2:
+            raise AssertionError("UX147 horizontal page overflow at narrow viewport: "+str(overflow))
+        row["ux147_reflow"]={"width":width,"height":height,"main":overflow}
+        snapshot("reflow-"+str(width),target)
+        page.set_viewport_size(original)
     print("UX147 baseline",scenario.id,row["profile"],len(records),"captures",flush=True)
 
 
@@ -313,17 +403,19 @@ def capture(browser,url,output,scenario,profile):
         # UX147: dark planning must remain readable even when no agenda
         # rows exist. Gate the reported operational text and selected nav,
         # not unrelated historical global contrast findings.
-        if theme=="dark" and scenario.id in {"destinations","destinations-empty"}:
+        if scenario.id in {"destinations","destinations-empty","destinations-review-agenda"}:
             prefixes=("Meus destinos","Roteiro oficial ·","Escolha atrações e continue",
                       "Prefira incluir destinos da sua lista","Organizar não confirma reservas",
-                      "Revisar e salvar meu rascunho","Flexível","A organizar")
+                      "Revisar e salvar meu rascunho","Flexível","A organizar",
+                      "Exibindo ","Apenas nesta sessão","Retornos, reservas, moradia e custos")
             issues=[item for item in row["contrast"]["issues"]
                     if (item["scope"]=="main" and item["text"].startswith(prefixes))
                     or (item["scope"]=="sidebar" and item["text"]=="Planejar")]
-            row["ux147_dark_planning_contrast"]={"issues":issues}
-            expect(page.get_by_test_id("stAppViewContainer")).to_have_css("background-color","rgb(16, 24, 32)")
+            row["ux147_planning_contrast"]={"issues":issues,"theme":theme}
+            if theme=="dark":
+                expect(page.get_by_test_id("stAppViewContainer")).to_have_css("background-color","rgb(16, 24, 32)")
             if issues:
-                row["errors"].append("UX147 dark planning contrast: "+str(issues))
+                row["errors"].append("UX147 planning contrast: "+str(issues))
         # The first dark run exposed unreadable native metrics, disclosure
         # headers and primary actions even though navigation checks passed.
         if theme=="dark" and scenario.id in {"simulations","simulations-custom","simulations-handoffs",
@@ -334,7 +426,11 @@ def capture(browser,url,output,scenario,profile):
                       "Custos dos passeios","Faixa com hipóteses adicionais dos passeios",
                       "Origem e condições da estimativa","Condições e composição da referência",
                       "Revisar imóvel em Simulações","Imóveis sem preço",
-                      "Fonte e condições da cotação","Usar cotação no roteiro","Editar cotação")
+                      "Fonte e condições da cotação","Usar cotação no roteiro","Editar cotação",
+                      "Total simulado","Margem simulada","Reserva protegida","Uso do teto",
+                      "Viagem completa · estimativa","Não utilizar para lazer",
+                      "Reserva de emergência já incluída","Sem preços contratados",
+                      "Valor necessário estimado · inclui reserva","Econômico","Equilibrado","Mais ativo","Personalizado")
             issues=[item for item in row["contrast"]["issues"]
                     if (item["scope"]=="main" and (item["text"].startswith(prefixes)
                         or item["text"].startswith("R$ ")))
@@ -396,7 +492,7 @@ def capture(browser,url,output,scenario,profile):
         except Exception as exc:
             row["ux147_baseline_error"]=str(exc)
             row["warnings"].append("UX147 baseline incomplete: "+str(exc))
-            if scenario.id in {"simulations","simulations-custom","simulations-handoffs","quotes","destinations"}:
+            if scenario.id in {"simulations","simulations-custom","simulations-handoffs","quotes","destinations","destinations-review-agenda"}:
                 row["errors"].append("UX147 navigation or geometry regression: "+str(exc))
     except Exception as exc:
         row["errors"].append(str(exc))
