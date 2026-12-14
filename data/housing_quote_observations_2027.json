@@ -6125,6 +6125,191 @@
       "evidence_issues": [],
       "seasonal_surcharges": [],
       "price_source_caveat": "Taxa de plataforma, seguro, cobrança fracionária, vigência e preço efetivo para casal não cotados."
+    },
+    {
+      "base_id": "metz",
+      "platform": "flatio",
+      "checked_at": "2026-12-14",
+      "snapshot_age": "Página individual consultada em 14/12/2026",
+      "price_basis": "advertised_average_per_30_days",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 4,
+      "min_stay_months": null,
+      "min_stay_days": 5,
+      "max_stay_months": "unlimited",
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "refundable_deposit": null,
+      "cleaning_fee": null,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "location": {
+        "municipality": "Metz",
+        "country": "França",
+        "basis": "Município declarado na ficha individual e URL; endereço exato e aliases a confirmar."
+      },
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-14",
+      "seasonal_surcharges": [],
+      "price_source_caveat": "Preço médio por 30 dias, não mês civil ou total para casal/datas. Quadro anuncia caução zero, mas descrição exige bloqueio de EUR500 ou seguro contra danos; caução efetiva e taxa de serviço desconhecidas.",
+      "listing_id": "101411",
+      "name": "Chez Côme",
+      "source_url": "https://www.flatio.com/rent/apartment/101411-metz",
+      "source_locator": "L7–48, L65–94, L145–184: identidade, quarto, cozinha, banheiro, caução/seguro, preço médio, duração.",
+      "size_m2": 40,
+      "bedrooms": 1,
+      "advertised_monthly": 1415,
+      "evidence_issues": [
+        "conflicting_versions",
+        "couple_price_uncertain"
+      ],
+      "notes": "Terceiro andar, um quarto fechado, fibra anunciada sem medição, 10 min a pé até gare segundo descrição versus 15 min na FAQ (transporte). Supermercado 5 min segundo ficha. Índice recente exibia EUR1226/30 dias; página individual EUR1415, registrar o valor da ficha sem transferir o preço do índice. Detector de fumaça indicado indisponível: verificar antes de recomendar. Sem segundo posto comprovado.",
+      "price_terms": {
+        "scope": "couple_unconfirmed",
+        "couple_monthly": null,
+        "monthly_by_duration": []
+      }
+    },
+    {
+      "base_id": "metz",
+      "platform": "flatio",
+      "checked_at": "2026-12-14",
+      "snapshot_age": "Página individual consultada em 14/12/2026",
+      "price_basis": "advertised_average_per_30_days",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 4,
+      "min_stay_months": null,
+      "min_stay_days": 5,
+      "max_stay_months": "unlimited",
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "refundable_deposit": null,
+      "cleaning_fee": null,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "location": {
+        "municipality": "Metz",
+        "country": "França",
+        "basis": "Município declarado na ficha individual e URL; endereço exato e aliases a confirmar."
+      },
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-14",
+      "seasonal_surcharges": [],
+      "price_source_caveat": "Preço médio por 30 dias, não mês civil ou total para casal/datas. Quadro anuncia caução zero, mas descrição exige bloqueio de EUR500 ou seguro contra danos; caução efetiva e taxa de serviço desconhecidas.",
+      "listing_id": "101405",
+      "name": "Le Saint-Pierre",
+      "source_url": "https://www.flatio.com/rent/apartment/101405-metz",
+      "source_locator": "L7–48, L54–91, L120–159: identidade, layout divergente, internet, caução/seguro, preço e duração; L363–364 mesa indisponível.",
+      "size_m2": 69,
+      "bedrooms": 1,
+      "advertised_monthly": 1740,
+      "evidence_issues": [
+        "layout_ambiguous",
+        "conflicting_versions",
+        "couple_price_uncertain"
+      ],
+      "notes": "Ficha informa um quarto e seção de cômodos lista um, descrição menciona dois; conservar divergência. Internet 300/200 Mbps anunciada; mesa de escritório indicada indisponível. Estação 5 min a pé segundo descrição; FAQ 4 min por transporte. Não comprova dois postos.",
+      "remote_work_signal": {
+        "download_mbps": 300,
+        "upload_mbps": 200,
+        "workspace_advertised": false
+      },
+      "price_terms": {
+        "scope": "couple_unconfirmed",
+        "couple_monthly": null,
+        "monthly_by_duration": []
+      }
+    },
+    {
+      "base_id": "metz",
+      "platform": "flatio",
+      "checked_at": "2026-12-14",
+      "snapshot_age": "Página individual consultada em 14/12/2026",
+      "price_basis": "advertised_average_per_30_days",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 4,
+      "min_stay_months": null,
+      "min_stay_days": 5,
+      "max_stay_months": "unlimited",
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "refundable_deposit": null,
+      "cleaning_fee": null,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "location": {
+        "municipality": "Metz",
+        "country": "França",
+        "basis": "Município declarado na ficha individual e URL; endereço exato e aliases a confirmar."
+      },
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-14",
+      "seasonal_surcharges": [],
+      "price_source_caveat": "Preço médio por 30 dias, não mês civil ou total para casal/datas. Quadro anuncia caução zero, mas descrição exige bloqueio de EUR500 ou seguro contra danos; caução efetiva e taxa de serviço desconhecidas.",
+      "listing_id": "101430",
+      "name": "Casa Pestana",
+      "source_url": "https://www.flatio.com/rent/apartment/101430-metz",
+      "source_locator": "L8–50, L67–99, L152–191: unidade, dois quartos, cozinha/banheiro, caução/seguro, preço e duração; L398 mesa indisponível.",
+      "size_m2": 59,
+      "bedrooms": 2,
+      "advertised_monthly": 2417,
+      "evidence_issues": [
+        "conflicting_versions",
+        "couple_price_uncertain"
+      ],
+      "notes": "Dois quartos não passantes, cozinha, banheiro, capacidade quatro. Wi-Fi anunciado sem velocidade medida; mesa de escritório indisponível. Gare 20 min a pé segundo descrição; FAQ 10 min por transporte. Supermercado 2 min segundo ficha. Detector de fumaça indicado indisponível: verificar antes de recomendar.",
+      "remote_work_signal": {
+        "download_mbps": null,
+        "upload_mbps": null,
+        "workspace_advertised": false
+      },
+      "price_terms": {
+        "scope": "couple_unconfirmed",
+        "couple_monthly": null,
+        "monthly_by_duration": []
+      }
     }
   ]
 }

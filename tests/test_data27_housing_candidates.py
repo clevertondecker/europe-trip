@@ -221,6 +221,21 @@ class HousingCandidateTests(unittest.TestCase):
         self.assertFalse(any(r["listing_id"] in ("46007", "41676", "25726")
                              for r in data["monthly_offers"]))
 
+    def test_fin14_flatio_30_day_references_keep_conflicts_and_remain_preliminary(self):
+        rows = {r["listing_id"]: r for r in load_housing_observations()["monthly_offers"]
+                if r["platform"] == "flatio" and r["base_id"] == "metz"}
+        for ident, price in (("101411", 1415), ("101405", 1740), ("101430", 2417)):
+            with self.subTest(ident=ident):
+                row = rows[ident]
+                self.assertEqual(row["price_basis"], "advertised_average_per_30_days")
+                self.assertEqual(row["advertised_monthly"], price)
+                self.assertEqual(row["min_stay_days"], 5)
+                self.assertIsNone(row["refundable_deposit"])
+                self.assertIsNone(row["available_on_dates"])
+                self.assertIsNone(row["mandatory_fees_complete"])
+                self.assertFalse(housing._qualified_monthly_offer(row))
+        self.assertIn("layout_ambiguous", rows["101405"]["evidence_issues"])
+
     def test_fin14_monthly_rechecks_and_scope(self):
         rows = {r["listing_id"]: r for r in load_housing_observations()["monthly_offers"]}
         for ident, amount, internet in (("41358", 845, False), ("41511", 620, None),
