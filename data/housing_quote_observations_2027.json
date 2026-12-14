@@ -1185,6 +1185,45 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "selestat:airbnb-1657968089986699402",
+      "base_id": "selestat",
+      "name": "Appartement moderne et climatisé",
+      "source_url": "https://www.airbnb.fr/rooms/1657968089986699402",
+      "checked_at": "2026-12-13",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro em Sélestat, dois quartos, banheiro privado, cozinha, ar-condicionado, lavadora/secadora e espaço de trabalho anunciado. Consulta Airbnb 23/09–22/10/2027, casal, EUR 1499,62 no detalhamento das 29 noites; display mensal arredondado EUR 1500. Taxas/limpeza/serviço não discriminados além do tributo exibido; não comprova total obrigatório integral, disponibilidade futura ou contrato. Distância até a gare não publicada.",
+      "advertised_internet": "Wi-Fi e espaço de trabalho anunciados; velocidade, capacidade para dois postos e ergonomia não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1499.62,
+          "source_url": "https://www.airbnb.fr/rooms/1657968089986699402?adults=2&check_in=2027-09-23&check_out=2027-10-22",
+          "components": {
+            "base": 2508,
+            "long_discount": -1040.85,
+            "platform_discount": -45.48,
+            "tax": 77.95
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
     }
   ],
   "market_indicators": [

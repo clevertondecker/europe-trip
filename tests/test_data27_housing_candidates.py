@@ -58,6 +58,9 @@ FIN13_IDS = {"metz:edgarez-vous", "metz:petit-clement", "colmar:alsalori",
              "strasbourg:mc-33933"}
 
 
+FIN14_IDS = {"selestat:airbnb-1657968089986699402"}
+
+
 class HousingCandidateTests(unittest.TestCase):
     def test_fin08_monthly_references_are_not_couple_quotes(self):
         data = load_housing_observations()
@@ -94,7 +97,12 @@ class HousingCandidateTests(unittest.TestCase):
                             and c["availability"] is None and c["verified_internet"] is None
                             and c["deposit"] is None and not c.get("planning_observations")
                             for c in fin13))
-        historical = [c for c in data["candidates"] if c["id"] not in DATA55_IDS | FIN07B_IDS | FIN08_IDS | FIN11B_IDS | FIN13_IDS]
+        fin14 = [c for c in data["candidates"] if c["id"] in FIN14_IDS]
+        self.assertEqual({c["id"] for c in fin14}, FIN14_IDS)
+        self.assertTrue(all(c["status"] == "preliminary" and c["quote_total"] is None
+                            and c["availability"] is None and c["verified_internet"] is None
+                            and c["deposit"] is None for c in fin14))
+        historical = [c for c in data["candidates"] if c["id"] not in DATA55_IDS | FIN07B_IDS | FIN08_IDS | FIN11B_IDS | FIN13_IDS | FIN14_IDS]
         self.assertEqual({c["id"] for c in added}, FIN07B_IDS)
         self.assertTrue(all(c["status"] == "preliminary" and c["quote_total"] is None
                             and c["availability"] is None for c in added))
@@ -103,9 +111,9 @@ class HousingCandidateTests(unittest.TestCase):
         baseline = project_housing_candidates({**data, "candidates": historical})
         self.assertEqual(len(baseline["by_base"]), 5)
         self.assertTrue(all(len(rows) == 3 for rows in baseline["by_base"].values()))
-        self.assertEqual(result["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS))
+        self.assertEqual(result["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS) + len(FIN14_IDS))
         self.assertEqual(len(result["by_base"]["selestat"]), 4 + sum(
-            c["base_id"] == "selestat" for c in fin08 + fin11b + fin13))
+            c["base_id"] == "selestat" for c in fin08 + fin11b + fin13 + fin14))
         self.assertEqual(len(result["by_base"]["saverne"]), 5 + sum(
             c["base_id"] == "saverne" for c in fin08))
         self.assertTrue(all(c["status"] == "preliminary" for c in new))
@@ -119,6 +127,20 @@ class HousingCandidateTests(unittest.TestCase):
         self.assertEqual(documented_housing_counts(rows)["with_documented_quotes"], 0)
         self.assertTrue(all(r["remote_work"]["residential_internet_2027"] is None for r in rows))
         self.assertEqual(sum(c["status"] == "preliminary" for c in historical), 1)
+
+    def test_fin14_dated_price_is_reconciled_and_not_external_municipality(self):
+        from decimal import Decimal
+        data = load_housing_observations()
+        row = next(r for r in data["candidates"] if r["id"] in FIN14_IDS)
+        self.assertEqual(row["base_id"], "selestat")
+        obs, = row["planning_observations"]
+        self.assertEqual((obs["checkin"], obs["checkout"], obs["travelers"], obs["currency"]),
+                         ("2027-09-23", "2027-10-22", 2, "EUR"))
+        self.assertEqual(sum(Decimal(str(v)) for v in obs["components"].values()), Decimal("1499.62"))
+        self.assertEqual(obs["unit"], "displayed_monthly")
+        self.assertIsNone(row["quote_total"])
+        self.assertFalse(any("50968714" in r["source_url"] or "1547159966296327884" in r["source_url"]
+                             for r in data["candidates"]))
 
     def test_cannot_promote_candidates_to_confirmations(self):
         data = load_housing_observations()
@@ -162,6 +184,6 @@ class HousingCandidateTests(unittest.TestCase):
             view = build_living_view(housing_observations=data)
             self.assertEqual(validate.call_count, 1)
         self.assertEqual(data, original)
-        self.assertEqual(result["candidates"]["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS))
+        self.assertEqual(result["candidates"]["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS) + len(FIN14_IDS))
         self.assertTrue(all(r["housing_candidate_window"] == data["hypothetical_window"]
                             for r in scope_rows(view)))
