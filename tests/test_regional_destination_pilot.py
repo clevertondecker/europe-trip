@@ -289,6 +289,20 @@ class RegionalDestinationPilotTest(unittest.TestCase):
             self.assertEqual(baseline[field], replay[field], field)
         self.assertEqual(snapshot, original)
 
+    def test_regional_preview_exposes_duration_price_and_seasonality(self):
+        from streamlit.testing.v1 import AppTest
+        script = """
+from data8_tourism_ui import render_data8_destination_preview
+render_data8_destination_preview("grindelwald", attraction_names={"grindelwald_first_cliff": "Grindelwald-First e Cliff Walk"})
+render_data8_destination_preview("heidelberg", attraction_names={"heidelberg_castle": "Castelo de Heidelberg"})
+"""
+        app = AppTest.from_string(script, default_timeout=120).run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        captions = "\n".join(c.value for c in app.caption)
+        for expected in ("Duração editorial: 150 min", "CHF 80/adulto", "Sazonalidade:",
+                         "Ingresso: EUR 12/adulto", "Última milha e disponibilidade em 2027 a confirmar"):
+            self.assertIn(expected, captions)
+
 
 if __name__ == "__main__":
     unittest.main()
