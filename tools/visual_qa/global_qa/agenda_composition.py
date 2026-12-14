@@ -59,6 +59,18 @@ def measure(page):
         };
         const agenda = [...main.querySelectorAll('[class*="st-key-flow_review_agenda_"]')];
         return {main:box(main), agendas:agenda.map(a=>{
+            const chain=(el,stop)=>{
+                const result=[];
+                for(let p=el;p && p!==stop;p=p.parentElement){
+                    const c=getComputedStyle(p),r=p.getBoundingClientRect();
+                    result.push({tag:p.tagName,testid:p.dataset.testid||"",className:p.className,
+                        y:r.y,h:r.height,display:c.display,marginTop:c.marginTop,
+                        marginBottom:c.marginBottom,height:c.height,minHeight:c.minHeight,
+                        flexShrink:c.flexShrink,flexBasis:c.flexBasis,paddingBottom:c.paddingBottom,
+                        overflow:c.overflow,position:c.position});
+                }
+                return result;
+            };
             const rows=[...a.querySelectorAll('[class*="st-key-flow_review_line_"]')].map(r=>{
                 const controls=[...r.querySelectorAll('[class*="st-key-flow_review_actions_"] button')]
                     .filter(e=>e.getClientRects().length && !e.closest('[data-testid="stPopoverBody"]'));
@@ -66,7 +78,10 @@ def measure(page):
                 return {line:box(r),day:box(r.querySelector('.ux147-agenda-day')),
                     name:box(r.querySelector('.ux147-agenda-name')),
                     dateAction:box(controls[0]),details:box(controls[1]),
-                    experiences:box(r.querySelector('[class*="st-key-flow_review_experiences_"]'))};
+                    experiences:box(r.querySelector('[class*="st-key-flow_review_experiences_"]')),
+                    experienceText:box(r.querySelector('[class*="st-key-flow_review_experiences_"] [data-testid="stMarkdownContainer"] p')),
+                    nameAncestors:chain(r.querySelector('.ux147-agenda-name'),r),
+                    experienceAncestors:chain(r.querySelector('[class*="st-key-flow_review_experiences_"] [data-testid="stMarkdownContainer"] p'),r)};
             });
             const spread=k=>Math.max(...rows.map(r=>r[k].x))-Math.min(...rows.map(r=>r[k].x));
             return {agenda:box(a),wrapper:box(a.parentElement),
