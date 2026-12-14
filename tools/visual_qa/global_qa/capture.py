@@ -74,7 +74,7 @@ def ux147_baseline(page, scenario, output, row):
     selectors = ('[role="tab"], [data-testid="stCaptionContainer"] p, '
                  'details.ux141-expense > summary, details.ux142-expense > summary, '
                  '[class*="st-key-flow_review_line_"], [class*="st-key-flow_review_actions_"] button, '
-                 '[class*="st-key-flow_review_name_"] p, [class*="st-key-flow_review_experiences_"] p, '
+                 '.ux147-agenda-name, .ux147-agenda-day, [class*="st-key-flow_review_experiences_"] p, '
                  '.st-key-ux137f_quote_detail, .st-key-ux137f_quote_list')
     def snapshot(label, target):
         # Reruns can replace the target between layout and scroll. Re-resolve
@@ -163,10 +163,25 @@ def ux147_baseline(page, scenario, output, row):
         expect(tab).to_be_visible()
         snapshot("tabs",tab)
         if scenario.id=="quotes":
+            quote_tabs=main.locator(".st-key-ux147_quote_tabs").get_by_role("tablist").filter(
+                has=page.get_by_role("tab",name="Moradia · referências",exact=True))
+            expect(quote_tabs).to_have_count(1)
+            expect(quote_tabs.get_by_role("tab",name="Geral",exact=True)).to_be_visible()
+            active=quote_tabs.get_by_role("tab",name="Moradia · referências",exact=True)
+            expect(active).to_have_css("background-color","rgb(21, 60, 83)")
             detail=main.locator(".st-key-ux137f_quote_detail")
             if detail.count() and detail.is_visible():
                 snapshot("housing-detail",detail)
             general=main.locator(".st-key-fin06c3_quote_context").get_by_role("checkbox")
+            # Geral is a top-level quote context, with references still opt-in.
+            # Before enabling it, verify no nested general-research tabs exist.
+            expect(main.get_by_role("tab",name="Passagens",exact=True)).to_have_count(0)
+            general_tab=quote_tabs.get_by_role("tab",name="Geral",exact=True)
+            general_tab.click()
+            settled(page)
+            expect(general_tab).to_have_attribute("aria-selected","true")
+            expect(general).to_be_visible()
+            expect(general).not_to_be_checked()
             if general.count():
                 snapshot("general-entry",general)
                 # Use the actual native label, as in the simulation toggle.
@@ -182,6 +197,14 @@ def ux147_baseline(page, scenario, output, row):
                         settled(page)
                     expect(tab).to_have_attribute("aria-selected","true")
                     snapshot("general-"+key,tab)
+                # Switch away and back: guard and nested controls remain mounted.
+                active.click()
+                settled(page)
+                expect(detail).to_be_visible()
+                general_tab.click()
+                settled(page)
+                expect(general).to_be_checked()
+                expect(main.get_by_role("tab",name="Passagens",exact=True)).to_be_visible()
     else:
         agenda=main.locator('[class*="st-key-flow_review_agenda_"]').filter(visible=True)
         expect(agenda.first).to_be_visible()
@@ -189,6 +212,20 @@ def ux147_baseline(page, scenario, output, row):
             line=agenda.nth(index).locator('[class*="st-key-flow_review_line_"]').first
             if line.count():
                 snapshot("agenda-"+str(index),line)
+                name=line.locator(".ux147-agenda-name")
+                day=line.locator(".ux147-agenda-day")
+                expect(name).to_be_visible()
+                expect(day).to_be_visible()
+                if page.viewport_size["width"]>=850:
+                    geometry=line.evaluate("""el=>{
+                        const rect=s=>el.querySelector(s).getBoundingClientRect();
+                        const n=rect('.ux147-agenda-name'),d=rect('.ux147-agenda-day');
+                        const b=rect('[class*="st-key-flow_review_actions_"] button');
+                        return {width:el.getBoundingClientRect().width,
+                            name:n.y+n.height/2,day:d.y+d.height/2,action:b.y+b.height/2};
+                    }""")
+                    if geometry["width"]>982 or abs(geometry["name"]-geometry["action"])>4 or abs(geometry["day"]-geometry["action"])>4:
+                        raise AssertionError("UX147 review agenda geometry: "+str(geometry))
     print("UX147 baseline",scenario.id,row["profile"],len(records),"captures",flush=True)
 
 
@@ -327,8 +364,8 @@ def capture(browser,url,output,scenario,profile):
         except Exception as exc:
             row["ux147_baseline_error"]=str(exc)
             row["warnings"].append("UX147 baseline incomplete: "+str(exc))
-            if scenario.id in {"simulations","simulations-custom","simulations-handoffs"}:
-                row["errors"].append("UX147 stage navigation regression: "+str(exc))
+            if scenario.id in {"simulations","simulations-custom","simulations-handoffs","quotes","destinations"}:
+                row["errors"].append("UX147 navigation or geometry regression: "+str(exc))
     except Exception as exc:
         row["errors"].append(str(exc))
         row["failure_traceback"]=traceback.format_exc()
