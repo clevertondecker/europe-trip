@@ -298,11 +298,16 @@ def _group_details(item, report):
     return "".join(parts)
 
 
-def render_stage_distribution(projection, report, keys, *, custom):
+def render_stage_distribution(projection, report, keys, *, custom, show_context=True):
     title = ("Para onde vai o dinheiro na temporada europeia?" if keys == STAY_KEYS
              else "Distribuição das despesas compartilhadas")
     st.markdown("##### "+title)
-    st.caption("Valores considerados na alternativa financeira" if custom else "Valores considerados no roteiro salvo")
+    if show_context:
+        st.caption("Valores considerados na alternativa financeira" if custom else "Valores considerados no roteiro salvo")
+    elif custom:
+        # The two stage totals above refer to different ledgers; the bars
+        # below represent the alternative, not the saved itinerary.
+        st.caption("Distribuição da alternativa financeira")
     try:
         distribution = stage_distribution(projection, report or {}, keys)
     except ValueError:
