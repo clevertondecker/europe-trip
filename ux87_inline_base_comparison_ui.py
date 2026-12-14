@@ -136,6 +136,34 @@ def _render_choice_context(projection:dict)->None:
                "Compare apenas trajetos equivalentes e verifique as fontes.")
 
 
+# Documentary corridor fares from the regional research report, 14/12/2026.
+# Never selected as quotes or passed to the ledger.
+def _regional_fare_references(destination_id, base_ids):
+    rows = []
+    if destination_id in ("eguisheim", "kaysersberg"):
+        rows.extend([
+            ("Fluo Haut-Rhin · €16/casal em quatro bilhetes",
+             "Ônibus regular, duas direções separadas por mais de 4h. Não duplicar trecho coberto por TER; não inclui TRACE ou Kut’zig.",
+             "https://www.fluo.grandest.fr/tarifs/?_sft_frequences=occasionnel&_sft_profils=grand-public&_sft_reseaux=68-haut-rhin"),
+            ("Kut’zig · €64/casal/dia",
+             "Passe compartilhado no circuito de Colmar, incluindo Eguisheim, Kaysersberg e Riquewihr; temporada observada 03/04–11/10/2026. Não cobrar por vila; 2027 não confirmado.",
+             "https://kutzig.fr/en/produit/ticket/"),
+        ])
+    if destination_id == "gengenbach" and "strasbourg" in base_ids:
+        rows.append(("Europass Family 24h · €16,60/casal desde Strasbourg",
+                     "TGO e Strasbourg Eurométropole; confirmar cobertura de todas as pernas. Não inclui ICE/FlixTrain nem acesso desde outras bases.",
+                     "https://www.ortenaulinie.de/startseite/fahrkarten/europass.html"))
+    if destination_id in ("triberg", "titisee", "heidelberg"):
+        rows.append(("Baden-Württemberg-Ticket · €37/casal",
+                     "Referência para trecho regional alemão; exclui ICE/TGV/FlixTrain e não confirma acesso desde a França.",
+                     "https://www.bahn.de/angebot/regio/laender-tickets/baden-wuerttemberg-ticket"))
+    if destination_id in ("thun", "rhine_falls", "grindelwald"):
+        rows.append(("SBB Saver Day Pass · desde CHF104/casal",
+                     "Oferta mínima sujeita a cotas, sem Half Fare. Confirmar rede GA; não inclui trecho francês ou First por inferência.",
+                     "https://www.sbb.ch/en/offers/saver-day-pass"))
+    return rows
+
+
 def _render_multimodal_comparison(projection):
     """Exploratory samples only; never modify REC10 cells or coverage."""
     from trip01_supplemental_discovery import journey_observation_metrics
@@ -190,6 +218,13 @@ def _render_multimodal_comparison(projection):
                 st.caption(f'{format_minutes(m["travel_minutes"])} em transporte · '
                            f'{format_minutes(m["visit_window_minutes"])} no destino (janela bruta)')
             st.caption("Barras na mesma escala. Amostras de outras datas, método e fontes nos detalhes.")
+            fares = _regional_fare_references(destination["id"], projection["base_ids"])
+            if fares:
+                st.caption("Referências tarifárias de 14/12/2026 · não são cotação integral nem valores garantidos de 2027.")
+                for label, conditions, url in fares:
+                    st.markdown(f"[{label}]({url})")
+                    st.caption(conditions)
+
 
 
 def render_inline_comparison(interests, scope, selected, *, discovery, research,recommendation=None):
