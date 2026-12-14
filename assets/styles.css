@@ -1452,20 +1452,19 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .st-key-ux137f_result .st-key-ux137f_delta [data-testid="stColumn"]{flex:1 1 100%!important;}
 }
 
-/* UX147: readable financial captions and compact decision surface; no global override.
+/* UX147: readable financial captions and local heading spacing; no global override.
    Native caption opacity is on the wrapper, not the p in the DOM. */
 :is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"],
 :is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"] :is(p,span,strong,em){
   color:#405966!important;opacity:1!important;
 }
 :is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"] p{
-  font-size:.875rem;line-height:1.4;margin-block:0;
+  font-size:.875rem;line-height:1.4;
 }
 :is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"] a{
   color:#195C7A!important;opacity:1!important;text-decoration:underline;
 }
-.st-key-ux137f_result [data-testid="stVerticalBlock"]{gap:.55rem;}
-.st-key-ux137f_result [data-testid="stHorizontalBlock"]{gap:.75rem;}
+/* Retain native vertical spacing: shrinking nested blocks caused captions to overlap. */
 .st-key-ux137f_result :is(h3,h4,h5){padding-block:.35rem;}
 .st-key-ux137f_controls :is(.ux141-expense,.ux142-expense)>summary:focus-visible{
   outline:2px solid var(--ui-focus);outline-offset:2px;border-radius:4px;
