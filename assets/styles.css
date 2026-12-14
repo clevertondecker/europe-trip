@@ -1735,8 +1735,23 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 .st-key-ux147_quotes a{color:#195C7A!important;opacity:1!important;}
 .st-key-ux147_quotes .ux137f-quote-card small{font-size:.825rem;line-height:1.4;}
 .st-key-ux147_quotes .ux137f-quote-values{gap:.25rem;}
+/* Constrain the actual tab shell and panel, not the page's overflow. Data
+   grids retain their own horizontal scrolling; long documentary text wraps. */
+.st-key-ux147_quotes :is([data-testid="stTabs"],[role="tabpanel"],[role="tablist"],[data-testid="stLayoutWrapper"],[data-testid="stColumn"],[data-testid="stDataFrame"]){
+  min-width:0!important;max-width:100%;
+}
+.st-key-ux147_quotes [role="tablist"]{overflow-x:auto;}
+.st-key-ux147_quotes :is([data-testid="stMarkdownContainer"],[data-testid="stText"],[data-testid="stCaptionContainer"]){overflow-wrap:anywhere;white-space:normal;}
+@media(max-width:850px){
+  .st-key-ux147_quote_navigation > [data-testid="stLayoutWrapper"]{min-width:0;max-width:100%;}
+}
+
 /* The review metadata is operational text, not disabled controls. */
 @media(prefers-color-scheme:light){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux147_destinations_surface) [data-testid="stMain"] [data-testid="stCaptionContainer"],
+  [data-testid="stAppViewContainer"]:has(.st-key-ux147_destinations_surface) [data-testid="stMain"] [data-testid="stCaptionContainer"] :is(p,span,strong,em),
+  [data-testid="stAppViewContainer"]:has(.st-key-ux147_destinations_surface) [data-testid="stMain"] .journey-header :is(.journey-header__save,.ui-page-header__description),
+  [data-testid="stAppViewContainer"]:has(.st-key-ux147_destinations_surface) [data-testid="stMain"] .ui-next-action--compact p{color:#405966!important;opacity:1!important;}
   .st-key-ux147_destinations_surface [data-testid="stCaptionContainer"],
   .st-key-ux147_destinations_surface [data-testid="stCaptionContainer"] :is(p,span,strong,em){
     color:#405966!important;opacity:1!important;
@@ -1796,11 +1811,11 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   }
   [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stSegmentedControl"] button :is(p,span){color:inherit!important;}
   /* Historical simulation cards have their own hard-coded light palette. */
-  .st-key-ux137f_decision .page-stat{
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_decision) [data-testid="stMain"] .page-stat{
     background:#202c36;border-color:#43535f;
   }
-  .st-key-ux137f_decision .page-stat :is(.page-stat__label,.page-stat__hint){color:#c9d9e2;}
-  .st-key-ux137f_decision .page-stat .page-stat__value{color:#e6edf3;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_decision) [data-testid="stMain"] .page-stat :is(.page-stat__label,.page-stat__hint){color:#c9d9e2;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_decision) [data-testid="stMain"] .page-stat .page-stat__value{color:#e6edf3;}
   /* Streamlit's actual segmented widget may be stButtonGroup rather than
      the legacy stSegmentedControl. Keep its state and native behavior. */
   .st-key-unified_style :is([data-testid="stButtonGroup"],[data-testid="stSegmentedControl"]) button{
