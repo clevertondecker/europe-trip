@@ -115,6 +115,16 @@ jobs:
                           assert min(row["dateAction"]["h"],row["details"]["h"])>=44,"Mobile action target too short"
               main=head[phase]["main"]
               assert main["scrollWidth"]<=main["clientWidth"]+2,"Page has horizontal overflow"
+          for proof in (base,head):
+              assert proof["tasks"]["editor_cancelled"] and proof["tasks"]["order_preserved"]
+              for before,after in zip(proof["expanded"]["agendas"],proof["after_editor"]["agendas"],strict=True):
+                  assert semantic(before)==semantic(after),"Search/editor cancellation changed agenda content"
+          assert head["contrast"]["measured"]>0,"Missing agenda contrast evidence"
+          old_issues={(i["text"],i["required"]) for i in base["contrast"]["issues"]}
+          new_issues={(i["text"],i["required"]) for i in head["contrast"]["issues"]}
+          assert new_issues<=old_issues,("New contrast issues",new_issues-old_issues)
+          assert head["focus"]["focused"] and head["focus"]["focusVisible"],"Missing visible keyboard focus state"
+          print("Agenda contrast:",head["contrast"],"Focus:",head["focus"])
           PY
       - name: Preserve paired agenda evidence
         if: always()
