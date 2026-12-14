@@ -288,6 +288,30 @@
           "notes": "Amostra de dezembro; verificar serviço, última milha, operação e preço.",
           "qualified": false,
           "valid_for_2027": false
+        },
+        {
+          "base_id": "strasbourg",
+          "service_date": "2027-01-17",
+          "checked_at": "2026-12-14",
+          "selection": "shortest_returned_same_day",
+          "outbound": {
+            "start_utc": "09:41",
+            "end_utc": "10:55",
+            "duration_min": 74,
+            "transfers": 2,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=48.583%2C7.745&toPlace=48.405%2C8.015&time=2027-01-17T07%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "inbound": {
+            "start_utc": "19:46",
+            "end_utc": "20:46",
+            "duration_min": 60,
+            "transfers": 3,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=48.405%2C8.015&toPlace=48.583%2C7.745&time=2027-01-17T16%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "corridor": "A → TER 87423 → RS1 / RE2 → TER 87462 → E → D",
+          "notes": "Domingo fora de Natal; corredor regional, cobertura tarifária de cada perna e retorno de outono a confirmar.",
+          "qualified": false,
+          "valid_for_2027": false
         }
       ]
     },
@@ -615,6 +639,30 @@
           "notes": "Amostra de dezembro; verificar serviço, última milha, operação e preço.",
           "qualified": false,
           "valid_for_2027": false
+        },
+        {
+          "base_id": "strasbourg",
+          "service_date": "2027-01-17",
+          "checked_at": "2026-12-14",
+          "selection": "shortest_returned_same_day",
+          "outbound": {
+            "start_utc": "08:12",
+            "end_utc": "09:58",
+            "duration_min": 106,
+            "transfers": 3,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=48.583%2C7.745&toPlace=48.130%2C8.233&time=2027-01-17T07%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "inbound": {
+            "start_utc": "17:56",
+            "end_utc": "19:47",
+            "duration_min": 111,
+            "transfers": 2,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=48.130%2C8.233&toPlace=48.583%2C7.745&time=2027-01-17T16%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "corridor": "A → TER 87417 → RE2 → 550 / 550 → RE2 → RS4",
+          "notes": "Domingo fora de Natal; Marktplatz, não entrada das cachoeiras. Tarifa inter-redes e última milha pendentes.",
+          "qualified": false,
+          "valid_for_2027": false
         }
       ]
     },
@@ -884,6 +932,30 @@
           "notes": "Amostra de dezembro; verificar serviço, última milha, operação e preço.",
           "qualified": false,
           "valid_for_2027": false
+        },
+        {
+          "base_id": "mulhouse",
+          "service_date": "2027-01-17",
+          "checked_at": "2026-12-14",
+          "selection": "shortest_returned_same_day",
+          "outbound": {
+            "start_utc": "07:31",
+            "end_utc": "10:03",
+            "duration_min": 152,
+            "transfers": 2,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=47.750%2C7.335&toPlace=46.759%2C7.630&time=2027-01-17T07%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "inbound": {
+            "start_utc": "16:59",
+            "end_utc": "19:27",
+            "duration_min": 148,
+            "transfers": 4,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=46.759%2C7.630&toPlace=47.750%2C7.335&time=2027-01-17T16%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "corridor": "tram 2 → TER 96209 → IC61 / bus 21 → EC → IC6 → TER 96248 → tram 3",
+          "notes": "Domingo fora de Natal; horário de castelo, última milha e tarifa SBB/TER pendentes.",
+          "qualified": false,
+          "valid_for_2027": false
         }
       ]
     },
@@ -1135,6 +1207,30 @@
           },
           "corridor": "TRACE D → TER Basel → IC61 → R61 / R61 → IC81 → IC6 → TER Colmar → TRACE N",
           "notes": "Amostra de dezembro; verificar serviço, última milha, operação e preço.",
+          "qualified": false,
+          "valid_for_2027": false
+        },
+        {
+          "base_id": "mulhouse",
+          "service_date": "2027-01-17",
+          "checked_at": "2026-12-14",
+          "selection": "shortest_returned_same_day",
+          "outbound": {
+            "start_utc": "07:31",
+            "end_utc": "11:20",
+            "duration_min": 229,
+            "transfers": 3,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=47.750%2C7.335&toPlace=46.624%2C8.041&time=2027-01-17T07%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "inbound": {
+            "start_utc": "16:07",
+            "end_utc": "20:03",
+            "duration_min": 236,
+            "transfers": 4,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=46.624%2C8.041&toPlace=47.750%2C7.335&time=2027-01-17T16%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "corridor": "tram 2 → TER 96209 → IC61 → R61 / R61 → IC81 → IC6 → TER 96242 → tram 2",
+          "notes": "Domingo fora de Natal; centro, não First. Janela bruta insuficiente para presumir passeio alpino completo.",
           "qualified": false,
           "valid_for_2027": false
         }

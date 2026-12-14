@@ -35,15 +35,32 @@ def validate_supplemental_ticket(attraction: dict) -> None:
         raise ValueError("Supplemental admission requires observation date")
 
 
+def journey_observation_metrics(row: dict) -> dict:
+    """Arithmetic on a paired sample; the gap is not attraction opening time."""
+    outbound, inbound = row["outbound"], row["inbound"]
+    arrival = datetime.strptime(outbound["end_utc"], "%H:%M")
+    departure = datetime.strptime(inbound["start_utc"], "%H:%M")
+    return {
+        "travel_minutes": outbound["duration_min"] + inbound["duration_min"],
+        "visit_window_minutes": int((departure - arrival).total_seconds() / 60),
+        "transfers": outbound["transfers"] + inbound["transfers"],
+    }
+
+
 def validate_journey_observations(entry: dict) -> None:
-    """Dated point-to-point samples, never eligible timetable or fare claims."""
+    """Dated point-to-point samples, never eligible timetable or fare claims.
+
+    valid_for_2027 denotes the planned autumn season, not the sample's year.
+    Pre-season 2027 observations remain documentary, just like 2026 samples.
+    """
     seen = set()
     for row in entry.get("journey_observations", []):
         day = date.fromisoformat(row["service_date"])
         checked = date.fromisoformat(row["checked_at"])
         key = row["base_id"], day, row["selection"]
         if (key in seen or row["base_id"] not in {"colmar", "selestat", "strasbourg", "mulhouse"}
-                or day.weekday() not in (5, 6) or checked > day or day.year != 2026
+                or day.weekday() not in (5, 6) or checked > day
+                or not date(2026, 1, 1) <= day < date(2027, 9, 23)
                 or row["selection"] not in {"first_same_day", "shortest_returned_same_day"}
                 or row["qualified"] is not False or row["valid_for_2027"] is not False
                 or not row["corridor"].strip() or not row["notes"].strip()):
@@ -76,6 +93,8 @@ def validate_journey_observations(entry: dict) -> None:
         expected = (JOURNEY_BASE_POINTS[row["base_id"]], (entry["lat"], entry["lon"]))
         if endpoints[0] != expected or endpoints[1] != expected[::-1]:
             raise ValueError("Supplemental journey endpoints differ by direction")
+        if journey_observation_metrics(row)["visit_window_minutes"] <= 0:
+            raise ValueError("Supplemental return must follow arrival")
 
 
 def append_trip01_candidates(discovery: dict, path: Path = DATA, *, include_regional=True) -> dict:

@@ -190,7 +190,7 @@ class RegionalDestinationPilotTest(unittest.TestCase):
 
     def test_paired_observations_are_documentary_not_rankable(self):
         from copy import deepcopy
-        from trip01_supplemental_discovery import validate_journey_observations
+        from trip01_supplemental_discovery import validate_journey_observations, journey_observation_metrics
         from ux62_supplemental_outings import supplemental_destination
         discovery = build_exploration_discovery()
         rows = {d["id"]: d for d in discovery["destinations"]}
@@ -199,13 +199,15 @@ class RegionalDestinationPilotTest(unittest.TestCase):
             raw = supplemental_destination(dest)
             observed = rows[dest]["journey_observations"]
             self.assertEqual(raw["journey_observations"], observed)
-            self.assertEqual(3, len(observed))
+            self.assertEqual(4 if dest in {"gengenbach", "triberg", "thun", "grindelwald"} else 3,
+                             len(observed))
             total += len(observed)
             for row in observed:
                 self.assertFalse(row["qualified"])
                 self.assertFalse(row["valid_for_2027"])
                 self.assertGreater(row["outbound"]["duration_min"], 0)
                 self.assertGreater(row["inbound"]["duration_min"], 0)
+                self.assertGreater(journey_observation_metrics(row)["visit_window_minutes"], 0)
             invalid = deepcopy(raw)
             invalid["journey_observations"][0]["qualified"] = True
             with self.assertRaises(ValueError):
@@ -214,7 +216,17 @@ class RegionalDestinationPilotTest(unittest.TestCase):
             invalid["journey_observations"][0]["inbound"]["duration_min"] += 1
             with self.assertRaises(ValueError):
                 validate_journey_observations(invalid)
-        self.assertEqual(27, total)
+        self.assertEqual(31, total)
+        sample = next(o for o in rows['gengenbach']['journey_observations']
+                      if o['service_date'] == '2027-01-17')
+        self.assertEqual({'travel_minutes': 134, 'visit_window_minutes': 531, 'transfers': 5},
+                         journey_observation_metrics(sample))
+        invalid = deepcopy(supplemental_destination('gengenbach'))
+        row = invalid['journey_observations'][-1]
+        row['inbound'].update(start_utc='10:00', end_utc='11:00', duration_min=60)
+        row['inbound']['source_url'] = row['inbound']['source_url'].replace('16%3A00', '09%3A00')
+        with self.assertRaisesRegex(ValueError, 'return must follow arrival'):
+            validate_journey_observations(invalid)
         matrix = build_exploration_discovery()
         from ux503_destination_base_comparison_model import build_destination_matrix
         comparison = build_destination_matrix(["colmar"], list(PILOT), discovery=matrix)
