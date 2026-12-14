@@ -428,5 +428,48 @@ _render_multimodal_comparison(projection)
         self.assertEqual([], _regional_fare_references("paris", ["colmar"]))
 
 
+    def test_wine_route_group_keeps_transport_pending_without_duplicate_passes(self):
+        from decimal import Decimal
+        from data_model import load_data
+        from trip_plan_model import new_plan
+        from itinerary_flow_model import upsert_choice
+        from route_budget_model import grounded_itinerary_projection
+        from ux48_weekend_groups_model import empty_groups, create_group, eligible_weekends
+        from destination_identity import outing_destination_id
+        catalog = load_attractions()
+        data = load_data()
+        ids = ["eguisheim", "kaysersberg", "riquewihr"]
+        plan = new_plan(base="colmar")
+        historic = next(a["id"] for a in catalog["attractions"]
+                        if outing_destination_id(a["destination_id"]) == "riquewihr")
+        for dest, aid in zip(ids, ["eguisheim_medieval_circuit",
+                                  "kaysersberg_historic_circuit", historic]):
+            plan = upsert_choice(plan, catalog, dest, [aid])
+        state = empty_groups(plan)
+        dates = eligible_weekends(state, plan, catalog, destinations=ids, strategy="continuous")
+        start = next(row["start"] for row in dates if row["eligible"])
+        state = create_group(state, plan, catalog, name="Rota dos vinhos",
+                             destinations=ids, start_date=start, strategy="continuous")
+        gid = state["groups"][0]["id"]
+        report = grounded_itinerary_projection(data, False, plan, groups=state,
+                                               eur_fx=6.3, chf_fx=7.1)
+        self.assertTrue(report["available"], report.get("pending"))
+        group = report["group_details"][gid]
+        self.assertEqual(tuple(ids), group["scope"]["destinations"])
+        self.assertEqual([("colmar", "eguisheim"), ("eguisheim", "kaysersberg"),
+                          ("kaysersberg", "riquewihr"), ("riquewihr", "colmar")],
+                         [(leg["origin_id"], leg["destination_id"]) for leg in group["legs"]])
+        self.assertTrue(group["pending"])
+        self.assertTrue(any(leg["reference"] is None for leg in group["legs"]))
+        for dest in ids:
+            detail = report["destination_details"][dest]
+            self.assertEqual(gid, detail["group_id"])
+            self.assertFalse(any(r["kind"] == "rail_direction" for r in detail["breakdown"]))
+        self.assertFalse(any("kut" in str(r).lower() for r in group["breakdown"]))
+        self.assertEqual(sum((r["amount_brl"] for r in report["rows"]
+                              if r["amount_brl"] is not None), Decimal(0)),
+                         report["partial_total_brl"])
+
+
 if __name__ == "__main__":
     unittest.main()
