@@ -97,7 +97,11 @@ jobs:
                   assert new["agenda"]["w"]<=882,"Agenda exceeds intended reading width"
                   if new["agenda"]["w"]>600:
                       assert new["dateActionSpread"]<=4 and new["detailsSpread"]<=4, "Actions do not share stable columns"
-                  assert new["minExperienceGap"]>=8,"Experiences touch divider"
+                  assert new["minExperienceGap"]>=8,"Experience container touches divider"
+                  for row in new["rows"]:
+                      text=row["experienceText"]
+                      assert row["line"]["bottom"]-text["bottom"]>=8,(row["name"]["text"],"Rendered experience text touches divider")
+                      assert text["bottom"]<=row["experiences"]["bottom"]+2,(row["name"]["text"],"Experience text overflows wrapper")
                   for row in new["rows"]:
                       for key in ("day","name","dateAction","details","experiences"):
                           el=row[key]
