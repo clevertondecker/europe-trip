@@ -310,6 +310,20 @@ def capture(browser,url,output,scenario,profile):
             if clipped_styles:
                 row["errors"].append("UX137E style selector text clipped: "+str(clipped_styles))
         row["contrast"]=evaluate_contrast(page,global_scope=True)
+        # UX147: dark planning must remain readable even when no agenda
+        # rows exist. Gate the reported operational text and selected nav,
+        # not unrelated historical global contrast findings.
+        if theme=="dark" and scenario.id in {"destinations","destinations-empty"}:
+            prefixes=("Meus destinos","Roteiro oficial ·","Escolha atrações e continue",
+                      "Prefira incluir destinos da sua lista","Organizar não confirma reservas",
+                      "Revisar e salvar meu rascunho","Flexível","A organizar")
+            issues=[item for item in row["contrast"]["issues"]
+                    if (item["scope"]=="main" and item["text"].startswith(prefixes))
+                    or (item["scope"]=="sidebar" and item["text"]=="Planejar")]
+            row["ux147_dark_planning_contrast"]={"issues":issues}
+            expect(page.get_by_test_id("stAppViewContainer")).to_have_css("background-color","rgb(16, 24, 32)")
+            if issues:
+                row["errors"].append("UX147 dark planning contrast: "+str(issues))
         # Gate only the newly corrected gallery and shared scope caveat.
         # The legacy global audit remains diagnostic outside this scope.
         if theme=="dark" and scenario.id in {"compare-catalog","compare-suggestions","compare-dense-suggestions"}:
