@@ -249,6 +249,46 @@ class RegionalDestinationPilotTest(unittest.TestCase):
                                     "colmar", dates_compatible=False)
         self.assertFalse(incompatible["tickets"])
 
+    def test_grounded_ledger_replay_add_move_remove_preserves_existing_plan(self):
+        from copy import deepcopy
+        from decimal import Decimal
+        from data_model import load_data
+        from trip_plan_model import new_plan
+        from itinerary_flow_model import upsert_choice, remove_choice
+        from route_budget_model import grounded_itinerary_projection
+        from financial_dashboard_model import dashboard_projection
+        catalog = load_attractions()
+        data = load_data()
+        original = upsert_choice(new_plan(base="colmar"), catalog, "mulhouse", ["mulhouse_train"])
+        snapshot = deepcopy(original)
+        aid = "grindelwald_first_cliff"
+        selected = upsert_choice(original, catalog, "grindelwald", [aid])
+        dated = {**selected, "assignments": {"2027-10-24": "grindelwald"}}
+        late = {**selected, "assignments": {"2027-10-25": "grindelwald"}}
+        def project(plan):
+            report = grounded_itinerary_projection(data, False, plan, eur_fx=6.3, chf_fx=7.1)
+            self.assertTrue(report["available"], report.get("pending"))
+            self.assertEqual(sum((r["amount_brl"] for r in report["rows"] if r["amount_brl"] is not None),
+                                 Decimal(0)), report["partial_total_brl"])
+            self.assertEqual(report["partial_total_brl"], dashboard_projection(report)["total_brl"])
+            return report
+        baseline, active, outside, undated = map(project, (original, dated, late, selected))
+        admissions = [r for r in active["breakdown"] if r.get("attraction_id") == aid]
+        self.assertEqual(1, len(admissions))
+        self.assertEqual(("CHF", 160, Decimal("1136.00")),
+                         (admissions[0]["currency"], admissions[0]["known_eur"],
+                          Decimal(str(admissions[0]["amount_brl"]))))
+        for report in (outside, undated):
+            self.assertFalse(any(r.get("attraction_id") == aid for r in report["breakdown"]))
+        for report in (active, outside, undated):
+            self.assertEqual(baseline["destination_details"]["mulhouse"],
+                             report["destination_details"]["mulhouse"])
+        restored = remove_choice(dated, catalog, "grindelwald")
+        replay = project(restored)
+        for field in ("rows", "breakdown", "partial_total_brl", "destination_details"):
+            self.assertEqual(baseline[field], replay[field], field)
+        self.assertEqual(snapshot, original)
+
 
 if __name__ == "__main__":
     unittest.main()
