@@ -217,7 +217,7 @@ def render_stage_summaries(slots, current, alternative, *, custom, city_names=No
     left, right = projection(current), projection(alternative)
     for slot, keys in zip(slots, _STAGE_GROUPS):
         with slot:
-            st.caption("Despesas consideradas · subtotal parcial, não custo final")
+            st.caption("Subtotal parcial das despesas consideradas, não custo final.")
             st.markdown("**Roteiro salvo:** " + _stage_amount(left, keys))
             if custom:
                 st.markdown("**Nesta alternativa:** " + _stage_amount(right, keys))
@@ -234,7 +234,7 @@ def render_stage_summaries(slots, current, alternative, *, custom, city_names=No
                         city = (city_names or {}).get(report["base_id"], report["base_id"])
                         st.caption(f'{label} · {city} · {report["base_days"]} dias na base')
                 render_stage_distribution(right if custom else left,
-                                          alternative if custom else current,keys,custom=custom)
+                                          alternative if custom else current,keys,custom=custom,show_context=False)
             if keys == STAY_KEYS:
                 _resource_line("Caução reembolsável fora do subtotal",
                     [deposit_label(proj,report) for _,proj,report in projections],custom=custom)
