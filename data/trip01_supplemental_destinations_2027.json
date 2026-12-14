@@ -88,7 +88,16 @@
           "category": "Patrimônio e arquitetura",
           "source_url": "https://pro.visit.alsace/en/the-favourite-villages-of-france/",
           "checked_at": "2026-12-14",
-          "summary": "Circuito a pé pelas ruas concêntricas do núcleo medieval de Eguisheim; a visita ao exterior não inclui degustações ou ingressos de atividades privadas."
+          "summary": "Circuito a pé pelas ruas concêntricas do núcleo medieval de Eguisheim; a visita ao exterior não inclui degustações ou ingressos de atividades privadas.",
+          "visit_minutes": 90,
+          "visit_minutes_status": "editorial_assumption",
+          "visit_minutes_reason": "Premissa editorial para caminhar pelo núcleo medieval, com pausas; não é duração oficial.",
+          "opening_hours": "Espaço público externo; horários de interiores não incluídos.",
+          "seasonality": "Passeio exterior; verificar condições meteorológicas.",
+          "reservation_required": false,
+          "source_urls": [
+            "https://pro.visit.alsace/en/the-favourite-villages-of-france/"
+          ]
         }
       ],
       "photo": {
@@ -187,7 +196,17 @@
           "category": "Patrimônio e arquitetura",
           "source_url": "https://www.gengenbach.info/gengenbach-entdecken/altstadt",
           "checked_at": "2026-12-14",
-          "summary": "Passeio pelo centro histórico de Gengenbach, com a praça do mercado e arquitetura em enxaimel."
+          "summary": "Passeio pelo centro histórico de Gengenbach, com a praça do mercado e arquitetura em enxaimel.",
+          "visit_minutes": 90,
+          "visit_minutes_status": "editorial_assumption",
+          "visit_minutes_reason": "Premissa editorial para passeio autônomo pela praça e ruas históricas; visitas guiadas à parte.",
+          "opening_hours": "Espaço público externo; visita guiada sob reserva.",
+          "seasonality": "Mercados e eventos especiais não presumidos.",
+          "reservation_required": false,
+          "source_urls": [
+            "https://www.gengenbach.info/gengenbach-entdecken/altstadt",
+            "https://www.gengenbach.info/gengenbach-entdecken/altstadt/fuehrungen-in-gengenbach/stadtfuehrung-gengenbach"
+          ]
         }
       ],
       "photo": {
@@ -286,7 +305,17 @@
           "category": "Natureza",
           "source_url": "https://www.hochschwarzwald.de/en/attractions/the-titisee-9405f647ed",
           "checked_at": "2026-12-14",
-          "summary": "Passeio pelas margens do lago Titisee; o circuito completo de 7,4 km é uma opção distinta de uma visita curta à orla."
+          "summary": "Passeio pelas margens do lago Titisee; o circuito completo de 7,4 km é uma opção distinta de uma visita curta à orla.",
+          "visit_minutes": 120,
+          "visit_minutes_status": "editorial_assumption",
+          "visit_minutes_reason": "Rota oficial de 5,85 km e 2 h a partir do Kurhaus; referência para a caminhada, não para paradas longas.",
+          "opening_hours": "Percurso exterior; horários de barcos, museus e outras atividades não incluídos.",
+          "seasonality": "Verificar condições da trilha e clima.",
+          "reservation_required": false,
+          "source_urls": [
+            "https://www.hochschwarzwald.de/en/attractions/the-titisee-9405f647ed",
+            "https://www.hochschwarzwald.de/en/tours/lakeshore-walk-around-the-deep-blue-lake-titisee-6877b34513"
+          ]
         }
       ],
       "photo": {
@@ -385,7 +414,16 @@
           "category": "Patrimônio e arquitetura",
           "source_url": "https://www.visit.alsace/en/sit/230103851-historic-circuit/",
           "checked_at": "2026-12-14",
-          "summary": "Percurso pelo núcleo histórico de Kaysersberg, com ponte fortificada e ruínas do castelo. A subida ao castelo é uma etapa distinta do passeio urbano."
+          "summary": "Percurso pelo núcleo histórico de Kaysersberg, com ponte fortificada e ruínas do castelo. A subida ao castelo é uma etapa distinta do passeio urbano.",
+          "visit_minutes": 120,
+          "visit_minutes_status": "editorial_assumption",
+          "visit_minutes_reason": "Premissa editorial para percurso histórico e subida às ruínas, sem visitas internas.",
+          "opening_hours": "Percurso exterior; horário específico das ruínas a confirmar.",
+          "seasonality": "Caminhada e subida sujeitas ao clima.",
+          "reservation_required": null,
+          "source_urls": [
+            "https://www.visit.alsace/en/sit/230103851-historic-circuit/"
+          ]
         }
       ],
       "photo": {
@@ -484,7 +522,18 @@
           "category": "Natureza",
           "source_url": "https://www.triberg.de/english/tourismus-1/natural-experience-1/germanys-highest-waterfalls-1",
           "checked_at": "2026-12-14",
-          "summary": "Cachoeiras de Triberg, com diferentes percursos de acesso. A extensão acessível e o preço de entrada dependem da temporada e das condições locais."
+          "summary": "Cachoeiras de Triberg, com diferentes percursos de acesso. A extensão acessível e o preço de entrada dependem da temporada e das condições locais.",
+          "visit_minutes": 120,
+          "visit_minutes_status": "editorial_assumption",
+          "visit_minutes_reason": "Premissa editorial para trilhas e mirantes, sem os museus incluídos no bilhete.",
+          "opening_hours": "Operador informa abertura diária; iluminação até 22h, não equivale a horário de bilheteria.",
+          "seasonality": "No inverno acesso parcial; pode fechar por tempestade, neve ou gelo.",
+          "reservation_required": null,
+          "source_urls": [
+            "https://www.triberg.de/english/tourismus-1/natural-experience-1/germanys-highest-waterfalls-1",
+            "https://www.triberg.de/english/tourismus-1/sights/germanys-highest-waterfalls"
+          ],
+          "seasonal_ticket_reference": "€9/adulto verão; €7/adulto inverno, sem cartão de hóspede. Inclui três museus; não duplicar. Confirmar temporada e condições."
         }
       ],
       "photo": {
@@ -591,7 +640,16 @@
             "validity": "tarifa anunciada a partir de 01/01/2027; reconfirmar antes da visita",
             "notes": "Inclui funicular, pátio, Grande Tonel e Museu Alemão da Farmácia; visita guiada opcional não incluída."
           },
-          "summary": "Visita ao castelo de Heidelberg, com funicular incluído no ingresso publicado; a visita guiada é opcional e tem cobrança separada."
+          "summary": "Visita ao castelo de Heidelberg, com funicular incluído no ingresso publicado; a visita guiada é opcional e tem cobrança separada.",
+          "visit_minutes": 150,
+          "visit_minutes_status": "editorial_assumption",
+          "visit_minutes_reason": "Premissa editorial para funicular, pátio, tonel e museu da farmácia; visita guiada opcional não incluída.",
+          "opening_hours": null,
+          "seasonality": "Verificar horários específicos do pátio, museu e funicular na data.",
+          "reservation_required": null,
+          "source_urls": [
+            "https://www.schloss-heidelberg.de/en/visitor-information"
+          ]
         },
         {
           "id": "heidelberg_oldtown",
@@ -599,7 +657,17 @@
           "category": "Passeios urbanos",
           "source_url": "https://www.heidelberg-marketing.de/en/discover",
           "checked_at": "2026-12-14",
-          "summary": "Passeio pelo centro histórico de Heidelberg e pela Alte Brücke sobre o Neckar."
+          "summary": "Passeio pelo centro histórico de Heidelberg e pela Alte Brücke sobre o Neckar.",
+          "visit_minutes": 90,
+          "visit_minutes_status": "editorial_assumption",
+          "visit_minutes_reason": "Referência de 90 min da visita guiada oficial de 2026 usada como premissa para passeio autônomo, sem contratar guia.",
+          "opening_hours": "Espaço público externo; visita guiada e interiores à parte.",
+          "seasonality": "Visita externa sujeita ao clima.",
+          "reservation_required": false,
+          "source_urls": [
+            "https://www.heidelberg-marketing.de/en/discover",
+            "https://www.heidelberg-marketing.de/en/heidelberg/experience/detail/Altstadtrundgang-10210-FIT00020071604375103?globalReset=1&lang=en"
+          ]
         }
       ],
       "photo": {
@@ -706,7 +774,17 @@
             "validity": "preço observado em 14/12/2026; confirmar em 2027",
             "notes": "Entrada regular do castelo-museu; exposição temporária não incluída."
           },
-          "summary": "Castelo e museu de Thun, com acesso pela cidade antiga. A abertura depende da época do ano."
+          "summary": "Castelo e museu de Thun, com acesso pela cidade antiga. A abertura depende da época do ano.",
+          "visit_minutes": 90,
+          "visit_minutes_status": "editorial_assumption",
+          "visit_minutes_reason": "Premissa editorial para visita ao museu e torre; não inclui caminhada desde a estação.",
+          "opening_hours": "Set–out diariamente 10–17h; nov–jan domingos 13–16h, exceção 25/12–10/01 diariamente. Última entrada 30 min antes do fechamento.",
+          "seasonality": "Calendário publicado; reconfirmar feriados e 2027.",
+          "reservation_required": false,
+          "source_urls": [
+            "https://schlossthun.ch/en/visitor-information/opening-hours-prices-tickets/",
+            "https://schlossthun.ch/en/visitor-information/opening-hours-prices-tickets/?lang=en"
+          ]
         },
         {
           "id": "thun_oldtown",
@@ -714,7 +792,17 @@
           "category": "Passeios urbanos",
           "source_url": "https://www.myswitzerland.com/en-gb/destinations/thun/",
           "checked_at": "2026-12-14",
-          "summary": "Passeio pela cidade antiga de Thun e pelas margens do rio Aar."
+          "summary": "Passeio pela cidade antiga de Thun e pelas margens do rio Aar.",
+          "visit_minutes": 90,
+          "visit_minutes_status": "editorial_assumption",
+          "visit_minutes_reason": "Premissa editorial para ruas históricas e margem do Aar, sem visita interna ao castelo.",
+          "opening_hours": "Espaço público externo; visitas guiadas à parte.",
+          "seasonality": "Caminhada sujeita ao clima.",
+          "reservation_required": false,
+          "source_urls": [
+            "https://www.myswitzerland.com/en-gb/destinations/thun/",
+            "https://www.thunersee.ch/en/experiences/poi/thun-old-town"
+          ]
         }
       ],
       "photo": {
@@ -821,7 +909,16 @@
             "validity": "acesso gratuito publicado em 14/12/2026; confirmar em 2027",
             "notes": "Somente acesso pela margem norte Schlössli Wörth; barcos não incluídos."
           },
-          "summary": "Visita à margem norte das Cataratas do Reno, no entorno de Schlössli Wörth. A entrada na área externa é gratuita; barco e outras atividades não estão incluídos."
+          "summary": "Visita à margem norte das Cataratas do Reno, no entorno de Schlössli Wörth. A entrada na área externa é gratuita; barco e outras atividades não estão incluídos.",
+          "visit_minutes": 60,
+          "visit_minutes_status": "editorial_assumption",
+          "visit_minutes_reason": "Premissa editorial para mirantes externos na margem norte; sem barco ou travessia.",
+          "opening_hours": "Acesso exterior divulgado como permanente ao longo do ano; atividades têm horários próprios.",
+          "seasonality": "Condições de mirantes e barcos devem ser conferidas.",
+          "reservation_required": false,
+          "source_urls": [
+            "https://www.rheinfall.ch/en/inform/opening-hours-prices/list"
+          ]
         },
         {
           "id": "rhine_falls_laufen",
@@ -837,7 +934,17 @@
             "validity": "preço observado em 14/12/2026; confirmar em 2027",
             "notes": "Margem sul, Historama e plataformas; não inclui barcos."
           },
-          "summary": "Visita à margem sul, pelo Schloss Laufen, com plataformas panorâmicas e Historama no ingresso regular. O barco não está incluído."
+          "summary": "Visita à margem sul, pelo Schloss Laufen, com plataformas panorâmicas e Historama no ingresso regular. O barco não está incluído.",
+          "visit_minutes": 90,
+          "visit_minutes_status": "editorial_assumption",
+          "visit_minutes_reason": "Premissa editorial para plataformas e Historama na margem sul; sem barco.",
+          "opening_hours": "Cataratas acessíveis em geral o ano todo; horários específicos de bilheteria/elevador a reconfirmar.",
+          "seasonality": "Não presumir funcionamento de barcos ou elevador fora do horário.",
+          "reservation_required": null,
+          "source_urls": [
+            "https://schlosslaufen.ch/en/rhine-falls/information",
+            "https://www.rheinfall.ch/en/inform/opening-hours-prices/list"
+          ]
         }
       ],
       "photo": {
@@ -936,7 +1043,19 @@
           "category": "Natureza",
           "source_url": "https://www.jungfrau.ch/en-gb/grindelwaldfirst/first-cliff-walk-by-tissot/",
           "checked_at": "2026-12-14",
-          "summary": "Excursão à montanha First e à passarela panorâmica. O acesso depende do teleférico, da operação sazonal e do clima; não equivale a um passeio pelo centro de Grindelwald."
+          "summary": "Excursão à montanha First e à passarela panorâmica. O acesso depende do teleférico, da operação sazonal e do clima; não equivale a um passeio pelo centro de Grindelwald.",
+          "visit_minutes": 150,
+          "visit_minutes_status": "editorial_assumption",
+          "visit_minutes_reason": "Premissa editorial: operador informa 20 min para passarela, 25 min por trecho de teleférico e cerca de 10 min a pé da estação à estação inferior. Inclui folga para espera e vistas; não é duração confirmada do passeio.",
+          "opening_hours": "Consultar funcionamento do teleférico e última descida no dia.",
+          "seasonality": "Tarifa temporada 2: 01/05–31/10/2027; calendário de operação distinto, não inferir abertura em novembro.",
+          "reservation_required": null,
+          "source_urls": [
+            "https://www.jungfrau.ch/en-gb/grindelwaldfirst/first-cliff-walk-by-tissot/",
+            "https://www.jungfrau.ch/en-gb/grindelwaldfirst/",
+            "https://dam.media.jungfrau.ch/image/upload/v1796629497/Jungfraubahnen_Fahrpreise_Preisliste_2027.pdf"
+          ],
+          "seasonal_ticket_reference": "CHF 80/adulto ida e volta 01/05–31/10/2027; CHF 76/adulto temporada 1 conforme tabela. Operação não garantida no período tarifário; não duplicar teleférico e passarela."
         }
       ],
       "photo": {
