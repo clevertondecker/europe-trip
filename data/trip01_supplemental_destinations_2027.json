@@ -469,6 +469,30 @@
           "notes": "Domingo fora de Natal; retorno por FlixBus, tarifa e operação distintas da ida ferroviária.",
           "qualified": false,
           "valid_for_2027": false
+        },
+        {
+          "base_id": "selestat",
+          "service_date": "2027-01-17",
+          "checked_at": "2026-12-14",
+          "selection": "shortest_returned_same_day",
+          "outbound": {
+            "start_utc": "09:06",
+            "end_utc": "11:58",
+            "duration_min": 172,
+            "transfers": 3,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=48.259%2C7.454&toPlace=47.900%2C8.150&time=2027-01-17T07%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "inbound": {
+            "start_utc": "17:28",
+            "end_utc": "20:27",
+            "duration_min": 179,
+            "transfers": 2,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=47.900%2C8.150&toPlace=48.259%2C7.454&time=2027-01-17T16%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "corridor": "TER 96218 → TER 87423 → ICE 43 → S1 / S10 → FlixBus N1720 → TER 832332",
+          "notes": "Domingo fora de Natal; ida com ICE, retorno via Mulhouse com ônibus comercial. Tarifas e disponibilidade distintas.",
+          "qualified": false,
+          "valid_for_2027": false
         }
       ]
     },
@@ -709,6 +733,30 @@
           },
           "corridor": "A → TER 87417 → RE2 → 550 / 550 → RE2 → RS4",
           "notes": "Domingo fora de Natal; Marktplatz, não entrada das cachoeiras. Tarifa inter-redes e última milha pendentes.",
+          "qualified": false,
+          "valid_for_2027": false
+        },
+        {
+          "base_id": "selestat",
+          "service_date": "2027-01-17",
+          "checked_at": "2026-12-14",
+          "selection": "shortest_returned_same_day",
+          "outbound": {
+            "start_utc": "07:44",
+            "end_utc": "09:58",
+            "duration_min": 134,
+            "transfers": 3,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=48.259%2C7.454&toPlace=48.130%2C8.233&time=2027-01-17T07%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "inbound": {
+            "start_utc": "17:56",
+            "end_utc": "20:19",
+            "duration_min": 143,
+            "transfers": 3,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=48.130%2C8.233&toPlace=48.259%2C7.454&time=2027-01-17T16%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "corridor": "TGV INOUI 2352 → TER 87417 → RE2 → 550 / 550 → RE2 → TER 87460 → TGV INOUI 2377",
+          "notes": "Domingo fora de Natal; TGV sujeito a tarifa/reserva; ponto central, não entrada das cachoeiras.",
           "qualified": false,
           "valid_for_2027": false
         }
@@ -1028,6 +1076,30 @@
           "notes": "Domingo fora de Natal; horário de castelo, última milha e tarifa SBB/TER pendentes.",
           "qualified": false,
           "valid_for_2027": false
+        },
+        {
+          "base_id": "selestat",
+          "service_date": "2027-01-17",
+          "checked_at": "2026-12-14",
+          "selection": "shortest_returned_same_day",
+          "outbound": {
+            "start_utc": "09:58",
+            "end_utc": "13:03",
+            "duration_min": 185,
+            "transfers": 1,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=48.259%2C7.454&toPlace=46.759%2C7.630&time=2027-01-17T07%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "inbound": {
+            "start_utc": "16:59",
+            "end_utc": "20:00",
+            "duration_min": 181,
+            "transfers": 3,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=46.759%2C7.630&toPlace=48.259%2C7.454&time=2027-01-17T16%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "corridor": "TER 96217 → IC6 / bus 21 → EC → IC6 → TER 96248",
+          "notes": "Domingo fora de Natal; ida de menor duração chega tarde, não equivale ao primeiro horário. Castelo e tarifas pendentes.",
+          "qualified": false,
+          "valid_for_2027": false
         }
       ]
     },
@@ -1192,6 +1264,30 @@
           },
           "corridor": "TER 832475 (tram) → TER 96115 → ICE → RE48 → S12 / S9 → IR55 → IC6 → TER 96248 → tram 3",
           "notes": "Domingo fora de Natal; ida margem sul Schloss Laufen, retorno Neuhausen margem norte; travessia e tarifa ainda pendentes.",
+          "qualified": false,
+          "valid_for_2027": false
+        },
+        {
+          "base_id": "selestat",
+          "service_date": "2027-01-17",
+          "checked_at": "2026-12-14",
+          "selection": "shortest_returned_same_day",
+          "outbound": {
+            "start_utc": "09:04",
+            "end_utc": "12:56",
+            "duration_min": 232,
+            "transfers": 4,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=48.259%2C7.454&toPlace=47.678%2C8.615&time=2027-01-17T07%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "inbound": {
+            "start_utc": "18:03",
+            "end_utc": "21:30",
+            "duration_min": 207,
+            "transfers": 4,
+            "source_url": "https://api.transitous.org/api/v6/plan?fromPlace=47.678%2C8.615&toPlace=48.259%2C7.454&time=2027-01-17T16%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF"
+          },
+          "corridor": "TER 832335 → TER 96117 → ICE → RE48 → S12 / bus 7 → S24 → S12 → FlixBus 488 → TER 96250",
+          "notes": "Domingo fora de Natal; margens distintas e retorno comercial via Zürich/Basel. Travessia, tarifas e acesso final pendentes.",
           "qualified": false,
           "valid_for_2027": false
         }

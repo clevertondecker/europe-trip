@@ -199,8 +199,8 @@ class RegionalDestinationPilotTest(unittest.TestCase):
             raw = supplemental_destination(dest)
             observed = rows[dest]["journey_observations"]
             self.assertEqual(raw["journey_observations"], observed)
-            expected_counts = {"gengenbach": 5, "triberg": 4, "thun": 4, "grindelwald": 4,
-                               "heidelberg": 4, "rhine_falls": 4, "titisee": 4}
+            expected_counts = {"gengenbach": 5, "triberg": 5, "thun": 5, "grindelwald": 4,
+                               "heidelberg": 4, "rhine_falls": 5, "titisee": 5}
             self.assertEqual(expected_counts.get(dest, 3), len(observed))
             total += len(observed)
             for row in observed:
@@ -217,7 +217,7 @@ class RegionalDestinationPilotTest(unittest.TestCase):
             invalid["journey_observations"][0]["inbound"]["duration_min"] += 1
             with self.assertRaises(ValueError):
                 validate_journey_observations(invalid)
-        self.assertEqual(35, total)
+        self.assertEqual(39, total)
         sample = next(o for o in rows['gengenbach']['journey_observations']
                       if o['service_date'] == '2027-01-17' and o['base_id'] == 'strasbourg')
         self.assertEqual({'travel_minutes': 134, 'visit_window_minutes': 531, 'transfers': 5},
