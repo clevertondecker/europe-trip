@@ -25,7 +25,8 @@ class RegionalDestinationPilotTest(unittest.TestCase):
     def test_pilot_is_additive_and_not_claimed_feasible(self):
         core = {d["id"]: d for d in build_destination_discovery()["destinations"]}
         expanded = {d["id"]: d for d in build_exploration_discovery()["destinations"]}
-        self.assertTrue(set(core).issubset(expanded))
+        from destination_identity import canonical_destination_id
+        self.assertTrue({canonical_destination_id(d) for d in core}.issubset(expanded))
         self.assertTrue({"obernai", "lucerne"}.issubset(expanded))
         all_attractions = [a["id"] for d in expanded.values() for a in d["attractions"]]
         self.assertEqual(len(all_attractions), len(set(all_attractions)))
