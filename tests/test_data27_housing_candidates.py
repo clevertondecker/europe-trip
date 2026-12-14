@@ -72,7 +72,9 @@ FIN14_IDS = {"selestat:airbnb-1657968089986699402", "saverne:airbnb-45723050",
              "strasbourg:waldner-freundstein",
              "strasbourg:au-pied-du-dome",
              "mulhouse:innov-home-1846",
-             "mulhouse:innov-home-3814"}
+             "mulhouse:innov-home-3814",
+             "colmar:chez-jeanne-bohly", "colmar:city-saint-joseph-ecki",
+             "haguenau:airbnb-1571844331384116055"}
 FIN14_DATED_IDS = {"selestat:airbnb-1657968089986699402",
                    "selestat:airbnb-1268667569650106372", "selestat:airbnb-12443825"}
 
@@ -186,7 +188,10 @@ class HousingCandidateTests(unittest.TestCase):
         for ident, base in (("strasbourg:waldner-freundstein", "strasbourg"),
                             ("strasbourg:au-pied-du-dome", "strasbourg"),
                             ("mulhouse:innov-home-1846", "mulhouse"),
-                            ("mulhouse:innov-home-3814", "mulhouse")):
+                            ("mulhouse:innov-home-3814", "mulhouse"),
+                            ("colmar:chez-jeanne-bohly", "colmar"),
+                            ("colmar:city-saint-joseph-ecki", "colmar"),
+                            ("haguenau:airbnb-1571844331384116055", "haguenau")):
             with self.subTest(ident=ident):
                 row = candidates[ident]
                 self.assertEqual(row["base_id"], base)
