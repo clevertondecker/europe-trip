@@ -2,7 +2,7 @@
 
 No financial values, transport evidence, booking or official data are synthesized.
 """
-FIXTURES=("filled","empty","partial","grouped","dense","financial","quote-linked")
+FIXTURES=("filled","empty","partial","grouped","dense","financial","quote-linked","review-agenda")
 WISHES=("paris","colmar","basel","strasbourg","obernai","wengen","interlaken")
 # A controlled 16-destination European scope resembling the reported screen.
 DENSE_WISHES=(*WISHES,"lauterbrunnen","freiburg","nancy","metz","lille","luxembourg","brussels","bruges","riquewihr")
@@ -11,7 +11,7 @@ def build_fixture(name):
     from trip_plan_model import new_plan, validate_plan
     from trip01_supplemental_discovery import build_trip_discovery
     from ux502_destination_interests_model import empty_interests, set_interest
-    from itinerary_flow_model import ITALY_STAGE, FRANCE_STAGE, destinations, upsert_choice, UNASSIGNED
+    from itinerary_flow_model import ITALY_STAGE, FRANCE_STAGE, destinations, upsert_choice, UNASSIGNED, schedule_italy_day
     from attractions_model import load_attractions
     from destination_identity import outing_destination_id
     if name not in FIXTURES:
@@ -57,7 +57,19 @@ def build_fixture(name):
                                period if len(seen)==1 else UNASSIGNED)
             if identity not in {outing_destination_id(w["destination_id"]) for w in wishes["items"]}:
                 wishes=set_interest(wishes,ids[identity],"interested",discovery)
-            if len(seen)==2: break
+            if len(seen)==(10 if name=="review-agenda" and stage==FRANCE_STAGE else 2):
+                break
+        if name=="review-agenda" and stage==FRANCE_STAGE and len(seen)<=8:
+            raise RuntimeError("Review agenda fixture must exercise pagination")
+    if name=="review-agenda":
+        from datetime import date, timedelta
+        from itinerary_flow_model import selected_rows
+        # Give the first already selected Italian visit a synthetic, valid
+        # exact date. Keep the other visit flexible/undated.
+        dated=next(row for row in selected_rows(plan,catalog)
+                   if row["stage"]==ITALY_STAGE and row["period"]!=UNASSIGNED)
+        day=(date.fromisoformat(plan["departure_date"])+timedelta(days=1)).isoformat()
+        plan=schedule_italy_day(plan,catalog,dated["id"],day)
     if name=="financial":
         from italy_honeymoon_model import load_honeymoon, flexible_proposal_snapshot
         plan["italy_proposal"]=flexible_proposal_snapshot(load_honeymoon(),"balanced",
