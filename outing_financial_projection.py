@@ -117,7 +117,31 @@ def _hotel_context(ref,visit,signature,base,dest):
     return {**ref,"planned_nights":None,"scope_note":"Pernoite e janela ainda não atribuídos a este destino."}
 
 
-def _supplements(dest,selected,catalog,evidence,grouped,visit,signature,base,*,shared=False):
+def _regional_seasonal_ticket(item, visit, *, dates_compatible=True):
+    """Select only a documented tariff whose period covers all assigned days.
+
+    No inferred opening, no guest discount, and no selection for undated visits.
+    """
+    days = visit.get("dates", [])
+    if not dates_compatible or not days or visit.get("kind") == "grouping_unresolved":
+        return None
+    dates = [date.fromisoformat(day) for day in days]
+    if item["id"] != "grindelwald_first_cliff":
+        return None  # Triberg's summer/winter tariff is not confirmed for 2027.
+    first, last = date(2027, 5, 1), date(2027, 10, 24)
+    if not all(first <= day <= last for day in dates):
+        return None
+    source = "https://dam.media.jungfrau.ch/image/upload/v1796629497/Jungfraubahnen_Fahrpreise_Preisliste_2027.pdf"
+    if source not in item.get("source_urls", []) or not item.get("checked_at"):
+        return None
+    return {"id": "regional_first_2027_season2", "destination_id": item["destination_id"],
+            "attraction_id": item["id"], "category": "ticket", "status": "official_published",
+            "amount": 80, "currency": "CHF", "unit": "person", "source_url": source,
+            "verified_at": item["checked_at"], "validity_period": "01/05/2027–24/10/2027 (interseção tarifa e operação anunciada)",
+            "notes": "Teleférico First ida e volta, adulto sem desconto; Cliff Walk sem cobrança separada. Operação, clima e tarifa sujeitos a confirmação."}
+
+
+def _supplements(dest,selected,catalog,evidence,grouped,visit,signature,base,*,shared=False,dates_compatible=True):
     from ux62_supplemental_outings import supplemental_attractions
     index={a["id"]:a for a in (*catalog["attractions"],*supplemental_attractions())}
     items=evidence_for_outing(dest,selected,evidence)["items"]
@@ -130,6 +154,9 @@ def _supplements(dest,selected,catalog,evidence,grouped,visit,signature,base,*,s
         options=[x for x in items if x["category"]=="ticket" and x.get("attraction_id")==aid
                  and x["status"]=="official_published" and x["amount"] is not None
                  and x["unit"] in ("couple","person") and x["currency"] in ("EUR","CHF")]
+        seasonal = _regional_seasonal_ticket(index[aid], visit, dates_compatible=dates_compatible)
+        if seasonal is not None:
+            options.append(seasonal)
         if len(options)==1:
             tickets[aid]=options[0]
         elif options:
@@ -242,7 +269,7 @@ def resolve_researched_outings(plan,by_destination,references,adopted,catalog,ev
                     {**options,"references":options.get("references",[])+extra},days[index])
         overrides[dest]=chosen
         supplement=_supplements(dest,selected,catalog,evidence,grouped,visit,signature if not incompatible_dates else None,base,
-                                shared=dest in shared_destinations)
+                                shared=dest in shared_destinations, dates_compatible=not incompatible_dates)
         if incompatible_dates:
             supplement["pending"].append("Datas do passeio incompatíveis com a temporada; revise a distribuição. Ingressos selecionados são referências históricas.")
         if not local and dest not in shared_destinations:
