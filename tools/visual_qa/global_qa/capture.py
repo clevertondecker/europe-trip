@@ -121,6 +121,11 @@ def ux147_baseline(page, scenario, output, row):
                 tab.click()
             settled(page)
             expect(tab).to_have_attribute("aria-selected","true")
+            # CSS must style the actual native role=tab element, not just legacy buttons.
+            expect(tab).to_have_css("background-color","rgb(21, 60, 83)")
+            expect(tab).to_have_css("color","rgb(255, 255, 255)")
+            if tab.evaluate("(el) => el.getBoundingClientRect().height") < 44:
+                raise AssertionError("UX147 selected stage tab is smaller than the touch target")
             snapshot(key+"-tabs",tab)
             summary=main.locator(".st-key-ux140_"+key+"_summary")
             expect(summary).to_be_visible()
@@ -304,6 +309,8 @@ def capture(browser,url,output,scenario,profile):
         except Exception as exc:
             row["ux147_baseline_error"]=str(exc)
             row["warnings"].append("UX147 baseline incomplete: "+str(exc))
+            if scenario.id in {"simulations","simulations-custom","simulations-handoffs"}:
+                row["errors"].append("UX147 stage navigation regression: "+str(exc))
     except Exception as exc:
         row["errors"].append(str(exc))
         row["failure_traceback"]=traceback.format_exc()
