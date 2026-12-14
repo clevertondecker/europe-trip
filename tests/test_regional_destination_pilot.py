@@ -471,5 +471,52 @@ _render_multimodal_comparison(projection)
                          report["partial_total_brl"])
 
 
+    def test_multimodal_selection_retains_colmar_and_distinguishes_missing_evidence(self):
+        from ux87_inline_base_comparison_ui import _select_multimodal_samples
+        discovery = build_exploration_discovery()
+        bases = ["colmar", "selestat", "strasbourg", "mulhouse"]
+        for destination in discovery["destinations"]:
+            if destination["id"] not in PILOT:
+                continue
+            by_base = {base: [o for o in destination["journey_observations"]
+                              if o["base_id"] == base] for base in bases}
+            selected, day = _select_multimodal_samples(by_base)
+            self.assertEqual(set(bases), set(selected), destination["id"])
+            self.assertTrue(all(o in by_base[base] for base, o in selected.items()))
+            coverage = {d: sum(any(o["service_date"] == d for o in samples)
+                               for samples in by_base.values())
+                        for d in {o["service_date"] for samples in by_base.values()
+                                  for o in samples}}
+            self.assertEqual(max(coverage, key=lambda d: (coverage[d], d)), day)
+        by_base["mulhouse"] = []
+        selected, day = _select_multimodal_samples(by_base)
+        self.assertNotIn("mulhouse", selected)
+        self.assertIn("colmar", selected)
+        self.assertEqual(({}, None), _select_multimodal_samples({"colmar": []}))
+
+    def test_multimodal_view_disjoint_dates_show_alternative_instead_of_missing(self):
+        from streamlit.testing.v1 import AppTest
+        script = """
+from trip01_supplemental_discovery import build_exploration_discovery
+from ux503_destination_base_comparison_model import build_destination_matrix
+from ux87_inline_base_comparison_ui import _render_multimodal_comparison
+bases = ["colmar", "strasbourg", "selestat", "mulhouse"]
+raw = build_destination_matrix(bases, ["gengenbach"], discovery=build_exploration_discovery())
+projection = {"base_ids": bases,
+              "names": {s["base_id"]: s["base_name"] for s in raw["summaries"]},
+              "destinations": raw["destinations"],
+              "raw_rows": {(r["base_id"], r["destination_id"]): r for r in raw["rows"]}}
+_render_multimodal_comparison(projection)
+"""
+        app = AppTest.from_string(script, default_timeout=120).run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        captions = "\n".join(c.value for c in app.caption)
+        self.assertIn("20/12/2026 · data alternativa", captions)
+        self.assertIn("17/01/2027", captions)
+        self.assertIn("Datas diferentes", captions)
+        self.assertNotIn("Sem amostra pareada pesquisada", captions)
+        self.assertEqual(4, sum(c.value.startswith("Ida:") for c in app.caption))
+
+
 if __name__ == "__main__":
     unittest.main()
