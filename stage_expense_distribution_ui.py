@@ -107,6 +107,25 @@ def _status(group, report, key):
     return " · ".join(dict.fromkeys(parts)) or "Origem a validar"
 
 
+def _compact_group_status(item):
+    """Short scan label; the complete status remains in the disclosure.
+
+    Keep unknown, zero, adoption and material conditions distinct. Do not
+    infer coverage or evidence from the monetary amount.
+    """
+    full = item["status"]
+    # These exact phrases already encode origin and partial coverage. Only
+    # redundant wording is shortened, never the underlying state.
+    short = full.replace("Estimativa automática parcial · referências pesquisadas", "Estimativa parcial")
+    short = short.replace("Estimativa automática · referências pesquisadas", "Estimativa pesquisada")
+    short = short.replace("Pesquisado parcialmente · referências pesquisadas", "Pesquisa parcial")
+    short = short.replace("Estimativa automática parcial", "Estimativa parcial")
+    if "Estimativa parcial" in short or "Pesquisa parcial" in short:
+        short = short.replace(" · Cobertura parcial", "")
+    short = short.replace("Taxas e condições a validar", "Condições a validar")
+    return short
+
+
 def stage_distribution(projection, report, keys):
     if projection is None:
         return None
@@ -293,8 +312,12 @@ def render_stage_distribution(projection, report, keys, *, custom):
     for item in distribution["expenses"]:
         value = (brl(item["value"], missing="A pesquisar") if item["state"] == "known" else
                  {"unknown":"A pesquisar","not_selected":"Não selecionado","not_applicable":"Não aplicável"}[item["state"]])
-        st.markdown(expense_row_markup(item, distribution, value_label=value,
-                    details=_group_details(item, report), css_class="ux142-expense"),unsafe_allow_html=True)
+        short = _compact_group_status(item)
+        details = _group_details(item, report)
+        if short != item["status"]:
+            details = _p("Origem e cobertura: "+item["status"]) + details
+        st.markdown(expense_row_markup({**item, "status":short}, distribution, value_label=value,
+                    details=details, css_class="ux142-expense"),unsafe_allow_html=True)
     pending = [i["label"] for i in distribution["expenses"] if i["pending"]]
     if pending:
         st.caption("Despesas pendentes: "+", ".join(pending)+". Valores desconhecidos não somados.")
