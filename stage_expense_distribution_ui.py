@@ -120,10 +120,14 @@ def _compact_group_status(item):
     short = short.replace("Estimativa automática · referências pesquisadas", "Estimativa pesquisada")
     short = short.replace("Pesquisado parcialmente · referências pesquisadas", "Pesquisa parcial")
     short = short.replace("Estimativa automática parcial", "Estimativa parcial")
-    if "Estimativa parcial" in short or "Pesquisa parcial" in short:
+    rows=(item.get("group") or {}).get("rows", ())
+    missing=any(row.get("amount_brl") is None and row.get("coverage")!="not_applicable"
+                for row in rows)
+    if missing and "Cobertura parcial" in short:
+        short = short.replace("Cobertura parcial", "Valores a pesquisar")
+    elif "Estimativa parcial" in short or "Pesquisa parcial" in short:
         short = short.replace(" · Cobertura parcial", "")
-    short = short.replace("Taxas e condições a validar", "Condições a validar")
-    return short
+    return " · ".join(dict.fromkeys(short.split(" · ")))
 
 
 def stage_distribution(projection, report, keys):
