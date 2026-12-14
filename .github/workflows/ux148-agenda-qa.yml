@@ -1,0 +1,107 @@
+name: Visual QA — UX148 agenda composition
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ux_planning_journey_ui.py'
+      - 'assets/styles.css'
+      - 'tools/visual_qa/global_qa/**'
+      - '.github/workflows/ux148-agenda-qa.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ux148-agenda-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  paired-agenda:
+    if: github.head_ref == 'ux148-review-agenda-alignment'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: desktop, width: 1440, height: 900, theme: light}
+          - {profile: ultrawide, width: 3440, height: 1440, theme: light}
+          - {profile: mobile390, width: 390, height: 844, theme: light}
+          - {profile: mobile360, width: 360, height: 800, theme: light}
+          - {profile: intermediate, width: 768, height: 900, theme: light}
+          - {profile: dark, width: 1440, height: 900, theme: dark}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: ux148-baseline
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install shared dependencies
+        run: |
+          diff -u requirements.txt ux148-baseline/requirements.txt
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Measure both versions with the same synthetic agenda
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          WIDTH: ${{ matrix.width }}
+          HEIGHT: ${{ matrix.height }}
+          THEME: ${{ matrix.theme }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/ux148-agenda"
+          mkdir -p "$out/base" "$out/head"
+          # Overlay only the new QA probe and fixture entrypoint on the base.
+          # No product, CSS, models or data are copied between versions.
+          qa="tools/visual_qa/global_qa"
+          cp "$qa/agenda_composition.py" "$qa/app_entry.py" "ux148-baseline/$qa/"
+          ns="qa148-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          python_bin="$(command -v python)"
+          for version in base head; do
+            repo="$GITHUB_WORKSPACE"
+            sha="$HEAD_SHA"
+            if [[ "$version" == base ]]; then
+              repo="$GITHUB_WORKSPACE/ux148-baseline"
+              sha="$BASE_SHA"
+            fi
+            (cd "$repo" && sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PYTHONPATH="$repo" PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.agenda_composition --repo "$repo" --output "$out/$version" --sha "$sha" --width "$WIDTH" --height "$HEIGHT" --theme "$THEME")
+          done
+          "$python_bin" - "$out" <<'PY'
+          import json,sys
+          from pathlib import Path
+          out=Path(sys.argv[1])
+          base,head=[json.loads((out/v/"proof.json").read_text()) for v in ("base","head")]
+          assert all(base[k]==head[k] for k in ("fixture","viewport","theme"))
+          for phase in ("initial","expanded"):
+              for old,new in zip(base[phase]["agendas"],head[phase]["agendas"],strict=True):
+                  def semantic(stage):
+                      return [(r["day"]["text"],r["name"]["text"],r["dateAction"]["text"],
+                               r["details"]["text"],r["experiences"]["text"]) for r in stage["rows"]]
+                  assert semantic(old)==semantic(new),"Agenda contents/actions changed"
+                  assert [g["text"] for g in old["groups"]]==[g["text"] for g in new["groups"]]
+                  print(phase, "rows",len(old["rows"]), "spread before/after",
+                        old["dateActionSpread"],new["dateActionSpread"],
+                        old["detailsSpread"],new["detailsSpread"],
+                        "width",old["agenda"]["w"],new["agenda"]["w"],
+                        "height",old["agenda"]["h"],new["agenda"]["h"],
+                        "experience gap",old["minExperienceGap"],new["minExperienceGap"])
+          # Initial diagnostic intentionally records existing defects. The
+          # <=4px alignment gate is activated with the actual layout fix.
+          PY
+      - name: Preserve paired agenda evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ux148-agenda-${{ matrix.profile }}
+          path: ${{ runner.temp }}/ux148-agenda/
+          if-no-files-found: error
+          retention-days: 14
