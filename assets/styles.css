@@ -1834,11 +1834,18 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
     grid-template-columns:repeat(2,minmax(0,1fr));
     grid-template-rows:minmax(24px,max-content) minmax(44px,max-content);
   }
-  [class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"] > :has([class*="st-key-flow_review_name_"]),
-  [class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"] > [class*="st-key-flow_review_name_"]{
-    grid-column:1/-1;height:auto!important;min-height:max-content!important;align-self:stretch!important;
+  /* Flatten only the read-only name wrappers: the grid row is sized by
+     the actual Markdown element, rather than the native horizontal
+     layout wrapper's cached height. Interactive widgets stay native. */
+  [class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"] > [data-testid="stLayoutWrapper"]:has([class*="st-key-flow_review_name_"]),
+  [class*="st-key-flow_review_actions_"] [class*="st-key-flow_review_name_"],
+  [class*="st-key-flow_review_actions_"] [class*="st-key-flow_review_name_"] > [data-testid="stLayoutWrapper"]{
+    display:contents!important;
   }
-  [class*="st-key-flow_review_name_"]{height:auto!important;min-height:max-content!important;}
+  [class*="st-key-flow_review_name_"] [data-testid="stElementContainer"]:has(.ux147-agenda-name){
+    grid-column:1/-1;height:auto!important;min-height:max-content!important;
+    width:100%!important;align-self:stretch!important;
+  }
   .ux147-agenda-name,.ux147-agenda-day{min-height:24px;}
   [class*="st-key-flow_review_actions_"] :is([data-testid="stButton"],[data-testid="stPopover"]) button{
     min-height:44px!important;padding-inline:.25rem;
