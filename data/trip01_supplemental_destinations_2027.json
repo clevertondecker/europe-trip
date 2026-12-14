@@ -158,6 +158,95 @@
           "checked_at": "2026-12-14"
         }
       ]
+    },
+    {
+      "id": "heidelberg",
+      "name": "Heidelberg",
+      "country": "Alemanha",
+      "lat": 49.411,
+      "lon": 8.706,
+      "source_url": "https://www.heidelberg-marketing.de/en/discover",
+      "attractions": [
+        {
+          "id": "heidelberg_castle",
+          "name": "Castelo de Heidelberg e funicular",
+          "category": "Patrimônio e arquitetura",
+          "source_url": "https://www.schloss-heidelberg.de/en/visitor-information",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "heidelberg_oldtown",
+          "name": "Centro histórico e Alte Brücke",
+          "category": "Passeios urbanos",
+          "source_url": "https://www.heidelberg-marketing.de/en/discover",
+          "checked_at": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "thun",
+      "name": "Thun",
+      "country": "Suíça",
+      "lat": 46.759,
+      "lon": 7.63,
+      "source_url": "https://www.myswitzerland.com/en-gb/destinations/thun/",
+      "attractions": [
+        {
+          "id": "thun_castle",
+          "name": "Castelo e museu de Thun",
+          "category": "Patrimônio e arquitetura",
+          "source_url": "https://schlossthun.ch/en/visitor-information/opening-hours-prices-tickets/",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "thun_oldtown",
+          "name": "Centro histórico e passeio à margem do Aar",
+          "category": "Passeios urbanos",
+          "source_url": "https://www.myswitzerland.com/en-gb/destinations/thun/",
+          "checked_at": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "rhine_falls",
+      "name": "Cataratas do Reno",
+      "country": "Suíça",
+      "lat": 47.678,
+      "lon": 8.615,
+      "source_url": "https://www.rheinfall.ch/en/inform/opening-hours-prices/list",
+      "attractions": [
+        {
+          "id": "rhine_falls_north",
+          "name": "Cataratas do Reno — margem norte, Schlössli Wörth",
+          "category": "Natureza",
+          "source_url": "https://www.rheinfall.ch/en/inform/opening-hours-prices/list",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "rhine_falls_laufen",
+          "name": "Schloss Laufen e plataformas panorâmicas — margem sul",
+          "category": "Natureza",
+          "source_url": "https://schlosslaufen.ch/en/rhine-falls/information",
+          "checked_at": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "grindelwald",
+      "name": "Grindelwald",
+      "country": "Suíça",
+      "lat": 46.624,
+      "lon": 8.041,
+      "source_url": "https://www.jungfrau.ch/en-gb/grindelwaldfirst/",
+      "attractions": [
+        {
+          "id": "grindelwald_first_cliff",
+          "name": "Grindelwald-First e Cliff Walk",
+          "category": "Natureza",
+          "source_url": "https://www.jungfrau.ch/en-gb/grindelwaldfirst/first-cliff-walk-by-tissot/",
+          "checked_at": "2026-12-14"
+        }
+      ]
     }
   ]
 }
