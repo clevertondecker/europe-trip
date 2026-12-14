@@ -42,9 +42,13 @@ class FinancialComparisonTests(unittest.TestCase):
             def pair(n):
                 clean()
                 captions=[c.value for c in app.caption]
-                self.assertEqual(captions.count(scope(days)),2 if n==days else 1)
+                # The compact comparison combines city and duration in one caption.
+                # Match the complete duration suffix, preserving counts and values.
+                def count_scope(expected):
+                    return sum(c==expected or c.endswith(" · "+expected) for c in captions)
+                self.assertEqual(count_scope(scope(days)),2 if n==days else 1)
                 if n!=days:
-                    self.assertEqual(captions.count(scope(n)),1)
+                    self.assertEqual(count_scope(scope(n)),1)
                 return next(m.value for m in app.metric if m.label=="Subtotal parcial · roteiro atual")
             app.checkbox(key="ux127_custom_simulation").uncheck().run()
             clean()
@@ -362,7 +366,10 @@ render_financial_comparison(None if fallback else r,a,primary_summary=True)
         for mode, label in expected.items():
             app.radio[0].set_value(mode).run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
-            self.assertTrue(any(m.value=="Passeios: "+label for m in app.caption))
+            self.assertTrue(any(m.value in (
+                "Projeção fundamentada · Passeios: "+label,
+                "Referência histórica · Passeios: "+label,
+            ) for m in app.caption))
             self.assertTrue(any("Ajustes de conciliação (não são despesas):" in m.value for m in app.caption))
             markup = [m.value for m in app.markdown]
             for category in ("Moradia principal","Alimentação","Transporte urbano"):
