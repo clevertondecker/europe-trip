@@ -10,7 +10,6 @@ from financial_quote_handoff import (PUBLIC_KINDS, PRIVATE_KINDS, request_refere
 from route_budget_model import grounded_itinerary_projection
 from official_budget_model import REFERENCE_EUR_BRL, REFERENCE_CHF_BRL
 from quote_research_ui import render_quotes_details, private_quote_collection, projection_quote_collection
-from ux_shared_ui_presentation import page_header
 from ux64_navigation_model import select_public_task
 from ux_widget_state import widget_state
 
@@ -258,24 +257,33 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
 
 
 def render_financial_quotes(data, plan, finance_live):
-    st.markdown(page_header("Cotações", "NOSSA EUROPA 2027 · ORÇAMENTO",
-                            "Pesquise despesas e revise hipóteses antes de simular.", variant="compact"),
-                unsafe_allow_html=True)
-    message = st.session_state.pop(ERROR, None)
-    if message:
-        st.warning(message)
-    back, resume = st.columns(2)
-    back.button("Voltar à visão financeira", key="fin05d_back_finance", on_click=select_public_task,
-                args=(st.session_state, "Orçamento", "Visão financeira"))
-    if simulation_draft(st.session_state,plan):
-        resume.button("Voltar à simulação em andamento",key="fin05d_resume_simulation",
-                      on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
-    else:
-        resume.button("Voltar a Simulações",key="ux145_return_consultation",on_click=select_public_task,
-                      args=(st.session_state,"Orçamento","Simulações"))
+    with st.container(key="ux147_quotes"):
+        _render_financial_quotes(data, plan, finance_live)
+
+
+def _render_financial_quotes(data, plan, finance_live):
+    with st.container(key="ux147_quote_header",gap="small"):
+        st.markdown("## Cotações")
+        st.caption("Pesquise preços e condições; revisar uma referência não altera o orçamento nem confirma reservas.")
+        message = st.session_state.pop(ERROR, None)
+        if message:
+            st.warning(message)
+        with st.container(horizontal=True,gap="small",key="ux147_quote_navigation"):
+            st.button("Voltar à visão financeira", key="fin05d_back_finance", on_click=select_public_task,
+                      args=(st.session_state, "Orçamento", "Visão financeira"),width="content")
+            if simulation_draft(st.session_state,plan):
+                st.button("Voltar à simulação em andamento",key="fin05d_resume_simulation",
+                          on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"),width="content")
+            else:
+                st.button("Voltar a Simulações",key="ux145_return_consultation",on_click=select_public_task,
+                          args=(st.session_state,"Orçamento","Simulações"),width="content")
     from financial_adoption_model import decisions
     private_quote_snapshot=projection_quote_collection(decisions(st.session_state,plan))
-    public, private, italy = st.tabs(["Moradia · referências", "Minhas cotações", "Lua de mel · referências"])
+    # Native tabs are all mounted. Preserve the explicit general-reference
+    # opt-in and the single shared private snapshot/context on every rerun.
+    with st.container(key="ux147_quote_tabs"):
+        public, private, italy, general = st.tabs(
+            ["Moradia · referências", "Minhas cotações", "Lua de mel · referências", "Geral"])
     report=None
     with italy:
         from financial_adoption_model import decisions
@@ -288,8 +296,9 @@ def render_financial_quotes(data, plan, finance_live):
         else:
             st.caption("Referências do roteiro atual, sem alterar valores ou reservas. Para testar outra distribuição, use Simulações.")
             render_italy_projection_status(report,key="fin07c_quotes",show_amount=True,show_action=True,show_components=True)
-    if st.checkbox("Consultar passagens, seguro e despesas gerais",key="fin06c3_quote_context"):
-        render_trip_expense_references()
+    with general:
+        if st.checkbox("Consultar passagens, seguro e despesas gerais",key="fin06c3_quote_context"):
+            render_trip_expense_references()
     # Load only on explicit UX38 action. Share its already authenticated
     # collection with the reference selector, not a second private store.
     with private:
