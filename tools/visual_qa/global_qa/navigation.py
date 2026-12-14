@@ -500,11 +500,14 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
         expect(comparison.get_by_text("Roteiro atual",exact=True).filter(visible=True)).to_be_visible()
         expect(comparison.get_by_text("Alternativa simulada",exact=True).filter(visible=True)).to_be_visible()
         expect(comparison.get_by_test_id("stMetric")).to_have_count(2,timeout=30_000)
-        current=scope(days)
-        expect(comparison.get_by_text(current,exact=True)).to_have_count(
-            2 if alternative_days==days else 1,timeout=30_000)
-        if alternative_days!=days:
-            expect(comparison.get_by_text(scope(alternative_days),exact=True)).to_have_count(1,timeout=30_000)
+        # Verify each card independently, including the full duration suffix
+        # of the compact city/duration caption. Do not accept the wrong card.
+        for key,expected_days in (("current",days),("alternative",alternative_days)):
+            card=comparison.locator(".st-key-ux137f_compare_"+key)
+            expect(card).to_have_count(1)
+            duration_pattern=re.compile(r"^.+ · "+re.escape(scope(expected_days))+r"$")
+            expect(card.get_by_text(duration_pattern)).to_have_count(1,timeout=30_000)
+            expect(card.get_by_text(duration_pattern)).to_be_visible()
         metrics=comparison.get_by_test_id("stMetricValue")
         expect(metrics).to_have_count(2)
         return metrics.first.inner_text()
