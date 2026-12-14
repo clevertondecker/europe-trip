@@ -20,7 +20,7 @@ on:
         default: capture
       profile:
         type: choice
-        options: [desktop, mobile, ultrawide, notebook]
+        options: [desktop, mobile, ultrawide, notebook, dark]
         default: desktop
       area:
         type: choice
@@ -41,6 +41,7 @@ jobs:
       matrix:
         profile: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.profile) || (github.head_ref == 'fin07a-evidence-based-budget-projection' && '["desktop","mobile"]' || '["desktop","ultrawide","mobile"]')) }}
         area: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.area != 'all' && format('["{0}"]', inputs.area) || (github.head_ref == 'fin07a-evidence-based-budget-projection' && '["Planejar","Orçamento"]' || '["Explorar","Planejar","Orçamento"]')) }}
+        include: ${{ fromJSON(github.event_name == 'pull_request' && github.head_ref == 'ux147-financial-visual-clarity' && '[{"profile":"dark","area":"Planejar"},{"profile":"dark","area":"Orçamento"}]' || '[]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,7 +58,7 @@ jobs:
       - name: Capture in isolated network namespace
         env:
           PROFILE: ${{ matrix.profile }}
-          PRIORITY_ONLY: ${{ github.event_name == 'pull_request' && matrix.profile != 'desktop' }}
+          PRIORITY_ONLY: ${{ github.event_name == 'pull_request' && (matrix.profile == 'mobile' || matrix.profile == 'ultrawide') }}
           AREA: ${{ matrix.area }}
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
@@ -70,6 +71,14 @@ jobs:
           python_bin="$(command -v python)"
           extra=()
           if [[ "$PRIORITY_ONLY" == "true" ]]; then extra+=(--priority-only); fi
+          # UX147 dark QA reuses the production-like browser fixtures, limited
+          # to the surfaces modified by this PR. Manual dark runs stay exhaustive.
+          if [[ "$PROFILE" == "dark" && "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            case "$AREA" in
+              "Planejar") extra+=(--scenario destinations --scenario destinations-empty);;
+              "Orçamento") extra+=(--scenario simulations --scenario simulations-custom --scenario simulations-handoffs --scenario quotes --scenario quotes-private --scenario quotes-linked);;
+            esac
+          fi
           set +e
           sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.capture --repo "$PWD" --output "$RUNNER_TEMP/visual-global-report" --profile "$PROFILE" --area "$AREA" "${extra[@]}"
           capture_status=$?
