@@ -1,7 +1,7 @@
 """Validated supplemental planning choices; never mutate the frozen rail catalog.
 
-The supplemental dataset has sources but no verified ticket, duration or return.
-Those unknowns must not be represented as zero-cost attractions or known journeys.
+The supplemental dataset may carry fixed, scoped published admission references.
+Unobserved prices, durations and returns remain unknown, never zero.
 """
 from __future__ import annotations
 from functools import lru_cache
@@ -28,13 +28,14 @@ def supplemental_choices():
 
 
 def supplemental_attractions():
-    """Typed unknown-cost rows for explicitly source-backed IDs only."""
+    """Reuse the canonical admission contract; retain unknowns where unsourced."""
     return [{
         "id": a["id"], "name": a["name"], "destination_id": d["id"],
-        "summary": "Atração documentada; detalhes, ingresso e duração a confirmar.",
+        "summary": "Atração documentada; condições e duração a confirmar.",
         "source_urls": [a["source_url"]],
-        "ticket": {"status": "unknown", "amount": None, "currency": None,
-                   "per": None, "validity": None, "notes": "Tarifa não pesquisada"},
+        "checked_at": a.get("checked_at"),
+        "ticket": deepcopy(a.get("ticket", {"status": "unknown", "amount": None, "currency": None,
+                   "per": None, "validity": None, "notes": "Tarifa não pesquisada"})),
         "visit_minutes": None,
         "visit_minutes_status": "unknown",
     } for d in _entries() for a in d["attractions"]]
