@@ -1845,6 +1845,14 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   }
 }
 @container ux148-agenda (max-width:600px){
+  /* The native layout wrappers can shrink below their Markdown content:
+     Chromium measured a 24px name with only 8px allocated, and a 5px
+     experience wrapper. Keep each read-only subtree at intrinsic height. */
+  [class*="st-key-flow_review_line_"] :is([data-testid="stLayoutWrapper"],[data-testid="stVerticalBlock"],[data-testid="stElementContainer"],[data-testid="stMarkdown"],[data-testid="stMarkdownContainer"]):has(:is(.ux147-agenda-name,.ux147-agenda-day)),
+  [class*="st-key-flow_review_experiences_"],
+  [class*="st-key-flow_review_experiences_"] :is([data-testid="stLayoutWrapper"],[data-testid="stElementContainer"],[data-testid="stMarkdown"],[data-testid="stMarkdownContainer"]){
+    height:auto!important;min-height:min-content!important;flex-shrink:0!important;
+  }
   .ux147-agenda-name,.ux147-agenda-day{min-height:24px;}
   [class*="st-key-ux148_agenda_controls_"] :is([data-testid="stButton"],[data-testid="stPopover"]) button{
     min-height:44px!important;padding-inline:.25rem;
