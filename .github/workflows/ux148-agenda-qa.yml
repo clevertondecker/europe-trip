@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   paired-agenda:
-    if: github.head_ref == 'ux148-review-agenda-alignment'
+    if: github.head_ref == 'ux148-review-agenda-alignment' || github.head_ref == 'ux149-planning-visual-hierarchy'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:

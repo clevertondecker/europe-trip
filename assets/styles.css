@@ -1992,3 +1992,75 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  [class*="st-key-flow_review_line_"] [data-testid="stMarkdownContainer"] :is(p,strong){color:#e6edf3!important;}
  [class*="st-key-flow_review_line_"]{border-color:#43535f;}
 }
+
+
+/* UX149 — opt-in review surfaces; leave shared defaults and UX148 layout intact.
+   The destination route already provides a stable marker, including empty plans.
+   Palette is local, never overrides :root or the global Streamlit theme. */
+@media(prefers-color-scheme:light){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux147_destinations_surface){
+    --ui-page-bg:#F0F3F5;
+  }
+}
+.st-key-ux147_destinations_surface{
+  --ux149-surface:#FFFFFF;--ux149-border:#D5DFE3;
+  --ux149-stage:#173D4D;--ux149-stage-text:#FFFFFF;--ux149-stage-meta:#D5E4EA;
+  --ux149-region:#E4ECEF;--ux149-date:#EAF0F3;
+  --ux149-ink:#173D4D;--ux149-secondary:#435C69;--ux149-divider:#E4E9ED;
+}
+.st-key-ux147_destinations_surface [class*="st-key-ux149_review_stage_"]{
+  width:100%;max-width:880px;min-width:0;box-sizing:border-box;
+  background:var(--ux149-surface);border:1px solid var(--ux149-border);
+  border-radius:12px;padding:12px;margin-inline:0 auto;
+}
+.st-key-ux147_destinations_surface [class*="st-key-ux149_stage_header_"]{
+  background:var(--ux149-stage);border-radius:8px;padding:10px 12px;
+  min-width:0;
+}
+.st-key-ux147_destinations_surface [class*="st-key-ux149_stage_header_"] h5{
+  color:var(--ux149-stage-text)!important;font-size:1.1rem!important;
+  line-height:1.4;margin:0;letter-spacing:normal;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux147_destinations_surface)
+  .st-key-ux147_destinations_surface [class*="st-key-ux149_stage_header_"]
+  [data-testid="stCaptionContainer"],
+[data-testid="stAppViewContainer"]:has(.st-key-ux147_destinations_surface)
+  .st-key-ux147_destinations_surface [class*="st-key-ux149_stage_header_"]
+  [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+  color:var(--ux149-stage-meta)!important;opacity:1!important;
+}
+.st-key-ux147_destinations_surface .ux147-agenda-period{
+  background:var(--ux149-region);color:var(--ux149-ink);border-radius:6px;
+}
+.st-key-ux147_destinations_surface .ux147-agenda-day{
+  background:var(--ux149-date);color:var(--ux149-ink);border-radius:7px;
+  padding:4px 6px;box-sizing:border-box;justify-content:center;text-align:center;
+  font-size:.875rem;min-width:0;
+}
+.st-key-ux147_destinations_surface .ux147-agenda-name{color:var(--ux149-ink);}
+.st-key-ux147_destinations_surface [class*="st-key-flow_review_line_"]{
+  border-color:var(--ux149-divider);
+}
+.st-key-ux147_destinations_surface [class*="st-key-flow_review_experiences_"]
+  [data-testid="stMarkdownContainer"] p{color:var(--ux149-secondary);}
+.st-key-ux147_destinations_surface .st-key-ux149_review_saved{
+  width:fit-content;max-width:100%;
+}
+.st-key-ux147_destinations_surface .st-key-ux149_review_saved [data-testid="stAlert"]{
+  padding-block:4px;
+}
+@media(prefers-color-scheme:dark){
+  .st-key-ux147_destinations_surface{
+    --ux149-surface:#202C36;--ux149-border:#43535F;
+    --ux149-stage:#173D4D;--ux149-stage-text:#FFFFFF;--ux149-stage-meta:#D5E4EA;
+    --ux149-region:#354755;--ux149-date:#293B48;
+    --ux149-ink:#E6EDF3;--ux149-secondary:#C9D9E2;--ux149-divider:#43535F;
+  }
+  .st-key-ux147_destinations_surface [class*="st-key-flow_review_experiences_"]
+    [data-testid="stMarkdownContainer"] p{color:var(--ux149-secondary)!important;}
+}
+@media(max-width:600px){
+  .st-key-ux147_destinations_surface [class*="st-key-ux149_review_stage_"]{padding:8px;}
+  .st-key-ux147_destinations_surface [class*="st-key-ux149_stage_header_"]{padding:9px 10px;}
+  .st-key-ux147_destinations_surface .ux147-agenda-day{padding-inline:4px;}
+}
