@@ -276,6 +276,28 @@ def render_data8_destination_preview(destination_id, *, tourism=None, attraction
         st.caption(f"Catálogo: {len(ids)} atrações · {tickets} com ingresso histórico publicado · "
                    f"{len(hours)} com horários/regras documentados · {len(ids & set(pilot))} com ficha do piloto. "
                    "Visita em 2027 ainda não validada.")
+        # Regional documentary details live inside the already-open card,
+        # not in the compact destination overview.
+        supplemental = {a["id"]: a for a in supplemental_attractions() if a.get("checked_at")}
+        for aid in sorted(ids & set(supplemental)):
+            row = supplemental[aid]
+            st.markdown("**" + row["name"] + "**")
+            st.caption(row["summary"])
+            if row["visit_minutes_status"] == "editorial_assumption":
+                st.caption(f'Duração editorial: {row["visit_minutes"]} min · {row.get("visit_minutes_reason", "")}')
+            ticket = row["ticket"]
+            if ticket["status"] == "operator_published":
+                st.caption(f'Ingresso: {ticket["currency"]} {ticket["amount"]:g}/adulto · {ticket["validity"]}. {ticket["notes"]}')
+            elif row.get("seasonal_ticket_reference"):
+                st.caption("Referência sazonal: " + row["seasonal_ticket_reference"])
+            else:
+                st.caption("Ingresso: valor ainda não verificado.")
+            for label, key in (("Horários", "opening_hours"), ("Sazonalidade", "seasonality")):
+                if row.get(key):
+                    st.caption(label + ": " + row[key])
+            st.caption("Última milha e disponibilidade em 2027 a confirmar.")
+            for number, source in enumerate(row["source_urls"], 1):
+                st.markdown(f"[Fonte {number}]({source})")
         for aid in sorted(ids & set(pilot)):
             entry=pilot[aid]
             st.caption(attraction_names[aid]+" · "+entry["opening_rule"])
