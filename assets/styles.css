@@ -1740,7 +1740,12 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 .ux147-agenda-day,.ux147-agenda-name{display:flex;align-items:center;min-height:40px;line-height:1.35;overflow-wrap:anywhere;}
 .ux147-agenda-day{font-size:.875rem;font-variant-numeric:tabular-nums;}
 .ux147-agenda-name{font-size:1rem;}
-[class*="st-key-flow_review_actions_"] [class*="st-key-flow_review_name_"]{align-self:center;min-width:0;max-width:100%;}
+/* Native horizontal blocks wrap the name in stLayoutWrapper, but buttons
+   are direct element containers with their own alignment. Start-align the
+   wrappers so the equal-height name/day/button surfaces share a baseline. */
+[class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"]{align-items:flex-start!important;}
+[class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"] > [data-testid="stLayoutWrapper"]{align-self:flex-start!important;}
+[class*="st-key-flow_review_actions_"] [class*="st-key-flow_review_name_"]{align-self:flex-start;min-width:0;max-width:100%;}
 [class*="st-key-flow_review_actions_"] button{min-height:40px;}
 @media(max-width:850px){
   .st-key-ux147_quote_navigation button,.ux147-agenda-day,.ux147-agenda-name,
