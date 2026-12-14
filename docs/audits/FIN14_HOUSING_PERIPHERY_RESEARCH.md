@@ -422,3 +422,40 @@ Resultado: 79→80 referências mensais, 101 candidatos preservados, zero novas 
 - [Alsalori](https://www.gites-professionnels.com/hebergement/alsalori-gite/) e [Colmar Sweet Home](https://www.gites-professionnels.com/hebergement/colmar-sweet-home/): confirmam os descontos mensais indicativos anteriormente pesquisados (20% e 50%, respectivamente), não novas identidades. Evitar repetir contagem.
 
 Resultado: corrigida uma tarifa mensal individual com fonte atual; 101 candidatos, 80 referências mensais e zero cotações integrais preservados. Nenhuma nova amostra elegível nesta rodada; alternativas documentadas com restrições. Teste atualizado para o novo valor mantendo proibição de promoção. Replay do HEAD 0c84229 passou; demais testes pendentes na consulta. Não alterar engine, ledger ou roteiro. Não contatar terceiros nem reservar. Próximas rodadas devem priorizar consultas de preço por janela e resolver requisitos reais, evitando novos commits apenas para repetir fontes já revisadas. Gate permanece aberto.
+
+
+## Rodada consolidada — 14/12/2026: canais alternativos, identidade e condições de cobrança
+
+Três lotes independentes, sem contatar terceiros, reservar, gastar ou modificar roteiro. Janela de pesquisa 23/09/2027 → 22/10, 27/10, 01/11, 06/11 e 11/11 (29/34/39/44/49 noites), casal. Candidatos e tarifas mensais publicadas não são cotações integrais.
+
+### Lote 1 — bases deficitárias e limites de consulta datada
+
+- Colmar [Leboncoin 3296548046](https://www.leboncoin.fr/ad/locations/3296548046), 72 m², dois quartos, três pessoas, EUR1300/mês (1150 + 150 provisionais), caução EUR2600, público profissional/missão, disponibilidade anunciada em fevereiro de 2027; prazo, consumos e datas de outubro não demonstrados. Contexto, não amostra elegível. 3319112908/3324266731: mesma oferta F2 limitada ao início de 2027; não duplicar nem extrapolar. 3329167399: ficha individual inacessível.
+- [Roomlala Mulhouse 670247](https://www.roomlala.com/room/670247): EUR1530/mês, caução EUR450, limpeza EUR60, adicional EUR11 por pessoa sem unidade temporal resolvida, disposição e cozinha/internet/privacidade não confirmadas; não somar nem qualificar. Saverne 212050: máximo duas semanas, rejeitar. Hunawihr 642024: espaço de dormir aberto e condição de saída de mês, externo à base; rejeitar. Weyer 433889: máximo um mês e transporte a 3 km; sem cobertura suficiente.
+- Haguenau Airbnb 14157486: cinco URLs individuais com adults=2, check_in=2027-09-23 e check_out=2027-10-22, 2027-10-27, 2027-11-01, 2027-11-06, 2027-11-11, consultadas em 14/12; conteúdo de preço inacessível nas cinco. Não inferir ausência de disponibilidade, total ou tarifa diária. Browser interativo tarifado não utilizado (sem autorização para novo gasto).
+
+### Lote 2 — HousingAnywhere / Spotahome e condições comerciais
+
+- [Alsace Chic ut1734062](https://housinganywhere.com/room/ut1734062/fr/Colmar/rue-des-moulins), alias MC45779/REC06: 54 m², 1 quarto, casal, desde EUR1100/mês, eletricidade excluída, caução não resolvida, cobrança de meses completos de calendário. MC EUR1080 base (adicional EUR100 para menos de seis meses, REC06 EUR1180). Não substituir precedência, somar canais ou confundir valores de vitrine com total. [Política de cobrança HA](https://answers.housinganywhere.com/en/articles/4237066-choosing-how-rent-is-calculated-for-listings) distingue cobrança diária, mensal, mês completo e meio mês.
+- [Suite Coton ut1682493](https://housinganywhere.com/room/ut1682493/fr/Mulhouse/rue-des-franciscains), alias MC44473, EUR1350/mês, casal permitido, 1–10 meses, cobrança diária proporcional; 48 m², dois quartos e duas mesas Ethernet. MC EUR1400 e conflitos próprios de limpeza/caução. Não transferir condições, nem contar duas vezes.
+- [Metz ut1598487](https://housinganywhere.com/room/ut1598487/fr/Metz/rue-de-vercly): EUR650, indisponível na página, residência estudantil; rejeitar. [Metz ut1639224](https://housinganywhere.com/room/ut1639224/fr/Metz/rue-du-ma-tre-chevin): EUR1250/mês sem contas, descrição EUR50 provisão de água e EUR1200 caução, 80 m², dois quartos/mesas, fibra a contratar, parceiro Studapart; elegibilidade e duração não demonstradas. [Mulhouse ut1671456](https://housinganywhere.com/room/ut1671456/fr/Mulhouse/rue-guillaume-tell): EUR900 sem contas, 78 m², dois quartos, cobrança diária, parceiro Studapart; duração/ocupação/banheiro privativo não resolvidos. Contexto, sem promoção.
+- [Spotahome Strasbourg 1541288](https://www.spotahome.com/strasbourg/for-rent:apartments/1541288): 35 m², quarto separado, cozinha/banheiro privativos, EUR1450/mês, contas com limites, caução meio mês, cobrança diária, mínimo 30 dias, máximo ilimitado. Calendário declarado desatualizado; casal e elegibilidade documental/renda, taxas e consumos pendentes. Não elegível a 29 noites. Novo candidato documental, sem alterar plataformas admitidas no esquema mensal.
+
+### Lote 3 — operador direto e deduplicação em Mulhouse
+
+[Maison Barfusser](https://www.maison-barfusser.com/) identifica seis suítes distintas no mesmo endereço. Tarifas diretas indicativas de 1–6 meses, variáveis com temporada/duração/ocupação; contas anunciadas, sem confirmação de total, taxas, caução, disponibilidade ou limpeza de longa permanência. Não aplicar a inclusão expressa de limpeza/enxoval para 2–7 noites a um mês.
+
+| Unidade | Direto, desde EUR/mês | Identidade e condição |
+|---|---:|---|
+| [Moka](https://www.maison-barfusser.com/suite-moka.html) | 1350 | F3, 2 quartos/mesas, 1–4 pessoas, 3º andar; [HA ut1706926](https://housinganywhere.com/room/ut1706926/fr/Mulhouse/rue-des-franciscains) EUR1350, casal, cobrança proporcional, 1–10 meses. MC46007 EUR1400 ainda mínimo 3 meses; não promover MC. Área/banheiros divergentes. |
+| [Basalte](https://www.maison-barfusser.com/suite-basalte.html) | 1350 | F2 na ficha, cartão também F3; 2–4 pessoas, primeiro andar; separação e postos não resolvidos. |
+| [Sylve](https://www.maison-barfusser.com/suite-sylve.html) | 1200 | F2, duas pessoas, primeiro andar; confirmar partição e postos. |
+| [Coton](https://www.maison-barfusser.com/suite-coton.html) | 1350 | MC44473/HA ut1682493, já registrado. |
+| [Aube](https://www.maison-barfusser.com/suite-aube.html) | 1200 | MC45041 EUR1240, F2, uma mesa, segundo andar; já registrado. |
+| [Solstice](https://www.maison-barfusser.com/suite-solstice.html) | 1200 | MC44996 EUR1250, já registrado. |
+
+Moka, Basalte, Sylve: três novos candidatos, nenhuma amostra mensal qualificada. Não contar aliases nem confundir diversidade de unidades do mesmo operador com representatividade de mercado. MC34933: EUR535, dormir e estar juntos; MC47431: EUR1100, planta aberta apesar de ficha estruturada; MC28443: captura antiga, separação não demonstrada; MC11617: EUR795 longa duração vs EUR950 na tabela, utilidades contraditórias, preço curto sob consulta. Não promover.
+
+### Validação e checkpoint
+
+HEAD de partida `e619ecf006622172df313ab0eaa6bb56c5c12bde`: replay FIN13 aprovado (run 49287469266, job 151645856248). Comparação ao baseline job 151330815145, 25/25 cenários da worktree FIN13 5bb9202e idênticos ao baseline; no HEAD 21/25 cenários idênticos, quatro exclusivamente campo `groups` Metz 50/55/60/65 dias, demais campos incluindo ledger iguais. QA global run 49287468979 falhou por timeout de 35s na aba Temporada europeia (organize-calendar-full), demais quatro cenários passaram; reexecução do job falho aprovada sem alterar QA. QA FIN12B e comparison aprovados; Validate Streamlit ainda em andamento na última consulta. Novo HEAD necessita sua própria CI/replay. Testes estendem verificação de candidatos não promovidos e aliases fora do catálogo mensal. Resultado da rodada: 101→105 candidatos documentais, 80 referências mensais preservadas, zero novas cotações integrais e zero novas amostras financeiras qualificadas; gate aberto. Próximo: consultas de totais por janela e condições completas em bases deficitárias, transporte/retorno e revisão de representatividade; não repetir aliases como novas amostras. Sem merge até satisfazer a proposta e o gate final.

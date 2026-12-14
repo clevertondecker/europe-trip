@@ -1782,6 +1782,70 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "mulhouse:barfusser-moka",
+      "base_id": "mulhouse",
+      "name": "Maison Barfusser — Suite Moka",
+      "source_url": "https://www.maison-barfusser.com/suite-moka.html",
+      "amenities": "F3, dois quartos separados, cozinha e banheiro; 1–4 pessoas; terceiro andar; duas mesas anunciadas. Tarifa direta desde EUR1350/mês para 1–6 meses, utilidades anunciadas incluídas; preço final depende de duração, ocupação e datas. HousingAnywhere ut1706926: EUR1350/mês, casal permitido, cobrança proporcional, 1–10 meses; caução e taxas finais não verificadas. MC46007 (EUR1400) mantém mínimo de 3 meses na ficha; não transferir condições entre canais. Área 48/49 m² e número de banheiros divergentes; confirmar. Uma identidade.",
+      "advertised_internet": "Internet anunciada; duas mesas; velocidade e confiabilidade não verificadas.",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "mulhouse:barfusser-basalte",
+      "base_id": "mulhouse",
+      "name": "Maison Barfusser — Suite Basalte",
+      "source_url": "https://www.maison-barfusser.com/suite-basalte.html",
+      "amenities": "Unidade do primeiro andar, distinta de Moka/Coton/Aube/Solstice/Sylve. Ficha F2, 2–4 pessoas, cozinha, máquina de lavar; cartão da página inicial chama F3 e F2, disposição e separação de quartos não resolvidas. Desde EUR1350/mês para 1–6 meses, utilidades anunciadas incluídas; tarifa indicativa por ocupação, temporada e duração. Sem confirmação de dois postos, caução, limpeza, taxas ou disponibilidade.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade e confiabilidade não verificadas.",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "mulhouse:barfusser-sylve",
+      "base_id": "mulhouse",
+      "name": "Maison Barfusser — Suite Sylve",
+      "source_url": "https://www.maison-barfusser.com/suite-sylve.html",
+      "amenities": "Unidade do primeiro andar distinta de Basalte e das outras suítes. F2, duas pessoas, cozinha e banheiro; desde EUR1200/mês para 1–6 meses, utilidades anunciadas incluídas. Confirmar partição efetiva, dois postos, preço por duração, ocupação, taxas, caução e disponibilidade. Mesmo operador das outras suítes: não inferir representatividade de mercado.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade e confiabilidade não verificadas.",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "strasbourg:spotahome-1541288",
+      "base_id": "strasbourg",
+      "name": "Spotahome — apartamento de 35 m²",
+      "source_url": "https://www.spotahome.com/strasbourg/for-rent:apartments/1541288",
+      "amenities": "Apartamento mobiliado, um quarto, cozinha e banheiro privativos. EUR1450/mês anunciado com água, eletricidade, gás e Wi-Fi, sujeito a limites; caução anunciada de meio mês, cobrança diária proporcional, mínimo 30 dias e máximo ilimitado. 29 noites não atendem ao mínimo. Calendário explicitamente desatualizado; casal, dois postos, elegibilidade documental/renda, taxas de plataforma, limite de consumo e datas não verificados. Somente candidato documental.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade e confiabilidade não verificadas.",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [
@@ -4819,7 +4883,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Apartamento individual anunciado para duas pessoas, um posto de trabalho descrito. Água e internet incluídas; eletricidade e aquecimento excluídos. Mesma identidade do candidato REC06 Alsace Chic (não contar duas vezes na triagem); preço de referência indexado, não substitui a tarifa REC06 para curta duração nem comprova preço completo/2027. Regras de silêncio 22h–8h. Sem verificação de dois postos. Reconferência individual 12/12: base EUR 1080, adicional EUR 100/mês para menos de seis meses explicitado na versão inglesa; manter precedência REC06 e não contar alias como outra unidade.",
+      "notes": "Apartamento individual anunciado para duas pessoas, um posto de trabalho descrito. Água e internet incluídas; eletricidade e aquecimento excluídos. Mesma identidade do candidato REC06 Alsace Chic (não contar duas vezes na triagem); preço de referência indexado, não substitui a tarifa REC06 para curta duração nem comprova preço completo/2027. Regras de silêncio 22h–8h. Sem verificação de dois postos. Reconferência individual 12/12: base EUR 1080, adicional EUR 100/mês para menos de seis meses explicitado na versão inglesa; manter precedência REC06 e não contar alias como outra unidade. 14/12: alias HousingAnywhere ut1734062 (https://housinganywhere.com/room/ut1734062/fr/Colmar/rue-des-moulins), mesma unidade 54 m²/1 quarto/2 pessoas, desde EUR1100/mês, eletricidade excluída, cobrança por meses completos de calendário; não usar oferta HA para preencher taxas ou datas MC, nem contar novamente. MC mantém EUR1080 base e REC06 EUR1180 curto prazo; valores não são totais equivalentes.",
       "location": {
         "municipality": "Colmar",
         "country": "França",
@@ -5310,7 +5374,7 @@
         "country": "França",
         "basis": "Página individual, Mulhouse 68100, rue des Franciscains."
       },
-      "notes": "Rechecagem confirma EUR1400/mês, dois quartos, duas mesas Ethernet, caução EUR1000, 1–10 meses na descrição vs 1 ano na ficha. Regras indicam limpeza obrigatória EUR80 contra EUR40 na ficha; roupa opcional EUR35/pessoa, consumo acima de 500 kWh/mês cobrado ao custo real. Preservar ressalvas; não duplicar aliases.",
+      "notes": "Rechecagem confirma EUR1400/mês, dois quartos, duas mesas Ethernet, caução EUR1000, 1–10 meses na descrição vs 1 ano na ficha. Regras indicam limpeza obrigatória EUR80 contra EUR40 na ficha; roupa opcional EUR35/pessoa, consumo acima de 500 kWh/mês cobrado ao custo real. Preservar ressalvas; não duplicar aliases. 14/12: mesma unidade no HousingAnywhere ut1682493 (https://housinganywhere.com/room/ut1682493/fr/Mulhouse/rue-des-franciscains), EUR1350/mês, 1–10 meses, casal permitido e cobrança proporcional diária; site direto https://www.maison-barfusser.com/suite-coton.html desde EUR1350 para 1–6 meses. Duas mesas Ethernet; taxas, caução, consumo e limpeza específicos do canal, não reconciliados. Manter valor e ressalvas MC, uma identidade.",
       "remote_work_signal": {
         "download_mbps": null,
         "upload_mbps": null,
@@ -5571,7 +5635,7 @@
       "source_status": "individual_rechecked",
       "source_rechecked_at": "2026-12-12",
       "evidence_issues": [],
-      "notes": "Unidade distinta da Suite Coton. Excesso de eletricidade acima de 500 kWh/mês pode ser faturado; seguro obrigatório; enxoval opcional EUR 35/pessoa. Preço mensal anunciado, sem garantia de vigência, dois postos de trabalho ou disponibilidade. Reserva anunciada até seis meses antes; um espaço de trabalho com Ethernet e fibra anunciado, sem confirmação independente. Reconferência individual 12/12: EUR 1030 + 210, limpeza obrigatória EUR 80, caução EUR 1000, 1–12 meses, limite de 500 kWh/mês e seguro obrigatório; eletricidade condicional permanece não classificada como integralmente incluída.",
+      "notes": "Unidade distinta da Suite Coton. Excesso de eletricidade acima de 500 kWh/mês pode ser faturado; seguro obrigatório; enxoval opcional EUR 35/pessoa. Preço mensal anunciado, sem garantia de vigência, dois postos de trabalho ou disponibilidade. Reserva anunciada até seis meses antes; um espaço de trabalho com Ethernet e fibra anunciado, sem confirmação independente. Reconferência individual 12/12: EUR 1030 + 210, limpeza obrigatória EUR 80, caução EUR 1000, 1–12 meses, limite de 500 kWh/mês e seguro obrigatório; eletricidade condicional permanece não classificada como integralmente incluída. 14/12: site direto https://www.maison-barfusser.com/suite-aube.html desde EUR1200/mês para 1–6 meses; F2 com uma mesa, segundo andar. Não substituir tarifa MC1240 nem assumir limpeza e consumo sem verificação. Uma identidade.",
       "remote_work_signal": {
         "download_mbps": null,
         "upload_mbps": null,
@@ -5782,7 +5846,7 @@
         "country": "França",
         "basis": "Página individual Mulhouse 68100, rue des Franciscains."
       },
-      "notes": "Rechecagem confirma EUR1250/mês, um quarto, caução EUR750, limpeza obrigatória EUR80, roupa opcional EUR35/pessoa, eletricidade acima de 500 kWh/mês cobrada ao custo real. Descrição e aliases 1–10 meses, ficha 1 ano; limite de antecedência de seis meses, portanto não presumir reserva em dezembro de 2026 para setembro de 2027. Manter divergência, preço e escopo existentes; fibra e mesa anunciadas.",
+      "notes": "Rechecagem confirma EUR1250/mês, um quarto, caução EUR750, limpeza obrigatória EUR80, roupa opcional EUR35/pessoa, eletricidade acima de 500 kWh/mês cobrada ao custo real. Descrição e aliases 1–10 meses, ficha 1 ano; limite de antecedência de seis meses, portanto não presumir reserva em dezembro de 2026 para setembro de 2027. Manter divergência, preço e escopo existentes; fibra e mesa anunciadas. 14/12: site direto https://www.maison-barfusser.com/suite-solstice.html desde EUR1200/mês para 1–6 meses, distinto de Aube. Não substituir tarifa MC1250; preservar divergências e escopo contratual de cada canal.",
       "remote_work_signal": {
         "download_mbps": null,
         "upload_mbps": null,

@@ -83,7 +83,9 @@ FIN14_IDS = {"selestat:airbnb-1657968089986699402", "saverne:airbnb-45723050",
              "haguenau:airbnb-1277995060354487070",
              "haguenau:airbnb-1277991503769849061",
              "saverne:airbnb-1301355484381852575",
-             "metz:lodgis-lpa331708101", "metz:lodgis-lpa26722"}
+             "metz:lodgis-lpa331708101", "metz:lodgis-lpa26722",
+             "mulhouse:barfusser-moka", "mulhouse:barfusser-basalte",
+             "mulhouse:barfusser-sylve", "strasbourg:spotahome-1541288"}
 FIN14_DATED_IDS = {"selestat:airbnb-1657968089986699402",
                    "selestat:airbnb-1268667569650106372", "selestat:airbnb-12443825"}
 
@@ -214,7 +216,11 @@ class HousingCandidateTests(unittest.TestCase):
                             ("haguenau:airbnb-1277991503769849061", "haguenau"),
                             ("saverne:airbnb-1301355484381852575", "saverne"),
                             ("metz:lodgis-lpa331708101", "metz"),
-                            ("metz:lodgis-lpa26722", "metz")):
+                            ("metz:lodgis-lpa26722", "metz"),
+                            ("mulhouse:barfusser-moka", "mulhouse"),
+                            ("mulhouse:barfusser-basalte", "mulhouse"),
+                            ("mulhouse:barfusser-sylve", "mulhouse"),
+                            ("strasbourg:spotahome-1541288", "strasbourg")):
             with self.subTest(ident=ident):
                 row = candidates[ident]
                 self.assertEqual(row["base_id"], base)
@@ -222,7 +228,8 @@ class HousingCandidateTests(unittest.TestCase):
                 self.assertIsNone(row["availability"])
                 self.assertIsNone(row["deposit"])
                 self.assertFalse(row.get("planning_observations"))
-        self.assertFalse(any(r["listing_id"] in ("46007", "41676", "25726")
+        self.assertFalse(any(r["listing_id"] in ("46007", "41676", "25726", "1541288", "ut1706926",
+                                                    "ut1734062", "ut1682493")
                              for r in data["monthly_offers"]))
 
     def test_fin14_flatio_30_day_references_keep_conflicts_and_remain_preliminary(self):
