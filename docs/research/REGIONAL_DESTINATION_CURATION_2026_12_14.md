@@ -175,3 +175,18 @@ Quatro pares novos (39 no total). Sélestat–Triberg tem janela bruta de 7h58, 
 | mulhouse → kaysersberg | [06:53–08:00](https://api.transitous.org/api/v6/plan?fromPlace=47.750%2C7.335&toPlace=48.139%2C7.263&time=2026-12-19T06%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF) (67/3) | [16:48–18:07](https://api.transitous.org/api/v6/plan?fromPlace=48.139%2C7.263&toPlace=47.750%2C7.335&time=2026-12-19T16%3A00%3A00Z&detailedTransfers=false&realtimeMode=OFF) (79/2) | 528 min | Sábado de dezembro; múltiplas trocas, conferir calendário de outono. |
 
 Cobertura exploratória completa, não cobertura de sábado e domingo para cada par nem validação de outono. Não incorporar à matriz canônica, alterar ranking ou presumir tarifas. Próximo gate: consistência da exibição comparativa, revisão de tarifas de corredores prioritários, CI e review formal.
+
+## Rodada 10 — auditoria de cobertura e tarifas de corredores (14/12/2026)
+
+O teste de comparação anterior esperava zero amostras Mulhouse–Gengenbach; ficou obsoleto após a rodada 9. A correção concorrente 8d7880e isolou a ausência de evidência em fixture controlada; preservada. Adicionada verificação de todas as 36 células das quatro bases: identidade exata, conjunto completo das 52 observações, ausência de promoção a ranking, ausência de verificação de retorno/última milha. Não alterar contratos canônicos nem comparar amostras de datas distintas como se fossem uma tabela de horários única.
+
+### Tarifas públicas de referência, sem seleção automática
+
+| Produto | Preço para 2 adultos | Escopo e condição | Fonte consultada |
+|---|---:|---|---|
+| Europass Family 24h | EUR16,60 | TGO + Strasbourg Eurométropole, não ICE/FlixTrain; corredor regional para Gengenbach, confirmar cada perna | [TGO](https://www.ortenaulinie.de/startseite/fahrkarten/europass.html) |
+| Baden-Württemberg-Ticket 2ª classe | EUR37 (28 + 9) | Transporte regional, fim de semana; candidato ao trecho alemão de Triberg/Titisee/Heidelberg. Exclui ICE/TGV/FlixTrain, não assumir cobertura desde a França; verificar fronteiras e ônibus locais. Não somar automaticamente com Europass em trecho sobreposto | [DB](https://www.bahn.de/angebot/regio/laender-tickets/baden-wuerttemberg-ticket) |
+| SBB Saver Day Pass 2ª classe | desde CHF104 (2 × 52) | Sem Half Fare Travelcard, tarifa mínima sujeita a cotas, compra antecipada de 1 dia a 6 meses; rede GA até 05h seguinte. Candidato à parte suíça de Thun/Cataratas/Grindelwald, verificar mapa, não incluir trecho francês ou teleférico First por inferência | [SBB](https://www.sbb.ch/en/offers/saver-day-pass) |
+| Fluo car Haut-Rhin | EUR16 em 4 bilhetes (4 × 4) | Referência de ônibus regular para casal, duas direções separadas por mais de 4h; não duplicar trecho já coberto por bilhete TER válido, não incluir TRACE/Kut'zig por inferência | [Fluo](https://www.fluo.grandest.fr/tarifs/?_sft_frequences=occasionnel&_sft_profils=grand-public&_sft_reseaux=68-haut-rhin) |
+
+SNCF anuncia Ticket Dual para viagens Mulhouse–Freiburg via Müllheim ([fonte](https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-transfrontaliers/tickets-Dual)); página de detalhe estava em manutenção nesta consulta. Não inventar preço nem pressupor cobertura de Titisee. As amostras do Transitous não incluem tarifa comercial reservável; referências acima não são totais de todos os passeios. O Saver Day Pass de CHF104 é limite inicial de oferta, não preço garantido nem teto. Não assumir desconto Half Fare sem custo e elegibilidade, e não incluir preço do passe novamente por cada trem utilizado. Não alterar ledger/REC. Benchmark UX135C do HEAD 5ce1c18 aprovado; demais CI ainda em andamento na consulta. CI do novo HEAD, review formal e validações restantes permanecem gates.

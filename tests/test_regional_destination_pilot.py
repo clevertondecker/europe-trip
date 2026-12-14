@@ -345,6 +345,28 @@ render_data8_destination_preview("heidelberg", attraction_names={"heidelberg_cas
         self.assertFalse(missing["quality_ranking_available"])
 
 
+    def test_full_regional_matrix_coverage(self):
+        from ux503_destination_base_comparison_model import build_destination_matrix
+        discovery = build_exploration_discovery()
+        bases = ["colmar", "selestat", "strasbourg", "mulhouse"]
+        result = build_destination_matrix(bases, list(PILOT), discovery=discovery)
+        rows = {(r["base_id"], r["destination_id"]): r for r in result["rows"]}
+        catalog = {d["id"]: d for d in discovery["destinations"]}
+        self.assertEqual({(b, d) for b in bases for d in PILOT}, set(rows))
+        self.assertEqual(36, len(result["rows"]))
+        total = 0
+        for (base, dest), row in rows.items():
+            expected = [o for o in catalog[dest]["journey_observations"] if o["base_id"] == base]
+            self.assertTrue(expected, (base, dest))
+            self.assertEqual(expected, row["journey_observations"])
+            total += len(expected)
+            self.assertFalse(row["return_weekend_verified"])
+            self.assertFalse(row["local_access_verified"])
+            self.assertTrue(all(not o["qualified"] and not o["valid_for_2027"] for o in expected))
+        self.assertEqual(52, total)
+        self.assertFalse(result["quality_ranking_available"])
+        self.assertFalse(result["official_plan_modified"])
+
     def test_seasonal_evidence_is_data_driven_and_rejects_bad_windows(self):
         from copy import deepcopy
         from ux62_supplemental_outings import supplemental_destination
