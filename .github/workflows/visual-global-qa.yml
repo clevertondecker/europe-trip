@@ -133,6 +133,155 @@ jobs:
           path: ${{ runner.temp }}/visual-global-report/
           retention-days: 14
           if-no-files-found: error
+  ux147-keyboard-parity:
+    # Compare the same real keyboard task against the PR base. Do not
+    # re-focus the target after a rerun before recording natural continuity.
+    if: github.event_name == 'pull_request' && github.head_ref == 'ux147-financial-visual-clarity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [light, dark]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: ux147-keyboard-base
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install identical QA dependencies
+        run: |
+          diff -u requirements.txt ux147-keyboard-base/requirements.txt
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Compare natural keyboard continuity in isolation
+        env:
+          THEME: ${{ matrix.theme }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/ux147-keyboard"
+          mkdir -p "$out/base" "$out/head"
+          ns="qa147-keyboard-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          python_bin="$(command -v python)"
+          cat > "$RUNNER_TEMP/ux147-keyboard-probe.py" <<'PY'
+          import json, subprocess, sys
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright, expect
+          from tools.visual_qa.global_qa.capture import server
+          from tools.visual_qa.global_qa.navigation import open_scenario, settled, close_mobile_sidebar
+          from tools.visual_qa.global_qa.scenarios import SCENARIOS
+
+          repo = Path.cwd()
+          out, theme, sha = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+          assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == sha
+          scenario = next(s for s in SCENARIOS if s.id == "simulations")
+          proof = {"sha": sha, "theme": theme, "fixture": scenario.fixture}
+          with sync_playwright() as pw, server(repo, out, theme, scenario.fixture) as url:
+              browser = pw.chromium.launch()
+              try:
+                  ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+                  ctx.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url + "/") else route.abort())
+                  page = ctx.new_page()
+                  page.set_default_timeout(30000)
+                  page.goto(url + "/?qa02_bases=" + str(scenario.base_count), wait_until="domcontentloaded")
+                  expect(page.locator(".st-key-ux64_sidebar_nav_0").get_by_role("button")).to_have_count(1, timeout=120000)
+                  settled(page)
+                  open_scenario(page, scenario)
+                  close_mobile_sidebar(page)
+                  tabs = page.locator(".st-key-ux140_stage_tabs").get_by_role("tab")
+                  first = tabs.filter(has_text="Geral")
+                  second = tabs.filter(has_text="Temporada europeia")
+                  first.click()
+                  settled(page)
+                  expect(first).to_have_attribute("aria-selected", "true")
+                  expect(first).to_have_attribute("tabindex", "0")
+                  # Establish the same starting focus in both applications.
+                  first.focus()
+                  expect(first).to_be_focused()
+                  page.keyboard.press("ArrowLeft")
+                  page.wait_for_function("""() => {
+                      const t = [...document.querySelectorAll('.st-key-ux140_stage_tabs [role=tab]')].find(e => e.innerText.trim() === 'Temporada europeia');
+                      return t && (t.getAttribute('aria-selected') === 'true' || t === document.activeElement);
+                  }""")
+                  if second.get_attribute("aria-selected") != "true":
+                      expect(second).to_be_focused()
+                      page.keyboard.press("Enter")
+                  expect(second).to_have_attribute("aria-selected", "true")
+                  settled(page)
+                  expect(second).to_have_attribute("tabindex", "0")
+                  page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                  def active():
+                      return page.evaluate("""() => {
+                          const e = document.activeElement;
+                          return {tag:e.tagName, role:e.getAttribute('role'),
+                              text:(e.getAttribute('aria-label') || e.innerText || '').trim().slice(0,100),
+                              stage:e.closest('.st-key-ux140_stage_tabs') !== null,
+                              focusVisible:e.matches(':focus-visible')};
+                      }""")
+                  proof["after_rerun"] = active()
+                  proof["retained"] = second.evaluate("e => e === document.activeElement")
+                  page.screenshot(path=out/"after-rerun.png")
+                  # Only actual keyboard input for recovery; no focus() or clicks.
+                  proof["tab_path"] = []
+                  if not proof["retained"]:
+                      for _ in range(80):
+                          page.keyboard.press("Tab")
+                          proof["tab_path"].append(active())
+                          if second.evaluate("e => e === document.activeElement"):
+                              break
+                  proof["recovered"] = second.evaluate("e => e === document.activeElement")
+                  if proof["recovered"]:
+                      page.keyboard.press("Tab")
+                      proof["next_focus"] = active()
+                      page.screenshot(path=out/"after-tab.png")
+                  (out/"proof.json").write_text(json.dumps(proof, ensure_ascii=False, indent=2))
+                  print(json.dumps(proof, ensure_ascii=False))
+              finally:
+                  browser.close()
+          PY
+          for version in base head; do
+            repo="$GITHUB_WORKSPACE"
+            sha="$HEAD_SHA"
+            if [[ "$version" == base ]]; then
+              repo="$GITHUB_WORKSPACE/ux147-keyboard-base"
+              sha="$BASE_SHA"
+            fi
+            (cd "$repo" && sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PYTHONPATH="$repo" PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" "$RUNNER_TEMP/ux147-keyboard-probe.py" "$out/$version" "$THEME" "$sha")
+          done
+          "$python_bin" - "$out" <<'PY'
+          import json, sys
+          from pathlib import Path
+          out = Path(sys.argv[1])
+          base, head = [json.loads((out/v/"proof.json").read_text()) for v in ("base", "head")]
+          assert base["fixture"] == head["fixture"] and base["theme"] == head["theme"]
+          assert not base["retained"] or head["retained"], "Keyboard focus retention regressed"
+          assert not base["recovered"] or head["recovered"], "Natural keyboard recovery regressed"
+          print("Base retained/recovered/Tab count:", base["retained"], base["recovered"], len(base["tab_path"]))
+          print("Head retained/recovered/Tab count:", head["retained"], head["recovered"], len(head["tab_path"]))
+          # The full recovery path is evidence, not an arbitrary click-count gate.
+          PY
+      - name: Preserve paired keyboard evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ux147-keyboard-parity-${{ matrix.theme }}
+          path: ${{ runner.temp }}/ux147-keyboard/
+          if-no-files-found: error
+          retention-days: 14
+
   journey:
     # User accepted UX137F gate 6; exercise the extended journey on its PR.
     # Manual dispatch remains available for other branches. Private durability
