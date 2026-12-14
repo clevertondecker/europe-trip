@@ -233,12 +233,17 @@ def _render_multimodal_comparison(projection):
                            f'{format_minutes(m["visit_window_minutes"])} no destino (janela bruta)')
                 st.caption(obs["notes"])
             st.caption("Barras na mesma escala dentro deste destino; não equivalem a ranking. Outras amostras e fontes nos detalhes.")
-            fares = _regional_fare_references(destination["id"], projection["base_ids"])
-            if fares:
-                st.caption("Referências tarifárias de 14/12/2026 · não são cotação integral nem valores garantidos de 2027.")
-                for label, conditions, url in fares:
-                    st.markdown(f"[{label}]({url})")
-                    st.caption(conditions)
+    fares = {}
+    for destination in destinations:
+        for label, conditions, url in _regional_fare_references(destination["id"], projection["base_ids"]):
+            entry = fares.setdefault((label, conditions, url), [])
+            entry.append(destination["name"])
+    if fares:
+        st.markdown("#### Referências tarifárias dos corredores")
+        st.caption("Referências tarifárias de 14/12/2026 · não são cotação integral nem valores garantidos de 2027.")
+        for (label, conditions, url), names in fares.items():
+            st.markdown(f"[{label}]({url})")
+            st.caption("Destinos relacionados: " + ", ".join(names) + ". " + conditions)
 
 
 
