@@ -294,116 +294,118 @@ def _workspace_cards(plan,catalog,view):
     primary_places={r["id"]:r for r in catalog["destinations"]}
     stages=tuple(sorted(STAGES,key=lambda stage:stage!=st.session_state.get("flow_journey_stage_hint")))
     for stage in stages:
-        entries=review_agenda(view["rows"],view["board"],stage)
-        days=plan["italy_days"] if stage==ITALY_STAGE else plan["total_days"]-plan["italy_days"]
-        organized=sum(e["timing"]["organized"] for e in entries)
-        st.markdown("##### "+LABELS_STAGE[stage])
-        st.caption(f"{days} dias · {len(entries)} incluídos · {organized} organizados"+
-                   (" · Base: "+_workspace_base(plan) if stage==FRANCE_STAGE else ""))
-        if stage==ITALY_STAGE:
-            from ita04_stage_navigation import open_italian_task
-            st.button("Revisar proposta italiana" if plan.get("italy_proposal") else "Configurar lua de mel",
-                      key="flow_workspace_italy",on_click=open_italian_task,
-                      args=(st.session_state,"Configurar lua de mel"))
-        if not entries:
-            st.info("Nenhum destino incluído nesta etapa.")
-            if stage==FRANCE_STAGE:
-                st.button("Explorar destinos",key="flow_workspace_empty_france",on_click=_discover)
-        q=st.text_input("Buscar destino nesta etapa",key="flow_journey_workspace_search_"+stage) if len(entries)>8 else ""
-        visible=[e for e in entries if q.casefold() in e["row"]["name"].casefold()]
-        limit=st.session_state.get("flow_journey_workspace_limit_"+stage,8)
-        focus=st.session_state.get("flow_journey_workspace_edit")
-        # Do not reorder a chronological agenda when an editor is opened.
-        shown=visible[:limit]
-        if focus and not any(e["row"]["id"]==focus for e in shown):
-            shown=[e for i,e in enumerate(visible) if i<limit or e["row"]["id"]==focus]
-        previous=None
-        with st.container(gap="xxsmall",key="flow_review_agenda_"+stage):
-            for entry in shown:
-                row,timing=entry["row"],entry["timing"]
-                key=row["id"]
-                if entry["group_key"]!=previous and entry["heading"]:
-                    st.markdown('<div class="ux147-agenda-period"><strong>'+escape(_period_label(entry["heading"]))+'</strong></div>',unsafe_allow_html=True)
-                previous=entry["group_key"]
-                place=places.get(key,{})
-                photo_place={**primary_places.get(key,{}),**place}
-                if not photo_place.get("photo"):
-                    photo_place["photo"]=primary_places.get(key,{}).get("photo")
-                choice=get_choice(catalog,key)
-                names={a["id"]:a["name"] for a in choice["attractions"]}
-                with st.container(gap="xxsmall",key="flow_review_line_"+key):
-                    day,content=st.columns([1,5],gap="small",vertical_alignment="top")
-                    day_state=" ux148-agenda-day--flexible" if entry["day"]=="Flexível" else " ux148-agenda-day--pending" if entry["day"]=="A organizar" else ""
-                    day.markdown('<div class="ux147-agenda-day'+day_state+'"><strong>'+escape(entry["day"])+'</strong></div>',unsafe_allow_html=True)
-                    with content:
-                        with st.container(gap="xxsmall",key="flow_review_actions_"+key):
-                            with st.container(width="stretch",key="flow_review_name_"+key):
-                                st.markdown('<div class="ux147-agenda-name"><strong>'+escape(row["name"])+'</strong></div>',unsafe_allow_html=True)
-                            with st.container(horizontal=True,gap="xxsmall",vertical_alignment="center",key="ux148_agenda_controls_"+key):
-                                st.button(entry["action"],key="flow_workspace_organize_"+key,
-                                          on_click=_workspace_organize,args=(key,stage),
-                                          kwargs={"date_mode":entry["action"]!="Organizar"},width="stretch")
-                                with st.popover("Detalhes",key="flow_review_details_"+key,width="stretch"):
-                                    st.button("Editar passeio",key="flow_workspace_edit_"+key,
-                                              on_click=_workspace_edit,args=(key,))
-                                    if timing["individual_period"] and stage!=ITALY_STAGE:
-                                        st.caption("Período individual: "+_period_label(timing["individual_period"]))
-                                    st.caption(timing["country"] or ("Itália" if stage==ITALY_STAGE else "País a verificar"))
-                                    if st.checkbox("Foto e fonte",key="flow_journey_workspace_photo_"+key):
-                                        _workspace_photo(key,row["name"],photo_place)
-                                    if st.checkbox("Logística e custos",key="flow_journey_workspace_logistics_"+key):
-                                        from attractions_model import load_base_routes
-                                        from ux47_destination_card_model import destination_card_view
-                                        try:
-                                            routes=load_base_routes() if stage==FRANCE_STAGE else None
-                                            details=destination_card_view(plan,catalog,routes,row)
-                                            st.caption(details["transport"])
-                                            st.caption("Referência de logística: "+details["cost"])
-                                            st.caption(details["data_basis"])
-                                            if stage==FRANCE_STAGE and st.button("Consultar parcelas consideradas",
-                                                    key="fin12b_context_cost_"+key):
-                                                from itinerary_financial_review_ui import contextual_cost,finance_context
-                                                from financial_adoption_model import decisions
-                                                from quote_research_ui import projection_quote_collection
-                                                from route_budget_model import grounded_itinerary_projection
-                                                from data_model import money_brl
-                                                records=decisions(st.session_state,plan)
-                                                data,live=finance_context()
-                                                report=grounded_itinerary_projection(data,live,plan,adoptions=records,
-                                                    groups=st.session_state.get("ux48_weekend_groups"),
-                                                    private_quote_collection=projection_quote_collection(records))
-                                                cost=contextual_cost(report,key)
-                                                if cost:
-                                                    st.caption(cost["label"]+" · "+(money_brl(cost["amount"]) if cost["amount"] is not None else "A pesquisar")+
-                                                        (" · inclui parcelas compartilhadas" if cost["shared"] else "")+
-                                                        " · parcelas consideradas, cobertura parcial.")
-                                                    if cost["pending"]:
-                                                        st.caption(cost["pending"][0])
-                                                else:
-                                                    st.caption("Não há atribuição monetária inequívoca para este passeio.")
-                                            if stage==FRANCE_STAGE:
-                                                from ux64_navigation_model import select_public_task
-                                                st.button("Consultar em Visão financeira",key="fin12b_context_finance_"+key,
-                                                    on_click=select_public_task,args=(st.session_state,"Orçamento","Visão financeira"))
-                                            if stage==ITALY_STAGE:
-                                                st.button("Consultar proposta e logística da Itália",
-                                                          key="flow_workspace_italy_research_"+key,
-                                                          on_click=_navigate,args=("Meu roteiro","Itália"))
-                                        except (ValueError,KeyError):
-                                            st.caption("Referências de logística ou custos ainda indisponíveis.")
-                        with st.container(key="flow_review_experiences_"+key):
-                            st.markdown(" · ".join(names.get(a,a) for a in row["attractions"]) or "Atrações a escolher")
-                if focus==key:
-                    _edit_destination(row,catalog,force_expanded=True)
-                    st.button("Cancelar edição",key="flow_workspace_cancel_"+key,on_click=_workspace_cancel_edit)
-        if len(visible)>limit:
-            st.button(f"Mostrar mais {len(visible)-limit} destinos",key="flow_workspace_more_"+stage,
-                      on_click=lambda s=stage:st.session_state.update(
-                          {"flow_journey_workspace_limit_"+s:st.session_state.get("flow_journey_workspace_limit_"+s,8)+8}))
-        if visible:
-            st.caption(f"Exibindo {len(shown)} de {len(visible)} destinos")
-        elif q:
-            st.caption("Nenhum destino encontrado com esse filtro.")
+        with st.container(key="ux149_review_stage_"+stage,gap="small"):
+            entries=review_agenda(view["rows"],view["board"],stage)
+            days=plan["italy_days"] if stage==ITALY_STAGE else plan["total_days"]-plan["italy_days"]
+            organized=sum(e["timing"]["organized"] for e in entries)
+            with st.container(key="ux149_stage_header_"+stage,gap="xxsmall"):
+                st.markdown("##### "+LABELS_STAGE[stage])
+                st.caption(f"{days} dias · {len(entries)} incluídos · {organized} organizados"+
+                           (" · Base: "+_workspace_base(plan) if stage==FRANCE_STAGE else ""))
+            if stage==ITALY_STAGE:
+                from ita04_stage_navigation import open_italian_task
+                st.button("Revisar proposta italiana" if plan.get("italy_proposal") else "Configurar lua de mel",
+                          key="flow_workspace_italy",on_click=open_italian_task,
+                          args=(st.session_state,"Configurar lua de mel"))
+            if not entries:
+                st.info("Nenhum destino incluído nesta etapa.")
+                if stage==FRANCE_STAGE:
+                    st.button("Explorar destinos",key="flow_workspace_empty_france",on_click=_discover)
+            q=st.text_input("Buscar destino nesta etapa",key="flow_journey_workspace_search_"+stage) if len(entries)>8 else ""
+            visible=[e for e in entries if q.casefold() in e["row"]["name"].casefold()]
+            limit=st.session_state.get("flow_journey_workspace_limit_"+stage,8)
+            focus=st.session_state.get("flow_journey_workspace_edit")
+            # Do not reorder a chronological agenda when an editor is opened.
+            shown=visible[:limit]
+            if focus and not any(e["row"]["id"]==focus for e in shown):
+                shown=[e for i,e in enumerate(visible) if i<limit or e["row"]["id"]==focus]
+            previous=None
+            with st.container(gap="xxsmall",key="flow_review_agenda_"+stage):
+                for entry in shown:
+                    row,timing=entry["row"],entry["timing"]
+                    key=row["id"]
+                    if entry["group_key"]!=previous and entry["heading"]:
+                        st.markdown('<div class="ux147-agenda-period"><strong>'+escape(_period_label(entry["heading"]))+'</strong></div>',unsafe_allow_html=True)
+                    previous=entry["group_key"]
+                    place=places.get(key,{})
+                    photo_place={**primary_places.get(key,{}),**place}
+                    if not photo_place.get("photo"):
+                        photo_place["photo"]=primary_places.get(key,{}).get("photo")
+                    choice=get_choice(catalog,key)
+                    names={a["id"]:a["name"] for a in choice["attractions"]}
+                    with st.container(gap="xxsmall",key="flow_review_line_"+key):
+                        day,content=st.columns([1,5],gap="small",vertical_alignment="top")
+                        day_state=" ux148-agenda-day--flexible" if entry["day"]=="Flexível" else " ux148-agenda-day--pending" if entry["day"]=="A organizar" else ""
+                        day.markdown('<div class="ux147-agenda-day'+day_state+'"><strong>'+escape(entry["day"])+'</strong></div>',unsafe_allow_html=True)
+                        with content:
+                            with st.container(gap="xxsmall",key="flow_review_actions_"+key):
+                                with st.container(width="stretch",key="flow_review_name_"+key):
+                                    st.markdown('<div class="ux147-agenda-name"><strong>'+escape(row["name"])+'</strong></div>',unsafe_allow_html=True)
+                                with st.container(horizontal=True,gap="xxsmall",vertical_alignment="center",key="ux148_agenda_controls_"+key):
+                                    st.button(entry["action"],key="flow_workspace_organize_"+key,
+                                              on_click=_workspace_organize,args=(key,stage),
+                                              kwargs={"date_mode":entry["action"]!="Organizar"},width="stretch")
+                                    with st.popover("Detalhes",key="flow_review_details_"+key,width="stretch"):
+                                        st.button("Editar passeio",key="flow_workspace_edit_"+key,
+                                                  on_click=_workspace_edit,args=(key,))
+                                        if timing["individual_period"] and stage!=ITALY_STAGE:
+                                            st.caption("Período individual: "+_period_label(timing["individual_period"]))
+                                        st.caption(timing["country"] or ("Itália" if stage==ITALY_STAGE else "País a verificar"))
+                                        if st.checkbox("Foto e fonte",key="flow_journey_workspace_photo_"+key):
+                                            _workspace_photo(key,row["name"],photo_place)
+                                        if st.checkbox("Logística e custos",key="flow_journey_workspace_logistics_"+key):
+                                            from attractions_model import load_base_routes
+                                            from ux47_destination_card_model import destination_card_view
+                                            try:
+                                                routes=load_base_routes() if stage==FRANCE_STAGE else None
+                                                details=destination_card_view(plan,catalog,routes,row)
+                                                st.caption(details["transport"])
+                                                st.caption("Referência de logística: "+details["cost"])
+                                                st.caption(details["data_basis"])
+                                                if stage==FRANCE_STAGE and st.button("Consultar parcelas consideradas",
+                                                        key="fin12b_context_cost_"+key):
+                                                    from itinerary_financial_review_ui import contextual_cost,finance_context
+                                                    from financial_adoption_model import decisions
+                                                    from quote_research_ui import projection_quote_collection
+                                                    from route_budget_model import grounded_itinerary_projection
+                                                    from data_model import money_brl
+                                                    records=decisions(st.session_state,plan)
+                                                    data,live=finance_context()
+                                                    report=grounded_itinerary_projection(data,live,plan,adoptions=records,
+                                                        groups=st.session_state.get("ux48_weekend_groups"),
+                                                        private_quote_collection=projection_quote_collection(records))
+                                                    cost=contextual_cost(report,key)
+                                                    if cost:
+                                                        st.caption(cost["label"]+" · "+(money_brl(cost["amount"]) if cost["amount"] is not None else "A pesquisar")+
+                                                            (" · inclui parcelas compartilhadas" if cost["shared"] else "")+
+                                                            " · parcelas consideradas, cobertura parcial.")
+                                                        if cost["pending"]:
+                                                            st.caption(cost["pending"][0])
+                                                    else:
+                                                        st.caption("Não há atribuição monetária inequívoca para este passeio.")
+                                                if stage==FRANCE_STAGE:
+                                                    from ux64_navigation_model import select_public_task
+                                                    st.button("Consultar em Visão financeira",key="fin12b_context_finance_"+key,
+                                                        on_click=select_public_task,args=(st.session_state,"Orçamento","Visão financeira"))
+                                                if stage==ITALY_STAGE:
+                                                    st.button("Consultar proposta e logística da Itália",
+                                                              key="flow_workspace_italy_research_"+key,
+                                                              on_click=_navigate,args=("Meu roteiro","Itália"))
+                                            except (ValueError,KeyError):
+                                                st.caption("Referências de logística ou custos ainda indisponíveis.")
+                            with st.container(key="flow_review_experiences_"+key):
+                                st.markdown(" · ".join(names.get(a,a) for a in row["attractions"]) or "Atrações a escolher")
+                    if focus==key:
+                        _edit_destination(row,catalog,force_expanded=True)
+                        st.button("Cancelar edição",key="flow_workspace_cancel_"+key,on_click=_workspace_cancel_edit)
+            if len(visible)>limit:
+                st.button(f"Mostrar mais {len(visible)-limit} destinos",key="flow_workspace_more_"+stage,
+                          on_click=lambda s=stage:st.session_state.update(
+                              {"flow_journey_workspace_limit_"+s:st.session_state.get("flow_journey_workspace_limit_"+s,8)+8}))
+            if visible and (q or len(shown)<len(visible)):
+                st.caption(f"Exibindo {len(shown)} de {len(visible)} destinos")
+            elif q:
+                st.caption("Nenhum destino encontrado com esse filtro.")
 
 
 def render_review(plan,catalog,view,*,global_continuity=False):
@@ -416,7 +418,8 @@ def render_review(plan,catalog,view,*,global_continuity=False):
         from continuity_ui import resolve_private_status, _private_store
         status=resolve_private_status(plan,catalog,store_available=_private_store() is not None)
         if status["saved"]:
-            st.success("Rascunho salvo · confirmado pelo servidor")
+            with st.container(key="ux149_review_saved",gap="xxsmall"):
+                st.success("Rascunho salvo · confirmado pelo servidor")
         else:
             st.caption(status["label"]+" · "+status["hint"]+
                        (" Use Salvar minha viagem no painel Minha viagem." if status["can_save"] else ""))

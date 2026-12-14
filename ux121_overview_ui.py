@@ -51,13 +51,14 @@ def _stage_card(plan, catalog, view, stage, base):
     proposal = plan.get("italy_proposal") if italy else None
     places = {p["id"]: p["name"] for p in catalog["destinations"]}
     with st.container(border=True, key="ux121_stage_" + stage):
+        with st.container(key="ux149_overview_stage_header_"+stage,gap="xxsmall"):
+            st.caption("ETAPA 01" if italy else "ETAPA 02")
+            st.markdown("### " + ("Lua de mel na Itália" if italy else "Temporada europeia"))
         if italy:
             photo_id = "italy_" + proposal["coast_base_proposed"] if proposal else "italy_amalfi"
             render_base_card_photo(photo_id, places.get(photo_id, "Costa Amalfitana"))
         else:
             render_base_card_photo(plan["base_city"], base)
-        st.caption("ETAPA 01" if italy else "ETAPA 02")
-        st.markdown("### " + ("Lua de mel na Itália" if italy else "Temporada europeia"))
         st.markdown("**" + str(info["days"]) + " dias**")
         if italy and proposal:
             coast = places.get(photo_id, proposal["coast_base_proposed"].capitalize())
@@ -213,7 +214,8 @@ def render_overview(plan, catalog, view, storage_label, storage_hint, trip_data,
             st.caption("Estimativa do roteiro: a verificar")
         st.button("Abrir orçamento", key="flow_journey_budget", on_click=select_public_task,
                   args=(state, "Orçamento", "Visão financeira"))
-    _render_commitments(view)
+    with st.container(key="ux149_overview_commitments",gap="small"):
+        _render_commitments(view)
     # Existing sidebar/review own all persistence.
     if view["next"] != "review":
         st.button("Consultar meus destinos", key="ux121_save_review",

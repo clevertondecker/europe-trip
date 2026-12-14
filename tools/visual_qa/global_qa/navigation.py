@@ -91,7 +91,16 @@ def open_public_area(page, area):
         if not target.is_visible():
             opener.filter(visible=True).first.click()
             expect(target).to_be_visible(timeout=35_000)
-    target.click()
+    # The sidebar can already be on the requested area (notably a fresh
+    # planning fixture). Avoid issuing a redundant reset to its default task
+    # while the next task click is about to be sent.
+    preferred={"Explorar":"Descobrir","Planejar":"Visão geral","Orçamento":"Visão financeira"}[area]
+    selected=page.locator(".st-key-ux64_public_task").locator(
+        'button[aria-pressed="true"],button[aria-checked="true"],button[data-state="checked"]').filter(has_text=preferred)
+    if target.get_attribute("data-testid")!="stBaseButton-primary" or not selected.count():
+        target.click()
+    expect(target).to_have_attribute("data-testid","stBaseButton-primary",timeout=35_000)
+    expect(selected).to_have_count(1,timeout=35_000)
     settled(page)
     close_mobile_sidebar(page)
 
@@ -797,6 +806,13 @@ def verify_ux138b_selection(page):
 def open_scenario(page, scenario, *, on_disclosure=None):
     open_public_area(page, scenario.area)
     segment(page,"ux64_public_task",scenario.task)
+    # A generic notRunning may refer to the preceding rerun. Require the
+    # canonical public task and actual organizer controls before interacting.
+    if scenario.area=="Planejar" and scenario.task=="Organizar":
+        main=page.get_by_test_id("stMain")
+        expect(main.locator(".st-key-flow_active_stage")).to_be_visible(timeout=35_000)
+        expect(main.locator(".st-key-ux120_mode")).to_be_visible(timeout=35_000)
+        settled(page)
     if scenario.subtab:
         page.get_by_role("button",name="Confirmar destinos e analisar",exact=True).click()
         settled(page)
