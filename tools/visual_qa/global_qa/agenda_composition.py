@@ -150,6 +150,44 @@ def main():
             expect(agenda.last.locator(".ux147-agenda-name")).to_have_count(10)
             proof["expanded"] = measure(page)
             proof["expanded_tiles"] = tiles(page,out,"expanded")
+            from tools.visual_qa.contrast import evaluate_contrast
+            proof["contrast"] = evaluate_contrast(page,root_selector='[class*="st-key-flow_review_agenda_"]')
+            # Exercise the long-name row using the native keyboard controls,
+            # then verify that the original date and outing sequence survive.
+            names = agenda.last.locator(".ux147-agenda-name").all_inner_texts()
+            search = page.get_by_role("textbox",name="Buscar destino nesta etapa")
+            search.fill(names[-1])
+            search.press("Enter")
+            settled(page)
+            expect(agenda.last.locator(".ux147-agenda-name")).to_have_text(names[-1])
+            details = agenda.last.get_by_role("button",name="Detalhes",exact=True)
+            details.scroll_into_view_if_needed()
+            details.focus()
+            expect(details).to_be_focused()
+            page.keyboard.press("Shift")
+            proof["focus"] = details.evaluate("""e=>({focused:e===document.activeElement,
+                focusVisible:e.matches(':focus-visible'),outline:getComputedStyle(e).outline,
+                boxShadow:getComputedStyle(e).boxShadow})""")
+            page.screenshot(path=out/"details-focus.png",animations="disabled")
+            details.press("Enter")
+            edit = page.get_by_role("button",name="Editar passeio",exact=True).filter(visible=True)
+            expect(edit).to_be_visible()
+            page.screenshot(path=out/"details-open.png",animations="disabled")
+            edit.click()
+            settled(page)
+            cancel = page.get_by_role("button",name="Cancelar edição",exact=True)
+            expect(cancel).to_be_visible()
+            cancel.scroll_into_view_if_needed()
+            page.screenshot(path=out/"editor-open.png",animations="disabled")
+            cancel.click()
+            settled(page)
+            expect(cancel).to_have_count(0)
+            search.fill("")
+            search.press("Enter")
+            settled(page)
+            expect(agenda.last.locator(".ux147-agenda-name")).to_have_text(names)
+            proof["after_editor"] = measure(page)
+            proof["tasks"] = {"search":names[-1],"editor_cancelled":True,"order_preserved":True}
             (out/"proof.json").write_text(json.dumps(proof,ensure_ascii=False,indent=2),encoding="utf-8")
             print(json.dumps({"sha":args.sha,"viewport":proof["viewport"],
                   "stages":[{k:a[k] for k in ("dateActionSpread","detailsSpread","minExperienceGap")}
