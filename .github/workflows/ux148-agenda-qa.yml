@@ -94,8 +94,27 @@ jobs:
                         "width",old["agenda"]["w"],new["agenda"]["w"],
                         "height",old["agenda"]["h"],new["agenda"]["h"],
                         "experience gap",old["minExperienceGap"],new["minExperienceGap"])
-          # Initial diagnostic intentionally records existing defects. The
-          # <=4px alignment gate is activated with the actual layout fix.
+                  assert new["agenda"]["w"]<=882,"Agenda exceeds intended reading width"
+                  if new["agenda"]["w"]>600:
+                      assert new["dateActionSpread"]<=4 and new["detailsSpread"]<=4, "Actions do not share stable columns"
+                  assert new["minExperienceGap"]>=8,"Experiences touch divider"
+                  for row in new["rows"]:
+                      for key in ("day","name","dateAction","details","experiences"):
+                          el=row[key]
+                          assert el["x"]>=row["line"]["x"]-2 and el["right"]<=row["line"]["right"]+2,(key,"outside row",el)
+                          assert el["scrollWidth"]<=el["clientWidth"]+2,(key,"clipped/overflow",el)
+                      keys=("day","name","dateAction","details","experiences")
+                      for i,key in enumerate(keys):
+                          a=row[key]
+                          for other in keys[i+1:]:
+                              b=row[other]
+                              overlap_x=min(a["right"],b["right"])-max(a["x"],b["x"])
+                              overlap_y=min(a["bottom"],b["bottom"])-max(a["y"],b["y"])
+                              assert overlap_x<=2 or overlap_y<=2,(key,other,"overlap")
+                      if new["agenda"]["w"]<=600:
+                          assert min(row["dateAction"]["h"],row["details"]["h"])>=44,"Mobile action target too short"
+              main=head[phase]["main"]
+              assert main["scrollWidth"]<=main["clientWidth"]+2,"Page has horizontal overflow"
           PY
       - name: Preserve paired agenda evidence
         if: always()
