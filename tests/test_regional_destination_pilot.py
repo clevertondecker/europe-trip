@@ -36,7 +36,12 @@ class RegionalDestinationPilotTest(unittest.TestCase):
             self.assertFalse(row["verified_weekend_return"])
             self.assertFalse(row["officially_selected"])
             self.assertEqual(attractions, {a["id"] for a in row["attractions"]})
-            self.assertIsNone(row["photo"])
+            photo = row["photo"]
+            self.assertTrue(photo["source_page"].startswith("https://commons.wikimedia.org/wiki/File:"))
+            self.assertTrue(photo["url"].startswith("https://thumb.wikimedia.org/"))
+            self.assertTrue(photo["author"])
+            self.assertIn(photo["license"], ("CC BY 4.0", "CC BY-SA 4.0", "CC BY-SA 2.0"))
+            self.assertTrue(photo["license_url"].startswith("https://creativecommons.org/licenses/"))
 
     def test_wishlist_and_package_identity(self):
         discovery = build_exploration_discovery()
@@ -118,6 +123,45 @@ class RegionalDestinationPilotTest(unittest.TestCase):
         self.assertIsNone(attraction_cost(records["grindelwald_first_cliff"]["ticket"], 2))
         with self.assertRaises(ValueError):
             validate_supplemental_ticket({"ticket": {"status": "operator_published", "amount": 0}})
+
+    def test_package_cost_preserves_existing_outing_and_only_charges_selected_admission(self):
+        from attractions_model import load_base_routes, package_cost
+        catalog, routes = load_attractions(), load_base_routes()
+        existing = package_cost(catalog, routes, "colmar", ["mulhouse_train"])
+        candidate = package_cost(catalog, routes, "colmar", [
+            "mulhouse_train", "heidelberg_castle", "thun_castle", "rhine_falls_north",
+            "rhine_falls_laufen", "triberg_waterfalls",
+        ])
+        self.assertEqual(existing["destination_details"]["mulhouse"],
+                         candidate["destination_details"]["mulhouse"])
+        admissions = {r["attraction_id"]: (r["currency"], r["known_eur"])
+                      for r in candidate["breakdown"] if r["kind"] == "admission"}
+        self.assertEqual(("EUR", 24), admissions["heidelberg_castle"])
+        self.assertEqual(("CHF", 20), admissions["thun_castle"])
+        self.assertEqual(("CHF", 0), admissions["rhine_falls_north"])
+        self.assertEqual(("CHF", 10), admissions["rhine_falls_laufen"])
+        self.assertNotIn("triberg_waterfalls", admissions)
+        self.assertFalse(candidate["complete"])
+        self.assertTrue(candidate["destination_details"]["triberg"]["pending"])
+        self.assertEqual(2, len(candidate["by_destination"]["rhine_falls"]))
+
+    def test_real_plan_choice_and_backup_preserve_existing_packages(self):
+        from trip_plan_model import new_plan
+        from itinerary_flow_model import upsert_choice, remove_choice, validate_flow_backup
+        from copy import deepcopy
+        catalog = load_attractions()
+        initial = upsert_choice(new_plan(base="colmar"), catalog, "mulhouse", ["mulhouse_train"])
+        baseline = deepcopy(initial)
+        current = initial
+        for dest, attractions in PILOT.items():
+            current = upsert_choice(current, catalog, dest, sorted(attractions))
+        validate_flow_backup(current, catalog)
+        self.assertEqual(baseline, initial)
+        self.assertEqual(["mulhouse_train"], current["packages"]["mulhouse"])
+        for dest in PILOT:
+            current = remove_choice(current, catalog, dest)
+        self.assertEqual(baseline["packages"], current["packages"])
+        validate_flow_backup(current, catalog)
 
 
 if __name__ == "__main__":
