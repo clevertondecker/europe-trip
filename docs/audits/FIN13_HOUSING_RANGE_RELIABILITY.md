@@ -48,3 +48,36 @@ Os dois processos unittest concluíram os 25 casos cada. Os 50 registros JSON fo
 | Mulhouse | 26553,24 | 31518,90 → 31518,90 | 1 |
 
 Valores BRL com EUR 6,3; sem caução. Metz/Mulhouse 29 noites ganharam referência condicional de mês integral, respectivamente provável 11415,60 e 16660,35, sem faixa documental comparável anterior. Colmar 29 noites continua 9882,35 parcial sem faixa, não comparar como total completo. Nenhuma amostra atingiu representatividade robusta. Resultados extraídos dos logs, ainda não equivalentes ao gate de replay aprovado. Não mergear.
+
+## Validação aprovada do HEAD e7832df
+Baseline 0422eefe; replay [49185214134](https://github.com/clevertondecker/europe-trip/actions/runs/49185214134), 25 pares aprovados, nenhuma alteração fora das linhas de moradia. Validate Streamlit 49185214113, QA global 49185214071, QA comparison 49185214137 e QA FIN12B 49185214098 aprovados. UX138A/B dispensados pelos filtros. Valores BRL; faixas econômico/provável/conservador sem caução. Duração abaixo é noites na França (dias totais menos 16).
+
+| Base | Noites | Antes | Depois | Recomendado antes → depois | Caixa depois com caução conhecida |
+|---|---:|---|---|---|---:|
+| colmar | 29 | 9882.35 (parcial) | 9882.35 (parcial) | 87899.17 → 87899.17 | desconhecido |
+| colmar | 34 | 17036.33 / 22296.27 / 26641.76 | 17036.33 / 22296.27 / 26641.76 | 106575.76 → 106575.76 | 118545.76 |
+| colmar | 39 | 17078.17 / 22513.18 / 27027.69 | 17078.17 / 22513.18 / 27027.69 | 108878.86 → 108878.86 | 120848.86 |
+| colmar | 44 | 17120.06 / 22730.02 / 28112.87 | 17120.06 / 22730.02 / 27413.57 | 111990.88 → 111291.58 | 123261.58 |
+| colmar | 49 | 17161.89 / 22946.93 / 31081.81 | 17161.89 / 22946.93 / 30136.81 | 116558.25 → 115613.25 | 127583.25 |
+| metz | 29 | sem faixa | 6892.20 / 11415.60 / 17582.36 | 83541.07 → 95654.93 | 101954.93 |
+| metz | 34 | 12845.70 / 17462.34 / 21391.65 | 12562.20 / 17462.34 / 21816.90 | 101349.90 → 101775.15 | 108075.15 |
+| metz | 39 | 12845.70 / 17578.89 / 21967.03 | 12562.20 / 17578.89 / 22781.49 | 103810.95 → 104625.41 | 110925.41 |
+| metz | 44 | 12845.70 / 17695.44 / 24366.95 | 12562.20 / 17695.44 / 25277.87 | 108364.03 → 109274.95 | 115574.95 |
+| metz | 49 | 12845.70 / 17811.99 / 26766.87 | 12562.20 / 17811.99 / 27774.31 | 112338.75 → 113346.19 | 119646.19 |
+| mulhouse | 29 | sem faixa | 10829.70 / 16660.35 / 21350.70 | 84325.58 → 100207.78 | 103357.78 |
+| mulhouse | 34 | 20279.70 / 26203.59 / 30951.90 | 20279.70 / 26203.59 / 30951.90 | 111792.31 → 111792.31 | 114942.31 |
+| mulhouse | 39 | 20279.70 / 26320.14 / 31140.90 | 20279.70 / 26320.14 / 31140.90 | 113964.63 → 113964.63 | 117114.63 |
+| mulhouse | 44 | 20279.70 / 26436.69 / 31329.90 | 20279.70 / 26436.69 / 31329.90 | 116393.89 → 116393.89 | 119543.89 |
+| mulhouse | 49 | 20279.70 / 26553.24 / 31518.90 | 20279.70 / 26553.24 / 31518.90 | 118230.92 → 118230.92 | 121380.92 |
+| selestat | 29 | 12803.68 / 13446.41 / 14310.45 | 12803.68 / 13446.41 / 15019.70 | 91990.88 → 92700.13 | 94590.13 |
+| selestat | 34 | 16852.37 / 17697.33 / 18750.38 | 16852.37 / 17697.33 / 18750.38 | 98436.93 → 98436.93 | 100326.93 |
+| selestat | 39 | 18160.51 / 19125.54 / 20285.43 | 18160.51 / 19125.54 / 20596.46 | 101978.09 → 102289.12 | 104179.12 |
+| selestat | 44 | 19468.70 / 20553.75 / 21820.43 | 19468.70 / 20553.75 / 22786.34 | 105202.36 → 106168.27 | 108058.27 |
+| selestat | 49 | 20776.83 / 21981.96 / 23763.47 | 20776.83 / 21981.96 / 24976.22 | 108834.66 → 110047.41 | 111937.41 |
+| strasbourg | 29 | 13072.17 (parcial) | 13072.17 (parcial) | 91584.80 → 91584.80 | desconhecido |
+| strasbourg | 34 | 15012.90 / 21636.09 / 25644.15 | 13809.60 / 21636.09 / 25691.40 | 106066.40 → 106113.65 | 113610.65 |
+| strasbourg | 39 | 15012.90 / 21752.64 / 25833.15 | 13809.60 / 21752.64 / 25880.40 | 108165.01 → 108212.26 | 115709.26 |
+| strasbourg | 44 | 15012.90 / 21869.19 / 26022.15 | 13809.60 / 21869.19 / 26069.40 | 110652.38 → 110699.63 | 118196.63 |
+| strasbourg | 49 | 15012.90 / 21985.74 / 30499.69 | 13809.60 / 21985.74 / 32510.65 | 116722.68 → 118733.64 | 126230.64 |
+
+Colmar e Strasbourg 29 noites permanecem referências parciais, não totais integrais; não inferir economia frente a outras durações. Amostras centrais 1–3 imóveis, nenhuma cotação integral confirmada; meta de 10–15 não atingida. Apenas Metz e Mulhouse 29 noites mudaram subtotal (+5247,80 e +10492,55). Sem alteração do roteiro privado ou merge. Este registro documenta o HEAD testado; commit documental posterior não implica aprovação automática de sua CI.
