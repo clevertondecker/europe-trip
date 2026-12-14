@@ -325,8 +325,16 @@ def verify_stage_distribution(page, stage, *, custom, on_disclosure=None):
     main=page.get_by_test_id("stMain")
     key="stay" if stage=="Temporada europeia" else "general"
     summary=main.locator(".st-key-ux140_"+key+"_summary")
-    expect(summary.get_by_text("Valores considerados na alternativa financeira" if custom else
-                               "Valores considerados no roteiro salvo",exact=True)).to_be_visible()
+    # The official distribution now inherits its context from the stage
+    # summary. The alternative still labels its distribution explicitly.
+    expect(summary.get_by_text(re.compile(r"^Roteiro salvo:"))).to_be_visible()
+    alternative_distribution=summary.get_by_text("Distribuição da alternativa financeira",exact=True)
+    if custom:
+        expect(summary.get_by_text(re.compile(r"^Nesta alternativa:"))).to_be_visible()
+        expect(alternative_distribution).to_be_visible()
+    else:
+        expect(alternative_distribution).to_have_count(0)
+        expect(summary.get_by_text(re.compile(r"^Nesta alternativa:"))).to_have_count(0)
     details=summary.locator("details.ux142-expense")
     expect(details).to_have_count(4 if key=="stay" else 2)
     first=details.first
