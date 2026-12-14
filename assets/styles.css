@@ -1844,7 +1844,6 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
     min-width:0!important;width:100%!important;max-width:100%!important;
   }
 }
-@container ux148-agenda (max-width:600px){
   /* Markdown's trailing spacing compensation must not subtract from
      custom HTML or zero-margin paragraphs. Keep the native outer flow
      and reset the complete read-only Markdown subtree's block margins. */
@@ -1860,6 +1859,7 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   [class*="st-key-flow_review_experiences_"] [data-testid="stMarkdown"] div{
     margin-block:0!important;
   }
+@container ux148-agenda (max-width:600px){
   .ux147-agenda-name,.ux147-agenda-day{min-height:24px;}
   [class*="st-key-ux148_agenda_controls_"] :is([data-testid="stButton"],[data-testid="stPopover"]) button{
     min-height:44px!important;padding-inline:.25rem;
