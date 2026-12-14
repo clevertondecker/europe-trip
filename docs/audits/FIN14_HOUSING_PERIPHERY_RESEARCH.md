@@ -1198,3 +1198,35 @@ Nas quatro consultas Rouffach, widget mostrou "Indiquez vos dates pour afficher 
 | Châtenois | 1108 | 1160 | 1156 | 1147 | 1145 |
 
 Resultado: 17 tentativas, 13 novos valores mensais exibidos, quatro sem preço. Cobertura deste quadro específico 21/25 (84%); não equivale à cobertura financeira da FIN14. Nenhum novo imóvel, nenhuma cotação integral e nenhuma mudança no catálogo produtivo, ranking, orçamento, ledger ou TripPlan. Próxima ação: verificar outro ID de Rouffach já identificado (preferencialmente 786664440458219594 ou 24119307, sujeito a reconciliação), mantendo série original separada; obter total e encargos explícitos quando disponíveis e prosseguir com mobilidade. Sem interpolar valores. Gate FIN14 permanece aberto.
+
+## Qualificação logística — Carte Fluo, A20 e acesso bilateral a Paris (14/12/2026)
+
+Rodada sem TinyFish, sem recarga, sem reserva/login/contato. Tentativas públicas de abrir Airbnb 786664440458219594 e 24119307 para 23/09–11/11/2027 e 44320350 para 23/09–27/10/2027, 2 adultos, retornaram URL inacessível. Não inferir indisponibilidade nem preço. Quadro anterior permanece 21/25 valores mensais, 4 lacunas Rouffach, zero totais integrais novos.
+
+### Tarifas e otimização por passeio
+
+[Carte Fluo SNCF](https://www.ter.sncf.com/grand-est/tarifs-cartes/cartes-reduction/carte-fluo), L13–23,80–85,96–101: EUR30 por cartão anual, desconto de 50% no preço normal elegível, acompanhante recebe desconto em TER Fluo aos sábados, domingos e feriados. Inclui Basel mas não Luxemburgo, não abrange TGV genericamente; distinguir cars TER de rede rodoviária Fluo Bas-Rhin, que possui exclusões. Desconto não cumulativo com P'tits Prix; compra a bordo pode reduzir desconto. Um cartão basta para casal viajando junto nos dias elegíveis, não assumir acompanhante descontado em dias úteis. Ponto de equilíbrio aritmético EUR60 de tarifa normal elegível se alternativa for comprar tudo a preço normal (sem promoções/passes).
+
+[Alsa+ Groupe Journée](https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-regionaux/alsa%2B-groupe-journee), L15–46,59–92: EUR28 por departamento, EUR45 região, EUR7,20 determinadas zonas urbanas, grupo 2–5 em um dia elegível. L78–82 explicitamente inclui corredor TER Sélestat–Sainte-Marie-aux-Mines no passe Bas-Rhin mesmo atravessando limite departamental. Evidência relevante para A20 via Châtenois, sem exigir passagem adicional no trecho coberto quando o grupo usa o passe no dia e zona corretos. Não estender a todos os serviços, TAD ou outras zonas. [Pass Groupe Week-End](https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-regionaux/pass-groupe-week-end), L16–24,64–98: EUR40 para grupo, por dia, inclui Basel/Luxemburgo em serviços elegíveis, sem cumulatividade. Não tratar como passe TGV, nem como passe de dois dias.
+
+| Corredor de referência | Carte Fluo por pessoa/trecho (publicado) | Ida/volta casal fim de semana (4 trechos) | Passe diário alternativo elegível | Fonte |
+|---|---:|---:|---:|---|
+| Colmar–Mulhouse | 5,40 | 21,60 | 28 Haut-Rhin | [SNCF](https://www.ter.sncf.com/grand-est/trajet-colmar-mulhouse), L47–75 |
+| Strasbourg–Sélestat | 5,60 | 22,40 | 28 Bas-Rhin | [SNCF](https://www.ter.sncf.com/grand-est/trajet-strasbourg-selestat), L47–75 |
+| Strasbourg–Nancy | 16,30 | 65,20 | 40 Grand Est | [SNCF](https://www.ter.sncf.com/grand-est/trajet-strasbourg-nancy), L47–76 |
+
+Valores EUR, aritmética de referência (4 vezes tarifa publicada, sem ratear cartão, sem promoção avulsa e presumindo mesma tarifa elegível em ambos sentidos); não são bilhetes cotados para data específica nem custos partindo das cinco candidatas. Antes de aplicar no app, comparar cesta idêntica de passeios, horários, modos, zonas, bilhetes promocionais disponíveis, custo único do cartão e deslocamentos adicionais. Não somar passe e bilhete para segmento já coberto. Tarifa avulsa A20 ainda não confirmada; não atribuir valor de linha urbana Fluo 67 ao car TER sem fonte.
+
+### Paris — amostras bilaterais com data da grade explicitada
+
+| Cidade | Ida a Paris (menor duração no resumo SNCF) | Volta desde Paris (menor duração no resumo SNCF) | Observação |
+|---|---|---|---|
+| Brumath | 2h07, domingo 13/12/2026, [SNCF](https://www.sncf-connect.com/train/horaires/brumath/paris) | 2h04, quinta 22/10/2026, [SNCF](https://www.sncf-connect.com/train/horaires/paris/brumath) | Ida 07:47–10:04 via Strasbourg, 16min conexão; volta 09:25–11:29 via Strasbourg, conexão 8min. |
+| Benfeld | 2h22, terça 08/12/2026, [SNCF](https://www.sncf-connect.com/train/horaires/benfeld/paris) | 2h22, terça 08/12/2026, [SNCF](https://www.sncf-connect.com/train/horaires/paris/benfeld) | Ida exemplo 06:52–09:16 (2h24), volta 10:13–12:35, conexão 8min. |
+| Barr | 2h44, segunda 09/11/2026, [SNCF](https://www.sncf-connect.com/train/horaires/barr/paris) | 2h35, segunda 14/12/2026, [SNCF](https://www.sncf-connect.com/train/horaires/paris/barr) | Ida exemplo 05:48–08:35 (2h47), volta 07:16–10:03 (2h47). |
+| Rouffach | 2h49, segunda 14/12/2026, exemplo indexado [SNCF](https://www.sncf-connect.com/train/trajet/rouffach/paris), duas conexões; abertura da página de horários falhou | 2h37, domingo 29/11/2026, resumo [SNCF](https://www.sncf-connect.com/train/horaires/paris/rouffach) | Volta média 3h32 na grade consultada, portanto melhor duração isolada não representa experiência típica. |
+| Châtenois | não demonstrado nesta rodada | não demonstrado | Car A20 via Sélestat confirmado como corredor; não somar mínimos independentes nem usar parada Val-de-Villé como se fosse Châtenois Gare. |
+
+Datas de grade diferentes; não apresentar como itinerários de ida e volta realizáveis no mesmo dia. São referências estação a estação, não horários/serviços garantidos de outono 2027. Conexões de 8–10 minutos merecem margem de segurança, acesso do imóvel e retorno noturno permanecem pendentes. Brumath mostra evidência dominical de ida dentro do limite; Barr, Benfeld e Rouffach têm evidência preliminar de rotas inferiores a três horas, sem certificar cobertura habitual nos dois sentidos. Châtenois segue condicionada à ligação rodoviária e a horários úteis.
+
+Resultado: três tentativas de preço Airbnb sem acesso, confirmação de três modalidades tarifárias (Carte Fluo, Alsa+, Pass Groupe) e três exemplos de custo para casal em corredores existentes, oito referências direcionais de Paris (uma de ida somente indexada). Nenhum crédito TinyFish utilizado; nenhum valor inventado, nova cotação integral, alteração de catálogo produtivo, ranking, ledger, orçamento ou roteiro. FIN14 permanece aberta; não confundir progresso documental com seleção final. 
