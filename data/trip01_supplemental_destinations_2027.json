@@ -124,6 +124,40 @@
           "checked_at": "2026-12-14"
         }
       ]
+    },
+    {
+      "id": "kaysersberg",
+      "name": "Kaysersberg",
+      "country": "França",
+      "lat": 48.139,
+      "lon": 7.263,
+      "source_url": "https://www.visit.alsace/en/sit/230103851-historic-circuit/",
+      "attractions": [
+        {
+          "id": "kaysersberg_historic_circuit",
+          "name": "Circuito histórico, ponte fortificada e castelo de Kaysersberg",
+          "category": "Patrimônio e arquitetura",
+          "source_url": "https://www.visit.alsace/en/sit/230103851-historic-circuit/",
+          "checked_at": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "triberg",
+      "name": "Triberg",
+      "country": "Alemanha",
+      "lat": 48.13,
+      "lon": 8.233,
+      "source_url": "https://www.triberg.de/english/tourismus-1/tourism/brief-portrait",
+      "attractions": [
+        {
+          "id": "triberg_waterfalls",
+          "name": "Cachoeiras de Triberg",
+          "category": "Natureza",
+          "source_url": "https://www.triberg.de/english/tourismus-1/natural-experience-1/germanys-highest-waterfalls-1",
+          "checked_at": "2026-12-14"
+        }
+      ]
     }
   ]
 }
