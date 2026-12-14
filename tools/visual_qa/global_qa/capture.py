@@ -504,6 +504,21 @@ def capture(browser,url,output,scenario,profile):
                   if item["scope"]=="main" and item["text"].startswith(critical_prefixes)]
         if critical:
             row["errors"].append("UX137D-R critical contrast: "+str(critical))
+        # UX149: guard the actual dark planning surfaces changed by the PR,
+        # including the financial metric, photo attribution and primary actions.
+        # Disabled controls and unrelated legacy findings remain diagnostic.
+        if theme=="dark" and page.locator(".st-key-ux149_planning_navigation").count():
+            prefixes=("ETAPA 0","Foto: ","Subtotal das despesas consideradas",
+                      "Workspace de planejamento","Incluir destinos da minha lista",
+                      "Continuar planejando","Sugerir dias")
+            issues=[item for item in row["contrast"]["issues"]
+                    if item["scope"]=="main" and
+                    (item["text"].startswith(prefixes) or
+                     (scenario.id=="overview" and
+                      (item["text"].startswith("R$ ") or item["text"]=="·")))]
+            row["ux149_dark_contrast"]={"issues":issues}
+            if issues:
+                row["errors"].append("UX149 dark planning contrast: "+str(issues))
         row["navigation_steps"]=[list(step) for step in scenario.steps]
         g=row["diagnostics"]["geometry"]
         if g["scrollWidth"]>g["width"]+2: row["warnings"].append("Horizontal main overflow")

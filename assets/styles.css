@@ -2219,3 +2219,48 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
     .ux137d-day:is([data-ux149-day="rest"],[data-ux149-day="setup"]) h3{background:#4D405E;}
 }
+
+
+/* UX149 final visual review: legacy light tokens inside dark planning.
+   Match the agenda's existing sidebar treatment without changing other routes. */
+@media(prefers-color-scheme:dark){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation) [data-testid="stSidebar"]{
+    background:#18242D!important;border-color:#43535F!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation) [data-testid="stSidebar"]
+    :is(.sidebar-brand strong,.sidebar-brand span,.sidebar-brand small){
+    color:#C9D9E2!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+    :is([data-testid="stMain"],[data-testid="stSidebar"]) [data-testid="stBaseButton-primary"]{
+    background:#286078!important;color:#FFFFFF!important;border-color:#719AB1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+    :is([data-testid="stMain"],[data-testid="stSidebar"]) [data-testid="stBaseButton-primary"] :is(p,span){
+    color:inherit!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+    [class*="st-key-ux149_overview_stage_header_"] [data-testid="stCaptionContainer"],
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+    [class*="st-key-ux149_overview_stage_header_"] [data-testid="stCaptionContainer"] :is(p,span){
+    color:#E6EDF3!important;opacity:1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+    .st-key-ux121_stages .ux100-photo-credit{color:#C9D9E2!important;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+    .st-key-ux121_stages .ux100-photo-credit a{color:#9BD5F3!important;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+    .st-key-ux121_budget [data-testid="stMetricLabel"]{
+    color:#C9D9E2!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+    .st-key-ux121_budget [data-testid="stMetricValue"]{
+    color:#E6EDF3!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+    .st-key-ux121_budget :is([data-testid="stMetricLabel"],[data-testid="stMetricValue"]) :is(p,span){
+    color:inherit!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+    [data-testid="stMain"] .page-section{color:#E6EDF3!important;}
+}
