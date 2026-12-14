@@ -1073,3 +1073,51 @@ Com os IDs anteriores 50968714 (EUR1339,30) e 1210969757859236319 (EUR1440), Ch�
 ### Situação da meta exploratória
 
 Meta local de cinco anúncios com preço datado e requisitos básicos, distinta da meta FIN14 de 10–15 comparáveis quando viável por base produtiva e das cinco janelas. Recuperação de fichas estáticas de IDs com valores de vitrine registrados anteriormente é evidência complementar, não revalidação simultânea de preço e disponibilidade. Para Benfeld, Scherwiller, Brumath e Turckheim, a reconciliação desses IDs pode completar a triagem, mas deve preservar origem e data de cada campo, confirmar correspondência de identidade/tipologia e não promover preço de vitrine a cotação integral. A rodada fecha as lacunas nominais de Châtenois e Wintzenheim; não declara FIN14 concluída. Sem mudança de catálogo produtivo, ranking, ledger, roteiro ou orçamento.
+
+## Consolidação conservadora da triagem periférica (14/12/2026)
+
+Revisão da auditoria e do catálogo canônico no HEAD 7461ec6ce503e86146b62342bfede51789ec4431. Sem nova execução TinyFish. Reabertura pública das fichas individuais abaixo; fontes estáticas podem ter captura anterior (semanas/meses). A ficha estática confirma atributos anunciados, não o calendário nem o preço nas datas-alvo. Os preços abaixo foram registrados em lotes anteriores para 23/09–22/10/2027, 2 adultos, e mantêm a origem original (ficha individual ou vitrine); não foram obtidos novamente nesta revisão.
+
+### Reconciliação de atributos por ID
+
+| Município | Identidade | Evidência da ficha pública | Preço anterior EUR/mês |
+|---|---|---|---:|
+| Benfeld | [49867747](https://www.airbnb.fr/rooms/49867747) | L77–82,137–165: inteiro, 2 quartos, cozinha/banheiro e Wi-Fi | 2701 |
+| Benfeld | [1026562570571897128](https://www.airbnb.fr/rooms/1026562570571897128) | L67–72,104–148: inteiro, 2 quartos, cozinha/banheiro e Wi-Fi | 2257 |
+| Benfeld | [1147246900946072425](https://www.airbnb.fr/rooms/1147246900946072425) | L65–70,136–172: inteiro, 2 quartos, cozinha/banheiro e Wi-Fi; sauna opcional não presumida incluída | 2136 |
+| Benfeld | [1728298206284290691](https://www.airbnb.fr/rooms/1728298206284290691) | L65–70,92–118: inteiro, 2 quartos, cozinha/banheiro e Wi-Fi | 3854 |
+| Scherwiller | [1375258144557754741](https://www.airbnb.fr/rooms/1375258144557754741) | L66–71,95–125: gîte 75m², 2 quartos, cozinha/banheiro e Wi-Fi; jacuzzi opcional | 2339 |
+| Scherwiller | [1555827477247899072](https://www.airbnb.com/rooms/1555827477247899072) | L68–73,106–130: apartamento inteiro no primeiro andar, 2 quartos, cozinha/banheiro e Wi-Fi | 2340 |
+| Scherwiller | [1547159966296327884](https://www.airbnb.fr/rooms/1547159966296327884) | L65–70,120–148: inteiro, 2 quartos, cozinha/banheiro, Wi-Fi e posto dedicado | 2694 |
+| Scherwiller | [48514372](https://www.airbnb.fr/rooms/48514372) | L65–70,101–144: inteiro, 3 quartos, cozinha/banheiro, Wi-Fi, posto; limpeza EUR50 informada, incidência sobre display não comprovada | 3129 |
+| Scherwiller | [42154766](https://www.airbnb.fr/rooms/42154766) | L113–161: 3 quartos distintos, cozinha, Wi-Fi anunciado 636 Mbit/s, posto; imóvel de maior porte | 3713 |
+| Scherwiller | [8366281](https://www.airbnb.fr/rooms/8366281) | L102–145: 2 quartos, cozinha, Wi-Fi, unidade Armand adjacente a Jeanne; não confundir as duas | 3676 |
+| Brumath | [45406558](https://www.airbnb.fr/rooms/45406558) | L65–70,93–142: T2 de 49m², quarto distinto da sala, cozinha/banheiro, fibra | 2306 |
+| Brumath | [1380347163748611240](https://www.airbnb.fr/rooms/1380347163748611240) | L78–83,112–199: 2 quartos, fibra, cozinha/banheiro, posto, gare a 7min a pé anunciados; identifica Le Blue Wave já visto no Nexvisit, contar uma vez | 3057 |
+| Turckheim | [34535532](https://www.airbnb.fr/rooms/34535532) | L65–70,111–146: 2 quartos, cozinha/banheiro, Wi-Fi | 2493 |
+| Turckheim | [49807535](https://www.airbnb.fr/rooms/49807535) | L65–70,100–126: T2 duplex, sala em um piso e quarto em outro, Wi-Fi, cozinha/banheiro | 1867 |
+| Turckheim | [21455762](https://www.airbnb.fr/rooms/21455762) | L102–106,114–140: 2 quartos comunicantes independentes, Wi-Fi, cozinha/banheiro; gare 700m, limpeza opcional EUR40 no anúncio, toalhas não fornecidas | 1901 |
+| Turckheim | [929666733282954607](https://www.airbnb.fr/rooms/929666733282954607) | L65–70,105–141: um quarto fechado explicitamente, segundo leito em mezanino, cozinha/banheiro e Wi-Fi | 2149 |
+| Turckheim | [3923489](https://www.airbnb.fr/rooms/3923489) | L65–70,102–146: 3 quartos, cozinha/banheiro, Wi-Fi; limpeza final EUR40 anunciada; possíveis partes comuns de entrada/lavanderia, apartamento inteiro | 2615 |
+
+Correções e exclusões: Brumath [695459017778873590](https://www.airbnb.fr/rooms/695459017778873590), L115–143, descrição explicitamente estúdio organizado em espaços, não comprova dormitório fechado; excluir EUR1465 do grupo de quartos separados (substitui a classificação condicional anterior). Turckheim [50864635](https://www.airbnb.fr/rooms/50864635), L100–135, confirma dois quartos, mas Wi-Fi não aparece no trecho de amenidades; preservar pendência e excluir da amostra consolidada. Benfeld 12452948, Scherwiller 807254/1726843339171428355/1275355146320071161, Turckheim 1208771701082561103/1603803966918583068 e Brumath 1821093712609185356 inacessíveis na abertura pública; não promover. Outros IDs não revisados com configuração ambígua ficam fora da tabela conservadora. Não contar 49 noites como segundo imóvel.
+
+### Amostra exploratória consolidada de 29 noites (EUR/mês anunciado, NÃO cotação total)
+
+| Município | IDs distintos de anúncios | Mín–máx | Mediana | IDs e preços anteriores |
+|---|---:|---:|---:|---|
+| Barr | 5 | 1193–1994 | 1443 | 31109467=1193; 15940706=1219; 1758605292243440457=1443; 1555865521129878104=1994; 938261872087358469=1739 |
+| Benfeld | 5 | 1088–3854 | 2257 | 1168756831103256778=1088; 49867747=2701; 1026562570571897128=2257; 1147246900946072425=2136; 1728298206284290691=3854 |
+| Brumath | 6 | 1449–3057 | 2097.5 | 1041154687272081904=1449; 1832063185203121107=1772; 1791219148850870399=1991; 33026848=2204; 45406558=2306; 1380347163748611240=3057 |
+| Rouffach | 5 | 1842–2601 | 1933 | 51041192=2601; 24119307=1933; 44320350=1988; 864968425959953886=1842; 786664440458219594=1893 |
+| Turckheim | 6 | 1110–2615 | 2025 | 48866429=1110; 34535532=2493; 49807535=1867; 21455762=1901; 929666733282954607=2149; 3923489=2615 |
+| Châtenois | 5 | 1108–2395 | 1440 | 50968714=1339.3; 1210969757859236319=1440; 50663897=1108; 687508241760427524=1487; 1412022054497301123=2395 |
+| Scherwiller | 7 | 2048–3713 | 2694 | 1723792712075678030=2048; 1375258144557754741=2339; 1555827477247899072=2340; 1547159966296327884=2694; 48514372=3129; 42154766=3713; 8366281=3676 |
+| Wintzenheim | 5 | 2169–2350 | 2305 | 14391863=2305; 744817618778995882=2169; 42782451=2313; 1798794209819998798=2185; 1442739763806944720=2350 |
+| Erstein | 7 | 2601–5322 | 2742 | 1780526220001214328=2601; 1785403834908350261=3038; 1822443757989355333=2607; 1782899446893731923=2742; 53123033=2645; 1600249916749639748=3310; 1832582901987970944=5322 |
+
+Total 51 IDs distintos por igualdade de ID; a amostra é dirigida, inclui tipologias de tamanhos diferentes e preços de vitrines associados a fichas estáticas. Não se garante independência física intercanal, representatividade, disponibilidade simultânea, segundo posto, preço final ou despesas completas. O conjunto exclui anúncios de identidade/tipologia explicitamente ambígua e não agrega valores residenciais, preços de outras janelas ou tarifas avulsas. Este quadro atinge a meta local nominal de cinco anúncios por município para orientar seleção, não o gate financeiro da FIN14. Não promover a faixa estatística ao motor financeiro. Referências econômicas condicionais (Roomlala, multiunidades, operadores) preservadas separadamente.
+
+### Estado do escopo original / gates
+
+Catálogo produtivo conferido neste HEAD: 106 candidatos documentais, 80 referências mensais contratuais, 25 indicadores de mercado, zero cotações integrais. Por base prioritária: Colmar 15 candidatos/4 referências mensais (3 com evidence_issues), Sélestat 23/2 (2), Metz 15/8 (4), Strasbourg 12/13 (4), Mulhouse 13/7 (3), Saverne 12/2 (2), Haguenau 7/1 (1). Contagem de registros, não imóveis qualificados, não somar candidatos e referências. Meta original de 10–15 comparáveis quando viável por base produtiva, cinco janelas 29/34/39/44/49 noites, acesso/retorno e custos para casal permanece aberta. Replay documentado em HEADs anteriores: 21/25 idênticos e quatro divergências somente groups de Metz, sem valores/ledger diferentes; não atribuir aprovação ao HEAD novo. FIN08 e review formal ainda precisam confirmação. Não modificar catálogo, motor, ranking, orçamento, TripPlan ou ledger. Não aprovar nova base apenas com o quadro; prioridade de aprofundamento Barr, Châtenois (domingo/ônibus como risco), Benfeld, Brumath e Rouffach, considerando logística e dispersão de preços. Encerrar ampliação indiscriminada e focar lacunas de preço integral/duração e mobilidade, sem declarar a FIN14 concluída.
