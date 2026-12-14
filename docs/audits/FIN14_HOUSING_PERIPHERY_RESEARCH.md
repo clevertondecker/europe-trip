@@ -1229,4 +1229,42 @@ Valores EUR, aritmética de referência (4 vezes tarifa publicada, sem ratear ca
 
 Datas de grade diferentes; não apresentar como itinerários de ida e volta realizáveis no mesmo dia. São referências estação a estação, não horários/serviços garantidos de outono 2027. Conexões de 8–10 minutos merecem margem de segurança, acesso do imóvel e retorno noturno permanecem pendentes. Brumath mostra evidência dominical de ida dentro do limite; Barr, Benfeld e Rouffach têm evidência preliminar de rotas inferiores a três horas, sem certificar cobertura habitual nos dois sentidos. Châtenois segue condicionada à ligação rodoviária e a horários úteis.
 
-Resultado: três tentativas de preço Airbnb sem acesso, confirmação de três modalidades tarifárias (Carte Fluo, Alsa+, Pass Groupe) e três exemplos de custo para casal em corredores existentes, oito referências direcionais de Paris (uma de ida somente indexada). Nenhum crédito TinyFish utilizado; nenhum valor inventado, nova cotação integral, alteração de catálogo produtivo, ranking, ledger, orçamento ou roteiro. FIN14 permanece aberta; não confundir progresso documental com seleção final. 
+Resultado: três tentativas de preço Airbnb sem acesso, confirmação de três modalidades tarifárias (Carte Fluo, Alsa+, Pass Groupe) e três exemplos de custo para casal em corredores existentes, oito referências direcionais de Paris (uma de ida somente indexada). Nenhum crédito TinyFish utilizado; nenhum valor inventado, nova cotação integral, alteração de catálogo produtivo, ranking, ledger, orçamento ou roteiro. FIN14 permanece aberta; não confundir progresso documental com seleção final.
+
+## Gate técnico e suficiência financeira — revisão do HEAD 2d34027 (14/12/2026)
+
+### Fechamento parcial do requisito Paris para Châtenois
+
+Evidências públicas recuperadas nesta rodada, sem TinyFish:
+- Ida, segunda 14/12/2026: [ViaOuest, captura datada 14/12 às 15:52](https://www.viaouest.com/gare/chatenois-gare-2209/horaires), linhas 47–51, car P811 Châtenois Gare 17:55 → Sélestat 18:01. [SNCF Connect, página de trajeto com grade explicitamente de 14/12](https://www.sncf-connect.com/fr-ch/train/trajet/selestat/paris), TER 96234 Sélestat 18:19 → Strasbourg 18:39, DB 9560 Strasbourg 18:57 → Paris Est 20:42. Composição manual de horários publicados para a mesma data: 2h47, margens de 18 min em ambas as conexões. Não é cotação integrada nem passeio diurno.
+- Volta, sábado 12/12/2026: [SNCF Connect, grade de 12/12](https://www.sncf-connect.com/fr-ch/train/horaires/paris/selestat), linhas 114–119, Paris Est 13:43 → Strasbourg 15:29 → Sélestat 16:09 (12125/9575 e TER 96225); [Car TER 44242, resultado indexado com sequência completa de 12/12](https://tchou-tchou.com/train/44242?date=2026-12-12), Sélestat 16:30 → Châtenois Gare 16:36. Abertura direta desta última ficha falhou; evidência secundária indexada, não confirmação de circulação. Composição 2h53, margens 22 e 21 min. Ida e volta em datas diferentes, não alegar passeio completo no mesmo dia.
+- ViaOuest, linhas 75–85, grade de 20/12/2026 domingo: 26 partidas agregadas da parada em ambas direções, de 07:54 a 20:36. Não interpretar a última partida agregada como último retorno desde Sélestat. Necessário validar último car por direção, acesso desde o imóvel, dias úteis e fins de semana, tempo útil no destino e tarifa. Páginas SNCF variam em data de captura; não combinar grades de dias diferentes como se fossem uma rota válida.
+- Rouffach: [PAP 208900829](https://www.papvacances.fr/annonce/location-maison-rouffach-68250-r208900829), linhas 85–109, revalida tarifa publicada de 2027 (590 EUR/semana e 85/noite até 25/09; 525 EUR/semana e 75/noite de 25/09 a 20/11; limpeza, roupa e tributo anunciados incluídos). Formulário sem total datado recuperável, contrato prolongado não demonstrado; não extrapolar. [Gîte Alsace](https://otrouffach.jimdofree.com/tarifs/) informa 380 EUR/semana + 20 EUR limpeza em setembro–novembro para gîte n°2, sem ano da tabela, vigência não demonstrada. [Descrição](https://otrouffach.jimdofree.com/gite-n-2/) distingue apartamento e estúdio do mesmo imóvel; excluir estúdio n°1 da amostra. Não contar como nova identidade sem reconciliação com Gîte Notre-Dame (mesmos nomes de operadores). Três tentativas diretas Airbnb nas janelas de 34/49 noites para 786664440458219594, 44320350 e 24119307 falharam; sem inferir disponibilidade. Quadro de duração continua 21/25, zero novos totais.
+
+### Verificação real de contratos e representatividade
+
+Comparação programática do JSON público FIN13 (5bb9202e) e HEAD 2d34027: candidatos 68→106 (38 adicionados, 5 alterados, nenhum removido); ofertas mensais 75→80 (5 adicionadas, 15 alteradas, nenhuma removida); indicadores 25→25 inalterados; quotes 0→0. Chaves de candidato e plataforma/base/listing_id sem repetição no HEAD. Não equivale a deduplicação física multicanal. Comparação GitHub lista 5 arquivos, somente dados, documentação e testes, sem engine ou plano privado alterado.
+
+Aplicação literal do predicado editorial _qualified_monthly_offer do módulo data26a_housing_evidence_model.py (sem evidence_issues e source_status diferente de redirected), seguida de filtro básico de imóvel inteiro mobiliado, capacidade >=2, quarto >=1, cozinha e banheiro privativo. Não equivale à seleção do motor por janela e escopo de encargos, nem verificação de internet/contrato/total.
+
+| Base | Referências mensais registradas | Qualificadas editorialmente | Qualificadas + requisitos básicos | Disponibilidade confirmada | Encargos completos |
+|---|---:|---:|---:|---:|---:|
+| Colmar | 4 | 1 | 1 | 0 | 0 |
+| Sélestat | 2 | 0 | 0 | 0 | 0 |
+| Metz | 8 | 4 | 3 | 0 | 0 |
+| Strasbourg | 13 | 9 | 7 | 0 | 0 |
+| Mulhouse | 7 | 4 | 4 | 0 | 0 |
+| Saverne | 2 | 0 | 0 | 0 | 0 |
+| Haguenau | 1 | 0 | 0 | 0 | 0 |
+
+Os 51 IDs periféricos continuam somente na auditoria, não no catálogo produtivo; não somar ao quadro de qualificação. A meta exploratória de cinco por município foi atingida nominalmente; a de 10–15 comparáveis por base quando viável não foi atingida nas bases prioritárias. A seleção de novas bases e matriz integral de logística não estão completas.
+
+### CI / revisão financeira do HEAD 2d34027
+
+- [Replay FIN13](https://github.com/clevertondecker/europe-trip/actions/runs/49383440777), job 151988005632, sucesso. Logs da baseline FIN13 job 151330815145 e deste job: 50 registros JSON em cada, dois estágios de 25. Últimos 25 da baseline = primeiros 25 do job FIN14 (25/25 idênticos, chaves únicas); comparação com últimos 25 do job FIN14: 21/25 idênticos, diferenças exclusivamente groups em Metz 50/55/60/65 dias. Todos os demais campos, incluindo janela, housing, ledger, recomendação e caixa, permanecem iguais.
+- [Validate Streamlit](https://github.com/clevertondecker/europe-trip/actions/runs/49383440828): job checks 151988307958 aprovado (sintaxe, contratos de pesquisa, ARCH15E); shards 2 e 3 aprovados, 687 e 740 testes respectivamente. Shards 0/1 ainda executando na última consulta. Job 151988307465 confirma explicitamente testes test_fin08_reserve_replay (stress/manual e cinco bases) aprovados, além das verificações italianas FIN08; job 151988307647 confirma teste de recheck FIN08 aprovado. Não atribuir aprovação de todos os testes ao workflow ainda em andamento.
+- QA [FIN12B](https://github.com/clevertondecker/europe-trip/actions/runs/49383441143), [global](https://github.com/clevertondecker/europe-trip/actions/runs/49383440698) e [comparison](https://github.com/clevertondecker/europe-trip/actions/runs/49383440942) aprovados. Validações ancoradas exclusivamente ao HEAD revisado; novo commit documental exige nova consulta à CI.
+
+### Parecer de prontidão
+
+Sem regressão financeira identificada no replay; evidência de ganho documental e preservação de escopo. Bloqueios de entrega: suficiência financeira das bases prioritárias (especialmente Sélestat, Saverne e Haguenau), totais/encargos e janelas ainda incompletos, logística comparável por cesta e custos porta a porta pendentes, verificação final da CI. As quatro células de Rouffach são lacunas de um quadro auxiliar, não o único gate. Manter draft e não aprovar merge por mera aprovação técnica. Nenhum uso/recarga TinyFish nesta rodada. Não alterar critérios ou promover dados incompletos para forçar encerramento. Próxima ação de pesquisa: canal de preços dinâmicos ou tarifário individual aplicável à duração, com condições explícitas; quando indisponível documentar o limite sem inventar valores. Não modificar plano privado, motor ou ledger.
