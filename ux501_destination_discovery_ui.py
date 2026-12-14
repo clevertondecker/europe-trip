@@ -400,6 +400,22 @@ def render_independent_destination_discovery(*, discovery=None, focused_destinat
                             else:
                                 from destination_village_research_ui import render_village_research
                                 render_village_research(item["id"])
+                                observations = item.get("journey_observations", [])
+                                if observations:
+                                    st.markdown("**Amostras de deslocamento · ida e volta**")
+                                    st.caption("Consultas de dezembro de 2026 entre pontos aproximados. "
+                                               "Não confirmam a operação no outono de 2027, preço ou última milha.")
+                                    base_names = {"colmar": "Colmar", "selestat": "Sélestat",
+                                                  "strasbourg": "Strasbourg", "mulhouse": "Mulhouse"}
+                                    for obs in sorted(observations, key=lambda o: (o["service_date"], o["base_id"])):
+                                        ida, volta = obs["outbound"], obs["inbound"]
+                                        st.markdown(f"**{base_names[obs['base_id']]} · {obs['service_date']}** — "
+                                                    f"[Ida: {ida['duration_min']} min]({ida['source_url']}) · "
+                                                    f"[Volta: {volta['duration_min']} min]({volta['source_url']})")
+                                        method = ("primeira opção do dia" if obs["selection"] == "first_same_day"
+                                                  else "menor duração entre opções retornadas")
+                                        st.caption(f"{method} · {ida['transfers']}/{volta['transfers']} trocas · "
+                                                   f"{obs['corridor']}. {obs['notes']}")
                                 render_data8_destination_preview(
                                     item["id"], attraction_names={
                                         a["id"]:a["name"] for a in item["attractions"]})
