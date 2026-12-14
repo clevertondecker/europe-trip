@@ -1164,3 +1164,37 @@ Reutilização de observações anteriores (não novas consultas de preço). Val
 O ID de Barr não é o menor preço da cidade, escolhido apenas por possuir rechecagem de 49 noites. Rouffach e Châtenois são alvos de verificação; não usar multiunidade ambígua de EUR968 para comparação. Preço total, encargos obrigatórios, segundo posto e custos porta a porta continuam pendentes em todos. Próxima ação com maior valor: consultas interativas focadas nos preços intermediários e total público dos mesmos IDs, quando a fonte pública estática não retornar esses dados e acesso autorizado estiver disponível. Não pesquisar novos IDs indiscriminadamente.
 
 Resultado: oito observações específicas A20 (cinco em direção a Sélestat, três inversas), correção do risco dominical de Châtenois, revalidação comercial de fontes conhecidas e explicitação de 17 lacunas de preço nas 25 células do quadro (8 preenchidas com evidência anterior). Nenhuma nova cotação integral. Catálogo produtivo, ranking, ledger, orçamento e TripPlan preservados; FIN14 segue aberta e não elegível ao merge pelo gate de qualificação/replay/FIN08/review.
+
+## Qualificação por duração — 13 de 17 lacunas recuperadas (14/12/2026)
+
+Fonte: [consulta interativa Airbnb via TinyFish](https://agent.tinyfish.ai/runs/7884ddc9-d9ed-48fb-9722-9ed9e39ab1a2), status completed, 28 etapas. Dois adultos, EUR, chegada 23/09/2027, saídas 27/10, 01/11, 06/11 e 11/11 conforme lacunas do quadro anterior. Consulta somente leitura pública, sem login, contato, pagamento ou reserva. Relatório confirma datas exibidas e calendário com datas disponíveis, mas não demonstra reserva garantida. Não houve nova leitura das oito células já conhecidas. 
+
+| Município / ID | Noites | Saída | Etiqueta EUR/mês | Preço mensal riscado (au lieu de) |
+|---|---:|---|---:|---:|
+| [Châtenois 50663897](https://www.airbnb.fr/rooms/50663897) | 34 | 27/10 | 1160 | 1699 |
+| Châtenois 50663897 | 39 | 01/11 | 1156 | 1695 |
+| Châtenois 50663897 | 44 | 06/11 | 1147 | 1682 |
+| Châtenois 50663897 | 49 | 11/11 | 1145 | 1680 |
+| [Benfeld 1168756831103256778](https://www.airbnb.fr/rooms/1168756831103256778) | 34 | 27/10 | 1146 | 1732 |
+| Benfeld 1168756831103256778 | 39 | 01/11 | 1148 | 1735 |
+| Benfeld 1168756831103256778 | 44 | 06/11 | 1140 | 1723 |
+| [Brumath 1041154687272081904](https://www.airbnb.fr/rooms/1041154687272081904) | 34 | 27/10 | 1520 | 3039 |
+| Brumath 1041154687272081904 | 39 | 01/11 | 1517 | 3035 |
+| Brumath 1041154687272081904 | 44 | 06/11 | 1497 | 2998 |
+| [Barr 1555865521129878104](https://www.airbnb.fr/rooms/1555865521129878104) | 34 | 27/10 | 2099 | 3249 |
+| Barr 1555865521129878104 | 39 | 01/11 | 2102 | 3255 |
+| Barr 1555865521129878104 | 44 | 06/11 | 2081 | 3225 |
+| [Rouffach 864968425959953886](https://www.airbnb.fr/rooms/864968425959953886) | 34/39/44/49 | 27/10, 01/11, 06/11, 11/11 | desconhecido | desconhecido |
+
+Nas quatro consultas Rouffach, widget mostrou "Indiquez vos dates pour afficher les prix", mesmo com datas preenchidas e calendário indicado como disponível. Não interpretar como indisponibilidade, nem inferir valores. Todos os demais preços tinham rótulo "par mois"; Châtenois também exibiu "L'hôte offre une réduction au mois". Nenhuma célula mostrou total integral, limpeza, serviço ou tributo discriminados. Preço riscado não é total; não calcular desconto adicional ou multiplicar etiqueta mensal pelas noites.
+
+### Quadro consolidado (mesmos IDs e datas; EUR/mês anunciado)
+| Município | 29 | 34 | 39 | 44 | 49 |
+|---|---:|---:|---:|---:|---:|
+| Barr | 1994 | 2099 | 2102 | 2081 | 2074 |
+| Benfeld | 1088 | 1146 | 1148 | 1140 | 1139 |
+| Brumath | 1449 | 1520 | 1517 | 1497 | 1487 |
+| Rouffach | 1842 | — | — | — | — |
+| Châtenois | 1108 | 1160 | 1156 | 1147 | 1145 |
+
+Resultado: 17 tentativas, 13 novos valores mensais exibidos, quatro sem preço. Cobertura deste quadro específico 21/25 (84%); não equivale à cobertura financeira da FIN14. Nenhum novo imóvel, nenhuma cotação integral e nenhuma mudança no catálogo produtivo, ranking, orçamento, ledger ou TripPlan. Próxima ação: verificar outro ID de Rouffach já identificado (preferencialmente 786664440458219594 ou 24119307, sujeito a reconciliação), mantendo série original separada; obter total e encargos explícitos quando disponíveis e prosseguir com mobilidade. Sem interpolar valores. Gate FIN14 permanece aberto.
