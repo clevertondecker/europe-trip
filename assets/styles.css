@@ -263,38 +263,55 @@ padding:17px 20px;margin:0 0 10px;}
 .city-side small{font-size:.73rem;color:#698194;font-weight:500;}
 .city-side p{font-size:.84rem;color:#658093;line-height:1.6;margin:12px 0 0;}
 /* Streamlit tabs — accessible active/focus states; following media rule is responsive. */
-[data-testid="stTabs"] [data-baseweb="tab-list"]{
+:is([data-testid="stTabs"] [data-baseweb="tab-list"],.st-key-ux140_stage_tabs [role="tablist"],.st-key-ux147_quote_tabs [role="tablist"]){
   display:flex;gap:8px;align-items:stretch;padding:8px !important;
   background:#EBF3F9;border:1px solid #DCE9F1;border-radius:16px;
-  margin:12px 0 28px;overflow-x:auto;scrollbar-width:thin;
+  margin:8px 0 16px;overflow-x:auto;scrollbar-width:thin;
 }
-[data-testid="stTabs"] button[role="tab"]{
+:is([data-testid="stTabs"] button[role="tab"],.st-key-ux140_stage_tabs [role="tablist"] > [role="tab"],.st-key-ux147_quote_tabs [role="tablist"] > [role="tab"]){
   flex:1 0 auto;min-height:48px;border:1px solid transparent !important;
   border-radius:11px !important;padding:12px 19px !important;
   background:transparent !important;color:#405E70 !important;
   font-weight:750 !important;font-size:.93rem !important;
   white-space:nowrap;transition:background .16s,color .16s,box-shadow .16s;
 }
-[data-testid="stTabs"] button[role="tab"]:hover{
+:is([data-testid="stTabs"] button[role="tab"],.st-key-ux140_stage_tabs [role="tablist"] > [role="tab"],.st-key-ux147_quote_tabs [role="tablist"] > [role="tab"]):hover{
   background:#FFFFFF !important;color:#17465F !important;
 }
-[data-testid="stTabs"] button[role="tab"][aria-selected="true"]{
+:is([data-testid="stTabs"] button[role="tab"],.st-key-ux140_stage_tabs [role="tablist"] > [role="tab"],.st-key-ux147_quote_tabs [role="tablist"] > [role="tab"])[aria-selected="true"]{
   background:var(--ui-selected) !important;color:#FFFFFF !important;
   box-shadow:0 3px 11px rgba(20,58,78,.20);
 }
-[data-testid="stTabs"] button[role="tab"][aria-selected="true"] *{
+:is([data-testid="stTabs"] button[role="tab"],.st-key-ux140_stage_tabs [role="tablist"] > [role="tab"],.st-key-ux147_quote_tabs [role="tablist"] > [role="tab"])[aria-selected="true"] *{
   color:#FFFFFF !important;
 }
-[data-testid="stTabs"] button[role="tab"]:focus-visible{
-  outline:3px solid #65B8E8;outline-offset:2px;
+:is([data-testid="stTabs"] button[role="tab"],.st-key-ux140_stage_tabs [role="tablist"] > [role="tab"],.st-key-ux147_quote_tabs [role="tablist"] > [role="tab"]):focus-visible{
+  outline:3px solid var(--ui-focus);outline-offset:-3px;
 }
 [data-testid="stTabs"] [data-baseweb="tab-highlight"],
 [data-testid="stTabs"] [data-baseweb="tab-border"]{
   display:none !important;
 }
 @media(max-width:850px){
-  [data-testid="stTabs"] [data-baseweb="tab-list"]{gap:5px;padding:6px !important;}
-  [data-testid="stTabs"] button[role="tab"]{flex:0 0 auto;padding:10px 13px !important;font-size:.85rem !important;min-height:43px;}
+  :is([data-testid="stTabs"] [data-baseweb="tab-list"],.st-key-ux140_stage_tabs [role="tablist"],.st-key-ux147_quote_tabs [role="tablist"]){gap:5px;padding:6px !important;}
+  :is([data-testid="stTabs"] button[role="tab"],.st-key-ux140_stage_tabs [role="tablist"] > [role="tab"],.st-key-ux147_quote_tabs [role="tablist"] > [role="tab"]){flex:0 0 auto;padding:10px 13px !important;font-size:.85rem !important;min-height:44px;}
+}
+/* UX147: actual Streamlit role=tab (DIV in 1.66+), scoped to financial navigation.
+   Keep native tab state, indicator and keyboard behavior. */
+:is(.st-key-ux140_stage_tabs,.st-key-ux147_quote_tabs) [role="tablist"] > [role="tab"] :is(p,span){
+  font-size:inherit;font-weight:inherit;color:inherit;white-space:inherit;
+}
+:is(.st-key-ux140_stage_tabs,.st-key-ux147_quote_tabs) [role="tablist"] > [role="tab"]{
+  box-sizing:border-box;flex:1 0 auto;justify-content:center;align-items:center;
+  min-width:44px;min-height:48px;
+}
+:is(.st-key-ux140_stage_tabs,.st-key-ux147_quote_tabs) [role="tablist"] > [role="tab"][aria-selected="true"]:focus-visible{
+  outline-color:#fff;
+}
+@media(max-width:850px){
+  :is(.st-key-ux140_stage_tabs,.st-key-ux147_quote_tabs) [role="tablist"] > [role="tab"]{
+    flex:1 0 auto;min-height:44px;padding:8px 9px!important;
+  }
 }
 @media(max-width:800px){.city-digest__metrics{grid-template-columns:1fr 1fr;}.city-digest{padding:15px;}}
 
@@ -1433,6 +1450,38 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 @media(max-width:780px){
  .st-key-ux137f_result [data-testid="stMetricValue"]{font-size:1.45rem;}
  .st-key-ux137f_result .st-key-ux137f_delta [data-testid="stColumn"]{flex:1 1 100%!important;}
+}
+
+/* UX147: readable financial captions and compact decision surface; no global override.
+   Native caption opacity is on the wrapper, not the p in the DOM. */
+:is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"],
+:is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+  color:#405966!important;opacity:1!important;
+}
+:is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"] p{
+  font-size:.875rem;line-height:1.4;margin-block:0;
+}
+:is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"] a{
+  color:#195C7A!important;opacity:1!important;text-decoration:underline;
+}
+.st-key-ux137f_result [data-testid="stVerticalBlock"]{gap:.55rem;}
+.st-key-ux137f_result [data-testid="stHorizontalBlock"]{gap:.75rem;}
+.st-key-ux137f_result :is(h3,h4,h5){padding-block:.35rem;}
+.st-key-ux137f_controls :is(.ux141-expense,.ux142-expense)>summary:focus-visible{
+  outline:2px solid var(--ui-focus);outline-offset:2px;border-radius:4px;
+}
+.st-key-ux137f_controls .ux147-expense-status{font-size:.875rem;line-height:1.4;}
+.st-key-ux137f_controls .ux147-expense-subrow{display:flex;align-items:baseline;justify-content:space-between;gap:.25rem .75rem;flex-wrap:wrap;margin-block:.35rem;min-width:0;}
+.st-key-ux137f_controls .ux147-expense-subrow-label{flex:1 1 10rem;overflow-wrap:anywhere;}
+.st-key-ux137f_controls .ux147-expense-subrow-value{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;}
+.st-key-ux137f_controls .ux147-expense-subrow-state{flex:1 1 100%;font-size:.875rem;line-height:1.35;}
+.st-key-ux137f_controls :is(.ux141-expense,.ux142-expense) > div > details.ux144-evidence{margin-bottom:.65rem;}
+@media(prefers-color-scheme:dark){
+  :is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"],
+  :is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+    color:#c9d9e2!important;
+  }
+  :is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"] a{color:#9bd5f3!important;}
 }
 
 /* UX137F: compact header and reference list, no hidden source or monetary rounding. */
