@@ -162,14 +162,16 @@ def ux147_baseline(page, scenario, output, row):
         if scenario.id=="simulations" and row["profile"] in {"desktop","dark"}:
             # Exercise the actual native keyboard interaction. Accept either
             # automatic or manual activation, but require a visible focus.
-            first=tabs.filter(has_text="Itália")
+            # The preceding loop ends on Geral. Start from that settled
+            # selection instead of clicking another tab and racing its rerun.
+            first=tabs.filter(has_text="Geral")
             second=tabs.filter(has_text="Temporada europeia")
-            first.click()
             settled(page)
             expect(first).to_have_attribute("aria-selected","true")
+            expect(first).to_have_attribute("tabindex","0",timeout=15000)
             first.focus()
             expect(first).to_be_focused()
-            first.press("ArrowRight")
+            page.keyboard.press("ArrowLeft")
             # React Aria may activate or only move focus. Wait for either
             # observable result instead of sampling immediately on rerun.
             page.wait_for_function("""() => {
@@ -183,14 +185,21 @@ def ux147_baseline(page, scenario, output, row):
                 second.press("Enter")
                 settled(page)
             expect(second).to_have_attribute("aria-selected","true")
+            # Streamlit may remount the selected tab after a server rerun.
+            # Require its native roving tab stop to be restored before
+            # measuring the focus indicator; record continuity separately.
+            expect(second).to_have_attribute("tabindex","0",timeout=15000)
+            retained_focus=second.evaluate("el=>el===document.activeElement")
             second.focus()
+            expect(second).to_be_focused()
             page.keyboard.press("Shift")
             focus=second.evaluate("""el=>({visible:el.matches(':focus-visible'),
                 outline:getComputedStyle(el).outlineStyle,
                 width:parseFloat(getComputedStyle(el).outlineWidth)})""")
             if not focus["visible"] or focus["outline"]=="none" or focus["width"]<2:
                 raise AssertionError("UX147 selected tab keyboard focus is not visible: "+str(focus))
-            row["ux147_keyboard"]={"stage":"Temporada europeia","focus":focus}
+            row["ux147_keyboard"]={"stage":"Temporada europeia","focus":focus,
+                "retained_focus_after_rerun":retained_focus}
             snapshot("keyboard",second)
     elif scenario.id.startswith("quotes"):
         tab=main.get_by_role("tab").filter(visible=True).first
