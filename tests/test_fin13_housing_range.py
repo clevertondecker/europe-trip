@@ -10,7 +10,7 @@ from data26a_housing_evidence_model import project_housing_evidence
 from data_model import load_data
 from financial_dashboard_model import planning_reserve_summary
 from housing_finance_model import (housing_finance_options, planning_housing_groups,
-    planning_housing_reference, planning_housing_band)
+    planning_housing_reference, planning_housing_band, paid_month_housing_reference)
 from rec06_base_research_model import load_rec06
 from rec08_economic_comparison_model import housing_window
 from route_budget_model import grounded_itinerary_projection
@@ -41,6 +41,45 @@ class Fin13HousingRangeTests(unittest.TestCase):
         self.assertEqual(stressed["scenarios"]["likely"], band["scenarios"]["likely"])
         self.assertGreaterEqual(stressed["scenarios"]["conservative"]["expense_eur"], D(5000))
         self.assertFalse(stressed["confirmed"])
+
+
+    def test_paid_month_is_explicit_fallback_not_short_contract(self):
+        research = load_research(include_candidates=True)
+        evidence = project_housing_evidence(research=research)
+        rec06 = load_rec06()
+        plan = {**fixture(), "base_city": "metz", "total_days": 45}
+        window = housing_window(plan)
+        rows = housing_finance_options(window, research, evidence, rec06)
+        original = deepcopy((plan, window, rows, evidence))
+        selected = paid_month_housing_reference("metz", window, rows, evidence, **FX)
+        self.assertIsNotNone(selected)
+        self.assertEqual(window["nights"], 29)
+        self.assertEqual(selected["paid_month_window"]["nights"], 30)
+        self.assertEqual(selected["paid_month_window"]["checkout"], "2027-10-23")
+        self.assertEqual(selected["group"]["billing_months"], 1)
+        self.assertEqual(selected["group"]["unit"], "month")
+        self.assertFalse(selected["group"]["adoptable"])
+        self.assertIsNone(selected["group"]["confirmed_total_eur"])
+        ref = housing_planning_summary("metz", window, rows, evidence, **FX)
+        self.assertIn("mês completo", ref["basis"])
+        self.assertIn("2027-10-23", ref["limitations"])
+        self.assertIn("2027-10-22", ref["limitations"])
+        self.assertIsNotNone(ref["band_brl"])
+        report = grounded_itinerary_projection(load_data(), False, plan, **FX)
+        rent = next(r for r in report["rows"] if r["key"] == "rent")
+        self.assertEqual(ref["amount_brl"], rent["amount_brl"])
+        self.assertEqual((plan, window, rows, evidence), original)
+        longer = housing_window({**plan, "total_days": 50})
+        self.assertIsNone(paid_month_housing_reference("metz", longer, rows, evidence, **FX))
+        shorter = housing_window({**plan, "total_days": 40})
+        self.assertIsNone(paid_month_housing_reference("metz", shorter, rows, evidence, **FX))
+        empty = {"monthly_offers": {"records_by_base": {}}}
+        self.assertIsNone(paid_month_housing_reference("metz", window, rows, empty, **FX))
+        # The same dates in Colmar have an exact displayed monthly observation:
+        # the existing stronger source must still win.
+        colmar = housing_planning_summary("colmar", window, rows, evidence, **FX)
+        self.assertEqual(colmar["expense_brl"], D("9882.35"))
+        self.assertIsNone(colmar["band_brl"])
 
     def test_finalists_duration_matrix(self):
         research = load_research(include_candidates=True)
