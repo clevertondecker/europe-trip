@@ -85,7 +85,8 @@ FIN14_IDS = {"selestat:airbnb-1657968089986699402", "saverne:airbnb-45723050",
              "saverne:airbnb-1301355484381852575",
              "metz:lodgis-lpa331708101", "metz:lodgis-lpa26722",
              "mulhouse:barfusser-moka", "mulhouse:barfusser-basalte",
-             "mulhouse:barfusser-sylve", "strasbourg:spotahome-1541288"}
+             "mulhouse:barfusser-sylve", "strasbourg:spotahome-1541288",
+             "colmar:airbnb-1172440283031932527"}
 FIN14_DATED_IDS = {"selestat:airbnb-1657968089986699402",
                    "selestat:airbnb-1268667569650106372", "selestat:airbnb-12443825"}
 
@@ -193,6 +194,22 @@ class HousingCandidateTests(unittest.TestCase):
             self.assertIsNone(item["availability"])
         self.assertFalse(any(pid in r["source_url"] for pid in
                              ("1759648462235023114", "53225009") for r in data["candidates"]))
+
+    def test_fin14_colmar_interactive_monthly_display_is_not_a_quote(self):
+        data = load_housing_observations()
+        rows = {r["id"]: r for r in data["candidates"]}
+        new = rows["colmar:airbnb-1172440283031932527"]
+        existing = rows["colmar:airbnb-969487796081367564"]
+        self.assertEqual(new["base_id"], "colmar")
+        self.assertIn("EUR1987 por mês", new["amenities"])
+        self.assertIn("EUR1671,33/mês", existing["amenities"])
+        self.assertEqual([o["currency"] for o in existing["planning_observations"]], ["BRL", "BRL"])
+        for row in (new, existing):
+            self.assertIsNone(row["quote_total"])
+            self.assertIsNone(row["availability"])
+            self.assertIsNone(row["deposit"])
+        self.assertFalse(new.get("planning_observations"))
+        self.assertEqual(len(data["quotes"]), 0)
 
     def test_fin14_local_operator_candidates_remain_documentary(self):
         data = load_housing_observations()
