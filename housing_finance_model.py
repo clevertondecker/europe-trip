@@ -710,13 +710,22 @@ def paid_month_housing_reference(base,window,rows,evidence,*,eur_fx,chf_fx):
         return None
     paid={**window,"checkout":paid_end.isoformat(),"nights":(paid_end-start).days}
     records=evidence.get("monthly_offers",{}).get("records_by_base",{}).get(base,[])
-    # Keep the older direct alias out unless its original billing terms
-    # already qualify. No inference about a conflicting historic surcharge.
-    aliases={listing_key(r.get("source_url")) for r in rows
-             if r["kind"]=="historical_rec06"}
-    monthly=monthly_finance_rows(records,paid,set(aliases))
+    records=[r for r in records if r.get("min_stay_months")==1
+             and r.get("min_stay_days") is None
+             and monthly_reference_terms(r,paid)["applicable"]]
+    if not records:
+        return None
+    # Reuse FIN02's historical alias and surcharge rules for the paid
+    # window. Do not turn the new window into an eligible adoption.
+    from rec06_base_research_model import load_rec06
+    from base_research_expanded_model import load_research
+    filtered={"monthly_offers":{"records_by_base":{base:records}},
+              "quotes":{"by_base":{}},"candidates":{"by_base":{}}}
+    research=load_research(include_candidates=True)
+    rec06=load_rec06()
+    monthly=housing_finance_options(paid,research,filtered,rec06)
     monthly=[r for r in monthly if r["unit"]=="month"]
-    groups=planning_housing_groups([base],paid,monthly,evidence)
+    groups=planning_housing_groups([base],paid,monthly,filtered)
     if not groups:
         return None
     group=groups[0]
