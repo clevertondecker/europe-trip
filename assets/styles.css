@@ -1770,6 +1770,21 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   }
 }
 
+/* UX147: shared sidebar has the same operational captions on every task.
+   Restrict the palette correction to light-theme text and documentary links. */
+@media(prefers-color-scheme:light){
+  [data-testid="stSidebar"] .sidebar-brand small{color:#136a63!important;}
+  [data-testid="stSidebar"] .sidebar-brand span{color:#405966!important;}
+  [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+  [data-testid="stSidebar"] [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+    color:#405966!important;opacity:1!important;
+  }
+  [data-testid="stSidebar"] :is([data-testid="stMarkdownContainer"],[data-testid="stCaptionContainer"],[data-testid="stLinkButton"]) a:not([role="button"]){
+    color:#195C7A!important;opacity:1!important;
+  }
+  [data-testid="stSidebar"] [data-testid="stLinkButton"] a :is(p,span){color:inherit!important;}
+}
+
 /* The review metadata is operational text, not disabled controls. */
 @media(prefers-color-scheme:light){
   [data-testid="stAppViewContainer"]:has(.st-key-ux147_destinations_surface) [data-testid="stMain"] [data-testid="stCaptionContainer"],
