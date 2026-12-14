@@ -52,7 +52,10 @@ FIN11B_IDS = {"colmar:airbnb-969487796081367564", "selestat:airbnb-26680951", "s
 
 FIN13_IDS = {"metz:edgarez-vous", "metz:petit-clement", "colmar:alsalori",
              "colmar:sweet-home-professionnels", "mulhouse:jadore-operator",
-             "colmar:airbnb-52953248", "colmar:airbnb-47127014"}
+             "colmar:airbnb-52953248", "colmar:airbnb-47127014",
+             "selestat:see-you-soon-roots", "strasbourg:martines-om",
+             "mulhouse:innov-home-1310", "mulhouse:innov-home-5473",
+             "strasbourg:mc-33933"}
 
 
 class HousingCandidateTests(unittest.TestCase):
@@ -102,7 +105,7 @@ class HousingCandidateTests(unittest.TestCase):
         self.assertTrue(all(len(rows) == 3 for rows in baseline["by_base"].values()))
         self.assertEqual(result["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS))
         self.assertEqual(len(result["by_base"]["selestat"]), 4 + sum(
-            c["base_id"] == "selestat" for c in fin08 + fin11b))
+            c["base_id"] == "selestat" for c in fin08 + fin11b + fin13))
         self.assertEqual(len(result["by_base"]["saverne"]), 5 + sum(
             c["base_id"] == "saverne" for c in fin08))
         self.assertTrue(all(c["status"] == "preliminary" for c in new))
