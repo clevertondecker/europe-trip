@@ -176,10 +176,10 @@ def pair_components(pair):
     }
 
 
-def build_audit(*, projection_options=None, catalog=None, legacy=None):
+def build_audit(*, projection_options=None, catalog=None, legacy=None, include_regional=True):
     """Build the public audit; callers may inject a versioned catalog and routes."""
     catalog = load_attractions() if catalog is None else catalog
-    discovery = build_exploration_discovery(catalog=catalog)
+    discovery = build_exploration_discovery(catalog=catalog, include_regional=include_regional)
     research = load_research(include_candidates=True)
     macro = load_macro_tourism()
     data23 = load_data23()
