@@ -17,7 +17,8 @@ class TradeoffTests(unittest.TestCase):
                          "omitted_destination_ids":["colmar"],"difference_range_eur":[20,40]},
                         {"base_ids":["small","unknown"],"destination_ids":[],
                          "omitted_destination_ids":["paris","colmar"],"difference_range_eur":None}]}
-        refs={"small":{"amount_eur":Decimal("1500")},"large":{"amount_eur":Decimal("2500")},"unknown":None}
+        refs={"small":{"amount_eur":Decimal("1500"),"comparison_scope":"provisioned"},
+              "large":{"amount_eur":Decimal("2500"),"comparison_scope":"provisioned"},"unknown":None}
         before=deepcopy(projection)
         with patch("fin08_base_tradeoff_model.project_fare_planning",return_value=fares), patch(
                 "fin08_base_tradeoff_model._rent_context",side_effect=lambda base,*a:deepcopy(refs[base])):

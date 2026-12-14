@@ -81,3 +81,6 @@ Baseline 0422eefe; replay [49185214134](https://github.com/clevertondecker/europ
 | strasbourg | 49 | 15012.90 / 21985.74 / 30499.69 | 13809.60 / 21985.74 / 32510.65 | 116722.68 → 118733.64 | 126230.64 |
 
 Colmar e Strasbourg 29 noites permanecem referências parciais, não totais integrais; não inferir economia frente a outras durações. Amostras centrais 1–3 imóveis, nenhuma cotação integral confirmada; meta de 10–15 não atingida. Apenas Metz e Mulhouse 29 noites mudaram subtotal (+5247,80 e +10492,55). Sem alteração do roteiro privado ou merge. Este registro documenta o HEAD testado; commit documental posterior não implica aprovação automática de sua CI.
+
+## Ajustes após review final 6323586494
+Comparação monetária exige cobertura provisionada/documentada em ambos os lados; referência parcial continua visível, sem ponto de equilíbrio. Alternativa de mês pago para displays parciais é separada, não adotável nem incorporada ao ledger/recomendação. O resumo reutiliza a seleção produzida por _housing e o adaptador de mês pago restringe o catálogo à base e seus aliases REC06. Benchmark de sete medições da projeção+reserva e comparação de cinco bases passa a rodar antes/depois na CI. Os 12 candidatos contextuais seguem não qualificados; não declarar representatividade robusta. Validação do novo HEAD pendente.

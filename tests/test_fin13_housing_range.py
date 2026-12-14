@@ -81,6 +81,65 @@ class Fin13HousingRangeTests(unittest.TestCase):
         colmar = housing_planning_summary("colmar", window, rows, evidence, **FX)
         self.assertEqual(colmar["expense_brl"], D("9882.35"))
         self.assertIsNone(colmar["band_brl"])
+        self.assertEqual(colmar["comparison_scope"],"partial")
+        for base in ("colmar","strasbourg"):
+            ref=housing_planning_summary(base,window,rows,evidence,**FX)
+            alt=ref["paid_month_alternative"]
+            self.assertIsNotNone(alt,base)
+            self.assertFalse(alt["adoptable"])
+            self.assertEqual(alt["paid_checkout"],"2027-10-23")
+            self.assertIsNone(ref["band_brl"])
+            p={**plan,"base_city":base}
+            report=grounded_itinerary_projection(load_data(),False,p,**FX)
+            reserve=planning_reserve_summary(report,p)
+            self.assertEqual(reserve["paid_month_alternative"],alt)
+            self.assertIsNone(reserve["housing"])
+
+    def test_tradeoff_rejects_incompatible_housing_coverage(self):
+        from fin08_base_tradeoff_model import load_rent_transport_comparison
+        from rec08_economic_comparison_model import project_economics
+        from tests.test_fin08_reserve_replay import DESTS
+        research=load_research(include_candidates=True)
+        plan={**fixture(),"total_days":45,"vacation_days":30}
+        result=load_rent_transport_comparison(project_economics(
+            BASES,DESTS,research=research,plan=plan))
+        pairs={frozenset(p["base_ids"]):p for p in result["pairs"]}
+        for pair in (("colmar","metz"),("strasbourg","mulhouse")):
+            p=pairs[frozenset(pair)]
+            self.assertEqual(p["housing_comparison_issue"],"incompatible_coverage")
+            for k in ("rent_difference_brl","housing_difference_brl","lower_rent_base",
+                      "break_even_extra_transport_brl","partial_difference_brl","housing_difference_range_brl"):
+                self.assertIsNone(p[k],k)
+            self.assertTrue(all(result["cities"][b]["rent"] for b in pair))
+        control=pairs[frozenset(("metz","mulhouse"))]
+        self.assertIsNone(control["housing_comparison_issue"])
+        self.assertIsNotNone(control["break_even_extra_transport_brl"])
+        self.assertIsNotNone(control["housing_difference_range_brl"])
+        self.assertFalse(result["official_plan_modified"])
+
+    def test_benchmark_public_short_stay(self):
+        from time import perf_counter
+        from statistics import median
+        from fin08_base_tradeoff_model import load_rent_transport_comparison
+        from rec08_economic_comparison_model import project_economics
+        from tests.test_fin08_reserve_replay import DESTS
+        plan={**fixture(),"base_city":"metz","total_days":45,"vacation_days":30}
+        data=load_data()
+        projection=project_economics(BASES,DESTS,research=load_research(include_candidates=True),plan=plan)
+        def reserve():
+            report=grounded_itinerary_projection(data,False,plan,**FX)
+            return planning_reserve_summary(report,plan)
+        for name,fn in (("projection_reserve",reserve),
+                        ("five_base_tradeoff",lambda:load_rent_transport_comparison(projection))):
+            fn()
+            times=[]
+            for _ in range(7):
+                start=perf_counter()
+                result=fn()
+                times.append((perf_counter()-start)*1000)
+                self.assertIsNotNone(result)
+            print("FIN13_BENCHMARK",json.dumps({"case":name,"median_ms":round(median(times),3),
+                                                "min_ms":round(min(times),3),"max_ms":round(max(times),3)}))
 
     def test_rechecked_charge_evidence(self):
         from pathlib import Path

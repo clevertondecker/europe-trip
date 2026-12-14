@@ -391,6 +391,7 @@ def planning_reserve_summary(report,plan):
     if report.get("removed_manual_outing_delta_brl") or report.get("removed_catalog_excess_brl"):
         issues.append("Ajustes manuais/excesso de catálogo removidos do ledger não são restaurados automaticamente; use a faixa explícita para adicionais.")
     housing=None
+    paid_month_alternative=None
     rent=rows.get("rent",{})
     if (rent.get("decision_origin")=="automatic" and rent.get("amount_brl") is not None
             and all(rows[k].get("decision_origin")=="automatic" or
@@ -410,8 +411,10 @@ def planning_reserve_summary(report,plan):
         gross=sum((money_delta(rows[k]["amount_brl"]) for k in ("rent","housing_fees","utilities")
                    if k in rows and rows[k]["amount_brl"] is not None),ZERO)
         # Do not attach a fresh public estimate to an edited or stale ledger.
-        if ref and ref["expense_brl"]==gross and ref.get("band_brl"):
-            housing=ref
+        if ref and ref["expense_brl"]==gross:
+            if ref.get("band_brl"):
+                housing=ref
+            paid_month_alternative=ref.get("paid_month_alternative")
     if not housing:
         if any(p.get("unit") == "displayed_monthly" for p in rent.get("provenance", ())):
             issues.append("Moradia: preço mensal exibido usado como referência parcial de planejamento, "
@@ -425,6 +428,11 @@ def planning_reserve_summary(report,plan):
             issues.append("Moradia: sem faixa automática reconciliada; manter escolha manual ou investigar fallback histórico.")
     elif not housing["rent_dispersion_supported"]:
         issues.append("Moradia: faixa de encargos não cobre indisponibilidade do imóvel.")
+    if paid_month_alternative:
+        alt=paid_month_alternative
+        issues.append(f'Moradia: alternativa condicional de mês completo pago até {alt["paid_checkout"]}: '
+                      f'R$ {alt["band_brl"]["likely"]:.2f} provável, R$ {alt["band_brl"]["conservative"]:.2f} conservador '
+                      "(sem caução). Não incluída na recomendação atual nem substitui a referência parcial.")
     from italy_financial_projection import italy_lodging_planning_summary
     italy=italy_lodging_planning_summary(report,plan)
     if not italy or italy["missing_ranges"]:
@@ -492,4 +500,5 @@ def planning_reserve_summary(report,plan):
             "outing_hotel_downside_brl":hotel_down,"explicit_outing_alternative":explicit,
             "currency_sensitivity":currency_sensitivity(report),
             "tax_allocation_risk_brl":credit_risk,"housing":housing,"italy":italy,
+            "paid_month_alternative":paid_month_alternative,
             "issues":issues,"complete":False}

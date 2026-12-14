@@ -718,11 +718,12 @@ def paid_month_housing_reference(base,window,rows,evidence,*,eur_fx,chf_fx):
     # Reuse FIN02's historical alias and surcharge rules for the paid
     # window. Do not turn the new window into an eligible adoption.
     from rec06_base_research_model import load_rec06
-    from base_research_expanded_model import load_research
     filtered={"monthly_offers":{"records_by_base":{base:records}},
               "quotes":{"by_base":{}},"candidates":{"by_base":{}}}
-    research=load_research(include_candidates=True)
-    rec06=load_rec06()
+    # Only this base's REC06 aliases can qualify; avoid rebuilding the
+    # expanded research and unrelated catalogue rows for the paid window.
+    rec06={"housing":[r for r in load_rec06()["housing"] if r["base_id"]==base]}
+    research={"cities":[{"id":base,"housing_offers":[]}]}
     monthly=housing_finance_options(paid,research,filtered,rec06)
     monthly=[r for r in monthly if r["unit"]=="month"]
     groups=planning_housing_groups([base],paid,monthly,filtered)

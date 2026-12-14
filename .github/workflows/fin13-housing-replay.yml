@@ -5,6 +5,9 @@ on:
     paths:
       - 'housing_finance_model.py'
       - 'stay_financial_projection.py'
+      - 'fin08_base_tradeoff_model.py'
+      - 'rec08_economic_comparison_ui.py'
+      - 'financial_dashboard_model.py'
       - 'data/housing_quote_observations_2027.json'
       - 'data/housing_seasonal_tariffs_2027.json'
       - 'tests/test_fin13_housing_range.py'
@@ -49,6 +52,8 @@ jobs:
             cat "$out/$phase.test.log"
             cat "$out/$phase.log"
             test "$status" = 0
+            (cd "$checkout"; python -u -m unittest tests.test_fin13_housing_range.Fin13HousingRangeTests.test_benchmark_public_short_stay -v) > "$out/$phase.benchmark.log"
+            cat "$out/$phase.benchmark.log"
           done
           python - "$out" <<'PY'
           import json
