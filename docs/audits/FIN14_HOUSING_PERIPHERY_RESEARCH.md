@@ -1053,4 +1053,23 @@ Exemplos derivados: Basel→Rouffach 41min, Basel→Benfeld 72min; Mulhouse→Ro
 - Benfeld [Appartement vacances 24002038](https://annu-hotel.com/fr/fiche/benfeld/location-de-vacances/24002038-appartement-vacances.html), L45–76,177–184: agregador de dados Booking/Google informa 20m², kitchenette, quarto e banheiro compartilhado; excluir da triagem de imóvel integral privativo. Preço dinâmico não recuperado, distância de 740m/13min à gare indicativa, não verificada porta a porta.
 - Leboncoin 3282523464 novamente inacessível em abertura. Outras buscas retornam ofertas residenciais ou operadores já registrados, não duplicar nem utilizar preços do índice.
 
-Resultado: dez serviços ferroviários específicos documentados, duas fichas de hospedagem (um provável alias e uma exclusão), zero novas amostras datadas ou cotações integrais. Lacuna estimada 15–19 mantém-se, não confundir quantidade de serviços com pares logísticos completos. Nenhuma execução TinyFish; nenhuma alteração de dados produtivos, ranking, orçamento, roteiro ou ledger. 
+Resultado: dez serviços ferroviários específicos documentados, duas fichas de hospedagem (um provável alias e uma exclusão), zero novas amostras datadas ou cotações integrais. Lacuna estimada 15–19 mantém-se, não confundir quantidade de serviços com pares logísticos completos. Nenhuma execução TinyFish; nenhuma alteração de dados produtivos, ranking, orçamento, roteiro ou ledger.
+
+## Fechamento de lacunas — Châtenois e Wintzenheim, preços datados (14/12/2026)
+
+[TinyFish](https://agent.tinyfish.ai/runs/d4c7a745-54e4-4169-be12-865d214d9e92), utilizado como último recurso após tentativas de leitura estática das datas-alvo não fornecerem preços. Dois adultos, imóvel inteiro, EUR, 23/09–22/10/2027 (29 noites). Seis fichas individuais com preço mensal exibido e tipologia, cozinha, banheiro privativo e Wi-Fi anunciados. Nenhum contato, login, pagamento ou reserva.
+
+| Município | Airbnb | EUR/mês | Evidência |
+|---|---|---:|---|
+| Châtenois | [50663897](https://www.airbnb.fr/rooms/50663897?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 1108 | Chez Joséphine, 1 quarto fechado, cozinha/banheiro, Wi-Fi, posto dedicado; acesso à parada pendente. Provável relação com Gites.fr h4966435, confirmar unidade e não duplicar intercanal. |
+| Châtenois | [687508241760427524](https://www.airbnb.fr/rooms/687508241760427524?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 1487 | Chez Thérèse, 4 quartos, 2 banheiros, cozinha, Wi-Fi, posto e acesso pendentes; tipologia maior, não presumir equivalência T2. |
+| Châtenois | [1412022054497301123](https://www.airbnb.fr/rooms/1412022054497301123?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2395 | Au coeur des vins, 1 quarto, cozinha/banheiro, Wi-Fi, posto dedicado, acesso pendente. |
+| Wintzenheim | [42782451](https://www.airbnb.fr/rooms/42782451?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2313 | Gîte du Hengst, 3 quartos, 1,5 banheiros, cozinha, Wi-Fi e posto dedicado; acesso pendente. |
+| Wintzenheim | [1798794209819998798](https://www.airbnb.fr/rooms/1798794209819998798?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2185 | Le nid des vignes, 1 quarto, cozinha/banheiro, Wi-Fi, posto dedicado; acesso pendente. |
+| Wintzenheim | [1442739763806944720](https://www.airbnb.fr/rooms/1442739763806944720?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2350 | Plain-Pied Chic, 1 quarto, cozinha/banheiro, Wi-Fi, posto; menção transporte não recuperada integralmente, não afirmar distância ou modo. |
+
+Com os IDs anteriores 50968714 (EUR1339,30) e 1210969757859236319 (EUR1440), Châtenois atinge cinco anúncios na triagem tipológica (mediana EUR1440). Wintzenheim com 14391863 (EUR2305) e 744817618778995882 (EUR2169) atinge cinco (mediana EUR2305). Não contar o multiunidade 1631203201792857044 como sexto. Nenhum total integral, segundo posto, custos de acesso ou validade futura comprovados. Nenhuma rechecagem 49 noites nesta execução.
+
+### Situação da meta exploratória
+
+Meta local de cinco anúncios com preço datado e requisitos básicos, distinta da meta FIN14 de 10–15 comparáveis quando viável por base produtiva e das cinco janelas. Recuperação de fichas estáticas de IDs com valores de vitrine registrados anteriormente é evidência complementar, não revalidação simultânea de preço e disponibilidade. Para Benfeld, Scherwiller, Brumath e Turckheim, a reconciliação desses IDs pode completar a triagem, mas deve preservar origem e data de cada campo, confirmar correspondência de identidade/tipologia e não promover preço de vitrine a cotação integral. A rodada fecha as lacunas nominais de Châtenois e Wintzenheim; não declara FIN14 concluída. Sem mudança de catálogo produtivo, ranking, ledger, roteiro ou orçamento.
