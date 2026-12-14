@@ -78,7 +78,7 @@ def validate_journey_observations(entry: dict) -> None:
             raise ValueError("Supplemental journey endpoints differ by direction")
 
 
-def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
+def append_trip01_candidates(discovery: dict, path: Path = DATA, *, include_regional=True) -> dict:
     """Add sourced trip candidates to browse/wishlist, without editing TripPlan.
 
     Deliberately NOT added to canonical attractions, historical rail projection
@@ -91,6 +91,8 @@ def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
     by_id = {item["id"]: item for item in output["destinations"]}
     existing_attractions = {a["id"] for item in by_id.values() for a in item["attractions"]}
     for entry in payload["destinations"]:
+        if not include_regional and entry["id"] not in ("obernai", "lucerne"):
+            continue
         if entry["id"] in by_id or not entry["source_url"].startswith("https://"):
             raise ValueError("Supplemental destination duplicated or missing source")
         if not (-90 <= entry["lat"] <= 90 and -180 <= entry["lon"] <= 180):
@@ -147,7 +149,7 @@ def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
     return output
 
 
-def build_exploration_discovery(*, catalog=None) -> dict:
+def build_exploration_discovery(*, catalog=None, include_regional=True) -> dict:
     """European-season discovery and research inventory; excludes honeymoon.
 
     The historical core inventory remains unchanged; supplemental entries
@@ -156,7 +158,7 @@ def build_exploration_discovery(*, catalog=None) -> dict:
     from ux501_destination_discovery_model import build_destination_discovery
     from data23_discovery_overlay_model import append_data23_destinations
     from destination_identity import canonical_destination_id
-    output = append_data23_destinations(append_trip01_candidates(build_destination_discovery(catalog=catalog)))
+    output = append_data23_destinations(append_trip01_candidates(build_destination_discovery(catalog=catalog), include_regional=include_regional))
     for row in output["destinations"]:
         row["id"] = canonical_destination_id(row["id"])
     return output
