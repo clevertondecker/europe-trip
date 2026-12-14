@@ -98,7 +98,10 @@ class RegionalDestinationPilotTest(unittest.TestCase):
                 else:
                     self.assertEqual("unknown", row["ticket"]["status"])
                     self.assertIsNone(row["ticket"]["amount"])
-                self.assertIsNone(row["visit_minutes"])
+                self.assertGreater(row["visit_minutes"], 0)
+                self.assertEqual("editorial_assumption", row["visit_minutes_status"])
+                self.assertTrue(row["visit_minutes_reason"])
+                self.assertTrue(row["seasonality"])
 
     def test_map_preserves_existing_points_and_adds_curated_geometry(self):
         from ux93_map_projection import build_planning_map_catalog, unmapped_wishes
@@ -180,7 +183,7 @@ class RegionalDestinationPilotTest(unittest.TestCase):
                 self.assertEqual(source["summary"], row["description"])
                 self.assertEqual(source["ticket"]["status"], row["ticket_status"])
                 self.assertEqual(source["ticket"]["amount"], row["ticket"].get("amount"))
-                self.assertIsNone(row["editorial_duration_min"])
+                self.assertEqual(source["visit_minutes"], row["editorial_duration_min"])
                 self.assertFalse(row["photo_attributed"])
         self.assertEqual(1, destinations["heidelberg"]["counts"]["ticket_published"])
         self.assertEqual(2, destinations["rhine_falls"]["counts"]["ticket_published"])
