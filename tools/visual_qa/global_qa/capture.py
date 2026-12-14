@@ -166,7 +166,17 @@ def ux147_baseline(page, scenario, output, row):
             second=tabs.filter(has_text="Temporada europeia")
             first.click()
             settled(page)
+            expect(first).to_have_attribute("aria-selected","true")
+            first.focus()
+            expect(first).to_be_focused()
             first.press("ArrowRight")
+            # React Aria may activate or only move focus. Wait for either
+            # observable result instead of sampling immediately on rerun.
+            page.wait_for_function("""() => {
+                const tab=[...document.querySelectorAll('.st-key-ux140_stage_tabs [role="tab"]')]
+                    .find(el=>el.innerText.trim()==='Temporada europeia');
+                return tab && (tab.getAttribute('aria-selected')==='true'||tab===document.activeElement);
+            }""",timeout=15000)
             settled(page)
             if second.get_attribute("aria-selected")!="true":
                 expect(second).to_be_focused()
@@ -262,8 +272,10 @@ def ux147_baseline(page, scenario, output, row):
                             if agenda.nth(i).locator(lines).count()==8)
             more=main.get_by_role("button",name=re.compile(r"^Mostrar mais \d+ destinos$"))
             expect(more).to_be_visible()
+            expected_total=8+int(re.search(r"\d+",more.inner_text()).group())
             more.click()
             settled(page)
+            expect(long_stage.locator(".ux147-agenda-name")).to_have_count(expected_total,timeout=15000)
             names=long_stage.locator(".ux147-agenda-name").all_inner_texts()
             if len(names)<=8 or len(set(names))!=len(names):
                 raise AssertionError("UX147 pagination did not reveal distinct destinations")
@@ -310,8 +322,19 @@ def ux147_baseline(page, scenario, output, row):
         else:
             target=main.locator(".ux147-agenda-name").first
         expect(target).to_be_visible()
-        overflow=main.evaluate("el=>({scroll:el.scrollWidth,client:el.clientWidth})")
+        page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+        overflow=main.evaluate("""el=>{
+            const bounds=el.getBoundingClientRect();
+            return {scroll:el.scrollWidth,client:el.clientWidth,
+                offenders:[...el.querySelectorAll('*')].filter(n=>{
+                    const r=n.getBoundingClientRect();
+                    return r.width>0&&r.right>bounds.right+2&&r.width>bounds.width;
+                }).slice(0,20).map(n=>({tag:n.tagName,testid:n.getAttribute('data-testid'),
+                    role:n.getAttribute('role'),className:String(n.className).slice(0,160),
+                    width:n.getBoundingClientRect().width}))};
+        }""")
         if overflow["scroll"]>overflow["client"]+2:
+            snapshot("reflow-overflow-"+str(width),target)
             raise AssertionError("UX147 horizontal page overflow at narrow viewport: "+str(overflow))
         row["ux147_reflow"]={"width":width,"height":height,"main":overflow}
         snapshot("reflow-"+str(width),target)
