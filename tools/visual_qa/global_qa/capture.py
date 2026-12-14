@@ -461,6 +461,19 @@ def capture(browser,url,output,scenario,profile):
             row["ux147_dark_financial_contrast"]={"issues":issues}
             if issues:
                 row["errors"].append("UX147 dark financial contrast: "+str(issues))
+        # Historical audit labels are readable operational text in both themes.
+        # Unlike disabled sliders/buttons, they must meet normal text contrast.
+        if scenario.id.startswith("simulations"):
+            historical=("Total simulado","Margem simulada","Reserva protegida",
+                        "Uso do teto","Uso da meta","Viagem completa · estimativa",
+                        "Valor necessário estimado · inclui reserva",
+                        "Reserva de emergência já incluída","Não utilizar para lazer",
+                        "Sem preços contratados")
+            issues=[item for item in row["contrast"]["issues"]
+                    if item["scope"]=="main" and item["text"].startswith(historical)]
+            row["ux147_historical_contrast"]={"theme":theme,"issues":issues}
+            if issues:
+                row["errors"].append("UX147 historical audit contrast: "+str(issues))
         # Gate only the newly corrected gallery and shared scope caveat.
         # The legacy global audit remains diagnostic outside this scope.
         if theme=="dark" and scenario.id in {"compare-catalog","compare-suggestions","compare-dense-suggestions"}:
