@@ -1722,6 +1722,52 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  }
 }
 
+/* UX147: quote consultation and compact review use the same readable hierarchy. */
+.st-key-ux147_quote_header h2{font-size:clamp(1.4rem,2vw,1.8rem);padding-block:.25rem;}
+.st-key-ux147_quote_navigation{justify-content:flex-start;flex-wrap:wrap;align-items:center;}
+.st-key-ux147_quote_navigation button{min-height:40px;white-space:normal;}
+.st-key-ux147_quotes [data-testid="stCaptionContainer"],
+.st-key-ux147_quotes [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+  color:#405966!important;opacity:1!important;
+}
+.st-key-ux147_quotes [data-testid="stCaptionContainer"] p{font-size:.875rem;line-height:1.4;}
+.st-key-ux147_quotes [data-testid="stCaptionContainer"] a,
+.st-key-ux147_quotes a{color:#195C7A!important;opacity:1!important;}
+.st-key-ux147_quotes .ux137f-quote-card small{font-size:.825rem;line-height:1.4;}
+.st-key-ux147_quotes .ux137f-quote-values{gap:.25rem;}
+[class*="st-key-flow_review_agenda_"]{width:100%;max-width:980px;margin-inline:0 auto;}
+.ux147-agenda-period{font-size:1rem;font-weight:700;line-height:1.4;padding:.65rem 0 .2rem;}
+.ux147-agenda-day,.ux147-agenda-name{display:flex;align-items:center;min-height:40px;line-height:1.35;overflow-wrap:anywhere;}
+.ux147-agenda-day{font-size:.875rem;font-variant-numeric:tabular-nums;}
+.ux147-agenda-name{font-size:1rem;}
+[class*="st-key-flow_review_actions_"] [class*="st-key-flow_review_name_"]{align-self:center;min-width:0;max-width:100%;}
+[class*="st-key-flow_review_actions_"] button{min-height:40px;}
+@media(max-width:850px){
+  .st-key-ux147_quote_navigation button,.ux147-agenda-day,.ux147-agenda-name,
+  [class*="st-key-flow_review_actions_"] button{min-height:44px;}
+}
+@media(prefers-color-scheme:dark){
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)){
+    background:#101820!important;--ui-heading:#e6edf3;--ui-link:#9bd5f3;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stSidebar"]{
+    background:#18242d!important;border-color:#43535f!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stSidebar"] :is(.sidebar-brand strong,.sidebar-brand span,.sidebar-brand small){color:#c9d9e2!important;}
+  .st-key-ux147_quotes [data-testid="stCaptionContainer"],
+  .st-key-ux147_quotes [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#c9d9e2!important;}
+  .st-key-ux147_quotes a,.st-key-ux147_quotes [data-testid="stCaptionContainer"] a{color:#9bd5f3!important;}
+  :is(.st-key-ux140_stage_tabs,.st-key-ux147_quote_tabs) [role="tablist"]{
+    background:#202c36;border-color:#43535f;
+  }
+  :is(.st-key-ux140_stage_tabs,.st-key-ux147_quote_tabs) [role="tablist"] > [role="tab"]:not([aria-selected="true"]){
+    color:#e6edf3!important;
+  }
+  :is(.st-key-ux140_stage_tabs,.st-key-ux147_quote_tabs) [role="tablist"] > [role="tab"]:not([aria-selected="true"]):hover{
+    background:#354755!important;
+  }
+}
+
 /* UX139: compact review; constrain only the date/content grid. */
 [class*="st-key-flow_review_line_"] {
   border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent);
