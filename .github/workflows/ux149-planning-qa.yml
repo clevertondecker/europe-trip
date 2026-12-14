@@ -94,6 +94,11 @@ jobs:
                   assert b[key][field]==h[key][field],(key,field)
               print(key,"same fixture, viewport and theme")
           PY
+          if [[ "$AREA" == "Planejar" && ( "$PROFILE" == "desktop" || "$PROFILE" == "dark" ) ]]; then
+            theme=light
+            if [[ "$PROFILE" == "dark" ]]; then theme=dark; fi
+            (cd "$GITHUB_WORKSPACE" && sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PYTHONPATH="$GITHUB_WORKSPACE" PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.planning_isolation --repo "$GITHUB_WORKSPACE" --output "$out/isolation" --theme "$theme") || failed=1
+          fi
           test "$failed" = 0
       - name: Preserve paired evidence for inspection
         if: always()
