@@ -3,6 +3,10 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'housing_finance_model.py'
+      - 'stay_financial_projection.py'
+      - 'data/housing_quote_observations_2027.json'
+      - 'data/housing_seasonal_tariffs_2027.json'
       - 'itinerary_financial_review_ui.py'
       - 'tools/visual_qa/fin12b_capture.py'
       - '.github/workflows/visual-fin12b.yml'

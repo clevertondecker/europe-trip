@@ -10,7 +10,7 @@ from data26a_housing_evidence_model import project_housing_evidence
 from data_model import load_data
 from financial_dashboard_model import planning_reserve_summary
 from housing_finance_model import (housing_finance_options, planning_housing_groups,
-    planning_housing_reference, planning_housing_band, paid_month_housing_reference)
+    planning_housing_reference, planning_housing_band)
 from rec06_base_research_model import load_rec06
 from rec08_economic_comparison_model import housing_window
 from route_budget_model import grounded_itinerary_projection
@@ -44,6 +44,7 @@ class Fin13HousingRangeTests(unittest.TestCase):
 
 
     def test_paid_month_is_explicit_fallback_not_short_contract(self):
+        from housing_finance_model import paid_month_housing_reference
         research = load_research(include_candidates=True)
         evidence = project_housing_evidence(research=research)
         rec06 = load_rec06()
@@ -80,6 +81,23 @@ class Fin13HousingRangeTests(unittest.TestCase):
         colmar = housing_planning_summary("colmar", window, rows, evidence, **FX)
         self.assertEqual(colmar["expense_brl"], D("9882.35"))
         self.assertIsNone(colmar["band_brl"])
+
+    def test_rechecked_charge_evidence(self):
+        from pathlib import Path
+        from housing_finance_model import _replacement_housing_context
+        root = Path(__file__).resolve().parents[1]
+        catalog = json.loads((root / "data/housing_quote_observations_2027.json").read_text())
+        row = next(r for r in catalog["monthly_offers"] if r["listing_id"] == "33536")
+        self.assertEqual(row["source_status"], "individual_rechecked")
+        self.assertEqual(row["utilities"], {"water": True, "electricity": False,
+                                            "heating": False, "internet": True})
+        replacements = _replacement_housing_context("colmar", housing_window(fixture()))
+        schwendi = [r for r in replacements if r["id"] in {"bas-schwendi", "haut-schwendi"}]
+        self.assertEqual(len(schwendi), 2)
+        for r in schwendi:
+            self.assertEqual(r["cleaning_eur"], 0)
+            self.assertIsNone(r["tax_person_night_eur"])
+            self.assertIsNone(r["deposit_eur"])
 
     def test_finalists_duration_matrix(self):
         research = load_research(include_candidates=True)
