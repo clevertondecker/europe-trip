@@ -1735,6 +1735,14 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 .st-key-ux147_quotes a{color:#195C7A!important;opacity:1!important;}
 .st-key-ux147_quotes .ux137f-quote-card small{font-size:.825rem;line-height:1.4;}
 .st-key-ux147_quotes .ux137f-quote-values{gap:.25rem;}
+/* The review metadata is operational text, not disabled controls. */
+@media(prefers-color-scheme:light){
+  .st-key-ux147_destinations_surface [data-testid="stCaptionContainer"],
+  .st-key-ux147_destinations_surface [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+    color:#405966!important;opacity:1!important;
+  }
+  .st-key-ux147_destinations_surface [data-testid="stCaptionContainer"] a{color:#195C7A!important;}
+}
 [class*="st-key-flow_review_agenda_"]{width:100%;max-width:980px;margin-inline:0 auto;}
 .ux147-agenda-period{font-size:1rem;font-weight:700;line-height:1.4;padding:.65rem 0 .2rem;}
 .ux147-agenda-day,.ux147-agenda-name{display:flex;align-items:center;min-height:40px;line-height:1.35;overflow-wrap:anywhere;}
@@ -1787,6 +1795,21 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
     color:#fff!important;background:#286078!important;border-color:#719ab1!important;
   }
   [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stSegmentedControl"] button :is(p,span){color:inherit!important;}
+  /* Historical simulation cards have their own hard-coded light palette. */
+  .st-key-ux137f_decision .page-stat{
+    background:#202c36;border-color:#43535f;
+  }
+  .st-key-ux137f_decision .page-stat :is(.page-stat__label,.page-stat__hint){color:#c9d9e2;}
+  .st-key-ux137f_decision .page-stat .page-stat__value{color:#e6edf3;}
+  /* Streamlit's actual segmented widget may be stButtonGroup rather than
+     the legacy stSegmentedControl. Keep its state and native behavior. */
+  .st-key-unified_style :is([data-testid="stButtonGroup"],[data-testid="stSegmentedControl"]) button{
+    background:#202c36!important;color:#e6edf3!important;border-color:#43535f!important;
+  }
+  .st-key-unified_style :is([data-testid="stButtonGroup"],[data-testid="stSegmentedControl"]) button:is([aria-checked="true"],[aria-pressed="true"],[data-state="checked"]){
+    background:#286078!important;color:#fff!important;border-color:#719ab1!important;
+  }
+  .st-key-unified_style button :is(p,span){color:inherit!important;}
   .st-key-ux147_quotes [data-testid="stCaptionContainer"],
   .st-key-ux147_quotes [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#c9d9e2!important;}
   .st-key-ux147_quotes a,.st-key-ux147_quotes [data-testid="stCaptionContainer"] a{color:#9bd5f3!important;}
