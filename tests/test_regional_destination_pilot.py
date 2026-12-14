@@ -8,9 +8,17 @@ from ux62_supplemental_outings import supplemental_attractions, supplemental_cho
 from ux502_destination_interests_model import empty_interests, set_interest, validate_interests, export_interests, import_interests, remove_interest
 from ux501_destination_discovery_model import build_destination_discovery
 
-PILOT = {"eguisheim": "eguisheim_medieval_circuit",
-         "gengenbach": "gengenbach_altstadt", "titisee": "titisee_lake",
-         "kaysersberg": "kaysersberg_historic_circuit", "triberg": "triberg_waterfalls"}
+PILOT = {
+    "eguisheim": {"eguisheim_medieval_circuit"},
+    "gengenbach": {"gengenbach_altstadt"},
+    "titisee": {"titisee_lake"},
+    "kaysersberg": {"kaysersberg_historic_circuit"},
+    "triberg": {"triberg_waterfalls"},
+    "heidelberg": {"heidelberg_castle", "heidelberg_oldtown"},
+    "thun": {"thun_castle", "thun_oldtown"},
+    "rhine_falls": {"rhine_falls_north", "rhine_falls_laufen"},
+    "grindelwald": {"grindelwald_first_cliff"},
+}
 
 
 class RegionalDestinationPilotTest(unittest.TestCase):
@@ -21,13 +29,13 @@ class RegionalDestinationPilotTest(unittest.TestCase):
         self.assertTrue({"obernai", "lucerne"}.issubset(expanded))
         all_attractions = [a["id"] for d in expanded.values() for a in d["attractions"]]
         self.assertEqual(len(all_attractions), len(set(all_attractions)))
-        for dest, attraction in PILOT.items():
+        for dest, attractions in PILOT.items():
             self.assertNotIn(dest, core)
             row = expanded[dest]
             self.assertIsNone(row["feasible_from_base"])
             self.assertFalse(row["verified_weekend_return"])
             self.assertFalse(row["officially_selected"])
-            self.assertIn(attraction, {a["id"] for a in row["attractions"]})
+            self.assertEqual(attractions, {a["id"] for a in row["attractions"]})
             self.assertIsNone(row["photo"])
 
     def test_wishlist_and_package_identity(self):
@@ -35,10 +43,10 @@ class RegionalDestinationPilotTest(unittest.TestCase):
         choices = {d["id"]: d for d in supplemental_choices()}
         catalog = load_attractions()
         document = empty_interests()
-        for dest, attraction in PILOT.items():
+        for dest, attractions in PILOT.items():
             document = set_interest(document, dest, "interested", discovery=discovery)
             self.assertIn(dest, choices)
-            self.assertEqual({attraction}, allowed_attractions(catalog, dest))
+            self.assertEqual(attractions, allowed_attractions(catalog, dest))
         validate_interests(document, discovery=discovery)
 
     def test_backup_and_remove_preserve_existing_wishlist(self):
@@ -71,12 +79,13 @@ class RegionalDestinationPilotTest(unittest.TestCase):
 
     def test_supplemental_unknowns_are_not_zero(self):
         records = {a["id"]: a for a in supplemental_attractions()}
-        for dest, attraction in PILOT.items():
-            row = records[attraction]
-            self.assertEqual(dest, row["destination_id"])
-            self.assertEqual("unknown", row["ticket"]["status"])
-            self.assertIsNone(row["ticket"]["amount"])
-            self.assertIsNone(row["visit_minutes"])
+        for dest, attractions in PILOT.items():
+            for attraction in attractions:
+                row = records[attraction]
+                self.assertEqual(dest, row["destination_id"])
+                self.assertEqual("unknown", row["ticket"]["status"])
+                self.assertIsNone(row["ticket"]["amount"])
+                self.assertIsNone(row["visit_minutes"])
 
 
 if __name__ == "__main__":
