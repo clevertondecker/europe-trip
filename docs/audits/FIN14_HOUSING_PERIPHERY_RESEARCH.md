@@ -613,3 +613,37 @@ Consulta oficial SNCF em 14/12/2026: [Colmar–Rouffach](https://www.sncf-connec
 
 ### Decisão de triagem (não promoção de base)
 Rouffach e Benfeld prioritárias para aprofundar por preço observado e potencial ferroviário; Turckheim permanece candidata, com dispersão de preço e estúdios/ Trois-Épis exigindo separação geográfica. Barr, Erstein, Scherwiller, Wintzenheim, Brumath continuam em pesquisa, sem exclusão por falta de evidência. Meta operacional 5–8 imóveis distintos comparáveis na triagem por município, 10–15 nas candidatas competitivas quando viável, cruzando canais e janelas. Preço baixo não é suficiente: confirmar quarto separado, duas posições de trabalho, custos obrigatórios, mobilidade de fim de semana, Paris e supermercado. Manter preços altos compatíveis para evitar viés. Nenhuma base nova aprovada, nenhum ranking alterado, nenhum imóvel externo inserido no catálogo central. Dados produtivos permanecem 106 candidatos/80 referências mensais/0 quotes; nesta rodada, três IDs periféricos condicionais e quatro descartes, sem nova cotação qualificada.
+
+## Rodada Airbnb interativa — ampliar Benfeld, Erstein e Scherwiller (14/12/2026)
+
+[TinyFish](https://agent.tinyfish.ai/runs/91a2aa88-a68e-4271-980d-a654fb95634f): 23/09–22/10/2027, 29 noites, dois adultos, imóvel inteiro, EUR. 19 IDs retornados, dos quais apenas dois abertos individualmente. Valores "par mois", não totais integrais; não misturar vitrines com amostras verificadas. Não houve reserva, login ou contato.
+
+| Município exibido | Airbnb | EUR/mês | Estado |
+|---|---|---:|---|
+| Benfeld | [1147246900946072425](https://www.airbnb.fr/rooms/1147246900946072425?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2136 | Somente vitrine; não qualificar. |
+| Benfeld | [12452948](https://www.airbnb.fr/rooms/12452948?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2829 | Somente vitrine; não qualificar. |
+| Benfeld | [1728298206284290691](https://www.airbnb.fr/rooms/1728298206284290691?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 3854 | Somente vitrine; não qualificar. |
+| Erstein | [1780526220001214328](https://www.airbnb.fr/rooms/1780526220001214328?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2601 | Somente vitrine; não qualificar. |
+| Erstein | [1785403834908350261](https://www.airbnb.fr/rooms/1785403834908350261?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 3038 | Somente vitrine; não qualificar. |
+| Erstein | [1822443757989355333](https://www.airbnb.fr/rooms/1822443757989355333?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2607 | Somente vitrine; não qualificar. |
+| Erstein | [825827553828423407](https://www.airbnb.fr/rooms/825827553828423407?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 1945 | Ficha individual; descrição estúdio no subsolo versus contador de 1 quarto; configuração fechada não confirmada. |
+| Erstein | [1782899446893731923](https://www.airbnb.fr/rooms/1782899446893731923?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2742 | Somente vitrine; não qualificar. |
+| Erstein | [53123033](https://www.airbnb.fr/rooms/53123033?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2645 | Somente vitrine; não qualificar. |
+| Erstein | [1600249916749639748](https://www.airbnb.fr/rooms/1600249916749639748?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 3310 | Somente vitrine; não qualificar. |
+| Scherwiller | [1275355146320071161](https://www.airbnb.fr/rooms/1275355146320071161?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 3915 | Somente vitrine; não qualificar. |
+| Scherwiller | [1723792712075678030](https://www.airbnb.fr/rooms/1723792712075678030?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2048 | Ficha individual; quarto separado, Wi-Fi, cozinha/banheiro e posto de trabalho. |
+| Scherwiller | [807254](https://www.airbnb.fr/rooms/807254?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2515 | Somente vitrine; não qualificar. |
+| Scherwiller | [42154766](https://www.airbnb.fr/rooms/42154766?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 3713 | Somente vitrine; não qualificar. |
+| Scherwiller | [1555827477247899072](https://www.airbnb.fr/rooms/1555827477247899072?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2340 | Somente vitrine; não qualificar. |
+| Scherwiller | [8366281](https://www.airbnb.fr/rooms/8366281?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 3676 | Somente vitrine; não qualificar. |
+| Scherwiller | [1375258144557754741](https://www.airbnb.fr/rooms/1375258144557754741?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2339 | Somente vitrine; não qualificar. |
+| Scherwiller | [1726843339171428355](https://www.airbnb.fr/rooms/1726843339171428355?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 2403 | Somente vitrine; não qualificar. |
+| Scherwiller | [48514372](https://www.airbnb.fr/rooms/48514372?adults=2&check_in=2027-09-23&check_out=2027-10-22) | 3129 | Somente vitrine; não qualificar. |
+
+Scherwiller, Gîte dit Le Lieu, 1723792712075678030: município confirmado na ficha, quarto separado com cama de casal, sofá-cama na sala, cozinha/banheiro privativos, Wi-Fi, posto dedicado, lavadora, 4 hóspedes de capacidade, 5,0/13 avaliações. EUR2048/mês; anúncio menciona gare de Sélestat a 10 minutos, sem informar modo de transporte. Não assumir caminhada à gare local, segundo posto ou encargos completos.
+
+Erstein, 825827553828423407: EUR1945/mês, imóvel inteiro na residência principal do anfitrião, anunciado como estúdio independente no subsolo; contador de um quarto não prova separação física do dormitório. Cozinha, banheiro e Wi-Fi anunciados, mesa e acesso à estação desconhecidos. Manter como evidência ambígua, não qualificar por inferência.
+
+Não reabertos IDs já documentados; anúncio de mapa sem ID não contado. Municípios vizinhos retornados pela busca não atribuídos às cidades-alvo. Rechecagem de 49 noites não executada. Faixas de vitrine nesta rodada: Benfeld EUR2136–3854 (3 IDs), Erstein EUR1945–3310 (7 IDs), Scherwiller EUR2048–3915 (9 IDs). Não são faixas financeiras qualificadas, médias de mercado ou prova de inexistência de opções econômicas. Benfeld EUR1088 e Scherwiller Roomlala EUR497–555 permanecem evidências anteriores com ressalvas. O resultado reduz a confiança de que preços baixos isolados sejam representativos e justifica cruzar Airbnb com operadores locais, Roomlala e locação temporária; não descartar municípios com cobertura incompleta.
+
+Nenhuma nova base, nenhuma alteração de ranking, ledger ou banda financeira. Meta de 5–8 imóveis comparáveis por município continua em aberto.
