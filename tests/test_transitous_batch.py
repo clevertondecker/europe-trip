@@ -111,7 +111,18 @@ class TransitousBatchTest(unittest.TestCase):
         self.assertEqual(counts.get("awaiting_capture",0), sum(len(r["destinations"]) for r in plan["requests"]))
         self.assertTrue(set(counts) <= {"awaiting_capture","missing_coordinate","local"})
         full = prepare_catalog(self.time, 11, True)
-        self.assertEqual(len(full["pairs"]), 2006)
+        from pathlib import Path
+        historical = set(json.loads((Path(__file__).resolve().parents[1] /
+            "docs/audits/pre_regional_destination_scope_2026_12.json").read_text())["destination_ids"])
+        from trip01_supplemental_discovery import build_exploration_discovery
+        current = {d["id"] for d in build_exploration_discovery()["destinations"]}
+        added = {"eguisheim", "gengenbach", "titisee", "kaysersberg", "triberg",
+                 "heidelberg", "thun", "rhine_falls", "grindelwald"}
+        self.assertTrue(historical | added <= current)
+        self.assertEqual({r["destination_id"] for r in full["pairs"]}, current)
+        self.assertEqual(sum(r["destination_id"] in historical for r in full["pairs"]), 2006)
+        self.assertEqual(sum(r["destination_id"] in added for r in full["pairs"]), 306)
+        self.assertEqual(len(full["pairs"]), 34 * len(current))
         self.assertEqual(full["base_count"],34)
 
     def test_control_context_and_duration_semantics(self):
