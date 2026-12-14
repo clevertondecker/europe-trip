@@ -516,6 +516,16 @@ def capture(browser,url,output,scenario,profile):
                     (item["text"].startswith(prefixes) or
                      (scenario.id=="overview" and
                       (item["text"].startswith("R$ ") or item["text"]=="·")))]
+            # The same legacy white expander surface affects backup and
+            # recovery controls in the sidebar outside the destination agenda.
+            sidebar_prefixes=("Cópia e recuperação","Google Drive · detalhes",
+                              "Fontes e ferramentas","Seus estudos e mudanças ficam",
+                              "sem criptografia","Incluir estudos e propostas desta sessão",
+                              "Este download não confirma salvamento","Arquivo .json exportado",
+                              "Sem nuvem privada, baixe uma cópia")
+            issues.extend(item for item in row["contrast"]["issues"]
+                          if item["scope"]=="sidebar" and
+                          item["text"].startswith(sidebar_prefixes))
             row["ux149_dark_contrast"]={"issues":issues}
             if issues:
                 row["errors"].append("UX149 dark planning contrast: "+str(issues))

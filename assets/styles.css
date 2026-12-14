@@ -2124,7 +2124,7 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 }
 @media(prefers-color-scheme:dark){
   [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
-    [data-testid="stMain"] :is(.journey-header,[data-testid="stExpander"]){
+    :is([data-testid="stMain"],[data-testid="stSidebar"]) :is(.journey-header,[data-testid="stExpander"]){
     background:var(--ux149-panel)!important;border-color:var(--ux149-panel-border)!important;
   }
   [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
