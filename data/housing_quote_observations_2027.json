@@ -1638,6 +1638,22 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "saverne:vivaweek-563411",
+      "base_id": "saverne",
+      "name": "Le Traditionnel — Vivaweek 563411",
+      "source_url": "https://www.vivaweek.com/fr/appartement-saverne-bas-rhin/563411",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro de 73 m², dois quartos, cozinha independente, sala, banheiro, lavadora, capacidade 5. Tarifa indicativa explicitamente não contratual: EUR2000/mês, EUR550/semana, EUR80/noite; encargos, limpeza e imposto turístico anunciados incluídos, caução anunciada EUR200, adiantamento 25%, saldo 2 dias antes. Gare 1 km, comércio 200 m segundo ficha. Possível alias Airbnb 38995580 (descrição Le Traditionnel e nome L’Impérial/L’Histoire d’Alsace) e Booking saverne-plein-centre. Não contabilizar esses canais separadamente. Preço casal, janela, duração máxima, definição de mês e ergonomia pendentes.",
+      "advertised_internet": "Internet anunciada; velocidade, exclusividade e dois postos não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [
