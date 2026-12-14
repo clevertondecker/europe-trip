@@ -5,7 +5,8 @@ from commons_client import is_image_url
 from copy import deepcopy
 import json
 from math import isfinite
-from datetime import date
+from datetime import date, datetime
+from urllib.parse import urlsplit, parse_qs
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data" / "trip01_supplemental_destinations_2027.json"
@@ -31,6 +32,42 @@ def validate_supplemental_ticket(attraction: dict) -> None:
         raise ValueError("Supplemental admission requires observation date")
 
 
+def validate_journey_observations(entry: dict) -> None:
+    """Dated point-to-point samples, never eligible timetable or fare claims."""
+    seen = set()
+    for row in entry.get("journey_observations", []):
+        day = date.fromisoformat(row["service_date"])
+        checked = date.fromisoformat(row["checked_at"])
+        key = row["base_id"], day, row["selection"]
+        if (key in seen or row["base_id"] not in {"colmar", "selestat", "strasbourg", "mulhouse"}
+                or day.weekday() not in (5, 6) or checked > day or day.year != 2026
+                or row["selection"] not in {"first_same_day", "shortest_returned_same_day"}
+                or row["qualified"] is not False or row["valid_for_2027"] is not False
+                or not row["corridor"].strip() or not row["notes"].strip()):
+            raise ValueError("Invalid supplemental journey observation")
+        seen.add(key)
+        endpoints = []
+        for direction in ("outbound", "inbound"):
+            leg = row[direction]
+            start = datetime.strptime(leg["start_utc"], "%H:%M")
+            end = datetime.strptime(leg["end_utc"], "%H:%M")
+            url = urlsplit(leg["source_url"])
+            query = parse_qs(url.query)
+            if (type(leg["duration_min"]) is not int or leg["duration_min"] <= 0
+                    or (end - start).total_seconds() != 60 * leg["duration_min"]
+                    or type(leg["transfers"]) is not int or leg["transfers"] < 0
+                    or url.scheme != "https" or url.netloc != "api.transitous.org"
+                    or url.path != "/api/v6/plan" or url.fragment
+                    or query.get("realtimeMode") != ["OFF"]
+                    or len(query.get("time", [])) != 1
+                    or not query["time"][0].startswith(day.isoformat() + "T")
+                    or any(len(query.get(k, [])) != 1 for k in ("fromPlace", "toPlace"))):
+                raise ValueError("Invalid directional itinerary evidence")
+            endpoints.append((query["fromPlace"][0], query["toPlace"][0]))
+        if endpoints[0] != endpoints[1][::-1]:
+            raise ValueError("Supplemental journey endpoints differ by direction")
+
+
 def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
     """Add sourced trip candidates to browse/wishlist, without editing TripPlan.
 
@@ -53,6 +90,7 @@ def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
                       or not photo.get("author") or not photo.get("license")
                       or not photo.get("license_url", "").startswith("https://")):
             raise ValueError("Supplemental destination photo lacks Commons source or license")
+        validate_journey_observations(entry)
         attrs = entry.get("attractions", [])
         if not attrs or any(not a["source_url"].startswith("https://") for a in attrs):
             raise ValueError("Supplemental attraction missing source")
@@ -79,6 +117,8 @@ def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
             "research_status": "supplemental_attractions_documented",
             "feasible_from_base": None, "verified_weekend_return": False,
             "officially_selected": False,
+            **({"journey_observations": deepcopy(entry["journey_observations"])}
+               if entry.get("journey_observations") else {}),
         }
     output["destinations"] = sorted(
         by_id.values(), key=lambda item: (item["country"], item["name"], item["id"])
