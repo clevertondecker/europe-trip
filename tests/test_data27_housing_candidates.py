@@ -93,7 +93,7 @@ class HousingCandidateTests(unittest.TestCase):
         data = load_housing_observations()
         rows = {r["listing_id"]: r for r in data["monthly_offers"]
                 if r["platform"] == "morningcroissant"}
-        for ident, price in (("43348", 1500), ("34361", 1736), ("29498", 1450),
+        for ident, price in (("43348", 1990), ("34361", 1736), ("29498", 1450),
                              ("34371", 1300)):
             with self.subTest(ident=ident):
                 row = rows[ident]

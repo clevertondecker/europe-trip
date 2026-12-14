@@ -5952,8 +5952,8 @@
       "name": "Appartement en résidence, 51 m²",
       "source_url": "https://www.morningcroissant.fr/appartement/appartement-en-residence-43348",
       "checked_at": "2026-12-12",
-      "source_locator": "L45–155,268–280",
-      "snapshot_age": "last year",
+      "source_locator": "L29–50,57–134,245–259: unidade-tipo, utilidades, preço, caução, duração e seleção de datas",
+      "snapshot_age": "Página individual rastreada em 14/12/2026",
       "price_basis": "advertised_calendar_month_with_listed_charges",
       "currency": "EUR",
       "private_entire_unit": true,
@@ -5965,10 +5965,10 @@
       "bedrooms": 1,
       "min_stay_months": 1,
       "max_stay_months": 12,
-      "rent_monthly": 1500,
-      "charges_monthly": 0,
-      "advertised_monthly": 1500,
-      "refundable_deposit": 1500,
+      "rent_monthly": 1840,
+      "charges_monthly": 150,
+      "advertised_monthly": 1990,
+      "refundable_deposit": 1990,
       "cleaning_fee": null,
       "other_fee": null,
       "utility_scope": "all",
@@ -5976,7 +5976,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Visualização antiga, fotos de unidade tipo; área comum em residência de idosos, unidade privativa anunciada, confirmar elegibilidade turística e identidade da unidade reservada. Pré-aviso de um mês; cobrança fracionada, disponibilidade 2027 e taxa da plataforma pendentes. Rechecagem 14/12: ficha aberta antiga EUR1500; índice recente EUR1990 (1840+150), caução EUR1990. Não substituir valor da ficha pelo índice sem reconciliação.",
+      "notes": "Visualização antiga, fotos de unidade tipo; área comum em residência de idosos, unidade privativa anunciada, confirmar elegibilidade turística e identidade da unidade reservada. Pré-aviso de um mês; cobrança fracionada, disponibilidade 2027 e taxa da plataforma pendentes. Rechecagem 14/12: ficha aberta antiga EUR1500; índice recente EUR1990 (1840+150), caução EUR1990. Não substituir valor da ficha pelo índice sem reconciliação. Nova consulta individual em 14/12 (captura atual) confirma EUR1840 + EUR150 = EUR1990/mês, caução EUR1990, utilidades incluídas e duração 1–12 meses. Resolvido conflito temporal de preço, sem confirmar preço casal, identidade individual ou elegibilidade contratual.",
       "location": {
         "municipality": "Mulhouse",
         "country": "França",
@@ -5993,7 +5993,6 @@
       "evidence_issues": [
         "couple_price_uncertain",
         "contract_eligibility_uncertain",
-        "conflicting_versions",
         "unit_identity_inferred"
       ],
       "seasonal_surcharges": [],
@@ -6002,7 +6001,7 @@
         "couple_monthly": null,
         "monthly_by_duration": []
       },
-      "price_source_caveat": "Tarifa-base da unidade anunciada, não cotação para 2 adultos/datas; taxa de serviço MorningCroissant não quantificada para a unidade. Capturas divergem EUR1500 versus EUR1990; não tratar valor antigo como atual."
+      "price_source_caveat": "Ficha individual atual confirma EUR1990 (1840+150) e caução EUR1990; EUR1500 é histórico. Não é cotação para casal/datas; taxa de serviço e unidade efetiva desconhecidas."
     },
     {
       "base_id": "strasbourg",
