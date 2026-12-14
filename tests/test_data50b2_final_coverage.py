@@ -6,6 +6,7 @@ from pathlib import Path
 from rec06_base_research_model import load_rec06
 from tools.data52_test_cohort import without_data54, without_data56, without_data57, without_data58, without_data59, without_data60, without_data61, without_data62, without_data63
 from ux132_research_coverage_model import build_coverage_view
+from trip01_supplemental_discovery import build_exploration_discovery
 from tools.data50b2_coverage_audit import report
 from tools.audit_rec12_recommendations import MUST, INTERESTED
 from test_data37_reconciliation import projection_context
@@ -45,8 +46,9 @@ class Data50b2FinalCoverage(unittest.TestCase):
                     prior["by_pair"][key] = original
         self.assertEqual(len(seen), 19)
         self.assertEqual({base: sum(k[0] == base for k in seen) for base in EXPECTED}, EXPECTED)
-        old = build_coverage_view(projection_options={"rec06_overlay": prior})
-        new = build_coverage_view(projection_options={"rec06_overlay": live})
+        discovery = build_exploration_discovery(include_regional=False)
+        old = build_coverage_view(discovery=discovery, projection_options={"rec06_overlay": prior})
+        new = build_coverage_view(discovery=discovery, projection_options={"rec06_overlay": live})
         self.assertEqual(set(old["pairs"]), set(new["pairs"]))
         self.assertEqual({k for k in old["pairs"] if old["pairs"][k] != new["pairs"][k]}, seen)
         for scope, ids, expected_before, denominator in (

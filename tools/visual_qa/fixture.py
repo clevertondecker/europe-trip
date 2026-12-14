@@ -37,7 +37,7 @@ import rec09_base_fit_ui as summary
 import rec08_economic_comparison_ui as economy
 
 DESTINATIONS = ("paris", "colmar", "basel", "strasbourg", "obernai")
-if case not in {"2", "3", "5", "partial", "rail", "discovery"} or sidebar not in {"expanded", "collapsed"}:
+if case not in {"2", "3", "5", "partial", "rail", "discovery", "regional"} or sidebar not in {"expanded", "collapsed"}:
     st.error("Unknown visual QA case")
     st.stop()
 
@@ -54,6 +54,10 @@ if "advisor_plan" not in s:
         for dest in (*MUST, *INTERESTED):
             wishes = set_interest(wishes, dest, "must_visit" if dest in (*MUST, "vianden")
                                   else "interested", discovery)
+    elif case == "regional":
+        for dest in ("eguisheim", "kaysersberg", "gengenbach", "titisee", "triberg",
+                     "heidelberg", "thun", "rhine_falls", "grindelwald"):
+            wishes = set_interest(wishes, dest, "interested", discovery)
     else:
         for dest in ("wengen", "interlaken") if case == "rail" else DESTINATIONS:
             wishes = set_interest(wishes, dest, "must_visit" if case == "rail" else "interested", discovery)
@@ -88,6 +92,13 @@ if case == "discovery":
     temp = path.with_suffix(".tmp")
     temp.write_text(json.dumps(checkpoint, ensure_ascii=False), encoding="utf-8")
     temp.replace(path)
+    st.stop()
+
+if case == "regional":
+    if s.get("rec03a_scope", {}).get("confirmed") and not s.get("_qa01_seeded"):
+        s[CHOICE] = ["colmar", "selestat", "strasbourg", "mulhouse"]
+        s["_qa01_seeded"] = True
+    render_recommendation_activity(plan=s["advisor_plan"], discovery=discovery)
     st.stop()
 
 if s.get("rec03a_scope", {}).get("confirmed") and not s.get("_qa01_seeded"):

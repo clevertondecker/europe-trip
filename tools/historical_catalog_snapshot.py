@@ -13,4 +13,4 @@ def historical_routes():
 
 def historical_audit_inputs():
     """Arguments for pure audit models; only tooling selects the frozen files."""
-    return {"catalog": historical_catalog(), "legacy": historical_routes()}
+    return {"catalog": historical_catalog(), "legacy": historical_routes(), "include_regional": False}

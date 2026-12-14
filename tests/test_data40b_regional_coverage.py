@@ -99,7 +99,8 @@ class Data40bTest(unittest.TestCase):
         self.assertTrue(all(wait>0 for wait in item["transfer_wait_min"]))
 
     def test_catalog_delta(self):
-        ids = [r["id"] for r in build_exploration_discovery()["destinations"]]
+        ids = read("pre_regional_destination_scope_2026_12.json")["destination_ids"]
+        self.assertTrue(set(ids) <= {r["id"] for r in build_exploration_discovery()["destinations"]})
         calculate, *_ = projection_context(ids)
         before, after = calculate(self.old), calculate(self.live)
         self.assertEqual(set(before), set(after))

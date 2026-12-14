@@ -17,8 +17,10 @@ from tools.historical_catalog_snapshot import historical_audit_inputs
 BASELINE_RESEARCHED = 227
 
 
-def audit_coverage(*, catalog, legacy):
+def audit_coverage(*, catalog, legacy, include_regional=False):
     """Audit explicitly supplied snapshot inputs, never select production data implicitly."""
+    if include_regional is not False:
+        raise ValueError("DATA13 requires the historical 30×46 scope")
     rows = []
     origins = base_options()
     if not origins:
