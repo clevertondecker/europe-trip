@@ -75,7 +75,7 @@ jobs:
           # to the surfaces modified by this PR. Manual dark runs stay exhaustive.
           if [[ "$PROFILE" == "dark" && "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
             case "$AREA" in
-              "Planejar") extra+=(--scenario destinations --scenario destinations-empty);;
+              "Planejar") extra+=(--scenario destinations --scenario destinations-empty --scenario destinations-review-agenda);;
               "Orçamento") extra+=(--scenario simulations --scenario simulations-custom --scenario simulations-handoffs --scenario quotes --scenario quotes-private --scenario quotes-linked);;
             esac
           fi
