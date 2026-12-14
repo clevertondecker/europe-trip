@@ -263,7 +263,9 @@ def render_data8_destination_preview(destination_id, *, tourism=None, attraction
     if attraction_names:
         from attractions_model import load_attractions
         from tourism_visit_evidence_model import load_visit_evidence
+        from ux62_supplemental_outings import supplemental_attractions
         catalog={a["id"]:a for a in load_attractions()["attractions"]}
+        catalog.update({a["id"]:a for a in supplemental_attractions() if a["id"] not in catalog})
         pilot={a["attraction_id"]:a for a in load_visit_evidence()["entries"]
                if a["destination_id"]==destination_id}
         ids=set(attraction_names)
