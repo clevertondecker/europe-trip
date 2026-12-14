@@ -5,7 +5,7 @@ from budget_composition_model import PROVISION, MANUAL, HOUSING_ORIGINS
 from financial_dashboard_model import ZERO, row_state
 from formatting import brl, html_safe
 from money_units import money_delta
-from expense_disclosure_ui import expense_details, source_link, expense_row_markup
+from expense_disclosure_ui import expense_details, source_link, expense_row_markup, expense_subrow
 
 STAY_KEYS = ("housing", "food", "transport", "outings")
 SHARED_KEYS = ("flight", "other")
@@ -254,7 +254,7 @@ def _group_details(item, report):
             value = state = "A pesquisar"
         else:
             value = brl(row["amount_brl"], missing="A pesquisar")
-        parts.append(_p(row["label"]+" · "+value+" · "+state))
+        parts.append(expense_subrow(row["label"], value, state))
         if item["key"] == "outings" and (report.get("group_details") or report.get("destination_details")):
             if row.get("detail"):
                 parts.append(_p(row["detail"]))
