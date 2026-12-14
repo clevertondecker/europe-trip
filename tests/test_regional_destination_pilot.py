@@ -83,9 +83,41 @@ class RegionalDestinationPilotTest(unittest.TestCase):
             for attraction in attractions:
                 row = records[attraction]
                 self.assertEqual(dest, row["destination_id"])
-                self.assertEqual("unknown", row["ticket"]["status"])
-                self.assertIsNone(row["ticket"]["amount"])
+                expected = {"heidelberg_castle": ("EUR", 12), "thun_castle": ("CHF", 10),
+                            "rhine_falls_north": ("CHF", 0), "rhine_falls_laufen": ("CHF", 5)}
+                if attraction in expected:
+                    self.assertEqual("operator_published", row["ticket"]["status"])
+                    self.assertEqual(expected[attraction], (row["ticket"]["currency"], row["ticket"]["amount"]))
+                    self.assertEqual("2026-12-14", row["checked_at"])
+                else:
+                    self.assertEqual("unknown", row["ticket"]["status"])
+                    self.assertIsNone(row["ticket"]["amount"])
                 self.assertIsNone(row["visit_minutes"])
+
+    def test_map_preserves_existing_points_and_adds_curated_geometry(self):
+        from ux93_map_projection import build_planning_map_catalog, unmapped_wishes
+        discovery = build_exploration_discovery()
+        places = build_planning_map_catalog([], discovery)
+        by_id = {p["id"]: p for p in places}
+        self.assertEqual(len(places), len(by_id))
+        wishes = empty_interests()
+        for dest in PILOT:
+            self.assertIn(dest, by_id)
+            self.assertEqual("france", by_id[dest]["phase"])
+            wishes = set_interest(wishes, dest, "interested", discovery)
+        self.assertFalse(unmapped_wishes(places, wishes))
+
+    def test_published_admission_is_scoped_and_not_full_trip_cost(self):
+        from attractions_model import attraction_cost
+        from trip01_supplemental_discovery import validate_supplemental_ticket
+        records = {a["id"]: a for a in supplemental_attractions()}
+        for ident, expected in {"heidelberg_castle": 24, "thun_castle": 20,
+                                "rhine_falls_north": 0, "rhine_falls_laufen": 10}.items():
+            self.assertEqual(expected, attraction_cost(records[ident]["ticket"], 2))
+        self.assertIsNone(attraction_cost(records["triberg_waterfalls"]["ticket"], 2))
+        self.assertIsNone(attraction_cost(records["grindelwald_first_cliff"]["ticket"], 2))
+        with self.assertRaises(ValueError):
+            validate_supplemental_ticket({"ticket": {"status": "operator_published", "amount": 0}})
 
 
 if __name__ == "__main__":
