@@ -172,7 +172,15 @@
           "name": "Castelo de Heidelberg e funicular",
           "category": "Patrimônio e arquitetura",
           "source_url": "https://www.schloss-heidelberg.de/en/visitor-information",
-          "checked_at": "2026-12-14"
+          "checked_at": "2026-12-14",
+          "ticket": {
+            "status": "operator_published",
+            "amount": 12,
+            "currency": "EUR",
+            "per": "adult",
+            "validity": "tarifa anunciada a partir de 01/01/2027; reconfirmar antes da visita",
+            "notes": "Inclui funicular, pátio, Grande Tonel e Museu Alemão da Farmácia; visita guiada opcional não incluída."
+          }
         },
         {
           "id": "heidelberg_oldtown",
@@ -196,7 +204,15 @@
           "name": "Castelo e museu de Thun",
           "category": "Patrimônio e arquitetura",
           "source_url": "https://schlossthun.ch/en/visitor-information/opening-hours-prices-tickets/",
-          "checked_at": "2026-12-14"
+          "checked_at": "2026-12-14",
+          "ticket": {
+            "status": "operator_published",
+            "amount": 10,
+            "currency": "CHF",
+            "per": "adult",
+            "validity": "preço observado em 14/12/2026; confirmar em 2027",
+            "notes": "Entrada regular do castelo-museu; exposição temporária não incluída."
+          }
         },
         {
           "id": "thun_oldtown",
@@ -220,14 +236,30 @@
           "name": "Cataratas do Reno — margem norte, Schlössli Wörth",
           "category": "Natureza",
           "source_url": "https://www.rheinfall.ch/en/inform/opening-hours-prices/list",
-          "checked_at": "2026-12-14"
+          "checked_at": "2026-12-14",
+          "ticket": {
+            "status": "operator_published",
+            "amount": 0,
+            "currency": "CHF",
+            "per": "adult",
+            "validity": "acesso gratuito publicado em 14/12/2026; confirmar em 2027",
+            "notes": "Somente acesso pela margem norte Schlössli Wörth; barcos não incluídos."
+          }
         },
         {
           "id": "rhine_falls_laufen",
           "name": "Schloss Laufen e plataformas panorâmicas — margem sul",
           "category": "Natureza",
           "source_url": "https://schlosslaufen.ch/en/rhine-falls/information",
-          "checked_at": "2026-12-14"
+          "checked_at": "2026-12-14",
+          "ticket": {
+            "status": "operator_published",
+            "amount": 5,
+            "currency": "CHF",
+            "per": "adult",
+            "validity": "preço observado em 14/12/2026; confirmar em 2027",
+            "notes": "Margem sul, Historama e plataformas; não inclui barcos."
+          }
         }
       ]
     },
