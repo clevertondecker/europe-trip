@@ -1808,23 +1808,29 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
    dark-theme white. Match the actual agenda screen to the dark palette;
    leave every other task and light mode unchanged. */
 @media(prefers-color-scheme:dark){
- [data-testid="stAppViewContainer"]:has([class*="st-key-flow_review_agenda_"]){
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux147_destinations_surface,[class*="st-key-flow_review_agenda_"])){
   background:#101820!important;
   --ui-heading:#e6edf3;
   --ui-link:#8ed1ed;
  }
- [data-testid="stAppViewContainer"]:has([class*="st-key-flow_review_agenda_"]) [data-testid="stSidebar"]{
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux147_destinations_surface,[class*="st-key-flow_review_agenda_"])) [data-testid="stSidebar"]{
   background:#18242d!important;border-color:#43535f!important;
  }
- [data-testid="stAppViewContainer"]:has([class*="st-key-flow_review_agenda_"]) [data-testid="stSidebar"] :is(.sidebar-brand strong,.sidebar-brand span,.sidebar-brand small){
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux147_destinations_surface,[class*="st-key-flow_review_agenda_"])) [data-testid="stSidebar"] :is(.sidebar-brand strong,.sidebar-brand span,.sidebar-brand small){
   color:#c9d9e2!important;
  }
- [data-testid="stAppViewContainer"]:has([class*="st-key-flow_review_agenda_"]) :is(.journey-header,[data-testid="stExpander"]){
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux147_destinations_surface,[class*="st-key-flow_review_agenda_"])) :is(.journey-header,[data-testid="stExpander"]){
   background:#202c36!important;border-color:#43535f!important;
  }
- [data-testid="stAppViewContainer"]:has([class*="st-key-flow_review_agenda_"]) .journey-header :is(.journey-header__eyebrow,.ui-page-header__description,.journey-header__save){
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux147_destinations_surface,[class*="st-key-flow_review_agenda_"])) .journey-header :is(.journey-header__eyebrow,.ui-page-header__description,.journey-header__save){
   color:#c9d9e2!important;
  }
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux147_destinations_surface,[class*="st-key-flow_review_agenda_"])) [data-testid="stSidebar"] [data-testid="stBaseButton-primary"],
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stSidebar"] [data-testid="stBaseButton-primary"]{
+  background:#286078!important;color:#fff!important;border-color:#719ab1!important;
+ }
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux147_destinations_surface,[class*="st-key-flow_review_agenda_"])) [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] :is(p,span),
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] :is(p,span){color:inherit!important;}
  [class*="st-key-flow_review_line_"] [data-testid="stMarkdownContainer"] :is(p,strong){color:#e6edf3!important;}
  [class*="st-key-flow_review_line_"]{border-color:#43535f;}
 }
