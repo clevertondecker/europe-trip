@@ -1471,6 +1471,7 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   outline:2px solid var(--ui-focus);outline-offset:2px;border-radius:4px;
 }
 .st-key-ux137f_controls .ux147-expense-status{font-size:.875rem;line-height:1.4;}
+.st-key-ux137f_controls :is(.ux141-expense,.ux142-expense)>summary>div[aria-hidden="true"]{height:7px!important;}
 .st-key-ux137f_controls .ux147-expense-subrow{display:flex;align-items:baseline;justify-content:space-between;gap:.25rem .75rem;flex-wrap:wrap;margin-block:.35rem;min-width:0;}
 .st-key-ux137f_controls .ux147-expense-subrow-label{flex:1 1 10rem;overflow-wrap:anywhere;}
 .st-key-ux137f_controls .ux147-expense-subrow-value{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;}
