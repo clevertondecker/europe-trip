@@ -184,6 +184,39 @@ class RegionalDestinationPilotTest(unittest.TestCase):
         self.assertEqual(1, destinations["heidelberg"]["counts"]["ticket_published"])
         self.assertEqual(2, destinations["rhine_falls"]["counts"]["ticket_published"])
 
+    def test_paired_observations_are_documentary_not_rankable(self):
+        from copy import deepcopy
+        from trip01_supplemental_discovery import validate_journey_observations
+        from ux62_supplemental_outings import supplemental_destination
+        discovery = build_exploration_discovery()
+        rows = {d["id"]: d for d in discovery["destinations"]}
+        total = 0
+        for dest in PILOT:
+            raw = supplemental_destination(dest)
+            observed = rows[dest]["journey_observations"]
+            self.assertEqual(raw["journey_observations"], observed)
+            self.assertEqual(3, len(observed))
+            total += len(observed)
+            for row in observed:
+                self.assertFalse(row["qualified"])
+                self.assertFalse(row["valid_for_2027"])
+                self.assertGreater(row["outbound"]["duration_min"], 0)
+                self.assertGreater(row["inbound"]["duration_min"], 0)
+            invalid = deepcopy(raw)
+            invalid["journey_observations"][0]["qualified"] = True
+            with self.assertRaises(ValueError):
+                validate_journey_observations(invalid)
+            invalid = deepcopy(raw)
+            invalid["journey_observations"][0]["inbound"]["duration_min"] += 1
+            with self.assertRaises(ValueError):
+                validate_journey_observations(invalid)
+        self.assertEqual(27, total)
+        matrix = build_exploration_discovery()
+        from ux503_destination_base_comparison_model import build_destination_matrix
+        comparison = build_destination_matrix(["colmar"], list(PILOT), discovery=matrix)
+        self.assertFalse(comparison["quality_ranking_available"])
+        self.assertTrue(all(not row["return_weekend_verified"] for row in comparison["rows"]))
+
 
 if __name__ == "__main__":
     unittest.main()
