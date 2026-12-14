@@ -4,7 +4,7 @@ from data_model import money_brl
 from italy_financial_status import italy_status,open_italy_plan
 
 
-def render_italy_projection_status(report, *, key, show_amount=False, show_action=False, show_components=False):
+def render_italy_projection_status(report, *, key, show_amount=False, show_action=False, show_components=False, compact=False):
     if not report.get("available"):
         st.caption("Estimativa italiana indisponível.")
         return
@@ -27,11 +27,18 @@ def render_italy_projection_status(report, *, key, show_amount=False, show_actio
             rows=group["rows"]
             if not (group["missing"] and not group["amount_brl"]):
                 total=group["amount_brl"]
-    st.caption("Valor considerado: "+(money_brl(total) if total is not None else "A pesquisar"))
+    amount_text="Valor considerado: "+(money_brl(total) if total is not None else "A pesquisar")
+    margin_text=None
     if report.get("italy_contingency_brl"):
-        st.caption("Base fundamentada "+money_brl(report["italy_contingency_base_brl"])+
+        margin_text=("Base fundamentada "+money_brl(report["italy_contingency_base_brl"])+
             f' · Margem de segurança de {report["italy_contingency_pct"]}%: '+
             money_brl(report["italy_contingency_brl"])+". Provisão, não preço pesquisado.")
+    if compact:
+        st.caption(amount_text+(" · "+margin_text if margin_text else ""))
+    else:
+        st.caption(amount_text)
+        if margin_text:
+            st.caption(margin_text)
     st.caption("Despesas ainda sem preço permanecem pendentes; nenhuma referência confirma disponibilidade em 2027.")
     if show_components and rows:
         st.dataframe([{"Despesa":r["label"],"Valor considerado":money_brl(r["amount_brl"]) if r["amount_brl"] is not None else
