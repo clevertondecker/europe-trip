@@ -73,6 +73,57 @@
           "source_url": "https://www.luzern.com/en/the-city/sights/top-sights/All/offset%253A12"
         }
       ]
+    },
+    {
+      "id": "eguisheim",
+      "name": "Eguisheim",
+      "country": "França",
+      "lat": 48.043,
+      "lon": 7.306,
+      "source_url": "https://www.visit.alsace/en/sit/253000781-eguisheim/",
+      "attractions": [
+        {
+          "id": "eguisheim_medieval_circuit",
+          "name": "Circuito medieval e ruas concêntricas de Eguisheim",
+          "category": "Patrimônio e arquitetura",
+          "source_url": "https://pro.visit.alsace/en/the-favourite-villages-of-france/",
+          "checked_at": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "gengenbach",
+      "name": "Gengenbach",
+      "country": "Alemanha",
+      "lat": 48.405,
+      "lon": 8.015,
+      "source_url": "https://www.gengenbach.info/gengenbach-entdecken",
+      "attractions": [
+        {
+          "id": "gengenbach_altstadt",
+          "name": "Centro histórico de Gengenbach",
+          "category": "Patrimônio e arquitetura",
+          "source_url": "https://www.gengenbach.info/gengenbach-entdecken/altstadt",
+          "checked_at": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "titisee",
+      "name": "Titisee (Titisee-Neustadt)",
+      "country": "Alemanha",
+      "lat": 47.9,
+      "lon": 8.15,
+      "source_url": "https://www.hochschwarzwald.de/en/things-to-see/explore-lake-titisee",
+      "attractions": [
+        {
+          "id": "titisee_lake",
+          "name": "Lago Titisee e caminhada pela margem",
+          "category": "Natureza",
+          "source_url": "https://www.hochschwarzwald.de/en/attractions/the-titisee-9405f647ed",
+          "checked_at": "2026-12-14"
+        }
+      ]
     }
   ]
 }
