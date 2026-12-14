@@ -10,14 +10,14 @@ class GlobalQAContractTest(unittest.TestCase):
     def test_public_inventory(self):
         self.assertEqual(len(inventory(PUBLIC_TASKS)),11)
         self.assertEqual({s.subtab for s in SCENARIOS if s.subtab},{"Resumo","Logística","Custos","Rotina"})
-        self.assertEqual({s.fixture for s in SCENARIOS},{"filled","empty","partial","grouped","dense","financial","quote-linked"})
+        self.assertEqual({s.fixture for s in SCENARIOS},{"filled","empty","partial","grouped","dense","financial","quote-linked","review-agenda"})
         with self.assertRaises(ValueError):
             inventory({"Explorar":("New",)})
 
     def test_priority_profiles(self):
         desktop=select_scenarios("desktop","all")
         self.assertEqual(desktop,list(SCENARIOS))
-        for profile,count in (("mobile",36),("ultrawide",24)):
+        for profile,count in (("mobile",37),("ultrawide",25)):
             subset=select_scenarios(profile,"all",priority_only=True)
             self.assertEqual(len(subset),count)
             self.assertEqual({s.id for s in subset},PRIORITY_SCENARIOS[profile])
@@ -62,6 +62,19 @@ class GlobalQAContractTest(unittest.TestCase):
         plan,wishes=build_fixture("empty")
         self.assertFalse(plan["flexible_visits"])
         self.assertFalse(wishes["items"])
+
+    def test_review_agenda_fixture_has_dates_and_pagination(self):
+        from tools.visual_qa.global_qa.fixtures import build_fixture
+        from itinerary_flow_model import ITALY_STAGE, FRANCE_STAGE, selected_rows
+        from attractions_model import load_attractions
+        plan,_=build_fixture("review-agenda")
+        rows=selected_rows(plan,load_attractions())
+        italian=[row for row in rows if row["stage"]==ITALY_STAGE]
+        european=[row for row in rows if row["stage"]==FRANCE_STAGE]
+        self.assertEqual(len(italian),2)
+        self.assertTrue(any(row["exact_dates"] for row in italian))
+        self.assertTrue(any(not row["exact_dates"] for row in italian))
+        self.assertGreater(len(european),8)
 
     def test_group_fixture(self):
         from tools.visual_qa.global_qa.fixtures import build_fixture,build_group_fixture

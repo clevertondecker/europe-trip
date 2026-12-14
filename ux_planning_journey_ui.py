@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import streamlit as st
+from html import escape
 from itinerary_flow_model import ITALY_STAGE, FRANCE_STAGE, UNASSIGNED
 from planning_session import active_plan
 from itinerary_financial_review_ui import reviewed_action, batch_candidate, discard_review
@@ -322,7 +323,7 @@ def _workspace_cards(plan,catalog,view):
                 row,timing=entry["row"],entry["timing"]
                 key=row["id"]
                 if entry["group_key"]!=previous and entry["heading"]:
-                    st.markdown("**"+_period_label(entry["heading"])+"**")
+                    st.markdown('<div class="ux147-agenda-period"><strong>'+escape(_period_label(entry["heading"]))+'</strong></div>',unsafe_allow_html=True)
                 previous=entry["group_key"]
                 place=places.get(key,{})
                 photo_place={**primary_places.get(key,{}),**place}
@@ -332,11 +333,11 @@ def _workspace_cards(plan,catalog,view):
                 names={a["id"]:a["name"] for a in choice["attractions"]}
                 with st.container(gap="xxsmall",key="flow_review_line_"+key):
                     day,content=st.columns([1,5],gap="small",vertical_alignment="top")
-                    day.markdown("**"+entry["day"]+"**")
+                    day.markdown('<div class="ux147-agenda-day"><strong>'+escape(entry["day"])+'</strong></div>',unsafe_allow_html=True)
                     with content:
                         with st.container(horizontal=True,gap="xxsmall",vertical_alignment="center",key="flow_review_actions_"+key):
                             with st.container(width="content",key="flow_review_name_"+key):
-                                st.markdown("**"+row["name"]+"**")
+                                st.markdown('<div class="ux147-agenda-name"><strong>'+escape(row["name"])+'</strong></div>',unsafe_allow_html=True)
                             st.button(entry["action"],key="flow_workspace_organize_"+key,
                                       on_click=_workspace_organize,args=(key,stage),
                                       kwargs={"date_mode":entry["action"]!="Organizar"},width="content")

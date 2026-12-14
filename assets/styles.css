@@ -263,38 +263,55 @@ padding:17px 20px;margin:0 0 10px;}
 .city-side small{font-size:.73rem;color:#698194;font-weight:500;}
 .city-side p{font-size:.84rem;color:#658093;line-height:1.6;margin:12px 0 0;}
 /* Streamlit tabs — accessible active/focus states; following media rule is responsive. */
-[data-testid="stTabs"] [data-baseweb="tab-list"]{
+:is([data-testid="stTabs"] [data-baseweb="tab-list"],.st-key-ux140_stage_tabs [role="tablist"],.st-key-ux147_quote_tabs [role="tablist"]){
   display:flex;gap:8px;align-items:stretch;padding:8px !important;
   background:#EBF3F9;border:1px solid #DCE9F1;border-radius:16px;
-  margin:12px 0 28px;overflow-x:auto;scrollbar-width:thin;
+  margin:8px 0 16px;overflow-x:auto;scrollbar-width:thin;
 }
-[data-testid="stTabs"] button[role="tab"]{
+:is([data-testid="stTabs"] button[role="tab"],.st-key-ux140_stage_tabs [role="tablist"] > [role="tab"],.st-key-ux147_quote_tabs [role="tablist"] > [role="tab"]){
   flex:1 0 auto;min-height:48px;border:1px solid transparent !important;
   border-radius:11px !important;padding:12px 19px !important;
   background:transparent !important;color:#405E70 !important;
   font-weight:750 !important;font-size:.93rem !important;
   white-space:nowrap;transition:background .16s,color .16s,box-shadow .16s;
 }
-[data-testid="stTabs"] button[role="tab"]:hover{
+:is([data-testid="stTabs"] button[role="tab"],.st-key-ux140_stage_tabs [role="tablist"] > [role="tab"],.st-key-ux147_quote_tabs [role="tablist"] > [role="tab"]):hover{
   background:#FFFFFF !important;color:#17465F !important;
 }
-[data-testid="stTabs"] button[role="tab"][aria-selected="true"]{
+:is([data-testid="stTabs"] button[role="tab"],.st-key-ux140_stage_tabs [role="tablist"] > [role="tab"],.st-key-ux147_quote_tabs [role="tablist"] > [role="tab"])[aria-selected="true"]{
   background:var(--ui-selected) !important;color:#FFFFFF !important;
   box-shadow:0 3px 11px rgba(20,58,78,.20);
 }
-[data-testid="stTabs"] button[role="tab"][aria-selected="true"] *{
+:is([data-testid="stTabs"] button[role="tab"],.st-key-ux140_stage_tabs [role="tablist"] > [role="tab"],.st-key-ux147_quote_tabs [role="tablist"] > [role="tab"])[aria-selected="true"] *{
   color:#FFFFFF !important;
 }
-[data-testid="stTabs"] button[role="tab"]:focus-visible{
-  outline:3px solid #65B8E8;outline-offset:2px;
+:is([data-testid="stTabs"] button[role="tab"],.st-key-ux140_stage_tabs [role="tablist"] > [role="tab"],.st-key-ux147_quote_tabs [role="tablist"] > [role="tab"]):focus-visible{
+  outline:3px solid var(--ui-focus);outline-offset:-3px;
 }
 [data-testid="stTabs"] [data-baseweb="tab-highlight"],
 [data-testid="stTabs"] [data-baseweb="tab-border"]{
   display:none !important;
 }
 @media(max-width:850px){
-  [data-testid="stTabs"] [data-baseweb="tab-list"]{gap:5px;padding:6px !important;}
-  [data-testid="stTabs"] button[role="tab"]{flex:0 0 auto;padding:10px 13px !important;font-size:.85rem !important;min-height:43px;}
+  :is([data-testid="stTabs"] [data-baseweb="tab-list"],.st-key-ux140_stage_tabs [role="tablist"],.st-key-ux147_quote_tabs [role="tablist"]){gap:5px;padding:6px !important;}
+  :is([data-testid="stTabs"] button[role="tab"],.st-key-ux140_stage_tabs [role="tablist"] > [role="tab"],.st-key-ux147_quote_tabs [role="tablist"] > [role="tab"]){flex:0 0 auto;padding:10px 13px !important;font-size:.85rem !important;min-height:44px;}
+}
+/* UX147: actual Streamlit role=tab (DIV in 1.66+), scoped to financial navigation.
+   Keep native tab state, indicator and keyboard behavior. */
+:is(.st-key-ux140_stage_tabs,.st-key-ux147_quote_tabs) [role="tablist"] > [role="tab"] :is(p,span){
+  font-size:inherit;font-weight:inherit;color:inherit;white-space:inherit;
+}
+:is(.st-key-ux140_stage_tabs,.st-key-ux147_quote_tabs) [role="tablist"] > [role="tab"]{
+  box-sizing:border-box;flex:1 0 auto;justify-content:center;align-items:center;
+  min-width:44px;min-height:48px;
+}
+:is(.st-key-ux140_stage_tabs,.st-key-ux147_quote_tabs) [role="tablist"] > [role="tab"][aria-selected="true"]:focus-visible{
+  outline-color:#fff;
+}
+@media(max-width:850px){
+  :is(.st-key-ux140_stage_tabs,.st-key-ux147_quote_tabs) [role="tablist"] > [role="tab"]{
+    flex:1 0 auto;min-height:44px;padding:8px 9px!important;
+  }
 }
 @media(max-width:800px){.city-digest__metrics{grid-template-columns:1fr 1fr;}.city-digest{padding:15px;}}
 
@@ -1435,6 +1452,38 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .st-key-ux137f_result .st-key-ux137f_delta [data-testid="stColumn"]{flex:1 1 100%!important;}
 }
 
+/* UX147: readable financial captions and local heading spacing; no global override.
+   Native caption opacity is on the wrapper, not the p in the DOM. */
+:is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"],
+:is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+  color:#405966!important;opacity:1!important;
+}
+:is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"] p{
+  font-size:.875rem;line-height:1.4;
+}
+:is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"] a{
+  color:#195C7A!important;opacity:1!important;text-decoration:underline;
+}
+/* Retain native vertical spacing: shrinking nested blocks caused captions to overlap. */
+.st-key-ux137f_result :is(h3,h4,h5){padding-block:.35rem;}
+.st-key-ux137f_controls :is(.ux141-expense,.ux142-expense)>summary:focus-visible{
+  outline:2px solid var(--ui-focus);outline-offset:2px;border-radius:4px;
+}
+.st-key-ux137f_controls .ux147-expense-status{font-size:.875rem;line-height:1.4;}
+.st-key-ux137f_controls :is(.ux141-expense,.ux142-expense)>summary>div[aria-hidden="true"]{height:7px!important;}
+.st-key-ux137f_controls .ux147-expense-subrow{display:flex;align-items:baseline;justify-content:space-between;gap:.25rem .75rem;flex-wrap:wrap;margin-block:.35rem;min-width:0;}
+.st-key-ux137f_controls .ux147-expense-subrow-label{flex:1 1 10rem;overflow-wrap:anywhere;}
+.st-key-ux137f_controls .ux147-expense-subrow-value{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;}
+.st-key-ux137f_controls .ux147-expense-subrow-state{flex:1 1 100%;font-size:.875rem;line-height:1.35;}
+.st-key-ux137f_controls :is(.ux141-expense,.ux142-expense) > div > details.ux144-evidence{margin-bottom:.65rem;}
+@media(prefers-color-scheme:dark){
+  :is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"],
+  :is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+    color:#c9d9e2!important;
+  }
+  :is(.st-key-ux137f_result,.st-key-ux137f_controls,.st-key-ux137f_sim_header) [data-testid="stCaptionContainer"] a{color:#9bd5f3!important;}
+}
+
 /* UX137F: compact header and reference list, no hidden source or monetary rounding. */
 .st-key-ux137f_sim_header h2{padding:.15rem 0;font-size:clamp(1.35rem,2vw,1.9rem);}
 .st-key-ux137f_sim_header [data-testid="stVerticalBlock"]{gap:.25rem;}
@@ -1673,6 +1722,162 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  }
 }
 
+/* UX147: quote consultation and compact review use the same readable hierarchy. */
+.st-key-ux147_quote_header h2{font-size:clamp(1.4rem,2vw,1.8rem);padding-block:.25rem;}
+.st-key-ux147_quote_navigation{justify-content:flex-start;flex-wrap:wrap;align-items:center;}
+.st-key-ux147_quote_navigation button{min-height:40px;white-space:normal;}
+.st-key-ux147_quotes [data-testid="stCaptionContainer"],
+.st-key-ux147_quotes [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+  color:#405966!important;opacity:1!important;
+}
+.st-key-ux147_quotes [data-testid="stCaptionContainer"] p{font-size:.875rem;line-height:1.4;}
+.st-key-ux147_quotes [data-testid="stCaptionContainer"] a,
+.st-key-ux147_quotes a{color:#195C7A!important;opacity:1!important;}
+.st-key-ux147_quotes .ux137f-quote-card small{font-size:.825rem;line-height:1.4;}
+.st-key-ux147_quotes .ux137f-quote-values{gap:.25rem;}
+/* Constrain the actual tab shell and panel, not the page's overflow. Data
+   grids retain their own horizontal scrolling; long documentary text wraps. */
+.st-key-ux147_quotes :is([data-testid="stTabs"],[role="tabpanel"],[role="tablist"],[data-testid="stLayoutWrapper"],[data-testid="stColumn"],[data-testid="stDataFrame"]){
+  min-width:0!important;max-width:100%;
+}
+.st-key-ux147_quotes [role="tablist"]{overflow-x:auto;}
+.st-key-ux147_quotes :is([data-testid="stMarkdownContainer"],[data-testid="stText"],[data-testid="stCaptionContainer"]){overflow-wrap:anywhere;white-space:normal;}
+@media(max-width:850px){
+  .st-key-ux147_quote_navigation > [data-testid="stLayoutWrapper"]{min-width:0;max-width:100%;}
+}
+
+/* Financial captions and documentary links also occur outside the
+   decision container (task introduction, comparison details and audit). */
+@media(prefers-color-scheme:light){
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stMain"] [data-testid="stCaptionContainer"],
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stMain"] [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+    color:#405966!important;opacity:1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stMain"] :is([data-testid="stMarkdownContainer"],[data-testid="stCaptionContainer"]) a:not([role="button"]){
+    color:#195C7A!important;opacity:1!important;text-decoration:underline;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stMain"] [data-testid="stLinkButton"] a{
+    color:#195C7A!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stMain"] [data-testid="stLinkButton"] a :is(p,span){color:inherit!important;}
+}
+
+/* Historical audit cards are not disabled: keep their labels readable.
+   Leave native disabled simulation controls and the global palette intact. */
+@media(prefers-color-scheme:light){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_decision) [data-testid="stMain"] .page-stat :is(.page-stat__label,.page-stat__hint){
+    color:#405966;
+  }
+}
+
+/* UX147: shared sidebar has the same operational captions on every task.
+   Restrict the palette correction to light-theme text and documentary links. */
+@media(prefers-color-scheme:light){
+  [data-testid="stSidebar"] .sidebar-brand small{color:#136a63!important;}
+  [data-testid="stSidebar"] .sidebar-brand span{color:#405966!important;}
+  [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+  [data-testid="stSidebar"] [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+    color:#405966!important;opacity:1!important;
+  }
+  [data-testid="stSidebar"] :is([data-testid="stMarkdownContainer"],[data-testid="stCaptionContainer"],[data-testid="stLinkButton"]) a:not([role="button"]){
+    color:#195C7A!important;opacity:1!important;
+  }
+  [data-testid="stSidebar"] [data-testid="stLinkButton"] a :is(p,span){color:inherit!important;}
+}
+
+/* The review metadata is operational text, not disabled controls. */
+@media(prefers-color-scheme:light){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux147_destinations_surface) [data-testid="stMain"] [data-testid="stCaptionContainer"],
+  [data-testid="stAppViewContainer"]:has(.st-key-ux147_destinations_surface) [data-testid="stMain"] [data-testid="stCaptionContainer"] :is(p,span,strong,em),
+  [data-testid="stAppViewContainer"]:has(.st-key-ux147_destinations_surface) [data-testid="stMain"] .journey-header :is(.journey-header__save,.ui-page-header__description),
+  [data-testid="stAppViewContainer"]:has(.st-key-ux147_destinations_surface) [data-testid="stMain"] .ui-next-action--compact p{color:#405966!important;opacity:1!important;}
+  .st-key-ux147_destinations_surface [data-testid="stCaptionContainer"],
+  .st-key-ux147_destinations_surface [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+    color:#405966!important;opacity:1!important;
+  }
+  .st-key-ux147_destinations_surface [data-testid="stCaptionContainer"] a{color:#195C7A!important;}
+}
+[class*="st-key-flow_review_agenda_"]{width:100%;max-width:980px;margin-inline:0 auto;}
+.ux147-agenda-period{font-size:1rem;font-weight:700;line-height:1.4;padding:.65rem 0 .2rem;}
+.ux147-agenda-day,.ux147-agenda-name{display:flex;align-items:center;min-height:40px;line-height:1.35;overflow-wrap:anywhere;}
+.ux147-agenda-day{font-size:.875rem;font-variant-numeric:tabular-nums;}
+.ux147-agenda-name{font-size:1rem;}
+/* Native horizontal blocks wrap the name in stLayoutWrapper, but buttons
+   are direct element containers with their own alignment. Start-align the
+   wrappers so the equal-height name/day/button surfaces share a baseline. */
+[class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"]{align-items:flex-start!important;}
+[class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"] > [data-testid="stLayoutWrapper"]{align-self:flex-start!important;}
+[class*="st-key-flow_review_actions_"] [class*="st-key-flow_review_name_"]{align-self:flex-start;min-width:0;max-width:100%;}
+[class*="st-key-flow_review_actions_"] button{min-height:40px;}
+@media(max-width:850px){
+  .st-key-ux147_quote_navigation button,.ux147-agenda-day,.ux147-agenda-name,
+  [class*="st-key-flow_review_actions_"] button{min-height:44px;}
+}
+@media(prefers-color-scheme:dark){
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)){
+    background:#101820!important;--ui-heading:#e6edf3;--ui-link:#9bd5f3;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stSidebar"]{
+    background:#18242d!important;border-color:#43535f!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stSidebar"] :is(.sidebar-brand strong,.sidebar-brand span,.sidebar-brand small){color:#c9d9e2!important;}
+  /* The legacy light palette also hard-codes white expander surfaces and
+     dark metric text. Restore the native dark palette only on these tasks. */
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stExpander"]{
+    background:#202c36!important;border-color:#43535f!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stMetricValue"]{
+    color:#e6edf3!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stMetricLabel"]{
+    color:#c9d9e2!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) :is([data-testid="stMetricValue"],[data-testid="stMetricLabel"]) :is(p,span){
+    color:inherit!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stBaseButton-primary"]{
+    background:#286078!important;color:#fff!important;border-color:#719ab1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stBaseButton-primary"] :is(p,span){color:inherit!important;}
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stSegmentedControl"]{
+    background:#202c36!important;border-color:#43535f!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stSegmentedControl"] button:not([aria-checked="true"]):not([aria-pressed="true"]):not([data-state="checked"]){
+    color:#e6edf3!important;background:#202c36!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stSegmentedControl"] :is(button[aria-checked="true"],button[aria-pressed="true"],[data-state="checked"]){
+    color:#fff!important;background:#286078!important;border-color:#719ab1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stSegmentedControl"] button :is(p,span){color:inherit!important;}
+  /* Historical simulation cards have their own hard-coded light palette. */
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_decision) [data-testid="stMain"] .page-stat{
+    background:#202c36;border-color:#43535f;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_decision) [data-testid="stMain"] .page-stat :is(.page-stat__label,.page-stat__hint){color:#c9d9e2;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_decision) [data-testid="stMain"] .page-stat .page-stat__value{color:#e6edf3;}
+  /* Streamlit's actual segmented widget may be stButtonGroup rather than
+     the legacy stSegmentedControl. Keep its state and native behavior. */
+  .st-key-unified_style :is([data-testid="stButtonGroup"],[data-testid="stSegmentedControl"]) button{
+    background:#202c36!important;color:#e6edf3!important;border-color:#43535f!important;
+  }
+  .st-key-unified_style :is([data-testid="stButtonGroup"],[data-testid="stSegmentedControl"]) button:is([aria-checked="true"],[aria-pressed="true"],[data-state="checked"]){
+    background:#286078!important;color:#fff!important;border-color:#719ab1!important;
+  }
+  .st-key-unified_style button :is(p,span){color:inherit!important;}
+  .st-key-ux147_quotes [data-testid="stCaptionContainer"],
+  .st-key-ux147_quotes [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#c9d9e2!important;}
+  .st-key-ux147_quotes a,.st-key-ux147_quotes [data-testid="stCaptionContainer"] a{color:#9bd5f3!important;}
+  :is(.st-key-ux140_stage_tabs,.st-key-ux147_quote_tabs) [role="tablist"]{
+    background:#202c36;border-color:#43535f;
+  }
+  :is(.st-key-ux140_stage_tabs,.st-key-ux147_quote_tabs) [role="tablist"] > [role="tab"]:not([aria-selected="true"]){
+    color:#e6edf3!important;
+  }
+  :is(.st-key-ux140_stage_tabs,.st-key-ux147_quote_tabs) [role="tablist"] > [role="tab"]:not([aria-selected="true"]):hover{
+    background:#354755!important;
+  }
+}
+
 /* UX139: compact review; constrain only the date/content grid. */
 [class*="st-key-flow_review_line_"] {
   border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent);
@@ -1708,23 +1913,27 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
    dark-theme white. Match the actual agenda screen to the dark palette;
    leave every other task and light mode unchanged. */
 @media(prefers-color-scheme:dark){
- [data-testid="stAppViewContainer"]:has([class*="st-key-flow_review_agenda_"]){
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux147_destinations_surface,[class*="st-key-flow_review_agenda_"])){
   background:#101820!important;
   --ui-heading:#e6edf3;
   --ui-link:#8ed1ed;
  }
- [data-testid="stAppViewContainer"]:has([class*="st-key-flow_review_agenda_"]) [data-testid="stSidebar"]{
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux147_destinations_surface,[class*="st-key-flow_review_agenda_"])) [data-testid="stSidebar"]{
   background:#18242d!important;border-color:#43535f!important;
  }
- [data-testid="stAppViewContainer"]:has([class*="st-key-flow_review_agenda_"]) [data-testid="stSidebar"] :is(.sidebar-brand strong,.sidebar-brand span,.sidebar-brand small){
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux147_destinations_surface,[class*="st-key-flow_review_agenda_"])) [data-testid="stSidebar"] :is(.sidebar-brand strong,.sidebar-brand span,.sidebar-brand small){
   color:#c9d9e2!important;
  }
- [data-testid="stAppViewContainer"]:has([class*="st-key-flow_review_agenda_"]) :is(.journey-header,[data-testid="stExpander"]){
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux147_destinations_surface,[class*="st-key-flow_review_agenda_"])) :is(.journey-header,[data-testid="stExpander"]){
   background:#202c36!important;border-color:#43535f!important;
  }
- [data-testid="stAppViewContainer"]:has([class*="st-key-flow_review_agenda_"]) .journey-header :is(.journey-header__eyebrow,.ui-page-header__description,.journey-header__save){
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux147_destinations_surface,[class*="st-key-flow_review_agenda_"])) .journey-header :is(.journey-header__eyebrow,.ui-page-header__description,.journey-header__save){
   color:#c9d9e2!important;
  }
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux147_destinations_surface,[class*="st-key-flow_review_agenda_"])) [data-testid="stSidebar"] [data-testid="stBaseButton-primary"]{
+  background:#286078!important;color:#fff!important;border-color:#719ab1!important;
+ }
+ [data-testid="stAppViewContainer"]:has(:is(.st-key-ux147_destinations_surface,[class*="st-key-flow_review_agenda_"])) [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] :is(p,span){color:inherit!important;}
  [class*="st-key-flow_review_line_"] [data-testid="stMarkdownContainer"] :is(p,strong){color:#e6edf3!important;}
  [class*="st-key-flow_review_line_"]{border-color:#43535f;}
 }

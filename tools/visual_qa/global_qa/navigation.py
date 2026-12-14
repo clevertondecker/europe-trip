@@ -325,8 +325,16 @@ def verify_stage_distribution(page, stage, *, custom, on_disclosure=None):
     main=page.get_by_test_id("stMain")
     key="stay" if stage=="Temporada europeia" else "general"
     summary=main.locator(".st-key-ux140_"+key+"_summary")
-    expect(summary.get_by_text("Valores considerados na alternativa financeira" if custom else
-                               "Valores considerados no roteiro salvo",exact=True)).to_be_visible()
+    # The official distribution now inherits its context from the stage
+    # summary. The alternative still labels its distribution explicitly.
+    expect(summary.get_by_text(re.compile(r"^Roteiro salvo:"))).to_be_visible()
+    alternative_distribution=summary.get_by_text("Distribuição da alternativa financeira",exact=True)
+    if custom:
+        expect(summary.get_by_text(re.compile(r"^Nesta alternativa:"))).to_be_visible()
+        expect(alternative_distribution).to_be_visible()
+    else:
+        expect(alternative_distribution).to_have_count(0)
+        expect(summary.get_by_text(re.compile(r"^Nesta alternativa:"))).to_have_count(0)
     details=summary.locator("details.ux142-expense")
     expect(details).to_have_count(4 if key=="stay" else 2)
     first=details.first
@@ -500,11 +508,14 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
         expect(comparison.get_by_text("Roteiro atual",exact=True).filter(visible=True)).to_be_visible()
         expect(comparison.get_by_text("Alternativa simulada",exact=True).filter(visible=True)).to_be_visible()
         expect(comparison.get_by_test_id("stMetric")).to_have_count(2,timeout=30_000)
-        current=scope(days)
-        expect(comparison.get_by_text(current,exact=True)).to_have_count(
-            2 if alternative_days==days else 1,timeout=30_000)
-        if alternative_days!=days:
-            expect(comparison.get_by_text(scope(alternative_days),exact=True)).to_have_count(1,timeout=30_000)
+        # Verify each card independently, including the full duration suffix
+        # of the compact city/duration caption. Do not accept the wrong card.
+        for key,expected_days in (("current",days),("alternative",alternative_days)):
+            card=comparison.locator(".st-key-ux137f_compare_"+key)
+            expect(card).to_have_count(1)
+            duration_pattern=re.compile(r"^.+ · "+re.escape(scope(expected_days))+r"$")
+            expect(card.get_by_text(duration_pattern)).to_have_count(1,timeout=30_000)
+            expect(card.get_by_text(duration_pattern)).to_be_visible()
         metrics=comparison.get_by_test_id("stMetricValue")
         expect(metrics).to_have_count(2)
         return metrics.first.inner_text()

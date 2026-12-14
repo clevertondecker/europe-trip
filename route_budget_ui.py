@@ -196,15 +196,18 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 st.caption(("Estimativa parcial fundamentada · " if grounded else "Estimativa parcial · ") + str(report["reference_source"]) +
                            " · inclui reserva · preços de 2027 a validar. Não é custo final.")
         else:
-            st.caption(f'{city} · {report["base_days"] + report["italy_days"]} dias de viagem · '
-                       f'{report["base_days"]} dias na base · {report["italy_days"]} dias na Itália · '
-                       f'{len(report["destination_ids"])} destinos europeus selecionados.')
-            st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
-            st.caption(("Projeção fundamentada · " if grounded else "Referência histórica · ")+"Inclui reserva. Não é custo final, mínimo garantido ou economia confirmada.")
+            # Group the informational summary using native spacing, not CSS
+            # overrides on every nested widget. All amounts and caveats stay.
+            with st.container(key="ux147_route_summary_"+context,gap="small"):
+                st.caption(f'{city} · {report["base_days"] + report["italy_days"]} dias de viagem · '
+                           f'{report["base_days"]} dias na base · {report["italy_days"]} dias na Itália · '
+                           f'{len(report["destination_ids"])} destinos europeus selecionados.')
+                st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
+                st.caption(("Projeção fundamentada · " if grounded else "Referência histórica · ")+"Inclui reserva. Não é custo final, mínimo garantido ou economia confirmada.")
     if grounded:
         from italy_financial_status_ui import render_italy_projection_status
         render_italy_projection_status(report,key="fin07c_"+context,show_amount=not dashboard,
-                                      show_action=not dashboard)
+                                      show_action=not dashboard,compact=context=="simulation")
     if grounded and not summary_in_comparison:
         unknown=[r["label"] for r in report["rows"] if r.get("coverage")=="unknown" and r["amount_brl"] is None
                  and not (report.get("italy_estimate_blocker") and r.get("category")=="italy")]
@@ -237,13 +240,19 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 st.caption("Subtotal anterior das parcelas consideradas: "+money_brl(reference_view["total_brl"])+
                            ". Inclui as antigas provisões e referências ilustrativas; escopos diferentes, não calcular economia.")
     elif not summary_in_comparison:
-        reserve_col, outing_col = st.columns(2)
-        reserve_col.caption("Reserva de emergência (já incluída)")
-        reserve_col.markdown("**" + money_brl(report["reserve_brl"]) + "**")
-        outing_col.caption("Passeios europeus")
-        outing_col.markdown("**" + outing_label + "**")
-        st.caption(outing_status_text(report))
-        st.caption("Demais despesas ainda incluem provisões ou hipóteses; não são preços finais.")
+        with st.container(key="ux147_route_resources_"+context,gap="small"):
+            reserve_col, outing_col = st.columns(2,gap="small")
+            if context=="simulation":
+                reserve_col.markdown("Reserva de emergência (já incluída): **" + money_brl(report["reserve_brl"]) + "**")
+                outing_col.markdown("Passeios europeus: **" + outing_label + "**")
+                st.caption(outing_status_text(report)+" Demais despesas ainda incluem provisões ou hipóteses; não são preços finais.")
+            else:
+                reserve_col.caption("Reserva de emergência (já incluída)")
+                reserve_col.markdown("**" + money_brl(report["reserve_brl"]) + "**")
+                outing_col.caption("Passeios europeus")
+                outing_col.markdown("**" + outing_label + "**")
+                st.caption(outing_status_text(report))
+                st.caption("Demais despesas ainda incluem provisões ou hipóteses; não são preços finais.")
     if not summary_in_comparison and report["target_brl"] is not None:
         difference = report["partial_difference_to_target_brl"]
         st.caption("Meta de comparação: " + money_brl(report["target_brl"]) +
