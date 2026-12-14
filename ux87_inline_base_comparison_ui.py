@@ -136,6 +136,62 @@ def _render_choice_context(projection:dict)->None:
                "Compare apenas trajetos equivalentes e verifique as fontes.")
 
 
+def _render_multimodal_comparison(projection):
+    """Exploratory samples only; never modify REC10 cells or coverage."""
+    from trip01_supplemental_discovery import journey_observation_metrics
+    from datetime import date
+    rows = projection["raw_rows"]
+    destinations = [d for d in projection["destinations"] if any(
+        rows[(base, d["id"])].get("journey_observations")
+        for base in projection["base_ids"])]
+    if not destinations:
+        return
+    st.markdown("#### Ida e volta · amostras multimodais")
+    st.caption("Pesquisa exploratória fora do ranking. Janela bruta entre chegada e partida; "
+               "operação, tarifa e última milha no outono de 2027 não confirmadas.")
+    for destination in destinations:
+        by_base = {base: rows[(base, destination["id"])].get("journey_observations", [])
+                   for base in projection["base_ids"]}
+        dates = sorted({obs["service_date"] for samples in by_base.values() for obs in samples})
+        # Prefer the latest shared date, not the shortest heterogeneous itinerary.
+        common = set(dates)
+        for samples in by_base.values():
+            if samples:
+                common.intersection_update(obs["service_date"] for obs in samples)
+        chosen = max(common) if common else max(dates)
+        with st.container(border=True):
+            st.markdown("**" + destination["name"] + "**")
+            st.caption("Data de serviço: " + date.fromisoformat(chosen).strftime("%d/%m/%Y"))
+            selected = {}
+            for base, samples in by_base.items():
+                same = [obs for obs in samples if obs["service_date"] == chosen]
+                if same:
+                    selected[base] = sorted(same, key=lambda obs: (
+                        obs["selection"] != "first_same_day", obs["selection"]))[0]
+            metrics = {base: journey_observation_metrics(obs) for base, obs in selected.items()}
+            scale = max((m["travel_minutes"] + m["visit_window_minutes"]
+                         for m in metrics.values()), default=1)
+            for base in projection["base_ids"]:
+                st.markdown("**" + projection["names"][base] + "**")
+                if base not in selected:
+                    st.caption("Sem amostra pareada nesta data; não significa inviabilidade.")
+                    continue
+                obs, m = selected[base], metrics[base]
+                st.caption(f'Ida: {format_minutes(obs["outbound"]["duration_min"])} · '
+                           f'Volta: {format_minutes(obs["inbound"]["duration_min"])} · '
+                           f'{m["transfers"]} trocas')
+                travel = 100 * m["travel_minutes"] / scale
+                visit = 100 * m["visit_window_minutes"] / scale
+                st.markdown(
+                    f'<div aria-hidden="true" style="display:flex;height:9px;gap:2px">'
+                    f'<span style="width:{travel:.3f}%;background:#89939f;border-radius:5px"></span>'
+                    f'<span style="width:{visit:.3f}%;background:#438b70;border-radius:5px"></span></div>',
+                    unsafe_allow_html=True)
+                st.caption(f'{format_minutes(m["travel_minutes"])} em transporte · '
+                           f'{format_minutes(m["visit_window_minutes"])} no destino (janela bruta)')
+            st.caption("Barras na mesma escala. Amostras de outras datas, método e fontes nos detalhes.")
+
+
 def render_inline_comparison(interests, scope, selected, *, discovery, research,recommendation=None):
     """Compact interpretation followed by an optional matrix, never another form."""
     if not 2 <= len(selected) <= 5:
@@ -202,6 +258,7 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
             _LOG.exception("DATA51C3 practical comparison unavailable")
             practical_slot.empty()
             st.info("Comparação de esforço indisponível; referências documentais de ida preservadas.")
+    _render_multimodal_comparison(projection)
     if not practical_rendered:
         _render_choice_context(projection)
         st.markdown(selected_matrix_html(projection),unsafe_allow_html=True)
