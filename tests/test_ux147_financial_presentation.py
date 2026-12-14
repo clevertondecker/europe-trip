@@ -5,6 +5,18 @@ from decimal import Decimal
 
 
 class UX147PresentationTest(unittest.TestCase):
+    def test_compact_status_preserves_missing_amounts_and_material_conditions(self):
+        from stage_expense_distribution_ui import _compact_group_status
+        full="Estimativa automática parcial · referências pesquisadas · Cobertura parcial · Taxas e condições a validar"
+        item={"status":full,"group":{"rows":[{"amount_brl":Decimal("100"),"coverage":"partial"}]}}
+        self.assertEqual(_compact_group_status(item),"Estimativa parcial · Taxas e condições a validar")
+        item["group"]["rows"].append({"amount_brl":None,"coverage":"unknown"})
+        self.assertEqual(_compact_group_status(item),"Estimativa parcial · Valores a pesquisar · Taxas e condições a validar")
+        self.assertEqual(item["status"],full)
+        for status in ("Hipótese incompatível · revisar","Provisão histórica","Gratuidade documentada",
+                       "Zero considerado","A pesquisar","Não aplicável","Não selecionado"):
+            self.assertEqual(_compact_group_status({"status":status}),status)
+
     def test_expense_subrow_preserves_value_state_and_escapes(self):
         from expense_disclosure_ui import expense_subrow
         value = expense_subrow("Moradia <principal>", "R$ 21.609,00", "Estimativa parcial")
