@@ -221,6 +221,34 @@ class RegionalDestinationPilotTest(unittest.TestCase):
         self.assertFalse(comparison["quality_ranking_available"])
         self.assertTrue(all(not row["return_weekend_verified"] for row in comparison["rows"]))
 
+    def test_first_seasonal_reference_respects_assigned_dates_and_package_scope(self):
+        from outing_financial_projection import _regional_seasonal_ticket, _supplements
+        from attractions_model import load_attractions, load_base_routes, package_cost
+        records = {a["id"]: a for a in supplemental_attractions()}
+        aid = "grindelwald_first_cliff"
+        item = records[aid]
+        visit = {"kind": "dated_day", "dates": ["2027-10-24"]}
+        ref = _regional_seasonal_ticket(item, visit)
+        self.assertEqual((80, "CHF", "person"), (ref["amount"], ref["currency"], ref["unit"]))
+        for dates in ([], ["2027-10-25"], ["2027-10-24", "2027-10-25"], ["2026-10-10"]):
+            self.assertIsNone(_regional_seasonal_ticket(item, {"kind": "dated_day", "dates": dates}))
+        self.assertIsNone(_regional_seasonal_ticket(item, visit, dates_compatible=False))
+        self.assertIsNone(_regional_seasonal_ticket(item, {**visit, "kind": "grouping_unresolved"}))
+        self.assertIsNone(_regional_seasonal_ticket(records["triberg_waterfalls"], visit))
+        catalog = load_attractions()
+        evidence = {"schema_version": 1, "items": []}
+        supplement = _supplements("grindelwald", [aid], catalog, evidence, False, visit, None, "colmar")
+        self.assertEqual(ref, supplement["tickets"][aid])
+        cost = package_cost(catalog, load_base_routes(), "colmar", [aid],
+                            researched_supplements={"grindelwald": supplement})
+        admissions = [row for row in cost["breakdown"] if row["kind"] == "admission"]
+        self.assertEqual(1, len(admissions))
+        self.assertEqual(("CHF", 160), (admissions[0]["currency"], admissions[0]["known_eur"]))
+        self.assertFalse(cost["complete"])
+        incompatible = _supplements("grindelwald", [aid], catalog, evidence, False, visit, None,
+                                    "colmar", dates_compatible=False)
+        self.assertFalse(incompatible["tickets"])
+
 
 if __name__ == "__main__":
     unittest.main()
