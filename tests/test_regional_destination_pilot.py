@@ -320,11 +320,13 @@ render_data8_destination_preview("heidelberg", attraction_names={"heidelberg_cas
     def test_comparison_projects_exact_base_samples_without_qualification(self):
         from ux503_destination_base_comparison_model import build_destination_matrix
         discovery = build_exploration_discovery()
-        result = build_destination_matrix(["strasbourg", "selestat"], ["gengenbach"], discovery=discovery)
+        result = build_destination_matrix(["strasbourg", "selestat", "mulhouse"], ["gengenbach"], discovery=discovery)
         rows = {r["base_id"]: r for r in result["rows"]}
         self.assertTrue(rows["strasbourg"]["journey_observations"])
         self.assertTrue(all(o["base_id"] == "strasbourg" for o in rows["strasbourg"]["journey_observations"]))
-        self.assertEqual([], rows["selestat"]["journey_observations"])
+        self.assertTrue(rows["selestat"]["journey_observations"])
+        self.assertTrue(all(o["base_id"] == "selestat" for o in rows["selestat"]["journey_observations"]))
+        self.assertEqual([], rows["mulhouse"]["journey_observations"])
         self.assertTrue(any(o["service_date"] == "2027-01-17" for o in rows["strasbourg"]["journey_observations"]))
         self.assertFalse(result["quality_ranking_available"])
         self.assertFalse(rows["strasbourg"]["return_weekend_verified"])
