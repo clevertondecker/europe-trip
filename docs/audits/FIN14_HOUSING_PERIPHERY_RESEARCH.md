@@ -1268,3 +1268,37 @@ Os 51 IDs periféricos continuam somente na auditoria, não no catálogo produti
 ### Parecer de prontidão
 
 Sem regressão financeira identificada no replay; evidência de ganho documental e preservação de escopo. Bloqueios de entrega: suficiência financeira das bases prioritárias (especialmente Sélestat, Saverne e Haguenau), totais/encargos e janelas ainda incompletos, logística comparável por cesta e custos porta a porta pendentes, verificação final da CI. As quatro células de Rouffach são lacunas de um quadro auxiliar, não o único gate. Manter draft e não aprovar merge por mera aprovação técnica. Nenhum uso/recarga TinyFish nesta rodada. Não alterar critérios ou promover dados incompletos para forçar encerramento. Próxima ação de pesquisa: canal de preços dinâmicos ou tarifário individual aplicável à duração, com condições explícitas; quando indisponível documentar o limite sem inventar valores. Não modificar plano privado, motor ou ledger.
+
+
+## Acesso regional e custo incremental — rodada complementar (14/12/2026)
+
+CI do HEAD 278493edfb6247f797f05a3a9bbc81e0e1def878 consultada diretamente no GitHub Actions: os cinco workflows (FIN13 housing range replay, Validate Streamlit app e QA FIN12B/global/comparison) concluíram com sucesso. Isso não encerra o gate de suficiência financeira. O novo checkpoint documental necessita sua própria CI.
+
+### Custo do casal em corredores concretos
+
+Fontes primárias TER Fluo consultadas em 14/12/2026. Valores de referência publicados, não cotações para outono 2027. A frequência é a oferta anunciada pelo operador, não contagem de partidas de sábado/domingo.
+
+| Corredor | Linha | Frequência anunciada | Duração anunciada | Carte Fluo EUR/pessoa/trecho | Ida/volta casal em dia elegível (EUR) |
+|---|---|---|---|---:|---:|
+| Brumath–Strasbourg | A03 | 36 idas/voltas em período diurno, até 3/h | 11 min | 2,60 | 10,40 |
+| Benfeld–Strasbourg | A02a | 29 idas/voltas em período diurno, até 2/h | 22 min | 3,80 | 15,20 |
+| Rouffach–Mulhouse | A02b | 20 idas/voltas diárias, até 2/h | 26 min | 4,10 | 16,40 |
+| Saverne–Strasbourg | A03 | não extraída nesta rodada | não extraída | 5,80 | 23,20 |
+
+Fontes: [Brumath ida](https://www.ter.sncf.com/grand-est/trajet-brumath-strasbourg) e [volta](https://www.ter.sncf.com/grand-est/trajet-strasbourg-brumath); [Benfeld ida](https://www.ter.sncf.com/grand-est/trajet-benfeld-strasbourg) e [volta](https://www.ter.sncf.com/grand-est/trajet-strasbourg-benfeld); [Rouffach ida](https://www.ter.sncf.com/grand-est/trajet-rouffach-mulhouse) (página inversa inacessível; simetria de tarifa apenas hipótese de cálculo); [Saverne ida](https://www.ter.sncf.com/grand-est/trajet-saverne-strasbourg) e [volta](https://www.ter.sncf.com/grand-est/trajet-strasbourg-saverne). Quatro trechos individuais por passeio para casal, sob regra de acompanhante da Carte Fluo aos sábados, domingos e feriados; EUR30 do cartão anual não incluídos no quadro. Não somar tarifa avulsa a segmento coberto por passe, nem assumir tarifa integrada além do corredor.
+
+Comparação de sensibilidade para oito passeios independentes exclusivamente a Strasbourg: Brumath EUR83,20, Benfeld EUR121,60, Saverne EUR185,60, mais custo único do cartão se ainda não comprado. Diferença Brumath vs Saverne EUR102,40 nessa cesta hipotética, e Benfeld vs Saverne EUR64,00. Não interpretar como economia líquida de hospedagem nem como cesta real do roteiro; não aplicar quando percurso direto a outro destino dispensa Strasbourg. Rouffach–Mulhouse não entra nesta comparação porque o destino é diferente.
+
+### Exemplos de retorno noturno e lacunas
+
+- Benfeld: grade SNCF Connect de terça 15/12/2026, [ida](https://www.sncf-connect.com/train/horaires/benfeld/strasbourg) L86–91, TER 96202 06:52–07:09; [retorno](https://www.sncf-connect.com/train/horaires/strasbourg/benfeld) L369–394, TER 32041 22:07–22:35, 31315 22:37–23:04 e 32323 23:20–23:36. Exemplo bilateral no mesmo dia útil, não garantia de grade de fim de semana.
+- Brumath: [ida](https://www.sncf-connect.com/train/horaires/brumath/strasbourg) na captura de segunda 14/12/2026 L98–118, TER 30303 09:59–10:10; [retorno](https://www.sncf-connect.com/train/horaires/strasbourg/brumath) na captura de terça 15/12/2026 L310–339, TER 32040 22:33–22:48. Datas diferentes, não construir passeio completo com essas duas amostras. Serviço noturno dominical ainda precisa de verificação específica.
+- As páginas SNCF Connect consultadas para datas de fim de semana retornaram grades de dias úteis, embora exibissem calendários de preços. Não transferir frequências para domingo. Barr–Strasbourg, A20 Châtenois e tarifas inversas Rouffach permanecem sem confirmação nesta rodada.
+
+### Rechecagem de moradia e deduplicação
+
+- [Rives du Château 1](https://rives-chateau-saverne.com/fr/4795043/vue-densemble-appartement-centre-historique---les-rives-du-chateau-1) L204–230: canal direto explicita EUR40 limpeza, EUR1,20 por pessoa/dia tributo, EUR300 pré-autorização, pagamento integral na reserva; etiqueta desde EUR81/noite. [Rives 2](https://rives-chateau-saverne.com/fr/4795046/vue-densemble-jolie-vue-sur-le-canal---les-rives-du-chateau-2) L39–82,224–250,308 confirma mesmas condições, EUR79/noite desde, fibra e um escritório, estação a cinco minutos anunciados. [FAQ](https://rives-chateau-saverne.com/fr/5107192/faq) confirma limite de 90 dias e tarifa ajustável sob consulta. Ambos já constam do catálogo; não duplicar. Limpeza explicitamente incluída no canal Explore Grand Est, não misturar com preço direto. Para 29/34/39/44/49 noites, se a taxa publicada permanecer aplicável a dois adultos e a limpeza incidir uma vez, encargos conhecidos seriam EUR109,60/121,60/133,60/145,60/157,60 (excluindo caução, que é pré-autorização, e preço-base desconhecido). Não constituem total nem confirmação de vigência 2027.
+- [Coin Tranquille](https://www.massif-des-vosges.fr/sit/221000743-meuble-de-tourisme-le-coin-tranquille/) confirma cozinha e locação a partir de duas noites; site próprio inacessível, sem preço integral. Já cadastrado. [Rohan #1](https://www.massif-des-vosges.fr/sit/221005253-meuble-de-tourisme-les-balcons-du-rohan-rohan-1/) é estúdio, não promover como unidade de quarto separado. A [lista PAP Saverne](https://www.papvacances.fr/annonces/location-vacances-saverne-67700-g34957) mistura municípios externos; não tratar como amostra central. 
+- [Haguenau duplex 43m²](https://www.bienici.com/annonce/location/haguenau/appartement/2pieces/apimo-87349190) e [SeLoger](https://www.seloger.com/annonce/location/grand-est/bas-rhin-67/haguenau-67500/267I413BJF4P) descrevem a mesma unidade EUR770/mês incluindo provisão EUR110 com regularização anual; prazo curto não comprovado, não contar como duas ofertas ou adicionar à faixa turística. PAP Sélestat r466201682 e as demais referências residenciais Saverne já conhecidas não demonstraram duração curta.
+
+Resultado: quatro corredores tarifários documentados, dois exemplos de retorno em grade datada, complementação de encargos de uma identidade existente e confirmação de outra, sem nova cotação integral ou amostra financeira qualificada. Sem TinyFish, contato com anfitriões, pagamento ou reserva. Catálogo produtivo, motor, ranking, ledger, orçamento e TripPlan intactos; manter draft, priorizar cotações integrais e cesta logística de destinos iguais. Não declarar conclusão por CI verde ou pelo número de consultas.
