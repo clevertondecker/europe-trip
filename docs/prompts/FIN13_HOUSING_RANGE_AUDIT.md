@@ -31,3 +31,7 @@ tests/test_fin13_housing_range.py: regressão de extremos, precedência e mês p
 ## Gates ainda em aberto na redação
 
 Extrair os logs do replay efetivamente executado, comparar com baseline de mesmos parâmetros e registrar faixas por duração e deltas; verificar regressões, QA e benchmark pertinentes, incluindo impacto de carregar novamente catálogos no fallback. Rodar controle de férias 20 se material. Não declarar representatividade suficiente onde amostra é pequena. Não há cotação de 2027 garantida. Não há merge autorizado.
+
+## Complemento do inventário — 68 candidatos no HEAD 8fe9b8a
+
+A branch recebeu mais cinco registros preliminares após o primeiro snapshot: Sélestat Roots EUR560/semana baixa estação (EUR1000 alta, período não comprovado), Strasbourg Martine's Ôm EUR350–910/semana sem período exato, Mulhouse Innov-Home 1310 EUR310/390/410 por semana profissional (domingo–sexta, preço do casal não identificado), Innov-Home 5473 sem tarifa renderizada, Strasbourg MorningCroissant 33933 EUR1500/mês com contradição entre bail mobilité, duração e caução. A contagem acumulada é 56→68 (12 candidatos novos: Colmar 4, Metz 2, Mulhouse 3, Sélestat 1, Strasbourg 2), ainda sem promoção a cotação ou amostra integral. Teste de catálogo atualizado para o conjunto FIN13 completo. Este complemento substitui as contagens do primeiro snapshot, preservado acima como histórico. CI e revisão final permanecem pendentes.
