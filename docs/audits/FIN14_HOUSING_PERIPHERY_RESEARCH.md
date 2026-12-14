@@ -1121,3 +1121,46 @@ Total 51 IDs distintos por igualdade de ID; a amostra é dirigida, inclui tipolo
 ### Estado do escopo original / gates
 
 Catálogo produtivo conferido neste HEAD: 106 candidatos documentais, 80 referências mensais contratuais, 25 indicadores de mercado, zero cotações integrais. Por base prioritária: Colmar 15 candidatos/4 referências mensais (3 com evidence_issues), Sélestat 23/2 (2), Metz 15/8 (4), Strasbourg 12/13 (4), Mulhouse 13/7 (3), Saverne 12/2 (2), Haguenau 7/1 (1). Contagem de registros, não imóveis qualificados, não somar candidatos e referências. Meta original de 10–15 comparáveis quando viável por base produtiva, cinco janelas 29/34/39/44/49 noites, acesso/retorno e custos para casal permanece aberta. Replay documentado em HEADs anteriores: 21/25 idênticos e quatro divergências somente groups de Metz, sem valores/ledger diferentes; não atribuir aprovação ao HEAD novo. FIN08 e review formal ainda precisam confirmação. Não modificar catálogo, motor, ranking, orçamento, TripPlan ou ledger. Não aprovar nova base apenas com o quadro; prioridade de aprofundamento Barr, Châtenois (domingo/ônibus como risco), Benfeld, Brumath e Rouffach, considerando logística e dispersão de preços. Encerrar ampliação indiscriminada e focar lacunas de preço integral/duração e mobilidade, sem declarar a FIN14 concluída.
+
+## Qualificação dirigida — cinco candidatas e alternativa dominical A20 (14/12/2026)
+
+Revisão das evidências existentes e consulta pública de fontes de transporte e operadores. Sem execução TinyFish, contato, reserva ou pagamento. Não confundir triagem de 51 IDs com cotações qualificadas.
+
+### Correção de mobilidade: Châtenois
+
+A ausência de serviço urbano ELSA aos domingos não equivale a ausência de transporte público. [ELSA regular](https://elsa-mobilites.fr/lignes-elsa/) e [TAD Sélestat](https://www.elsa-mobilites.fr/tad-zone-selestat/) informam serviço de segunda a sábado. A [rede Fluo/ELSA](https://www.elsa-mobilites.fr/lignes-fluo/) identifica o corredor TER A20 Sélestat–Sainte-Marie-aux-Mines–Saint-Dié. [SNCF Châtenois Gare](https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/chatenois-gare-87640441) confirma serviço por car, não trem. Captura individual SNCF de 28/08 não serve como grade dominical. A ficha Fluo 510 (https://vcd-freizeitfahrplan.eu/images/fahrplaene/67R510_Ville.pdf) extraída apresenta validade 01/09/2026–31/08/2027 e colunas de segunda a sábado; renderização visual não recuperada, não usar como validação final e não transferir validade para outono 2027.
+
+Horários teóricos SNCF/GTFS de domingo 13/12/2026, recuperados nas fichas indexadas Tchou Tchou; abertura direta de parte das fichas falhou, portanto registrar como evidência secundária, não circulação efetiva. Todos os exemplos são na parada Châtenois Gare (distinta de Val-de-Villé Gare).
+
+| Serviço | Châtenois Gare → Sélestat | Serviço | Sélestat → Châtenois Gare |
+|---|---|---|---|
+| [44231](https://tchou-tchou.com/train/44231?date=2026-12-13) | 10:54–11:00 | [44226](https://tchou-tchou.com/train/44226?date=2026-12-13) | 10:30–10:36 |
+| [44237](https://tchou-tchou.com/train/44237?date=2026-12-13) | 12:54–13:00 | [44232](https://tchou-tchou.com/train/44232?date=2026-12-13) | 12:30–12:36 |
+| [44241](https://tchou-tchou.com/train/44241?date=2026-12-13) | 14:54–15:00 | [44238](https://tchou-tchou.com/train/44238?date=2026-12-13) | 14:30–14:36 |
+| [44247](https://tchou-tchou.com/train/44247?date=2026-12-13) | 16:54–17:00 | — | — |
+| [44253](https://tchou-tchou.com/train/44253?date=2026-12-13) | 18:54–19:00 | — | — |
+
+Não interpretar como pares de ida/volta completos ou últimos serviços. [Rome2Rio](https://www.rome2rio.com/fr/s/Gare-de-S%C3%A9lestat/Chatenois-Station-France) indica EUR2–4 por passageiro/trecho para car, fonte estimativa secundária, não tarifa confirmada A20. Cenário de sensibilidade apenas: EUR8–16 por casal por ida/volta adicional à gare de Sélestat, EUR64–128 para oito passeios independentes que precisem dessa conexão, sem incluir passe regional ou outras viagens. Não acumular caso passe cubra a linha. [Navette 500 castelo](https://www.haut-koenigsbourg.fr/infos-pratiques/la-navette-du-haut-koenigsbourg-l500/) confirma EUR3 por pessoa/trecho e funcionamento fins de semana em parte do calendário 2026; desconto de entrada para portador, não tarifa de A20 nem garantia outono 2027. Châtenois permanece candidata; exige validação matinal/noturna, parada acessível desde imóvel, conexão com trem e preços, Paris <=3h e grade habitual. Não aplicar veto por ausência de ELSA domingo.
+
+### Revalidação de condições de operadores
+
+- [Barr PAP 810268586](https://www.papvacances.fr/annonce/location-appartement-magnifique-t2-avec-jardin-privee-a-500m-de-barr-r810268586), L9–84: EUR357/semana desde na captura aberta; índice antigo EUR424/semana, não assumir preço fixo. T2 inteiro, quarto, cozinha, banheiro, Wi-Fi, limpeza EUR45/locação; anfitrião indica gare a ~10min a pé e comércio <5min. Sem calendário datado, total ou segundo posto. Não duplicar identidade.
+- [Benfeld La Vignette](https://www.lavignette.net/-propos3), L43–64: operador confirma cinco apartamentos ~40m², fibra, gare 1km; cozinha equipada explicitamente opcional. [France-Voyage 130682](https://www.france-voyage.com/locations-vacances/location-benfeld-130682.htm), L105–245: captura antiga, EUR55/63 por noite ou EUR385/441 por semana para 10+ noites, redução 18%/10% desde 15 noites, tributo EUR0,80/pessoa/noite, caução EUR300 e sinal 33%, contas/limpeza anunciadas incluídas. Não inferir cumulatividade de descontos ou inclusão de cozinha frente ao operador atual. Motor de consulta público ligado pelo operador não abriu; não afirmar indisponibilidade. Possível alias 1168756831103256778. Manter preço Airbnb datado separado do tarifário antigo.
+- Rouffach Au Pied des Cigognes, [Route des Vins](https://www.routedesvins.alsace/sit/253001921-meuble-au-pied-des-cigognes-nathalie-caffier/) e [Massif des Vosges](https://www.massif-des-vosges.fr/sit/253001921-meuble-au-pied-des-cigognes-nathalie-caffier/): índice confirma mínimo semanal baixa EUR250, mesma identidade 44605; abertura da segunda ficha falhou, sem cotação para 29–49 noites. Não multiplicar semanalidade nem promover.
+- Benfeld [SNCF](https://www.sncf-connect.com/train/trajet/benfeld/paris) mínimo publicado 2h22 em 10/12/2026; Barr [SNCF](https://www.sncf-connect.com/train/trajet/barr/paris) 2h39 em 14/12; Rouffach [SNCF](https://www.sncf-connect.com/train/trajet/rouffach/paris) exemplo 2h49 em 14/12, duas conexões. Não certificar requisito Paris com base em menor duração de dia útil, caminhada ou retorno não verificados.
+
+### Quadro de lacunas por duração — mesmas identidades
+
+Reutilização de observações anteriores (não novas consultas de preço). Valores EUR/mês exibidos, não totais de estadia. Sem interpolação. Para cada linha, datas com início 23/09/2027, casal; os traços são desconhecidos.
+
+| Município / Airbnb | 29 noites | 34 | 39 | 44 | 49 noites | Variação da etiqueta 29→49 |
+|---|---:|---:|---:|---:|---:|---:|
+| Barr 1555865521129878104 | 1994 | — | — | — | 2074 | +4,0% |
+| Benfeld 1168756831103256778 | 1088 | — | — | — | 1139 | +4,7% |
+| Brumath 1041154687272081904 | 1449 | — | — | — | 1487 | +2,6% |
+| Rouffach 864968425959953886 | 1842 | — | — | — | — | desconhecida |
+| Châtenois 50663897 | 1108 | — | — | — | — | desconhecida |
+
+O ID de Barr não é o menor preço da cidade, escolhido apenas por possuir rechecagem de 49 noites. Rouffach e Châtenois são alvos de verificação; não usar multiunidade ambígua de EUR968 para comparação. Preço total, encargos obrigatórios, segundo posto e custos porta a porta continuam pendentes em todos. Próxima ação com maior valor: consultas interativas focadas nos preços intermediários e total público dos mesmos IDs, quando a fonte pública estática não retornar esses dados e acesso autorizado estiver disponível. Não pesquisar novos IDs indiscriminadamente.
+
+Resultado: oito observações específicas A20 (cinco em direção a Sélestat, três inversas), correção do risco dominical de Châtenois, revalidação comercial de fontes conhecidas e explicitação de 17 lacunas de preço nas 25 células do quadro (8 preenchidas com evidência anterior). Nenhuma nova cotação integral. Catálogo produtivo, ranking, ledger, orçamento e TripPlan preservados; FIN14 segue aberta e não elegível ao merge pelo gate de qualificação/replay/FIN08/review.
