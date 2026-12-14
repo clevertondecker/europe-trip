@@ -63,6 +63,89 @@ def server(repo, output, theme, fixture, *, journey=False):
                     proc.kill()
                     proc.wait()
 
+
+def ux147_baseline(page, scenario, output, row):
+    """Read-only browser diagnostics on synthetic fixtures, separate from normal tiles."""
+    if scenario.id not in {"simulations", "simulations-custom", "simulations-handoffs",
+                           "quotes", "quotes-private", "quotes-linked", "destinations"}:
+        return
+    main = page.get_by_test_id("stMain")
+    records = row["ux147_baseline"] = []
+    selectors = ('[role="tab"], [data-testid="stCaptionContainer"] p, '
+                 'details.ux141-expense > summary, details.ux142-expense > summary, '
+                 '[class*="st-key-flow_review_line_"], [class*="st-key-flow_review_actions_"] button, '
+                 '[class*="st-key-flow_review_name_"] p, [class*="st-key-flow_review_experiences_"] p, '
+                 '.st-key-ux137f_quote_detail, .st-key-ux137f_quote_list')
+    def snapshot(label, target):
+        target.scroll_into_view_if_needed()
+        target.evaluate("(el) => el.scrollIntoView({block:'center',inline:'nearest'})")
+        page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+        measurements = main.evaluate("""(root, selectors) => {
+            const box = el => {const r=el.getBoundingClientRect();
+                return {x:r.x,y:r.y,w:r.width,h:r.height};};
+            const shown = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+            const nodes = [...root.querySelectorAll(selectors)].filter(shown).slice(0,160);
+            return {scrollTop:root.scrollTop,scrollHeight:root.scrollHeight,clientHeight:root.clientHeight,
+                elements:nodes.map(el=>{
+                    const c=getComputedStyle(el);
+                    const ancestors=[]; for(let p=el;p && p!==root && ancestors.length<12;p=p.parentElement)
+                        ancestors.push({tag:p.tagName,testid:p.getAttribute('data-testid'),
+                            baseweb:p.getAttribute('data-baseweb'),role:p.getAttribute('role'),
+                            classes:typeof p.className==='string'?p.className.slice(0,180):'',
+                            background:getComputedStyle(p).backgroundColor});
+                    return {text:el.innerText.slice(0,220),tag:el.tagName,role:el.getAttribute('role'),
+                        selected:el.getAttribute('aria-selected'),rect:box(el),
+                        color:c.color,background:c.backgroundColor,opacity:c.opacity,
+                        fontSize:c.fontSize,fontWeight:c.fontWeight,lineHeight:c.lineHeight,
+                        padding:c.padding,display:c.display,outline:c.outline,ancestors};
+                })};
+        }""", selectors)
+        name=f"screens/{scenario.id}/ux147-{label}.png"
+        page.screenshot(path=output/name,animations="disabled",caret="hide")
+        records.append({"label":label,"image":name,"measurements":measurements})
+    if scenario.id.startswith("simulations"):
+        tabs=main.locator(".st-key-ux137f_controls").get_by_role("tab")
+        for label,key in (("Itália","italy"),("Temporada europeia","stay"),("Geral","general")):
+            tab=tabs.filter(has_text=label)
+            expect(tab).to_have_count(1)
+            tab.click()
+            expect(tab).to_have_attribute("aria-selected","true")
+            settled(page)
+            snapshot(key+"-tabs",tab)
+            summary=main.locator(".st-key-ux140_"+key+"_summary")
+            expect(summary).to_be_visible()
+            detail=summary.locator("details.ux141-expense, details.ux142-expense").first
+            if detail.count():
+                header=detail.locator(":scope > summary")
+                snapshot(key+"-category",header)
+                opened=detail.get_attribute("open") is not None
+                if not opened:
+                    header.click()
+                expect(detail).to_have_attribute("open","")
+                snapshot(key+"-expanded",header)
+                if not opened:
+                    header.click()
+    elif scenario.id.startswith("quotes"):
+        tab=main.get_by_role("tab").filter(visible=True).first
+        expect(tab).to_be_visible()
+        snapshot("tabs",tab)
+        if scenario.id=="quotes":
+            detail=main.locator(".st-key-ux137f_quote_detail")
+            if detail.count() and detail.is_visible():
+                snapshot("housing-detail",detail)
+            general=main.locator(".st-key-fin06c3_quote_context").get_by_role("checkbox")
+            if general.count():
+                snapshot("general-entry",general)
+    else:
+        agenda=main.locator('[class*="st-key-flow_review_agenda_"]').filter(visible=True)
+        expect(agenda.first).to_be_visible()
+        for index in range(agenda.count()):
+            line=agenda.nth(index).locator('[class*="st-key-flow_review_line_"]').first
+            if line.count():
+                snapshot("agenda-"+str(index),line)
+    print("UX147 baseline",scenario.id,row["profile"],len(records),"captures",flush=True)
+
+
 def capture(browser,url,output,scenario,profile):
     width,height,theme=PROFILES[profile]
     row={"id":scenario.id,"area":scenario.area,"task":scenario.task,"subtab":scenario.subtab,
@@ -192,6 +275,12 @@ def capture(browser,url,output,scenario,profile):
         settled(page)
         if scenario.id in {"compare-catalog","compare-suggestions","compare-dense-suggestions"}:
             verify_ux138b_selection(page)
+        # Separate diagnostic evidence; never claim missing captures as success.
+        try:
+            ux147_baseline(page,scenario,output,row)
+        except Exception as exc:
+            row["ux147_baseline_error"]=str(exc)
+            row["warnings"].append("UX147 baseline incomplete: "+str(exc))
     except Exception as exc:
         row["errors"].append(str(exc))
         row["failure_traceback"]=traceback.format_exc()
