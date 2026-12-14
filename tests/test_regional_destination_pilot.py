@@ -163,6 +163,27 @@ class RegionalDestinationPilotTest(unittest.TestCase):
         self.assertEqual(baseline["packages"], current["packages"])
         validate_flow_backup(current, catalog)
 
+    def test_attraction_coverage_reconciles_discovery_with_planning(self):
+        from ux132c1_attraction_coverage_model import build_attraction_view
+        view = build_attraction_view(discovery=build_exploration_discovery())
+        destinations = {d["id"]: d for d in view["destinations"]}
+        projected = {a["id"]: a for a in supplemental_attractions()}
+        for dest, ids in PILOT.items():
+            group = destinations[dest]
+            self.assertEqual(len(ids), group["counts"]["attractions"])
+            self.assertEqual(1, group["counts"]["destinations_with_attributed_photo"])
+            self.assertEqual(len(ids), group["counts"]["described"])
+            self.assertEqual(ids, {r["id"] for r in group["rows"]})
+            for row in group["rows"]:
+                source = projected[row["id"]]
+                self.assertEqual(source["summary"], row["description"])
+                self.assertEqual(source["ticket"]["status"], row["ticket_status"])
+                self.assertEqual(source["ticket"]["amount"], row["ticket"].get("amount"))
+                self.assertIsNone(row["editorial_duration_min"])
+                self.assertFalse(row["photo_attributed"])
+        self.assertEqual(1, destinations["heidelberg"]["counts"]["ticket_published"])
+        self.assertEqual(2, destinations["rhine_falls"]["counts"]["ticket_published"])
+
 
 if __name__ == "__main__":
     unittest.main()
