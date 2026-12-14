@@ -522,3 +522,33 @@ Resultado: uma ficha existente atualizada, novas referências contextuais de ope
 - Abritel: [vitrine Colmar](https://www.abritel.fr/tgp/lodging/theme/longstay/6644/colmar) e [vitrine Mulhouse](https://www.abritel.fr/tgp/lodging/theme/longstay/2345/mulhouse) retornaram capturas antigas (1,4 ano e 10 meses, respectivamente) com descontos e municípios misturados. Não contabilizar preços de vitrine como cotação datada nem como novas amostras. [MediaVacances](https://www.mediavacances.com/site-ferme.php) redirecionou à página de encerramento; rejeitar tarifas indexadas antigas.
 
 Resultado: nova referência diretamente publicada de 28 noites com caução e limpeza discriminadas, porém fora do recorte estrito de tipologia e datas; outras fontes rechecadas sem duplicação. 105 candidatos documentais, 80 referências mensais e zero quotes preservados. Nenhuma nova amostra qualificada, nenhum ajuste de banda/ledger. Prioridade seguinte: captura de totais individuais das cinco janelas com casal, não novos preços de vitrine. Gate aberto; sem reserva, contato ou gasto.
+
+## Lote ampliado — 20 consultas datadas e verificação de canais alternativos (14/12/2026)
+
+### Matriz de consultas de preço, casal, 23/09/2027
+
+Foram abertas as cinco URLs parametrizadas de cada uma das quatro fichas abaixo, para checkouts 22/10, 27/10, 01/11, 06/11 e 11/11 (29/34/39/44/49 noites). Os resultados não constituem quatro imóveis novos nem vinte cotações.
+
+| Fonte e unidade | 29 | 34 | 39 | 44 | 49 |
+|---|---|---|---|---|---|
+| Airbnb Colmar [52953248](https://www.airbnb.fr/rooms/52953248?adults=2&check_in=2027-09-23&check_out=2027-10-22) | inacessível | inacessível | inacessível | inacessível | inacessível |
+| Airbnb Sélestat [1657968089986699402](https://www.airbnb.fr/rooms/1657968089986699402?adults=2&check_in=2027-09-23&check_out=2027-10-22) | inacessível | inacessível | inacessível | inacessível | inacessível |
+| Abritel Orschwiller [p1999351](https://www.abritel.fr/location-vacances/p1999351?adults=2&startDate=2027-09-23&endDate=2027-10-22) | inacessível | inacessível | inacessível | inacessível | inacessível |
+| Booking Saverne [Les Loges du Château](https://www.booking.com/hotel/fr/les-loges-du-chateau.fr.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0) | proteção JS | proteção JS | proteção JS | proteção JS | proteção JS |
+
+Não inferir ausência de disponibilidade. Sem contornar proteção, sem reserva ou contato. Consultas repetidas pelo mesmo canal não são solução; requerem navegador interativo autorizado ou fonte pública alternativa.
+
+### Fichas individuais e triagem de escopo
+
+| Município | Fonte | Evidência observada | Decisão |
+|---|---|---|---|
+| Colmar | [Lamaisonette Alsace Chic](https://lamaisonette.fr/logements/95e3506c-a9ac-4a79-b698-1939f7150b1f), L2–50,91–99 | EUR1100 + EUR100 encargos/mês; eletricidade e seguro extras; 54m², casal, 1 quarto, 1–10 meses, estação a 10 min anunciada, um escritório; aceita modalidade bail code civil além de mobilité/étudiant. | Alias MC45779/REC06/HA ut1734062; relevante alternativa contratual, não nova unidade. Não presumir elegibilidade/total ou substituir tarifa de outro canal. |
+| Kaysersberg Vignoble | [Lamaisonette T3](https://lamaisonette.fr/logements/0177873a-a812-4ca8-a526-fbc3943bb50e), L2–27 | EUR980 + EUR150/mês, água/fibra anunciadas; eletricidade/aquecimento extras. 52m², 2 quartos. Ficha 3–10 meses; descrição contrato mobilité de 10 meses até 31/10/2027. | Excluir para 29–49 noites e município externo; preço da vitrine Mulhouse é geograficamente enganoso. |
+| Urschenheim | [PAP 209306488](https://www.papvacances.fr/annonce/location-gite-urschenheim-68320-r209306488), L17–84 | EUR530/semana 07/09–22/11/2026; EUR580–595/semana em períodos julho–07/09/2027; limpeza EUR40 e tributo EUR0,88/pessoa/noite; 1 quarto, casal, cozinha, Wi-Fi. | Tabela não cobre janela 2027; distinguir de PAP209304426; verificar identidade cruzada/última milha, externo. |
+| Hilsenheim | [PAP 20630420](https://www.papvacances.fr/annonce/location-appartement-hilsenheim-r20630420), L17–57 | 55m², entrada privada, Wi-Fi, EUR400/semana até 01/10/2027; descrição sazonal EUR440 no inverno, menção EUR450 com aquecimento e suplemento de limpeza/enxoval divergente (descrição EUR60/casal versus tabela EUR40+20/pessoa), caução EUR300. | Datas incompletas, encargos conflitantes, 12km de Sélestat e transporte não verificado. Não extrapolar. |
+| Ebersheim | [PAP 209206174](https://www.papvacances.fr/annonce/location-gite-ebersheim-67600-r209206174), L18–83 | EUR735/semana janeiro–fevereiro 2027, EUR875 em período anterior; 3 quartos/6 pessoas, limpeza EUR70, tributo EUR1,76/pessoa/noite, caução EUR600. | Fora de época e tipologia; não transferir para Sélestat. |
+| Orschwiller | [Abritel p1999351](https://www.abritel.fr/location-vacances/p1999351?containsVideo=false), L158–178 | EUR230/semana fora de férias escolares, EUR290 em férias escolares/dezembro; 45m², 2 quartos, cozinha, Wi-Fi, tributo declarado EUR0,70/adulto/noite, enxoval EUR5/pessoa e limpeza EUR35 opcionais. | Sem vigência explícita/estadia longa, transporte de fim de semana e tributo atual pendentes; preço contextual externo. |
+| Saverne | [O Sohno — turismo oficial](https://www.massif-des-vosges.fr/sit/221008945-location-de-vacances-o-sohno/), L68–92 | 60m², possibilidade expressa de locação mensal, estação a 2,5km, lavadora compartilhada, limpeza extra, enxoval incluído. | Ficha existente; sem preço mensal publicado, privacidade, Wi-Fi/segundo posto e acesso pendentes. |
+| Mulhouse | [Century21 17200633817](https://www.century21.fr/trouver_logement/detail/17200633817/), L89–121 | EUR595+100/mês, caução EUR1190, honorários EUR468,30; 42,3m², quarto separado, cozinha, tram próximo, água quente e aquecimento incluídos. Alias Bienici century-21-202_3377_2518. | Oferta residencial com regularização anual, sem prova de contrato curto/contas totais; não incorporar. |
+
+Triagem adicional: índices SeLoger/Idealista/Leboncoin retornaram principalmente residência convencional, quartos ou estúdios; PAP Sélestat r466201682 e MC Colmar/Mulhouse já constam do catálogo. Locamoi p56edf9 reproduz Sweet Home DMC (MC41358), não uma nova unidade. O índice Lamaisonette de Mulhouse lista exclusivamente Colmar e Kaysersberg; não atribuir à cidade pesquisada. Nenhum novo preço elegível ou alteração produtiva. Preservar 105 candidatos, 80 referências mensais e zero cotações integrais. Sem gasto adicional com navegador tarifado. Próximo lote deve mudar de canal para renderização dinâmica ou concentrar-se em fichas com tarifa sazonal e composição comparável; não contabilizar consultas bloqueadas como coleta bem-sucedida.
