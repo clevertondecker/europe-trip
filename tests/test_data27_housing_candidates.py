@@ -236,6 +236,17 @@ class HousingCandidateTests(unittest.TestCase):
                 self.assertFalse(housing._qualified_monthly_offer(row))
         self.assertIn("layout_ambiguous", rows["101405"]["evidence_issues"])
 
+    def test_fin14_requalification_distinguishes_studio_and_unresolved_costs(self):
+        rows = {r["listing_id"]: r for r in load_housing_observations()["monthly_offers"]}
+        for ident in ("43476", "45245", "21368", "44473", "44996", "r466201682"):
+            with self.subTest(ident=ident):
+                self.assertEqual(rows[ident]["source_rechecked_at"], "2026-12-14")
+                self.assertFalse(housing._qualified_monthly_offer(rows[ident]))
+                self.assertIsNone(rows[ident]["available_on_dates"])
+        self.assertEqual(rows["45245"]["bedrooms"], 0)
+        self.assertEqual(rows["43476"]["bedrooms"], 1)
+        self.assertIn("conflicting_versions", rows["43476"]["evidence_issues"])
+
     def test_fin14_monthly_rechecks_and_scope(self):
         rows = {r["listing_id"]: r for r in load_housing_observations()["monthly_offers"]}
         for ident, amount, internet in (("41358", 845, False), ("41511", 620, None),

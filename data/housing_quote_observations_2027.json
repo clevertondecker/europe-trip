@@ -2260,8 +2260,8 @@
       "name": "Cozy proche université",
       "source_url": "https://www.morningcroissant.fr/appartement/cozy-proche-uni-centre-au-calme-43476",
       "checked_at": "2026-12-03",
-      "source_locator": "Détails — Logement entier, Meublé, Capacité, Superficie, Chambres, Cuisine; Loyer — hors charges, charges comprises, dépôt; Modalités — durée minimum et maximum; Description — prestations incluses/non incluses",
-      "snapshot_age": "today",
+      "source_locator": "FR L28–117,132–158; EN https://www.morningcroissant.com/apts/cozy-near-uni-quiet-location-43476 L34–117,132–158: um quarto mobiliado confirmado; segundo cômodo flexível; água incluída, outros consumos excluídos.",
+      "snapshot_age": "Ficha individual rechecada em 14/12/2026; não é cotação de viagem.",
       "price_basis": "advertised_calendar_month_with_listed_charges",
       "currency": "EUR",
       "private_entire_unit": true,
@@ -2284,7 +2284,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Water included; electricity, gas, heating and internet excluded; smaller room described as office or second bedroom. Recheck confirms structured one bedroom but description allows second bedroom or office; preserve ambiguity.",
+      "notes": "Rechecagem bilíngue confirma um quarto equipado de 13,5 m² e cômodo menor de 9,5 m² que pode ser escritório ou segundo dormitório; classificar como um quarto mobiliado, não estúdio nem dois quartos garantidos. Removida ambiguidade do quarto mínimo. Descrição promete gestão de contratos em regime forfaitaire, mas ficha exclui eletricidade, gás, aquecimento e internet do total EUR920. Não presumir valor desse forfait ou internet contratada; manter ressalva de condições comerciais, sem promoção. Colocation aceita, exigir uso exclusivo; dois postos e disponibilidade não confirmados.",
       "location": {
         "municipality": "Metz",
         "country": "França",
@@ -2297,9 +2297,9 @@
         "internet": false
       },
       "source_status": "individual_rechecked",
-      "source_rechecked_at": "2026-12-03",
+      "source_rechecked_at": "2026-12-14",
       "evidence_issues": [
-        "layout_ambiguous"
+        "conflicting_versions"
       ],
       "seasonal_surcharges": []
     },
@@ -4547,9 +4547,9 @@
       "bedrooms": 1,
       "advertised_monthly": 790,
       "utility_scope": "unknown",
-      "snapshot_age": "Página individual reconferida em 11/12/2026",
-      "source_locator": "L19–35, L49–58, L84–98: imóvel T2 mobiliado 49 m², casal mencionado, fibra anunciada; €790/mês incluindo €50 de encargos, caução €1.300. Disponível imediatamente, não nas datas de 2027.",
-      "notes": "Preço de aluguel residencial mensal com EUR 50 de encargos declarados. O anúncio aceita casal e descreve fibra, mas não publica condições para curta duração, elegibilidade contratual, contas específicas ou preço nas datas da viagem. Não tratar como oferta turística nem estimativa integral. Reconferência individual 11/12/2026: valores, capacidade e fibra anunciada corroborados. A interface não confirma reserva para o período/ocupação; manter datas, duração, contas e internet efetiva desconhecidas.",
+      "snapshot_age": "Ficha individual rechecada em 14/12/2026; não é cotação de viagem.",
+      "source_locator": "PAP L19–35,49–58: imóvel 49 m², um quarto independente, casal explicitamente aceito, EUR790/mês (50 encargos), caução EUR1300, gare 500m.",
+      "notes": "Rechecagem confirma casal, quarto separado e fibra anunciada; EUR790/mês, EUR50 de encargos e caução EUR1300. Página residencial não demonstra permanência mínima/máxima ou escopo das contas; não assumir contrato de 29–49 noites, disponibilidade futura ou internet incluída. Preservar ressalvas.",
       "checked_at": "2026-12-03",
       "price_basis": "advertised_monthly_total_undecomposed",
       "currency": "EUR",
@@ -4581,7 +4581,7 @@
         "internet": null
       },
       "source_status": "individual_rechecked",
-      "source_rechecked_at": "2026-12-11",
+      "source_rechecked_at": "2026-12-14",
       "evidence_issues": [
         "minimum_stay_unknown",
         "maximum_stay_unknown"
@@ -5082,7 +5082,7 @@
     {
       "platform": "morningcroissant",
       "checked_at": "2026-12-05",
-      "source_locator": "FR L26–135; EN L27–136, mesma referência 45245; descrição do loft vs quarto separado.",
+      "source_locator": "MC L26–135; operador Maison 1934 https://maison1934.com/accommodation/grenier-a-fruits/ L19–21,64–82,107–113,127–142: denomina studio e descreve áreas de dormir/estar no loft.",
       "price_basis": "advertised_calendar_month_with_listed_charges",
       "currency": "EUR",
       "private_entire_unit": true,
@@ -5090,7 +5090,7 @@
       "private_bathroom": true,
       "kitchen": true,
       "capacity": 2,
-      "bedrooms": 1,
+      "bedrooms": 0,
       "min_stay_months": 1,
       "other_fee": null,
       "utility_scope": "all",
@@ -5105,7 +5105,7 @@
         "internet": true
       },
       "source_status": "individual_rechecked",
-      "source_rechecked_at": "2026-12-05",
+      "source_rechecked_at": "2026-12-14",
       "evidence_issues": [
         "layout_ambiguous"
       ],
@@ -5114,7 +5114,7 @@
       "listing_id": "45245",
       "name": "Loft - Grenier à fruits Colmar gare",
       "source_url": "https://www.morningcroissant.fr/appartement/loft-grenier-a-fruits-colmar-gare-45245",
-      "snapshot_age": "Página francesa e inglesa consultadas em 05/12/2026",
+      "snapshot_age": "Ficha individual rechecada em 14/12/2026; não é cotação de viagem.",
       "size_m2": 30,
       "max_stay_months": 10,
       "rent_monthly": 700,
@@ -5127,7 +5127,7 @@
         "country": "França",
         "basis": "Página individual, Colmar 68000, Maison 1934 junto à gare."
       },
-      "notes": "Mesmo anúncio REC06 45245 (versão inglesa); não contar como nova unidade. As versões descrevem layout de forma diferente, mas ambas exibem 30 m², um quarto na ficha, capacidade 2, preço e limites idênticos. Confirmar layout e termos; caução N/A permanece desconhecida. Regra de cama adicional opcional €35/noite, não imputada ao casal que usa cama de casal. Internet anunciada, sem verificação. Nenhuma disponibilidade ou cotação 2027."
+      "notes": "Operador direto identifica a unidade como estúdio no terceiro andar, com cama e áreas de estar e refeições sob o telhado; ficha MC declara uma peça e um quarto. Classificar conservadoramente como zero quartos separados, manter divergência entre fichas; não incluir no grupo de um quarto. Mesmo ID, EUR800/mês; limpeza EUR60, caução N/A desconhecida. Wi-Fi anunciado, gare a 3 min segundo operador. Nenhuma cotação datada."
     },
     {
       "platform": "morningcroissant",
@@ -5228,7 +5228,7 @@
     {
       "platform": "morningcroissant",
       "checked_at": "2026-12-05",
-      "source_locator": "Descrição L34–84, ficha L85–180 e regras L388–415, consulta 05/12/2026.",
+      "source_locator": "L34–52,77–84,103–176,388–413; https://www.leboncoin.fr/ad/locations/3280315158 confirma alias Coton.",
       "price_basis": "advertised_calendar_month_with_listed_charges",
       "currency": "EUR",
       "private_entire_unit": true,
@@ -5251,7 +5251,7 @@
         "internet": true
       },
       "source_status": "individual_rechecked",
-      "source_rechecked_at": "2026-12-05",
+      "source_rechecked_at": "2026-12-14",
       "evidence_issues": [
         "conflicting_versions"
       ],
@@ -5260,7 +5260,7 @@
       "listing_id": "44473",
       "name": "Suite Coton — Maison Barfusser",
       "source_url": "https://www.morningcroissant.fr/appartement/electricite-internet-inclus-44473",
-      "snapshot_age": "Página individual consultada em 05/12/2026",
+      "snapshot_age": "Ficha individual rechecada em 14/12/2026; não é cotação de viagem.",
       "size_m2": 48,
       "max_stay_months": 12,
       "rent_monthly": 1190,
@@ -5273,7 +5273,7 @@
         "country": "França",
         "basis": "Página individual, Mulhouse 68100, rue des Franciscains."
       },
-      "notes": "Unidade inteira mobiliada de dois dormitórios, quatro pessoas, duas áreas de trabalho com Ethernet e fibra dedicada anunciadas. Velocidade e condições de trabalho não verificadas. Limpeza divergente, possível cobrança de energia e máximo divergente. Máximo de 12 meses é campo da ficha, não certeza contratual. Lead preliminar excluído dos grupos qualificados e da hipótese financeira.",
+      "notes": "Rechecagem confirma EUR1400/mês, dois quartos, duas mesas Ethernet, caução EUR1000, 1–10 meses na descrição vs 1 ano na ficha. Regras indicam limpeza obrigatória EUR80 contra EUR40 na ficha; roupa opcional EUR35/pessoa, consumo acima de 500 kWh/mês cobrado ao custo real. Preservar ressalvas; não duplicar aliases.",
       "remote_work_signal": {
         "download_mbps": null,
         "upload_mbps": null,
@@ -5461,8 +5461,8 @@
       "listing_id": "21368",
       "name": "Appartement meublé Colmar – 46 m²",
       "source_url": "https://www.morningcroissant.fr/appartement/appartement-tout-equipe-a-louer-21368",
-      "source_locator": "L27–48, L49–114, L116–136; L337–341 regras.",
-      "snapshot_age": "Página individual consultada em 08/12/2026; indexação de uma semana.",
+      "source_locator": "L27–48,49–114,116–152,155–159,337–341.",
+      "snapshot_age": "Ficha individual rechecada em 14/12/2026; não é cotação de viagem.",
       "capacity": 2,
       "size_m2": 46,
       "rent_monthly": 790,
@@ -5482,11 +5482,11 @@
         "internet": null
       },
       "source_status": "individual_rechecked",
-      "source_rechecked_at": "2026-12-08",
+      "source_rechecked_at": "2026-12-14",
       "evidence_issues": [
         "unit_identity_inferred"
       ],
-      "notes": "Fotografias de unidade-tipo; imóvel efetivamente atribuído desconhecido. Internet, dois postos de trabalho, taxas finais e disponibilidade não confirmados. Não qualificar hipótese financeira."
+      "notes": "Rechecagem confirma EUR900/mês (790+110), água/eletricidade/aquecimento, caução EUR790, limpeza EUR50, mínimo um mês e máximo um ano, capacidade casal. Ficha continua declarando fotos de unidade-tipo e agenciamento variável; internet anunciada como equipamento, não comprovada no preço. Unidade atribuída e condições de teletrabalho não verificadas; preservar ressalva de identidade."
     },
     {
       "platform": "morningcroissant",
@@ -5700,7 +5700,7 @@
     {
       "platform": "morningcroissant",
       "checked_at": "2026-12-09",
-      "source_locator": "L35–53,78–89,90–155,171–181,382–398.",
+      "source_locator": "L35–89,104–177,383–410; https://www.bienici.com/annonce/location/mulhouse/appartement/2pieces/ag753199-519060974 e https://www.leboncoin.fr/ad/locations/3280315159 são aliases.",
       "price_basis": "advertised_calendar_month_with_listed_charges",
       "currency": "EUR",
       "private_entire_unit": true,
@@ -5722,8 +5722,8 @@
         "heating": true,
         "internet": true
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-14",
       "evidence_issues": [
         "conflicting_versions"
       ],
@@ -5732,7 +5732,7 @@
       "listing_id": "44996",
       "name": "Suite Solstice — Maison Barfusser",
       "source_url": "https://www.morningcroissant.fr/appartement/electricite-internet-inclus-44996",
-      "snapshot_age": "2 months (indexed individual page)",
+      "snapshot_age": "Ficha individual rechecada em 14/12/2026; não é cotação de viagem.",
       "size_m2": 48,
       "max_stay_months": 12,
       "rent_monthly": 1040,
@@ -5745,7 +5745,7 @@
         "country": "França",
         "basis": "Página individual Mulhouse 68100, rue des Franciscains."
       },
-      "notes": "Descrição e anúncios correlatos dizem 1–10 meses; campo Modalités informa 1–12 meses. Ambos seriam compatíveis com 59 noites, mas divergência documental permanece; registro preliminar, não referência qualificada. Reserva até seis meses de antecedência; sem cotação ou disponibilidade 2027. Não duplicar aliases em Bien'ici e Leboncoin. Fibra dedicada anunciada; cobrança por consumo excedente a confirmar.",
+      "notes": "Rechecagem confirma EUR1250/mês, um quarto, caução EUR750, limpeza obrigatória EUR80, roupa opcional EUR35/pessoa, eletricidade acima de 500 kWh/mês cobrada ao custo real. Descrição e aliases 1–10 meses, ficha 1 ano; limite de antecedência de seis meses, portanto não presumir reserva em dezembro de 2026 para setembro de 2027. Manter divergência, preço e escopo existentes; fibra e mesa anunciadas.",
       "remote_work_signal": {
         "download_mbps": null,
         "upload_mbps": null,
