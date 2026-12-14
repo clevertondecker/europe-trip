@@ -533,7 +533,8 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
         expect(summary.get_by_text("Valores considerados na alternativa financeira",exact=True)).to_have_count(0)
         details=summary.locator("details.ux141-expense")
         expect(details.first).to_be_visible()
-        before=details.locator(":scope > summary").all_inner_texts()
+        # Compare semantic DOM text; mobile reflow can change innerText line breaks.
+        before=details.locator(":scope > summary").all_text_contents()
         first=details.first
         if first.get_attribute("open") is None:
             first.locator(":scope > summary").click()
@@ -543,7 +544,7 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
             raise AssertionError("UX141 official details overflow")
         first.locator(":scope > summary").click()
         expect(first).not_to_have_attribute("open","")
-        expect(details.locator(":scope > summary")).to_have_text(before,use_inner_text=True)
+        expect(details.locator(":scope > summary")).to_have_text(before)
         expect(toggle).not_to_be_checked()
         return
     set_mode(True)

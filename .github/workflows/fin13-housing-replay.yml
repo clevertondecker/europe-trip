@@ -44,7 +44,11 @@ jobs:
           for phase in before after; do
             checkout="$candidate"
             if [[ "$phase" == before ]]; then checkout="$baseline"; fi
-            (cd "$checkout"; python -m unittest tests.test_fin13_housing_range.Fin13HousingRangeTests.test_finalists_duration_matrix -v) 2>&1 | tee "$out/$phase.log"
+            status=0
+            (cd "$checkout"; python -u -m unittest tests.test_fin13_housing_range.Fin13HousingRangeTests.test_finalists_duration_matrix -v) > "$out/$phase.log" 2> "$out/$phase.test.log" || status=$?
+            cat "$out/$phase.test.log"
+            cat "$out/$phase.log"
+            test "$status" = 0
           done
           python - "$out" <<'PY'
           import json

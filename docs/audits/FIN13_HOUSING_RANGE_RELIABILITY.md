@@ -35,3 +35,16 @@ Os demais registros continuam no catálogo. Os 12 novos candidatos não são 12 
 
 ## Estado da validação
 Resultados numéricos finais dependem do replay de CI no HEAD atualizado. Não declarar aprovação antecipadamente. QA comparativo anterior passou no commit 7825e4082f5952ca2423b47cdc2e0130294a5fc5; validações intermediárias foram canceladas por commits posteriores. Nenhuma alteração do roteiro privado, nenhum merge. Limitações de amostra, contrato e disponibilidade permanecem explícitas.
+
+## Replay observado no HEAD 37f003e (CI 49183800899)
+Os dois processos unittest concluíram os 25 casos cada. Os 50 registros JSON foram recuperados dos logs, pareados por base e duração; nenhuma linha fora de rent/housing_fees/utilities/covered_fees mudou. O agregador do workflow falhou por intercalação stdout/stderr do unittest (prefixo do nome do teste no primeiro registro e sufixo ok em registros subsequentes); corrigir separação dos streams e repetir o gate completo. QA global mobile Orçamento falhou na comparação de innerText após expansão/recolhimento: palavras idênticas, quebras de linha diferentes; comparar conteúdo semântico mantendo contagem, expansão, visibilidade e overflow. Os demais oito captures, QA comparison, QA FIN12B e Validate Streamlit app concluíram com sucesso no HEAD observado.
+
+| Base | 49 noites provável | Conservador antes → depois | Amostra central |
+|---|---:|---:|---:|
+| Metz | 17811,99 | 26766,87 → 27774,31 | 2 |
+| Strasbourg | 21985,74 | 30499,69 → 32510,65 | 3 |
+| Sélestat | 21981,96 | 23763,47 → 24976,22 | 1 |
+| Colmar | 22946,93 | 31081,81 → 30136,81 | 1 |
+| Mulhouse | 26553,24 | 31518,90 → 31518,90 | 1 |
+
+Valores BRL com EUR 6,3; sem caução. Metz/Mulhouse 29 noites ganharam referência condicional de mês integral, respectivamente provável 11415,60 e 16660,35, sem faixa documental comparável anterior. Colmar 29 noites continua 9882,35 parcial sem faixa, não comparar como total completo. Nenhuma amostra atingiu representatividade robusta. Resultados extraídos dos logs, ainda não equivalentes ao gate de replay aprovado. Não mergear.
