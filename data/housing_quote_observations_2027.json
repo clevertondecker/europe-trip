@@ -1288,6 +1288,180 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "selestat:airbnb-610026936564777207",
+      "base_id": "selestat",
+      "name": "T3 Chaleureux & lumineux",
+      "source_url": "https://www.airbnb.fr/rooms/610026936564777207",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "amenities": "Imóvel inteiro mobiliado no município de Sélestat, cozinha e banheiro privados. Um quarto separado, capacidade 2; estação e mesa pendentes. Consulta 23/09–22/10/2027 (29 noites), casal, display EUR 1623/mês após desconto; não é total integral da estadia. Sem decomposição de encargos; apenas contextual. Cancelamento gratuito antes de 24/08/2027 anunciado; condições integrais não verificadas.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade, estabilidade e dois postos de trabalho não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "selestat:airbnb-1268667569650106372",
+      "base_id": "selestat",
+      "name": "Appartement F2 calme aux portes du centre ville",
+      "source_url": "https://www.airbnb.fr/rooms/1268667569650106372",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "amenities": "Imóvel inteiro mobiliado no município de Sélestat, cozinha e banheiro privados. Um quarto separado, capacidade 3, lavadora, estação a 15 min a pé segundo anunciante; mesa alta e espaço de trabalho anunciados, dois postos não verificados. Consulta 23/09–22/10/2027 (29 noites), casal, display EUR 1703.52/mês após desconto; não é total integral da estadia. Detalhamento aritmeticamente reconciliado, sem limpeza/serviço discriminados. Cancelamento gratuito antes de 24/08/2027 anunciado; condições integrais não verificadas.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade, estabilidade e dois postos de trabalho não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1703.52,
+          "source_url": "https://www.airbnb.fr/rooms/1268667569650106372?adults=2&check_in=2027-09-23&check_out=2027-10-22",
+          "components": {
+            "base": 2366,
+            "long_discount": -700.8,
+            "platform_discount": -51.62,
+            "tax": 89.94
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "selestat:airbnb-1273273357442372705",
+      "base_id": "selestat",
+      "name": "Appartement à la Vieille Ville",
+      "source_url": "https://www.airbnb.fr/rooms/1273273357442372705",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "amenities": "Imóvel inteiro mobiliado no município de Sélestat, cozinha e banheiro privados. Dois quartos, capacidade 5, elevador e cozinha; acesso à estação e mesa não verificados. Consulta 23/09–22/10/2027 (29 noites), casal, display EUR 2697/mês após desconto; não é total integral da estadia. Sem decomposição de encargos; apenas contextual. Cancelamento gratuito antes de 24/08/2027 anunciado; condições integrais não verificadas.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade, estabilidade e dois postos de trabalho não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "selestat:airbnb-50483840",
+      "base_id": "selestat",
+      "name": "Bel appartement de 72 m²",
+      "source_url": "https://www.airbnb.fr/rooms/50483840",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "amenities": "Imóvel inteiro mobiliado no município de Sélestat, cozinha e banheiro privados. Dois quartos, capacidade 4, fibra e espaço de trabalho anunciado; 900 m do centro segundo anunciante, não da estação. Consulta 23/09–22/10/2027 (29 noites), casal, display EUR 3064/mês após desconto; não é total integral da estadia. Sem decomposição de encargos; apenas contextual. Cancelamento gratuito antes de 24/08/2027 anunciado; condições integrais não verificadas.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade, estabilidade e dois postos de trabalho não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "selestat:airbnb-1738314597725258100",
+      "base_id": "selestat",
+      "name": "Cocon cosy à Sélestat",
+      "source_url": "https://www.airbnb.fr/rooms/1738314597725258100",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "amenities": "Imóvel inteiro mobiliado no município de Sélestat, cozinha e banheiro privados. Um quarto separado, capacidade 4; estação a 800 m/11 min a pé segundo anunciante; mesa não informada. Consulta 23/09–22/10/2027 (29 noites), casal, display EUR 1492/mês após desconto; não é total integral da estadia. Sem decomposição de encargos; apenas contextual. Cancelamento gratuito antes de 24/08/2027 anunciado; condições integrais não verificadas.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade, estabilidade e dois postos de trabalho não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "selestat:airbnb-1215902949275937290",
+      "base_id": "selestat",
+      "name": "Appartement cosy au centre-ville avec garage",
+      "source_url": "https://www.airbnb.fr/rooms/1215902949275937290",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "amenities": "Imóvel inteiro mobiliado no município de Sélestat, cozinha e banheiro privados. Dois quartos, capacidade 6, 83 m², estação a 10 min a pé segundo anunciante; mesa não informada. Consulta 23/09–22/10/2027 (29 noites), casal, display EUR 2123/mês após desconto; não é total integral da estadia. Sem decomposição de encargos; apenas contextual. Cancelamento gratuito antes de 24/08/2027 anunciado; condições integrais não verificadas.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade, estabilidade e dois postos de trabalho não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "selestat:airbnb-33540602",
+      "base_id": "selestat",
+      "name": "Chez Esther",
+      "source_url": "https://www.airbnb.fr/rooms/33540602",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "amenities": "Imóvel inteiro mobiliado no município de Sélestat, cozinha e banheiro privados. Dois quartos, capacidade 4, estação a 5 min a pé segundo anunciante; mesa não informada. Consulta 23/09–22/10/2027 (29 noites), casal, display EUR 2618/mês após desconto; não é total integral da estadia. Sem decomposição de encargos; apenas contextual. Cancelamento gratuito antes de 24/08/2027 anunciado; condições integrais não verificadas.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade, estabilidade e dois postos de trabalho não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "selestat:airbnb-12443825",
+      "base_id": "selestat",
+      "name": "Gîte spacieux au coeur de l'Alsace",
+      "source_url": "https://www.airbnb.fr/rooms/12443825",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "amenities": "Imóvel inteiro mobiliado no município de Sélestat, cozinha e banheiro privados. Um quarto separado e mezanino com camas infantis, capacidade 6 (máximo 4 adultos), 120 m²; não classificar como dois quartos fechados; acesso à estação e mesa pendentes. Consulta 23/09–22/10/2027 (29 noites), casal, display EUR 1827.04/mês após desconto; não é total integral da estadia. Detalhamento aritmeticamente reconciliado, sem limpeza/serviço discriminados. Cancelamento gratuito antes de 24/08/2027 anunciado; condições integrais não verificadas.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade, estabilidade e dois postos de trabalho não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1827.04,
+          "source_url": "https://www.airbnb.fr/rooms/12443825?adults=2&check_in=2027-09-23&check_out=2027-10-22",
+          "components": {
+            "base": 2095,
+            "long_discount": -308.85,
+            "platform_discount": -55.37,
+            "tax": 96.26
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
     }
   ],
   "market_indicators": [
@@ -1992,7 +2166,7 @@
       "name": "Duplex centre ville",
       "source_url": "https://www.morningcroissant.fr/appartement/duplex-au-centre-ville-au-calme-42960",
       "checked_at": "2026-12-03",
-      "source_locator": "Détails — Logement entier, Meublé, Capacité, Superficie, Chambres, Cuisine; Loyer — hors charges, charges comprises, dépôt; Modalités — durée minimum et maximum; Description — prestations incluses/non incluses",
+      "source_locator": "Détails — Logement entier, Meublé, Capacité, Superficie, Chambres, Cuisine; Loyer — hors charges, charges comprises, dépôt; Modalités — durée minimum et maximum; Description — prestations incluses/non incluses; Rechecagem individual 14/12/2026: L17–37,38–129: EUR1200+50, caução 2400, limpeza 50, 1 mês a ilimitado; água incluída, energia/aquecimento/internet excluídos. Quarto separado; não qualificar para grupo remoto.",
       "snapshot_age": "1 month",
       "price_basis": "advertised_calendar_month_with_listed_charges",
       "currency": "EUR",
@@ -2016,7 +2190,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Water included; electricity, heating and internet excluded.",
+      "notes": "Water included; electricity, heating and internet excluded. Rechecagem individual 14/12/2026: L17–37,38–129: EUR1200+50, caução 2400, limpeza 50, 1 mês a ilimitado; água incluída, energia/aquecimento/internet excluídos. Quarto separado; não qualificar para grupo remoto.",
       "location": {
         "municipality": "Strasbourg",
         "country": "França",
@@ -2028,8 +2202,8 @@
         "heating": false,
         "internet": false
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-14",
       "evidence_issues": [],
       "seasonal_surcharges": []
     },
@@ -2234,7 +2408,7 @@
       "name": "Sweet Home DMC",
       "source_url": "https://www.morningcroissant.fr/appartement/sweet-home-2-pieces-mulhouse-41358",
       "checked_at": "2026-12-03",
-      "source_locator": "Détails — Logement entier, Meublé, Capacité, Superficie, Chambres, Cuisine; Loyer — hors charges, charges comprises, dépôt; Modalités — durée minimum et maximum; Description — prestations incluses/non incluses",
+      "source_locator": "Détails — Logement entier, Meublé, Capacité, Superficie, Chambres, Cuisine; Loyer — hors charges, charges comprises, dépôt; Modalités — durée minimum et maximum; Description — prestations incluses/non incluses; Rechecagem individual 14/12/2026: L35–62,63–150: EUR800+45, caução 840, 1–12 meses; água incluída, eletricidade/aquecimento/internet excluídos. Mesa anunciada; Wi-Fi como equipamento não significa serviço contratado. Ônibus a 5 min segundo anunciante.",
       "snapshot_age": "3 months",
       "price_basis": "advertised_calendar_month_with_listed_charges",
       "currency": "EUR",
@@ -2258,7 +2432,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Water included; electricity, gas, heating, internet excluded.",
+      "notes": "Water included; electricity, gas, heating, internet excluded. Rechecagem individual 14/12/2026: L35–62,63–150: EUR800+45, caução 840, 1–12 meses; água incluída, eletricidade/aquecimento/internet excluídos. Mesa anunciada; Wi-Fi como equipamento não significa serviço contratado. Ônibus a 5 min segundo anunciante.",
       "location": {
         "municipality": "Mulhouse",
         "country": "França",
@@ -2270,8 +2444,8 @@
         "heating": false,
         "internet": false
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-14",
       "evidence_issues": [],
       "seasonal_surcharges": []
     },
@@ -5136,7 +5310,7 @@
     {
       "platform": "morningcroissant",
       "checked_at": "2026-12-09",
-      "source_locator": "Descrição L35–48, ficha L49–97, preços e duração L98–140; equipamento L159–169.",
+      "source_locator": "Descrição L35–48, ficha L49–97, preços e duração L98–140; equipamento L159–169.; Rechecagem individual 14/12/2026: L35–48,49–140,159–169,307–309: EUR580+40, caução N/A, 1–10 meses, água incluída; energia/aquecimento excluídos, internet como equipamento sem inclusão confirmada. Estação a cerca de 20 min a pé segundo anunciante. Não qualificar no grupo central.",
       "price_basis": "advertised_calendar_month_with_listed_charges",
       "currency": "EUR",
       "private_entire_unit": true,
@@ -5158,8 +5332,8 @@
         "heating": false,
         "internet": null
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-14",
       "evidence_issues": [],
       "seasonal_surcharges": [],
       "base_id": "mulhouse",
@@ -5179,7 +5353,7 @@
         "country": "França",
         "basis": "Ficha Mulhouse 68100, Allée Nathan Katz."
       },
-      "notes": "Unidade inteira de dois dormitórios, quatro pessoas; cozinha e banheiro. Água incluída; energia, gás e aquecimento excluídos. Internet cabeada e Wi-Fi na lista de equipamentos, inclusão no preço não demonstrada. Caução N/A não equivale a zero. Não misturar com grupo de um dormitório. Taxas, disponibilidade e condições de trabalho remoto não confirmadas.",
+      "notes": "Unidade inteira de dois dormitórios, quatro pessoas; cozinha e banheiro. Água incluída; energia, gás e aquecimento excluídos. Internet cabeada e Wi-Fi na lista de equipamentos, inclusão no preço não demonstrada. Caução N/A não equivale a zero. Não misturar com grupo de um dormitório. Taxas, disponibilidade e condições de trabalho remoto não confirmadas. Rechecagem individual 14/12/2026: L35–48,49–140,159–169,307–309: EUR580+40, caução N/A, 1–10 meses, água incluída; energia/aquecimento excluídos, internet como equipamento sem inclusão confirmada. Estação a cerca de 20 min a pé segundo anunciante. Não qualificar no grupo central.",
       "price_source_caveat": "Política geral do locatário reconsultada em 12/12/2026: taxa de serviço da plataforma entre EUR 149 e um mês de aluguel, segundo https://www.morningcroissant.fr/page/frais-de-service. Montante individual, contrato, cobrança fracionária e eventual seguro não cotados; não somar automaticamente nem tratar como zero. Anúncio indica apartamento inteiro em prédio com três unidades, jardim compartilhado e possibilidade de colocation; confirmar locação exclusiva da unidade inteira."
     },
     {
@@ -5614,6 +5788,55 @@
         "monthly_by_duration": []
       },
       "price_source_caveat": "Tarifa-base da unidade anunciada, não cotação para 2 adultos/datas; taxa de serviço MorningCroissant não quantificada para a unidade."
+    },
+    {
+      "base_id": "metz",
+      "platform": "morningcroissant",
+      "listing_id": "47248",
+      "name": "2 salles de bains wc terrasse",
+      "source_url": "https://www.morningcroissant.fr/appartement/2-salles-de-bains-wc-terrasse-47248",
+      "checked_at": "2026-12-14",
+      "source_locator": "L26–45 descrição, município, serviços; L46–98 unidade/capacidade; L99–145 preço e duração.",
+      "snapshot_age": "Página individual consultada em 14/12/2026, índice com captura de duas semanas; sem confirmação do proprietário.",
+      "price_basis": "advertised_calendar_month_with_listed_charges",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 8,
+      "size_m2": 82,
+      "bedrooms": 2,
+      "min_stay_months": 1,
+      "max_stay_months": 12,
+      "rent_monthly": 3000,
+      "charges_monthly": 0,
+      "advertised_monthly": 3000,
+      "refundable_deposit": 1000,
+      "cleaning_fee": 90,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Unidade inteira de dois quartos em Metz Sablon, capacidade máxima oito; água, eletricidade, aquecimento e internet anunciados incluídos. Preço mensal da ficha, não cotação para casal/datas específicas. Colocation aceita: exigir uso exclusivo. Estação próxima segundo anunciante, tempo não informado. Não comparar com grupo de um quarto.",
+      "location": {
+        "municipality": "Metz",
+        "country": "França",
+        "basis": "Ficha individual L26–37: Metz 57000, Sablon."
+      },
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-14",
+      "evidence_issues": [],
+      "seasonal_surcharges": [],
+      "price_source_caveat": "Taxa de plataforma, seguro, cobrança fracionária, vigência e preço efetivo para casal não cotados."
     }
   ]
 }

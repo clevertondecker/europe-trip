@@ -218,7 +218,9 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
         evidence = deepcopy(evidence)
         evidence["candidates"]["by_base"]["selestat"] = [
             c for c in evidence["candidates"]["by_base"]["selestat"]
-            if c["id"] != "selestat:airbnb-1657968089986699402"]
+            if c["id"] not in {"selestat:airbnb-1657968089986699402",
+                               "selestat:airbnb-1268667569650106372",
+                               "selestat:airbnb-12443825"}]
         for base, expected, tax in (("colmar", "9882.35", "519.17"), ("selestat", "9810.26", "316.45"), ("strasbourg", "13072.17", "702.12")):
             with self.subTest(base=base):
                 rent, fees, utilities, deposit = _preliminary_housing(base, window, evidence, 6.3, 7.1)
@@ -357,7 +359,7 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
         window = housing_window(plan)
         refs = housing_finance_options(window, research, evidence, load_rec06())
         preliminary = [r for r in refs if r["kind"] == "preliminary_monthly"]
-        self.assertEqual(len(preliminary), 5)
+        self.assertEqual(len(preliminary), 7)
         self.assertEqual({r["base_id"] for r in preliminary}, {"colmar", "selestat", "strasbourg"})
         for r in preliminary:
             self.assertIsNotNone(r["amount"])

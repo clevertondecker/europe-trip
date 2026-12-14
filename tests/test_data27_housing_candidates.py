@@ -60,7 +60,17 @@ FIN13_IDS = {"metz:edgarez-vous", "metz:petit-clement", "colmar:alsalori",
 
 FIN14_IDS = {"selestat:airbnb-1657968089986699402", "saverne:airbnb-45723050",
              "haguenau:airbnb-14157486", "haguenau:repos-des-escargots",
-             "strasbourg:mc-47119"}
+             "strasbourg:mc-47119",
+             "selestat:airbnb-610026936564777207",
+             "selestat:airbnb-1268667569650106372",
+             "selestat:airbnb-1273273357442372705",
+             "selestat:airbnb-50483840",
+             "selestat:airbnb-1738314597725258100",
+             "selestat:airbnb-1215902949275937290",
+             "selestat:airbnb-33540602",
+             "selestat:airbnb-12443825"}
+FIN14_DATED_IDS = {"selestat:airbnb-1657968089986699402",
+                   "selestat:airbnb-1268667569650106372", "selestat:airbnb-12443825"}
 
 
 class HousingCandidateTests(unittest.TestCase):
@@ -147,10 +157,40 @@ class HousingCandidateTests(unittest.TestCase):
                       "1275259154972762974", "1262993070682601382", "1824906022157350162")
         self.assertFalse(any(pid in r["source_url"] for pid in peripheral for r in data["candidates"]))
         for item in data["candidates"]:
-            if item["id"] in FIN14_IDS - {row["id"]}:
+            if item["id"] in FIN14_IDS - FIN14_DATED_IDS:
                 self.assertFalse(item.get("planning_observations"))
                 self.assertIsNone(item["quote_total"])
         self.assertEqual(sum(r["id"] == "saverne:airbnb-45723050" for r in data["candidates"]), 1)
+        expected = {"selestat:airbnb-1268667569650106372": Decimal("1703.52"),
+                    "selestat:airbnb-12443825": Decimal("1827.04")}
+        for ident, amount in expected.items():
+            item = next(r for r in data["candidates"] if r["id"] == ident)
+            price, = item["planning_observations"]
+            self.assertEqual((item["base_id"], price["checkin"], price["checkout"],
+                              price["travelers"], price["currency"], price["unit"]),
+                             ("selestat", "2027-09-23", "2027-10-22", 2, "EUR", "displayed_monthly"))
+            self.assertEqual(sum(Decimal(str(v)) for v in price["components"].values()), amount)
+            self.assertEqual(Decimal(str(price["amount"])), amount)
+            self.assertIsNone(item["quote_total"])
+            self.assertIsNone(item["availability"])
+        self.assertFalse(any(pid in r["source_url"] for pid in
+                             ("1759648462235023114", "53225009") for r in data["candidates"]))
+
+    def test_fin14_monthly_rechecks_and_scope(self):
+        rows = {r["listing_id"]: r for r in load_housing_observations()["monthly_offers"]}
+        for ident, amount, internet in (("41358", 845, False), ("41511", 620, None),
+                                        ("42960", 1250, False), ("47248", 3000, True)):
+            with self.subTest(ident=ident):
+                row = rows[ident]
+                self.assertEqual(row["source_status"], "individual_rechecked")
+                self.assertEqual(row["source_rechecked_at"], "2026-12-14")
+                self.assertEqual(row["advertised_monthly"], amount)
+                self.assertIs(row["utilities"]["internet"], internet)
+                self.assertIsNone(row["available_on_dates"])
+                self.assertIsNone(row["mandatory_fees_complete"])
+        self.assertEqual(rows["47248"]["bedrooms"], 2)
+        self.assertEqual(rows["47248"]["refundable_deposit"], 1000)
+        self.assertEqual(rows["47248"]["cleaning_fee"], 90)
 
     def test_cannot_promote_candidates_to_confirmations(self):
         data = load_housing_observations()
