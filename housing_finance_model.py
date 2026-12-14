@@ -693,6 +693,39 @@ def planning_housing_reference(base,window,rows,evidence,*,eur_fx,chf_fx):
     return {"kind":"monthly","group":group,"groups":groups}
 
 
+def paid_month_housing_reference(base,window,rows,evidence,*,eur_fx,chf_fx):
+    """Conditional fallback for stays just short of a documented full month.
+
+    Pay one complete calendar month, leaving before its end; do not alter
+    the itinerary, prorate a monthly display, or qualify a shorter contract.
+    Exact/ordinary planning and dated partial observations take precedence
+    in the stay producer. Only individually checked monthly records with
+    known compatible terms may enter the existing like-for-like groups.
+    """
+    from rec08_economic_comparison_model import _add_months
+    start,end=map(date.fromisoformat,(window["checkin"],window["checkout"]))
+    paid_end=_add_months(start,1)
+    if (window.get("travelers")!=2 or (end-start).days!=window["nights"]
+            or not 28<=window["nights"]<=30 or not 0<(paid_end-end).days<=3):
+        return None
+    paid={**window,"checkout":paid_end.isoformat(),"nights":(paid_end-start).days}
+    records=evidence.get("monthly_offers",{}).get("records_by_base",{}).get(base,[])
+    # Keep the older direct alias out unless its original billing terms
+    # already qualify. No inference about a conflicting historic surcharge.
+    aliases={listing_key(r.get("source_url")) for r in rows
+             if r["kind"]=="historical_rec06"}
+    monthly=monthly_finance_rows(records,paid,set(aliases))
+    monthly=[r for r in monthly if r["unit"]=="month"]
+    groups=planning_housing_groups([base],paid,monthly,evidence)
+    if not groups:
+        return None
+    group=groups[0]
+    rank=lambda g:(len(g["utilities_included"]),g["bedrooms"],g["count"])
+    if sum(rank(g)==rank(group) for g in groups)>1:
+        return None
+    return {"kind":"monthly","group":group,"groups":groups,
+            "paid_month_window":paid}
+
 # Planning references, not supplier quotes. Documented ranges from the source
 # audit are kept here beside the existing FIN02 planning adapter.
 _SERVICE_URL="https://www.morningcroissant.fr/page/frais-de-service"
