@@ -1746,6 +1746,22 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   .st-key-ux147_quote_navigation > [data-testid="stLayoutWrapper"]{min-width:0;max-width:100%;}
 }
 
+/* Financial captions and documentary links also occur outside the
+   decision container (task introduction, comparison details and audit). */
+@media(prefers-color-scheme:light){
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stMain"] [data-testid="stCaptionContainer"],
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stMain"] [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+    color:#405966!important;opacity:1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stMain"] :is([data-testid="stMarkdownContainer"],[data-testid="stCaptionContainer"]) a:not([role="button"]){
+    color:#195C7A!important;opacity:1!important;text-decoration:underline;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stMain"] [data-testid="stLinkButton"] a{
+    color:#195C7A!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stMain"] [data-testid="stLinkButton"] a :is(p,span){color:inherit!important;}
+}
+
 /* The review metadata is operational text, not disabled controls. */
 @media(prefers-color-scheme:light){
   [data-testid="stAppViewContainer"]:has(.st-key-ux147_destinations_surface) [data-testid="stMain"] [data-testid="stCaptionContainer"],
