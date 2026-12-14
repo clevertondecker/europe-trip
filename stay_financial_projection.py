@@ -158,7 +158,7 @@ def _preliminary_housing(base, window, evidence, eur_fx, chf_fx):
     return rent, fees, _unknown("Contas adicionais e internet a confirmar."), None
 
 
-def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None):
+def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None,planning_context=None):
     if rows is None or evidence is None:
         from base_research_expanded_model import load_research
         from data26a_housing_evidence_model import project_housing_evidence
@@ -197,6 +197,8 @@ def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None):
         from housing_finance_model import planning_housing_reference
         planning=planning_housing_reference(plan["base_city"],window,rows,evidence,eur_fx=eur_fx,chf_fx=chf_fx)
         if planning is not None:
+            if planning_context is not None:
+                planning_context["selected"]=planning
             return _planning_housing_components(planning,window,eur_fx)
     # Do not choose the cheapest of different apartments or mix inclusive
     # and room-only scopes. The FIN02 producer already suppresses aliases.
@@ -204,6 +206,13 @@ def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None):
         preliminary = _preliminary_housing(plan["base_city"], window, evidence, eur_fx, chf_fx)
         if preliminary is not None:
             return preliminary
+        from housing_finance_model import paid_month_housing_reference
+        paid=paid_month_housing_reference(plan["base_city"],window,rows,evidence,
+                                          eur_fx=eur_fx,chf_fx=chf_fx)
+        if paid is not None:
+            if planning_context is not None:
+                planning_context["selected"]=paid
+            return _planning_housing_components(paid,window,eur_fx)
         context.extend(f'{row["name"]}: {row["currency"]} {row["amount"]}/mês exibido '
                        f'({row["checkin"]}–{row["checkout"]}; referência parcial, '
                        f'cobrança integral ou agrupamento compatível não demonstrado; {row["source_url"]})'
@@ -263,8 +272,14 @@ def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None):
 
 def _planning_housing_components(planning,window,eur_fx):
     from housing_finance_model import (planning_housing_band,_SERVICE_URL,_PAP_SERVICE_URL,_ENERGY_URL,_INSURANCE_URL)
-    period=[window["checkin"],window["checkout"]]
-    band=planning_housing_band(planning,window)
+    paid=planning.get("paid_month_window")
+    pricing_window=paid or window
+    period=[pricing_window["checkin"],pricing_window["checkout"]]
+    band=planning_housing_band(planning,pricing_window)
+    if paid:
+        band["reason"]+=(" Hipótese condicional: pagar um mês completo até "+paid["checkout"]+
+            ", embora a saída da viagem seja "+window["checkout"]+
+            ". Não altera roteiro, não comprova contrato mais curto; encargos provisionados para o mês pago.")
     p=band["scenarios"]["likely"]
     if planning["kind"]=="seasonal":
         r=planning["row"]
@@ -499,27 +514,49 @@ def researched_stay_estimate(plan,eur_fx,chf_fx,*,active=None,manual_components=
 
 
 def housing_planning_summary(base,window,rows,evidence,eur_fx,chf_fx):
-    from housing_finance_model import planning_housing_band, planning_housing_reference
+    from housing_finance_model import planning_housing_band, paid_month_housing_reference
     def _cents(v):
         return Decimal(str(v)).quantize(CENT,rounding=ROUND_HALF_UP)
-    rent,fees,utilities,deposit=_housing({"base_city":base},window,eur_fx,chf_fx,rows=rows,evidence=evidence)
+    planning_context={}
+    rent,fees,utilities,deposit=_housing({"base_city":base},window,eur_fx,chf_fx,rows=rows,
+                                         evidence=evidence,planning_context=planning_context)
     if rent["amount_brl"] is None:
         return None
     parts=[rent,fees,utilities]
     expense=sum((_cents(c["amount_brl"]) for c in parts if c["amount_brl"] is not None),Decimal(0))
     sources=list(dict.fromkeys(p["source_url"] for c in parts for p in c.get("provenance",[])))
     # Structured or uniquely compatible FIN02 rows need no synthetic range.
-    selected=(planning_housing_reference(base,window,rows,evidence,eur_fx=eur_fx,chf_fx=chf_fx)
-              if rent.get("source")=="FIN08 / FIN02" else None)
-    band=planning_housing_band(selected,window) if selected else None
+    selected=planning_context.get("selected")
+    paid=selected.get("paid_month_window") if selected else None
+    band=planning_housing_band(selected,paid or window) if selected else None
     fx=amount(eur_fx,strictly_positive=True)
     deposit_value=_cents(deposit["amount_brl"]) if deposit and deposit["amount_brl"] is not None else None
+    displayed=any(p.get("unit")=="displayed_monthly" for p in rent.get("provenance",[]))
+    alternative=None
+    if displayed:
+        # The alternative is a distinct contract hypothesis, not a range
+        # attached to the observed display or a new ledger decision.
+        fallback=paid_month_housing_reference(base,window,rows,evidence,eur_fx=eur_fx,chf_fx=chf_fx)
+        if fallback:
+            paid_window=fallback["paid_month_window"]
+            stress=planning_housing_band(fallback,paid_window)
+            upper=stress["scenarios"]["conservative"]["deposit_eur"]
+            alternative={"paid_checkout":paid_window["checkout"],
+                         "band_brl":{k:_cents(v["expense_eur"]*fx) for k,v in stress["scenarios"].items()},
+                         "conservative_deposit_brl":_cents(upper*fx) if upper is not None else None,
+                         "count":stress["count"],"adoptable":False,
+                         "sources":list(dict.fromkeys([s["source_url"] for s in fallback["group"]["samples"]]+stress["sources"])),
+                         "limitations":stress["reason"]+" Mês pago integral; disponibilidade e contrato não confirmados."}
+    scope=("provisioned" if band else
+           "documented" if all(p["coverage"] in ("complete","not_applicable") for p in parts) else "partial")
     return {"amount_eur":_cents(_cents(rent["amount_brl"])/fx),"amount_brl":_cents(rent["amount_brl"]),
             "expense_brl":expense,"deposit_brl":deposit_value,
+            "comparison_scope":scope,"paid_month_alternative":alternative,
             "band_brl":({k:_cents(v["expense_eur"]*fx) for k,v in band["scenarios"].items()} if band else None),
             "conservative_deposit_brl":(_cents(band["scenarios"]["conservative"]["deposit_eur"]*fx)
                 if band and band["scenarios"]["conservative"]["deposit_eur"] is not None else deposit_value),
-            "basis":("Planejamento · dispersão de aluguel insuficiente" if band and not band["rent_dispersion_supported"] else
+            "basis":("Planejamento · hipótese de mês completo pago" if paid else
+                     "Planejamento · dispersão de aluguel insuficiente" if band and not band["rent_dispersion_supported"] else
                      "Planejamento · amostra única + substituição documental" if band and band["count"]==1 else
                      "Planejamento · amostra limitada" if band else "Preço mensal parcial · não é total integral" if any(
                          p.get("unit")=="displayed_monthly" for p in rent.get("provenance",[])) else "Referência FIN02 compatível"),

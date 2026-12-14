@@ -122,7 +122,7 @@
       "base_id": "colmar",
       "id": "bas-schwendi",
       "source_url": "https://www.gitescolmar.com/fran%C3%A7ais/g%C3%AEte-bas-schwendi/",
-      "checked_at": "2026-12-12",
+      "checked_at": "2026-12-13",
       "months": [
         9,
         10,
@@ -130,18 +130,18 @@
       ],
       "weekly_eur": 600,
       "nightly_eur": 95,
-      "cleaning_eur": null,
+      "cleaning_eur": 0,
       "tax_person_night_eur": null,
       "heating_cold_night_eur": null,
       "other_eur": null,
       "deposit_eur": null,
-      "limitations": "33 m², quarto separado, cozinha, banheiro, Wi-Fi, lavadora. Terraço comum opcional. Ano, encargos e estadia longa a confirmar."
+      "limitations": "33 m², quarto separado, cozinha, banheiro, Wi-Fi, lavadora. Terraço comum opcional. Ano, encargos e estadia longa a confirmar. Reconferência tabela comum do operador (https://www.gitescolmar.com/fran%C3%A7ais/tarifs-et-disponibilit%C3%A9s/, linhas 38–59): limpeza final, internet e enxoval incluídos; não adicionar proxy de limpeza. Tributo, limites de consumo, caução, ano e permanência contínua continuam a confirmar."
     },
     {
       "base_id": "colmar",
       "id": "haut-schwendi",
       "source_url": "https://www.gitescolmar.com/fran%C3%A7ais/g%C3%AEte-haut-schwendi-1/",
-      "checked_at": "2026-12-12",
+      "checked_at": "2026-12-13",
       "months": [
         9,
         10,
@@ -149,12 +149,12 @@
       ],
       "weekly_eur": 600,
       "nightly_eur": 95,
-      "cleaning_eur": null,
+      "cleaning_eur": 0,
       "tax_person_night_eur": null,
       "heating_cold_night_eur": null,
       "other_eur": null,
       "deposit_eur": null,
-      "limitations": "38 m², quarto separado, cozinha, banheiro, Wi-Fi, lavadora. Unidade distinta, mesmo operador; ano, encargos e estadia longa a confirmar."
+      "limitations": "38 m², quarto separado, cozinha, banheiro, Wi-Fi, lavadora. Unidade distinta, mesmo operador; ano, encargos e estadia longa a confirmar. Reconferência tabela comum do operador (https://www.gitescolmar.com/fran%C3%A7ais/tarifs-et-disponibilit%C3%A9s/, linhas 38–59): limpeza final, internet e enxoval incluídos; não adicionar proxy de limpeza. Tributo, limites de consumo, caução, ano e permanência contínua continuam a confirmar."
     },
     {
       "base_id": "mulhouse",

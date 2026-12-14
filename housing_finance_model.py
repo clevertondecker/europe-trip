@@ -693,6 +693,49 @@ def planning_housing_reference(base,window,rows,evidence,*,eur_fx,chf_fx):
     return {"kind":"monthly","group":group,"groups":groups}
 
 
+def paid_month_housing_reference(base,window,rows,evidence,*,eur_fx,chf_fx):
+    """Conditional fallback for stays just short of a documented full month.
+
+    Pay one complete calendar month, leaving before its end; do not alter
+    the itinerary, prorate a monthly display, or qualify a shorter contract.
+    Exact/ordinary planning and dated partial observations take precedence
+    in the stay producer. Only individually checked monthly records with
+    known compatible terms may enter the existing like-for-like groups.
+    """
+    from rec08_economic_comparison_model import _add_months
+    start,end=map(date.fromisoformat,(window["checkin"],window["checkout"]))
+    paid_end=_add_months(start,1)
+    if (window.get("travelers")!=2 or (end-start).days!=window["nights"]
+            or not 28<=window["nights"]<=30 or not 0<(paid_end-end).days<=3):
+        return None
+    paid={**window,"checkout":paid_end.isoformat(),"nights":(paid_end-start).days}
+    records=evidence.get("monthly_offers",{}).get("records_by_base",{}).get(base,[])
+    records=[r for r in records if r.get("min_stay_months")==1
+             and r.get("min_stay_days") is None
+             and monthly_reference_terms(r,paid)["applicable"]]
+    if not records:
+        return None
+    # Reuse FIN02's historical alias and surcharge rules for the paid
+    # window. Do not turn the new window into an eligible adoption.
+    from rec06_base_research_model import load_rec06
+    filtered={"monthly_offers":{"records_by_base":{base:records}},
+              "quotes":{"by_base":{}},"candidates":{"by_base":{}}}
+    # Only this base's REC06 aliases can qualify; avoid rebuilding the
+    # expanded research and unrelated catalogue rows for the paid window.
+    rec06={"housing":[r for r in load_rec06()["housing"] if r["base_id"]==base]}
+    research={"cities":[{"id":base,"housing_offers":[]}]}
+    monthly=housing_finance_options(paid,research,filtered,rec06)
+    monthly=[r for r in monthly if r["unit"]=="month"]
+    groups=planning_housing_groups([base],paid,monthly,filtered)
+    if not groups:
+        return None
+    group=groups[0]
+    rank=lambda g:(len(g["utilities_included"]),g["bedrooms"],g["count"])
+    if sum(rank(g)==rank(group) for g in groups)>1:
+        return None
+    return {"kind":"monthly","group":group,"groups":groups,
+            "paid_month_window":paid}
+
 # Planning references, not supplier quotes. Documented ranges from the source
 # audit are kept here beside the existing FIN02 planning adapter.
 _SERVICE_URL="https://www.morningcroissant.fr/page/frais-de-service"
@@ -754,14 +797,18 @@ def planning_housing_band(planning,window):
         samples=g["samples"]; count=len(samples)
         center=D(g["central_eur"])
         ordered=[D(s["rent_eur"]) for s in samples]
-        # Interpolate quartiles, including two or three observations. These
-        # are descriptive sample anchors, not population confidence intervals.
+        # Descriptive quartiles for larger groups, not population
+        # confidence intervals.
         def quartile(q):
             pos=D(count-1)*D(q)
             lo=int(pos)
             hi=min(lo+1,count-1)
             return ordered[lo]+(ordered[hi]-ordered[lo])*(pos-lo)
-        rent=[min(quartile("0.25"),center),center,max(quartile("0.75"),center)]
+        # Small documentary samples cannot establish stable quartiles.
+        # Retain the observed bounds rather than narrowing the range by
+        # interpolation. The central amount and its provenance stay intact.
+        rent=([ordered[0],center,ordered[-1]] if count<5 else
+              [min(quartile("0.25"),center),center,max(quartile("0.75"),center)])
         known=[D(s["cleaning_eur"]) for s in samples if s["cleaning_eur"] is not None]
         # Existing PAP and MorningCroissant observations EUR45–150;
         # when incomplete, use them as explicitly cross-property proxies.
@@ -801,10 +848,13 @@ def planning_housing_band(planning,window):
     replacement=None
     if alternatives:
         upper=sorted(a["expense_eur"] for a in alternatives)
-        # Interior upper quartile, not the highest listing as a market price.
+        # A handful of alternatives cannot support an upper-quartile
+        # estimate of substitution risk. Keep the observed highest cost
+        # in small samples; this is a stress case, not a market percentile.
         pos=D(len(upper)-1)*D("0.75")
         lo=int(pos)
-        stress=cents(upper[lo]+(upper[min(lo+1,len(upper)-1)]-upper[lo])*(pos-lo))
+        stress=(cents(upper[-1]) if len(upper)<5 else
+                cents(upper[lo]+(upper[min(lo+1,len(upper)-1)]-upper[lo])*(pos-lo)))
         replacement={"expense_eur":stress,"count":len(alternatives),
                      "sources":[a["source_url"] for a in alternatives]}
         if stress>values["conservative"]["expense_eur"]:
@@ -818,6 +868,8 @@ def planning_housing_band(planning,window):
         current=values["conservative"]["deposit_eur"]
         if known_deposits:
             values["conservative"]["deposit_eur"]=max(known_deposits+([current] if current is not None else []))
+    if count<5:
+        note+=" Amostra pequena: limites observados, sem inferência de percentis de mercado."
     supported=(count>=2 and rent[0]!=rent[2]) or (replacement is not None and replacement["expense_eur"]>values["likely"]["expense_eur"])
     if not supported:
         note+=" Amostra sem dispersão de aluguel verificável; o extremo superior cobre apenas encargos, não indisponibilidade do imóvel."

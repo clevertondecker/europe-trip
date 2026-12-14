@@ -322,7 +322,7 @@ def render_rent_transport_tradeoff(projection,names):
                "Moradia provável (aluguel e encargos previstos), sem equivalência de imóveis nem custos confirmados. Tarifas de ida e volta históricas, "
                "sem confirmação de 2027. Não altera a simulação ou o roteiro.")
     st.dataframe([{"Base":city_names[base],"Aluguel de referência":money(r["rent"]["amount_brl"]) if r["rent"] else "A pesquisar",
-                   "Moradia provável":money(r["rent"].get("expense_brl")) if r["rent"] else "A pesquisar",
+                   "Moradia de referência":money(r["rent"].get("expense_brl")) if r["rent"] else "A pesquisar",
                    "Econômica":money((r["rent"].get("band_brl") or {}).get("economy")) if r["rent"] else "A pesquisar",
                    "Conservadora":money((r["rent"].get("band_brl") or {}).get("conservative")) if r["rent"] else "A pesquisar",
                    "Caução conservadora":money(r["rent"].get("conservative_deposit_brl")) if r["rent"] else "A pesquisar",
@@ -332,6 +332,12 @@ def render_rent_transport_tradeoff(projection,names):
                    "Destinos pendentes":", ".join(names.get(d,d) for d in r["pending_destinations"]) or "Nenhum",
                    "Fontes":"; ".join(r["rent"]["sources"]) if r["rent"] else ""}
                   for base,r in report["cities"].items()],hide_index=True,width="stretch")
+    for base,r in report["cities"].items():
+        alternative=(r["rent"] or {}).get("paid_month_alternative")
+        if alternative:
+            st.caption(f'{city_names[base]}: alternativa condicional de mês completo pago até '
+                       f'{alternative["paid_checkout"]} · moradia {interval((alternative["band_brl"]["economy"], alternative["band_brl"]["conservative"]))}. '
+                       "Não substitui a referência parcial nem altera o roteiro.")
     for pair in report["pairs"]:
         a,b=pair["base_ids"]
         with st.container(border=True):
@@ -342,6 +348,9 @@ def render_rent_transport_tradeoff(projection,names):
                            f'Diferença: {money(pair["break_even_extra_transport_brl"])}. '
                            "Esse é o limite teórico de gasto extra em transporte antes de anular a diferença de moradia, "
                            "não economia líquida.")
+            elif pair.get("housing_comparison_issue")=="incompatible_coverage":
+                st.caption("Cobertura de moradia incompatível ou incompleta; ponto de equilíbrio indisponível. "
+                           "As referências individuais permanecem visíveis.")
             elif pair["rent_difference_brl"] is not None:
                 st.caption("Referências de moradia com mesmo valor; não significa equivalência de conforto.")
             else:

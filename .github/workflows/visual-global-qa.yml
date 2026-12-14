@@ -3,6 +3,10 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'housing_finance_model.py'
+      - 'stay_financial_projection.py'
+      - 'data/housing_quote_observations_2027.json'
+      - 'data/housing_seasonal_tariffs_2027.json'
       - 'tools/visual_qa/global_qa/**'
       - 'tests/test_qa02a_global.py'
       - 'tests/test_fin07a_consumer_projection.py'

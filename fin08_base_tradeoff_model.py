@@ -34,7 +34,13 @@ def compare_rent_transport(projection,rows,evidence,*,eur_fx,chf_fx):
     for p in fares["pairs"]:
         a,b=p["base_ids"]
         ar,br=cities[a]["rent"],cities[b]["rent"]
-        comparable_rent=(ar is not None and br is not None)
+        # A monthly display without quantified extras is not comparable to
+        # a provisioned stay. Require affirmative coverage from the producer.
+        comparable_rent=(ar is not None and br is not None
+                         and all(r.get("comparison_scope") in ("provisioned", "documented")
+                                 for r in (ar,br)))
+        comparison_issue=(None if comparable_rent else
+                          "missing_reference" if ar is None or br is None else "incompatible_coverage")
         rent_gap=_cents(ar["amount_brl"]-br["amount_brl"]) if comparable_rent else None
         gap=(_cents(ar["expense_brl"]-br["expense_brl"])
              if comparable_rent and "expense_brl" in ar and "expense_brl" in br else rent_gap)
@@ -60,6 +66,7 @@ def compare_rent_transport(projection,rows,evidence,*,eur_fx,chf_fx):
                       "partial_stress_range_brl":partial_range,
                       "housing_order_can_reverse":housing_range is not None and housing_range[0]<=0<=housing_range[1],
                       "all_destinations_paired":not p["omitted_destination_ids"] and bool(p["destination_ids"]),
+                      "housing_comparison_issue":comparison_issue,
                       "rent_scope_equivalent":False,"net_savings_brl":None,"winner":None})
     return {"cities":cities,"pairs":pairs,"destination_ids":list(window["destination_ids"]),
             "nights":window["nights"],"eur_fx":float(fx),"valid_for_2027":False,

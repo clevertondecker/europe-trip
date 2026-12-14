@@ -1,0 +1,97 @@
+name: FIN13 housing range replay
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'housing_finance_model.py'
+      - 'stay_financial_projection.py'
+      - 'fin08_base_tradeoff_model.py'
+      - 'rec08_economic_comparison_ui.py'
+      - 'financial_dashboard_model.py'
+      - 'data/housing_quote_observations_2027.json'
+      - 'data/housing_seasonal_tariffs_2027.json'
+      - 'tests/test_fin13_housing_range.py'
+      - '.github/workflows/fin13-housing-replay.yml'
+permissions:
+  contents: read
+concurrency:
+  group: fin13-housing-replay-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Same public fixture on baseline and candidate
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          candidate="$PWD"
+          baseline="$RUNNER_TEMP/fin13-base"
+          out="$RUNNER_TEMP/fin13-replay"
+          mkdir -p "$out"
+          git worktree add --detach "$baseline" "$BASE_SHA"
+          cp "$candidate/tests/test_fin13_housing_range.py" "$baseline/tests/test_fin13_housing_range.py"
+          printf 'base=%s\nhead=%s\n' "$BASE_SHA" "$(git rev-parse HEAD)" > "$out/provenance.txt"
+          for phase in before after; do
+            checkout="$candidate"
+            if [[ "$phase" == before ]]; then checkout="$baseline"; fi
+            status=0
+            (cd "$checkout"; python -u -m unittest tests.test_fin13_housing_range.Fin13HousingRangeTests.test_finalists_duration_matrix -v) > "$out/$phase.log" 2> "$out/$phase.test.log" || status=$?
+            cat "$out/$phase.test.log"
+            cat "$out/$phase.log"
+            test "$status" = 0
+            (cd "$checkout"; python -u -m unittest tests.test_fin13_housing_range.Fin13HousingRangeTests.test_benchmark_public_short_stay -v) > "$out/$phase.benchmark.log"
+            cat "$out/$phase.benchmark.log"
+          done
+          python - "$out" <<'PY'
+          import json
+          import sys
+          from decimal import Decimal
+          from pathlib import Path
+          out = Path(sys.argv[1])
+          def read(phase):
+              rows = [json.loads(line.split("FIN13_RANGE_REPLAY ", 1)[1])
+                      for line in (out / (phase + ".log")).read_text().splitlines()
+                      if line.startswith("FIN13_RANGE_REPLAY ")]
+              keyed = {(r["base"], r["days"]): r for r in rows}
+              assert len(rows) == len(keyed) == 25, (phase, len(rows), len(keyed))
+              return keyed
+          before, after = read("before"), read("after")
+          assert before.keys() == after.keys()
+          changes = []
+          housing = {"rent", "housing_fees", "utilities", "covered_fees"}
+          def total(ledger):
+              return sum((Decimal(v) for v in ledger.values() if v is not None), Decimal(0))
+          for key in sorted(before):
+              a, b = before[key], after[key]
+              assert a["window"] == b["window"], key
+              outside = (a["ledger"].keys() | b["ledger"].keys()) - housing
+              assert all(a["ledger"].get(k) == b["ledger"].get(k) for k in outside), (key, outside)
+              change = {"base": key[0], "days": key[1],
+                        "before_housing": a["housing"], "after_housing": b["housing"],
+                        "before_total": str(total(a["ledger"])), "after_total": str(total(b["ledger"])),
+                        "delta_total": str(total(b["ledger"]) - total(a["ledger"])),
+                        "before_recommended": a["recommended_brl"], "after_recommended": b["recommended_brl"],
+                        "before_cash": a["cash_with_known_deposit_brl"], "after_cash": b["cash_with_known_deposit_brl"],
+                        "before_groups": a["groups"], "after_groups": b["groups"]}
+              changes.append(change)
+              print("FIN13_DELTA", json.dumps(change, ensure_ascii=False, sort_keys=True))
+          (out / "comparison.json").write_text(json.dumps(changes, ensure_ascii=False, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fin13-housing-replay
+          path: ${{ runner.temp }}/fin13-replay
