@@ -11,7 +11,7 @@ class MissingGuideDestinationsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.base = build_destination_discovery()
-        cls.discovery = append_trip01_candidates(cls.base)
+        cls.discovery = append_trip01_candidates(cls.base, include_regional=False)
 
     def test_obernai_and_lucerne_searchable(self):
         for name, key in (("Obernai", "obernai"), ("Lucerna", "lucerne")):
