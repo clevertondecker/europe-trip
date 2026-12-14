@@ -68,7 +68,11 @@ FIN14_IDS = {"selestat:airbnb-1657968089986699402", "saverne:airbnb-45723050",
              "selestat:airbnb-1738314597725258100",
              "selestat:airbnb-1215902949275937290",
              "selestat:airbnb-33540602",
-             "selestat:airbnb-12443825"}
+             "selestat:airbnb-12443825",
+             "strasbourg:waldner-freundstein",
+             "strasbourg:au-pied-du-dome",
+             "mulhouse:innov-home-1846",
+             "mulhouse:innov-home-3814"}
 FIN14_DATED_IDS = {"selestat:airbnb-1657968089986699402",
                    "selestat:airbnb-1268667569650106372", "selestat:airbnb-12443825"}
 
@@ -175,6 +179,23 @@ class HousingCandidateTests(unittest.TestCase):
             self.assertIsNone(item["availability"])
         self.assertFalse(any(pid in r["source_url"] for pid in
                              ("1759648462235023114", "53225009") for r in data["candidates"]))
+
+    def test_fin14_local_operator_candidates_remain_documentary(self):
+        data = load_housing_observations()
+        candidates = {r["id"]: r for r in data["candidates"]}
+        for ident, base in (("strasbourg:waldner-freundstein", "strasbourg"),
+                            ("strasbourg:au-pied-du-dome", "strasbourg"),
+                            ("mulhouse:innov-home-1846", "mulhouse"),
+                            ("mulhouse:innov-home-3814", "mulhouse")):
+            with self.subTest(ident=ident):
+                row = candidates[ident]
+                self.assertEqual(row["base_id"], base)
+                self.assertIsNone(row["quote_total"])
+                self.assertIsNone(row["availability"])
+                self.assertIsNone(row["deposit"])
+                self.assertFalse(row.get("planning_observations"))
+        self.assertFalse(any(r["listing_id"] in ("46007", "41676", "25726")
+                             for r in data["monthly_offers"]))
 
     def test_fin14_monthly_rechecks_and_scope(self):
         rows = {r["listing_id"]: r for r in load_housing_observations()["monthly_offers"]}

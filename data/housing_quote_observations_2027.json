@@ -1462,6 +1462,70 @@
           "workspace": "unknown"
         }
       ]
+    },
+    {
+      "id": "strasbourg:waldner-freundstein",
+      "base_id": "strasbourg",
+      "name": "Gîte Cathédrale Waldner de Freundstein",
+      "source_url": "https://www.explore-grandest.com/offres/hebergements/locations-vacances/gite-cathedrale-waldner-de-freundstein-strasbourg/",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "amenities": "Apartamento privativo de 40 m², um quarto para casal, cozinha fechada e banheiro. Explore Grand Est: EUR52/noite para 28–31 dias em baixa temporada, oferta com vigência anunciada até 31/12/2027; limpeza EUR83, tributo EUR1,86 por adulto/noite, roupa opcional EUR36. Outra ficha anuncia EUR53/noite a partir de 30 noites; Clévacances anuncia EUR1615/mês explicitamente 2026; seção do proprietário na ficha regional traz valores antigos conflitantes. Não assumir calendário de baixa temporada, preço de 32+ noites ou total 2027. Gare 1,5–1,7 km nas fichas; tram C e comércio próximo.",
+      "advertised_internet": "Wi-Fi e um espaço para laptop anunciados, dois postos e velocidade não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "strasbourg:au-pied-du-dome",
+      "base_id": "strasbourg",
+      "name": "Au Pied du Dôme — 2 pièces",
+      "source_url": "https://www.visitstrasbourg.fr/fiche-sit/F223009054_meuble-au-pied-du-dome-2-pieces-strasbourg/",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "amenities": "Ficha turística individual: um quarto, capacidade quatro, cozinha, banheiro com banheira, lavadora e roupa incluída; EUR450/semana e EUR95/noite em ambas as temporadas da ficha, mínimo duas noites, gare 1 km. Sem ano de vigência, máximo de permanência, encargos integrais ou preço específico para 29–49 noites.",
+      "advertised_internet": "Wi-Fi anunciado, dois postos e velocidade não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "mulhouse:innov-home-1846",
+      "base_id": "mulhouse",
+      "name": "Innov-Home 1846 — T3",
+      "source_url": "https://ppd.innov-home.fr/location--meuble-mulhouse-1846",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro mobiliado, dois quartos, cozinha, banheiro, capacidade 4, dois escritórios e limpeza incluída segundo descrição. Vitrine de Mulhouse desde EUR270/semana, sem preço individual para casal ou datas; desconto por duração não quantificado. Plataforma anuncia semana domingo–sexta, fim de semana incluído para duas semanas consecutivas; continuidade até checkout, elegibilidade do casal e encargos a confirmar. Ônibus a 100 m e supermercado próximo segundo anunciante; tempo até gare divulgado apenas de carro.",
+      "advertised_internet": "Wi-Fi e mesa/cadeira em cada quarto anunciados; velocidade e ergonomia não verificadas.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "mulhouse:innov-home-3814",
+      "base_id": "mulhouse",
+      "name": "Innov-Home 3814 — apartamento 2 quartos",
+      "source_url": "https://ppd.innov-home.fr/location--meuble-mulhouse-3814",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro de dois quartos, capacidade 2, cozinha equipada e banheiro, lavadora; tram Norfeld anunciado em frente. Vitrine desde EUR350/semana, formulário individual sem total; condições semanais domingo–sexta com fim de semana para semanas consecutivas, permanência integral e modalidade contratual para casal pendentes.",
+      "advertised_internet": "Fibra e Wi-Fi anunciados; dois postos e velocidade não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [
