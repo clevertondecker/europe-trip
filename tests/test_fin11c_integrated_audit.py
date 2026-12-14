@@ -202,6 +202,23 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
         window = housing_window(plan)
         self.assertEqual(window["nights"], 29)
         self.assertEqual((window["checkin"], window["checkout"]), ("2027-09-23", "2027-10-22"))
+        # FIN14: two native currencies are distinct price scopes, not a comparable sample.
+        self.assertIsNone(_preliminary_housing("selestat", window, evidence, **FX))
+        eur_only = deepcopy(evidence)
+        eur_only["candidates"]["by_base"]["selestat"] = [
+            c for c in eur_only["candidates"]["by_base"]["selestat"]
+            if c["id"] == "selestat:airbnb-1657968089986699402"]
+        rent, fees, utilities, deposit = _preliminary_housing("selestat", window, eur_only, **FX)
+        self.assertEqual(D(str(rent["amount_brl"])), D("8956.52"))
+        self.assertEqual(D(str(fees["amount_brl"])), D("491.09"))
+        self.assertEqual(rent["coverage"], "partial")
+        self.assertIsNone(utilities["amount_brl"])
+        self.assertIsNone(deposit)
+        # Retain the original BRL regression on its own evidence scope.
+        evidence = deepcopy(evidence)
+        evidence["candidates"]["by_base"]["selestat"] = [
+            c for c in evidence["candidates"]["by_base"]["selestat"]
+            if c["id"] != "selestat:airbnb-1657968089986699402"]
         for base, expected, tax in (("colmar", "9882.35", "519.17"), ("selestat", "9810.26", "316.45"), ("strasbourg", "13072.17", "702.12")):
             with self.subTest(base=base):
                 rent, fees, utilities, deposit = _preliminary_housing(base, window, evidence, 6.3, 7.1)
@@ -340,7 +357,7 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
         window = housing_window(plan)
         refs = housing_finance_options(window, research, evidence, load_rec06())
         preliminary = [r for r in refs if r["kind"] == "preliminary_monthly"]
-        self.assertEqual(len(preliminary), 4)
+        self.assertEqual(len(preliminary), 5)
         self.assertEqual({r["base_id"] for r in preliminary}, {"colmar", "selestat", "strasbourg"})
         for r in preliminary:
             self.assertIsNotNone(r["amount"])

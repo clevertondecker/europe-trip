@@ -58,7 +58,9 @@ FIN13_IDS = {"metz:edgarez-vous", "metz:petit-clement", "colmar:alsalori",
              "strasbourg:mc-33933"}
 
 
-FIN14_IDS = {"selestat:airbnb-1657968089986699402"}
+FIN14_IDS = {"selestat:airbnb-1657968089986699402", "saverne:airbnb-45723050",
+             "haguenau:airbnb-14157486", "haguenau:repos-des-escargots",
+             "strasbourg:mc-47119"}
 
 
 class HousingCandidateTests(unittest.TestCase):
@@ -115,7 +117,7 @@ class HousingCandidateTests(unittest.TestCase):
         self.assertEqual(len(result["by_base"]["selestat"]), 4 + sum(
             c["base_id"] == "selestat" for c in fin08 + fin11b + fin13 + fin14))
         self.assertEqual(len(result["by_base"]["saverne"]), 5 + sum(
-            c["base_id"] == "saverne" for c in fin08))
+            c["base_id"] == "saverne" for c in fin08 + fin14))
         self.assertTrue(all(c["status"] == "preliminary" for c in new))
         self.assertEqual(result["complete_quotes_from_candidates"], 0)
         self.assertEqual(project_housing_observations(data)["documented"], len(data["quotes"]))
@@ -131,7 +133,7 @@ class HousingCandidateTests(unittest.TestCase):
     def test_fin14_dated_price_is_reconciled_and_not_external_municipality(self):
         from decimal import Decimal
         data = load_housing_observations()
-        row = next(r for r in data["candidates"] if r["id"] in FIN14_IDS)
+        row = next(r for r in data["candidates"] if r["id"] == "selestat:airbnb-1657968089986699402")
         self.assertEqual(row["base_id"], "selestat")
         obs, = row["planning_observations"]
         self.assertEqual((obs["checkin"], obs["checkout"], obs["travelers"], obs["currency"]),
@@ -139,8 +141,16 @@ class HousingCandidateTests(unittest.TestCase):
         self.assertEqual(sum(Decimal(str(v)) for v in obs["components"].values()), Decimal("1499.62"))
         self.assertEqual(obs["unit"], "displayed_monthly")
         self.assertIsNone(row["quote_total"])
-        self.assertFalse(any("50968714" in r["source_url"] or "1547159966296327884" in r["source_url"]
-                             for r in data["candidates"]))
+        peripheral = ("48866429", "1239499295629986362", "1631203201792857044",
+                      "48048927", "50968714", "1547159966296327884",
+                      "1210969757859236319", "41470180", "1735604679102838201",
+                      "1275259154972762974", "1262993070682601382", "1824906022157350162")
+        self.assertFalse(any(pid in r["source_url"] for pid in peripheral for r in data["candidates"]))
+        for item in data["candidates"]:
+            if item["id"] in FIN14_IDS - {row["id"]}:
+                self.assertFalse(item.get("planning_observations"))
+                self.assertIsNone(item["quote_total"])
+        self.assertEqual(sum(r["id"] == "saverne:airbnb-45723050" for r in data["candidates"]), 1)
 
     def test_cannot_promote_candidates_to_confirmations(self):
         data = load_housing_observations()

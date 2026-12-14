@@ -1224,6 +1224,70 @@
           "workspace": "unknown"
         }
       ]
+    },
+    {
+      "id": "saverne:airbnb-45723050",
+      "base_id": "saverne",
+      "name": "CasaSavernoise — variantes no mesmo anúncio",
+      "source_url": "https://www.airbnb.fr/rooms/45723050",
+      "checked_at": "2026-12-13",
+      "status": "preliminary",
+      "amenities": "Consulta 23/09–11/11/2027, casal: displays mensais EUR 1092 e EUR 1152 em variantes 43587109/45723050 do mesmo anúncio. Um quarto, cozinha e banheiro privados anunciados. Identidade da unidade, encargos e acesso à gare pendentes; não contar variantes como amostras independentes.",
+      "advertised_internet": "Wi-Fi anunciado; ergonomia e velocidade pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "haguenau:airbnb-14157486",
+      "base_id": "haguenau",
+      "name": "Appartement avec espace de travail",
+      "source_url": "https://www.airbnb.fr/rooms/14157486",
+      "checked_at": "2026-12-13",
+      "status": "preliminary",
+      "amenities": "Consulta 23/09–11/11/2027, casal: display mensal EUR 1228; quarto separado, cozinha, banheiro e espaço de trabalho anunciados. Sem decomposição, total integral ou acesso à gare verificado.",
+      "advertised_internet": "Wi-Fi anunciado, não verificado.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "haguenau:repos-des-escargots",
+      "base_id": "haguenau",
+      "name": "Le repos des escargots",
+      "source_url": "https://www.visithaguenau.alsace/fr/gites-et-meubles-de-tourisme/le-repos-des-escargots/216010001",
+      "checked_at": "2026-12-13",
+      "status": "preliminary",
+      "amenities": "Ficha turística: 48 m², um quarto, capacidade 1–6, cozinha, banheiro, limpeza e roupa incluídas; EUR 465–950/semana conforme temporada, sem datas de vigência ou tarifa integral da janela. Gare a 1,8 km na ficha.",
+      "advertised_internet": "Wi-Fi anunciado; não verificado.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "strasbourg:mc-47119",
+      "base_id": "strasbourg",
+      "name": "Beau 2 pièces — Neudorf",
+      "source_url": "https://www.morningcroissant.fr/appartement/strasbourg-neudorf-beau-2-pieces-47119",
+      "checked_at": "2026-12-13",
+      "status": "preliminary",
+      "amenities": "49 m², casal, quarto separado, EUR 1150/mês (1034+116). Descrição prefere 3–10 meses, tabela 1 mês a ilimitado; água fria contraditória entre descrição e tabela. Tram a 2 min segundo anúncio. Não qualificar duração ou encargos.",
+      "advertised_internet": "Fibra anunciada; inclusão contraditória/pendente.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [
