@@ -1816,38 +1816,37 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 .ux147-agenda-day{font-size:.875rem;font-variant-numeric:tabular-nums;}
 .ux148-agenda-day--flexible strong,.ux148-agenda-day--pending strong{font-weight:500!important;}
 .ux147-agenda-name{font-size:1rem;}
-[class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"]{
-  display:grid!important;grid-template-columns:minmax(0,1fr) 7rem 6.5rem;
-  gap:.4rem!important;align-items:start!important;width:100%;
-}
-[class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"] > *{
-  min-width:0!important;width:100%!important;max-width:100%!important;align-self:start!important;
+/* Keep the name and controls as two native vertical siblings.
+   Desktop arranges these siblings side by side; narrow layouts keep the
+   native vertical flow, so wrapped text participates in normal sizing. */
+[class*="st-key-flow_review_actions_"][data-testid="stVerticalBlock"]{
+  gap:.4rem!important;
 }
 [class*="st-key-flow_review_actions_"] [class*="st-key-flow_review_name_"]{
   min-width:0;max-width:100%;
 }
-[class*="st-key-flow_review_actions_"] :is([data-testid="stButton"],[data-testid="stPopover"]) > button{
+[class*="st-key-ux148_agenda_controls_"][data-testid="stHorizontalBlock"]{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.4rem!important;width:100%;align-items:start!important;
+}
+[class*="st-key-ux148_agenda_controls_"][data-testid="stHorizontalBlock"] > *{
+  min-width:0!important;width:100%!important;max-width:100%!important;
+}
+[class*="st-key-ux148_agenda_controls_"] :is([data-testid="stButton"],[data-testid="stPopover"]) button{
   min-height:40px;width:100%;font-size:.875rem;
 }
+@container ux148-agenda (min-width:601px){
+  [class*="st-key-flow_review_actions_"][data-testid="stVerticalBlock"]{
+    display:grid!important;grid-template-columns:minmax(0,1fr) 13.9rem;
+    gap:.4rem!important;align-items:start!important;
+  }
+  [class*="st-key-flow_review_actions_"][data-testid="stVerticalBlock"] > *{
+    min-width:0!important;width:100%!important;max-width:100%!important;
+  }
+}
 @container ux148-agenda (max-width:600px){
-  [class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"]{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-rows:minmax(24px,max-content) minmax(44px,max-content);
-  }
-  /* Flatten only the read-only name wrappers: the grid row is sized by
-     the actual Markdown element, rather than the native horizontal
-     layout wrapper's cached height. Interactive widgets stay native. */
-  [class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"] > [data-testid="stLayoutWrapper"]:has([class*="st-key-flow_review_name_"]),
-  [class*="st-key-flow_review_actions_"] [class*="st-key-flow_review_name_"],
-  [class*="st-key-flow_review_actions_"] [class*="st-key-flow_review_name_"] > [data-testid="stLayoutWrapper"]{
-    display:contents!important;
-  }
-  [class*="st-key-flow_review_name_"] [data-testid="stElementContainer"]:has(.ux147-agenda-name){
-    grid-column:1/-1;height:auto!important;min-height:max-content!important;
-    width:100%!important;align-self:stretch!important;
-  }
   .ux147-agenda-name,.ux147-agenda-day{min-height:24px;}
-  [class*="st-key-flow_review_actions_"] :is([data-testid="stButton"],[data-testid="stPopover"]) button{
+  [class*="st-key-ux148_agenda_controls_"] :is([data-testid="stButton"],[data-testid="stPopover"]) button{
     min-height:44px!important;padding-inline:.25rem;
   }
 }
