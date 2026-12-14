@@ -32,12 +32,14 @@ def supplemental_attractions():
     return [{
         "id": a["id"], "name": a["name"], "destination_id": d["id"],
         "summary": a.get("summary") or "Atração documentada; condições e duração a confirmar.",
-        "source_urls": [a["source_url"]],
+        "source_urls": deepcopy(a.get("source_urls", [a["source_url"]])),
         "checked_at": a.get("checked_at"),
         "ticket": deepcopy(a.get("ticket", {"status": "unknown", "amount": None, "currency": None,
                    "per": None, "validity": None, "notes": "Tarifa não pesquisada"})),
-        "visit_minutes": None,
-        "visit_minutes_status": "unknown",
+        "visit_minutes": a.get("visit_minutes"),
+        "visit_minutes_status": a.get("visit_minutes_status", "unknown"),
+        **{key: deepcopy(a[key]) for key in ("visit_minutes_reason", "opening_hours", "seasonality",
+                  "reservation_required", "seasonal_ticket_reference") if key in a},
     } for d in _entries() for a in d["attractions"]]
 
 
