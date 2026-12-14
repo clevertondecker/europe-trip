@@ -333,15 +333,16 @@ def _workspace_cards(plan,catalog,view):
                 names={a["id"]:a["name"] for a in choice["attractions"]}
                 with st.container(gap="xxsmall",key="flow_review_line_"+key):
                     day,content=st.columns([1,5],gap="small",vertical_alignment="top")
-                    day.markdown('<div class="ux147-agenda-day"><strong>'+escape(entry["day"])+'</strong></div>',unsafe_allow_html=True)
+                    day_state=" ux148-agenda-day--flexible" if entry["day"]=="Flexível" else " ux148-agenda-day--pending" if entry["day"]=="A organizar" else ""
+                    day.markdown('<div class="ux147-agenda-day'+day_state+'"><strong>'+escape(entry["day"])+'</strong></div>',unsafe_allow_html=True)
                     with content:
                         with st.container(horizontal=True,gap="xxsmall",vertical_alignment="center",key="flow_review_actions_"+key):
-                            with st.container(width="content",key="flow_review_name_"+key):
+                            with st.container(width="stretch",key="flow_review_name_"+key):
                                 st.markdown('<div class="ux147-agenda-name"><strong>'+escape(row["name"])+'</strong></div>',unsafe_allow_html=True)
                             st.button(entry["action"],key="flow_workspace_organize_"+key,
                                       on_click=_workspace_organize,args=(key,stage),
-                                      kwargs={"date_mode":entry["action"]!="Organizar"},width="content")
-                            with st.popover("Detalhes",key="flow_review_details_"+key):
+                                      kwargs={"date_mode":entry["action"]!="Organizar"},width="stretch")
+                            with st.popover("Detalhes",key="flow_review_details_"+key,width="stretch"):
                                 st.button("Editar passeio",key="flow_workspace_edit_"+key,
                                           on_click=_workspace_edit,args=(key,))
                                 if timing["individual_period"] and stage!=ITALY_STAGE:
