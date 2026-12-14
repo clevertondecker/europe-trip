@@ -1797,21 +1797,50 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   }
   .st-key-ux147_destinations_surface [data-testid="stCaptionContainer"] a{color:#195C7A!important;}
 }
-[class*="st-key-flow_review_agenda_"]{width:100%;max-width:980px;margin-inline:0 auto;}
-.ux147-agenda-period{font-size:1rem;font-weight:700;line-height:1.4;padding:.65rem 0 .2rem;}
-.ux147-agenda-day,.ux147-agenda-name{display:flex;align-items:center;min-height:40px;line-height:1.35;overflow-wrap:anywhere;}
+/* UX148: use the actual agenda width (not viewport) to reflow native slots. */
+[class*="st-key-flow_review_agenda_"]{
+  width:100%;max-width:880px;margin-inline:0 auto;
+  container:ux148-agenda / inline-size;
+}
+.ux147-agenda-period{
+  font-size:.9375rem;font-weight:700;line-height:1.4;
+  padding:.45rem .65rem;margin:.65rem 0 .12rem;
+  border-radius:5px;background:color-mix(in srgb,currentColor 6%,transparent);
+}
+.ux147-agenda-day,.ux147-agenda-name{
+  display:flex;align-items:center;min-height:40px;line-height:1.35;overflow-wrap:anywhere;
+}
 .ux147-agenda-day{font-size:.875rem;font-variant-numeric:tabular-nums;}
+.ux147-agenda-day--flexible strong,.ux147-agenda-day--pending strong{font-weight:400;}
 .ux147-agenda-name{font-size:1rem;}
-/* Native horizontal blocks wrap the name in stLayoutWrapper, but buttons
-   are direct element containers with their own alignment. Start-align the
-   wrappers so the equal-height name/day/button surfaces share a baseline. */
-[class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"]{align-items:flex-start!important;}
-[class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"] > [data-testid="stLayoutWrapper"]{align-self:flex-start!important;}
-[class*="st-key-flow_review_actions_"] [class*="st-key-flow_review_name_"]{align-self:flex-start;min-width:0;max-width:100%;}
-[class*="st-key-flow_review_actions_"] button{min-height:40px;}
+[class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"]{
+  display:grid!important;grid-template-columns:minmax(0,1fr) 7rem 6.5rem;
+  gap:.4rem!important;align-items:start!important;width:100%;
+}
+[class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"] > *{
+  min-width:0!important;width:100%!important;max-width:100%!important;align-self:start!important;
+}
+[class*="st-key-flow_review_actions_"] [class*="st-key-flow_review_name_"]{
+  min-width:0;max-width:100%;
+}
+[class*="st-key-flow_review_actions_"] :is([data-testid="stButton"],[data-testid="stPopover"]) > button{
+  min-height:40px;width:100%;font-size:.875rem;
+}
+@container ux148-agenda (max-width:600px){
+  [class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"]{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  [class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"] > :has([class*="st-key-flow_review_name_"]),
+  [class*="st-key-flow_review_actions_"][data-testid="stHorizontalBlock"] > [class*="st-key-flow_review_name_"]{
+    grid-column:1/-1;
+  }
+  .ux147-agenda-name,.ux147-agenda-day{min-height:32px;}
+  [class*="st-key-flow_review_actions_"] :is([data-testid="stButton"],[data-testid="stPopover"]) > button{
+    min-height:44px;padding-inline:.25rem;
+  }
+}
 @media(max-width:850px){
-  .st-key-ux147_quote_navigation button,.ux147-agenda-day,.ux147-agenda-name,
-  [class*="st-key-flow_review_actions_"] button{min-height:44px;}
+  .st-key-ux147_quote_navigation button{min-height:44px;}
 }
 @media(prefers-color-scheme:dark){
   [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)){
@@ -1878,37 +1907,37 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   }
 }
 
-/* UX139: compact review; constrain only the date/content grid. */
+/* UX139/148: compact review; preserve the date/content grid, with
+   row spacing and actual-width reflow coordinated with the action grid. */
 [class*="st-key-flow_review_line_"] {
-  border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent);
-  padding:.25rem 0 1rem;
+  border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent);
+  padding:.35rem 0 .6rem;
 }
 [class*="st-key-flow_review_line_"] [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]) {
-  flex-wrap:nowrap!important;gap:.5rem!important;
+  flex-wrap:nowrap!important;gap:.65rem!important;
 }
 [class*="st-key-flow_review_line_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
-  flex:0 0 6.4rem!important;width:6.4rem!important;min-width:0!important;
+  flex:0 0 6rem!important;width:6rem!important;min-width:0!important;
 }
 [class*="st-key-flow_review_line_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
   flex:1 1 0!important;width:auto!important;min-width:0!important;
 }
-[class*="st-key-flow_review_actions_"] {justify-content:flex-start!important;}
 [class*="st-key-flow_review_actions_"] [data-testid="stMarkdownContainer"] p,
 [class*="st-key-flow_review_experiences_"] [data-testid="stMarkdownContainer"] p {
   margin:0;overflow-wrap:anywhere;
 }
-[class*="st-key-flow_review_experiences_"] [data-testid="stMarkdownContainer"] p {font-size:.875rem;line-height:1.35;}
+[class*="st-key-flow_review_experiences_"] [data-testid="stMarkdownContainer"] p {
+  font-size:.875rem;line-height:1.5;
+}
 [class*="st-key-flow_review_line_"] [data-testid="stVerticalBlock"] {gap:.3rem;}
 [class*="st-key-flow_review_line_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child [data-testid="stMarkdownContainer"] :is(p,strong) {
   font-size:.875rem;line-height:1.4;overflow-wrap:normal;word-break:normal;
 }
-@media (max-width:600px) {
+@container ux148-agenda (max-width:600px){
   [class*="st-key-flow_review_line_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
-    flex-basis:4.9rem!important;width:4.9rem!important;
+    flex-basis:4.7rem!important;width:4.7rem!important;
   }
-  [class*="st-key-flow_review_actions_"] button {min-height:44px;min-width:44px;}
 }
-
 /* The legacy page background is light even when native Streamlit text is
    dark-theme white. Match the actual agenda screen to the dark palette;
    leave every other task and light mode unchanged. */
