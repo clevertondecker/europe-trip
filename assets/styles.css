@@ -1762,6 +1762,14 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   [data-testid="stAppViewContainer"]:has(:is(.st-key-ux137f_decision,.st-key-ux147_quotes)) [data-testid="stMain"] [data-testid="stLinkButton"] a :is(p,span){color:inherit!important;}
 }
 
+/* Historical audit cards are not disabled: keep their labels readable.
+   Leave native disabled simulation controls and the global palette intact. */
+@media(prefers-color-scheme:light){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_decision) [data-testid="stMain"] .page-stat :is(.page-stat__label,.page-stat__hint){
+    color:#405966;
+  }
+}
+
 /* The review metadata is operational text, not disabled controls. */
 @media(prefers-color-scheme:light){
   [data-testid="stAppViewContainer"]:has(.st-key-ux147_destinations_surface) [data-testid="stMain"] [data-testid="stCaptionContainer"],
