@@ -2064,3 +2064,74 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   .st-key-ux147_destinations_surface [class*="st-key-ux149_stage_header_"]{padding:9px 10px;}
   .st-key-ux147_destinations_surface .ux147-agenda-day{padding-inline:4px;}
 }
+
+
+/* UX149 — public planning navigation and overview; no default component changes. */
+[data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation){
+  --ux149-page:#F0F3F5;--ux149-panel:#FFFFFF;--ux149-panel-border:#D5DFE3;
+  --ux149-panel-ink:#173D4D;--ux149-panel-muted:#405966;--ux149-active:#173D4D;
+  --ux149-control:#FFFFFF;
+  background:var(--ux149-page)!important;
+}
+@media(prefers-color-scheme:dark){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation){
+    --ux149-page:#101820;--ux149-panel:#202C36;--ux149-panel-border:#43535F;
+    --ux149-panel-ink:#E6EDF3;--ux149-panel-muted:#C9D9E2;--ux149-active:#286078;
+    --ux149-control:#202C36;--ui-heading:#E6EDF3;--ui-link:#9BD5F3;
+  }
+}
+.st-key-ux149_planning_navigation{
+  background:var(--ux149-panel);border:1px solid var(--ux149-panel-border);
+  border-radius:10px;padding:6px 8px;
+}
+.st-key-ux149_planning_navigation button{
+  color:var(--ux149-panel-ink)!important;background:var(--ux149-control)!important;
+  border-color:var(--ux149-panel-border)!important;
+}
+.st-key-ux149_planning_navigation button:is([aria-checked="true"],[aria-pressed="true"],[data-state="checked"]){
+  color:#FFFFFF!important;background:var(--ux149-active)!important;
+  border-color:var(--ux149-active)!important;
+}
+.st-key-ux149_planning_navigation button :is(p,span){color:inherit!important;}
+.st-key-ux149_planning_navigation button:focus-visible{
+  outline:3px solid var(--ui-focus);outline-offset:2px;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+  :is(.st-key-ux137d_overview_metrics,.st-key-ux121_budget,.st-key-ux149_overview_commitments,[class*="st-key-ux121_stage_"]){
+  background:var(--ux149-panel);border-color:var(--ux149-panel-border);
+  border-radius:12px;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+  :is(.st-key-ux137d_overview_metrics,.st-key-ux149_overview_commitments){
+  border:1px solid var(--ux149-panel-border);padding:12px 14px;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+  [class*="st-key-ux149_overview_stage_header_"]{
+  background:#173D4D;padding:10px 12px;border-radius:8px;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+  [class*="st-key-ux149_overview_stage_header_"] h3{
+  font-size:1.15rem!important;color:#FFFFFF!important;line-height:1.4;
+  margin:0;letter-spacing:normal;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+  [class*="st-key-ux149_overview_stage_header_"] [data-testid="stCaptionContainer"] :is(p,span){
+  color:#D5E4EA!important;opacity:1;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+  .st-key-ux137d_overview_metrics :is([data-testid="stMetricLabel"],[data-testid="stMetricValue"]){
+  color:var(--ux149-panel-ink)!important;
+}
+@media(prefers-color-scheme:dark){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+    [data-testid="stMain"] :is(.journey-header,[data-testid="stExpander"]){
+    background:var(--ux149-panel)!important;border-color:var(--ux149-panel-border)!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
+    [data-testid="stMain"] .journey-header :is(.journey-header__eyebrow,.ui-page-header__description,.journey-header__save){
+    color:var(--ux149-panel-muted)!important;
+  }
+}
+@media(max-width:600px){
+  .st-key-ux149_planning_navigation button{min-height:44px;}
+}

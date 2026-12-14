@@ -71,6 +71,9 @@ jobs:
           python_bin="$(command -v python)"
           args=()
           for scenario in $SCENARIOS; do args+=(--scenario "$scenario"); done
+          # Use the same QA-only navigation synchronization on both versions;
+          # do not overlay any product, CSS, models, or data.
+          cp tools/visual_qa/global_qa/navigation.py ux149-baseline/tools/visual_qa/global_qa/navigation.py
           failed=0
           for version in base head; do
             repo="$GITHUB_WORKSPACE"; sha="$HEAD_SHA"

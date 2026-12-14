@@ -10,3 +10,8 @@
 
 ## Próximo gate: baseline e proteção das demais áreas
 O workflow UX149 usa o runner visual existente, dois checkouts independentes e cenários sintéticos idênticos; não copia produto, dados ou CSS entre versões. Capturas direcionadas por risco em Planejar (todos os modos), Explorar e Orçamento, claro/escuro e resoluções de interesse. O gate verifica a execução e a paridade de cenário/fixture/viewport/tema; **não substitui a inspeção visual efetiva dos artefatos**, nem é evidência de navegação cruzada na mesma sessão. Registrar achados, corrigir diferenças e repetir no HEAD final. Nenhuma mudança de produto nesta etapa.
+
+## Rodada seguinte — diagnóstico e sincronização de navegação
+- QA anterior: [49356306265](https://github.com/clevertondecker/europe-trip/actions/runs/49356306265), 7/8 jobs aprovados. Explorar/Orçamento desktop e dark, Planejar notebook/mobile/dark aprovados; desktop falhou exclusivamente em organize-europe.
+- Inspecionada a captura failure.png: Visão geral ainda ativa ao procurar o seletor flow_active_stage. Logs indicam timeout de 35 s, não erro de regra de negócio. Hipótese de corrida do rerun; evitar reset redundante de área e exigir destino real antes de interagir. Mesmo harness QA nos dois checkouts, sem copiar produto; não reduzir cobertura nem suprimir falha. Confirmação pendente de nova CI.
+- Inspecionadas capturas desktop de referência das seis superfícies e cartão de etapas da visão geral. Indicadores estavam soltos, cabeçalhos grandes e sem superfície distinta; seleção da aba pouco contrastada. Implementação pontual de navegação pública e visão geral, mantendo os mesmos dados/ações, imagens e estado. Organizar ainda não alterado.
