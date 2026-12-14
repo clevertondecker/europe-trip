@@ -254,13 +254,13 @@ def ux147_baseline(page, scenario, output, row):
             # One exact date plus flexible visits, a stage longer than eight,
             # search and editor cancellation; no save or plan mutation.
             days=main.locator(".ux147-agenda-day")
-            expect(days.filter(has_text=re.compile(r"^\\d{2} [a-z]{3}$"))).to_have_count(1)
-            date_text=days.filter(has_text=re.compile(r"^\\d{2} [a-z]{3}$")).inner_text()
+            expect(days.filter(has_text=re.compile(r"^\d{2} [a-z]{3}$"))).to_have_count(1)
+            date_text=days.filter(has_text=re.compile(r"^\d{2} [a-z]{3}$")).inner_text()
             expect(days.filter(has_text="Flexível").first).to_be_visible()
             lines='[class*="st-key-flow_review_line_"]'
             long_stage=next(agenda.nth(i) for i in range(agenda.count())
                             if agenda.nth(i).locator(lines).count()==8)
-            more=main.get_by_role("button",name=re.compile(r"^Mostrar mais \\d+ destinos$"))
+            more=main.get_by_role("button",name=re.compile(r"^Mostrar mais \d+ destinos$"))
             expect(more).to_be_visible()
             more.click()
             settled(page)
@@ -292,7 +292,7 @@ def ux147_baseline(page, scenario, output, row):
             search.press("Enter")
             settled(page)
             expect(long_stage.locator(".ux147-agenda-name")).to_have_text(names)
-            expect(days.filter(has_text=re.compile(r"^\\d{2} [a-z]{3}$"))).to_have_text(date_text)
+            expect(days.filter(has_text=re.compile(r"^\d{2} [a-z]{3}$"))).to_have_text(date_text)
             row["ux147_agenda_tasks"]={"exact_date":date_text,"expanded_count":len(names),
                 "search_result":names[-1],"editor_cancelled":True,"order_preserved":True}
     # Effective CSS viewport at 200% of a 1440px desktop, plus the requested
