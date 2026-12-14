@@ -1073,6 +1073,38 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "colmar:airbnb-52953248",
+      "base_id": "colmar",
+      "name": "Appartement confortable de 60 m²",
+      "source_url": "https://www.airbnb.fr/rooms/52953248",
+      "checked_at": "2026-12-13",
+      "status": "preliminary",
+      "amenities": "Colmar, 2 quartos, 4 hóspedes, cozinha, banheiro e Wi-Fi anunciados; consulta 23/09–11/11/2027, casal, 49 noites: EUR 1.870 por mês (antes EUR 1.927). Preço mensal exibido, sem decomposição, não total integral. Taxas, limpeza, caução, condições e dois postos pendentes; não aplicar desconto novamente.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade e ergonomia não verificadas.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "colmar:airbnb-47127014",
+      "base_id": "colmar",
+      "name": "Les gîtes de Basile",
+      "source_url": "https://www.airbnb.fr/rooms/47127014",
+      "checked_at": "2026-12-13",
+      "status": "preliminary",
+      "amenities": "Consulta 23/09–11/11/2027, casal, 49 noites: EUR 1.409 por mês (antes EUR 2.554), quarto separado não comprovado na ficha principal. Variante duplex room_id=40997177, dois quartos, cozinha e 1,5 banheiros: EUR 2.814 por mês (antes EUR 3.578). Mesmo ID principal, não contabilizar duas unidades independentes sem identidade confirmada. Sem decomposição, taxas, caução e cobrança integral a confirmar. Não adotar.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade e ergonomia não verificadas.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [
