@@ -1750,6 +1750,38 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "metz:lodgis-lpa331708101",
+      "base_id": "metz",
+      "name": "Lodgis — Rue des Messageries F331708101",
+      "source_url": "https://www.lodgis.com/fr/france,location-meublee/appartement/LPA331708101-c-rue-des-messageries-appartement-france-7.mod.html",
+      "amenities": "Apartamento mobiliado individual 62,6 m², dois quartos, cozinha, banheiro privativo. L137–172,189–211: EUR970/mês anunciado com encargos, tabela contraditória (970 com encargos e 900 na coluna de total), não inferir decomposição. Mínimo 1 mês, máximo não publicado. Água e despesas comuns anunciadas incluídas, eletricidade extra, aquecimento urbano individual. Honorários conforme contrato (até EUR12,10/m² ou 15% do total), caução até dois meses e provisão de limpeza conforme contrato. Disponibilidade atual não comprova outono 2027. Descrição e ficha divergem sobre elevador; elegibilidade, ocupação e total para casal pendentes.",
+      "advertised_internet": "Internet não confirmada na ficha; dois postos e velocidade pendentes.",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "metz:lodgis-lpa26722",
+      "base_id": "metz",
+      "name": "Lodgis — Rue Gabriel Pierné 30726722",
+      "source_url": "https://www.lodgis.com/pt/france,locacao-apartamentos/apartamento/LPA26722-rue-gabriel-pierne-apartamento-france-7.mod.html",
+      "amenities": "Apartamento mobiliado 56 m² para até quatro pessoas, dois quartos (segundo com sofá-cama e secretária), cozinha, banheiro privativo, lavanderia. L172–214,225–304,308–331: EUR975/mês com encargos anunciados, tabela exibe EUR120 na coluna de encargos; não inferir total diferente do cabeçalho. Água, água quente e aquecimento incluídos; energia adicional sem valor. Mínimo 1 mês, máximo não publicado. Honorários até EUR12,10/m² ou 15% do total conforme contrato; check-in/out EUR3,03/m²; caução até dois meses, limpeza conforme contrato. Elegibilidade, exclusividade, disponibilidade e preço total para casal pendentes.",
+      "advertised_internet": "Internet incluída e uma mesa anunciadas; velocidade e dois postos não verificados.",
+      "checked_at": "2026-12-14",
+      "status": "preliminary",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [
