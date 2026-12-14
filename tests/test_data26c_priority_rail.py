@@ -265,7 +265,18 @@ class PriorityRailResearchTests(unittest.TestCase):
 
     def test_audit_projections_preserve_original_and_isolate_inconclusive(self):
         from ux132_research_coverage_model import build_coverage_view, connection_rows
-        view = build_coverage_view()
+        from trip01_supplemental_discovery import build_exploration_discovery
+        discovery = build_exploration_discovery()
+        historical = set(json.loads((Path(__file__).resolve().parents[1] /
+            "docs/audits/pre_regional_destination_scope_2026_12.json").read_text())["destination_ids"])
+        # Replay the frozen historical scope; the current live coverage grows.
+        historical_discovery = {**discovery, "destinations": [
+            d for d in discovery["destinations"] if d["id"] in historical]}
+        self.assertEqual(len(historical_discovery["destinations"]), len(historical))
+        view = build_coverage_view(discovery=historical_discovery)
+        current = build_coverage_view(discovery=discovery)
+        self.assertGreaterEqual(current["priority"]["eligible"], view["priority"]["eligible"] + 45)
+        self.assertEqual(current["priority"]["timed"], view["priority"]["timed"])
         for row in load_data26c_rail()["records"]:
             key = row["origin_id"], row["destination_id"]
             with self.subTest(pair=key):
