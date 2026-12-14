@@ -31,7 +31,7 @@ def supplemental_attractions():
     """Reuse the canonical admission contract; retain unknowns where unsourced."""
     return [{
         "id": a["id"], "name": a["name"], "destination_id": d["id"],
-        "summary": "Atração documentada; condições e duração a confirmar.",
+        "summary": a.get("summary") or "Atração documentada; condições e duração a confirmar.",
         "source_urls": [a["source_url"]],
         "checked_at": a.get("checked_at"),
         "ticket": deepcopy(a.get("ticket", {"status": "unknown", "amount": None, "currency": None,
