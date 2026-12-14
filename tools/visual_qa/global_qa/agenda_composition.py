@@ -88,7 +88,8 @@ def measure(page):
                     groups:[...a.querySelectorAll('.ux147-agenda-period')].map(box),
                     rows, dateActionSpread:rows.length?spread('dateAction'):null,
                     detailsSpread:rows.length?spread('details'):null,
-                    minExperienceGap:rows.length?Math.min(...rows.map(r=>r.line.bottom-r.experiences.bottom)):null};
+                    minExperienceGap:rows.length?Math.min(...rows.map(r=>r.line.bottom-r.experiences.bottom)):null,
+                    minExperienceTextGap:rows.length?Math.min(...rows.map(r=>r.line.bottom-r.experienceText.bottom)):null};
         })};
     }""")
 
