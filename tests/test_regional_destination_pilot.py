@@ -199,8 +199,9 @@ class RegionalDestinationPilotTest(unittest.TestCase):
             raw = supplemental_destination(dest)
             observed = rows[dest]["journey_observations"]
             self.assertEqual(raw["journey_observations"], observed)
-            self.assertEqual(4 if dest in {"gengenbach", "triberg", "thun", "grindelwald"} else 3,
-                             len(observed))
+            expected_counts = {"gengenbach": 5, "triberg": 4, "thun": 4, "grindelwald": 4,
+                               "heidelberg": 4, "rhine_falls": 4, "titisee": 4}
+            self.assertEqual(expected_counts.get(dest, 3), len(observed))
             total += len(observed)
             for row in observed:
                 self.assertFalse(row["qualified"])
@@ -216,13 +217,14 @@ class RegionalDestinationPilotTest(unittest.TestCase):
             invalid["journey_observations"][0]["inbound"]["duration_min"] += 1
             with self.assertRaises(ValueError):
                 validate_journey_observations(invalid)
-        self.assertEqual(31, total)
+        self.assertEqual(35, total)
         sample = next(o for o in rows['gengenbach']['journey_observations']
-                      if o['service_date'] == '2027-01-17')
+                      if o['service_date'] == '2027-01-17' and o['base_id'] == 'strasbourg')
         self.assertEqual({'travel_minutes': 134, 'visit_window_minutes': 531, 'transfers': 5},
                          journey_observation_metrics(sample))
         invalid = deepcopy(supplemental_destination('gengenbach'))
-        row = invalid['journey_observations'][-1]
+        row = next(o for o in invalid['journey_observations']
+                   if o['service_date'] == '2027-01-17' and o['base_id'] == 'strasbourg')
         row['inbound'].update(start_utc='10:00', end_utc='11:00', duration_min=60)
         row['inbound']['source_url'] = row['inbound']['source_url'].replace('16%3A00', '09%3A00')
         with self.assertRaisesRegex(ValueError, 'return must follow arrival'):
