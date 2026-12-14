@@ -101,3 +101,39 @@ Links de anúncios nesta tabela são pistas verificadas na busca pública, **sem
 18 IDs-pai observados nos cinco lotes Airbnb nas janelas pesquisadas (19 variantes; um pai repetido em Saverne), incluindo 2 exclusões claras por data/contrato ou estúdio, além da ambiguidade de Wintzenheim. Cinco displays possuem decomposição aritmética; apenas Sélestat 1657968089986699402 é observação estruturada no município central, as quatro outras são externas. A referência central de Sélestat em EUR não é comparável automaticamente com a observação anterior em BRL. O revisor reproduziu a falha de contrato de teste do shard 2 da CI 49196440731: antigo teste supunha amostra de uma moeda e quatro linhas preliminares. Corrigidas asserções para cinco linhas, preservada a rejeição de mistura de moeda; teste separado para cada evidência e reconciliação em BRL da EUR. Nenhuma modificação na lógica de precificação. 
 
 Catálogo: 68 → 73 candidatos (5 FIN14), incluindo Sélestat estruturado, Saverne/Haguenau contextuais e Strasbourg Neudorf com restrições explícitas. Sem novas cotações integrais, sem novas amostras mensais centrais qualificadas, sem alterar referências mensais ou roteiro privado. Municípios externos continuam exclusivamente no relatório (não mapear para IDs centrais), com prova de não inclusão no catálogo. Meta exploratória de 10–15 comparáveis por base **não atingida**. Triagem das sete regiões e zonas explicitamente listadas concluída; cobertura de datas/duração/encargos e percurso porta a porta não concluída, incluindo vizinhanças de Saverne/Haguenau e janela 34/39/44 noites para novas ofertas. Não declarar FIN14 validado até CI do novo HEAD. Replay 25 cenários e QA visual do HEAD anterior passaram; suíte geral falhou nos testes acima. Reexecução necessária. 
+
+
+## Validação do HEAD 27720b4 e comparação FIN13 → FIN14
+Rechecagem 14/12/2026: os cinco workflows do HEAD `27720b40339364b3cdcf81b9fdc09b6a608404b5` concluíram com sucesso: [Streamlit](https://github.com/clevertondecker/europe-trip/actions/runs/49198786368), [replay](https://github.com/clevertondecker/europe-trip/actions/runs/49198786311), [QA global](https://github.com/clevertondecker/europe-trip/actions/runs/49198786416), [QA comparativo](https://github.com/clevertondecker/europe-trip/actions/runs/49198786376), [QA FIN12B](https://github.com/clevertondecker/europe-trip/actions/runs/49198786313).
+
+Comparação dos logs `FIN13_RANGE_REPLAY` do [baseline FIN13](https://github.com/clevertondecker/europe-trip/actions/runs/49192522404) e do replay FIN14 acima: 25 chaves únicas em cada execução (base × dias totais), registros JSON integralmente iguais por chave. Inclui janela, grupos, amostra, faixa, fontes, limitações, ledger, recomendação e caixa com caução conhecida. Fixture pública, 15 dias Itália, casal, EUR/BRL 6,30 e CHF/BRL 7,10; sem acesso ao roteiro privado. Nenhuma alteração monetária ou de cobertura nos 25 cenários. Valores em BRL, dias/noites da etapa francesa; traço significa faixa ausente, não zero.
+
+| Base | Dias/noites França | N central | Econômico | Provável ou parcial | Conservador | Recomendado total |
+|---|---:|---:|---:|---:|---:|---:|
+| Sélestat | 30/29 | 1 | 12803,68 | 13446,41 | 15019,70 | 92700,13 |
+| Sélestat | 35/34 | 1 | 16852,37 | 17697,33 | 18750,38 | 98436,93 |
+| Sélestat | 40/39 | 1 | 18160,51 | 19125,54 | 20596,46 | 102289,12 |
+| Sélestat | 45/44 | 1 | 19468,70 | 20553,75 | 22786,34 | 106168,27 |
+| Sélestat | 50/49 | 1 | 20776,83 | 21981,96 | 24976,22 | 110047,41 |
+| Colmar | 30/29 | 1 | — | 9882,35 (parcial) | — | 87899,17 |
+| Colmar | 35/34 | 1 | 17036,33 | 22296,27 | 26641,76 | 106575,76 |
+| Colmar | 40/39 | 1 | 17078,17 | 22513,18 | 27027,69 | 108878,86 |
+| Colmar | 45/44 | 1 | 17120,06 | 22730,02 | 27413,57 | 111291,58 |
+| Colmar | 50/49 | 1 | 17161,89 | 22946,93 | 30136,81 | 115613,25 |
+| Metz | 30/29 | 2 | 6892,20 | 11415,60 | 17582,36 | 95654,93 |
+| Metz | 35/34 | 2 | 12562,20 | 17462,34 | 21816,90 | 101775,15 |
+| Metz | 40/39 | 2 | 12562,20 | 17578,89 | 22781,49 | 104625,41 |
+| Metz | 45/44 | 2 | 12562,20 | 17695,44 | 25277,87 | 109274,95 |
+| Metz | 50/49 | 2 | 12562,20 | 17811,99 | 27774,31 | 113346,19 |
+| Strasbourg | 30/29 | 1 | — | 13072,17 (parcial) | — | 91584,80 |
+| Strasbourg | 35/34 | 3 | 13809,60 | 21636,09 | 25691,40 | 106113,65 |
+| Strasbourg | 40/39 | 3 | 13809,60 | 21752,64 | 25880,40 | 108212,26 |
+| Strasbourg | 45/44 | 3 | 13809,60 | 21869,19 | 26069,40 | 110699,63 |
+| Strasbourg | 50/49 | 3 | 13809,60 | 21985,74 | 32510,65 | 118733,64 |
+| Mulhouse | 30/29 | 1 | 10829,70 | 16660,35 | 21350,70 | 100207,78 |
+| Mulhouse | 35/34 | 1 | 20279,70 | 26203,59 | 30951,90 | 111792,31 |
+| Mulhouse | 40/39 | 1 | 20279,70 | 26320,14 | 31140,90 | 113964,63 |
+| Mulhouse | 45/44 | 1 | 20279,70 | 26436,69 | 31329,90 | 116393,89 |
+| Mulhouse | 50/49 | 1 | 20279,70 | 26553,24 | 31518,90 | 118230,92 |
+
+**Gate financeiro de não regressão atendido; gate de ampliação efetiva de evidências não atendido.** A igualdade dos replays confirma preservação do orçamento, não maior confiabilidade estatística. Prioridade seguinte: preços individuais completos de imóveis distintos nos municípios centrais, em especial Colmar e Strasbourg (29 noites parciais), Sélestat e Mulhouse (amostras únicas). Buscar contratos/encargos explícitos e verificar as cinco durações; em paralelo, qualificar as alternativas periféricas já identificadas, sem misturar municípios, moedas ou unidades. Se a coleta pública não alcançar a meta de representatividade, documentar o limite por base e pedir decisão sobre aceitação de escopo reduzido. Manter PR em draft e não fazer merge. Este registro documental não altera os testes; novo HEAD deve ser verificado separadamente.
