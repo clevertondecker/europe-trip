@@ -754,14 +754,18 @@ def planning_housing_band(planning,window):
         samples=g["samples"]; count=len(samples)
         center=D(g["central_eur"])
         ordered=[D(s["rent_eur"]) for s in samples]
-        # Interpolate quartiles, including two or three observations. These
-        # are descriptive sample anchors, not population confidence intervals.
+        # Descriptive quartiles for larger groups, not population
+        # confidence intervals.
         def quartile(q):
             pos=D(count-1)*D(q)
             lo=int(pos)
             hi=min(lo+1,count-1)
             return ordered[lo]+(ordered[hi]-ordered[lo])*(pos-lo)
-        rent=[min(quartile("0.25"),center),center,max(quartile("0.75"),center)]
+        # Small documentary samples cannot establish stable quartiles.
+        # Retain the observed bounds rather than narrowing the range by
+        # interpolation. The central amount and its provenance stay intact.
+        rent=([ordered[0],center,ordered[-1]] if count<5 else
+              [min(quartile("0.25"),center),center,max(quartile("0.75"),center)])
         known=[D(s["cleaning_eur"]) for s in samples if s["cleaning_eur"] is not None]
         # Existing PAP and MorningCroissant observations EUR45–150;
         # when incomplete, use them as explicitly cross-property proxies.
@@ -801,10 +805,13 @@ def planning_housing_band(planning,window):
     replacement=None
     if alternatives:
         upper=sorted(a["expense_eur"] for a in alternatives)
-        # Interior upper quartile, not the highest listing as a market price.
+        # A handful of alternatives cannot support an upper-quartile
+        # estimate of substitution risk. Keep the observed highest cost
+        # in small samples; this is a stress case, not a market percentile.
         pos=D(len(upper)-1)*D("0.75")
         lo=int(pos)
-        stress=cents(upper[lo]+(upper[min(lo+1,len(upper)-1)]-upper[lo])*(pos-lo))
+        stress=(cents(upper[-1]) if len(upper)<5 else
+                cents(upper[lo]+(upper[min(lo+1,len(upper)-1)]-upper[lo])*(pos-lo)))
         replacement={"expense_eur":stress,"count":len(alternatives),
                      "sources":[a["source_url"] for a in alternatives]}
         if stress>values["conservative"]["expense_eur"]:
@@ -818,6 +825,8 @@ def planning_housing_band(planning,window):
         current=values["conservative"]["deposit_eur"]
         if known_deposits:
             values["conservative"]["deposit_eur"]=max(known_deposits+([current] if current is not None else []))
+    if count<5:
+        note+=" Amostra pequena: limites observados, sem inferência de percentis de mercado."
     supported=(count>=2 and rent[0]!=rent[2]) or (replacement is not None and replacement["expense_eur"]>values["likely"]["expense_eur"])
     if not supported:
         note+=" Amostra sem dispersão de aluguel verificável; o extremo superior cobre apenas encargos, não indisponibilidade do imóvel."
