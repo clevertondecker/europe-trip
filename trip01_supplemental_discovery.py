@@ -4,9 +4,31 @@ from commons_client import is_image_url
 
 from copy import deepcopy
 import json
+from math import isfinite
+from datetime import date
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data" / "trip01_supplemental_destinations_2027.json"
+
+
+def validate_supplemental_ticket(attraction: dict) -> None:
+    """Optional fixed, scoped adult admission observation; not a booking."""
+    if "ticket" not in attraction:
+        return
+    ticket = attraction["ticket"]
+    if (not isinstance(ticket, dict) or set(ticket) !=
+            {"status", "amount", "currency", "per", "validity", "notes"}
+            or ticket["status"] != "operator_published"
+            or type(ticket["amount"]) not in (int, float)
+            or not isfinite(ticket["amount"]) or ticket["amount"] < 0
+            or ticket["currency"] not in ("EUR", "CHF")
+            or ticket["per"] != "adult"
+            or any(not isinstance(ticket[k], str) or not ticket[k].strip()
+                   for k in ("validity", "notes"))):
+        raise ValueError("Invalid supplemental admission observation")
+    checked = attraction.get("checked_at")
+    if not isinstance(checked, str) or date.fromisoformat(checked).isoformat() != checked:
+        raise ValueError("Supplemental admission requires observation date")
 
 
 def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
@@ -36,6 +58,8 @@ def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
             raise ValueError("Supplemental attraction missing source")
         if len({a["id"] for a in attrs}) != len(attrs):
             raise ValueError("Supplemental attraction IDs duplicated")
+        for attr in attrs:
+            validate_supplemental_ticket(attr)
         selected = [
             {"id": a["id"], "name": a["name"], "category": a["category"],
              "source_url": a["source_url"], "kind": "supplemental_exploratory",
