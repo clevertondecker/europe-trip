@@ -22,11 +22,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p inputs
-          for id in 16825972002 16826712079 16827676092 16825972732 16828785512 16828361843 16828676657 16828931707 16828868010 16828418141 16828649218 16830222790; do
+          for id in 16825972002 16826712079 16827676092 16825972732 16828785512 16828361843 16828676657 16828931707 16828868010 16828418141 16828649218 16830222790 16830420989; do
             gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > inputs/$id.zip
           done
       - name: Reconcile all directional attempts
-        run: python -m tools.base04a_consolidate --inputs inputs --composition-id 16828418141 --composition-sha256 4267615aa2c51c3d6181710a577afdd27b0644f04ab33ca031c427e0759db1aa --previous-composition 16828868010 c2559c2bb78f335dabfd188ef2ff96e326d97f3ee74d23a60333a926961a4e14 --previous-composition 16828931707 1d051998eb094e646a09d1c6069b9545b827339afe355e1b252e03860b09ee68 --previous-composition 16828361843 db3b532233ff88d004b15248add415c0b99efe9030bb01c633c6dc6eef1fae24 --previous-composition 16828676657 30a53c10572ead0ee7a284cf373d30f52681edd8956a8960a366a11fba26e2b8 --previous-composition 16828785512 a8ff37d3add4e012c45020fdd3d78bd2612d98bb3954f38227ed12c825ecdb2f --direct-review inputs/16828649218.zip --daytime-returns inputs/16830222790.zip --output base04a-ledger.json
+        run: python -m tools.base04a_consolidate --inputs inputs --composition-id 16830420989 --composition-sha256 26ce457c0661a44eeacdbd4451a077d7a7cad507ac8549b986e5ab0c06f9112d --previous-composition 16828418141 4267615aa2c51c3d6181710a577afdd27b0644f04ab33ca031c427e0759db1aa --previous-composition 16828868010 c2559c2bb78f335dabfd188ef2ff96e326d97f3ee74d23a60333a926961a4e14 --previous-composition 16828931707 1d051998eb094e646a09d1c6069b9545b827339afe355e1b252e03860b09ee68 --previous-composition 16828361843 db3b532233ff88d004b15248add415c0b99efe9030bb01c633c6dc6eef1fae24 --previous-composition 16828676657 30a53c10572ead0ee7a284cf373d30f52681edd8956a8960a366a11fba26e2b8 --previous-composition 16828785512 a8ff37d3add4e012c45020fdd3d78bd2612d98bb3954f38227ed12c825ecdb2f --direct-review inputs/16828649218.zip --daytime-returns inputs/16830222790.zip --output base04a-ledger.json
       - name: Test paired samples with exact endpoint identities
         run: python -m unittest discover -s tests -p test_base04a_paired_samples.py
       - name: Evaluate same-day paired samples
