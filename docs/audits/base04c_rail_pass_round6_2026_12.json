@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-15",
+  "research_only": true,
+  "official_plan_modified": false,
+  "tariff_reference_rows": [
+    {
+      "origin_id": "strasbourg",
+      "destination_id": "mulhouse",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-strasbourg-mulhouse",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 11.7,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "mulhouse",
+      "destination_id": "strasbourg",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-mulhouse-strasbourg",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 11.7,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "strasbourg",
+      "destination_id": "obernai",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-strasbourg-obernai",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 4,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "obernai",
+      "destination_id": "strasbourg",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-obernai-strasbourg",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 4,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "strasbourg",
+      "destination_id": "saverne",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-strasbourg-saverne",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 5.8,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "saverne",
+      "destination_id": "strasbourg",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-saverne-strasbourg",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 5.8,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "strasbourg",
+      "destination_id": "nancy",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-strasbourg-nancy",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 16.3,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "nancy",
+      "destination_id": "strasbourg",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-nancy-strasbourg",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 16.3,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "strasbourg",
+      "destination_id": "metz",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-strasbourg-metz",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 16.9,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "metz",
+      "destination_id": "strasbourg",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-metz-strasbourg",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 16.9,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "mulhouse",
+      "destination_id": "basel",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-mulhouse-bale",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 4.7,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "basel",
+      "destination_id": "mulhouse",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-bale-mulhouse",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 4.7,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    }
+  ],
+  "products": [
+    {
+      "id": "fluo_group_weekend",
+      "source_url": "https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-regionaux/pass-groupe-week-end",
+      "currency": "EUR",
+      "group_day_eur": 40,
+      "min_travelers": 2,
+      "max_travelers": 5,
+      "eligible_days": [
+        "saturday",
+        "sunday",
+        "public_holiday"
+      ],
+      "tgv_included": false,
+      "basel_ter_included": true,
+      "luxembourg_ter_included": true,
+      "paris_ter_reservation_required": true,
+      "paris_free_reservation_limited": true,
+      "valid_for_2027": false
+    },
+    {
+      "id": "dual_1",
+      "source_url": "https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-transfrontaliers/tickets-Dual",
+      "currency": "EUR",
+      "per_adult_day_eur": 14.8,
+      "corridor": "Mulhouse/Bantzenheim–Freiburg via Müllheim",
+      "valid_for_2027": false
+    },
+    {
+      "id": "tri_regio",
+      "source_url": "https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-transfrontaliers/tickets-tri-regio",
+      "currency": "EUR",
+      "per_adult_24h_eur": 22.3,
+      "mini_per_adult_24h_eur": 10.7,
+      "mini_french_rail_limit": "Sierentz",
+      "valid_for_2027": false
+    },
+    {
+      "id": "europass_24h",
+      "source_url": "https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-transfrontaliers/ticket-europass-24h",
+      "currency": "EUR",
+      "advertised_eur": 11,
+      "family_price_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "id": "alsace_rheinneckar",
+      "source_url": "https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-transfrontaliers/tickets-pass-alsace-rheinneckar",
+      "currency": "EUR",
+      "group_from_france_eur": 31.5,
+      "price_kind": "from",
+      "valid_for_2027": false
+    }
+  ],
+  "synthetic_scope": {
+    "base_ids": [
+      "barr",
+      "benfeld",
+      "brumath",
+      "rouffach",
+      "chatenois",
+      "colmar",
+      "selestat"
+    ],
+    "destinations": [
+      "strasbourg",
+      "mulhouse",
+      "basel",
+      "nancy",
+      "paris"
+    ],
+    "travelers": 2,
+    "day_type": "weekend_same_day_return",
+    "rail_pass_reference_per_group_day_eur": 40,
+    "assumes_eligible_ter_only": true,
+    "route_dates_verified": false,
+    "local_access_included": false,
+    "complete_basket_cost_eur": null,
+    "net_savings_eur": null,
+    "official_plan_supported": false
+  },
+  "missing_directions": [
+    [
+      "mulhouse",
+      "rouffach"
+    ],
+    [
+      "mulhouse",
+      "saint_louis"
+    ]
+  ],
+  "limitations": [
+    "Independent direction pages are published tariff references, not booked or dated services. No route inference from price alone.",
+    "Pass coverage conditional on eligible services, geography, operating day and reservation availability. Do not assign EUR40 to full outings or private itinerary. Châtenois feeder not qualified.",
+    "No TGV, local transit or external rail included unless separately confirmed; no double counting of passes or card discount.",
+    "Europass family amount ambiguous; Dual 2 child conditions not resolved for a childless couple; use two Dual 1 as published alternative."
+  ]
+}

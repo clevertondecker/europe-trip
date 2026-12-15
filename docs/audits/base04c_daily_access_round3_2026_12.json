@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-15",
+  "research_only": true,
+  "official_plan_modified": false,
+  "complete_candidate_quotes": 0,
+  "groceries": {
+    "method_source": "https://www.quechoisir.org/carte-interactive-drives-n21243/",
+    "observations": [
+      {
+        "base_id": "benfeld",
+        "store": "Intermarché Hyper",
+        "address": "Rue de l'Europe RN83, Zone Commerciale du Niederfeld",
+        "store_id": "4175",
+        "source_url": "https://www.quechoisir.org/carte-interactive-drives-n21243/drive-magasin-dm4175/",
+        "checked_at": "2026-12-15",
+        "capture_freshness": "capture crawled 2 days ago",
+        "currency": "EUR",
+        "couple_basket_eur": 375.46,
+        "method": "que_choisir_weighted_couple_basket",
+        "reference_monthly_expenditure_eur": 355,
+        "actual_consumption_confirmed": false,
+        "price_valid_for_2027": false
+      },
+      {
+        "base_id": "brumath",
+        "store": "Intermarché Super",
+        "address": "186 Avenue de Strasbourg",
+        "store_id": "1744",
+        "source_url": "https://www.quechoisir.org/carte-interactive-drives-n21243/drive-magasin-dm1744/",
+        "checked_at": "2026-12-15",
+        "capture_freshness": "capture crawled 2 days ago",
+        "currency": "EUR",
+        "couple_basket_eur": 382.85,
+        "method": "que_choisir_weighted_couple_basket",
+        "reference_monthly_expenditure_eur": 355,
+        "actual_consumption_confirmed": false,
+        "price_valid_for_2027": false
+      },
+      {
+        "base_id": "rouffach",
+        "store": "Intermarché Super",
+        "address": "37 Rue du Général de Gaulle",
+        "store_id": "412",
+        "source_url": "https://www.quechoisir.org/carte-interactive-drives-n21243/drive-magasin-dm412/",
+        "checked_at": "2026-12-15",
+        "capture_freshness": "capture crawled 3 months ago",
+        "currency": "EUR",
+        "couple_basket_eur": 377.8,
+        "method": "que_choisir_weighted_couple_basket",
+        "reference_monthly_expenditure_eur": 355,
+        "actual_consumption_confirmed": false,
+        "price_valid_for_2027": false
+      },
+      {
+        "base_id": "colmar",
+        "store": "Intermarché Super",
+        "address": "13 route d'Ingersheim",
+        "store_id": "10297",
+        "source_url": "https://www.quechoisir.org/carte-interactive-drives-n21243/drive-magasin-dm10297/",
+        "checked_at": "2026-12-15",
+        "capture_freshness": "capture crawled last month",
+        "currency": "EUR",
+        "couple_basket_eur": 382.85,
+        "method": "que_choisir_weighted_couple_basket",
+        "reference_monthly_expenditure_eur": 355,
+        "actual_consumption_confirmed": false,
+        "price_valid_for_2027": false
+      },
+      {
+        "base_id": "selestat",
+        "store": "Intermarché Super",
+        "address": "Route de Strasbourg, Carrefour Maison Rouge",
+        "store_id": "3320",
+        "source_url": "https://www.quechoisir.org/carte-interactive-drives-n21243/drive-magasin-dm3320/",
+        "checked_at": "2026-12-15",
+        "capture_freshness": "capture crawled yesterday",
+        "currency": "EUR",
+        "couple_basket_eur": 375.85,
+        "method": "que_choisir_weighted_couple_basket",
+        "reference_monthly_expenditure_eur": 355,
+        "actual_consumption_confirmed": false,
+        "price_valid_for_2027": false
+      },
+      {
+        "base_id": "colmar",
+        "store": "Leclerc Drive",
+        "address": "110 Route de Rouffach",
+        "store_id": "3811",
+        "source_url": "https://www.quechoisir.org/carte-interactive-drives-n21243/drive-magasin-dm3811/",
+        "checked_at": "2026-12-15",
+        "capture_freshness": "capture crawled last week",
+        "currency": "EUR",
+        "couple_basket_eur": 356.81,
+        "method": "que_choisir_weighted_couple_basket",
+        "reference_monthly_expenditure_eur": 355,
+        "actual_consumption_confirmed": false,
+        "price_valid_for_2027": false
+      },
+      {
+        "base_id": "selestat",
+        "store": "Leclerc Drive",
+        "address": "Allée de la Lohmühle",
+        "store_id": "8158",
+        "source_url": "https://www.quechoisir.org/carte-interactive-drives-n21243/drive-magasin-dm8158/",
+        "checked_at": "2026-12-15",
+        "capture_freshness": "capture crawled 2 days ago",
+        "currency": "EUR",
+        "couple_basket_eur": 358.75,
+        "method": "que_choisir_weighted_couple_basket",
+        "reference_monthly_expenditure_eur": 355,
+        "actual_consumption_confirmed": false,
+        "price_valid_for_2027": false
+      }
+    ],
+    "local_store_inventory": [
+      {
+        "base_id": "benfeld",
+        "store": "Intermarché Hyper",
+        "address": "Rue de l'Europe RN83, 67230 Benfeld",
+        "source_url": "https://www.intermarche.com/magasins/05144/benfeld-67230/infos-pratiques",
+        "walking_distance_from_lodging_m": null
+      },
+      {
+        "base_id": "brumath",
+        "store": "Carrefour Express",
+        "address": "1 rue du Général Duport, 67170 Brumath",
+        "source_url": "https://www.carrefour.fr/magasin/departement/bas-rhin-67",
+        "walking_distance_from_lodging_m": null
+      },
+      {
+        "base_id": "barr",
+        "store": "Carrefour Contact",
+        "address": "6 quai de l'Abattoir, 67140 Barr",
+        "source_url": "https://www.carrefour.fr/magasin/contact-barr-abattoir",
+        "walking_distance_from_lodging_m": null
+      },
+      {
+        "base_id": "rouffach",
+        "store": "Intermarché Super",
+        "address": "37 rue du Général de Gaulle, 68250 Rouffach",
+        "source_url": "https://www.intermarche.com/magasins/05154/rouffach-68250/infos-pratiques",
+        "walking_distance_from_lodging_m": null
+      },
+      {
+        "base_id": "chatenois",
+        "store": "Carrefour Express",
+        "address": "38 rue du Maréchal Foch, 67730 Châtenois",
+        "source_url": "https://www.carrefour.fr/magasin/express-chatenois",
+        "walking_distance_from_lodging_m": null
+      }
+    ],
+    "missing_basket_base_ids": [
+      "barr",
+      "chatenois"
+    ],
+    "limitations": [
+      "Weighted standardized couple basket, benchmark monthly reference EUR355, not observed individual traveler consumption or total food budget.",
+      "Pages have different crawl ages; not simultaneous market survey, no current-week or 2027 price guarantee.",
+      "Store existence does not establish walking access from future lodging; no imputation from nearby municipalities."
+    ]
+  },
+  "urban_access": {
+    "base_id": "chatenois",
+    "hub_id": "selestat",
+    "elsa_line_a": {
+      "source_url": "https://www.elsa-mobilites.fr/lignes-elsa/",
+      "published_weekday_window": "06:08–19:31",
+      "published_saturday_window": "06:51–18:49",
+      "weekday_peak_headway_min": 30,
+      "weekday_offpeak_headway_min": 60,
+      "saturday_headway_min": 60,
+      "sunday_regular_service": false,
+      "eticket_eur": 1.5,
+      "onboard_eur": 2.5,
+      "tariff_source": "https://www.selestat.fr/mon-quotidien/transports-et-deplacements/elsa-mobilites",
+      "limitations": "Whole-line operating window, not exact stop timetable. Saturday return after last bus not covered. No 2027 guarantee."
+    },
+    "elsa_fluo_subscription": {
+      "source_url": "https://www.elsa-mobilites.fr/carte-elsa-fluo/",
+      "named_lines": [
+        "510",
+        "520",
+        "530"
+      ],
+      "eligible_subscriptions": [
+        "monthly",
+        "annual"
+      ],
+      "proof_card_required": true,
+      "monthly_price_eur": null,
+      "limitations": "Published integration names lines 510/520/530, not P811. No inference of acceptance of single tickets or P811."
+    },
+    "fluo67": {
+      "source_url": "https://storage.googleapis.com/is-wp-130-prod/uploads-prod/2026/03/guide-des-tarifs-fluo67-mars2026.pdf",
+      "effective_from": "2026-02-16",
+      "single_eur": 3,
+      "ten_trip_eur": 21,
+      "monthly_eur": 57,
+      "group_day_eur": 17.5,
+      "group_day_from_2027_01_01_eur": 15,
+      "group_change_source": "https://www.fluo.grandest.fr/actualites/navette-des-neiges-champ-du-feu/",
+      "carte_fluo_applicable": false,
+      "carte_fluo_source": "https://www.fluo.grandest.fr/cars-fluo/",
+      "single_validity_minutes": 90,
+      "limitations": "General network prices; exclude Europa Park special routes; do not claim P811 pricing or 2027 single-ticket tariff without exact operator/network confirmation. No proportional monthly pass."
+    }
+  },
+  "airport_access": {
+    "rail_references": [
+      {
+        "origin_id": "strasbourg",
+        "destination_id": "entzheim_airport_station",
+        "amount_per_person_per_direction": 1.6,
+        "source_url": "https://www.ter.sncf.com/grand-est/trajet-strasbourg-entzheim-aeroport",
+        "checked_at": "2026-12-15",
+        "product": "carte_fluo",
+        "currency": "EUR",
+        "service_date": null,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "origin_id": "entzheim_airport_station",
+        "destination_id": "strasbourg",
+        "amount_per_person_per_direction": 1.6,
+        "source_url": "https://www.ter.sncf.com/grand-est/trajet-aeroport-entzheim-strasbourg",
+        "checked_at": "2026-12-15",
+        "product": "carte_fluo",
+        "currency": "EUR",
+        "service_date": null,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "origin_id": "saint_louis",
+        "destination_id": "mulhouse",
+        "amount_per_person_per_direction": 3.8,
+        "source_url": "https://www.ter.sncf.com/grand-est/trajet-saint-louis-mulhouse",
+        "checked_at": "2026-12-15",
+        "product": "carte_fluo",
+        "currency": "EUR",
+        "service_date": null,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "origin_id": "saint_louis",
+        "destination_id": "strasbourg",
+        "amount_per_person_per_direction": 14.4,
+        "source_url": "https://www.ter.sncf.com/grand-est/trajet-saint-louis-strasbourg",
+        "checked_at": "2026-12-15",
+        "product": "carte_fluo",
+        "currency": "EUR",
+        "service_date": null,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "origin_id": "strasbourg",
+        "destination_id": "saint_louis",
+        "amount_per_person_per_direction": 14.4,
+        "source_url": "https://www.ter.sncf.com/grand-est/trajet-strasbourg-saint-louis",
+        "checked_at": "2026-12-15",
+        "product": "carte_fluo",
+        "currency": "EUR",
+        "service_date": null,
+        "valid_for_2027": false,
+        "return_verified": false
+      }
+    ],
+    "missing_directions": [
+      [
+        "mulhouse",
+        "saint_louis"
+      ]
+    ],
+    "euroairport_shuttle": {
+      "source_url": "https://www.euroairport.com/transports",
+      "line": "11",
+      "station_id": "saint_louis",
+      "price_eur": null
+    },
+    "limitations": "Airport rail station is not complete lodging-to-terminal transfer; no flight/baggage price, airport access timing or Italy-France itinerary chosen. No through-ticket inferred."
+  },
+  "unresolved": [
+    "Barr direct operator fare not retrieved; SNCF Connect pages confirm route only, no equivalent published fare admitted.",
+    "Châtenois Sunday and late return costs need exact service and fare; ELSA does not resolve P811.",
+    "Restaurant/cafe and household-specific quantities; no comparable menu batch yet.",
+    "Housing and complete transfer/outing quotes remain pending."
+  ]
+}

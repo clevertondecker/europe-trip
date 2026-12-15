@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-15",
+  "research_only": true,
+  "official_plan_modified": false,
+  "travelers": 2,
+  "synthetic_baggage_profile": {
+    "checked_bags_per_adult": 1,
+    "checked_bag_kg": 23,
+    "personal_item_per_adult": 1,
+    "confirmed_user_preference": false
+  },
+  "windows": {
+    "checkin": "2027-09-23",
+    "checkout_dates": [
+      "2027-10-22",
+      "2027-10-27",
+      "2027-11-01",
+      "2027-11-06",
+      "2027-11-11"
+    ]
+  },
+  "route_options": [
+    {
+      "id": "milano_basel_rail",
+      "from": "Milano Centrale",
+      "to": "Basel SBB",
+      "source_url": "https://www.trenitalia.com/it/eurocity/eurocity-per-la-svizzera.html",
+      "kind": "published_service",
+      "price": null,
+      "target_date_verified": false,
+      "baggage_verified": false,
+      "notes": "Operator publishes 10 EuroCity both directions on weekdays and 12 weekends; not count per direction. SBB business reverse Basel–Milano from CHF42 not a forward fare."
+    },
+    {
+      "id": "milano_strasbourg_paris_rail",
+      "from": "Milano Porta Garibaldi",
+      "to": "Strasbourg",
+      "source_url": "https://www.sncf-connect.com/train/horaires/milan/strasbourg",
+      "kind": "historical_schedule",
+      "observed_service_date": "2026-11-28",
+      "observed_duration_min": 667,
+      "change_stations": [
+        "Paris Gare de Lyon",
+        "Paris Est"
+      ],
+      "price": null,
+      "target_date_verified": false,
+      "baggage_verified": false
+    },
+    {
+      "id": "rome_eap_flight",
+      "from": "FCO",
+      "to": "BSL",
+      "source_url": "https://www.easyjet.com/en/cheap-flights/rome-fiumicino/basel-mulhouse-freiburg",
+      "kind": "route_marketing",
+      "price": null,
+      "target_date_verified": false,
+      "baggage_verified": false,
+      "notes": "Opened dynamic page without recoverable price. Search index GBP25.85 not admitted."
+    },
+    {
+      "id": "strasbourg_cdg_rail",
+      "from": "Strasbourg",
+      "to": "CDG Terminal 2 TGV",
+      "source_url": "https://www.sncf-connect.com/train/trajet/strasbourg/roissy-charles-de-gaulle",
+      "kind": "published_service",
+      "price": null,
+      "published_min_duration_min": 116,
+      "target_date_verified": false,
+      "baggage_verified": false
+    },
+    {
+      "id": "cdg_gru_air",
+      "from": "CDG",
+      "to": "GRU",
+      "source_url": "https://wwws.airfrance.fr/fr-fr/vols-pour-sao-paulo",
+      "kind": "published_service",
+      "price": null,
+      "target_date_verified": false,
+      "baggage_verified": false
+    },
+    {
+      "id": "bsl_gru_air",
+      "from": "BSL",
+      "to": "GRU",
+      "source_url": "https://wwws.airfrance.fr/fr-fr/vols-de-mulhouse-bale-a-sao-paulo",
+      "kind": "route_marketing",
+      "price": null,
+      "target_date_verified": false,
+      "baggage_verified": false
+    },
+    {
+      "id": "sxb_gru_air",
+      "from": "SXB",
+      "to": "GRU",
+      "source_url": "https://wwws.airfrance.fr/fr-fr/vols-de-strasbourg-a-sao-paulo",
+      "kind": "route_marketing",
+      "price": null,
+      "target_date_verified": false,
+      "baggage_verified": false
+    }
+  ],
+  "price_references": [
+    {
+      "route_id": "strasbourg_cdg_rail",
+      "service_date": "2026-12-15",
+      "amount": 74,
+      "currency": "EUR",
+      "unit": "per_person_one_way_from",
+      "source_url": "https://www.sncf-connect.com/train/trajet/strasbourg/roissy-charles-de-gaulle",
+      "target_date_verified": false,
+      "complete_transfer": false
+    },
+    {
+      "route_id": "strasbourg_cdg_rail",
+      "service_date": "2026-12-18",
+      "amount": 91,
+      "currency": "EUR",
+      "unit": "per_person_one_way_from",
+      "source_url": "https://www.sncf-connect.com/train/trajet/strasbourg/roissy-charles-de-gaulle",
+      "target_date_verified": false,
+      "complete_transfer": false
+    },
+    {
+      "route_id": "strasbourg_cdg_rail",
+      "service_date": "2026-12-19",
+      "amount": 91,
+      "currency": "EUR",
+      "unit": "per_person_one_way_from",
+      "source_url": "https://www.sncf-connect.com/train/trajet/strasbourg/roissy-charles-de-gaulle",
+      "target_date_verified": false,
+      "complete_transfer": false
+    },
+    {
+      "route_id": "strasbourg_cdg_rail",
+      "service_date": "2026-12-25",
+      "amount": 91,
+      "currency": "EUR",
+      "unit": "per_person_one_way_from",
+      "source_url": "https://www.sncf-connect.com/train/trajet/strasbourg/roissy-charles-de-gaulle",
+      "target_date_verified": false,
+      "complete_transfer": false
+    },
+    {
+      "route_id": "strasbourg_cdg_rail",
+      "service_date": "2026-12-27",
+      "amount": 169,
+      "currency": "EUR",
+      "unit": "per_person_one_way_from",
+      "source_url": "https://www.sncf-connect.com/train/trajet/strasbourg/roissy-charles-de-gaulle",
+      "target_date_verified": false,
+      "complete_transfer": false
+    },
+    {
+      "route_id": "eap_saint_louis_shuttle",
+      "service_date": null,
+      "amount": 3,
+      "currency": "EUR",
+      "unit": "per_person_one_way",
+      "source_url": "https://www.euroairport.com/transports",
+      "target_date_verified": false,
+      "complete_transfer": false,
+      "already_counted_round4": true
+    }
+  ],
+  "taxi_references": [
+    {
+      "from": "EuroAirport",
+      "to": "Mulhouse Gare",
+      "day_eur": [
+        60,
+        65
+      ],
+      "night_eur": [
+        85,
+        90
+      ],
+      "source_url": "https://www.euroairport.com/transports",
+      "kind": "airport_published_approximation",
+      "currency": "EUR",
+      "target_date_verified": false,
+      "vehicle_capacity_verified": false,
+      "complete_transfer": false
+    },
+    {
+      "from": "EuroAirport",
+      "to": "Colmar Gare",
+      "day_eur": [
+        125,
+        135
+      ],
+      "night_eur": [
+        170,
+        180
+      ],
+      "source_url": "https://www.euroairport.com/transports",
+      "kind": "airport_published_approximation",
+      "currency": "EUR",
+      "target_date_verified": false,
+      "vehicle_capacity_verified": false,
+      "complete_transfer": false
+    }
+  ],
+  "baggage_references": [
+    {
+      "operator": "easyJet",
+      "source_url": "https://www.easyjet.com/en/terms-and-conditions/fees?sc_customer=122705607",
+      "included_small_bag_cm": [
+        45,
+        36,
+        20
+      ],
+      "hold_23kg_online_from_gbp": 9.49,
+      "hold_23kg_airport_gbp": 40,
+      "kind": "published_general_fee",
+      "route_specific_price": null
+    },
+    {
+      "operator": "SNCF TGV INOUI",
+      "source_url": "https://www.sncf-connect.com/tgv-inoui/trajet/milan/paris",
+      "large_bag_count": 2,
+      "large_bag_max_cm": [
+        70,
+        90,
+        50
+      ],
+      "personal_item_max_cm": [
+        40,
+        30,
+        15
+      ],
+      "kind": "published_allowance",
+      "route_specific_price": null
+    },
+    {
+      "operator": "Air France",
+      "source_url": "https://wwws.airfrance.fr/information/bagages/bagages-supplementaires-plus-grands-plus-lourds",
+      "additional_economy_bag_kg": 23,
+      "additional_bag_max_linear_cm": 158,
+      "kind": "published_allowance",
+      "route_specific_price": null
+    }
+  ],
+  "base_access": [
+    {
+      "base_id": "benfeld",
+      "hub": "strasbourg",
+      "mode": "rail",
+      "kind": "candidate_access_chain_not_qualified",
+      "lodging_to_hub_cost": null,
+      "terminal_to_lodging_cost": null,
+      "connection_margin_verified": false,
+      "flight_time_verified": false,
+      "full_transfer_cost": null
+    },
+    {
+      "base_id": "brumath",
+      "hub": "strasbourg",
+      "mode": "rail",
+      "kind": "candidate_access_chain_not_qualified",
+      "lodging_to_hub_cost": null,
+      "terminal_to_lodging_cost": null,
+      "connection_margin_verified": false,
+      "flight_time_verified": false,
+      "full_transfer_cost": null
+    },
+    {
+      "base_id": "barr",
+      "hub": "strasbourg",
+      "mode": "rail",
+      "kind": "candidate_access_chain_not_qualified",
+      "lodging_to_hub_cost": null,
+      "terminal_to_lodging_cost": null,
+      "connection_margin_verified": false,
+      "flight_time_verified": false,
+      "full_transfer_cost": null
+    },
+    {
+      "base_id": "rouffach",
+      "hub": "mulhouse",
+      "mode": "rail",
+      "kind": "candidate_access_chain_not_qualified",
+      "lodging_to_hub_cost": null,
+      "terminal_to_lodging_cost": null,
+      "connection_margin_verified": false,
+      "flight_time_verified": false,
+      "full_transfer_cost": null
+    },
+    {
+      "base_id": "chatenois",
+      "hub": "selestat",
+      "mode": "bus",
+      "kind": "candidate_access_chain_not_qualified",
+      "lodging_to_hub_cost": null,
+      "terminal_to_lodging_cost": null,
+      "connection_margin_verified": false,
+      "flight_time_verified": false,
+      "full_transfer_cost": null
+    },
+    {
+      "base_id": "colmar",
+      "hub": "strasbourg",
+      "mode": "rail",
+      "kind": "candidate_access_chain_not_qualified",
+      "lodging_to_hub_cost": null,
+      "terminal_to_lodging_cost": null,
+      "connection_margin_verified": false,
+      "flight_time_verified": false,
+      "full_transfer_cost": null
+    },
+    {
+      "base_id": "selestat",
+      "hub": "strasbourg",
+      "mode": "rail",
+      "kind": "candidate_access_chain_not_qualified",
+      "lodging_to_hub_cost": null,
+      "terminal_to_lodging_cost": null,
+      "connection_margin_verified": false,
+      "flight_time_verified": false,
+      "full_transfer_cost": null
+    }
+  ],
+  "complete_transfer_quote_count": 0,
+  "net_savings_eur": null,
+  "limitations": [
+    "Route marketing is not a direct flight guarantee; same-date availability, exact termini, through ticket and connections unknown.",
+    "No airfare for target dates and no complete door-to-door price. Do not combine promotional minima or divide a return fare to derive one-way price.",
+    "Paris connection requires cross-station transport where applicable; CDG rail terminal is not necessarily flight terminal.",
+    "Taxi directions airport-to-station only; not return quotes or guaranteed baggage capacity.",
+    "No canonical budget write, no private itinerary, no choice of airport or Italian final city."
+  ]
+}
