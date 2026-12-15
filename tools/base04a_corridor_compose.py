@@ -146,6 +146,32 @@ def colmar_813_hypothesis(left,right,sa,sb):
                 and left.get("origin_id")=="kaysersberg" and b in rail_ids and effective_rail(right)))
 
 
+def ettelbruck_vianden_hypothesis(left,right,sa,sb):
+    """Exact documented station/coach terminal, with a 30-minute hypothesis."""
+    if left["feed"] != right["feed"] or left["feed"] != "lu":
+        return False
+    if left["destination_id"] != "ettelbruck" or right["origin_id"] != "ettelbruck":
+        return False
+    train="000140701022"
+    coach="000140701053"
+    a,b=left["destination_stop_id"],right["origin_stop_id"]
+    def match(s,ident):
+        expected={train:("Ettelbruck, Gare",49.847968,6.107725),
+                  coach:("Ettelbruck, Gare routière",49.847235,6.106127)}[ident]
+        try:
+            return (s["stop_name"]==expected[0] and
+                    abs(float(s["stop_lat"])-expected[1])<=0.0002 and
+                    abs(float(s["stop_lon"])-expected[2])<=0.0002)
+        except (KeyError,TypeError,ValueError):
+            return False
+    def bus(l):
+        return l["route_type"]=="3" and l.get("route_short_name") in ("180","181")
+    if {a,b}!={train,coach} or not (match(sa,a) and match(sb,b)):
+        return False
+    return ((a==train and effective_rail(left) and bus(right) and right["destination_id"]=="vianden")
+            or (a==coach and bus(left) and left.get("origin_id")=="vianden" and effective_rail(right)))
+
+
 def connection(left, right, stops, rules):
     hub = left["destination_id"]
     if hub != right["origin_id"] or hub not in HUBS:
@@ -169,7 +195,7 @@ def connection(left, right, stops, rules):
             kind = "same_stop_hypothesis"
         elif explicit:
             kind = "published_directed_transfer_hypothesis"
-        elif selestat_coach_hypothesis(left,right,sa,sb) or colmar_813_hypothesis(left,right,sa,sb):
+        elif selestat_coach_hypothesis(left,right,sa,sb) or colmar_813_hypothesis(left,right,sa,sb) or ettelbruck_vianden_hypothesis(left,right,sa,sb):
             floor = max(floor,1800)
             kind = "documented_physical_interchange_hypothesis"
         elif effective_rail(left) and effective_rail(right) and pa and pa == pb and (
@@ -415,6 +441,7 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--villages",type=Path)
     p.add_argument("--focus-ledger",type=Path)
+    p.add_argument("--focus-destination",action="append",default=[])
     args=p.parse_args()
     manifest=json.loads(MANIFEST.read_text(encoding="utf-8"))
     scope=json.loads(SCOPE.read_text(encoding="utf-8"))
@@ -431,6 +458,10 @@ def main():
             raise ValueError("Focus ledger scope mismatch")
         focus=sorted({r["destination_id"] for r in ledger["rows"]
                       if r["status"]=="no_evidence_in_bounded_search"})
+        if args.focus_destination:
+            if not set(args.focus_destination)<=set(focus):
+                raise ValueError("Focused destination not unresolved in ledger")
+            focus=sorted(set(args.focus_destination))
         expected={(b,d,r) for b in scope["base_ids"] for d in scope["destination_ids"] for r in WINDOWS}
         samples=[]
         for day in manifest["service_dates"]:
