@@ -28,6 +28,12 @@ elif case == "quotes":
     plan = {**new_plan(base="mulhouse"), "departure_date":"2027-09-08",
             "italy_days":15, "total_days":65, "plan_id":"fin15b-public-qa"}
     _render_housing(load_data(),plan,False,None,current_report=None)
+elif case == "italy":
+    from italy_housing_ui import render_housing_inputs
+    st.header("Hospedagem · Itália")
+    plan={**new_plan(),"departure_date":"2027-09-08","italy_days":15,"total_days":65}
+    distribution={"days":15,"rome_nights":5,"coast_nights":8,"naples_nights":1,"coast_base_proposed":"maiori"}
+    render_housing_inputs(plan,distribution,"qa_",["rome_hotel_night","coast_hotel_night","naples_hotel_night","food_couple_per_day"])
 elif case == "candidates":
     from tests.test_base04b_research_comparison import fixture
     from base_research_expanded_model import load_research

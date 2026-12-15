@@ -5,7 +5,7 @@ from html import escape
 from base_scenario_model import base_options, hypothetical_city_name
 from housing_finance_model import housing_finance_hypothesis
 from housing_finance_ui import (LABELS, COMPONENTS, group_housing_observations, split_housing_observations,
-                                housing_display_unit, observed_total_display, split_other_stay_windows)
+                                housing_display_unit, observed_total_display, split_other_stay_windows, compact_property_observations)
 from financial_quote_handoff import (PUBLIC_KINDS, PRIVATE_KINDS, request_reference, ERROR,
     simulation_draft, window_for_days, load_housing_references, private_allowed, ACTIVE, row_token)
 from route_budget_model import grounded_itinerary_projection
@@ -26,7 +26,7 @@ def reference_cards(table, observations=None):
     for group in groups:
         names=" / ".join(dict.fromkeys(str(r["Imóvel"]) for _,r in group))
         parts=['<article class="ux137f-quote-card"><strong>'+escape(names)+'</strong>']
-        for _,row in group:
+        for _,row in compact_property_observations(group):
             def field(key):
                 return escape(str(row[key] if row[key] is not None else "A pesquisar"))
             parts.append(

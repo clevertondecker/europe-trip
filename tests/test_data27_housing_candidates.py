@@ -247,6 +247,16 @@ class HousingCandidateTests(unittest.TestCase):
         self.assertEqual(dated_stay_context(scope,{**window,"checkout":"2027-11-10"},rows,eur_fx=6.30),[])
         self.assertEqual(dated_stay_context(scope,{**window,"travelers":1},rows,eur_fx=6.30),[])
 
+    def test_fin15b_compact_card_only_hides_redundant_candidate_header(self):
+        from housing_finance_ui import compact_property_observations
+        candidate=({"kind":"candidate","amount":None},{"label":"Ficha"})
+        priced=({"kind":"preliminary_stay_total","amount":1924.75},{"label":"Preço"})
+        other=({"kind":"historical_rec06","amount":None},{"label":"Histórico"})
+        group=[candidate,priced,other]
+        self.assertEqual(compact_property_observations(group),[priced,other])
+        self.assertEqual(compact_property_observations([candidate]),[candidate])
+        self.assertEqual(len(group),3)
+
     def test_fin15b_other_windows_only_collapse_presentation(self):
         from housing_finance_ui import split_other_stay_windows
         window={"checkin":"2027-09-23","checkout":"2027-11-11"}

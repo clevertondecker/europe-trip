@@ -41,6 +41,14 @@ def split_housing_observations(observations):
     return priced, unpriced
 
 
+def compact_property_observations(group):
+    """A candidate header is not another price; keep full evidence outside cards."""
+    if any(row is not None and row["amount"] is not None for row, _ in group):
+        return [(row, display) for row, display in group
+                if row is None or row["kind"] != "candidate" or row["amount"] is not None]
+    return group
+
+
 def housing_reference_markup(observations):
     """Read-only presentation; no new financial observations or prices."""
     def field(value):
@@ -50,7 +58,7 @@ def housing_reference_markup(observations):
         _, first = group[0]
         names = " / ".join(dict.fromkeys(display["Imóvel"] for _, display in group))
         parts = [f'<article class="ux137f-quote-card"><strong>{field(first["Cidade"])} · {field(names)}</strong>']
-        for _, display in group:
+        for _, display in compact_property_observations(group):
             parts.append(
                 '<div class="ux137f-quote-values">'
                 f'<span>Original: <b class="ux137f-money">{field(display["Preço original"])}</b></span>'

@@ -45,7 +45,7 @@ def run(repo,out,phase):
         browser=pw.chromium.launch()
         try:
             for width,height in ((1440,900),(390,844)):
-                for case in ("catalog","quotes","candidates"):
+                for case in ("catalog","quotes","candidates","italy"):
                     page=browser.new_page(viewport={"width":width,"height":height},
                                           locale="pt-BR",reduced_motion="reduce")
                     page.set_default_timeout(120_000)
@@ -66,6 +66,11 @@ def run(repo,out,phase):
                             expect(title).to_be_visible()
                             title.scroll_into_view_if_needed()
                             expect(page.get_by_text("Evasion Mulhousienne",exact=False).first).to_be_visible()
+                        elif case=="italy":
+                            page.get_by_text("Comparar hospedagens e personalizar custos",exact=True).click()
+                            title=page.get_by_text("Totais publicados para estas datas · casal",exact=True) if phase=="after" else page.get_by_text("Referências disponíveis · 8 noite(s)",exact=True)
+                            expect(title).to_be_visible()
+                            title.scroll_into_view_if_needed()
                         else:
                             title=page.get_by_text("Moradia nas candidatas · referências de pesquisa",exact=True) if phase=="after" else page.get_by_text("Bate-voltas e Paris",exact=True)
                             expect(title).to_be_visible()
