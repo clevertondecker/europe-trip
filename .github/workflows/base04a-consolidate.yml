@@ -22,13 +22,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p inputs
-          for id in 16825972002 16826712079 16827676092 16825972732 16828785512; do
+          for id in 16825972002 16826712079 16827676092 16825972732 16828785512 16828361843; do
             gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > inputs/$id.zip
           done
       - name: Reconcile all directional attempts
-        run: python -m tools.base04a_consolidate --inputs inputs --composition-id 16828785512 --composition-sha256 a8ff37d3add4e012c45020fdd3d78bd2612d98bb3954f38227ed12c825ecdb2f --output base04a-ledger.json
+        run: python -m tools.base04a_consolidate --inputs inputs --composition-id 16828361843 --composition-sha256 db3b532233ff88d004b15248add415c0b99efe9030bb01c633c6dc6eef1fae24 --previous-composition 16828785512 a8ff37d3add4e012c45020fdd3d78bd2612d98bb3954f38227ed12c825ecdb2f --output base04a-ledger.json
+      - name: Evaluate same-day paired samples
+        run: python -m tools.base04a_paired_samples --ledger base04a-ledger.json --output base04a-paired.json
       - uses: actions/upload-artifact@v4
         with:
           name: base04a-ledger
-          path: base04a-ledger.json
+          path: |
+            base04a-ledger.json
+            base04a-paired.json
           if-no-files-found: error
