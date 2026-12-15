@@ -73,7 +73,7 @@ def group_property_observations(rows):
     """Group same-property observations without merging different price scopes."""
     counts={}
     for row in rows:
-        key=known_property_key(row.get("source_url"))
+        key=row.get("property_key") or known_property_key(row.get("source_url"))
         row["property_key"]=key
         if key is not None:
             group=(row["base_id"], key)
@@ -291,7 +291,12 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
                     contract_terms=record["contract_terms"],cancellation_terms=record["cancellation_terms"],**scope))
     for base,items in evidence["candidates"]["by_base"].items():
         for x in items:
+            booking_key = ("booking:" + x["id"].split(":booking-", 1)[1]
+                           if re.fullmatch(re.escape(base) + r":booking-\d+", x["id"])
+                           and any(o["unit"] == "displayed_stay_total" for o in x.get("planning_observations", []))
+                           else None)
             rows.append(_row("candidate",x["id"],base,x["name"],None,x["source_url"],x["checked_at"],
+                         property_key=booking_key,
                          limitations=["Candidato documental sem cotação, taxas, caução ou disponibilidade comprovadas."]))
             for obs in x.get("planning_observations", []):
                 if obs["unit"] == "displayed_stay_total":
@@ -299,6 +304,7 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
                         x["id"] + ":" + obs["checkin"] + ":" + obs["checkout"],
                         base, x["name"], obs["currency"], obs["source_url"], x["checked_at"],
                         amount=obs["amount"], unit="displayed_stay_total",
+                        property_key=booking_key,
                         checkin=obs["checkin"], checkout=obs["checkout"],
                         components=dict(obs["components"]),
                         requires_confirmation=True, applicable=False,

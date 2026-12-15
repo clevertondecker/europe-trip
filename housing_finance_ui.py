@@ -11,10 +11,12 @@ from base_research_expanded_model import load_research
 from housing_finance_model import housing_finance_hypothesis, evidence_token, missing_supplement_fields, comparison_housing_reference, housing_reconciliation_limit
 from data_model import money_brl
 
-LABELS={"candidate":"Candidato sem preço","preliminary_monthly":"Preço mensal preliminar (não adotável)","historical_rec06":"Anúncio histórico REC06",
+LABELS={"candidate":"Candidato sem preço","preliminary_monthly":"Preço mensal preliminar (não adotável)",
+        "preliminary_stay_total":"Total publicado da estadia (não adotável)","historical_rec06":"Anúncio histórico REC06",
         "historical_expanded":"Anúncio histórico","monthly_data47b":"Referência mensal DATA47B","structured":"Observação estruturada DATA26A",
         "assisted":"Pesquisa assistida HOUSING01","simple":"Cotação simples UX38"}
-COMPONENTS={"rent_total":"Aluguel","cleaning_fee":"Limpeza","service_fee":"Serviço",
+COMPONENTS={"lodging":"Hospedagem publicada","published_taxes_and_fees":"Encargos agregados publicados",
+            "rent_total":"Aluguel","cleaning_fee":"Limpeza","service_fee":"Serviço",
             "mandatory_taxes":"Tributos","utilities_total":"Utilidades (contas e internet)",
             "refundable_deposit":"Caução reembolsável"}
 
@@ -76,9 +78,26 @@ def safe_housing_source(value):
     return None
 
 
+def housing_display_unit(row):
+    return {"displayed_monthly": "mês exibido",
+            "displayed_stay_total": "estadia (total publicado)"}.get(row["unit"], row["unit"] or "?")
+
+
+def observed_total_display(row, window, eur_fx, chf_fx):
+    """Presentation only; never yields an adoptable hypothesis."""
+    if row["kind"] != "preliminary_stay_total":
+        return None
+    if (row["checkin"], row["checkout"]) != (window["checkin"], window["checkout"]):
+        return "Outra janela · não extrapolar"
+    from decimal import Decimal, ROUND_HALF_UP
+    fx = {"EUR": eur_fx, "CHF": chf_fx, "BRL": 1}[row["currency"]]
+    value = (Decimal(str(row["amount"])) * Decimal(str(fx))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return money_brl(value) + " (observado)"
+
+
 def housing_option_label(row):
     price = ("Preço não informado" if row["amount"] is None else
-             f'{row["currency"]} {row["amount"]:,.2f} / {row["unit"] or "?"}')
+             f'{row["currency"]} {row["amount"]:,.2f} / {housing_display_unit(row)}')
     period = (f'{row["checkin"]} a {row["checkout"]}' if row["checkin"] else "Período não informado")
     return f'{row["name"]} · {price} · {period} · {LABELS[row["kind"]]}'
 
@@ -156,13 +175,14 @@ def render_housing_catalog(rows, research, names, scope, window, eur_fx, chf_fx)
                       "Identidade do imóvel":row.get("property_key"),
                       "Evidência":LABELS[row["kind"]],
                       "Preço original":("Não informado" if row["amount"] is None else
-                        f'{row["currency"]} {row["amount"]:,.2f} / ' + ("mês exibido" if row["kind"]=="preliminary_monthly" else row["unit"] or "?")),
+                        f'{row["currency"]} {row["amount"]:,.2f} / ' + housing_display_unit(row)),
                       "Datas da referência": (f'{row["checkin"]} a {row["checkout"]}' if row["checkin"] else None),
-                      "Valor conhecido (R$)":money_brl(h["known_expense_brl"]) if h else None,
+                      "Valor conhecido (R$)":money_brl(h["known_expense_brl"]) if h else observed_total_display(row,window,eur_fx,chf_fx),
                       "Escopo":("Total inclusivo declarado/documental" if h and h["complete_expense"] else
                                "Hipótese parcial · "+("mensalidades informadas" if row["unit"]=="month" and row["quantity"]>1 else
-                               "pró-rata de 30 noites" if row["unit"] in ("month","30_nights") else "por noite" if row["unit"]=="night" else "estadia") if h else "Mensal anunciado · não é total" if row["kind"]=="preliminary_monthly" else "Não aplicável"),
-                      "Compatibilidade":"A confirmar" if row["requires_confirmation"] and h else "Hipótese aplicável" if h else "Não aplicável à hipótese",
+                               "pró-rata de 30 noites" if row["unit"] in ("month","30_nights") else "por noite" if row["unit"]=="night" else "estadia") if h else "Mensal anunciado · não é total" if row["kind"]=="preliminary_monthly" else
+                               "Total observado · encargos publicados incluídos" if row["kind"]=="preliminary_stay_total" else "Não aplicável"),
+                      "Compatibilidade":"A confirmar" if row["requires_confirmation"] and h else "Hipótese aplicável" if h else "Contexto · não adotável" if row["kind"]=="preliminary_stay_total" else "Não aplicável à hipótese",
                       "Fonte": safe_housing_source(row.get("source_url")),
                       "Consulta": row.get("checked_at"),
                       "Limitações": " · ".join(row.get("limitations") or ()),

@@ -2350,6 +2350,232 @@
           "workspace": "unknown"
         }
       ]
+    },
+    {
+      "id": "colmar:booking-7307049",
+      "base_id": "colmar",
+      "name": "Bonjour Colmar — Superior Apartment",
+      "source_url": "https://www.booking.com/hotel/fr/bonjour-colmar.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "45 m², quarto separado, cozinha e banheiro privativos, 3 Place des Martyrs de la Résistance. Ficha Bedandbreakfast.eu distingue Superior Apartment da unidade de dois quartos. Gare a 1,3 km segundo ficha. Totais datados da matriz FIN15B rodada 17, artefatos 16917163624, 16920456279 e 16919273024. Mesma tipologia de quarto nas cinco janelas. Encargos agregados publicados; não checkout confirmado.",
+      "advertised_internet": "Internet não confirmada para a unidade; dois postos pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2192.16,
+          "source_url": "https://www.booking.com/hotel/fr/bonjour-colmar.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1902,
+            "published_taxes_and_fees": 290.16
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2566.85,
+          "source_url": "https://www.booking.com/hotel/fr/bonjour-colmar.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2226.41,
+            "published_taxes_and_fees": 340.44
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3002.97,
+          "source_url": "https://www.booking.com/hotel/fr/bonjour-colmar.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2604,
+            "published_taxes_and_fees": 398.97
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3426.8,
+          "source_url": "https://www.booking.com/hotel/fr/bonjour-colmar.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2970.95,
+            "published_taxes_and_fees": 455.85
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3795.36,
+          "source_url": "https://www.booking.com/hotel/fr/bonjour-colmar.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3290.05,
+            "published_taxes_and_fees": 505.31
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "strasbourg:booking-2977100",
+      "base_id": "strasbourg",
+      "name": "LeT2 Appartement Moderne avec Terrasse et Parking",
+      "source_url": "https://www.booking.com/hotel/fr/le-t2-strasbourg.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "38 m², um quarto, cozinha, banheiro, lavadora e terraço, 75 Rue d'Ostwald. Fonte Planet of Hotels corrobora tipologia Apartment with Terrace. Totais datados da matriz FIN15B rodada 17, artefatos 16917163624, 16920456279 e 16919273024. Mesma tipologia de quarto nas cinco janelas. Encargos agregados publicados; não checkout confirmado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado; relatos de lentidão no agregador, velocidade e ergonomia pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2230.25,
+          "source_url": "https://www.booking.com/hotel/fr/le-t2-strasbourg.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2166.45,
+            "published_taxes_and_fees": 63.8
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2603.5,
+          "source_url": "https://www.booking.com/hotel/fr/le-t2-strasbourg.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2528.7,
+            "published_taxes_and_fees": 74.8
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2976.75,
+          "source_url": "https://www.booking.com/hotel/fr/le-t2-strasbourg.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2890.95,
+            "published_taxes_and_fees": 85.8
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3350,
+          "source_url": "https://www.booking.com/hotel/fr/le-t2-strasbourg.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3253.2,
+            "published_taxes_and_fees": 96.8
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3723.25,
+          "source_url": "https://www.booking.com/hotel/fr/le-t2-strasbourg.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3615.45,
+            "published_taxes_and_fees": 107.8
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
     }
   ],
   "market_indicators": [
