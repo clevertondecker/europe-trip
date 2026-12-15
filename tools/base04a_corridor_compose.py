@@ -111,6 +111,21 @@ def rule_floor(rules, default):
     return minimum
 
 
+def selestat_coach_hypothesis(left,right,sa,sb):
+    """Narrow documented physical interchange, not a reversed GTFS rule."""
+    return (left["feed"] == right["feed"] == "fluo_integrated"
+        and left["destination_id"] == right["origin_id"] == "selestat"
+        and left["destination_stop_id"] in ("SNCF:OCETrainTER87214056","SNCF:OCETGVINOUI87214056")
+        and right["origin_stop_id"] == "SNCF:OCECarTER87214056"
+        and right["destination_id"] == "chatenois"
+        and right["destination_stop_id"] in ("SNCF:OCECarTER87640441","SNCF:OCECarTER87640458")
+        and right.get("route_short_name") == "P811"
+        and effective_rail(left) and right["route_type"] == "3"
+        and sa.get("parent_station") == sb.get("parent_station") == "ST:8637"
+        and sb.get("stop_code") == "4700253"
+        and all(s.get("stop_lat") == "48.259824" and s.get("stop_lon") == "7.443157" for s in (sa,sb)))
+
+
 def connection(left, right, stops, rules):
     hub = left["destination_id"]
     if hub != right["origin_id"] or hub not in HUBS:
@@ -134,6 +149,9 @@ def connection(left, right, stops, rules):
             kind = "same_stop_hypothesis"
         elif explicit:
             kind = "published_directed_transfer_hypothesis"
+        elif selestat_coach_hypothesis(left,right,sa,sb):
+            floor = max(floor,1800)
+            kind = "documented_physical_interchange_hypothesis"
         elif effective_rail(left) and effective_rail(right) and pa and pa == pb and (
             parent_identity(f,hub,sa) and parent_identity(g,hub,sb)
         ):
