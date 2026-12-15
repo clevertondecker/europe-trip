@@ -176,8 +176,9 @@ def scan(feed, scope, days):
                 "utc_offset_seconds":offset_seconds(z,day) if legs else None,
                 "segments":legs,"diagnostics":stats,
                 "source_rows":common.retain(z,legs,stops,day)})
+        planned_identities={k for p in planned for k in p}
         endpoint_rows=[{"identity":i,**stops[s]} for s,i in sorted(mapping.items())
-                       if i in {k for p in planned for k in p}]
+                       if i in planned_identities]
     return {"schema_version":1,"feed":feed,"source_url":source,"download_url":url,
             "final_url":stable_final_url(final),"sha256":digest,
             "retrieved_at":datetime.now(timezone.utc).isoformat(),"planned_edges":sorted(planned),
