@@ -153,6 +153,20 @@ def connection(left, right, stops, rules):
             "wait_seconds":wait,"minimum_seconds":floor,"status":kind}
 
 
+def extend_hub_path(previous, leg):
+    # Review interior hubs as well as transfer boundaries. A train may pass a
+    # destination before a later interchange sends the journey backwards.
+    seq = [leg["origin_id"], *leg.get("reviewed_hub_path", ()), leg["destination_id"]]
+    path = list(previous)
+    for hub in seq:
+        if path and path[-1] == hub:
+            continue
+        if hub in path:
+            return None
+        path.append(hub)
+    return tuple(path)
+
+
 def load_reports(directory, manifest):
     reports = {}
     for item in manifest["sources"]:
@@ -249,7 +263,11 @@ def compose_day(reports, scope, day):
             for first in outgoing.get(origin,()):
                 if not window[0]<=first["departure_seconds"]<window[1]:
                     continue
-                states = [([first],[],frozenset((origin,first["destination_id"])))]
+                initial = extend_hub_path((),first)
+                if initial is None:
+                    counters["interior_loop_rejected"] += 1
+                    continue
+                states = [([first],[],initial)]
                 for depth in range(MAX_LEGS):
                     expanded = {}
                     for legs,conns,visited in states:
@@ -268,8 +286,12 @@ def compose_day(reports, scope, day):
                                 continue
                             if role=="inbound" and nxt["destination_id"] not in HUBS|bases:
                                 continue
+                            path=extend_hub_path(visited,nxt)
+                            if path is None:
+                                counters["interior_loop_rejected"] += 1
+                                continue
                             key=(nxt["feed"],nxt["destination_stop_id"],nxt["trip_id"])
-                            state=([*legs,nxt],[*conns,conn],visited|{nxt["destination_id"]})
+                            state=([*legs,nxt],[*conns,conn],path)
                             old=expanded.get(key)
                             if old is None or nxt["arrival_seconds"]<old[0][-1]["arrival_seconds"]:
                                 expanded[key]=state
