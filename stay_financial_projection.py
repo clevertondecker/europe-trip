@@ -210,6 +210,23 @@ def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None,planning_contex
             if planning_context is not None:
                 planning_context["selected"]=planning
             return _planning_housing_components(planning,window,eur_fx)
+        # Keep distinct documentary groups visible even when an equal-rank
+        # tie cannot establish a common central amount. No fallback to the
+        # cheapest group or to catalogue order; no cross-platform pooling
+        # without complete commercial equivalence.
+        from housing_finance_model import planning_housing_groups, planning_housing_band
+        groups=planning_housing_groups([plan["base_city"]],window,rows,evidence)
+        if len(groups)>1:
+            for g in groups:
+                band=planning_housing_band({"kind":"monthly","group":g},window)
+                p=band["scenarios"]
+                context.append(f'Grupo condicional {g["platform"]}, {g["bedrooms"]} quarto(s), '
+                    f'{g["count"]} referência(s), {g["unit"]}, utilidades: '
+                    f'{", ".join(g["utilities_included"])}; despesa provisionada '
+                    f'EUR {p["economy"]["expense_eur"]} / {p["likely"]["expense_eur"]} / '
+                    f'{p["conservative"]["expense_eur"]}; não combinado. '
+                    f'{band["reason"]}')
+
     # Do not choose the cheapest of different apartments or mix inclusive
     # and room-only scopes. The FIN02 producer already suppresses aliases.
     if not candidates:
@@ -596,4 +613,6 @@ def housing_planning_summary(base,window,rows,evidence,eur_fx,chf_fx):
             "sources":list(dict.fromkeys(sources+(band["sources"] if band else []))),
             "limitations":"; ".join(c["reason"] for c in parts)+(("; "+band["reason"]) if band else ""),
             "utilities_scope":"Incluídas conforme referência" if utilities["coverage"]=="not_applicable" else "Provisão ou pendência",
-            "bedrooms":selected["group"]["bedrooms"] if selected and selected["kind"]=="monthly" else None}
+            "bedrooms":selected["group"]["bedrooms"] if selected and selected["kind"]=="monthly" else None,
+            **({"conditional_contract_scenarios":band["conditional_contract_scenarios"]}
+               if band and band.get("conditional_contract_scenarios") else {})}
