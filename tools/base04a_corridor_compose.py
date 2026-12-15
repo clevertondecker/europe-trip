@@ -299,7 +299,11 @@ def merge_villages(report, path, metadata):
             original["source_rows"][key]=unique(original["source_rows"].get(key,[])+rows)
 
 
-def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS, windows=None):
+def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS, windows=None, paris_interstation=False):
+    if paris_interstation:
+        from tools.base04a_paris_transfer import ALTERNATE_HUBS, reviewed_connection
+    else:
+        ALTERNATE_HUBS = {}
     windows = WINDOWS if windows is None else windows
     if not windows or not set(windows) <= set(WINDOWS) or any(not 0<=a<b<=86400 for a,b in windows.values()):
         raise ValueError("Invalid sample windows")
@@ -343,6 +347,9 @@ def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS, windows=N
     for origin, legs in outgoing.items():
         for leg in legs:
             reverse[leg["destination_id"]].add(origin)
+            for arrival_hub, departures in ALTERNATE_HUBS.items():
+                if origin in departures:
+                    reverse[leg["destination_id"]].add(arrival_hub)
     def distances(targets):
         seen={t:0 for t in targets}
         frontier=set(targets)
@@ -363,12 +370,17 @@ def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS, windows=N
                 "destination_id":hub,"arrival_seconds":arrival,"route_type":mode,
                 "origin_stop_id":origin_sid,"origin_id":origin_id,"route_short_name":route_short_name}
         groups = defaultdict(list)
-        for r in legs[bisect_left(clock,arrival+1200):bisect_right(clock,arrival+MAX_WAIT)]:
-            if (r["feed"],r["trip_id"]) == (feed,trip):
+        for next_hub in [hub,*ALTERNATE_HUBS.get(hub,())]:
+            if next_hub not in index:
                 continue
-            c = connection(left,r,stops,rules)
-            if c is not None:
-                groups[r["destination_id"],r["feed"],r["destination_stop_id"]].append((r,c))
+            clock, legs = index[next_hub]
+            for r in legs[bisect_left(clock,arrival+1200):bisect_right(clock,arrival+MAX_WAIT)]:
+                if (r["feed"],r["trip_id"]) == (feed,trip):
+                    continue
+                c = (connection(left,r,stops,rules) if next_hub==hub
+                     else reviewed_connection(left,r,stops,rules))
+                if c is not None:
+                    groups[r["destination_id"],r["feed"],r["destination_stop_id"]].append((r,c))
         return tuple(x for v in groups.values() for x in sorted(v,key=lambda x:
             (x[0]["arrival_seconds"],x[0]["departure_seconds"]))[:ALTERNATIVES])
 
@@ -424,6 +436,8 @@ def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS, windows=N
                                 continue
                             if role=="inbound" and nxt["destination_id"] not in HUBS|bases:
                                 continue
+                            if conn.get("status")=="documentary_interstation_transfer_estimate" and (conn["to_hub"] in visited or any(c.get("status")=="documentary_interstation_transfer_estimate" for c in conns)):
+                                continue
                             path=extend_hub_path(visited,nxt)
                             if path is None:
                                 counters["interior_loop_rejected"] += 1
@@ -454,6 +468,7 @@ def main():
     p.add_argument("--focus-ledger",type=Path)
     p.add_argument("--focus-destination",action="append",default=[])
     p.add_argument("--morning-returns",action="store_true")
+    p.add_argument("--paris-interstation",action="store_true")
     args=p.parse_args()
     manifest=json.loads(MANIFEST.read_text(encoding="utf-8"))
     scope=json.loads(SCOPE.read_text(encoding="utf-8"))
@@ -475,17 +490,27 @@ def main():
             or nl["promotion_count"]!=0 or nl["valid_for_2027"] is not False):
             raise ValueError("Dutch archive scope or status mismatch")
         reports["ovapi_nl"]=nl
+    if args.paris_interstation and (args.morning_returns or not args.focus_ledger):
+        raise ValueError("Paris interstation requires a separate focused ledger search")
     if args.morning_returns and not args.focus_ledger:
         raise ValueError("Morning return supplement requires the current ledger")
     if args.focus_ledger:
         expected_sha=("79ac09f0dde81977a56faf8e918b99dc8adc978607bc924dde5c4b7479509f6a" if args.morning_returns else "bb8ba9529b6a33242908c7ecf7a511dcd24bcf96225fe330037bee71cbbab24f")
+        if args.paris_interstation:
+            expected_sha="d6b47da6f3fa48a0d2293365063d439f80a1e822af0e61c54e60d43945b98e40"
         if hashlib.sha256(args.focus_ledger.read_bytes()).hexdigest()!=expected_sha:
             raise ValueError("Focus ledger hash mismatch")
         with zipfile.ZipFile(args.focus_ledger) as z:
             ledger=json.loads(z.read("base04a-ledger.json"))
         if ledger["scope"]!=scope or ledger["qualified_count"]!=0:
             raise ValueError("Focus ledger scope mismatch")
-        if args.morning_returns:
+        if args.paris_interstation:
+            targets={(r["base_id"],r["destination_id"],r["direction"]) for r in ledger["rows"]
+                     if r["status"]=="no_evidence_in_bounded_search"
+                     and not r.get("daytime_return_observations")
+                     and r["destination_id"] in {"rennes","angers","le_mans","arras","annecy","dinan"}}
+            focus=sorted({d for b,d,r in targets})
+        elif args.morning_returns:
             missing={(r["base_id"],r["destination_id"],"inbound") for r in ledger["rows"]
                      if r["direction"]=="inbound" and r["status"]=="no_evidence_in_bounded_search"}
             longer={(r["base_id"],r["destination_id"],"inbound") for r in ledger["rows"]
@@ -503,14 +528,17 @@ def main():
         expected={(b,d,r) for b in scope["base_ids"] for d in scope["destination_ids"] for r in WINDOWS}
         samples=[]
         for day in manifest["service_dates"]:
-            parts=[compose_day(reports,scope,day,focus=d,max_legs=5,windows={"inbound":(6*3600,15*3600)} if args.morning_returns else None) for d in focus]
+            parts=[compose_day(reports,scope,day,focus=d,max_legs=5,windows={"inbound":(6*3600,15*3600)} if args.morning_returns else None,paris_interstation=args.paris_interstation) for d in focus]
             candidates=[c for part in parts for c in part["candidates"]]
-            if args.morning_returns:
+            if args.morning_returns or args.paris_interstation:
                 candidates=[c for c in candidates if (c["base_id"],c["destination_id"],c["direction"]) in targets]
+            if args.paris_interstation:
+                for c in candidates:
+                    c["status"]="documentary_composition_only" if any(t["status"]=="documentary_interstation_transfer_estimate" for t in c["connections"]) else "candidate_only"
             found={(c["base_id"],c["destination_id"],c["direction"]) for c in candidates}
             samples.append({"service_date":day,"candidates":candidates,
                 "unresolved":[{"base_id":b,"destination_id":d,"direction":r,
-                "status":"no_candidate_in_bounded_search" if ((b,d,r) in targets if args.morning_returns else d in focus) else "not_targeted_in_supplement"}
+                "status":"no_candidate_in_bounded_search" if ((b,d,r) in targets if args.morning_returns or args.paris_interstation else d in focus) else "not_targeted_in_supplement"}
                 for b,d,r in sorted(expected-found)],
                 "diagnostics":{"focused_destinations":len(focus),"max_legs":5}})
     else:
@@ -519,7 +547,7 @@ def main():
     result={"schema_version":1,"source_run_id":manifest["run_id"],"days":samples,
         "max_legs":5 if focus else MAX_LEGS,"focused_destinations":focus,"max_duration_seconds":MAX_DURATION,"beam":BEAM,
         "villages_included":bool(args.villages),"dutch_included":bool(args.dutch),
-        "sample_purpose":"morning_return_for_multiday_trip_only" if args.morning_returns else "standard_directional_windows",
+        "sample_purpose":"documentary_urban_transfer_supplement" if args.paris_interstation else "morning_return_for_multiday_trip_only" if args.morning_returns else "standard_directional_windows",
         "promotion_count":0,"valid_for_2027":False,"return_verified":False,
         "limitations":["Bounded candidate search, not exhaustive or optimal.",
             "Station identity and transfer hypotheses not commercial/operational verification.",
