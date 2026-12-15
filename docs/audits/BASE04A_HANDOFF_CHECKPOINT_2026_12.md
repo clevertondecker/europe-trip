@@ -35,3 +35,25 @@
 - [Lacunas restantes](base04a_remaining_gaps_2026_12.json): 33 relações com caminho estático de até cinco arestas nos extratos (não uma viagem válida), duas de Châtenois–Wengen sem caminho estático nesse limite. [Última milha suíça](base04a_swiss_last_mile_2026_12.json): cinco relações com hipótese documental de caminhada na margem norte do Reno, sem conversão da margem sul, sem contagem nova. Oeschinensee publicou horários de outono 2027, mas tarifas/reservas pendentes; não confundir Kandersteg com o lago.
 - Backup local v2 `BASE04A-evidencias-2026-12-v2.zip`: 26 artefatos originais, SHA256 `b5056a00694b75a24e0684ca0eae9ae928a887b14ea5b31048ab0edc5eb7372c`. Guarda durável pelo mantenedor ainda necessária; não publicado no repositório.
 - Gate residual: qualificação explícita REC06, 35 lacunas, 15 terminais e CI geral final. Não repetir consultas sem ganho; não considerar falta de evidência ausência de transporte. Draft mantido.
+
+## Consolidação de suplementos — rodada 8
+
+[Ledger final de pesquisa](https://github.com/clevertondecker/europe-trip/actions/runs/49436450787) aprovado, artefato 16830848130, SHA256 `2b8573b6393ba0711ef0fdf437b49bec8096ee38d5682f07119073012cd9f850`. [Manifesto](base04a_gap_and_direct_supplements_2026_12.json). Categorias disjuntas:
+
+| Base | Preliminar completa | Terminal | Documental | Sem alternativa | Relações diretas revisadas |
+|---|---:|---:|---:|---:|---:|
+| Benfeld | 130 | 4 | 2 | 0 | 4 |
+| Barr | 127 | 4 | 4 | 1 | 5 |
+| Brumath | 127 | 4 | 5 | 0 | 5 |
+| Rouffach | 129 | 4 | 3 | 0 | 7 |
+| Châtenois | 124 | 4 | 3 | 5 | 0 |
+| Total | 637 | 20 | 17 | 6 | 21 |
+
+657 relações com candidato GTFS (96,6%, inclusive terminais), 674 com alguma alternativa (99,1%, incluindo documentais), 680 tentativas. A coluna direta é subconjunto, não categoria adicional. Zero admissões oficiais.
+
+- Paris: [12 relações documentais](https://github.com/clevertondecker/europe-trip/actions/runs/49435271977), transferência urbana estimada, sem horário datado de metrô; não incluir nos indicadores padrão.
+- Suíça: [12 relações](https://github.com/clevertondecker/europe-trip/actions/runs/49435793652) com até seis pernas e janela de retorno 06h–22h, sete completas preliminares e cinco terminais. Não equivalem a bate-volta.
+- Diretas: [registro explícito isolado](base04a_direct_registry_2026_12.json) revalidado em 49435441872; [corredores](https://github.com/clevertondecker/europe-trip/actions/runs/49436007867) com 216 correspondências adicionais brutas. União deduplicada 221 serviços datados, 21 relações, mesma operadora SNCF/Fluo. Validador de capturas existente passou; registro/admissão oficial permanece para revisão de escopo BASE04B, sem afrouxar REC06.
+- Lacunas residuais: Barr←Annecy, Châtenois←Annecy/Arras/Dinan/Rennes e Châtenois→Wengen. Não equivalem a ausência de transporte. Última milha: 20 relações (terminais não são atrações). Handoff C deve pesquisar acesso e tarifas com datas/condições.
+- Backup privado v3 `BASE04A-evidencias-2026-12-v3.zip`: 30 artefatos ZIP originais, hashes conferidos; SHA256 `429348f67bf3579162bb1c496003370848f796f06b4a06d19165beeaf6b74ab1`. Arquivo local entregue ao mantenedor, não publicado no GitHub; guarda durável necessária. O ledger final é o artefato 16830848130; não substituir os indicadores de janela padrão com as contagens de suplementos.
+- CI geral de versões anteriores cancelada por novos commits; gate agregado falhou por cancelamento de shards. Não tratar como CI verde. Revisão final deve conferir HEAD estável. Preservar draft enquanto houver lacuna material, zero promoção, sem merge automático.
