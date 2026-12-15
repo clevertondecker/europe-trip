@@ -1,0 +1,34 @@
+name: BASE04A consolidated evidence
+on:
+  push:
+    branches: [base04a-candidate-logistics]
+    paths:
+      - '.github/workflows/base04a-consolidate.yml'
+      - 'tools/base04a_consolidate.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  consolidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download audited original artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p inputs
+          for id in 16825972002 16826712079 16827676092 16825972732 16828785512; do
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > inputs/$id.zip
+          done
+      - name: Reconcile all directional attempts
+        run: python -m tools.base04a_consolidate --inputs inputs --composition-id 16828785512 --composition-sha256 a8ff37d3add4e012c45020fdd3d78bd2612d98bb3954f38227ed12c825ecdb2f --output base04a-ledger.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04a-ledger
+          path: base04a-ledger.json
+          if-no-files-found: error
