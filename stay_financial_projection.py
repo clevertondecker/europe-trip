@@ -104,13 +104,18 @@ def _preliminary_housing(base, window, evidence, eur_fx, chf_fx):
     if not matches:
         return None
     from housing_finance_model import known_property_key, planning_central_samples
-    # Same dated display and fee scope; never pool different platforms or
-    # native currencies when mandatory extras and aliasing are unresolved.
+    # Same platform, date, occupancy, display unit and reconciled tax
+    # decomposition. Currency is not a separate commercial scope here:
+    # compare the observed partial amount at the scenario FX. This is
+    # deliberately NOT a full-stay or cross-platform price comparison.
+    rates = {"BRL": amount(1), "EUR": amount(eur_fx,strictly_positive=True),
+             "CHF": amount(chf_fx,strictly_positive=True)}
     unique = {}
     for candidate, obs in matches:
         property_key = known_property_key(candidate["source_url"])
         key = property_key or candidate["id"]
         sample = {"id": candidate["id"], "gross": amount(obs["amount"]),
+                  "gross_brl": amount(obs["amount"])*rates[obs["currency"]],
                   "candidate": candidate, "observation": obs, "property_key": property_key}
         if key in unique:
             previous = unique[key]["observation"]
@@ -120,12 +125,13 @@ def _preliminary_housing(base, window, evidence, eur_fx, chf_fx):
         unique[key] = sample
     samples = list(unique.values())
     scopes = {(s["property_key"].split(":",1)[0] if s["property_key"] else None,
-               s["observation"]["currency"], s["observation"]["unit"]) for s in samples}
+               s["observation"]["unit"]) for s in samples}
     if len(scopes) != 1 or (len(samples)>1 and any(not s["property_key"] for s in samples)):
         return None
-    ordered, middle = planning_central_samples(samples, "gross")
-    currency = middle[0]["observation"]["currency"]
-    fx = {"BRL": 1, "EUR": eur_fx, "CHF": chf_fx}[currency]
+    currencies={s["observation"]["currency"] for s in samples}
+    price_key="gross" if len(currencies)==1 else "gross_brl"
+    ordered, middle = planning_central_samples(samples, price_key)
+    range_currency=next(iter(currencies)) if len(currencies)==1 else "BRL"
     reason = ("Preço mensal anunciado para as datas e casal, usado uma única vez como "
               "referência parcial de planejamento; não é total integral da estadia. "
               "Impostos discriminados já incluídos, não somar novamente. "
@@ -134,8 +140,10 @@ def _preliminary_housing(base, window, evidence, eur_fx, chf_fx):
               "Dois escritórios independentes são opcionais.")
     if len(ordered)>1:
         reason += (f' Mediana FIN08 de {len(ordered)} imóveis distintos; faixa observada mensal '
-                   f'{currency} {ordered[0]["gross"]:.2f}–{ordered[-1]["gross"]:.2f}. '
+                   f'{range_currency} {ordered[0][price_key]:.2f}–{ordered[-1][price_key]:.2f}. '
                    "Amostra limitada, não faixa integral nem previsão de mercado.")
+    if len(currencies)>1:
+        reason += " Displays na mesma plataforma normalizados pelo câmbio do cenário; moedas originais preservadas, encargos desconhecidos não comparados."
     period = [window["checkin"], window["checkout"]]
     weight = 1/len(middle)
     rent_entries, fee_entries = [], []
@@ -143,6 +151,8 @@ def _preliminary_housing(base, window, evidence, eur_fx, chf_fx):
                   "Limpeza, serviço e demais encargos continuam desconhecidos.")
     for s in middle:
         candidate, obs = s["candidate"], s["observation"]
+        currency=obs["currency"]
+        fx=rates[currency]
         tax = amount(obs["components"]["tax"])
         net = amount(obs["amount"]) - tax
         rent_entries.append(_entry(candidate["id"] + ":planning", obs["source_url"], candidate["checked_at"],
