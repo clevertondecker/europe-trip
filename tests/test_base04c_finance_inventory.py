@@ -1,6 +1,7 @@
 import unittest
 from copy import deepcopy
 import json
+from decimal import Decimal
 
 from tools.base04c_finance_inventory import (
     load_triage, scoped_payload, produce_inventory, window, HOUSING_PATH, CANDIDATES,
@@ -78,13 +79,32 @@ class Base04CFinanceInventoryTest(unittest.TestCase):
         result=produce_inventory()
         self.assertEqual(len(result["windows"]),5)
         self.assertEqual(result["official_admission_count"],0)
-        for w in result["windows"].values():
+        for nights,w in result["windows"].items():
             self.assertTrue(w["existing_rows_identical"])
             for b in CANDIDATES:
                 r=w["bases"][b]
                 self.assertIsNone(r["planning_reference_kind"])
                 self.assertFalse(r["same_scope_groups"])
                 self.assertEqual(r["complete_applicable_stay_count"],0)
+                canonical=r["canonical_housing_summary"]
+                if b=="chatenois" and nights=="29":
+                    self.assertEqual(canonical["comparison_scope"],"partial")
+                    self.assertIsNone(canonical["deposit_brl"])
+                    self.assertIsNone(canonical["band_brl"])
+                    fx=Decimal(str(result["reference_fx"]["EUR_BRL"]))
+                    self.assertLessEqual(abs(canonical["expense_brl"]-Decimal("1339.30")*fx),Decimal("0.02"))
+                    self.assertLessEqual(abs(canonical["amount_brl"]-Decimal("1267.36")*fx),Decimal("0.01"))
+                else:
+                    self.assertIsNone(canonical)
+            matrix=w["public_component_comparison"]
+            self.assertEqual(len(matrix["pairs"]),10)
+            self.assertEqual(set(matrix["cities"]),set(CANDIDATES)|{"colmar","selestat"})
+            for pair in matrix["pairs"]:
+                self.assertIsNone(pair["net_savings_brl"])
+                self.assertIsNone(pair["winner"])
+                self.assertIsNone(pair["housing_difference_brl"])
+                self.assertIsNone(pair["complete_transfer_comparison"])
+                self.assertEqual(set(pair["shared_destination_ids"])|set(pair["omitted_destination_ids"]),set(matrix["basket"]["destination_ids"]))
         self.assertTrue(result["candidates"]["benfeld"]["paris_sample"]["all_dates_within_sampled_limit"])
         self.assertFalse(result["candidates"]["benfeld"]["paris_sample"]["eligibility_certified"])
 
