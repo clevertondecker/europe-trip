@@ -41,6 +41,14 @@ class Base04BResearchComparisonTest(unittest.TestCase):
         self.assertFalse(set(CANDIDATES)&set(VALID_BASES))
         self.assertFalse(set(CANDIDATES)&set(SUPPORTED_ROUTE_BASES))
         self.assertFalse(set(CANDIDATES)&{r["id"] for r in base_options(include_candidates=True)})
+        from rec04_candidate_capabilities import candidate_capabilities
+        old_caps=candidate_capabilities()
+        scoped=candidate_capabilities(include_base04b_research=True)
+        self.assertEqual({k:v for k,v in scoped.items() if k not in CANDIDATES},old_caps)
+        for b in CANDIDATES:
+            self.assertTrue(scoped[b]["comparable"])
+            for key in ("recommendable","scenario_selectable","detailed_budget_supported","official_plan_supported"):
+                self.assertFalse(scoped[b][key])
         result=project_research_comparison(value,scope,["colmar","benfeld","brumath"],discovery=discovery,research=research)
         self.assertEqual(len(result["destinations"]),4)
         self.assertEqual({d["priority"] for d in result["destinations"]},{"must_visit","interested","maybe","planned_only"})
