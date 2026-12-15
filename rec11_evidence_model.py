@@ -99,14 +99,14 @@ def _same_station(left, right):
             and " ".join(left.casefold().split()) == " ".join(right.casefold().split()))
 
 
-def _matches_service(observation, sample, row, service_id):
+def _matches_service(observation, sample, row, service_id, *, base04b_candidate_scope=False):
     capture = observation.get("capture_origin")
     if capture == "current_gtfs":
         # Reuse the same strict retained-feed contract as REC06, not a
         # new interpretation of a GTFS URL as proof of a dated service.
         from rec06_base_research_model import _validate_direct_gtfs_capture
         try:
-            _validate_direct_gtfs_capture(observation)
+            _validate_direct_gtfs_capture(observation, base04b_candidate_scope=base04b_candidate_scope)
         except (ValueError, TypeError, KeyError):
             return False
     elif capture != "current_page" or "gtfs_capture" in observation:
@@ -124,7 +124,7 @@ def _matches_service(observation, sample, row, service_id):
     )
 
 
-def _official_direct_sample(row):
+def _official_direct_sample(row, *, base04b_candidate_scope=False):
     """Check the additional REC11 requirement: the actual selected service.
 
     REC06 validates its own research contract on load. Do not reinterpret
@@ -169,12 +169,12 @@ def _official_direct_sample(row):
     if exact:
         if (first.get("source_url") != row["source_url"] or first.get("feed_relation") != "operator"
                 or not isinstance(first.get("provider"), str) or not first["provider"].strip()
-                or not _matches_service(first, sample, row, service_id)):
+                or not _matches_service(first, sample, row, service_id, base04b_candidate_scope=base04b_candidate_scope)):
             return None, "exact_observation_mismatch"
         relation = {"same_duration_independent_source": "independent",
                     "same_duration_shared_operator_feed": "same_operator_feed"}.get(review.get("concordance"))
         if relation is None or not any(
-            _matches_service(other, sample, row, service_id)
+            _matches_service(other, sample, row, service_id, base04b_candidate_scope=base04b_candidate_scope)
             and other.get("feed_relation") == relation
             and is_https_url(other.get("source_url"))
             and other["source_url"] != first["source_url"]
@@ -190,7 +190,7 @@ def _official_direct_sample(row):
             "mode": "rail" if kind == "official_dated_rail_service" else "bus"}, None
 
 
-def classify_evidence(cell, qualification, destination_id):
+def classify_evidence(cell, qualification, destination_id, *, base04b_candidate_scope=False):
     """Independent audit of the actual REC10 selection, never a new REC10 veto."""
     selected = selected_provenance(cell, qualification, destination_id)
     outcome = next((k for k, ids in qualification.get("practical_bands", {}).items()
@@ -238,7 +238,7 @@ def classify_evidence(cell, qualification, destination_id):
             return {**result, "level": "B", "dated_service": {**row["service_sample"],
                     "mode": "multimodal", "origin_station": row["origin_station"],
                     "destination_station": row["destination_station"]}}
-        sample, error = _official_direct_sample(row)
+        sample, error = _official_direct_sample(row, base04b_candidate_scope=base04b_candidate_scope)
         if error:
             result["diagnostic_flags"].append(error)
             return result
