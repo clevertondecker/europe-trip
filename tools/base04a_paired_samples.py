@@ -26,7 +26,10 @@ def pair_samples(outbound,inbound):
         for b in inbound:
             stay=b["departure_seconds"]-a["arrival_seconds"]
             if (stay>=MIN_VISIT and b["arrival_seconds"]<86400
-                and a["destination_stop_id"]==b["origin_stop_id"]):
+                and a.get("destination_feed") is not None
+                and a.get("origin_feed") is not None
+                and (a["destination_feed"],a["destination_stop_id"])==(b.get("origin_feed"),b["origin_stop_id"])
+                and (a["origin_feed"],a["origin_stop_id"])==(b.get("destination_feed"),b["destination_stop_id"])):
                 pairs.append((a,b,stay))
     return pairs
 
@@ -60,7 +63,7 @@ def summarize(ledger):
             "minimum_visit_seconds":MIN_VISIT,"max_short_leg_seconds":SHORT,
             "status":"preliminary_paired_samples_only","return_verified":False,
             "valid_for_2027":False,"promotion_count":0,"by_base":result,
-            "limitations":["Same service date, exact destination stop ID, return arrives before midnight.",
+            "limitations":["Same service date, exact feed-scoped stop IDs at destination and base, return arrives before midnight.",
                 "No actual operation, guaranteed return or exhaustive route search.",
                 "A missing pairing can reflect selected fastest samples, differing feed IDs or a different terminal.",
                 "Four hours and 90 minutes are screening assumptions, not official ranking."]}
