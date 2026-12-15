@@ -139,9 +139,10 @@ def research_reference_coverage():
     from urllib.parse import urlsplit
     paths=("base04c_public_rechecks_round2_2026_12.json",
            "base04c_daily_access_round3_2026_12.json",
-           "base04c_meal_airport_round4_2026_12.json")
-    second,third,fourth=[json.loads((TRIAGE.parent/p).read_text(encoding="utf-8")) for p in paths]
-    for data in (second,third,fourth):
+           "base04c_meal_airport_round4_2026_12.json",
+           "base04c_rail_pass_round6_2026_12.json")
+    second,third,fourth,sixth=[json.loads((TRIAGE.parent/p).read_text(encoding="utf-8")) for p in paths]
+    for data in (second,third,fourth,sixth):
         require(data["schema_version"]==1 and data["research_only"] is True
                 and data["official_plan_modified"] is False,
                 "Unexpected research reference admission")
@@ -151,7 +152,8 @@ def research_reference_coverage():
     def positive(value):
         require(type(value) in (int,float) and Decimal(str(value)).is_finite()
                 and value>0,"Invalid published reference amount")
-    fares=second["tariff_reference_rows"]+third["airport_access"]["rail_references"]
+    fares=(second["tariff_reference_rows"]+third["airport_access"]["rail_references"]
+           +sixth["tariff_reference_rows"])
     keys=set()
     for row in fares:
         source(row);positive(row["amount_per_person_per_direction"])
@@ -192,6 +194,23 @@ def research_reference_coverage():
     positive(shuttle["single_eur"])
     require(shuttle["valid_for_2027"] is False and shuttle["bag_conditions_verified"] is False,
             "Unexpected airport transfer qualification")
+    products={p["id"]:p for p in sixth["products"]}
+    require(len(products)==len(sixth["products"])==5,"Duplicate or missing pass reference")
+    for p in products.values():
+        source(p);require(p["currency"]=="EUR" and p["valid_for_2027"] is False,
+                          "Pass reference not qualified for 2027")
+    group=products["fluo_group_weekend"];positive(group["group_day_eur"])
+    require(group["min_travelers"]==2 and group["max_travelers"]==5
+            and set(group["eligible_days"])=={"saturday","sunday","public_holiday"}
+            and group["tgv_included"] is False and group["paris_ter_reservation_required"] is True
+            and group["paris_free_reservation_limited"] is True,"Unsupported pass coverage")
+    scope=sixth["synthetic_scope"]
+    require(set(scope["base_ids"])==set(CANDIDATES)|{"colmar","selestat"}
+            and scope["travelers"]==2 and scope["route_dates_verified"] is False
+            and scope["local_access_included"] is False and scope["official_plan_supported"] is False
+            and scope["complete_basket_cost_eur"] is None and scope["net_savings_eur"] is None
+            and scope["rail_pass_reference_per_group_day_eur"]==group["group_day_eur"],
+            "Conditional rail reference promoted to complete basket")
     bases={}
     for b in CANDIDATES:
         out={d for a,d,_ in keys if a==b}
@@ -205,6 +224,9 @@ def research_reference_coverage():
     return {"sources":list(paths),"candidates":bases,"directional_rail_reference_count":len(fares),
             "couple_basket_reference_count":len(baskets),"menu_reference_count":len(menus),
             "local_store_count":len(local),"airport_shuttle_reference_available":True,
+            "additional_pass_reference_count":len(products),
+            "conditional_group_day_reference_eur":group["group_day_eur"],
+            "complete_outing_basket_cost_eur":None,
             "official_plan_supported":False,"net_savings_eur":None}
 
 
