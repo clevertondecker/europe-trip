@@ -101,6 +101,27 @@ class Base04ACompositionTest(unittest.TestCase):
         bus["route_short_name"]="830"
         self.assertIsNone(connection(rail,bus,stops,rules))
 
+    def test_ettelbruck_rail_bus_180_181_narrow_hypothesis(self):
+        f="lu"; a="000140701022"; b="000140701053"
+        rail={"feed":f,"destination_id":"ettelbruck","destination_stop_id":a,
+              "arrival_seconds":36000,"route_type":"2"}
+        bus={"feed":f,"origin_id":"ettelbruck","origin_stop_id":b,
+              "destination_id":"vianden","route_type":"3","route_short_name":"181",
+              "departure_seconds":37800}
+        stops={f:{a:{"stop_id":a,"stop_name":"Ettelbruck, Gare","stop_lat":"49.847968","stop_lon":"6.107725"},
+                  b:{"stop_id":b,"stop_name":"Ettelbruck, Gare routière","stop_lat":"49.847235","stop_lon":"6.106127"}}}
+        rules={f:{}}
+        self.assertEqual(connection(rail,bus,stops,rules)["status"],
+                         "documented_physical_interchange_hypothesis")
+        self.assertIsNone(connection(rail,dict(bus,departure_seconds=37799),stops,rules))
+        rules[f][(a,b)]=[{"transfer_type":"3"}]
+        self.assertIsNone(connection(rail,bus,stops,rules))
+        left=dict(bus,origin_id="vianden",destination_id="ettelbruck",
+                  destination_stop_id=b,arrival_seconds=36000)
+        right=dict(rail,origin_id="ettelbruck",origin_stop_id=a,departure_seconds=37800)
+        self.assertIsNotNone(connection(left,right,stops,rules))
+        self.assertIsNone(connection(dict(left,route_short_name="950"),right,stops,rules))
+
     def test_minimum_and_prohibition(self):
         self.assertEqual(rule_floor([{"transfer_type":"2","min_transfer_time":"2400"}],1200),2400)
         self.assertIsNone(rule_floor([{"transfer_type":"3"}],1200))
