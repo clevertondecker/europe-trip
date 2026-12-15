@@ -75,6 +75,19 @@ class Base04CFinanceInventoryTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             transfer_reference_coverage(bad)
 
+    def test_housing_manifest_rejects_mismatched_scope(self):
+        from tools.base04c_finance_inventory import housing_lead_manifest, TRIAGE
+        data=json.loads((TRIAGE.parent/"base04c_housing_leads_manifest_2026_12.json").read_text(encoding="utf-8"))
+        result=housing_lead_manifest(data)
+        self.assertEqual(result["selected_lead_count"],10)
+        self.assertEqual(result["eligible_count"],0)
+        for field,value in (("base_id","barr"),("unit","week"),("eligible",True),
+                            ("amount",999999),("target_window_verified",True)):
+            bad=deepcopy(data)
+            bad["rows"][0][field]=value
+            with self.assertRaises(ValueError):
+                housing_lead_manifest(bad)
+
     def test_canonical_finance_no_promotion(self):
         result=produce_inventory()
         self.assertEqual(len(result["windows"]),5)
