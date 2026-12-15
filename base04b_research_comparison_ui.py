@@ -21,7 +21,7 @@ def _band_row(name,kind,band,denominator):
 
 
 def render_candidate_research(interests,scope,*,discovery,research,selected=()):
-    with st.expander("Novas candidatas da Alsácia · pesquisa logística",expanded=False):
+    with st.expander("Novas candidatas da Alsácia · pesquisa logística",expanded=True):
         st.caption("Compare as cinco candidatas com as cidades atuais usando os mesmos destinos. "
                    "Consulta de pesquisa: não altera a seleção do roteiro, os custos nem as sugestões automáticas.")
         if not st.checkbox("Consultar novas candidatas",key="base04b_research_enabled"):
@@ -36,7 +36,7 @@ def render_candidate_research(interests,scope,*,discovery,research,selected=()):
             picked=st.multiselect("Cidades da consulta logística (2–5)",options,
                 default=[b for b in selected if b in names][:4],
                 format_func=lambda b:names[b]+(" · candidata" if b in CANDIDATES else ""),
-                max_selections=5,key="base04b_research_bases")
+                max_selections=5,placeholder="Selecione as cidades",key="base04b_research_bases")
             if len(picked)<2 or not set(picked)&set(CANDIDATES):
                 st.info("Selecione duas a cinco cidades, incluindo ao menos uma candidata.")
                 return
