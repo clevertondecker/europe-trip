@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-15",
+  "research_only": true,
+  "official_plan_modified": false,
+  "menu_observations": [
+    {
+      "base_id": "benfeld",
+      "establishment": "Chez Nico",
+      "item": "margherita",
+      "source_kind": "restaurant_menu",
+      "min_eur": 12,
+      "max_eur": 12,
+      "source_url": "https://www.restaurant-chez-nico.com/pizzas/",
+      "limitations": "Pizza, sem bebida; canal restaurante, também disponível para retirada.",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "unit": "per_person_item",
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "benfeld",
+      "establishment": "Sri Shai Ram",
+      "item": "margherita",
+      "source_kind": "restaurant_menu",
+      "min_eur": 10,
+      "max_eur": 10,
+      "source_url": "https://www.srishairam.com/carte.php",
+      "limitations": "Pizza tomate/queijo/azeitona; sem bebida.",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "unit": "per_person_item",
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "brumath",
+      "establishment": "L’Ohmega",
+      "item": "margherita",
+      "source_kind": "restaurant_menu",
+      "min_eur": 14,
+      "max_eur": 14,
+      "source_url": "https://lohmega.fr/carte-restaurant-italien-brumath/",
+      "limitations": "Pizza clássica, sem bebida; não confundir com Margherita 2.0.",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "unit": "per_person_item",
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "chatenois",
+      "establishment": "La Romanella",
+      "item": "margherita",
+      "source_kind": "restaurant_menu",
+      "min_eur": 10.5,
+      "max_eur": 10.5,
+      "source_url": "https://www.laromanellachatenois.fr/notre-carte.html",
+      "limitations": "Marguerite tomate, queijo e azeitonas; sem bebida, tamanho adulto.",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "unit": "per_person_item",
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "chatenois",
+      "establishment": "La Romanella",
+      "item": "espresso",
+      "source_kind": "restaurant_menu",
+      "min_eur": 2.5,
+      "max_eur": 2.5,
+      "source_url": "https://www.laromanellachatenois.fr/nos-boissons.html",
+      "limitations": "Expresso simples, não duplo ou café gourmand.",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "unit": "per_person_item",
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "benfeld",
+      "establishment": "Au Zoll",
+      "item": "lunch_two_courses",
+      "source_kind": "restaurant_menu",
+      "min_eur": 17,
+      "max_eur": 17,
+      "source_url": "https://restaurantauzoll.com/carte",
+      "limitations": "Entrada + prato ou prato + sobremesa, almoço em dias de funcionamento.",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "unit": "per_person_item",
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "benfeld",
+      "establishment": "Au Zoll",
+      "item": "lunch_three_courses",
+      "source_kind": "restaurant_menu",
+      "min_eur": 22,
+      "max_eur": 22,
+      "source_url": "https://restaurantauzoll.com/carte",
+      "limitations": "Menu completo; dias úteis de funcionamento.",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "unit": "per_person_item",
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "rouffach",
+      "establishment": "Brasserie Julien",
+      "item": "menu_du_jour",
+      "source_kind": "restaurant_menu",
+      "min_eur": 16,
+      "max_eur": 16,
+      "source_url": "https://www.domainederouffach.com/fr/chez-julien.html",
+      "limitations": "Menu da semana 14–19/12/2026, componentes não equiparados; não repetir para 2027.",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "unit": "per_person_item",
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "chatenois",
+      "establishment": "La Vignette",
+      "item": "menu_du_jour",
+      "source_kind": "tourism_tariff",
+      "min_eur": 10,
+      "max_eur": 20,
+      "source_url": "https://www.selestat-haut-koenigsbourg.com/fiche-sit/restaurant-la-vignette-chatenois-222004206/",
+      "limitations": "Faixa publicada, componentes não discriminados; ficha também indica prato do dia €10.",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "unit": "per_person_item",
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "selestat",
+      "establishment": "Chez Youpel",
+      "item": "menu_du_jour",
+      "source_kind": "tourism_tariff",
+      "min_eur": 14,
+      "max_eur": 18,
+      "source_url": "https://www.selestat-haut-koenigsbourg.com/sejourner/restauration/brasserie-chez-youpel-selestat-222003113/",
+      "limitations": "Faixa publicada, prato do dia €14 separado.",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "unit": "per_person_item",
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "selestat",
+      "establishment": "L’Ancienne Douane",
+      "item": "menu_du_jour",
+      "source_kind": "tourism_tariff",
+      "min_eur": 15,
+      "max_eur": 15,
+      "source_url": "https://www.selestat-haut-koenigsbourg.com/sejourner/restaurants/restaurant-lancienne-douane-selestat-222007809/",
+      "limitations": "Menu publicado, não buffet ou prato do dia.",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "unit": "per_person_item",
+      "valid_for_2027": false
+    }
+  ],
+  "excluded": [
+    {
+      "source_url": "https://www.paysdebarr.fr/visiter/fr/carte/detail/215000029",
+      "municipality": "La Broque",
+      "reason": "Not Barr"
+    },
+    {
+      "source_url": "https://www.paysdebarr.fr/visiter/fr/carte/detail/215001719",
+      "municipality": "La Broque",
+      "reason": "Not Barr"
+    },
+    {
+      "source_url": "https://www.paysdebarr.fr/visiter/fr/carte/detail/215001030",
+      "municipality": "La Broque",
+      "reason": "Not Barr"
+    },
+    {
+      "source_url": "https://www.paysdebarr.fr/visiter/fr/carte/detail/215003189",
+      "municipality": "Saales",
+      "reason": "Not Barr"
+    },
+    {
+      "source_url": "https://www.maisonrouge-barr.fr/restaurant-barr-alsace/",
+      "municipality": "Barr",
+      "reason": "No visible price for Margherita"
+    }
+  ],
+  "airport_shuttle_update": {
+    "source_url": "https://www.distribus.com/se-deplacer/navette-euroairport",
+    "line": "11",
+    "station_id": "saint_louis",
+    "airport_id": "euroairport",
+    "bidirectional_product": true,
+    "single_eur": 3,
+    "estimated_duration_min": 10,
+    "nominal_operating_days": "daily",
+    "weekday_headway_min": [
+      15,
+      30
+    ],
+    "weekend_headway_min": [
+      30,
+      50
+    ],
+    "valid_for_2027": false,
+    "bag_conditions_verified": false,
+    "limitations": "Published line-wide fare in both directions, no dated full journey; Alsa+ coverage must be checked before adding this single fare."
+  },
+  "limitations": [
+    "Menus, takeaway, restaurant and tourism directory tariff categories retained separately; portions, beverages and course counts differ.",
+    "No extrapolation to actual stay, no monthly food budget, no inclusion in ledger, no municipality-wide cost conclusion.",
+    "No matched meal price for Barr or Colmar in this batch; missing is unknown."
+  ]
+}
