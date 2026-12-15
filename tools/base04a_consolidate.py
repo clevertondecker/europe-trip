@@ -67,6 +67,8 @@ def flags(c):
             out.add("station_interchange_hypothesis")
             if not effective_rail(legs[idx]) or not effective_rail(legs[idx+1]):
                 out.add("rail_interchange_mode_conflict")
+        if kind=="documented_physical_interchange_hypothesis":
+            out.add("physical_interchange_not_published_rule")
         if kind=="same_stop_hypothesis":
             out.add("same_stop_transfer_hypothesis")
         if kind=="published_directed_transfer_hypothesis":
@@ -98,7 +100,7 @@ def observation(c,role,date,artifact,feed,idx):
         "flags":flags(c)}
 
 
-def build(scope,reports,composed,composition_id,leads):
+def build(scope,reports,composed,composition_id,leads,previous=()):
     keys={(b,d,r) for b in scope["base_ids"] for d in scope["destination_ids"] for r in scope["directions"]}
     obs=defaultdict(list)
     mapped=defaultdict(set)
@@ -120,19 +122,20 @@ def build(scope,reports,composed,composition_id,leads):
                     if key not in keys:
                         raise ValueError("Unexpected candidate relation")
                     obs[key].append(observation(c,role,day,artifact,data["feed"],idx))
-    for day in composed["days"]:
-        date=day["service_date"]
-        seen=set()
-        for idx,c in enumerate(day["candidates"]):
-            role=c["direction"]
-            key=key_of(c,role,True)
-            if key not in keys or key in seen:
-                raise ValueError("Unexpected composed relation")
-            seen.add(key)
-            obs[key].append(observation(c,role,date,composition_id,None,idx))
-        unresolved={(r["base_id"],r["destination_id"],r["direction"]) for r in day["unresolved"]}
-        if seen & unresolved or seen | unresolved != keys:
-            raise ValueError("Incomplete daily composition attempt")
+    for artifact,composition in [*previous,(composition_id,composed)]:
+        for day in composition["days"]:
+            date=day["service_date"]
+            seen=set()
+            for idx,c in enumerate(day["candidates"]):
+                role=c["direction"]
+                key=key_of(c,role,True)
+                if key not in keys or key in seen:
+                    raise ValueError("Unexpected composed relation")
+                seen.add(key)
+                obs[key].append(observation(c,role,date,artifact,None,idx))
+            unresolved={(r["base_id"],r["destination_id"],r["direction"]) for r in day["unresolved"]}
+            if seen & unresolved or seen | unresolved != keys:
+                raise ValueError("Incomplete daily composition attempt")
     rows=[]
     for key in sorted(keys):
         b,d,r=key
@@ -171,6 +174,7 @@ def build(scope,reports,composed,composition_id,leads):
             "qualified":False,"return_verified":False,"valid_for_2027":False})
     stats=Counter(r["status"] for r in rows)
     return {"schema_version":1,"scope":scope,"composition_artifact_id":composition_id,
+        "previous_composition_artifact_ids":[i for i,_ in previous],
         "relation_count":len(rows),"status_counts":dict(stats),
         "candidate_relations":sum(bool(r["source_observations"]) for r in rows),
         "qualified_count":0,"promotion_count":0,"valid_for_2027":False,
@@ -183,12 +187,16 @@ def main():
     p.add_argument("--composition-id",type=int,required=True)
     p.add_argument("--composition-sha256",required=True)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--previous-composition",action="append",nargs=2,default=[],metavar=("ID","SHA256"))
     args=p.parse_args()
     scope=json.loads(SCOPE.read_text(encoding="utf-8"))
     leads=json.loads((AUDITS/"base04a_initial_sources_2026_12.json").read_text(encoding="utf-8"))["observations"]
     reports={i:load_zip(args.inputs/f"{i}.zip",digest) for i,digest in ARTIFACTS.items()}
     composed=load_zip(args.inputs/f"{args.composition_id}.zip",args.composition_sha256)
-    result=build(scope,reports,composed,args.composition_id,leads)
+    previous=[(int(i),load_zip(args.inputs/f"{i}.zip",digest)) for i,digest in args.previous_composition]
+    if len({i for i,_ in previous}|{args.composition_id})!=len(previous)+1:
+        raise ValueError("Duplicate composition artifact")
+    result=build(scope,reports,composed,args.composition_id,leads,previous)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("BASE04A_LEDGER",json.dumps({k:result[k] for k in ("relation_count","status_counts","candidate_relations","qualified_count")}),flush=True)
 
