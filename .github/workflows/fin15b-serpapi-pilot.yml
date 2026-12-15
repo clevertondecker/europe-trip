@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - name: Retry preflight-only failure; one Mulhouse full-stay comparison
+      - name: Six new comparable full-stay searches with quota reserve
         env:
           SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
         shell: bash
@@ -40,13 +40,20 @@ jobs:
               save("quota-" + label + ".json", data)
               print("Quota", label, data)
               return data
-          cases = (("Mulhouse", "2027-11-11"),)
-          assert len(cases) == 1
+          cases = (
+              ("Colmar", "2027-11-11", (48.04,48.12,7.30,7.40)),
+              ("Selestat", "2027-11-11", (48.22,48.30,7.37,7.50)),
+              ("Mulhouse", "2027-10-27", (47.70,47.79,7.28,7.40)),
+              ("Colmar", "2027-10-27", (48.04,48.12,7.30,7.40)),
+              ("Selestat", "2027-10-27", (48.22,48.30,7.37,7.50)),
+              ("Metz", "2027-11-11", (49.07,49.17,6.12,6.24)),
+          )
+          assert len(cases) == 6
           try:
               quota = account("before")
           except Exception as exc:
               raise SystemExit("Account check failed: " + type(exc).__name__)
-          if quota.get("plan_monthly_price") != 0 or quota.get("plan_searches_left", 0) < 1:
+          if quota.get("plan_monthly_price") != 0 or quota.get("plan_searches_left", 0) < 206:
               raise SystemExit("Free-plan quota guard stopped batch")
           fields = ("property_id", "name", "link", "type", "hotel_class", "location", "address",
                     "distance", "gps_coordinates", "rating", "reviews", "comfort_rating",
@@ -55,9 +62,9 @@ jobs:
                     "price_disclaimer", "rooms", "cancellation_policy", "payment_policy")
           failures = 0
           attempted = 0
-          for city, end in cases:
-              south, north, west, east = 47.70, 47.79, 7.28, 7.40
-              params = dict(engine="booking", q="Mulhouse, France", check_in_date="2027-09-23",
+          for city, end, bounds in cases:
+              south, north, west, east = bounds
+              params = dict(engine="booking", q=city + ", France", check_in_date="2027-09-23",
                             check_out_date=end, adults=2, rooms=1, currency="EUR",
                             hl="en-us", limit=25, rating=8, sort_by="price", property_types="201,220")
               try:
@@ -71,10 +78,10 @@ jobs:
                       lat, lon = gps.get("latitude"), gps.get("longitude")
                       return isinstance(lat, (int,float)) and isinstance(lon,(int,float)) and south <= lat <= north and west <= lon <= east
                   rows = [{k: row[k] for k in fields if k in row} for row in raw if valid(row)]
-                  save(city+".json", {"query":params,"destination":payload.get("search_information",{}).get("destination"),"raw_count":len(raw),"geo_rejects":len(raw)-len(rows),"results":rows,"note":"Full-stay search offers; preserve fee fields; not verified checkout."})
-                  print(city, "results", len(rows), "rejected", len(raw)-len(rows))
-                  for row in rows[:3]:
-                      print("Sample",row.get("name"),row.get("price"),row.get("taxes_and_fees"))
+                  save(city+"-"+end+".json", {"query":params,"destination":payload.get("search_information",{}).get("destination"),"raw_count":len(raw),"geo_rejects":len(raw)-len(rows),"results":rows,"note":"Full-stay search offers; preserve fee fields; not verified checkout."})
+                  print(city, end, "results", len(rows), "rejected", len(raw)-len(rows))
+                  for row in rows:
+                      print("Offer", city, end, json.dumps({k:row.get(k) for k in ("property_id","name","type","link","extracted_price","extracted_taxes_and_fees","rating","rooms")},ensure_ascii=False))
               except Exception as exc:
                   failures += 1
                   print(city,"request failed",type(exc).__name__)
@@ -91,6 +98,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fin15b-serpapi-mulhouse-total
+          name: fin15b-serpapi-booking-comparable
           path: serpapi-pilot/
           if-no-files-found: ignore
