@@ -182,6 +182,47 @@ def build(scope,reports,composed,composition_id,leads,previous=()):
         "rows":rows}
 
 
+def attach_direct_review(result,path):
+    """Bind validated direct captures to the isolated ledger, not REC06 admission."""
+    expected="03cd8a9260e744332fbbeb6157eaabf7d6d1538c61cbb8bd37baad0e68b56921"
+    if hashlib.sha256(path.read_bytes()).hexdigest()!=expected:
+        raise ValueError("Direct review artifact hash mismatch")
+    with zipfile.ZipFile(path) as z:
+        review=json.loads(z.read("base04a-direct-review.json"))
+    if review["qualified_count"]!=0 or review["promotion_count"]!=0:
+        raise ValueError("Unexpected direct review admission")
+    rows={(r["base_id"],r["destination_id"],r["direction"]):r for r in result["rows"]}
+    found=set()
+    for idx,entry in enumerate(review["observations"]):
+        key=entry["base_id"],entry["destination_id"],entry["direction"]
+        row=rows[key]
+        if row["status"]!="preliminary" or entry["agreement_kind"]!="exact_dated_service" or entry["independent_corroboration"] is not False or entry["qualified"] is not False:
+            raise ValueError("Unexpected direct review scope or status")
+        for o in entry["observations"]:
+            capture=o["capture"]
+            matches=[s for s in row["source_observations"]
+                     if s["artifact_id"]==capture["artifact_id"]
+                     and s["candidate_index"]==o["candidate_index"]
+                     and s["service_date"]==entry["service_date"]
+                     and s["origin_stop_id"]==capture["origin"][0]
+                     and s["destination_stop_id"]==capture["destination"][0]
+                     and s["departure_seconds"]==entry["departure_seconds"]
+                     and s["arrival_seconds"]==entry["arrival_seconds"]
+                     and s["transfers"]==0 and not s["flags"]]
+            if len(matches)!=1:
+                raise ValueError("Direct capture does not match original ledger observation")
+        row.setdefault("direct_capture_review",[]).append({"artifact_id":16828649218,
+             "observation_index":idx,"service_date":entry["service_date"],
+             "agreement_kind":"exact_dated_service","concordance":"same_duration_shared_operator_feed",
+             "independent_corroboration":False,"qualified":False})
+        row["qualification_blockers"]=["explicit_REC06_registry_and_candidate_base_scope_review_pending"]
+        found.add(key)
+    if found!=set(map(tuple,review["relations"])):
+        raise ValueError("Direct review relation mismatch")
+    result["direct_capture_review_relations"]=len(found)
+    result["direct_capture_review_observations"]=len(review["observations"])
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--inputs",type=Path,required=True)
@@ -189,6 +230,7 @@ def main():
     p.add_argument("--composition-sha256",required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--previous-composition",action="append",nargs=2,default=[],metavar=("ID","SHA256"))
+    p.add_argument("--direct-review",type=Path)
     args=p.parse_args()
     scope=json.loads(SCOPE.read_text(encoding="utf-8"))
     leads=json.loads((AUDITS/"base04a_initial_sources_2026_12.json").read_text(encoding="utf-8"))["observations"]
@@ -198,6 +240,8 @@ def main():
     if len({i for i,_ in previous}|{args.composition_id})!=len(previous)+1:
         raise ValueError("Duplicate composition artifact")
     result=build(scope,reports,composed,args.composition_id,leads,previous)
+    if args.direct_review:
+        attach_direct_review(result,args.direct_review)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("BASE04A_LEDGER",json.dumps({k:result[k] for k in ("relation_count","status_counts","candidate_relations","qualified_count")}),flush=True)
 
