@@ -15,6 +15,7 @@ import zipfile
 
 from tools import data56_directed_scan as common
 from tools.data62_direct_scan import ALIASES as EXISTING_ALIASES
+from tools.data55_final_gap_scan import identity as reviewed_gap_identity
 from tools.data37_gtfs_candidates import (
     batch_endpoint_allowed, check_archive, collect, download_feed, norm, rows,
     validate_batch_source,
@@ -33,19 +34,19 @@ GROUPS = {
          "karlsruhe", "kehl", "lorrach", "offenburg", "saarbrucken", "stuttgart",
          "titisee", "triberg", "trier"}),
     "switzerland": (
-        {"basel", "bern", "spiez", "interlaken_ost", "zurich", "lausanne"},
+        {"basel", "bern", "spiez", "interlaken_ost", "zurich", "lausanne", "lauterbrunnen", "grindelwald"},
         {"basel", "grindelwald", "interlaken", "lausanne", "lauterbrunnen", "lucerne",
          "kandersteg", "rhine_falls_north", "rhine_falls_south", "thun", "wengen"}),
     "benelux": (
         {"strasbourg", "metz", "luxembourg", "ettelbruck", "brussels_midi",
-         "lille_flandres", "lille_europe", "cologne", "paris_nord"},
+         "lille_flandres", "lille_europe", "cologne", "paris_nord", "amsterdam", "rotterdam", "liege", "arlon", "namur"},
         {"amsterdam", "arlon", "bruges_be", "brussels_midi", "brussels_central",
          "ghent", "liege", "lille_flandres", "lille_europe", "luxembourg",
          "namur", "rotterdam", "vianden", "esch"}),
     "france": (
         {"strasbourg", "selestat", "colmar", "mulhouse", "belfort", "metz", "nancy",
          "dijon", "paris_est", "paris_lyon", "paris_montparnasse", "paris_nord",
-         "rennes", "lille_flandres", "lille_europe", "angers"},
+         "rennes", "lille_flandres", "lille_europe", "angers", "dol_de_bretagne", "lamballe"},
         {"angers", "annecy", "arras", "beaune", "belfort", "besancon", "colmar",
          "dijon", "dinan", "eguisheim", "epernay", "haguenau", "haut_koenigsbourg",
          "kaysersberg", "le_mans", "lyon", "metz", "mulhouse", "nancy", "obernai",
@@ -87,6 +88,8 @@ EXTRA = {
     "eguisheim": ["Eguisheim", "Eguisheim Centre"],
     "kaysersberg": ["Kaysersberg", "Kaysersberg Porte Basse"],
     "lyon": ["Lyon Part Dieu", "Lyon Part-Dieu"],
+    "ghent": ["Gent-Sint-Pieters", "Gent Sint Pieters", "Gand-Saint-Pierre", "Gand Saint-Pierre"],
+    "dol_de_bretagne": ["Dol-de-Bretagne", "Dol de Bretagne"], "lamballe": ["Lamballe"],
 }
 SPLIT = {"paris", "brussels", "lille", "interlaken", "oeschinen", "rhine_falls", "basel"}
 # All destination IDs must be included in the planned corridor inventory.
@@ -118,6 +121,12 @@ def station_inventory(feed, stops):
                if batch_endpoint_allowed("luxembourg_city" if i == "luxembourg" else i, stop)}
         if len(ids) == 1 and sid not in mapping:
             mapping[sid] = ids.pop()
+    # Reuse only exact, already-reviewed DATA55 identifiers for known gaps.
+    if feed in ("sncf", "fluo_integrated", "lu", "sncb"):
+        old = reviewed_gap_identity("fluo" if feed == "fluo_integrated" else feed, stops)
+        for sid, ident in old.items():
+            if ident in ("metz", "ettelbruck", "vianden", "haut_koenigsbourg"):
+                mapping[sid] = ident
     # For discovered aliases the raw ID, geography and station must be reviewed.
     # New candidates may not re-enter via a generic alias.
     candidate_stops = inventory_candidates(feed, stops)
@@ -128,6 +137,21 @@ def station_inventory(feed, stops):
 def inventory_candidates(feed, stops):
     return {s for s,i in inventory(feed, stops).items()
             if i in ("barr","benfeld","brumath","rouffach","chatenois")}
+
+
+def gap_stop_diagnostics(stops):
+    """Discovery only: never automatically route fuzzy station labels."""
+    targets = {"eguisheim": ("eguisheim",), "kaysersberg": ("kaysersberg",),
+               "ghent": ("gent", "gand"), "vianden": ("vianden",),
+               "ettelbruck": ("ettelbruck",), "metz": ("metz",),
+               "wengen": ("wengen",), "rotterdam": ("rotterdam",),
+               "dinan": ("dinan",)}
+    out = {}
+    for ident, terms in targets.items():
+        candidates = [s for s in stops.values() if any(t in norm(s["stop_name"]) for t in terms)]
+        out[ident] = {"total": len(candidates), "truncated": len(candidates)>250,
+                      "stops": sorted(candidates, key=lambda s:s["stop_id"])[:250]}
+    return out
 
 
 def scan(feed, scope, days):
@@ -183,7 +207,8 @@ def scan(feed, scope, days):
             "final_url":stable_final_url(final),"sha256":digest,
             "retrieved_at":datetime.now(timezone.utc).isoformat(),"planned_edges":sorted(planned),
             "mapped_edges":sorted(eligible),"endpoint_inventory":endpoint_rows,
-            "destination_proxies":DESTINATION_PROXIES,"days":samples,"promotion_count":0,
+            "destination_proxies":DESTINATION_PROXIES,"gap_stop_diagnostics":gap_stop_diagnostics(stops),
+            "days":samples,"promotion_count":0,
             "valid_for_2027":False,"return_verified":False}
 
 
