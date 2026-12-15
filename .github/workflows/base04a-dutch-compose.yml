@@ -1,0 +1,45 @@
+name: BASE04A Dutch destination composition
+on:
+  push:
+    branches: [base04a-candidate-logistics]
+    paths:
+      - '.github/workflows/base04a-dutch-compose.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: base04a-dutch-compose
+  cancel-in-progress: true
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download original audited archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p inputs
+          gh api repos/${{ github.repository }}/actions/artifacts/16827935799/zip > inputs/fluo_integrated.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827830743/zip > inputs/germany_regional.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827263183/zip > inputs/germany_long.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827218369/zip > inputs/lu.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16826833965/zip > inputs/sncf.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16826223443/zip > inputs/sncb.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827004028/zip > inputs/swiss.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827653211/zip > inputs/villages.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827839568/zip > inputs/focus-ledger.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16828238937/zip > inputs/dutch.zip
+      - name: Test conservative transfer rules
+        run: python -m unittest discover -s tests -p test_base04a_corridor_compose.py
+      - name: Compose directional candidates
+        run: python -m tools.base04a_corridor_compose --inputs inputs --villages inputs/villages.zip --focus-ledger inputs/focus-ledger.zip --dutch inputs/dutch.zip --focus-destination amsterdam --focus-destination rotterdam --output base04a-dutch-compose.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04a-dutch-compose
+          path: base04a-dutch-compose.json
+          if-no-files-found: error
