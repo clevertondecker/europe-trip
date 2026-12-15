@@ -138,6 +138,25 @@ class Base04ACompositionTest(unittest.TestCase):
         stops["ovapi_nl"][b]["parent_station"]="stoparea:489912"
         self.assertIsNone(connection(left,dict(right,route_type="3"),stops,rules))
 
+    def test_colmar_830_and_816_require_reviewed_bus_platform(self):
+        f="fluo_integrated"
+        a="SNCF:OCETrainTER87182014"; b="CG68:130"
+        left={"feed":f,"destination_id":"colmar","destination_stop_id":a,
+              "arrival_seconds":36000,"route_type":"2"}
+        right={"feed":f,"origin_id":"colmar","origin_stop_id":b,
+               "destination_id":"eguisheim","route_short_name":"830",
+               "route_type":"204","departure_seconds":37800}
+        stops={f:{a:{"stop_id":a,"parent_station":"ST:139982"},
+                  b:{"stop_id":b,"parent_station":"ST:139982","stop_code":"4791377"}}}
+        self.assertEqual(connection(left,right,stops,{f:{}})["status"],
+                         "documented_physical_interchange_hypothesis")
+        self.assertIsNotNone(connection(left,dict(right,destination_id="riquewihr",
+                         route_short_name="816"),stops,{f:{}}))
+        self.assertIsNone(connection(left,dict(right,route_short_name="816"),stops,{f:{}}))
+        self.assertIsNone(connection(left,right,stops,{f:{(a,b):[{"transfer_type":"3"}]}}))
+        stops[f][b]["stop_code"]="4792300"
+        self.assertIsNone(connection(left,right,stops,{f:{}}))
+
     def test_minimum_and_prohibition(self):
         self.assertEqual(rule_floor([{"transfer_type":"2","min_transfer_time":"2400"}],1200),2400)
         self.assertIsNone(rule_floor([{"transfer_type":"3"}],1200))
