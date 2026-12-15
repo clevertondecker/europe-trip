@@ -33,10 +33,11 @@ jobs:
           gh api repos/${{ github.repository }}/actions/artifacts/16826833965/zip > inputs/sncf.zip
           gh api repos/${{ github.repository }}/actions/artifacts/16826223443/zip > inputs/sncb.zip
           gh api repos/${{ github.repository }}/actions/artifacts/16827004028/zip > inputs/swiss.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827653211/zip > inputs/villages.zip
       - name: Test conservative transfer rules
         run: python -m unittest discover -s tests -p test_base04a_corridor_compose.py
       - name: Compose directional candidates
-        run: python -m tools.base04a_corridor_compose --inputs inputs --output base04a-composition.json
+        run: python -m tools.base04a_corridor_compose --inputs inputs --villages inputs/villages.zip --output base04a-composition.json
       - uses: actions/upload-artifact@v4
         with:
           name: base04a-composition
