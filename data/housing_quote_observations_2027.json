@@ -1894,6 +1894,123 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "mulhouse:airbnb-1394881597897993509",
+      "base_id": "mulhouse",
+      "name": "Magnifique T3 Bas-Rebberg avec jardin",
+      "source_url": "https://www.airbnb.fr/rooms/1394881597897993509",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro, dois quartos fechados, cozinha e banheiro, gare a 10 min a pé segundo anfitrião; nota 4,63/24. Operador Home Solutions. SerpApi artifact 16914292761, 23/09–11/11/2027, dois adultos: display mensal EUR 984.13, não total integral. Encargos finais, contrato, disponibilidade e caução pendentes.",
+      "advertised_internet": "Wi-Fi 34 Mbps e espaço de trabalho anunciados; upload e dois postos não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 984.13,
+          "source_url": "https://www.airbnb.fr/rooms/1394881597897993509?adults=2&check_in=2027-09-23&check_out=2027-11-11",
+          "components": {
+            "base": 1355.1,
+            "long_discount": -391.3,
+            "platform_discount": -29.88,
+            "tax": 50.21
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "mulhouse:airbnb-1106402255981840577",
+      "base_id": "mulhouse",
+      "name": "L’Atelier",
+      "source_url": "https://www.airbnb.fr/rooms/1106402255981840577",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro 45 m², quarto separado, cozinha, banheiro e lavadora; gare a 10 min a pé anunciada; nota 4,92/26. SerpApi artifact 16914292761, 23/09–11/11/2027, dois adultos: display mensal EUR 1117.68, não total integral. Encargos finais, contrato, disponibilidade e caução pendentes.",
+      "advertised_internet": "Fibra e espaço de trabalho anunciados; dois postos e velocidade operacional pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1117.68,
+          "source_url": "https://www.airbnb.fr/rooms/1106402255981840577?adults=2&check_in=2027-09-23&check_out=2027-11-11",
+          "components": {
+            "base": 1532.14,
+            "long_discount": -439.83,
+            "platform_discount": -33.86,
+            "tax": 59.23
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "metz:airbnb-525006636075432558",
+      "base_id": "metz",
+      "name": "Le Graoully",
+      "source_url": "https://www.airbnb.fr/rooms/525006636075432558",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro 50 m², quarto separado, cozinha, banheiro e lavadora; terceiro andar sob telhado, gare a 8 min a pé segundo anfitrião; nota 4,88/69. SerpApi artifact 16914292761, 23/09–11/11/2027, dois adultos: display mensal EUR 1243.16, não total integral. Encargos finais, contrato, disponibilidade e caução pendentes.",
+      "advertised_internet": "Wi-Fi anunciado, velocidade e dois postos não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1243.16,
+          "source_url": "https://www.airbnb.fr/rooms/525006636075432558?adults=2&check_in=2027-09-23&check_out=2027-11-11",
+          "components": {
+            "base": 1781.62,
+            "long_discount": -615.77,
+            "platform_discount": -36.14,
+            "tax": 113.45
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
     }
   ],
   "market_indicators": [

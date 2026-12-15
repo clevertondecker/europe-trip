@@ -93,7 +93,33 @@ FIN14_DATED_IDS = {"selestat:airbnb-1657968089986699402",
 
 FIN15B_IDS = {"colmar:gite-nucleaire-946", "colmar:place-de-la-cath-enapparte"}
 
+FIN15B_SERPAPI_IDS = {"mulhouse:airbnb-1394881597897993509",
+                      "mulhouse:airbnb-1106402255981840577",
+                      "metz:airbnb-525006636075432558"}
+
+
 class HousingCandidateTests(unittest.TestCase):
+    def test_fin15b_serpapi_long_stays_remain_partial(self):
+        from decimal import Decimal
+        from stay_financial_projection import _preliminary_housing
+        data = load_housing_observations()
+        records = [r for r in data["candidates"] if r["id"] in FIN15B_SERPAPI_IDS]
+        self.assertEqual({r["id"] for r in records}, FIN15B_SERPAPI_IDS)
+        expected = {"mulhouse:airbnb-1394881597897993509": "984.13",
+                    "mulhouse:airbnb-1106402255981840577": "1117.68",
+                    "metz:airbnb-525006636075432558": "1243.16"}
+        for row in records:
+            obs, = row["planning_observations"]
+            self.assertEqual(Decimal(str(obs["amount"])), Decimal(expected[row["id"]]))
+            self.assertEqual(sum(Decimal(str(v)) for v in obs["components"].values()), Decimal(expected[row["id"]]))
+            self.assertEqual(obs["unit"], "displayed_monthly")
+            self.assertIsNone(row["quote_total"])
+            self.assertIsNone(row["availability"])
+            self.assertIsNone(row["verified_internet"])
+            self.assertIsNone(_preliminary_housing(row["base_id"],
+                {"checkin": obs["checkin"], "checkout": obs["checkout"], "travelers": 2, "nights": 49},
+                {"candidates": {"by_base": {row["base_id"]: [row]}}}, 6.30, 7.10))
+
     def test_fin08_monthly_references_are_not_couple_quotes(self):
         data = load_housing_observations()
         rows = {r["listing_id"]: r for r in data["monthly_offers"]
@@ -143,7 +169,7 @@ class HousingCandidateTests(unittest.TestCase):
                             and c["availability"] is None and c["verified_internet"] is None
                             and c["deposit"] is None and not c.get("planning_observations")
                             for c in fin15b))
-        historical = [c for c in data["candidates"] if c["id"] not in DATA55_IDS | FIN07B_IDS | FIN08_IDS | FIN11B_IDS | FIN13_IDS | FIN14_IDS | FIN15B_IDS]
+        historical = [c for c in data["candidates"] if c["id"] not in DATA55_IDS | FIN07B_IDS | FIN08_IDS | FIN11B_IDS | FIN13_IDS | FIN14_IDS | FIN15B_IDS | FIN15B_SERPAPI_IDS]
         self.assertEqual({c["id"] for c in added}, FIN07B_IDS)
         self.assertTrue(all(c["status"] == "preliminary" and c["quote_total"] is None
                             and c["availability"] is None for c in added))
@@ -152,7 +178,7 @@ class HousingCandidateTests(unittest.TestCase):
         baseline = project_housing_candidates({**data, "candidates": historical})
         self.assertEqual(len(baseline["by_base"]), 5)
         self.assertTrue(all(len(rows) == 3 for rows in baseline["by_base"].values()))
-        self.assertEqual(result["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS) + len(FIN14_IDS) + len(FIN15B_IDS))
+        self.assertEqual(result["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS) + len(FIN14_IDS) + len(FIN15B_IDS) + len(FIN15B_SERPAPI_IDS))
         self.assertEqual(len(result["by_base"]["selestat"]), 4 + sum(
             c["base_id"] == "selestat" for c in fin08 + fin11b + fin13 + fin14 + fin15b))
         self.assertEqual(len(result["by_base"]["saverne"]), 5 + sum(
@@ -343,6 +369,6 @@ class HousingCandidateTests(unittest.TestCase):
             view = build_living_view(housing_observations=data)
             self.assertEqual(validate.call_count, 1)
         self.assertEqual(data, original)
-        self.assertEqual(result["candidates"]["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS) + len(FIN14_IDS) + len(FIN15B_IDS))
+        self.assertEqual(result["candidates"]["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS) + len(FIN14_IDS) + len(FIN15B_IDS) + len(FIN15B_SERPAPI_IDS))
         self.assertTrue(all(r["housing_candidate_window"] == data["hypothetical_window"]
                             for r in scope_rows(view)))
