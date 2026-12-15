@@ -1894,22 +1894,6 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
-    },
-    {
-      "id": "selestat:mediavacances-115309",
-      "base_id": "selestat",
-      "name": "Gîte Sélestat — MediaVacances 115309",
-      "source_url": "https://www.mediavacances.com/locations-vacances-france/00021000/115309",
-      "checked_at": "2026-12-15",
-      "status": "preliminary",
-      "amenities": "Preço histórico EUR 415/semana 25/10–28/11/2026, EUR 430/semana até 02/01/2027; depois de 02/01/2027 consultar proprietário. Limpeza EUR 50, EUR 100/noite sem aplicação residual comprovada, mínimo 3 noites, adiantamento 25% do aluguel (não custo adicional); seguro opcional. Identidade física frente aos demais candidatos e escopo de contas precisam revisão. Não contar como amostra independente qualificada.",
-      "advertised_internet": "Internet e ergonomia não reconfirmadas nesta rodada.",
-      "availability": null,
-      "verified_internet": null,
-      "quote_total": null,
-      "contract_terms": null,
-      "cancellation_terms": null,
-      "deposit": null
     }
   ],
   "market_indicators": [
