@@ -7,6 +7,9 @@ on:
       - 'tools/base04c_finance_inventory.py'
       - 'tests/test_base04c_finance_inventory.py'
       - 'docs/audits/base04c_fin14_housing_triage_2026_12.json'
+      - 'docs/audits/base04c_public_rechecks_round2_2026_12.json'
+      - 'docs/audits/base04c_daily_access_round3_2026_12.json'
+      - 'docs/audits/base04c_meal_airport_round4_2026_12.json'
 permissions:
   contents: read
 jobs:

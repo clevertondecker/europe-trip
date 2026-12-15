@@ -130,6 +130,84 @@ def scoped_payload(original,triage):
     return result
 
 
+def research_reference_coverage():
+    """Count published research references only; never estimate expenses.
+
+    Directions and local stores are not interchangeable. A source that lists
+    a product without a usable fare cannot create a fare observation.
+    """
+    from urllib.parse import urlsplit
+    paths=("base04c_public_rechecks_round2_2026_12.json",
+           "base04c_daily_access_round3_2026_12.json",
+           "base04c_meal_airport_round4_2026_12.json")
+    second,third,fourth=[json.loads((TRIAGE.parent/p).read_text(encoding="utf-8")) for p in paths]
+    for data in (second,third,fourth):
+        require(data["schema_version"]==1 and data["research_only"] is True
+                and data["official_plan_modified"] is False,
+                "Unexpected research reference admission")
+    def source(row):
+        u=urlsplit(row["source_url"])
+        require(u.scheme=="https" and bool(u.netloc),"Invalid public reference URL")
+    def positive(value):
+        require(type(value) in (int,float) and Decimal(str(value)).is_finite()
+                and value>0,"Invalid published reference amount")
+    fares=second["tariff_reference_rows"]+third["airport_access"]["rail_references"]
+    keys=set()
+    for row in fares:
+        source(row);positive(row["amount_per_person_per_direction"])
+        key=row["origin_id"],row["destination_id"],row["product"]
+        require(key not in keys and key[0]!=key[1] and row["currency"]=="EUR"
+                and row["valid_for_2027"] is False and row["return_verified"] is False
+                and row["service_date"] is None,"Duplicate or promoted reference fare")
+        keys.add(key)
+    baskets=third["groceries"]["observations"]
+    stores=set()
+    for row in baskets:
+        source(row);positive(row["couple_basket_eur"])
+        require(row["store_id"] not in stores and row["method"]=="que_choisir_weighted_couple_basket"
+                and row["reference_monthly_expenditure_eur"]==355 and row["currency"]=="EUR"
+                and row["actual_consumption_confirmed"] is False and row["price_valid_for_2027"] is False,
+                "Invalid basket scope")
+        stores.add(row["store_id"])
+    local=third["groceries"]["local_store_inventory"]
+    require({r["base_id"] for r in local}==set(CANDIDATES)
+            and len(local)==len(CANDIDATES),"Local store inventory incomplete")
+    for r in local:
+        source(r);require(r["walking_distance_from_lodging_m"] is None,"Unknown lodging access must stay unknown")
+    menus=fourth["menu_observations"]
+    menu_keys=set()
+    for r in menus:
+        source(r);positive(r["min_eur"]);positive(r["max_eur"])
+        key=r["base_id"],r["establishment"],r["item"],r["source_kind"]
+        require(key not in menu_keys and r["min_eur"]<=r["max_eur"]
+                and r["unit"]=="per_person_item" and r["currency"]=="EUR"
+                and r["valid_for_2027"] is False,"Invalid or promoted menu reference")
+        menu_keys.add(key)
+    urban=third["urban_access"]
+    require(urban["fluo67"]["carte_fluo_applicable"] is False
+            and urban["elsa_line_a"]["sunday_regular_service"] is False
+            and "P811" not in urban["elsa_fluo_subscription"]["named_lines"],
+            "Unsupported access coverage")
+    shuttle=fourth["airport_shuttle_update"];source(shuttle)
+    positive(shuttle["single_eur"])
+    require(shuttle["valid_for_2027"] is False and shuttle["bag_conditions_verified"] is False,
+            "Unexpected airport transfer qualification")
+    bases={}
+    for b in CANDIDATES:
+        out={d for a,d,_ in keys if a==b}
+        back={a for a,d,_ in keys if d==b}
+        bases[b]={"local_store_confirmed":True,"grocery_reference_count":sum(r["base_id"]==b for r in baskets),
+                  "menu_reference_count":sum(r["base_id"]==b for r in menus),
+                  "published_rail_outbound_count":len(out),"published_rail_inbound_count":len(back),
+                  "published_rail_bilateral_destinations":sorted(out&back),
+                  "full_housing_quote_count":0,"complete_transfer_quote_count":0,
+                  "household_consumption_verified":False,"walking_access_verified":False}
+    return {"sources":list(paths),"candidates":bases,"directional_rail_reference_count":len(fares),
+            "couple_basket_reference_count":len(baskets),"menu_reference_count":len(menus),
+            "local_store_count":len(local),"airport_shuttle_reference_available":True,
+            "official_plan_supported":False,"net_savings_eur":None}
+
+
 def produce_inventory():
     triage=load_triage()
     original=json.loads(HOUSING_PATH.read_text(encoding="utf-8"))
@@ -187,7 +265,8 @@ def produce_inventory():
     return {"schema_version":1,"source":"FIN14 historical triage and BASE04B public audit",
             "baseline_commit":"71a0f86943cbeee93697d677ebbc9ed1721e9e78",
             "reference_fx":{"EUR_BRL":REFERENCE_EUR_BRL,"CHF_BRL":REFERENCE_CHF_BRL},
-            "candidates":by_base,"windows":summaries,"official_admission_count":0,
+            "candidates":by_base,"windows":summaries,"research_reference_coverage":research_reference_coverage(),
+            "official_admission_count":0,
             "complete_candidate_quotes":0,"valid_for_2027":False,
             "limits":["Not a budget or savings estimate. No private data used.",
                       "Historical labels not added to financial groups; only one reconciled preliminary display in explicit candidate scope.",

@@ -30,6 +30,26 @@ class Base04CFinanceInventoryTest(unittest.TestCase):
         result=project_housing_evidence(scoped,research=research_catalog())
         self.assertFalse(set(CANDIDATES)&set(result["quotes"]["by_base"]))
 
+    def test_public_reference_coverage_without_qualification(self):
+        from tools.base04c_finance_inventory import research_reference_coverage
+        r=research_reference_coverage()
+        self.assertEqual(r["directional_rail_reference_count"],16)
+        self.assertEqual(r["couple_basket_reference_count"],7)
+        self.assertEqual(r["menu_reference_count"],11)
+        self.assertEqual(r["local_store_count"],5)
+        self.assertTrue(r["airport_shuttle_reference_available"])
+        self.assertIsNone(r["net_savings_eur"])
+        self.assertFalse(r["official_plan_supported"])
+        self.assertEqual(r["candidates"]["benfeld"]["published_rail_bilateral_destinations"],["strasbourg"])
+        self.assertEqual(r["candidates"]["rouffach"]["published_rail_bilateral_destinations"],[])
+        for b in ("barr","chatenois"):
+            self.assertTrue(r["candidates"][b]["local_store_confirmed"])
+            self.assertEqual(r["candidates"][b]["grocery_reference_count"],0)
+        for b in CANDIDATES:
+            self.assertEqual(r["candidates"][b]["full_housing_quote_count"],0)
+            self.assertEqual(r["candidates"][b]["complete_transfer_quote_count"],0)
+            self.assertFalse(r["candidates"][b]["walking_access_verified"])
+
     def test_canonical_finance_no_promotion(self):
         result=produce_inventory()
         self.assertEqual(len(result["windows"]),5)
