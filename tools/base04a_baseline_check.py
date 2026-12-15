@@ -27,6 +27,7 @@ def capture_snapshot(scope):
     from trip01_supplemental_discovery import build_exploration_discovery
     from rec06_base_research_model import load_rec06,source_crosscheck_pending
     from base_scenario_model import base_options
+    from destination_identity import canonical_destination_id
     research=load_research(include_candidates=True)
     discovery=build_exploration_discovery()
     overlay=load_rec06()
@@ -34,16 +35,18 @@ def capture_snapshot(scope):
     bases=set(scope["existing_base_ids"])
     destinations=set(scope["destination_ids"])
     candidates=set(scope["base_ids"])
-    if ({r["id"] for r in research["cities"]}!=bases
-        or {r["id"] for r in discovery["destinations"]}!=destinations
-        or candidates & {r["id"] for r in options}):
-        raise ValueError("Production scope changed")
+    live_bases={canonical_destination_id(r["id"]) for r in research["cities"]}
+    live_destinations={canonical_destination_id(r["id"]) for r in discovery["destinations"]}
+    leaked=candidates & {canonical_destination_id(r["id"]) for r in options}
+    if live_bases!=bases or live_destinations!=destinations or leaked:
+        raise ValueError(f"Production scope changed: base missing={bases-live_bases}, extra={live_bases-bases}; destinations missing={destinations-live_destinations}, extra={live_destinations-destinations}; leaked={leaked}")
     routes=[row for _,row in sorted(overlay["by_pair"].items())]
     per_base={b:{"official_reference_rows":Counter(),"dated_same_window":[],
                  "references_without_equivalent_sample":0} for b in sorted(bases)}
     for r in routes:
         direction="inbound" if r.get("direction_scope")=="destination_to_base" else "outbound"
         b,d=(r["destination_id"],r["base_id"]) if direction=="inbound" else (r["base_id"],r["destination_id"])
+        b,d=canonical_destination_id(b),canonical_destination_id(d)
         if b not in bases or d not in destinations or b==d:
             continue
         if r["mode"] not in ("rail","multimodal") or source_crosscheck_pending(r):
