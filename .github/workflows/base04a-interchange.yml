@@ -1,0 +1,31 @@
+name: BASE04A targeted interchange research
+on:
+  push:
+    branches: [base04a-candidate-logistics]
+    paths:
+      - '.github/workflows/base04a-interchange.yml'
+      - 'tools/base04a_interchange_scan.py'
+permissions:
+  contents: read
+concurrency:
+  group: base04a-interchange
+  cancel-in-progress: true
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, fluo_integrated]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.base04a_interchange_scan --feed ${{ matrix.feed }} --output base04a-interchange-${{ matrix.feed }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04a-interchange-${{ matrix.feed }}
+          path: base04a-interchange-${{ matrix.feed }}.json
+          if-no-files-found: error
