@@ -91,12 +91,15 @@ render_candidate_research(value,scope,discovery=discovery,
 """,default_timeout=30)
         app.run()
         self.assertFalse(app.exception)
-        self.assertEqual(len(app.multiselect),0)
-        app.checkbox(key="base04b_research_enabled").set_value(True).run()
+        self.assertEqual(len(app.multiselect),1)
         app.multiselect(key="base04b_research_bases").set_value(["colmar","benfeld"]).run()
         self.assertFalse(app.exception)
         self.assertFalse(app.warning)
-        self.assertGreaterEqual(len(app.dataframe),3)
+        rendered="\n".join(m.value for m in app.markdown)
+        self.assertIn("Serviços diretos corroborados",rendered)
+        self.assertIn("Amostras preliminares",rendered)
+        self.assertIn("≤90:",rendered)
+        self.assertIn("Benfeld",rendered)
         self.assertEqual(app.session_state["test_existing_selection"],["colmar"])
 
 
