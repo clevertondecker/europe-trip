@@ -16,7 +16,7 @@ import zipfile
 
 from tools.base04a_gtfs_pilot import DAYS
 from tools.data37_gtfs_candidates import rows, norm, minutes, active_services, allowed, near_stop
-from tools.data37_crossfeed_candidates import calendar_metadata, stable_final_url
+from tools.data37_crossfeed_candidates import calendar_metadata, stable_final_url, offset_seconds
 
 URL="https://gtfs.ovapi.nl/nl/NL-20261214.gtfs.zip"
 SOURCE="https://gtfs.ovapi.nl/nl/"
@@ -24,6 +24,7 @@ POLICY="https://gtfs.ovapi.nl/README"
 LICENSE="https://openov.nl/"
 LIMIT=280*1024*1024
 EXPANDED_LIMIT=3_500_000_000
+EXPECTED_SHA="54ed578184b18129dfcd7a202a1914a3164931fc595f090cd3fc23fb4983498a"
 # Station locations checked against the international corridor inventories.
 STATIONS={
     "rotterdam":(("Rotterdam Centraal","Rotterdam CS"),51.9248,4.468769),
@@ -73,6 +74,8 @@ def inventory(stops):
 
 
 def scan(path,sha):
+    if sha!=EXPECTED_SHA:
+        raise ValueError("Dated archive hash mismatch")
     with zipfile.ZipFile(path) as z:
         if sum(f.file_size for f in z.infolist())>EXPANDED_LIMIT:
             raise ValueError("Expanded Dutch archive limit exceeded")
@@ -91,7 +94,12 @@ def scan(path,sha):
             if r["trip_id"] in trips and r["stop_id"] in mapping:
                 times[r["trip_id"]].append(r)
         samples=[]
-        pairs={(a,b) for a in STATIONS for b in STATIONS if a!=b and "rotterdam" in (a,b)}
+        pairs={(a,b) for a in STATIONS for b in STATIONS if a!=b and {"rotterdam","amsterdam"}.intersection((a,b))}
+        parent_ids={stops[s].get("parent_station") for s in mapping}-{None,""}
+        retained_ids=set(mapping)|parent_ids
+        agencies=list(rows(z,"agency.txt"))
+        transfers=[r for r in rows(z,"transfers.txt") if r.get("from_stop_id") in retained_ids and r.get("to_stop_id") in retained_ids]
+        pathways=[r for r in rows(z,"pathways.txt") if r.get("from_stop_id") in retained_ids and r.get("to_stop_id") in retained_ids]
         for day in DAYS:
             found=[]
             for tid,rr in times.items():
@@ -120,17 +128,18 @@ def scan(path,sha):
                             "destination_stop_id":d["stop_id"],"destination_stop":stops[d["stop_id"]]["stop_name"],
                             "departure_seconds":dep,"arrival_seconds":arr,"service_id":t["service_id"],
                             "origin_stop_sequence":int(o["stop_sequence"]),"destination_stop_sequence":int(d["stop_sequence"]),
-                            "trip_short_name":t.get("trip_short_name"),"route_short_name":route.get("route_short_name")}
+                            "trip_short_name":t.get("trip_short_name"),"route_short_name":route.get("route_short_name"),
+                            "reviewed_hub_path":list(dict.fromkeys(mapping[r["stop_id"]] for r in rr[i:rr.index(d)+1]))}
                         found.append({"base_id":a,"destination_id":b,"legs":[leg]})
             selected={s["legs"][0]["trip_id"] for s in found}
             svc={trips[t]["service_id"] for t in selected}
             rid={trips[t]["route_id"] for t in selected}
             samples.append({"service_date":day.isoformat(),"calendar":calendar_metadata(z,day),
-                "segments":found,"source_rows":{"trips":[trips[t] for t in sorted(selected)],
+                "utc_offset_seconds":offset_seconds(z,day),"segments":found,"source_rows":{"agencies":agencies,"transfers":transfers,"pathways":pathways,"frequencies":[],"trips":[trips[t] for t in sorted(selected)],
                     "routes":[routes[r] for r in sorted(rid)],"stop_times":[r for t in sorted(selected) for r in times[t]],
                     "calendar":[r for r in rows(z,"calendar.txt") if r["service_id"] in svc],
                     "calendar_dates":[r for r in rows(z,"calendar_dates.txt") if r["service_id"] in svc and r["date"]==day.strftime("%Y%m%d")],
-                    "stops":[stops[s] for s in sorted(mapping)]}})
+                    "stops":[stops[s] for s in sorted(retained_ids & stops.keys())]}})
         return {"schema_version":1,"feed":"ovapi_nl","source_url":SOURCE,"download_url":URL,
                 "license_url":LICENSE,"policy_url":POLICY,"sha256":sha,"days":samples,
                 "planned_edges":sorted(pairs),
