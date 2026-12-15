@@ -1098,6 +1098,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
             st.info("Uma cidade selecionada. Explore e adicione outra para comparar.")
         else:
             st.info("Selecione de duas a cinco cidades na aba Explorar alternativas.")
+        from base04b_research_comparison_ui import render_candidate_research
+        render_candidate_research(interests,checked["scope"],discovery=discovery,research=research,selected=selected)
         from trip_plan_model import BASES
         eligible=[base for base in selected if base in BASES and base!=plan["base_city"]]
         unsupported=[base for base in selected if base not in BASES]
