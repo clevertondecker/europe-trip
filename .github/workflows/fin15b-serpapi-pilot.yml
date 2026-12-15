@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - name: Check quota and collect five Booking comparisons
+      - name: Check quota and collect four budget-filtered Airbnb searches
         env:
           SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
         shell: bash
@@ -41,42 +41,44 @@ jobs:
               print("Quota", label, data)
               return data
           cases = (
-              ("Colmar", "France", "2027-09-23", "2027-11-11", (48.04, 48.12, 7.30, 7.40), True),
-              ("Selestat", "France", "2027-09-23", "2027-11-11", (48.22, 48.30, 7.37, 7.50), True),
-              ("Rome", "Italy", "2027-09-08", "2027-09-13", (41.84, 41.95, 12.40, 12.56), False),
-              ("Maiori", "Italy", "2027-09-13", "2027-09-21", (40.635, 40.68, 14.62, 14.67), False),
-              ("Naples", "Italy", "2027-09-21", "2027-09-22", (40.81, 40.89, 14.20, 14.30), False),
+              ("Colmar-34", "48.12,7.40,48.04,7.30", "2027-10-27", 1586),
+              ("Selestat-34", "48.30,7.50,48.22,7.37", "2027-10-27", 1586),
+              ("Colmar-49", "48.12,7.40,48.04,7.30", "2027-11-11", 2286),
+              ("Selestat-49", "48.30,7.50,48.22,7.37", "2027-11-11", 2286),
           )
-          assert len(cases) == 5
+          assert len(cases) == 4
           try:
               quota = account("before")
           except Exception as exc:
               raise SystemExit("Account check failed: " + type(exc).__name__)
-          if quota.get("plan_monthly_price") != 0 or quota.get("plan_searches_left", 0) < 5:
+          if quota.get("plan_monthly_price") != 0 or quota.get("plan_searches_left", 0) < 4:
               raise SystemExit("Free-plan quota guard stopped batch")
-          fields = ("property_id", "name", "link", "type", "hotel_class", "location", "address", "distance", "public_transport", "beach_distance", "gps_coordinates", "rating", "reviews", "comfort_rating", "breakfast_rating", "wifi_rating", "check_in_date", "check_out_date", "price", "extracted_price", "currency", "old_price", "extracted_old_price", "price_per_night", "extracted_price_per_night", "taxes_and_fees", "extracted_taxes_and_fees", "price_disclaimer", "deals", "rooms", "cancellation_policy", "payment_policy")
+          fields = ("listing_id", "title", "name", "link", "rating", "reviews", "price",
+                    "extracted_price", "old_price", "extracted_old_price", "price_qualifier",
+                    "price_breakdown", "price_disclaimers", "check_in_date", "check_out_date",
+                    "details", "highlights", "gps_coordinates", "host_type", "type")
           failures = 0
           attempted = 0
-          for city, country, start, end, bounds, france in cases:
-              params = dict(engine="booking", q=city + ", " + country, check_in_date=start, check_out_date=end, adults=2, rooms=1, currency="EUR", hl="en-us", limit=25, rating=8, sort_by="review_score_and_price")
-              if france:
-                  params["property_types"] = "201,220"
+          for city, bounds, end, cap in cases:
+              north, east, south, west = map(float, bounds.split(","))
+              params = dict(engine="airbnb", map_bounds=bounds, check_in_date="2027-09-23",
+                            check_out_date=end, adults=2, currency="EUR", airbnb_domain="airbnb.fr",
+                            room_type="entire_home", bedrooms=1, max_price=cap)
               try:
                   attempted += 1
                   payload = request("search.json", params)
                   if payload.get("error") or payload.get("search_metadata", {}).get("status") != "Success":
                       raise ValueError("API returned an error")
-                  south, north, west, east = bounds
-                  raw = payload.get("properties", [])
+                  raw = payload.get("organic_results", [])
                   def valid(row):
                       gps = row.get("gps_coordinates") or {}
                       lat, lon = gps.get("latitude"), gps.get("longitude")
                       return isinstance(lat, (int,float)) and isinstance(lon,(int,float)) and south <= lat <= north and west <= lon <= east
                   rows = [{k: row[k] for k in fields if k in row} for row in raw if valid(row)]
-                  save(city+".json", {"query":params,"destination":payload.get("search_information",{}).get("destination"),"raw_count":len(raw),"geo_rejects":len(raw)-len(rows),"results":rows,"note":"Search offers for specified dates, not verified checkout; preserve fees and qualifiers."})
+                  save(city+".json", {"query":params,"destination":payload.get("search_information",{}).get("destination"),"raw_count":len(raw),"geo_rejects":len(raw)-len(rows),"results":rows,"note":"Filtered search displays; max_price documented as trip price but filter behavior not independently verified. No promotion."})
                   print(city, "results", len(rows), "rejected", len(raw)-len(rows))
                   for row in rows[:3]:
-                      print("Sample",row.get("name"),row.get("price"),row.get("taxes_and_fees"))
+                      print("Sample",row.get("name"),row.get("price"),row.get("price_qualifier"))
               except Exception as exc:
                   failures += 1
                   print(city,"request failed",type(exc).__name__)
@@ -93,6 +95,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fin15b-serpapi-booking-batch
+          name: fin15b-serpapi-budget-filter
           path: serpapi-pilot/
           if-no-files-found: ignore
