@@ -18,6 +18,9 @@ from base04b_research_comparison_model import CANDIDATES, research_catalog
 from base_research_expanded_model import load_research
 from data26a_housing_evidence_model import PATH as HOUSING_PATH, project_housing_evidence
 from housing_finance_model import housing_finance_options, planning_housing_groups, planning_housing_reference
+from stay_financial_projection import housing_planning_summary
+from rec08_economic_comparison_model import project_economics, load_economic_sources
+from fin08_base_tradeoff_model import compare_rent_transport
 from rec04_candidate_capabilities import candidate_capabilities
 from rec06_base_research_model import load_rec06
 from official_budget_model import REFERENCE_EUR_BRL, REFERENCE_CHF_BRL
@@ -313,6 +316,55 @@ def transfer_reference_coverage(data=None):
             "complete_transfer_quote_count":0,"net_savings_eur":None,"official_plan_supported":False}
 
 
+def public_component_comparison(nights, expanded, sources, rows, evidence):
+    """Existing REC08/FIN08 producers, identical public hypothetical visits.
+
+    No private plan, no fabricated fares, no route-date or pass assumption.
+    REC08 permits at most five bases per request, so compare each candidate
+    group with the same two reference bases, retaining only candidate pairs.
+    """
+    destinations=["strasbourg","mulhouse","basel","nancy","paris"]
+    plan={"departure_date":"2027-09-08","italy_days":15,"total_days":nights+16,"assignments":{}}
+    reports={}
+    pairs=[]
+    ids=list(CANDIDATES)
+    for group in (ids[:3],ids[3:]):
+        projection=project_economics([*group,"colmar","selestat"],destinations,
+                                     research=expanded,plan=plan,sources=sources)
+        basket=projection["basket"]
+        require(all(basket[k]==v for k,v in window(nights).items()),"Comparison window mismatch")
+        tradeoff=compare_rent_transport(projection,rows,evidence,
+                                      eur_fx=REFERENCE_EUR_BRL,chf_fx=REFERENCE_CHF_BRL)
+        for b,city in projection["cities"].items():
+            report={"documented_ranges_brl":city["documented_ranges_brl"],
+                    "missing_components":city["missing_components"],
+                    "complete_cost_range_brl":city["complete_cost_range_brl"],
+                    "paired_fare_destinations":tradeoff["cities"][b]["paired_destinations"],
+                    "pending_fare_destinations":tradeoff["cities"][b]["pending_destinations"]}
+            require(b not in reports or reports[b]==report,"Comparator coverage differs between batches")
+            reports[b]=report
+        documented={tuple(p["base_ids"]):p for p in projection["pairs"]}
+        for p in tradeoff["pairs"]:
+            a,b=p["base_ids"]
+            if a not in CANDIDATES or b not in ("colmar","selestat"):
+                continue
+            d=documented[(a,b)]
+            require(p["net_savings_brl"] is None and p["winner"] is None
+                    and d["overall_winner"] is None,"Unexpected recommendation")
+            pairs.append({"base_ids":[a,b],"housing_comparison_issue":p["housing_comparison_issue"],
+                          "housing_difference_brl":p["housing_difference_brl"],
+                          "shared_destination_ids":p["shared_destination_ids"],
+                          "omitted_destination_ids":p["omitted_destination_ids"],
+                          "common_transport_difference_brl":p["common_transport_difference_brl"],
+                          "shared_documented_components":d["shared_components"],
+                          "documented_component_differences_brl":d["component_differences_brl"],
+                          "complete_transfer_comparison":None,"net_savings_brl":None,"winner":None})
+    require(len(pairs)==10,"Incomplete common pair matrix")
+    return {"basket":basket,"cities":reports,"pairs":pairs,
+            "scope":"public synthetic undated visits; no active selection",
+            "official_plan_supported":False}
+
+
 def produce_inventory():
     triage=load_triage()
     original=json.loads(HOUSING_PATH.read_text(encoding="utf-8"))
@@ -335,6 +387,8 @@ def produce_inventory():
     require(audit["payload_sha256"]==canonical_digest({k:v for k,v in audit.items() if k!="payload_sha256"}),
             "BASE04B handoff integrity failure")
     summaries={}
+    sources=load_economic_sources(expanded)
+    sources.update(housing=scoped["quotes"], housing_candidates=scoped["candidates"], monthly_housing=scoped["monthly_offers"])
     for n in NIGHTS:
         w=window(n)
         before=housing_finance_options(w,research,evidence,rec06)
@@ -342,10 +396,21 @@ def produce_inventory():
         require(before==[r for r in after if r["base_id"] not in candidates],
                 "Existing housing finance rows changed")
         groups=planning_housing_groups([*COMPARATORS,*CANDIDATES],w,after,scoped)
-        summaries[str(n)]={"window":w,"existing_rows_identical":True,"bases":{}}
+        summaries[str(n)]={"window":w,"existing_rows_identical":True,"bases":{},
+                           "public_component_comparison":public_component_comparison(n,expanded,sources,after,scoped)}
         for b in (*COMPARATORS,*CANDIDATES):
             rows=[r for r in after if r["base_id"]==b]
             ref=planning_housing_reference(b,w,after,scoped,eur_fx=REFERENCE_EUR_BRL,chf_fx=REFERENCE_CHF_BRL)
+            canonical=housing_planning_summary(b,w,after,scoped,REFERENCE_EUR_BRL,REFERENCE_CHF_BRL)
+            if b not in candidates:
+                require(canonical==housing_planning_summary(b,w,before,evidence,REFERENCE_EUR_BRL,REFERENCE_CHF_BRL),
+                        "Existing canonical housing summary changed")
+            elif b=="chatenois" and n==29:
+                require(canonical is not None and canonical["comparison_scope"]=="partial"
+                        and canonical["deposit_brl"] is None and canonical["band_brl"] is None,
+                        "Expected partial FIN11C reference, not an integral quote")
+            else:
+                require(canonical is None,"Unexpected candidate housing reference or extrapolation")
             by_kind=dict(Counter(r["kind"] for r in rows))
             if b in candidates:
                 require(ref is None and not any(r["applicable"] or r["complete_expense"] for r in rows),
@@ -355,6 +420,7 @@ def produce_inventory():
                     "count":g["count"],"utilities_included":list(g["utilities_included"]),"confidence":g["confidence"]}
                     for g in groups if g["base_id"]==b],
                 "planning_reference_kind":ref["kind"] if ref else None,
+                "canonical_housing_summary":canonical,
                 "complete_applicable_stay_count":sum(r["kind"]=="structured" and r["applicable"] and r["complete_expense"] for r in rows)}
     by_base={}
     for b,name in CANDIDATES.items():
@@ -363,6 +429,7 @@ def produce_inventory():
         by_base[b]={"name":name,"triage_listing_ids":len(prices),"duration_cells_with_display":sum(v is not None for v in series["values"].values()),
                     "paris_sample":audit["public_audit"]["rows"][b]["paris_preliminary"],
                     "research_priority":"first" if b=="benfeld" else "additional",
+                    "promotion_gate_basis":"manual review; not a computed eligibility or ranking",
                     "promotion_gate":{"housing_total_and_terms":"pending","two_workstations_and_access":"pending",
                         "habitual_paris_and_last_mile":"pending","comparable_daily_and_outing_costs":"pending",
                         "italy_and_airport_transfers":"pending","explicit_maintainer_authorization":False},
@@ -376,7 +443,7 @@ def produce_inventory():
             "complete_candidate_quotes":0,"valid_for_2027":False,
             "limits":["Not a budget or savings estimate. No private data used.",
                       "Historical labels not added to financial groups; only one reconciled preliminary display in explicit candidate scope.",
-                      "FIN14/FIN08/FIN13 full budget replay and new data research still required."]}
+                      "FIN08/FIN13 parity recorded by the separate CI job for its exact HEAD; candidate full ledger/transfer evidence remains incomplete."]}
 
 
 if __name__=="__main__":
@@ -384,7 +451,7 @@ if __name__=="__main__":
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
     data=produce_inventory()
-    a.output.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    a.output.write_text(json.dumps(data,ensure_ascii=False,indent=2,default=str)+"\n",encoding="utf-8")
     print("BASE04C_INVENTORY",json.dumps({"candidates":len(data["candidates"]),"windows":len(data["windows"]),
         "existing_rows_identical":all(w["existing_rows_identical"] for w in data["windows"].values()),
         "complete_candidate_quotes":data["complete_candidate_quotes"],"official_admission_count":data["official_admission_count"]}),flush=True)
