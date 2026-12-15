@@ -1,0 +1,30 @@
+name: BASE04B candidate visual QA
+on:
+  push:
+    branches: [base04b-comparison-qualification]
+    paths:
+      - '.github/workflows/base04b-visual.yml'
+      - 'tools/visual_qa/base04b_capture.py'
+      - 'base04b_research_comparison_ui.py'
+      - 'rec03a_suggestions_ui.py'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - run: python tools/visual_qa/base04b_capture.py --repo . --output base04b-visual
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: base04b-visual
+          path: base04b-visual
+          if-no-files-found: error
