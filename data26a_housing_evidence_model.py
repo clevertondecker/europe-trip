@@ -51,6 +51,9 @@ def _validate_and_project(payload, research):
         raise ValueError("Observações devem ser uma lista")
     cities = {r["id"]: r for r in research["cities"]}
     _validate_candidates(payload, cities)
+    # Research-only BASE04B candidates must never acquire production-priced
+    # monthly references, market indicators or structured quotes by overlay.
+    cities = {k: v for k, v in cities.items() if not v.get("base04b_research_only")}
     _validate_market_indicators(payload, cities)
     _validate_monthly_offers(payload, cities)
     ids, listings, urls = set(), set(), set()
@@ -133,7 +136,14 @@ def _validate_candidates(payload, cities):
             raise ValueError("Descrição de candidato ausente")
         if not is_https_url(row["source_url"]) or row["status"] not in ("documentary", "preliminary"):
             raise ValueError("Fonte ou classificação inválida")
-        if row["base_id"] not in cities or row["id"] in seen or row["source_url"] in urls:
+        if row["base_id"] not in cities:
+            # The existing BASE04B catalog is the sole authority for research
+            # candidates outside the production scope. This exception applies
+            # only to documentary candidates, never to quotes or monthly offers.
+            from base04b_research_comparison_model import CANDIDATES
+            if row["base_id"] not in CANDIDATES:
+                raise ValueError("Candidato desconhecido ou duplicado")
+        if row["id"] in seen or row["source_url"] in urls:
             raise ValueError("Candidato desconhecido ou duplicado")
         if start is None or parse_iso_date(row["checked_at"]) > start:
             raise ValueError("Consulta posterior à janela hipotética")

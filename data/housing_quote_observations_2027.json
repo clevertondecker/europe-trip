@@ -2576,6 +2576,217 @@
           "workspace": "unknown"
         }
       ]
+    },
+    {
+      "id": "benfeld:airbnb-1168756831103256778",
+      "base_id": "benfeld",
+      "name": "Le Rohan",
+      "source_url": "https://www.airbnb.fr/rooms/1168756831103256778",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro, quarto separado, sala, cozinha e banheiro; fibra anunciada, acesso à gare e dois postos pendentes. Fonte de preço: artefato 16916405321, 23/09–11/11/2027, dois adultos; display mensal, não total da estadia. Sem confirmação de contrato ou disponibilidade.",
+      "advertised_internet": "Fibra anunciada; operação, upload e trabalho simultâneo não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1138.67,
+          "source_url": "https://www.airbnb.fr/rooms/1168756831103256778?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+          "components": {
+            "base": 1659.67,
+            "long_discount": -547.69,
+            "platform_discount": -34.47,
+            "tax": 61.16
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "barr:airbnb-31109467",
+      "base_id": "barr",
+      "name": "Vignes & Ville",
+      "source_url": "https://www.airbnb.fr/rooms/31109467",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro, quarto separado, kitchenette, banheiro e mesa para 2–4. Página em inglês disponível em https://www.airbnb.com/rooms/31109467 (snapshot anterior); ficha francesa não recuperada nesta rodada. Fonte de preço: artefato 16916405321, 23/09–11/11/2027, dois adultos; display mensal, não total da estadia. Sem confirmação de contrato ou disponibilidade.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade e ergonomia para dois pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1240.74,
+          "source_url": "https://www.airbnb.fr/rooms/31109467?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+          "components": {
+            "base": 2034.81,
+            "long_discount": -809.47,
+            "platform_discount": -37.99,
+            "tax": 53.39
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "brumath:airbnb-1497236",
+      "base_id": "brumath",
+      "name": "Alsace-Petite Maison de caractère",
+      "source_url": "https://www.airbnb.fr/rooms/1497236",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Casa inteira 85 m², dois quartos, cozinha, lavadora, banho, espaço de trabalho anunciado no payload, gare próxima segundo anfitrião. Acima de EUR1400. Fonte de preço: artefato 16916405321, 23/09–11/11/2027, dois adultos; display mensal, não total da estadia. Sem confirmação de contrato ou disponibilidade.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade e dois postos não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1424.83,
+          "source_url": "https://www.airbnb.fr/rooms/1497236?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+          "components": {
+            "base": 2743.62,
+            "long_discount": -1349.83,
+            "platform_discount": -43.2,
+            "tax": 74.24
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "brumath:airbnb-1041154687272081904",
+      "base_id": "brumath",
+      "name": "Duplex cosy et chaleureux climatisé",
+      "source_url": "https://www.airbnb.fr/rooms/1041154687272081904",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Duplex 60 m², quarto separado, cozinha e banheiro, anunciado para teletrabalho, gare 15 min a pé segundo anfitrião. Acima de EUR1400. Fonte de preço: artefato 16916405321, 23/09–11/11/2027, dois adultos; display mensal, não total da estadia. Sem confirmação de contrato ou disponibilidade.",
+      "advertised_internet": "Wi-Fi anunciado; operação e dois postos pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1468.3,
+          "source_url": "https://www.airbnb.fr/rooms/1041154687272081904?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+          "components": {
+            "base": 2874.24,
+            "long_discount": -1427.83,
+            "platform_discount": -44.84,
+            "tax": 66.73
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "chatenois:airbnb-50663897",
+      "base_id": "chatenois",
+      "name": "Chez Joséphine",
+      "source_url": "https://www.airbnb.fr/rooms/50663897",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro para casal, quarto separado, cozinha, banheiro e um espaço de trabalho anunciado; última milha e retorno dominical via Sélestat pendentes. Fonte de preço: artefato 16916405321, 23/09–11/11/2027, dois adultos; display mensal, não total da estadia. Sem confirmação de contrato ou disponibilidade.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade e segundo posto a confirmar.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1144.98,
+          "source_url": "https://www.airbnb.fr/rooms/50663897?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+          "components": {
+            "base": 1620.35,
+            "long_discount": -501.11,
+            "platform_discount": -34.7,
+            "tax": 60.44
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "rouffach:gites-fr-44605",
+      "base_id": "rouffach",
+      "name": "Au Pied des Cigognes",
+      "source_url": "https://www.gites.fr/gites_gite-au-pied-des-cigognes_rouffach_44605.htm",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Apartamento 33 m², quarto separado, cozinha, banheiro e lavadora. Tarifa publicada EUR250/semana para casal, limpeza EUR40 e couchage EUR50 como suplementos; outras durações mediante consulta. Ficha turística indica EUR250–340/semana baixa e enxoval incluído (versões diferentes). Sem vigência 2027, total datado ou confirmação da regra de cobrança. Não extrapolar. Gare a 1 km segundo ficha turística.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade, upload e trabalho simultâneo pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [
