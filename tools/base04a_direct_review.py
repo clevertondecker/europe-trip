@@ -140,11 +140,40 @@ def compare(left,right):
     return results
 
 
+def validate_registry(report,registry):
+    from rec06_data62_direct import exact_equal
+    if (registry["schema_version"]!=1 or registry["scope"]!="isolated_candidate_evidence_only"
+        or registry["source_artifact_id"]!=16828649218
+        or registry["source_zip_sha256"]!="03cd8a9260e744332fbbeb6157eaabf7d6d1538c61cbb8bd37baad0e68b56921"
+        or registry["capture_validator"]!="rec06_data52_crossfeed.validate_capture"
+        or registry["concordance"]!="same_duration_shared_operator_feed"
+        or registry["independent_corroboration"] is not False
+        or registry["official_admission_count"]!=0 or registry["promotion_count"]!=0
+        or report["qualified_count"]!=0 or report["promotion_count"]!=0):
+        raise ValueError("Invalid isolated registry contract")
+    expected=[]
+    for idx,entry in enumerate(report["observations"]):
+        if (entry["agreement_kind"]!="exact_dated_service"
+            or entry["concordance"]!="same_duration_shared_operator_feed"
+            or entry["independent_corroboration"] is not False or entry["qualified"] is not False
+            or entry["valid_for_2027"] is not False or entry["return_verified"] is not False):
+            raise ValueError("Unexpected direct sample admission")
+        key_fields=("base_id","destination_id","direction","service_date","commercial_number",
+                    "departure_seconds","arrival_seconds","duration_seconds")
+        expected.append(dict(id=f"base04a-direct-{idx+1:02d}",source_observation_index=idx,
+             **{k:entry[k] for k in key_fields},quality="exact_dated_service_capture_reviewed",
+             official_admission=False,valid_for_2027=False,return_verified=False))
+    if not exact_equal(registry["records"],expected):
+        raise ValueError("Isolated direct registry differs from replay")
+    return len(expected)
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--sncf",type=Path,required=True)
     p.add_argument("--fluo",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--registry",type=Path)
     args=p.parse_args()
     ledger=json.loads(LEDGER.read_text(encoding="utf-8"))
     scope=json.loads(SCOPE.read_text(encoding="utf-8"))
@@ -161,6 +190,9 @@ def main():
     report={"schema_version":1,"observations":rows,"relations":relations,
         "qualification":"Existing REC06 capture primitive passed; explicit registration and base scope review still required.",
         "qualified_count":0,"promotion_count":0,"valid_for_2027":False,"return_verified":False}
+    if args.registry:
+        count=validate_registry(report,json.loads(args.registry.read_text(encoding="utf-8")))
+        print("BASE04A_DIRECT_REGISTRY",json.dumps({"reviewed_samples":count,"official_admission_count":0}),flush=True)
     args.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("BASE04A_DIRECT_REVIEW",json.dumps({"observations":len(rows),"relations":len(relations),
          "by_relation":relations}),flush=True)
