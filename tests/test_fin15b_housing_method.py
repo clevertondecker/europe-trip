@@ -84,6 +84,41 @@ class Fin15BHousingMethodTests(unittest.TestCase):
         self.assertIsNone(choice)
         self.assertFalse(segments)
 
+    def test_italian_range_uses_whole_stays_only_when_charges_known(self):
+        from italy_financial_projection import _lodging_alternative_ranges
+        h=load_italy_housing()
+        p=next(p for p in h["properties"] if p["id"]=="pensione_reale")
+        q=self.alternative(p,"_synthetic",20)
+        for prop in (p,q):
+            for o in prop["offers"]:
+                o["conditions"]+="; taxa turística incluídos"
+                o["mandatory_fees"]={k:0 for k in o["mandatory_fees"]}
+        # Only test the coastline block; no fake Rome/Naples ledger rows.
+        plan={"departure_date":"2027-09-13","italy_proposal":{
+            "rome_nights":0,"coast_nights":8,"naples_nights":0,
+            "coast_base_proposed":"maiori","variant":"balanced"}}
+        selected,segments,_=_planning_lodging({"properties":[p,q]},"maiori",date(2027,9,13),8,"balanced")
+        self.assertIsNotNone(selected)
+        rows=[{"reference_id":o["id"],"quantity":n,"fx":6.3,
+               "amount_brl":float(D(str(o["nightly_eur_max"]))*n*D("6.3"))}
+              for _,o,n in segments]
+        result=_lodging_alternative_ranges({"properties":[p,q]},plan,rows,[])
+        self.assertEqual(len(result),1)
+        group=result[0]
+        self.assertTrue(group["complete_scope"])
+        self.assertEqual(group["count"],2)
+        self.assertEqual(group["observed_total_min_brl"],D(9072))
+        self.assertEqual(group["observed_total_max_brl"],D(10080))
+        self.assertEqual(group["canonical_total_brl"],D(10080))
+        # Unknown mandatory fee cannot be declared zero. Keep room-only context.
+        for prop in (p,q):
+            for o in prop["offers"]:
+                o["mandatory_fees"]["cleaning_eur"]=None
+        group=_lodging_alternative_ranges({"properties":[p,q]},plan,rows,[])[0]
+        self.assertFalse(group["complete_scope"])
+        self.assertIsNone(group["observed_total_min_brl"])
+        self.assertEqual(group["room_min_brl"],D(9072))
+
     def test_segmented_reference_independent_of_catalog_order(self):
         h=load_italy_housing()
         p=next(p for p in h["properties"] if p["id"]=="quodlibet_rome")
