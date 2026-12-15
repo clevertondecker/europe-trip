@@ -22,7 +22,11 @@ if not state.get("_qa02_initialized"):
     fixture_name=os.environ["QA02_FIXTURE"]
     # The QA harness can exercise the previous main, whose fixture module
     # does not yet know quote-linked. Construct the identical public plan.
-    if fixture_name=="quote-linked":
+    if fixture_name=="agenda-composition":
+        from tools.visual_qa.global_qa.agenda_composition import composition_fixture
+        plan,wishes,groups=composition_fixture()
+        state["ux48_weekend_groups"]=groups
+    elif fixture_name=="quote-linked":
         from trip_plan_model import new_plan,validate_plan
         from itinerary_flow_model import upsert_choice,UNASSIGNED
         from attractions_model import load_attractions

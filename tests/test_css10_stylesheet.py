@@ -38,7 +38,9 @@ class StylesheetContracts(unittest.TestCase):
 
     def test_focus_tabs_and_mobile_contracts(self):
         for selector in (
-            '[data-testid="stTabs"] button[role="tab"]:focus-visible',
+            '[data-testid="stTabs"] button[role="tab"]',
+            '.st-key-ux140_stage_tabs [role="tablist"] > [role="tab"]',
+            '.st-key-ux147_quote_tabs [role="tablist"] > [role="tab"]',
             '[data-testid="stSegmentedControl"] button:focus-visible',
             ':where([data-testid="stAppViewContainer"]) :is(button,input,textarea):focus-visible',
             '[data-testid="stSegmentedControl"] button[aria-checked="true"]',
@@ -47,6 +49,8 @@ class StylesheetContracts(unittest.TestCase):
             'overflow-x:auto',
         ):
             self.assertIn(selector,self.raw)
+        # The shared selector is a CSS :is() list, not a standalone button.
+        self.assertRegex(self.raw,r':is\([^{}]*st-key-ux140_stage_tabs[^{}]*\):focus-visible\s*\{[^}]*outline:')
         self.assertIn("var(--ui-selected)",self.raw)
         self.assertIn("var(--ui-focus)",self.raw)
         self.assertIn("min-height: 44px !important",self.raw)

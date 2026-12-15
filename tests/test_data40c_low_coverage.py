@@ -196,7 +196,7 @@ class Data40cLowCoverageTest(unittest.TestCase):
                     _validate_connection_review(bad)
 
     def test_catalog_delta(self):
-        ids = [d["id"] for d in build_exploration_discovery()["destinations"]]
+        ids = [d["id"] for d in build_exploration_discovery(include_regional=False)["destinations"]]
         calculate, *_ = projection_context(ids)
         before, after = calculate(self.old), calculate(self.live)
         self.assertEqual(set(before), set(after))

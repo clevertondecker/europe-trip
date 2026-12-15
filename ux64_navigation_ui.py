@@ -35,6 +35,13 @@ def render_public_task_tabs():
     # an old browser value must not become a navigation intent on a later rerun.
     if st.session_state.get(key)!=current:
         st.session_state[key]=current
-    st.segmented_control("Atividade",list(PUBLIC_TASKS[area]),
-                         key=key,selection_mode="single",
-                         on_change=_changed,args=(key,area))
+    if area=="Planejar" and current in PUBLIC_TASKS[area]:
+        # Marker only for the three public planning tasks; not secondary tools.
+        with st.container(key="ux149_planning_navigation",gap="xxsmall"):
+            st.segmented_control("Atividade",list(PUBLIC_TASKS[area]),
+                                 key=key,selection_mode="single",
+                                 on_change=_changed,args=(key,area))
+    else:
+        st.segmented_control("Atividade",list(PUBLIC_TASKS[area]),
+                             key=key,selection_mode="single",
+                             on_change=_changed,args=(key,area))

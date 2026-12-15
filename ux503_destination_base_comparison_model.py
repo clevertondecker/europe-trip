@@ -146,6 +146,10 @@ def build_destination_matrix(base_ids: list[str], destination_ids: list[str], *,
                 "return_weekend_verified":False,
                 "local_access_verified":False,
                 "observations":deepcopy(observations),"divergent_sources":divergent,
+                **({"journey_observations": deepcopy([
+                    sample for sample in names[destination["id"]]["journey_observations"]
+                    if sample["base_id"] == base_id
+                ])} if names[destination["id"]].get("journey_observations") else {}),
                 "variation_status":projection_row["variation_status"],
                 "contradiction_confirmed":False,
                 "research_gaps":list(MISSING) if evidence["status"] != "local"

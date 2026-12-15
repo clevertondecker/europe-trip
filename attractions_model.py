@@ -423,7 +423,11 @@ def package_cost(attractions: dict, routes: dict, base: str,
         raise ValueError("Atração selecionada duas vezes")
     index = {a["id"]:a for a in attractions["attractions"]}
     from ux62_supplemental_outings import supplemental_attractions
-    index.update({a["id"]:a for a in supplemental_attractions()})
+    supplemental = supplemental_attractions()
+    supplemental_ids = {a["id"] for a in supplemental}
+    if len(supplemental_ids) != len(supplemental) or supplemental_ids.intersection(index):
+        raise ValueError("Atração suplementar conflita com catálogo canônico")
+    index.update({a["id"]: a for a in supplemental})
     if not set(chosen_attraction_ids) <= set(index):
         raise ValueError("Atração não cadastrada")
     grouped = defaultdict(list)

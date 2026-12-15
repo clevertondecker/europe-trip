@@ -84,6 +84,15 @@ def expense_details(item, *, link_embedded_sources=False, unit_labels=None):
     return "".join('<p style="margin:6px 0;overflow-wrap:anywhere">' + part + '</p>' for part in parts)
 
 
+def expense_subrow(label, value_label, state):
+    """Present a single ledger row; suppress only a literally redundant state."""
+    state_markup = ('<span class="ux147-expense-subrow-state">' + html_safe(state) + '</span>'
+                    if state and state != value_label else '')
+    return ('<div class="ux147-expense-subrow"><span class="ux147-expense-subrow-label">'
+            + html_safe(label) + '</span><span class="ux147-expense-subrow-value">'
+            + html_safe(value_label) + '</span>' + state_markup + '</div>')
+
+
 def expense_row_markup(item, distribution, *, value_label, details, css_class):
     value = item["value"]
     bar = ""
@@ -91,6 +100,9 @@ def expense_row_markup(item, distribution, *, value_label, details, css_class):
         _, bar = expense_bar({"proportional": False, "bar_scale_brl": distribution["scale"],
                        "signed_bars": distribution["signed"], "total_brl": ZERO},
                       {"amount_brl": value, "no_selection": False, "missing": False})
+    status = item["status"]
+    status_markup = ('<span class="ux147-expense-status" style="display:block;margin-top:3px">'
+                     + html_safe(status) + '</span>' if status and status != value_label else '')
     return ('<details class="' + html_safe(css_class) + '" style="border-bottom:1px solid rgba(120,140,145,.25);padding:6px 0;min-width:0;max-width:920px">'
             '<summary style="cursor:pointer;overflow-wrap:anywhere">'
             '<span style="display:inline-flex;width:calc(100% - 24px);justify-content:space-between;'
@@ -98,8 +110,7 @@ def expense_row_markup(item, distribution, *, value_label, details, css_class):
             '<strong>' + html_safe(item["label"]) + '</strong>'
             '<strong class="ux137f-money" style="font-variant-numeric:tabular-nums;white-space:nowrap">'
             + html_safe(value_label) + '</strong></span>'
-            '<span style="display:block;font-size:.85em;margin-top:3px">' + html_safe(item["status"]) + '</span>'
-            + bar + '</summary><div style="font-size:.85em;padding:5px 10px;overflow-wrap:anywhere">'
+            + status_markup + bar + '</summary><div style="font-size:.85em;padding:5px 10px;overflow-wrap:anywhere">'
             + details + '</div></details>')
 
 

@@ -748,10 +748,12 @@ elif page == "Roteiro":
 
     if itinerary_section == "Visão geral":
         if (ux_area,ux_section)==("Meu roteiro","Meu planejamento"):
-            render_planning_journey(active_plan(),load_attractions(),data,
-                                    sync_sources["finance"]["status"]=="live",
-                                    st.session_state.get("advisor_eurfx",6.3),
-                                    st.session_state.get("advisor_chffx",7.1),global_continuity=True)
+            # Stable presentation scope, including an empty destination list.
+            with st.container(key="ux147_destinations_surface"):
+                render_planning_journey(active_plan(),load_attractions(),data,
+                                        sync_sources["finance"]["status"]=="live",
+                                        st.session_state.get("advisor_eurfx",6.3),
+                                        st.session_state.get("advisor_chffx",7.1),global_continuity=True)
         elif (ux_area,ux_section)==("Meu roteiro","Organizar viagem") and (
             st.session_state.get("ux_organize_view")=="Calendário inteligente"):
             render_smart_calendar(

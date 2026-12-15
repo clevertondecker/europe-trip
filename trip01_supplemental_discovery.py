@@ -4,12 +4,126 @@ from commons_client import is_image_url
 
 from copy import deepcopy
 import json
+from math import isfinite
+from datetime import date, datetime, timezone
+from urllib.parse import urlsplit, parse_qs
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data" / "trip01_supplemental_destinations_2027.json"
+# Approximate research points used in the recorded queries, not station coordinates.
+JOURNEY_BASE_POINTS = {"colmar": (48.077, 7.358), "selestat": (48.259, 7.454),
+                       "strasbourg": (48.583, 7.745), "mulhouse": (47.750, 7.335)}
 
 
-def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
+def validate_supplemental_ticket(attraction: dict) -> None:
+    """Optional fixed, scoped adult admission observation; not a booking."""
+    if "ticket" not in attraction:
+        return
+    ticket = attraction["ticket"]
+    if (not isinstance(ticket, dict) or set(ticket) !=
+            {"status", "amount", "currency", "per", "validity", "notes"}
+            or ticket["status"] != "operator_published"
+            or type(ticket["amount"]) not in (int, float)
+            or not isfinite(ticket["amount"]) or ticket["amount"] < 0
+            or ticket["currency"] not in ("EUR", "CHF")
+            or ticket["per"] != "adult"
+            or any(not isinstance(ticket[k], str) or not ticket[k].strip()
+                   for k in ("validity", "notes"))):
+        raise ValueError("Invalid supplemental admission observation")
+    checked = attraction.get("checked_at")
+    if not isinstance(checked, str) or date.fromisoformat(checked).isoformat() != checked:
+        raise ValueError("Supplemental admission requires observation date")
+
+
+def validate_seasonal_tickets(attraction: dict) -> None:
+    """Validate scoped published fares separately from announced operation."""
+    rows = attraction.get("seasonal_tickets", [])
+    if not isinstance(rows, list):
+        raise ValueError("Invalid seasonal tickets")
+    seen = set()
+    for row in rows:
+        if (set(row) != {"id", "amount", "currency", "unit", "valid_from", "valid_until",
+                         "operation_from", "operation_until", "source_url",
+                         "operation_source_url", "notes"}
+                or not row["id"] or row["id"] in seen
+                or type(row["amount"]) not in (int, float) or not isfinite(row["amount"])
+                or row["amount"] <= 0 or row["currency"] not in ("EUR", "CHF")
+                or row["unit"] != "person" or not row["notes"]
+                or not all(row[k] in attraction.get("source_urls", [])
+                           and row[k].startswith("https://")
+                           for k in ("source_url", "operation_source_url"))):
+            raise ValueError("Invalid seasonal admission evidence")
+        seen.add(row["id"])
+        start, end, opening, closing = (date.fromisoformat(row[key]) for key in
+            ("valid_from", "valid_until", "operation_from", "operation_until"))
+        if start > end or opening > closing or max(start, opening) > min(end, closing):
+            raise ValueError("Invalid seasonal admission window")
+        date.fromisoformat(attraction["checked_at"])
+
+
+def journey_observation_metrics(row: dict) -> dict:
+    """Arithmetic on a paired sample; the gap is not attraction opening time."""
+    outbound, inbound = row["outbound"], row["inbound"]
+    arrival = datetime.strptime(outbound["end_utc"], "%H:%M")
+    departure = datetime.strptime(inbound["start_utc"], "%H:%M")
+    return {
+        "travel_minutes": outbound["duration_min"] + inbound["duration_min"],
+        "visit_window_minutes": int((departure - arrival).total_seconds() / 60),
+        "transfers": outbound["transfers"] + inbound["transfers"],
+    }
+
+
+def validate_journey_observations(entry: dict) -> None:
+    """Dated point-to-point samples, never eligible timetable or fare claims.
+
+    valid_for_2027 denotes the planned autumn season, not the sample's year.
+    Pre-season 2027 observations remain documentary, just like 2026 samples.
+    """
+    seen = set()
+    for row in entry.get("journey_observations", []):
+        day = date.fromisoformat(row["service_date"])
+        checked = date.fromisoformat(row["checked_at"])
+        key = row["base_id"], day, row["selection"]
+        if (key in seen or row["base_id"] not in {"colmar", "selestat", "strasbourg", "mulhouse"}
+                or day.weekday() not in (5, 6) or checked > day
+                or not date(2026, 1, 1) <= day < date(2027, 9, 23)
+                or row["selection"] not in {"first_same_day", "shortest_returned_same_day"}
+                or row["qualified"] is not False or row["valid_for_2027"] is not False
+                or not row["corridor"].strip() or not row["notes"].strip()):
+            raise ValueError("Invalid supplemental journey observation")
+        seen.add(key)
+        endpoints = []
+        for direction in ("outbound", "inbound"):
+            leg = row[direction]
+            start = datetime.strptime(leg["start_utc"], "%H:%M")
+            end = datetime.strptime(leg["end_utc"], "%H:%M")
+            url = urlsplit(leg["source_url"])
+            query = parse_qs(url.query)
+            if (type(leg["duration_min"]) is not int or leg["duration_min"] <= 0
+                    or (end - start).total_seconds() != 60 * leg["duration_min"]
+                    or type(leg["transfers"]) is not int or leg["transfers"] < 0
+                    or url.scheme != "https" or url.netloc != "api.transitous.org"
+                    or url.path != "/api/v6/plan" or url.fragment
+                    or query.get("realtimeMode") != ["OFF"]
+                    or len(query.get("time", [])) != 1
+                    or not query["time"][0].startswith(day.isoformat() + "T")
+                    or any(len(query.get(k, [])) != 1 for k in ("fromPlace", "toPlace"))):
+                raise ValueError("Invalid directional itinerary evidence")
+            request_time = datetime.fromisoformat(query["time"][0].replace("Z", "+00:00"))
+            departure = datetime.combine(day, start.time(), tzinfo=timezone.utc)
+            if request_time.utcoffset() != timezone.utc.utcoffset(None) or departure < request_time:
+                raise ValueError("Departure predates directional query")
+            origin, target = (tuple(map(float, query[k][0].split(",")))
+                              for k in ("fromPlace", "toPlace"))
+            endpoints.append((origin, target))
+        expected = (JOURNEY_BASE_POINTS[row["base_id"]], (entry["lat"], entry["lon"]))
+        if endpoints[0] != expected or endpoints[1] != expected[::-1]:
+            raise ValueError("Supplemental journey endpoints differ by direction")
+        if journey_observation_metrics(row)["visit_window_minutes"] <= 0:
+            raise ValueError("Supplemental return must follow arrival")
+
+
+def append_trip01_candidates(discovery: dict, path: Path = DATA, *, include_regional=True) -> dict:
     """Add sourced trip candidates to browse/wishlist, without editing TripPlan.
 
     Deliberately NOT added to canonical attractions, historical rail projection
@@ -20,7 +134,10 @@ def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
         raise ValueError("Supplemental trip candidate schema not supported")
     output = deepcopy(discovery)
     by_id = {item["id"]: item for item in output["destinations"]}
+    existing_attractions = {a["id"] for item in by_id.values() for a in item["attractions"]}
     for entry in payload["destinations"]:
+        if not include_regional and entry["id"] not in ("obernai", "lucerne"):
+            continue
         if entry["id"] in by_id or not entry["source_url"].startswith("https://"):
             raise ValueError("Supplemental destination duplicated or missing source")
         if not (-90 <= entry["lat"] <= 90 and -180 <= entry["lon"] <= 180):
@@ -31,11 +148,17 @@ def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
                       or not photo.get("author") or not photo.get("license")
                       or not photo.get("license_url", "").startswith("https://")):
             raise ValueError("Supplemental destination photo lacks Commons source or license")
+        validate_journey_observations(entry)
         attrs = entry.get("attractions", [])
         if not attrs or any(not a["source_url"].startswith("https://") for a in attrs):
             raise ValueError("Supplemental attraction missing source")
-        if len({a["id"] for a in attrs}) != len(attrs):
+        if (len({a["id"] for a in attrs}) != len(attrs)
+                or any(a["id"] in existing_attractions for a in attrs)):
             raise ValueError("Supplemental attraction IDs duplicated")
+        existing_attractions.update(a["id"] for a in attrs)
+        for attr in attrs:
+            validate_supplemental_ticket(attr)
+            validate_seasonal_tickets(attr)
         selected = [
             {"id": a["id"], "name": a["name"], "category": a["category"],
              "source_url": a["source_url"], "kind": "supplemental_exploratory",
@@ -55,6 +178,8 @@ def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
             "research_status": "supplemental_attractions_documented",
             "feasible_from_base": None, "verified_weekend_return": False,
             "officially_selected": False,
+            **({"journey_observations": deepcopy(entry["journey_observations"])}
+               if entry.get("journey_observations") else {}),
         }
     output["destinations"] = sorted(
         by_id.values(), key=lambda item: (item["country"], item["name"], item["id"])
@@ -70,7 +195,7 @@ def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
     return output
 
 
-def build_exploration_discovery(*, catalog=None) -> dict:
+def build_exploration_discovery(*, catalog=None, include_regional=True) -> dict:
     """European-season discovery and research inventory; excludes honeymoon.
 
     The historical core inventory remains unchanged; supplemental entries
@@ -79,7 +204,7 @@ def build_exploration_discovery(*, catalog=None) -> dict:
     from ux501_destination_discovery_model import build_destination_discovery
     from data23_discovery_overlay_model import append_data23_destinations
     from destination_identity import canonical_destination_id
-    output = append_data23_destinations(append_trip01_candidates(build_destination_discovery(catalog=catalog)))
+    output = append_data23_destinations(append_trip01_candidates(build_destination_discovery(catalog=catalog), include_regional=include_regional))
     for row in output["destinations"]:
         row["id"] = canonical_destination_id(row["id"])
     return output

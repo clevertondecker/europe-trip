@@ -5,7 +5,7 @@ from budget_composition_model import PROVISION, MANUAL, HOUSING_ORIGINS
 from financial_dashboard_model import ZERO, row_state
 from formatting import brl, html_safe
 from money_units import money_delta
-from expense_disclosure_ui import expense_details, source_link, expense_row_markup
+from expense_disclosure_ui import expense_details, source_link, expense_row_markup, expense_subrow
 
 STAY_KEYS = ("housing", "food", "transport", "outings")
 SHARED_KEYS = ("flight", "other")
@@ -105,6 +105,29 @@ def _status(group, report, key):
     if key == "housing" and report.get("housing_conditions_pending"):
         parts.append("Taxas e condições a validar")
     return " · ".join(dict.fromkeys(parts)) or "Origem a validar"
+
+
+def _compact_group_status(item):
+    """Short scan label; the complete status remains in the disclosure.
+
+    Keep unknown, zero, adoption and material conditions distinct. Do not
+    infer coverage or evidence from the monetary amount.
+    """
+    full = item["status"]
+    # These exact phrases already encode origin and partial coverage. Only
+    # redundant wording is shortened, never the underlying state.
+    short = full.replace("Estimativa automática parcial · referências pesquisadas", "Estimativa parcial")
+    short = short.replace("Estimativa automática · referências pesquisadas", "Estimativa pesquisada")
+    short = short.replace("Pesquisado parcialmente · referências pesquisadas", "Pesquisa parcial")
+    short = short.replace("Estimativa automática parcial", "Estimativa parcial")
+    rows=(item.get("group") or {}).get("rows", ())
+    missing=any(row.get("amount_brl") is None and row.get("coverage")!="not_applicable"
+                for row in rows)
+    if missing and "Cobertura parcial" in short:
+        short = short.replace("Cobertura parcial", "Valores a pesquisar")
+    elif "Estimativa parcial" in short or "Pesquisa parcial" in short:
+        short = short.replace(" · Cobertura parcial", "")
+    return " · ".join(dict.fromkeys(short.split(" · ")))
 
 
 def stage_distribution(projection, report, keys):
@@ -254,7 +277,7 @@ def _group_details(item, report):
             value = state = "A pesquisar"
         else:
             value = brl(row["amount_brl"], missing="A pesquisar")
-        parts.append(_p(row["label"]+" · "+value+" · "+state))
+        parts.append(expense_subrow(row["label"], value, state))
         if item["key"] == "outings" and (report.get("group_details") or report.get("destination_details")):
             if row.get("detail"):
                 parts.append(_p(row["detail"]))
@@ -275,11 +298,16 @@ def _group_details(item, report):
     return "".join(parts)
 
 
-def render_stage_distribution(projection, report, keys, *, custom):
+def render_stage_distribution(projection, report, keys, *, custom, show_context=True):
     title = ("Para onde vai o dinheiro na temporada europeia?" if keys == STAY_KEYS
              else "Distribuição das despesas compartilhadas")
     st.markdown("##### "+title)
-    st.caption("Valores considerados na alternativa financeira" if custom else "Valores considerados no roteiro salvo")
+    if show_context:
+        st.caption("Valores considerados na alternativa financeira" if custom else "Valores considerados no roteiro salvo")
+    elif custom:
+        # The two stage totals above refer to different ledgers; the bars
+        # below represent the alternative, not the saved itinerary.
+        st.caption("Distribuição da alternativa financeira")
     try:
         distribution = stage_distribution(projection, report or {}, keys)
     except ValueError:
@@ -293,8 +321,12 @@ def render_stage_distribution(projection, report, keys, *, custom):
     for item in distribution["expenses"]:
         value = (brl(item["value"], missing="A pesquisar") if item["state"] == "known" else
                  {"unknown":"A pesquisar","not_selected":"Não selecionado","not_applicable":"Não aplicável"}[item["state"]])
-        st.markdown(expense_row_markup(item, distribution, value_label=value,
-                    details=_group_details(item, report), css_class="ux142-expense"),unsafe_allow_html=True)
+        short = _compact_group_status(item)
+        details = _group_details(item, report)
+        if short != item["status"]:
+            details = _p("Origem e cobertura: "+item["status"]) + details
+        st.markdown(expense_row_markup({**item, "status":short}, distribution, value_label=value,
+                    details=details, css_class="ux142-expense"),unsafe_allow_html=True)
     pending = [i["label"] for i in distribution["expenses"] if i["pending"]]
     if pending:
         st.caption("Despesas pendentes: "+", ".join(pending)+". Valores desconhecidos não somados.")

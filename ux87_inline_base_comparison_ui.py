@@ -136,6 +136,117 @@ def _render_choice_context(projection:dict)->None:
                "Compare apenas trajetos equivalentes e verifique as fontes.")
 
 
+# Documentary corridor fares from the regional research report, 14/12/2026.
+# Never selected as quotes or passed to the ledger.
+def _regional_fare_references(destination_id, base_ids):
+    rows = []
+    if destination_id in ("eguisheim", "kaysersberg"):
+        rows.extend([
+            ("Fluo Haut-Rhin · €16/casal em quatro bilhetes",
+             "Trecho regular Haut-Rhin, duas direções separadas por mais de 4h; acesso desde outras bases pode custar mais. Não duplicar trecho coberto por TER; não inclui TRACE ou Kut’zig.",
+             "https://www.fluo.grandest.fr/tarifs/?_sft_frequences=occasionnel&_sft_profils=grand-public&_sft_reseaux=68-haut-rhin"),
+            ("Kut’zig · €64/casal/dia",
+             "Passe compartilhado no circuito de Colmar, incluindo Eguisheim, Kaysersberg e Riquewihr; temporada observada 03/04–11/10/2026. Não cobrar por vila; acesso ao circuito desde outras bases não incluído; 2027 não confirmado.",
+             "https://kutzig.fr/en/produit/ticket/"),
+        ])
+    if destination_id == "gengenbach" and "strasbourg" in base_ids:
+        rows.append(("Europass Family 24h · €16,60/casal desde Strasbourg",
+                     "TGO e Strasbourg Eurométropole; confirmar cobertura de todas as pernas. Não inclui ICE/FlixTrain nem acesso desde outras bases.",
+                     "https://www.ortenaulinie.de/startseite/fahrkarten/europass.html"))
+    if destination_id in ("triberg", "titisee", "heidelberg"):
+        rows.append(("Baden-Württemberg-Ticket · €37/casal",
+                     "Referência para trecho regional alemão; exclui ICE/TGV/FlixTrain e não confirma acesso desde a França.",
+                     "https://www.bahn.de/angebot/regio/laender-tickets/baden-wuerttemberg-ticket"))
+    if destination_id in ("thun", "rhine_falls", "grindelwald"):
+        rows.append(("SBB Saver Day Pass · desde CHF104/casal",
+                     "Oferta mínima sujeita a cotas, sem Half Fare. Confirmar rede GA; não inclui trecho francês ou First por inferência.",
+                     "https://www.sbb.ch/en/offers/saver-day-pass"))
+    return rows
+
+
+def _select_multimodal_samples(by_base):
+    """Maximize same-date coverage; retain a dated alternative for every base."""
+    counts = Counter(day for samples in by_base.values()
+                     for day in {obs["service_date"] for obs in samples})
+    if not counts:
+        return {}, None
+    chosen = max(counts, key=lambda day: (counts[day], day))
+    selected = {}
+    for base, samples in by_base.items():
+        if not samples:
+            continue
+        day = chosen if any(o["service_date"] == chosen for o in samples) else max(
+            o["service_date"] for o in samples)
+        selected[base] = min(
+            (o for o in samples if o["service_date"] == day),
+            key=lambda o: (o["selection"] != "first_same_day", o["selection"]))
+    return selected, chosen
+
+
+def _render_multimodal_comparison(projection):
+    """Exploratory samples only; never modify REC10 cells or coverage."""
+    from trip01_supplemental_discovery import journey_observation_metrics
+    from datetime import date
+    rows = projection["raw_rows"]
+    destinations = [d for d in projection["destinations"] if any(
+        rows[(base, d["id"])].get("journey_observations")
+        for base in projection["base_ids"])]
+    if not destinations:
+        return
+    st.markdown("#### Ida e volta · amostras multimodais")
+    st.caption("Pesquisa exploratória fora do ranking. Janela bruta entre chegada e partida; "
+               "operação, tarifa e última milha no outono de 2027 não confirmadas.")
+    for destination in destinations:
+        by_base = {base: rows[(base, destination["id"])].get("journey_observations", [])
+                   for base in projection["base_ids"]}
+        selected, chosen = _select_multimodal_samples(by_base)
+        with st.container(border=True):
+            st.markdown("**" + destination["name"] + "**")
+            st.caption("Data de referência: " + date.fromisoformat(chosen).strftime("%d/%m/%Y"))
+            if any(obs["service_date"] != chosen for obs in selected.values()):
+                st.caption("Datas diferentes: comparação apenas exploratória, não equivalente.")
+            metrics = {base: journey_observation_metrics(obs) for base, obs in selected.items()}
+            scale = max((m["travel_minutes"] + m["visit_window_minutes"]
+                         for m in metrics.values()), default=1)
+            for base in projection["base_ids"]:
+                st.markdown("**" + projection["names"][base] + "**")
+                if base not in selected:
+                    st.caption("Sem amostra pareada pesquisada; não significa inviabilidade.")
+                    continue
+                obs, m = selected[base], metrics[base]
+                method = ("Primeira opção no dia" if obs["selection"] == "first_same_day"
+                          else "Menor duração retornada no dia")
+                alternative = " · data alternativa" if obs["service_date"] != chosen else ""
+                st.caption(date.fromisoformat(obs["service_date"]).strftime("%d/%m/%Y")
+                           + alternative + " · " + method)
+                st.caption(f'Ida: {format_minutes(obs["outbound"]["duration_min"])} · '
+                           f'Volta: {format_minutes(obs["inbound"]["duration_min"])} · '
+                           f'{m["transfers"]} trocas')
+                travel = 100 * m["travel_minutes"] / scale
+                visit = 100 * m["visit_window_minutes"] / scale
+                st.markdown(
+                    f'<div aria-hidden="true" style="display:flex;height:9px;gap:2px">'
+                    f'<span style="width:{travel:.3f}%;background:#89939f;border-radius:5px"></span>'
+                    f'<span style="width:{visit:.3f}%;background:#438b70;border-radius:5px"></span></div>',
+                    unsafe_allow_html=True)
+                st.caption(f'{format_minutes(m["travel_minutes"])} em transporte · '
+                           f'{format_minutes(m["visit_window_minutes"])} no destino (janela bruta)')
+                st.caption(obs["notes"])
+            st.caption("Barras na mesma escala dentro deste destino; não equivalem a ranking. Outras amostras e fontes nos detalhes.")
+    fares = {}
+    for destination in destinations:
+        for label, conditions, url in _regional_fare_references(destination["id"], projection["base_ids"]):
+            entry = fares.setdefault((label, conditions, url), [])
+            entry.append(destination["name"])
+    if fares:
+        st.markdown("#### Referências tarifárias dos corredores")
+        st.caption("Referências tarifárias de 14/12/2026 · não são cotação integral nem valores garantidos de 2027.")
+        for (label, conditions, url), names in fares.items():
+            st.markdown(f"[{label}]({url})")
+            st.caption("Destinos relacionados: " + ", ".join(names) + ". " + conditions)
+
+
+
 def render_inline_comparison(interests, scope, selected, *, discovery, research,recommendation=None):
     """Compact interpretation followed by an optional matrix, never another form."""
     if not 2 <= len(selected) <= 5:
@@ -202,6 +313,7 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
             _LOG.exception("DATA51C3 practical comparison unavailable")
             practical_slot.empty()
             st.info("Comparação de esforço indisponível; referências documentais de ida preservadas.")
+    _render_multimodal_comparison(projection)
     if not practical_rendered:
         _render_choice_context(projection)
         st.markdown(selected_matrix_html(projection),unsafe_allow_html=True)
@@ -338,6 +450,22 @@ def _render_logistics_details(projection,selected,*,grouped=False):
                                      ("confidence","Confiança"),("gap_checked_at","Fonte consultada em")):
                     if cell.get(field):
                         st.caption(prefix+": "+str(cell[field]))
+                if "journey_observations" in route:
+                    from trip01_supplemental_discovery import journey_observation_metrics
+                    st.markdown("**Amostras multimodais de ida e volta**")
+                    st.caption("Observações de pesquisa, não selecionadas para ranking, "
+                               "sem confirmação de operação no outono de 2027 ou tarifa.")
+                    for obs in route["journey_observations"]:
+                        metrics = journey_observation_metrics(obs)
+                        outbound, inbound = obs["outbound"], obs["inbound"]
+                        st.markdown(f'{obs["service_date"]} · '
+                                    f'[Ida: {format_minutes(outbound["duration_min"])}]({outbound["source_url"]}) · '
+                                    f'[Volta: {format_minutes(inbound["duration_min"])}]({inbound["source_url"]})')
+                        st.caption(f'Transporte total: {format_minutes(metrics["travel_minutes"])} · '
+                                   f'Janela bruta: {format_minutes(metrics["visit_window_minutes"])} · '
+                                   f'{metrics["transfers"]} trocas. {obs["notes"]}')
+                    if not route["journey_observations"]:
+                        st.caption("Ainda não há amostra pareada para esta base; não significa inviabilidade.")
                 transfers=route.get("transfers")
                 st.caption("Transferências: "+(str(transfers) if transfers is not None else "Não pesquisadas"))
                 st.caption("Data histórica: "+str(route.get("source_date") or "Não informada"))

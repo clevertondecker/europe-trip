@@ -14,7 +14,8 @@ from destination_photo_assets import preferred_destination_photo, display_photo_
 from ux501_destination_discovery_model import (
     build_destination_discovery, filter_destinations,
 )
-from trip01_supplemental_discovery import build_trip_discovery
+from trip01_supplemental_discovery import build_trip_discovery, journey_observation_metrics
+from datetime import date
 from ux502_destination_interests_ui import render_wishlist,add_destination
 from ux_shared_ui_presentation import page_header
 from data8_tourism_ui import render_data8_destination_preview
@@ -400,6 +401,30 @@ def render_independent_destination_discovery(*, discovery=None, focused_destinat
                             else:
                                 from destination_village_research_ui import render_village_research
                                 render_village_research(item["id"])
+                                observations = item.get("journey_observations", [])
+                                if observations:
+                                    st.markdown("**Amostras de deslocamento · ida e volta**")
+                                    st.caption("Amostras datadas entre pontos aproximados. "
+                                               "Não confirmam operação no outono de 2027, tarifa ou última milha. "
+                                               "Janela bruta não desconta refeições, abertura ou acesso à atração.")
+                                    base_names = {"colmar": "Colmar", "selestat": "Sélestat",
+                                                  "strasbourg": "Strasbourg", "mulhouse": "Mulhouse"}
+                                    for obs in sorted(observations, key=lambda o: (o["service_date"], o["base_id"])):
+                                        ida, volta = obs["outbound"], obs["inbound"]
+                                        day = date.fromisoformat(obs['service_date'])
+                                        weekday = 'sábado' if day.weekday() == 5 else 'domingo'
+                                        metrics = journey_observation_metrics(obs)
+                                        travel_h, travel_m = divmod(metrics['travel_minutes'], 60)
+                                        visit_h, visit_m = divmod(metrics['visit_window_minutes'], 60)
+                                        st.markdown(f"**{base_names[obs['base_id']]} · {weekday}, {day:%d/%m/%Y}** — "
+                                                    f"[Ida: {ida['duration_min']} min]({ida['source_url']}) · "
+                                                    f"[Volta: {volta['duration_min']} min]({volta['source_url']})")
+                                        method = ("primeira opção do dia" if obs["selection"] == "first_same_day"
+                                                  else "menor duração entre opções retornadas")
+                                        st.markdown(f"Transporte total: **{travel_h}h{travel_m:02d}** · "
+                                                    f"Janela bruta: **{visit_h}h{visit_m:02d}**")
+                                        st.caption(f"{method} · {ida['transfers']}/{volta['transfers']} trocas · "
+                                                   f"{obs['corridor']}. {obs['notes']}")
                                 render_data8_destination_preview(
                                     item["id"], attraction_names={
                                         a["id"]:a["name"] for a in item["attractions"]})

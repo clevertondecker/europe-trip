@@ -72,7 +72,16 @@ def calendar_week_html(rows):
             f"<div><dt>{escape(str(key))}</dt><dd>{escape(str(value))}</dd></div>"
             for key,value in row.items()
             if key not in ("Dia","Data") and not (key=="Etapa" and common_stage is not None))
-        cards.append(f'<article class="ux137d-day"><h3>{heading}</h3><dl>{fields}</dl></article>')
+        # Only classify states explicitly represented by the existing projection.
+        context=str(row.get("Contexto",""))
+        status=str(row.get("Situação",""))
+        grouped=str(row.get("Viagem/descanso",""))
+        tone=("visit" if status=="Aprovado no roteiro (não reservado)" else
+              "rest" if grouped=="Descanso escolhido" else
+              "group" if grouped.startswith("Viagem: ") else
+              "work" if "Trabalho remoto" in context else
+              "setup" if context=="Instalação" else "neutral")
+        cards.append(f'<article class="ux137d-day" data-ux149-day="{tone}"><h3>{heading}</h3><dl>{fields}</dl></article>')
     heading=(f'<p class="ux137d-week-stage">Etapa: {escape(str(common_stage))}</p>'
              if common_stage is not None else "")
     return heading+'<div class="ux137d-week">'+"".join(cards)+"</div>"
