@@ -893,13 +893,12 @@ def _time_limit_label(row):
 
 def _open_candidate_research():
     st.session_state["base04b_research_requested"]=True
-    st.session_state["base04b_research_enabled"]=True
     st.session_state["ux112_active_view"]="Minha comparação"
     st.session_state["ux112_active_view_shadow"]="Minha comparação"
 
 
 def _close_candidate_research():
-    for key in ("base04b_research_requested","base04b_research_enabled",
+    for key in ("base04b_research_requested",
                 "base04b_research_bases","base04b_sample_date","base04b_detail_destination"):
         st.session_state.pop(key,None)
 

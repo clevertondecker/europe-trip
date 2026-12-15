@@ -60,20 +60,45 @@ class Base04BResearchComparisonTest(unittest.TestCase):
         self.assertGreater(b["references"]["dated_or_option"]["count"],0)
         self.assertEqual(b["cells"]["paris"]["category"],"pending")
         self.assertTrue(b["cells"]["paris"]["candidate_samples"])
-        self.assertGreater(b["by_date"]["2026-12-19"]["direct"]["outbound"]["destinations"],0)
+        self.assertGreater(b["by_date"]["2026-12-19"]["direct"]["outbound"]["shared_operator_feed"]["destinations"],0)
         self.assertFalse(result["ranking_available"])
         self.assertEqual(recommend_bases(value,scope,discovery=discovery,research=research),before_recommendation)
         self.assertEqual(research,before)
         with self.assertRaises(ValueError):
             project_research_comparison(value,scope,["colmar","colmar"],discovery=discovery,research=research)
 
+    def test_supplement_states_from_real_snapshot(self):
+        from base04b_candidate_evidence_model import candidate_pair_index, DATES
+        from base04b_research_comparison_ui import direction_notes
+        pairs=candidate_pair_index()
+        direction=pairs["benfeld","amsterdam"]["directions"]["inbound"]
+        self.assertIn("Retorno diurno", " ".join(direction_notes(direction,DATES[0])))
+        terminal=next(d for p in pairs.values() for d in p["directions"].values()
+                      if d["status"]=="preliminary_terminal_only")
+        self.assertIn("Última milha", " ".join(direction_notes(terminal,DATES[0])))
+        documentary=next(d for p in pairs.values() for d in p["directions"].values()
+                         if d.get("documentary_supplement_status"))
+        self.assertIn("Alternativa documental", " ".join(direction_notes(documentary,DATES[0])))
+
     def test_five_city_scope_benchmark(self):
-        discovery,value,scope=fixture()
+        from tools.base04b_public_comparison_audit import synthetic_scope
+        discovery=build_exploration_discovery()
+        value,ids=synthetic_scope(discovery)
+        scope=confirm_scope(value,ids,discovery)
         selected=["colmar","selestat","strasbourg","benfeld","brumath"]
-        start=perf_counter()
-        result=project_research_comparison(value,scope,selected,discovery=discovery)
-        print("BASE04B_BENCHMARK",round(perf_counter()-start,3),flush=True)
-        self.assertEqual(result["base_ids"],selected)
+        from base04b_candidate_evidence_model import _cached
+        from base04b_research_comparison_model import _candidate_direct_index,_qualified_candidate_overlay
+        from rec06_base04b_direct import _registry,_indexes
+        for cache in (_cached,_candidate_direct_index,_qualified_candidate_overlay,_registry,_indexes):
+            cache.cache_clear()
+        timings=[]
+        for _ in range(2):
+            start=perf_counter()
+            result=project_research_comparison(value,scope,selected,discovery=discovery)
+            timings.append(round(perf_counter()-start,3))
+            self.assertEqual(result["base_ids"],selected)
+            self.assertEqual(len(result["destinations"]),68)
+        print("BASE04B_BENCHMARK_5x68",timings,flush=True)
 
 
 class Base04BResearchAppTest(unittest.TestCase):
