@@ -202,8 +202,14 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
         window = housing_window(plan)
         self.assertEqual(window["nights"], 29)
         self.assertEqual((window["checkin"], window["checkout"]), ("2027-09-23", "2027-10-22"))
-        # FIN14: two native currencies are distinct price scopes, not a comparable sample.
-        self.assertIsNone(_preliminary_housing("selestat", window, evidence, **FX))
+        # FIN15B: same-platform, exact-window partial displays can be
+        # compared at scenario FX, without promoting them to full expense.
+        mixed_rent, mixed_fees, mixed_utilities, mixed_deposit = _preliminary_housing("selestat", window, evidence, **FX)
+        self.assertEqual(D(str(mixed_rent["amount_brl"]))+D(str(mixed_fees["amount_brl"])), D("10271.22"))
+        self.assertEqual({x["currency"] for x in mixed_rent["provenance"]},{"BRL","EUR"})
+        self.assertEqual(mixed_rent["coverage"],"partial")
+        self.assertIsNone(mixed_utilities["amount_brl"])
+        self.assertIsNone(mixed_deposit)
         eur_only = deepcopy(evidence)
         eur_only["candidates"]["by_base"]["selestat"] = [
             c for c in eur_only["candidates"]["by_base"]["selestat"]
@@ -311,7 +317,17 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
         self.assertEqual(D(str(rent["amount_brl"]))+D(str(fees["amount_brl"])),D("10150"))
         self.assertEqual(len(rent["provenance"]),2)
         self.assertTrue(all(x["quantity"]==0.5 for x in rent["provenance"]))
-        self.assertIsNone(projected([a,sample("100002",1000,50,"EUR")]))
+        rent,fees,utilities,deposit=projected([a,sample("100002",1000,50,"EUR")])
+        self.assertEqual(D(str(rent["amount_brl"]))+D(str(fees["amount_brl"])),D("8050"))
+        self.assertEqual({x["currency"] for x in rent["provenance"]},{"EUR","BRL"})
+        self.assertEqual(rent["coverage"],"partial")
+        self.assertIsNone(utilities["amount_brl"])
+        self.assertIsNone(deposit)
+        # Distinct providers are still incompatible without documented
+        # equivalence of their commercial/mandatory fee scope.
+        other=sample("100003",1000,50,"EUR")
+        other["source_url"]="https://www.morningcroissant.fr/appartement/test-100003"
+        self.assertIsNone(projected([a,other]))
         conflict=sample("100001",9900,300)
         self.assertIsNone(projected([a,conflict]))
         for currency,rate in (("BRL",D("1")),("EUR",D("6.3")),("CHF",D("7.1"))):
