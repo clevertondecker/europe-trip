@@ -17,7 +17,7 @@ from base_research_expanded_model import load_research
 from data26a_housing_evidence_model import project_housing_evidence
 from housing_finance_model import (
     housing_finance_options, listing_key, monthly_reference_terms,
-    planning_housing_groups, planning_housing_reference, planning_housing_band,
+    planning_housing_groups, planning_housing_reference, planning_housing_band, planning_central_samples,
     paid_month_housing_reference, seasonal_housing_context, _replacement_housing_context,
 )
 from rec06_base_research_model import load_rec06
@@ -65,6 +65,39 @@ def monthly_diagnostic(record, window, rows, group_ids, central_ids):
                             "amount": r["amount"], "unit": r["unit"]} for r in matching]}
 
 
+def group_stability(group, window):
+    """Conditional leave-one-listing-out within the same selected group.
+
+    The canonical producer prices each remaining subset. This is a diagnostic
+    of the existing provisioned model, not proof of physical independence,
+    contract validity or market coverage. We deliberately do not reselect
+    another commercial group when the last listing is removed.
+    """
+    samples=group["samples"]
+    central=planning_housing_band({"kind":"monthly","group":group},window)["scenarios"]["likely"]["expense_eur"]
+    rows=[]
+    for removed in samples:
+        remaining=[s for s in samples if s["id"]!=removed["id"]]
+        if not remaining:
+            rows.append({"removed":removed["id"],"expense_eur":None,"relative_change_pct":None})
+            continue
+        ordered,middle=planning_central_samples(remaining,"rent_eur")
+        subset={**group,"samples":ordered,"central_samples":middle,"count":len(ordered),
+                "central_eur":sum((s["rent_eur"] for s in middle),D(0))/len(middle),
+                "min_eur":ordered[0]["rent_eur"],"max_eur":ordered[-1]["rent_eur"],
+                "cleaning_documented_count":sum(s["cleaning_eur"] is not None for s in ordered),
+                "deposit_documented_count":sum(s["deposit_eur"] is not None for s in ordered)}
+        value=planning_housing_band({"kind":"monthly","group":subset},window)["scenarios"]["likely"]["expense_eur"]
+        pct=abs(value-central)*100/central if central else None
+        rows.append({"removed":removed["id"],"expense_eur":value,"relative_change_pct":pct})
+    changes=[r["relative_change_pct"] for r in rows if r["relative_change_pct"] is not None]
+    return {"count":len(samples),"central_expense_eur":central,"leave_one_out":rows,
+            "max_change_pct":max(changes) if changes else None,
+            "all_removals_estimable":len(changes)==len(samples) and bool(samples),
+            "conditional_only":True,"market_sufficiency":False,
+            "provider_count":1}
+
+
 def french_inventory():
     research = load_research(include_candidates=True)
     evidence = project_housing_evidence(research=research)
@@ -99,6 +132,7 @@ def french_inventory():
                 "display_observations": display,
                 "ordinary_groups": groups, "ordinary_selection": selected,
                 "canonical_selection": actual,
+                "conditional_stability": group_stability(actual["group"],w) if actual and actual["kind"]=="monthly" else None,
                 "seasonal": seasonal_housing_context([base], w, **FX),
                 "replacement": _replacement_housing_context(base, w),
                 "paid_month": paid_month_housing_reference(base, w, rows, evidence, **FX),
