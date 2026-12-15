@@ -375,8 +375,12 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
         window = housing_window(plan)
         refs = housing_finance_options(window, research, evidence, load_rec06())
         preliminary = [r for r in refs if r["kind"] == "preliminary_monthly"]
-        self.assertEqual(len(preliminary), 7)
-        self.assertEqual({r["base_id"] for r in preliminary}, {"colmar", "selestat", "strasbourg"})
+        self.assertEqual(len(preliminary), 10)
+        self.assertEqual({r["base_id"] for r in preliminary}, {"colmar", "selestat", "strasbourg", "metz", "mulhouse"})
+        long_stay = [r for r in preliminary if r["base_id"] in ("metz", "mulhouse")]
+        self.assertEqual(len(long_stay), 3)
+        self.assertEqual({r["source_url"].split("?")[0].rsplit("/", 1)[-1] for r in long_stay},
+                         {"1394881597897993509", "1106402255981840577", "525006636075432558"})
         for r in preliminary:
             self.assertIsNotNone(r["amount"])
             self.assertFalse(r["applicable"])
