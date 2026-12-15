@@ -65,6 +65,15 @@ def rail(kind):
     return kind == "2" or (kind.isdigit() and 100 <= int(kind) <= 117)
 
 
+def effective_rail(leg):
+    # Published route_type can remain rail for a replacement coach.
+    # Treat contradictory modes conservatively; never authorize a rail-only
+    # station interchange from a coach stop or a CTE replacement trip.
+    stops = (leg.get("origin_stop_id",""),leg.get("destination_stop_id",""))
+    return (rail(leg["route_type"]) and not any("ocecar" in s.casefold() for s in stops)
+            and ":CTE:" not in leg.get("trip_id",""))
+
+
 def parent_identity(feed, ident, stop):
     parent = stop.get("parent_station") or ""
     if feed == "sncf":
@@ -125,7 +134,7 @@ def connection(left, right, stops, rules):
             kind = "same_stop_hypothesis"
         elif explicit:
             kind = "published_directed_transfer_hypothesis"
-        elif rail(left["route_type"]) and rail(right["route_type"]) and pa and pa == pb and (
+        elif effective_rail(left) and effective_rail(right) and pa and pa == pb and (
             parent_identity(f,hub,sa) and parent_identity(g,hub,sb)
         ):
             floor = max(floor,1800)
@@ -133,7 +142,7 @@ def connection(left, right, stops, rules):
         else:
             return None
     else:
-        if not (rail(left["route_type"]) and rail(right["route_type"])
+        if not (effective_rail(left) and effective_rail(right)
                 and parent_identity(f,hub,sa) and parent_identity(g,hub,sb)):
             return None
         # No published rule spans these two feeds. Reject any explicit
@@ -256,12 +265,13 @@ def compose_day(reports, scope, day):
     counters = Counter()
 
     @lru_cache(maxsize=30000)
-    def next_options(feed, trip, sid, hub, arrival, mode):
+    def next_options(feed, trip, sid, hub, arrival, mode, origin_sid):
         if hub not in index or hub not in HUBS:
             return ()
         clock, legs = index[hub]
         left = {"feed":feed,"trip_id":trip,"destination_stop_id":sid,
-                "destination_id":hub,"arrival_seconds":arrival,"route_type":mode}
+                "destination_id":hub,"arrival_seconds":arrival,"route_type":mode,
+                "origin_stop_id":origin_sid}
         groups = defaultdict(list)
         for r in legs[bisect_left(clock,arrival+1200):bisect_right(clock,arrival+MAX_WAIT)]:
             if (r["feed"],r["trip_id"]) == (feed,trip):
@@ -311,7 +321,7 @@ def compose_day(reports, scope, day):
                         if depth==MAX_LEGS-1 or last["destination_id"] in bases:
                             continue
                         for nxt,conn in next_options(last["feed"],last["trip_id"],last["destination_stop_id"],
-                                last["destination_id"],last["arrival_seconds"],last["route_type"]):
+                                last["destination_id"],last["arrival_seconds"],last["route_type"],last["origin_stop_id"]):
                             counters["expansions"] += 1
                             if (nxt["destination_id"] in visited or
                                 nxt["arrival_seconds"]-first["departure_seconds"]>MAX_DURATION or
