@@ -1926,15 +1926,20 @@
       "exclusive_room_or_unit": true,
       "private_bath": true,
       "source_url": "https://bebmedea.com/",
-      "checked_at": "2026-12-12",
+      "checked_at": "2026-12-15",
       "features": [
         "banheiro privativo",
         "ar-condicionado",
         "Wi-Fi anunciado",
-        "café incluído"
+        "café incluído",
+        "limpeza diária",
+        "localização caminhável no centro histórico"
       ],
-      "notes": "Tabela 2027/2028, quarto duplo. Preço inferior condicionado a desconto direto e confirmação. Operador anuncia IVA e taxa turística incluídos; não adicionar novamente. Sem cotação ou seleção automática.",
-      "extra_sources": [],
+      "notes": "Tabela 2027/2028, quarto duplo. Preço inferior condicionado a desconto direto e confirmação. Operador anuncia IVA e taxa turística incluídos; não adicionar novamente. Reconferência em 15/12: categoria matrimonial com banheiro interno, climatização, limpeza diária e café em terraço/veranda. Adequação editorial ao padrão balanced para uma noite; vista, ruído, disponibilidade, cancelamento e total contratual ainda pendentes. Não é reserva ou escolha do usuário.",
+      "extra_sources": [
+        "https://bebmedea.com/camera-matrimoniale",
+        "https://bebmedea.com/camere"
+      ],
       "offers": [
         {
           "id": "medea_naples_double",
@@ -1957,6 +1962,12 @@
             "cleaning_eur": null,
             "service_eur": null,
             "other_eur": null
+          },
+          "honeymoon_fit": {
+            "variants": [
+              "balanced"
+            ],
+            "reason": "Categoria matrimonial privativa com banheiro, ar-condicionado, limpeza diária, café em terraço/veranda e acesso a pé ao centro histórico; adequado como referência de conforto para pernoite, não cotação. Vista e ruído não comprovados."
           },
           "planning_range": {
             "economy_eur": 95,
