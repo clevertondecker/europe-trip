@@ -1,0 +1,33 @@
+name: BASE04A production isolation
+on:
+  push:
+    branches: [base04a-candidate-logistics]
+    paths:
+      - '.github/workflows/base04a-baseline.yml'
+      - 'tools/base04a_baseline_check.py'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Reproduce baseline and compare public snapshots
+        run: |
+          python -m pip install -r requirements.txt
+          git worktree add --detach "$RUNNER_TEMP/base04a-before" 9f925cf169d14da0d9c8f760c02ce244fbfb5141
+          cp tools/base04a_baseline_check.py tools/base04a_gtfs_pilot.py "$RUNNER_TEMP/base04a-before/tools/"
+          cp docs/audits/base04a_scope_2026_12.json "$RUNNER_TEMP/base04a-before/docs/audits/"
+          (cd "$RUNNER_TEMP/base04a-before" && python -m tools.base04a_baseline_check --output "$RUNNER_TEMP/base04a-before.json")
+          python -m tools.base04a_baseline_check --compare "$RUNNER_TEMP/base04a-before.json" --output base04a-baseline.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04a-baseline
+          path: base04a-baseline.json
+          if-no-files-found: error
