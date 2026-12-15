@@ -49,6 +49,10 @@ class Base04AScopeTest(unittest.TestCase):
         scope = build_scope(build_exploration_discovery()["destinations"],
                             load_research(include_candidates=True)["cities"],
                             catalog_revision="ci")
+        frozen = json.loads(INITIAL_SOURCES.with_name("base04a_scope_2026_12.json").read_text(encoding="utf-8"))
+        for key in ("base_ids", "existing_base_ids", "destination_ids", "directions"):
+            self.assertEqual(scope[key], frozen[key], key)
+        self.assertEqual(frozen["relation_count"], 10 * len(scope["destination_ids"]))
         sources = json.loads(INITIAL_SOURCES.read_text(encoding="utf-8"))
         obs = sources["observations"]
         self.assertEqual({r["base_id"] for r in obs}, set(CANDIDATES))
