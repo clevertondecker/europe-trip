@@ -19,21 +19,26 @@ class Base04AGtfsPilotTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             plan(self.scope, "unknown")
 
-    def test_chatenois_labels_are_bus_candidates_only(self):
+    def test_chatenois_exact_bus_ids_only(self):
         stops = {
-            "a": {"stop_name": "Châtenois Gare", "location_type": "0"},
-            "b": {"stop_name": "Châtenois Val-de-Villé Gare", "location_type": "0"},
-            "c": {"stop_name": "Châtenois Gare", "location_type": "1"},
-            "d": {"stop_name": "Châtenois", "location_type": "0"},
+            "SNCF:OCECarTER87640441": {"stop_name": "Châtenois Gare", "location_type": "0"},
+            "SNCF:OCECarTER87640458": {"stop_name": "Châtenois Val-de-Villé Gare", "location_type": "0"},
+            "SNCF:OCETrainTER87640441": {"stop_name": "Châtenois Gare", "location_type": "0"},
+            "fake": {"stop_name": "Châtenois Gare", "location_type": "0"},
         }
-        self.assertNotIn("a", inventory("sncf", stops))
+        self.assertEqual(inventory("sncf", stops), {})
         self.assertEqual(inventory("fluo_integrated", stops),
-                         {"a": "chatenois", "b": "chatenois"})
+                         {"SNCF:OCECarTER87640441": "chatenois",
+                          "SNCF:OCECarTER87640458": "chatenois"})
 
-    def test_exact_label_does_not_match_substring(self):
-        stops = {"a": {"stop_name": "Barr", "location_type": "0"},
-                 "b": {"stop_name": "Barr Gare Rue", "location_type": "0"}}
-        self.assertEqual(inventory("sncf", stops), {"a": "barr"})
+    def test_station_id_excludes_homonyms(self):
+        stops = {
+            "SNCF:OCETrainTER87214247": {"stop_name": "Barr", "location_type": "0"},
+            "CUS:BARRR_01": {"stop_name": "Barr", "location_type": "0"},
+            "SNCF:OCETrainTER87214122": {"stop_name": "Barr", "location_type": "0"},
+        }
+        self.assertEqual(inventory("fluo_integrated", stops),
+                         {"SNCF:OCETrainTER87214247": "barr"})
 
 
 if __name__ == "__main__":
