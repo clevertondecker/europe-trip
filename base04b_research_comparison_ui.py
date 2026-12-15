@@ -20,12 +20,19 @@ def _band_row(name,kind,band,denominator):
             **{f"≤{m} min":band["at_most_minutes"][str(m)] for m in BANDS}}
 
 
+def _render_bands(rows):
+    # Native text wraps on small screens. Avoid a canvas/dataframe with
+    # seven columns that becomes unreadable in the narrow Streamlit layout.
+    st.caption("Faixas acumuladas por trecho: 30 · 60 · 90 · 120 · 180 minutos.")
+    for row in rows:
+        values=" · ".join(f'≤{m}: **{row[f"≤{m} min"]}**' for m in BANDS)
+        st.markdown(f'**{row["Cidade"]}** · {row["Evidência"]} · {row["Destinos"]} destinos  \n{values}')
+
+
 def render_candidate_research(interests,scope,*,discovery,research,selected=()):
     with st.expander("Novas candidatas da Alsácia · pesquisa logística",expanded=True):
         st.caption("Compare as cinco candidatas com as cidades atuais usando os mesmos destinos. "
                    "Consulta de pesquisa: não altera a seleção do roteiro, os custos nem as sugestões automáticas.")
-        if not st.checkbox("Consultar novas candidatas",key="base04b_research_enabled"):
-            return
         try:
             catalog=research_catalog(research)
             names={c["id"]:c["name"] for c in catalog["cities"]}
@@ -59,7 +66,7 @@ def render_candidate_research(interests,scope,*,discovery,research,selected=()):
                 st.caption(f'{names[b]} · {data["references"]["local"]["count"]} locais · '
                            f'{data["references"]["pending"]["count"]} sem referência qualificada')
             if rows:
-                st.dataframe(rows,hide_index=True,width="stretch")
+                _render_bands(rows)
             else:
                 st.info("Nenhuma referência selecionada para este recorte.")
             st.markdown("**Serviços diretos corroborados na data selecionada**")
@@ -69,7 +76,7 @@ def render_candidate_research(interests,scope,*,discovery,research,selected=()):
                     d=projection["bases"][b]["by_date"][day]["direct"][role]
                     rows.append(_band_row(names[b],label,{"count":d["destinations"],
                         "at_most_minutes":d["at_most_minutes"]},total))
-            st.dataframe(rows,hide_index=True,width="stretch")
+            _render_bands(rows)
             st.caption("Somente serviços datados de mesma qualidade e janela; a cobertura de pesquisa difere entre cidades. "
                        "Zero amostras não significa ausência de transporte ou frequência zero.")
             st.markdown("**Amostras preliminares das candidatas**")
@@ -82,7 +89,7 @@ def render_candidate_research(interests,scope,*,discovery,research,selected=()):
                     v=d["preliminary"][role]
                     rows.append(_band_row(names[b],label,{"count":v["sampled"],
                         "at_most_minutes":v["at_most_minutes"]},total))
-            st.dataframe(rows,hide_index=True,width="stretch")
+            _render_bands(rows)
             st.caption("Amostras com hipóteses de conexão; não são mínimos publicados, frequência ou retorno confirmado. "
                        "Não entram no ranking existente.")
             st.markdown("**Bate-voltas e Paris**")
