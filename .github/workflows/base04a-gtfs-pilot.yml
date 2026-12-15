@@ -1,4 +1,4 @@
-name: BASE04A pilot GTFS research
+name: BASE04A full GTFS research
 on:
   push:
     branches: [base04a-candidate-logistics]
@@ -11,7 +11,7 @@ concurrency:
   group: base04a-gtfs-pilot
   cancel-in-progress: true
 jobs:
-  pilot:
+  full:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -23,9 +23,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m tools.base04a_gtfs_pilot --phase pilot --feed ${{ matrix.feed }} --output base04a-${{ matrix.feed }}.json
+      - run: python -m tools.base04a_gtfs_pilot --phase all --feed ${{ matrix.feed }} --output base04a-${{ matrix.feed }}.json
       - uses: actions/upload-artifact@v4
         with:
-          name: base04a-pilot-${{ matrix.feed }}
+          name: base04a-all-${{ matrix.feed }}
           path: base04a-${{ matrix.feed }}.json
           if-no-files-found: error
