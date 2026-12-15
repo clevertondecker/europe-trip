@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "run_id": 49430973660,
+  "artifact_id": 16828931707,
+  "zip_sha256": "1d051998eb094e646a09d1c6069b9545b827339afe355e1b252e03860b09ee68",
+  "source_run_id": 49427759024,
+  "focused_destinations": 43,
+  "service_dates": [
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-22"
+  ],
+  "observations_by_date": [
+    233,
+    217,
+    287
+  ],
+  "unique_relations": 302,
+  "new_relations_after_colmar": 125,
+  "union_candidate_relations": 552,
+  "uncovered_destinations": [
+    "amsterdam",
+    "rotterdam",
+    "vianden"
+  ],
+  "replay": {
+    "exact_original_legs": 2697,
+    "connections": 1960,
+    "candidate_observations": 737,
+    "interior_loop_discrepancies": 0,
+    "missing_legs": 0,
+    "clock_or_connection_discrepancies": 0,
+    "mode_conflicting_legs": 9,
+    "terminal_proxy_observations": 37,
+    "connection_types": {
+      "cross_feed_rail_station_hypothesis": 1005,
+      "same_stop_hypothesis": 454,
+      "published_directed_transfer_hypothesis": 306,
+      "same_station_rail_hypothesis": 154,
+      "documented_physical_interchange_hypothesis": 41
+    }
+  },
+  "consolidated": {
+    "run_id": 49431511139,
+    "artifact_id": 16829890434,
+    "zip_sha256": "75e6403689a468ff4004528d5c6892fee67b573230f4cb4c76c01101bef02402",
+    "status_counts": {
+      "preliminary": 537,
+      "no_evidence_in_bounded_search": 128,
+      "preliminary_terminal_only": 15
+    }
+  },
+  "limitations": [
+    "Bounded focused five-leg search, not proof of optimum or absence. Cross-feed hypotheses and same-operator data do not corroborate a REC06 service.",
+    "Nine conflicting-mode leg occurrences and terminal-only observations excluded from clean end-to-end sample minima by the ledger. Counts refer to relations, not independent sources or qualified journeys."
+  ],
+  "qualified_count": 0,
+  "promotion_count": 0,
+  "return_verified": false,
+  "valid_for_2027": false
+}
