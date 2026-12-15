@@ -8,6 +8,10 @@ on:
       - 'housing_finance_ui.py'
       - 'financial_quotes_ui.py'
       - 'base04b_research_comparison_ui.py'
+      - 'italy_housing_ui.py'
+      - 'italy_housing_model.py'
+      - 'data/italy_housing_references_2027.json'
+      - 'data/housing_quote_observations_2027.json'
 permissions:
   contents: read
 jobs:
