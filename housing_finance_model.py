@@ -795,51 +795,59 @@ def planning_housing_band(planning,window):
         g=planning["group"]
         samples=g["samples"]; count=len(samples)
         center=D(g["central_eur"])
-        ordered=[D(s["rent_eur"]) for s in samples]
-        # Descriptive quartiles for larger groups, not population
-        # confidence intervals.
-        def quartile(q):
-            pos=D(count-1)*D(q)
-            lo=int(pos)
-            hi=min(lo+1,count-1)
-            return ordered[lo]+(ordered[hi]-ordered[lo])*(pos-lo)
-        # Small documentary samples cannot establish stable quartiles.
-        # Retain the observed bounds rather than narrowing the range by
-        # interpolation. The central amount and its provenance stay intact.
-        rent=([ordered[0],center,ordered[-1]] if count<5 else
-              [min(quartile("0.25"),center),center,max(quartile("0.75"),center)])
-        known=[D(s["cleaning_eur"]) for s in samples if s["cleaning_eur"] is not None]
-        # Keep the central cleaning associated with the central rent
-        # contributors. Unknown cleaning uses an explicitly identified proxy,
-        # never the fee of an unrelated apartment as an observed charge.
-        _, middle=planning_central_samples(samples,"rent_eur")
-        central_cleaning=sum((D(s["cleaning_eur"]) if s["cleaning_eur"] is not None
-                              else D("97.5") for s in middle),D(0))/len(middle)
-        # Existing PAP and MorningCroissant observations EUR45–150;
-        # bounds remain stress assumptions, not integral observed offers.
-        if len(known)<count:
-            known.extend([D(45),D(150)])
-        cleaning=[min(known+[central_cleaning]),central_cleaning,max(known+[central_cleaning])]
-        if g["platform"]=="morningcroissant":
-            periods=D(g["billing_months"]) if g["billing_months"] else D(nights)/30
-            caps=[max(D(149),v/periods) for v in rent]
-            service=[D(149),(D(149)+caps[1])/2,caps[2]]
-        # Tourist tax depends on the legal contract; economy assumes exempt,
-        # central/upper use actual PAP observations 1.85/3 per adult/night.
+        ordered,middle=planning_central_samples(samples,"rent_eur")
+        # Bound the cost using a whole observed rental alternative, not the
+        # independently cheapest rent, cheapest cleaning and cheapest deposit.
+        # Within this legacy group utility inclusions and charging unit agree.
+        periods=D(g["billing_months"]) if g["billing_months"] else D(nights)/30
+        def costs(sample, index):
+            r=D(sample["rent_eur"])
+            c=(D(sample["cleaning_eur"]) if sample["cleaning_eur"] is not None
+               else (D(45),D("97.5"),D(150))[index])
+            fee=D(0)
+            if g["platform"]=="morningcroissant":
+                cap=max(D(149),r/periods)
+                fee=(D(149),(D(149)+cap)/2,cap)[index]
+            return r,c,fee
+        # Existing rental-median central is retained for incomplete legacy
+        # groups; charges follow precisely those contributors. Full-cost
+        # grouping across differing scopes needs documented equivalence.
+        middle_costs=[costs(sample,1) for sample in middle]
+        central_cleaning=sum((c for _,c,_ in middle_costs),D(0))/len(middle)
+        central_service=sum((f for _,_,f in middle_costs),D(0))/len(middle)
+        def whole_bound(index):
+            options=sorted(ordered,key=lambda sample:(sum(costs(sample,index),D(0)),sample["id"]))
+            # Use an actual observation rather than interpolating incompatible
+            # component extrema; larger samples use an interior observation.
+            pos=(0 if index==0 else len(options)-1)
+            if len(options)>=5:
+                q=D("0.25") if index==0 else D("0.75")
+                raw=D(len(options)-1)*q
+                pos=int(raw) if index==0 else int(raw.to_integral_value(rounding="ROUND_CEILING"))
+            sample=options[pos]
+            return sample,costs(sample,index)
+        low,low_costs=whole_bound(0)
+        high,high_costs=whole_bound(2)
+        rent=[low_costs[0],center,high_costs[0]]
+        cleaning=[low_costs[1],central_cleaning,high_costs[1]]
+        service=[low_costs[2],central_service,high_costs[2]]
+        # Keep the documented tax/insurance stress assumptions pending
+        # property-specific contract evidence. Neither is a confirmed charge.
         tax=[D(0),D("1.85")*2*nights,D(3)*2*nights]
-        insurance=[D(0),D(139),D(139)]  # published annual furnished tenant mean; no prorata assumed
+        insurance=[D(0),D(139),D(139)]
         if {"electricity","heating"}<=set(g["utilities_included"]):
             energy=[D(0)]*3
-        known_deposits=[D(s["deposit_eur"]) for s in samples if s["deposit_eur"] is not None]
-        # Do not fill an unknown central deposit with another property's
-        # documented deposit. The upper value is an explicit liquidity stress.
         central_deposit=(sum((D(s["deposit_eur"]) for s in middle),D(0))/len(middle)
                          if all(s["deposit_eur"] is not None for s in middle) else None)
-        deposit=([min(known_deposits),central_deposit,max(known_deposits)]
-                 if known_deposits else [None]*3)
+        deposit=[low["deposit_eur"],central_deposit,high["deposit_eur"]]
+        # Conservative deposit may additionally represent an independent
+        # liquidity stress, explicitly identified instead of a single offer.
+        known_deposits=[D(s["deposit_eur"]) for s in samples if s["deposit_eur"] is not None]
+        if known_deposits:
+            deposit[2]=max(known_deposits)
         note=("Aluguel temporário; cobrança por períodos inteiros ou 30 noites conforme modalidade. "
               "Serviço, tributo e seguro são premissas contratuais, não preços confirmados. "
-              "Limpeza central acompanha as referências centrais de aluguel; ausente usa proxy explícito EUR97,50. Caução central desconhecida permanece pendente; máximo é estresse de caixa, não caução do imóvel central. Energia usa perfis anuais com estresse de outono. "
+              "Limpeza e serviço acompanham os imóveis de cada cenário; ausência de limpeza usa proxies explícitos EUR45/97,50/150. Caução central desconhecida permanece pendente; máximo é estresse independente de caixa, não caução do imóvel central ou necessariamente do substituto. Energia usa perfis anuais com estresse de outono. "
               "Água, internet, limites e demais encargos não comprovados continuam pendentes.")
     values={}
     for i,key in enumerate(("economy","likely","conservative")):
@@ -850,6 +858,16 @@ def planning_housing_band(planning,window):
                      "insurance_eur":cents(insurance[i]),"fees_eur":fees,
                      "utilities_eur":utilities,"expense_eur":cents(rent[i])+fees+utilities,
                      "deposit_eur":None if deposit[i] is None else cents(D(deposit[i]))}
+    # The legacy central is rent-median-based; unequal charges can place an
+    # interior alternative outside a cost bound. Never publish an inverted
+    # envelope: copy the coherent central scenario rather than mixing parts.
+    if values["economy"]["expense_eur"]>values["likely"]["expense_eur"]:
+        values["economy"]=dict(values["likely"])
+    if values["conservative"]["expense_eur"]<values["likely"]["expense_eur"]:
+        stress_deposit=values["conservative"]["deposit_eur"]
+        values["conservative"]=dict(values["likely"])
+        known=[v for v in (stress_deposit,values["likely"]["deposit_eur"]) if v is not None]
+        values["conservative"]["deposit_eur"]=max(known) if known else None
     base=planning["row"]["base_id"] if planning["kind"]=="seasonal" else planning["group"]["base_id"]
     alternatives=_replacement_housing_context(base,window)
     # Keep the central estimate and decomposition unchanged. Replacement
