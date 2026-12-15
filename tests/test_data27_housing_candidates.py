@@ -91,8 +91,7 @@ FIN14_DATED_IDS = {"selestat:airbnb-1657968089986699402",
                    "selestat:airbnb-1268667569650106372", "selestat:airbnb-12443825"}
 
 
-FIN15B_IDS = {"colmar:gite-nucleaire-946", "colmar:place-de-la-cath-enapparte",
-              "selestat:mediavacances-115309"}
+FIN15B_IDS = {"colmar:gite-nucleaire-946", "colmar:place-de-la-cath-enapparte"}
 
 class HousingCandidateTests(unittest.TestCase):
     def test_fin08_monthly_references_are_not_couple_quotes(self):
@@ -138,6 +137,8 @@ class HousingCandidateTests(unittest.TestCase):
                             and c["deposit"] is None for c in fin14))
         fin15b = [c for c in data["candidates"] if c["id"] in FIN15B_IDS]
         self.assertEqual({c["id"] for c in fin15b}, FIN15B_IDS)
+        # The aggregator titled Maisonsgoutte as Sélestat; it is 18 km away.
+        self.assertFalse(any("115309" in c["source_url"] for c in data["candidates"]))
         self.assertTrue(all(c["status"] == "preliminary" and c["quote_total"] is None
                             and c["availability"] is None and c["verified_internet"] is None
                             and c["deposit"] is None and not c.get("planning_observations")
