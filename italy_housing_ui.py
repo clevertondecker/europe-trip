@@ -7,7 +7,7 @@ from evidence_validation import parse_iso_date
 from formatting import eur, brl
 from italy_housing_model import (load_italy_housing, stay_reference, prepare_fin03b_inputs,
                                 compare_fin03b_hypotheses, global_duration_rows, exit_comparison, FOOD_FIELDS,
-                                evidence_coverage, comparison_calendar_conflicts)
+                                evidence_coverage, comparison_calendar_conflicts, dated_stay_references)
 
 LABELS={"published_2027_season":"Temporada 2027 publicada","historical_september":"Histórico setembro 2026",
         "seasonal_undated":"Sazonal sem ano","generic_undated":"Genérico sem datas",
@@ -173,7 +173,21 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
         with st.expander("Qualidade e cobertura das referências"):
             st.dataframe(evidence_coverage(data,nights),hide_index=True,width="stretch")
             st.caption("Propriedades independentes, por duração pesquisada; categorias do mesmo imóvel não aumentam a cobertura. Não é ranking nem cotação.")
-        candidates=[(p,o) for p in props if p["city"]==city for o in p["offers"]]
+        dated = dated_stay_references(data,city,comparison_checkin,nights)
+        if dated:
+            st.markdown("**Totais publicados para estas datas · casal**")
+            st.caption("Referências de busca Booking; encargos agregados publicados incluídos. "
+                       "Café, condições de reserva e preço final pendentes. Não são diárias, "
+                       "não entram na hipótese automática e não devem ser somadas às referências abaixo.")
+            st.dataframe([{"Hospedagem":r["name"],"Categoria":r["category"],"Quarto":r["room"],
+                           "Hospedagem (EUR)":eur(r["lodging"]),
+                           "Encargos publicados (EUR)":eur(r["published_taxes_and_fees"]),
+                           "Total publicado (EUR)":eur(r["amount"]),
+                           "Banheiro privativo":"Anunciado" if r["private_bath"] is True else "A confirmar",
+                           "Localização":r["region"],"Fonte":r["source_url"]} for r in dated],
+                         hide_index=True,width="stretch",column_config={"Fonte":st.column_config.LinkColumn("Fonte")})
+        candidates=[(p,o) for p in props if p["city"]==city for o in p["offers"]
+                    if o["status"]!="dated_stay_context"]
         lookup={o["id"]:(p,o) for p,o in candidates}
         st.markdown("**Referências disponíveis · "+str(nights)+" noite(s)**")
         overview=[]
@@ -228,7 +242,8 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
             if not n:
                 continue
             st.write({"rome":"Roma","coast":coast.title(),"naples":"Nápoles"}[slot]+f" · {n} noites")
-            choices={o["id"]:(p,o) for p in props if p["city"]==loc for o in p["offers"]}
+            choices={o["id"]:(p,o) for p in props if p["city"]==loc for o in p["offers"]
+                     if o["status"]!="dated_stay_context"}
             labels={"manual":"Outra hospedagem / manual",**{
                 ident:p["name"]+" · "+o["room"] for ident,(p,o) in choices.items()}}
             chosen=tracked_choice("Referência ou hotel manual",labels,key+"ita03_offer_"+slot,"manual")

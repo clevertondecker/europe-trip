@@ -5,7 +5,7 @@ from html import escape
 from base_scenario_model import base_options, hypothetical_city_name
 from housing_finance_model import housing_finance_hypothesis
 from housing_finance_ui import (LABELS, COMPONENTS, group_housing_observations, split_housing_observations,
-                                housing_display_unit, observed_total_display)
+                                housing_display_unit, observed_total_display, split_other_stay_windows)
 from financial_quote_handoff import (PUBLIC_KINDS, PRIVATE_KINDS, request_reference, ERROR,
     simulation_draft, window_for_days, load_housing_references, private_allowed, ACTIVE, row_token)
 from route_budget_model import grounded_itinerary_projection
@@ -202,12 +202,16 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
     # all filtered observations remain accessible without horizontal scrolling.
     detail_slot = st.container(key="ux137f_quote_detail")
     with st.container(key="ux137f_quote_list"):
-        priced,unpriced=split_housing_observations(observations)
+        current,other=split_other_stay_windows(observations,window)
+        priced,unpriced=split_housing_observations(current)
         if priced:
             st.markdown(reference_cards(table,priced),unsafe_allow_html=True)
         if unpriced:
             with st.expander("Imóveis sem preço"):
                 st.markdown(reference_cards(table,unpriced),unsafe_allow_html=True)
+        if other:
+            with st.expander(f"Outras datas · {len(other)} totais publicados (não extrapolar)"):
+                st.markdown(reference_cards(table,other),unsafe_allow_html=True)
     with st.expander("Tabela completa, fontes e condições"):
         st.dataframe(table,hide_index=True,width="stretch",column_config={"Fonte":st.column_config.LinkColumn("Fonte")})
     options = {r["id"]: r for r in visible}

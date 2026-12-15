@@ -233,6 +233,18 @@ class HousingCandidateTests(unittest.TestCase):
         self.assertEqual(dated_stay_context(scope,{**window,"checkout":"2027-11-10"},rows,eur_fx=6.30),[])
         self.assertEqual(dated_stay_context(scope,{**window,"travelers":1},rows,eur_fx=6.30),[])
 
+    def test_fin15b_other_windows_only_collapse_presentation(self):
+        from housing_finance_ui import split_other_stay_windows
+        window={"checkin":"2027-09-23","checkout":"2027-11-11"}
+        current={"kind":"preliminary_stay_total",**window}
+        other={**current,"checkout":"2027-10-22"}
+        monthly={**other,"kind":"preliminary_monthly"}
+        pairs=[(current,{}),(other,{}),(monthly,{})]
+        shown,collapsed=split_other_stay_windows(pairs,window)
+        self.assertEqual(shown,[pairs[0],pairs[2]])
+        self.assertEqual(collapsed,[pairs[1]])
+        self.assertEqual(len(pairs),3)
+
     def test_fin15b_booking_total_ui_read_only(self):
         from streamlit.testing.v1 import AppTest
         from unittest.mock import patch

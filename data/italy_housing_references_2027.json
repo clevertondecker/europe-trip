@@ -147,13 +147,48 @@
             ],
             "reason": "Quarto duplo e vista mar, tabela 2026; dispersão de categoria, não de mercado."
           }
+        },
+        {
+          "id": "pensione_reale_dated_2027",
+          "room": "Double Room",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-13 a 2027-09-21; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-13",
+          "period_end": "2027-09-20",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/pensione-reale.html?checkin=2027-09-13&checkout=2027-09-21&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "405039",
+            "checkin": "2027-09-13",
+            "checkout": "2027-09-21",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 1309.09,
+            "published_taxes_and_fees": 178.91,
+            "amount": 1488,
+            "checked_at": "2026-12-15"
+          }
         }
       ],
       "notes": "Recepção 8h30–19h30; confirmar acesso ao quarto, preço e condições 2027. Reconferência 08/12: tabela 2026 permanece €180/190; FAQ municipal limita a taxa a dez noites e depende da categoria. Valor 2027 e classificação tributária não confirmados.",
       "extra_sources": [
         "https://www.pensionerealemaiori.it/en/room.html",
         "https://www.pensionerealemaiori.it/it/servizi.html",
-        "https://www.comune.maiori.sa.it/area_faq/pagsistema.html"
+        "https://www.comune.maiori.sa.it/area_faq/pagsistema.html",
+        "https://www.booking.com/hotel/it/pensione-reale.html"
       ]
     },
     {
@@ -1973,6 +2008,1066 @@
           }
         }
       ]
+    },
+    {
+      "id": "booking_2684189",
+      "city": "rome",
+      "name": "Candia Rooms",
+      "region": "41 Via Candia, Trionfale",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.booking.com/hotel/it/candia-rooms.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 8.3/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_2684189_dated_2027",
+          "room": "Double Room with Private Bathroom",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-08 a 2027-09-13; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-08",
+          "period_end": "2027-09-12",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/candia-rooms.html?checkin=2027-09-08&checkout=2027-09-13&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "2684189",
+            "checkin": "2027-09-08",
+            "checkout": "2027-09-13",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 718.37,
+            "published_taxes_and_fees": 124.5,
+            "amount": 842.87,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_173139",
+      "city": "rome",
+      "name": "La Maison Dell'Orologio",
+      "region": "Via Dei Banchi Nuovi 19, Navona",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.booking.com/hotel/it/la-maison-dell-orologio.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 8.9/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_173139_dated_2027",
+          "room": "Standard Double Room",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-08 a 2027-09-13; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-08",
+          "period_end": "2027-09-12",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/la-maison-dell-orologio.html?checkin=2027-09-08&checkout=2027-09-13&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "173139",
+            "checkin": "2027-09-08",
+            "checkout": "2027-09-13",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 742.05,
+            "published_taxes_and_fees": 140.66,
+            "amount": 882.71,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_11527973",
+      "city": "rome",
+      "name": "The Grand Tour Bed & Breakfast",
+      "region": "48 Via di Monserrato, Navona",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.booking.com/hotel/it/the-grand-tour.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 8.8/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_11527973_dated_2027",
+          "room": "Deluxe King Room",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-08 a 2027-09-13; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-08",
+          "period_end": "2027-09-12",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/the-grand-tour.html?checkin=2027-09-08&checkout=2027-09-13&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "11527973",
+            "checkin": "2027-09-08",
+            "checkout": "2027-09-13",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 722.45,
+            "published_taxes_and_fees": 133.64,
+            "amount": 856.09,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_89850",
+      "city": "rome",
+      "name": "Pantheon Inn",
+      "region": "Via Santa Caterina Da Siena 57, Pantheon",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.booking.com/hotel/it/pantheon-inn.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 8.3/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_89850_dated_2027",
+          "room": "Double Room",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-08 a 2027-09-13; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-08",
+          "period_end": "2027-09-12",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/pantheon-inn.html?checkin=2027-09-08&checkout=2027-09-13&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "89850",
+            "checkin": "2027-09-08",
+            "checkout": "2027-09-13",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 1142.36,
+            "published_taxes_and_fees": 184.17,
+            "amount": 1326.53,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_14742039",
+      "city": "rome",
+      "name": "Efes Hôtellerie",
+      "region": "Via di Ripetta 9, Spagna",
+      "type": "guesthouse",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.booking.com/hotel/it/efes-hotellerie.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 9.2/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_14742039_dated_2027",
+          "room": "Double Room",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-08 a 2027-09-13; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-08",
+          "period_end": "2027-09-12",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/efes-hotellerie.html?checkin=2027-09-08&checkout=2027-09-13&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "14742039",
+            "checkin": "2027-09-08",
+            "checkout": "2027-09-13",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 928.57,
+            "published_taxes_and_fees": 160.93,
+            "amount": 1089.5,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_13731887",
+      "city": "rome",
+      "name": "Nova Luxury Rooms - Trastevere",
+      "region": "Piazza Sidney Sonnino 25, Trastevere",
+      "type": "guesthouse",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.booking.com/hotel/it/elegantia-luxury-rooms-trastevere.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 9.4/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_13731887_dated_2027",
+          "room": "Small Double Room",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-08 a 2027-09-13; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-08",
+          "period_end": "2027-09-12",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/elegantia-luxury-rooms-trastevere.html?checkin=2027-09-08&checkout=2027-09-13&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "13731887",
+            "checkin": "2027-09-08",
+            "checkout": "2027-09-13",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 1183.89,
+            "published_taxes_and_fees": 188.68,
+            "amount": 1372.57,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_8037574",
+      "city": "rome",
+      "name": "Risorgimento 55",
+      "region": "55 Piazza del Risorgimento, Prati",
+      "type": "guesthouse",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.booking.com/hotel/it/risorgimento-55.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 9.2/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_8037574_dated_2027",
+          "room": "Double Room with Private Bathroom",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-08 a 2027-09-13; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-08",
+          "period_end": "2027-09-12",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/risorgimento-55.html?checkin=2027-09-08&checkout=2027-09-13&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "8037574",
+            "checkin": "2027-09-08",
+            "checkout": "2027-09-13",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 609.71,
+            "published_taxes_and_fees": 126.27,
+            "amount": 735.98,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_7794891",
+      "city": "rome",
+      "name": "Relais Virgilio",
+      "region": "141 Via Giulia, Navona",
+      "type": "guesthouse",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.booking.com/hotel/it/relais-giulia-141.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 9.2/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_7794891_dated_2027",
+          "room": "Double Room with Private Bathroom",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-08 a 2027-09-13; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-08",
+          "period_end": "2027-09-12",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/relais-giulia-141.html?checkin=2027-09-08&checkout=2027-09-13&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "7794891",
+            "checkin": "2027-09-08",
+            "checkout": "2027-09-13",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 853.59,
+            "published_taxes_and_fees": 152.78,
+            "amount": 1006.37,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_5217383",
+      "city": "maiori",
+      "name": "Panoramic Terrazza",
+      "region": "12 Via Arsenale, 5º andar",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.booking.com/hotel/it/panoramic-terrazza-localita-maiori.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 8.9/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_5217383_dated_2027",
+          "room": "Double Room",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-13 a 2027-09-21; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-13",
+          "period_end": "2027-09-20",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/panoramic-terrazza-localita-maiori.html?checkin=2027-09-13&checkout=2027-09-21&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "5217383",
+            "checkin": "2027-09-13",
+            "checkout": "2027-09-21",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 745.2,
+            "published_taxes_and_fees": 24,
+            "amount": 769.2,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_3610545",
+      "city": "maiori",
+      "name": "Chiaro di Luna",
+      "region": "24 Via San Tecla",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.booking.com/hotel/it/chiaro-di-luna-maiori.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 9.4/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_3610545_dated_2027",
+          "room": "Double Room",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-13 a 2027-09-21; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-13",
+          "period_end": "2027-09-20",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/chiaro-di-luna-maiori.html?checkin=2027-09-13&checkout=2027-09-21&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "3610545",
+            "checkin": "2027-09-13",
+            "checkout": "2027-09-21",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 809.6,
+            "published_taxes_and_fees": 32,
+            "amount": 841.6,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_573078",
+      "city": "maiori",
+      "name": "La Casa Delle Stelle",
+      "region": "Via Orti A 42",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.booking.com/hotel/it/la-casa-delle-stelle.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 9.2/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_573078_dated_2027",
+          "room": "Double Room with Terrace",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-13 a 2027-09-21; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-13",
+          "period_end": "2027-09-20",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/la-casa-delle-stelle.html?checkin=2027-09-13&checkout=2027-09-21&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "573078",
+            "checkin": "2027-09-13",
+            "checkout": "2027-09-21",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 1027.48,
+            "published_taxes_and_fees": 143.68,
+            "amount": 1171.16,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_10602345",
+      "city": "maiori",
+      "name": "Terramare",
+      "region": "Via Gaetano Capone 65",
+      "type": "guesthouse",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.booking.com/hotel/it/terramare-maiori.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 9.6/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_10602345_dated_2027",
+          "room": "Standard Double or Twin Room with Sea View",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-13 a 2027-09-21; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-13",
+          "period_end": "2027-09-20",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/terramare-maiori.html?checkin=2027-09-13&checkout=2027-09-21&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "10602345",
+            "checkin": "2027-09-13",
+            "checkout": "2027-09-21",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 1080,
+            "published_taxes_and_fees": 32,
+            "amount": 1112,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_5344616",
+      "city": "maiori",
+      "name": "Raggio di Sole",
+      "region": "Via Barche a Vela 11, 1º andar",
+      "type": "guesthouse",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.booking.com/hotel/it/al-raggio-di-sole-in-costiera.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 9.5/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_5344616_dated_2027",
+          "room": "Deluxe Double Room",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-13 a 2027-09-21; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-13",
+          "period_end": "2027-09-20",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/al-raggio-di-sole-in-costiera.html?checkin=2027-09-13&checkout=2027-09-21&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "5344616",
+            "checkin": "2027-09-13",
+            "checkout": "2027-09-21",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 1034.94,
+            "published_taxes_and_fees": 127.49,
+            "amount": 1162.43,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_391955",
+      "city": "maiori",
+      "name": "Hotel Baia Verde",
+      "region": "Via Arsenale 8",
+      "type": "hotel",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.booking.com/hotel/it/pensione-baia-verde.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 9.3/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_391955_dated_2027",
+          "room": "Standard Double Room",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-13 a 2027-09-21; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-13",
+          "period_end": "2027-09-20",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/pensione-baia-verde.html?checkin=2027-09-13&checkout=2027-09-21&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "391955",
+            "checkin": "2027-09-13",
+            "checkout": "2027-09-21",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 939.4,
+            "published_taxes_and_fees": 150.11,
+            "amount": 1089.51,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_289272",
+      "city": "maiori",
+      "name": "Hotel Panorama",
+      "region": "Via S. Tecla 8",
+      "type": "hotel",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.booking.com/hotel/it/panorama-maiori.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 8.4/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_289272_dated_2027",
+          "room": "Standard Double Room",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-13 a 2027-09-21; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-13",
+          "period_end": "2027-09-20",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/panorama-maiori.html?checkin=2027-09-13&checkout=2027-09-21&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "289272",
+            "checkin": "2027-09-13",
+            "checkout": "2027-09-21",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 1372.58,
+            "published_taxes_and_fees": 201.26,
+            "amount": 1573.84,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_2940953",
+      "city": "naples",
+      "name": "The Five Rooms Napoli",
+      "region": "Piazza Giuseppe Garibaldi 136, 4º andar",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.booking.com/hotel/it/the-five-rooms-napoli.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 9/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_2940953_dated_2027",
+          "room": "Double Room",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-21 a 2027-09-22; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-21",
+          "period_end": "2027-09-21",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/the-five-rooms-napoli.html?checkin=2027-09-21&checkout=2027-09-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "2940953",
+            "checkin": "2027-09-21",
+            "checkout": "2027-09-22",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 82.8,
+            "published_taxes_and_fees": 20,
+            "amount": 102.8,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_2238400",
+      "city": "naples",
+      "name": "Napoli City Rooms",
+      "region": "Piazza Giuseppe Garibaldi 60",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.booking.com/hotel/it/napoli-city-rooms.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 9.5/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_2238400_dated_2027",
+          "room": "Standard Double Room",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-21 a 2027-09-22; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-21",
+          "period_end": "2027-09-21",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/napoli-city-rooms.html?checkin=2027-09-21&checkout=2027-09-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "2238400",
+            "checkin": "2027-09-21",
+            "checkout": "2027-09-22",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 103.5,
+            "published_taxes_and_fees": 22.25,
+            "amount": 125.75,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_3017535",
+      "city": "naples",
+      "name": "VistaViva B&B",
+      "region": "32 Via Alessandro Poerio",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.booking.com/hotel/it/vistaviva-napoli.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 8.3/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_3017535_dated_2027",
+          "room": "Double Room with Private Bathroom",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-21 a 2027-09-22; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-21",
+          "period_end": "2027-09-21",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/vistaviva-napoli.html?checkin=2027-09-21&checkout=2027-09-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "3017535",
+            "checkin": "2027-09-21",
+            "checkout": "2027-09-22",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 77.1,
+            "published_taxes_and_fees": 19.38,
+            "amount": 96.48,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_15731330",
+      "city": "naples",
+      "name": "B&B Vico Giganti",
+      "region": "Vico Giganti 20",
+      "type": "guesthouse",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.booking.com/hotel/it/b-amp-b-vico-giganti.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 9.1/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_15731330_dated_2027",
+          "room": "Double Room with Private Bathroom",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-21 a 2027-09-22; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-21",
+          "period_end": "2027-09-21",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/b-amp-b-vico-giganti.html?checkin=2027-09-21&checkout=2027-09-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "15731330",
+            "checkin": "2027-09-21",
+            "checkout": "2027-09-22",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 81.82,
+            "published_taxes_and_fees": 19.18,
+            "amount": 101,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
+    },
+    {
+      "id": "booking_1565569",
+      "city": "naples",
+      "name": "Serendipity",
+      "region": "Piazza Garibaldi 39, 2º andar",
+      "type": "guesthouse",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.booking.com/hotel/it/serendipity-napoli.html",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Avaliação 9.1/10 no resultado de busca; localização anunciada."
+      ],
+      "offers": [
+        {
+          "id": "booking_1565569_dated_2027",
+          "room": "Standard Double Room",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "dated_stay_context",
+          "period": "2027-09-21 a 2027-09-22; consulta 15/12/2026",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Resultado de busca Booking (artefato 16915758939). Encargos publicados agregados incluídos no total exibido; café, cancelamento, tributos individuais, demais encargos e disponibilidade final não confirmados. Não extrapolar nem usar como diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-21",
+          "period_end": "2027-09-21",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://www.booking.com/hotel/it/serendipity-napoli.html?checkin=2027-09-21&checkout=2027-09-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "published_stay_total": {
+            "booking_id": "1565569",
+            "checkin": "2027-09-21",
+            "checkout": "2027-09-22",
+            "travelers": 2,
+            "currency": "EUR",
+            "lodging": 86.96,
+            "published_taxes_and_fees": 20.45,
+            "amount": 107.41,
+            "checked_at": "2026-12-15"
+          }
+        }
+      ],
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
+      "extra_sources": []
     }
   ],
   "food_evidence": [

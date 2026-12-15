@@ -78,6 +78,17 @@ def safe_housing_source(value):
     return None
 
 
+def split_other_stay_windows(observations, window):
+    """Only collapse other-date published totals; all remain inspectable."""
+    current, other = [], []
+    for row, display in observations:
+        target = (other if row["kind"] == "preliminary_stay_total"
+                  and (row["checkin"],row["checkout"]) != (window["checkin"],window["checkout"])
+                  else current)
+        target.append((row,display))
+    return current, other
+
+
 def housing_display_unit(row):
     return {"displayed_monthly": "mês exibido",
             "displayed_stay_total": "estadia (total publicado)"}.get(row["unit"], row["unit"] or "?")
@@ -207,7 +218,8 @@ def render_housing_catalog(rows, research, names, scope, window, eur_fx, chf_fx)
                       "Condições": row.get("contract_terms"),
                       "Cancelamento": row.get("cancellation_terms")})
     observations = list(zip(visible, table))
-    priced, unpriced = split_housing_observations(observations)
+    current, other = split_other_stay_windows(observations,window)
+    priced, unpriced = split_housing_observations(current)
     st.markdown("**Imóveis com pelo menos um preço informado**")
     st.caption("Preços observados, não cotações finais. Não some observações nem compare totais parciais como equivalentes.")
     if priced:
@@ -217,6 +229,9 @@ def render_housing_catalog(rows, research, names, scope, window, eur_fx, chf_fx)
     if unpriced:
         with st.expander("Imóveis e referências sem preço informado"):
             st.markdown(housing_reference_markup(unpriced),unsafe_allow_html=True)
+    if other:
+        with st.expander(f"Outras datas · {len(other)} totais publicados (não extrapolar)"):
+            st.markdown(housing_reference_markup(other),unsafe_allow_html=True)
     with st.expander("Tabela completa de evidências e identidades"):
         st.dataframe(table,hide_index=True,width="stretch",
                      column_config={"Fonte": st.column_config.LinkColumn("Fonte")})

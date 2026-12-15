@@ -13,6 +13,40 @@ from tests.test_fin08_reserve_replay import fixture
 
 
 class Fin15BHousingMethodTests(unittest.TestCase):
+    def test_italian_published_totals_are_exact_context_not_adoptable(self):
+        from italy_housing_model import dated_stay_references,validate_italy_housing,stay_reference
+        from italy_financial_projection import lodging_candidates
+        h=load_italy_housing()
+        for city,start,nights,n in (("rome","2027-09-08",5,8),("maiori","2027-09-13",8,8),
+                                     ("naples","2027-09-21",1,5)):
+            refs=dated_stay_references(h,city,start,nights)
+            self.assertEqual(len(refs),n)
+            self.assertTrue(all(r["adoptable"] is False for r in refs))
+            self.assertEqual(len({r["booking_id"] for r in refs}),n)
+            self.assertEqual(dated_stay_references(h,city,start,nights+1),[])
+            self.assertEqual(dated_stay_references(h,city,None,nights),[])
+            for r in refs:
+                self.assertEqual(D(str(r["lodging"]))+D(str(r["published_taxes_and_fees"])),D(str(r["amount"])))
+            choices=lodging_candidates(h,city,date.fromisoformat(start),nights)
+            without=deepcopy(h)
+            without["properties"]=[p for p in without["properties"] if any(o["status"]!="dated_stay_context" for o in p["offers"])]
+            for p in without["properties"]:
+                p["offers"]=[o for o in p["offers"] if o["status"]!="dated_stay_context"]
+            self.assertEqual([o["id"] for p,o,r in choices],[o["id"] for p,o,r in lodging_candidates(without,city,date.fromisoformat(start),nights)])
+            for p in h["properties"]:
+                for o in p["offers"]:
+                    if o["status"]=="dated_stay_context":
+                        ref=stay_reference(p,o,nights,checkin=start)
+                        self.assertFalse(ref["eligible_reference"])
+                        self.assertIsNone(ref["confirmed_total_eur"])
+        self.assertEqual(len([p for p in h["properties"] if p["name"]=="Pensione Reale"]),1)
+        for field,value in (("amount",1),("travelers",1),("published_taxes_and_fees",-1)):
+            bad=deepcopy(h)
+            offer=next(o for p in bad["properties"] for o in p["offers"] if o["status"]=="dated_stay_context")
+            offer["published_stay_total"][field]=value
+            with self.subTest(field=field),self.assertRaises(ValueError):
+                validate_italy_housing(bad)
+
     def test_central_fees_and_deposit_follow_rent_contributors(self):
         samples=[{"id":"a","rent_eur":D(1000),"cleaning_eur":100,"deposit_eur":1000},
                  {"id":"b","rent_eur":D(2000),"cleaning_eur":20,"deposit_eur":200},
