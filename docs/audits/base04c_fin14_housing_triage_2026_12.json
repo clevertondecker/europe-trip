@@ -1,0 +1,288 @@
+{
+  "schema_version": 1,
+  "source_commit": "71a0f86943cbeee93697d677ebbc9ed1721e9e78",
+  "source_path": "docs/audits/FIN14_HOUSING_PERIPHERY_RESEARCH.md",
+  "source_git_blob_sha": "57a0136244e47152b39e0f01c727c1447a368999",
+  "source_checked_at": "2026-12-14",
+  "research_only": true,
+  "checkin": "2027-09-23",
+  "travelers": 2,
+  "currency": "EUR",
+  "unit": "displayed_monthly",
+  "nights": [
+    29,
+    34,
+    39,
+    44,
+    49
+  ],
+  "listing_rows": [
+    {
+      "base_id": "barr",
+      "listing_id": "31109467",
+      "source_url": "https://www.airbnb.fr/rooms/31109467",
+      "evidence_line": 1109,
+      "amount": 1193
+    },
+    {
+      "base_id": "barr",
+      "listing_id": "15940706",
+      "source_url": "https://www.airbnb.fr/rooms/15940706",
+      "evidence_line": 1109,
+      "amount": 1219
+    },
+    {
+      "base_id": "barr",
+      "listing_id": "1758605292243440457",
+      "source_url": "https://www.airbnb.fr/rooms/1758605292243440457",
+      "evidence_line": 1109,
+      "amount": 1443
+    },
+    {
+      "base_id": "barr",
+      "listing_id": "1555865521129878104",
+      "source_url": "https://www.airbnb.fr/rooms/1555865521129878104",
+      "evidence_line": 1109,
+      "amount": 1994
+    },
+    {
+      "base_id": "barr",
+      "listing_id": "938261872087358469",
+      "source_url": "https://www.airbnb.fr/rooms/938261872087358469",
+      "evidence_line": 1109,
+      "amount": 1739
+    },
+    {
+      "base_id": "benfeld",
+      "listing_id": "1168756831103256778",
+      "source_url": "https://www.airbnb.fr/rooms/1168756831103256778",
+      "evidence_line": 1110,
+      "amount": 1088
+    },
+    {
+      "base_id": "benfeld",
+      "listing_id": "49867747",
+      "source_url": "https://www.airbnb.fr/rooms/49867747",
+      "evidence_line": 1110,
+      "amount": 2701
+    },
+    {
+      "base_id": "benfeld",
+      "listing_id": "1026562570571897128",
+      "source_url": "https://www.airbnb.fr/rooms/1026562570571897128",
+      "evidence_line": 1110,
+      "amount": 2257
+    },
+    {
+      "base_id": "benfeld",
+      "listing_id": "1147246900946072425",
+      "source_url": "https://www.airbnb.fr/rooms/1147246900946072425",
+      "evidence_line": 1110,
+      "amount": 2136
+    },
+    {
+      "base_id": "benfeld",
+      "listing_id": "1728298206284290691",
+      "source_url": "https://www.airbnb.fr/rooms/1728298206284290691",
+      "evidence_line": 1110,
+      "amount": 3854
+    },
+    {
+      "base_id": "brumath",
+      "listing_id": "1041154687272081904",
+      "source_url": "https://www.airbnb.fr/rooms/1041154687272081904",
+      "evidence_line": 1111,
+      "amount": 1449
+    },
+    {
+      "base_id": "brumath",
+      "listing_id": "1832063185203121107",
+      "source_url": "https://www.airbnb.fr/rooms/1832063185203121107",
+      "evidence_line": 1111,
+      "amount": 1772
+    },
+    {
+      "base_id": "brumath",
+      "listing_id": "1791219148850870399",
+      "source_url": "https://www.airbnb.fr/rooms/1791219148850870399",
+      "evidence_line": 1111,
+      "amount": 1991
+    },
+    {
+      "base_id": "brumath",
+      "listing_id": "33026848",
+      "source_url": "https://www.airbnb.fr/rooms/33026848",
+      "evidence_line": 1111,
+      "amount": 2204
+    },
+    {
+      "base_id": "brumath",
+      "listing_id": "45406558",
+      "source_url": "https://www.airbnb.fr/rooms/45406558",
+      "evidence_line": 1111,
+      "amount": 2306
+    },
+    {
+      "base_id": "brumath",
+      "listing_id": "1380347163748611240",
+      "source_url": "https://www.airbnb.fr/rooms/1380347163748611240",
+      "evidence_line": 1111,
+      "amount": 3057
+    },
+    {
+      "base_id": "rouffach",
+      "listing_id": "51041192",
+      "source_url": "https://www.airbnb.fr/rooms/51041192",
+      "evidence_line": 1112,
+      "amount": 2601
+    },
+    {
+      "base_id": "rouffach",
+      "listing_id": "24119307",
+      "source_url": "https://www.airbnb.fr/rooms/24119307",
+      "evidence_line": 1112,
+      "amount": 1933
+    },
+    {
+      "base_id": "rouffach",
+      "listing_id": "44320350",
+      "source_url": "https://www.airbnb.fr/rooms/44320350",
+      "evidence_line": 1112,
+      "amount": 1988
+    },
+    {
+      "base_id": "rouffach",
+      "listing_id": "864968425959953886",
+      "source_url": "https://www.airbnb.fr/rooms/864968425959953886",
+      "evidence_line": 1112,
+      "amount": 1842
+    },
+    {
+      "base_id": "rouffach",
+      "listing_id": "786664440458219594",
+      "source_url": "https://www.airbnb.fr/rooms/786664440458219594",
+      "evidence_line": 1112,
+      "amount": 1893
+    },
+    {
+      "base_id": "chatenois",
+      "listing_id": "50968714",
+      "source_url": "https://www.airbnb.fr/rooms/50968714",
+      "evidence_line": 1114,
+      "amount": 1339.3
+    },
+    {
+      "base_id": "chatenois",
+      "listing_id": "1210969757859236319",
+      "source_url": "https://www.airbnb.fr/rooms/1210969757859236319",
+      "evidence_line": 1114,
+      "amount": 1440
+    },
+    {
+      "base_id": "chatenois",
+      "listing_id": "50663897",
+      "source_url": "https://www.airbnb.fr/rooms/50663897",
+      "evidence_line": 1114,
+      "amount": 1108
+    },
+    {
+      "base_id": "chatenois",
+      "listing_id": "687508241760427524",
+      "source_url": "https://www.airbnb.fr/rooms/687508241760427524",
+      "evidence_line": 1114,
+      "amount": 1487
+    },
+    {
+      "base_id": "chatenois",
+      "listing_id": "1412022054497301123",
+      "source_url": "https://www.airbnb.fr/rooms/1412022054497301123",
+      "evidence_line": 1114,
+      "amount": 2395
+    }
+  ],
+  "window_series": [
+    {
+      "base_id": "barr",
+      "listing_id": "1555865521129878104",
+      "evidence_line": 1194,
+      "values": {
+        "29": 1994,
+        "34": 2099,
+        "39": 2102,
+        "44": 2081,
+        "49": 2074
+      }
+    },
+    {
+      "base_id": "benfeld",
+      "listing_id": "1168756831103256778",
+      "evidence_line": 1195,
+      "values": {
+        "29": 1088,
+        "34": 1146,
+        "39": 1148,
+        "44": 1140,
+        "49": 1139
+      }
+    },
+    {
+      "base_id": "brumath",
+      "listing_id": "1041154687272081904",
+      "evidence_line": 1196,
+      "values": {
+        "29": 1449,
+        "34": 1520,
+        "39": 1517,
+        "44": 1497,
+        "49": 1487
+      }
+    },
+    {
+      "base_id": "rouffach",
+      "listing_id": "864968425959953886",
+      "evidence_line": 1197,
+      "values": {
+        "29": 1842,
+        "34": null,
+        "39": null,
+        "44": null,
+        "49": null
+      }
+    },
+    {
+      "base_id": "chatenois",
+      "listing_id": "50663897",
+      "evidence_line": 1198,
+      "values": {
+        "29": 1108,
+        "34": 1160,
+        "39": 1156,
+        "44": 1147,
+        "49": 1145
+      }
+    }
+  ],
+  "reconciled_components": [
+    {
+      "listing_id": "50968714",
+      "base_id": "chatenois",
+      "nights": 29,
+      "amount": 1339.3,
+      "components": {
+        "base": 2378,
+        "long_discount": -1070.1,
+        "platform_discount": -40.54,
+        "tax": 71.94
+      },
+      "evidence_line": 40
+    }
+  ],
+  "limitations": [
+    "Historical FIN14 observations, not rechecked live by BASE04C; associated static listing attributes do not establish availability, physical independence or representative market price.",
+    "Price labels per month are not whole-stay totals; unknown fees, utilities, deposit, workstations and access are not zero.",
+    "29-night observations include the same listing as each duration series; deduplicate by listing and exact window. No cross-channel physical deduplication established.",
+    "No official adoption, qualified total or forecast of availability."
+  ],
+  "official_plan_supported": false,
+  "qualified_total_count": 0
+}
