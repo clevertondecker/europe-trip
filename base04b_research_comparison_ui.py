@@ -72,7 +72,7 @@ def render_candidate_research(interests,scope,*,discovery,research,selected=()):
             caps=candidate_capabilities(research=research,include_base04b_research=True)
             options=[b for b in names if caps.get(b,{}).get("comparable")]
             picked=st.session_state.get("base04b_research_bases")
-            if picked is not None and (not isinstance(picked,list) or len(picked)>5 or len(set(picked))!=len(picked) or any(x not in options for x in picked)):
+            if picked is not None and (not isinstance(picked,list) or len(picked)>5 or any(not isinstance(x,str) or x not in options for x in picked) or len(set(picked))!=len(picked)):
                 st.session_state.pop("base04b_research_bases",None)
             picked=st.multiselect("Cidades da consulta logística (2–5)",options,
                 default=[b for b in selected if b in options][:4],
@@ -81,6 +81,8 @@ def render_candidate_research(interests,scope,*,discovery,research,selected=()):
             if len(picked)<2 or not set(picked)&set(CANDIDATES):
                 st.info("Selecione duas a cinco cidades, incluindo ao menos uma candidata.")
                 return
+            if st.session_state.get("base04b_sample_date") not in DATES:
+                st.session_state.pop("base04b_sample_date",None)
             day=st.selectbox("Data da amostra",DATES,format_func=DAY_LABELS.get,key="base04b_sample_date")
             projection=project_research_comparison(interests,scope,picked,discovery=discovery,research=research)
             total=len(projection["destinations"])
@@ -170,7 +172,7 @@ def render_candidate_research(interests,scope,*,discovery,research,selected=()):
                 if samples is not None:
                     a=samples["directions"]["outbound"]["days"][day]
                     z=samples["directions"]["inbound"]["days"][day]
-                    st.caption(f"Pesquisa preliminar · ida {_minutes(a)} · volta {_minutes(z)}")
+                    st.caption(f"Pesquisa preliminar · janela padrão · ida {_minutes(a)} · volta {_minutes(z)}")
                     for role,label,o in (("outbound","Ida",a),("inbound","Volta",z)):
                         if o:
                             st.caption(f'{label}: {_clock_label(o["departure_seconds"])}–{_clock_label(o["arrival_seconds"])} · '

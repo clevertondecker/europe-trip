@@ -80,6 +80,39 @@ class Base04BResearchComparisonTest(unittest.TestCase):
                          if d.get("documentary_supplement_status"))
         self.assertIn("Alternativa documental", " ".join(direction_notes(documentary,DATES[0])))
 
+    def test_durable_audit_and_modes(self):
+        import json
+        from base04b_candidate_evidence_model import SCOPE, canonical_digest, candidate_pair_index, sample_mode, DATES
+        report=json.loads(SCOPE.with_name("base04b_public_comparison_2026_12.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["payload_sha256"],canonical_digest({k:v for k,v in report.items() if k!="payload_sha256"}))
+        self.assertEqual(len(report["public_audit"]["rows"]),39)
+        self.assertEqual(len(report["public_audit"]["pair_comparisons"]),170)
+        self.assertEqual(len(report["regional_replay"]["results"]),10)
+        self.assertEqual(report["independent_baseline_snapshot"]["cases"]["public"]["cells"],2312)
+        self.assertEqual(report["official_admission_count"],0)
+        for row in report["public_audit"]["rows"].values():
+            self.assertEqual(sum(v["count"] for v in row["reference_bands"].values()),68)
+        pairs=candidate_pair_index()
+        modes={sample_mode(o) for p in pairs.values() for d in p["directions"].values()
+               for o in d["days"].values() if o}
+        self.assertEqual(modes,{"rail","mixed_rail_nonrail","nonrail_unspecified"})
+        from base04b_candidate_evidence_model import indicative_bands
+        empty=indicative_bands({},["paris"],day=DATES[0],direction="outbound")
+        self.assertEqual(empty["missing"],1)
+        self.assertEqual(empty["sampled"],0)
+        self.assertFalse(empty["mode_counts"])
+
+    def test_alias_and_discarded_scope(self):
+        from tools.base04b_public_comparison_audit import synthetic_scope
+        discovery=build_exploration_discovery()
+        value,ids=synthetic_scope(discovery,{"luxembourg":"must_visit","paris":"interested","obernai":"discarded"})
+        scope=confirm_scope(value,ids,discovery)
+        result=project_research_comparison(value,scope,["luxembourg_city","benfeld"],discovery=discovery)
+        self.assertEqual(set(result["bases"]["benfeld"]["cells"]),{"luxembourg","paris"})
+        self.assertEqual(result["bases"]["luxembourg_city"]["references"]["local"]["count"],1)
+        self.assertEqual(result["base_ids"],["luxembourg_city","benfeld"])
+        self.assertEqual(result["bases"]["benfeld"]["denominator"],2)
+
     def test_five_city_scope_benchmark(self):
         from tools.base04b_public_comparison_audit import synthetic_scope
         discovery=build_exploration_discovery()
@@ -111,6 +144,9 @@ from base_research_expanded_model import load_research
 from base04b_research_comparison_ui import render_candidate_research
 discovery,value,scope=fixture()
 st.session_state.setdefault("test_existing_selection",["colmar"])
+if st.checkbox("Reduzir escopo",key="test_scope_change"):
+    from recommendation_scope_model import confirm_scope
+    scope=confirm_scope(value,["strasbourg"],discovery)
 render_candidate_research(value,scope,discovery=discovery,
     research=load_research(include_candidates=True),selected=st.session_state["test_existing_selection"])
 """,default_timeout=30)
@@ -126,6 +162,13 @@ render_candidate_research(value,scope,discovery=discovery,
         self.assertIn("≤90:",rendered)
         self.assertIn("Benfeld",rendered)
         self.assertEqual(app.session_state["test_existing_selection"],["colmar"])
+        app.selectbox(key="base04b_detail_destination").set_value("paris").run()
+        app.checkbox(key="test_scope_change").set_value(True).run()
+        self.assertFalse(app.exception)
+        self.assertFalse(app.warning)
+        self.assertEqual(app.selectbox(key="base04b_detail_destination").value,"strasbourg")
+        self.assertEqual(app.session_state["test_existing_selection"],["colmar"])
+        self.assertEqual(app.multiselect(key="base04b_research_bases").value,["colmar","benfeld"])
 
 
 if __name__=="__main__":
