@@ -33,7 +33,10 @@ class Base04CFinanceInventoryTest(unittest.TestCase):
     def test_public_reference_coverage_without_qualification(self):
         from tools.base04c_finance_inventory import research_reference_coverage
         r=research_reference_coverage()
-        self.assertEqual(r["directional_rail_reference_count"],16)
+        self.assertEqual(r["directional_rail_reference_count"],28)
+        self.assertEqual(r["additional_pass_reference_count"],5)
+        self.assertEqual(r["conditional_group_day_reference_eur"],40)
+        self.assertIsNone(r["complete_outing_basket_cost_eur"])
         self.assertEqual(r["couple_basket_reference_count"],7)
         self.assertEqual(r["menu_reference_count"],11)
         self.assertEqual(r["local_store_count"],5)
