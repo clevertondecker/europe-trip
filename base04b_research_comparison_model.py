@@ -146,6 +146,10 @@ def project_research_comparison(interests,scope,selected,*,discovery,research=No
         by_date={}
         pairs={d:index.get((b,d)) for d in canonical}
         pairs={d:p for d,p in pairs.items() if p is not None}
+        if b in CANDIDATES:
+            for ident,pair in pairs.items():
+                cells[ident]["candidate_samples"]={"directions":deepcopy(pair["directions"]),
+                    "paired_days":deepcopy(pair["paired_days"])}
         for day in DATES:
             direct={}
             for role in WINDOWS:
