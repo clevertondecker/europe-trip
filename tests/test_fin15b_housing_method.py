@@ -52,6 +52,22 @@ class Fin15BHousingMethodTests(unittest.TestCase):
         self.assertEqual(band["scenarios"]["conservative"]["cleaning_eur"],D(20))
         self.assertLessEqual(band["scenarios"]["economy"]["expense_eur"],band["scenarios"]["likely"]["expense_eur"])
 
+    def test_contract_scenarios_do_not_claim_exemption_or_reduce_reserve(self):
+        sample={"id":"a","rent_eur":D(2360),"cleaning_eur":150,"deposit_eur":1900}
+        g={"base_id":"colmar","samples":[sample],"central_eur":D(2360),
+           "platform":"morningcroissant","billing_months":2,
+           "utilities_included":["water","internet"]}
+        w=housing_window(fixture())
+        with patch("housing_finance_model._replacement_housing_context",return_value=[]):
+            band=planning_housing_band({"kind":"monthly","group":g},w)
+        scenarios=band["conditional_contract_scenarios"]
+        self.assertEqual(len(scenarios),2)
+        self.assertIsNone(scenarios[0]["tax_eur"])
+        self.assertEqual(scenarios[0]["conditional_exclusion"],"tax_eur")
+        self.assertEqual(scenarios[0]["expense_eur"],band["scenarios"]["likely"]["expense_eur"]-band["scenarios"]["likely"]["tax_eur"])
+        self.assertEqual(scenarios[1]["expense_eur"],band["scenarios"]["likely"]["expense_eur"])
+        self.assertTrue(all(not x["confirmed"] for x in scenarios))
+
     @staticmethod
     def alternative(p,suffix,increment=0):
         q=deepcopy(p)
