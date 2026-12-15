@@ -810,11 +810,17 @@ def planning_housing_band(planning,window):
         rent=([ordered[0],center,ordered[-1]] if count<5 else
               [min(quartile("0.25"),center),center,max(quartile("0.75"),center)])
         known=[D(s["cleaning_eur"]) for s in samples if s["cleaning_eur"] is not None]
+        # Keep the central cleaning associated with the central rent
+        # contributors. Unknown cleaning uses an explicitly identified proxy,
+        # never the fee of an unrelated apartment as an observed charge.
+        _, middle=planning_central_samples(samples,"rent_eur")
+        central_cleaning=sum((D(s["cleaning_eur"]) if s["cleaning_eur"] is not None
+                              else D("97.5") for s in middle),D(0))/len(middle)
         # Existing PAP and MorningCroissant observations EUR45–150;
-        # when incomplete, use them as explicitly cross-property proxies.
+        # bounds remain stress assumptions, not integral observed offers.
         if len(known)<count:
             known.extend([D(45),D(150)])
-        cleaning=[min(known),D(median(known)),max(known)]
+        cleaning=[min(known+[central_cleaning]),central_cleaning,max(known+[central_cleaning])]
         if g["platform"]=="morningcroissant":
             periods=D(g["billing_months"]) if g["billing_months"] else D(nights)/30
             caps=[max(D(149),v/periods) for v in rent]
@@ -826,11 +832,15 @@ def planning_housing_band(planning,window):
         if {"electricity","heating"}<=set(g["utilities_included"]):
             energy=[D(0)]*3
         known_deposits=[D(s["deposit_eur"]) for s in samples if s["deposit_eur"] is not None]
-        deposit=([min(known_deposits),D(median(known_deposits)),max(known_deposits)]
+        # Do not fill an unknown central deposit with another property's
+        # documented deposit. The upper value is an explicit liquidity stress.
+        central_deposit=(sum((D(s["deposit_eur"]) for s in middle),D(0))/len(middle)
+                         if all(s["deposit_eur"] is not None for s in middle) else None)
+        deposit=([min(known_deposits),central_deposit,max(known_deposits)]
                  if known_deposits else [None]*3)
         note=("Aluguel temporário; cobrança por períodos inteiros ou 30 noites conforme modalidade. "
               "Serviço, tributo e seguro são premissas contratuais, não preços confirmados. "
-              "Limpeza ausente usa proxy de anúncios; energia usa perfis anuais com estresse de outono. "
+              "Limpeza central acompanha as referências centrais de aluguel; ausente usa proxy explícito EUR97,50. Caução central desconhecida permanece pendente; máximo é estresse de caixa, não caução do imóvel central. Energia usa perfis anuais com estresse de outono. "
               "Água, internet, limites e demais encargos não comprovados continuam pendentes.")
     values={}
     for i,key in enumerate(("economy","likely","conservative")):
