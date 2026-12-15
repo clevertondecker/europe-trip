@@ -26,6 +26,9 @@ DAYS = (date(2026, 12, 19), date(2026, 12, 20), date(2026, 12, 22))
 WINDOWS = {"outbound": (6*3600, 12*3600), "inbound": (15*3600, 22*3600)}
 PILOT_BASES = {"benfeld", "barr"}
 PILOT_DESTINATIONS = {"strasbourg", "colmar", "paris", "freiburg", "haut_koenigsbourg"}
+STATION_UIC = {"benfeld": ("87214122",), "barr": ("87214247",),
+               "brumath": ("87212134",), "rouffach": ("87182337",),
+               "chatenois": ("87640441", "87640458")}
 NEW_LABELS = {"benfeld": ["Benfeld"], "barr": ["Barr"], "brumath": ["Brumath"],
               "rouffach": ["Rouffach"],
               "chatenois": ["Châtenois Gare", "Châtenois Val de Villé-Gare"]}
@@ -50,12 +53,21 @@ def inventory(feed, stops):
     # Reuse established candidate mapping, without changing its module constants.
     mapped = {sid: canonical_destination_id(ident)
               for sid, ident in common.endpoint_inventory(feed, stops).items()}
+    # Never inherit a candidate identity from a generic label mapping.
+    mapped = {sid: ident for sid, ident in mapped.items() if ident not in CANDIDATES}
     labels = {norm(label): ident for ident, names in NEW_LABELS.items() for label in names}
     for sid, stop in stops.items():
         ident = labels.get(norm(stop["stop_name"]))
         if not ident or not batch_endpoint_allowed(ident, stop):
             continue
-        if ident == "chatenois" and feed != "fluo_integrated":
+        if feed == "sncf":
+            allowed = {f"StopPoint:OCETrain TER-{u}" for u in STATION_UIC[ident]
+                       if ident != "chatenois"}
+        else:
+            modes = ("Car",) if ident == "chatenois" else ("Train", "Car")
+            allowed = {f"SNCF:OCE{mode}TER{u}" for mode in modes
+                       for u in STATION_UIC[ident]}
+        if sid not in allowed:
             continue
         if sid in mapped and mapped[sid] != ident:
             raise ValueError("Conflicting candidate stop identity")
@@ -113,7 +125,7 @@ def scan(feed, scope, phase):
             "retrieved_at": datetime.now(timezone.utc).isoformat(), "days": days,
             "candidate_stop_inventory": endpoint_rows,
             "promotion_count": 0, "valid_for_2027": False,
-            "limitations": ["Label matches require coordinate and station review.",
+            "limitations": ["Candidate station IDs are constrained to official UIC codes; destination and connection review remains required.",
                             "No cross-feed or unreviewed stop-to-stop transfers.",
                             "Two transfers maximum; bus/rail mode must be reviewed against raw rows.",
                             "No service candidate is not proof of absence.",
