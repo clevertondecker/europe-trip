@@ -180,9 +180,9 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
                        "Café, condições de reserva e preço final pendentes. Não são diárias, "
                        "não entram na hipótese automática e não devem ser somadas às referências abaixo.")
             st.dataframe([{"Hospedagem":r["name"],"Categoria":r["category"],"Quarto":r["room"],
-                           "Hospedagem (EUR)":eur(r["lodging"]),
-                           "Encargos publicados (EUR)":eur(r["published_taxes_and_fees"]),
-                           "Total publicado (EUR)":eur(r["amount"]),
+                           "Hospedagem (EUR)":eur(r["lodging"],missing="A confirmar"),
+                           "Encargos publicados (EUR)":eur(r["published_taxes_and_fees"],missing="A confirmar"),
+                           "Total publicado (EUR)":eur(r["amount"],missing="A confirmar"),
                            "Banheiro privativo":"Anunciado" if r["private_bath"] is True else "A confirmar",
                            "Localização":r["region"],"Fonte":r["source_url"]} for r in dated],
                          hide_index=True,width="stretch",column_config={"Fonte":st.column_config.LinkColumn("Fonte")})
