@@ -162,16 +162,27 @@ def _validate_candidate_planning_observations(candidate):
                 or parse_iso_date(candidate["checked_at"]) > start
                 or type(obs["travelers"]) is not int or obs["travelers"] != 2
                 or obs["currency"] not in ("BRL", "EUR", "CHF")
-                or obs["unit"] != "displayed_monthly"
+                or obs["unit"] not in ("displayed_monthly", "displayed_stay_total")
                 or not is_https_url(obs["source_url"])):
             raise ValueError("Escopo de preço preliminar inválido")
         source = urlsplit(obs["source_url"])
         identity = urlsplit(candidate["source_url"])
         query = parse_qs(source.query)
+        if obs["unit"] == "displayed_stay_total":
+            dates_match = (
+                identity.hostname in ("www.booking.com", "booking.com")
+                and query.get("checkin") == [obs["checkin"]]
+                and query.get("checkout") == [obs["checkout"]]
+                and query.get("group_adults") == ["2"]
+                and query.get("group_children") == ["0"]
+                and query.get("no_rooms") == ["1"]
+                and query.get("selected_currency") == [obs["currency"]])
+        else:
+            dates_match = (query.get("check_in") == [obs["checkin"]]
+                           and query.get("check_out") == [obs["checkout"]]
+                           and query.get("adults") == ["2"])
         if (source.netloc != identity.netloc or source.path != identity.path
-                or query.get("check_in") != [obs["checkin"]]
-                or query.get("check_out") != [obs["checkout"]]
-                or query.get("adults") != ["2"]):
+                or not dates_match):
             raise ValueError("Identidade ou datas de preço preliminar divergentes")
         key = (start, end)
         if key in seen:
@@ -183,12 +194,20 @@ def _validate_candidate_planning_observations(candidate):
         if obs["workspace"] not in ("unknown", "shared_adequate", "separate", "inadequate"):
             raise ValueError("Espaço de trabalho inválido")
         components = obs["components"]
-        if (not isinstance(components, dict)
-                or set(components) != {"base", "long_discount", "platform_discount", "tax"}):
-            raise ValueError("Decomposição mensal inválida")
+        total_display = obs["unit"] == "displayed_stay_total"
+        expected_components = ({"lodging", "published_taxes_and_fees"} if total_display
+                               else {"base", "long_discount", "platform_discount", "tax"})
+        if not isinstance(components, dict) or set(components) != expected_components:
+            raise ValueError("Decomposição de preço preliminar inválida")
         values = [obs["amount"], *components.values()]
         if any(type(v) not in (int, float) or not isfinite(v) for v in values):
             raise ValueError("Valor preliminar inválido")
+        if total_display:
+            if (obs["amount"] <= 0 or components["lodging"] <= 0
+                    or components["published_taxes_and_fees"] < 0
+                    or sum(Decimal(str(x)) for x in components.values()) != Decimal(str(obs["amount"]))):
+                raise ValueError("Total publicado da estadia não reconciliado")
+            continue
         if (obs["amount"] <= 0 or components["base"] <= 0 or not 0 <= components["tax"] < obs["amount"]
                 or components["long_discount"] > 0 or components["platform_discount"] > 0
                 or sum(Decimal(str(v)) for v in components.values()) != Decimal(str(obs["amount"]))):

@@ -98,7 +98,55 @@ FIN15B_SERPAPI_IDS = {"mulhouse:airbnb-1394881597897993509",
                       "metz:airbnb-525006636075432558"}
 
 
+FIN15B_BOOKING_IDS = {"mulhouse:booking-11053089", "metz:booking-7724482", "selestat:booking-15250321"}
+
+
 class HousingCandidateTests(unittest.TestCase):
+    def test_fin15b_booking_totals_are_dated_nonadoptable_context(self):
+        from decimal import Decimal
+        from housing_finance_model import housing_finance_options, housing_finance_hypothesis
+        from rec06_base_research_model import load_rec06
+        from base_research_expanded_model import load_research
+        from stay_financial_projection import _preliminary_housing
+        data = load_housing_observations()
+        records = [r for r in data["candidates"] if r["id"] in FIN15B_BOOKING_IDS]
+        self.assertEqual({r["id"] for r in records}, FIN15B_BOOKING_IDS)
+        expected = {"mulhouse:booking-11053089": "1924.75",
+                    "metz:booking-7724482": "2304.96",
+                    "selestat:booking-15250321": "2472.95"}
+        for row in records:
+            self.assertEqual(len(row["planning_observations"]), 5)
+            self.assertIsNone(row["quote_total"])
+            self.assertIsNone(row["availability"])
+            self.assertIsNone(row["deposit"])
+            self.assertEqual(Decimal(str(row["planning_observations"][-1]["amount"])), Decimal(expected[row["id"]]))
+            for obs in row["planning_observations"]:
+                self.assertEqual(obs["unit"], "displayed_stay_total")
+                self.assertEqual(sum(Decimal(str(v)) for v in obs["components"].values()), Decimal(str(obs["amount"])))
+        research = load_research(include_candidates=True)
+        evidence = project_housing_evidence(data, research=research)
+        window = {"checkin": "2027-09-23", "checkout": "2027-11-11", "nights": 49, "travelers": 2}
+        rows = [r for r in housing_finance_options(window, research, evidence, load_rec06())
+                if r["kind"] == "preliminary_stay_total"]
+        self.assertEqual(len(rows), 15)
+        for row in rows:
+            self.assertFalse(row["applicable"])
+            self.assertFalse(row["complete_expense"])
+            self.assertIsNone(row["deposit"])
+            self.assertNotIn("mandatory_taxes", row["components"])
+            with self.assertRaises(ValueError):
+                housing_finance_hypothesis(row, window, eur_fx=6.3, chf_fx=7.1)
+        for base in ("metz", "mulhouse", "selestat"):
+            self.assertIsNone(_preliminary_housing(base, window, evidence, 6.3, 7.1))
+        for field, value in (("amount", 1), ("components", {"lodging": 1, "published_taxes_and_fees": -1}),
+                             ("source_url", "https://www.booking.com/hotel/fr/other.html"),
+                             ("unit", "displayed_monthly")):
+            modified = deepcopy(data)
+            candidate = next(r for r in modified["candidates"] if r["id"] in FIN15B_BOOKING_IDS)
+            candidate["planning_observations"][0][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_housing_observations(modified, research=research)
+
     def test_fin15b_serpapi_long_stays_remain_partial(self):
         from decimal import Decimal
         from stay_financial_projection import _preliminary_housing
@@ -169,7 +217,7 @@ class HousingCandidateTests(unittest.TestCase):
                             and c["availability"] is None and c["verified_internet"] is None
                             and c["deposit"] is None and not c.get("planning_observations")
                             for c in fin15b))
-        historical = [c for c in data["candidates"] if c["id"] not in DATA55_IDS | FIN07B_IDS | FIN08_IDS | FIN11B_IDS | FIN13_IDS | FIN14_IDS | FIN15B_IDS | FIN15B_SERPAPI_IDS]
+        historical = [c for c in data["candidates"] if c["id"] not in DATA55_IDS | FIN07B_IDS | FIN08_IDS | FIN11B_IDS | FIN13_IDS | FIN14_IDS | FIN15B_IDS | FIN15B_SERPAPI_IDS | FIN15B_BOOKING_IDS]
         self.assertEqual({c["id"] for c in added}, FIN07B_IDS)
         self.assertTrue(all(c["status"] == "preliminary" and c["quote_total"] is None
                             and c["availability"] is None for c in added))
@@ -178,9 +226,9 @@ class HousingCandidateTests(unittest.TestCase):
         baseline = project_housing_candidates({**data, "candidates": historical})
         self.assertEqual(len(baseline["by_base"]), 5)
         self.assertTrue(all(len(rows) == 3 for rows in baseline["by_base"].values()))
-        self.assertEqual(result["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS) + len(FIN14_IDS) + len(FIN15B_IDS) + len(FIN15B_SERPAPI_IDS))
+        self.assertEqual(result["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS) + len(FIN14_IDS) + len(FIN15B_IDS) + len(FIN15B_SERPAPI_IDS) + len(FIN15B_BOOKING_IDS))
         self.assertEqual(len(result["by_base"]["selestat"]), 4 + sum(
-            c["base_id"] == "selestat" for c in fin08 + fin11b + fin13 + fin14 + fin15b))
+            c["base_id"] == "selestat" for c in fin08 + fin11b + fin13 + fin14 + fin15b + [r for r in data["candidates"] if r["id"] in FIN15B_BOOKING_IDS]))
         self.assertEqual(len(result["by_base"]["saverne"]), 5 + sum(
             c["base_id"] == "saverne" for c in fin08 + fin14))
         self.assertTrue(all(c["status"] == "preliminary" for c in new))
@@ -369,6 +417,6 @@ class HousingCandidateTests(unittest.TestCase):
             view = build_living_view(housing_observations=data)
             self.assertEqual(validate.call_count, 1)
         self.assertEqual(data, original)
-        self.assertEqual(result["candidates"]["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS) + len(FIN14_IDS) + len(FIN15B_IDS) + len(FIN15B_SERPAPI_IDS))
+        self.assertEqual(result["candidates"]["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS) + len(FIN14_IDS) + len(FIN15B_IDS) + len(FIN15B_SERPAPI_IDS) + len(FIN15B_BOOKING_IDS))
         self.assertTrue(all(r["housing_candidate_window"] == data["hypothetical_window"]
                             for r in scope_rows(view)))

@@ -2011,6 +2011,345 @@
           "workspace": "unknown"
         }
       ]
+    },
+    {
+      "id": "mulhouse:booking-11053089",
+      "base_id": "mulhouse",
+      "name": "Evasion Mulhousienne",
+      "source_url": "https://www.booking.com/hotel/fr/evasion-mulhousienne.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "75 m², dois quartos, sala, cozinha e banheiro privados. Estação a 1,9 km segundo anúncio. Mesmo endereço de outras unidades; não contar aliases. Totais de busca datados documentados em FIN15B rodada 17 (artefatos 16916589281, 16917163624, 16920456279, 16919273024); encargos publicados agregados, sem checkout verificado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado; velocidade e ergonomia pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1132.69,
+          "source_url": "https://www.booking.com/hotel/fr/evasion-mulhousienne.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 990.11,
+            "published_taxes_and_fees": 142.58
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1330.7,
+          "source_url": "https://www.booking.com/hotel/fr/evasion-mulhousienne.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1163.2,
+            "published_taxes_and_fees": 167.5
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1528.72,
+          "source_url": "https://www.booking.com/hotel/fr/evasion-mulhousienne.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1336.29,
+            "published_taxes_and_fees": 192.43
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1726.73,
+          "source_url": "https://www.booking.com/hotel/fr/evasion-mulhousienne.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1509.38,
+            "published_taxes_and_fees": 217.35
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1924.75,
+          "source_url": "https://www.booking.com/hotel/fr/evasion-mulhousienne.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1682.47,
+            "published_taxes_and_fees": 242.28
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "metz:booking-7724482",
+      "base_id": "metz",
+      "name": "Appartement Muse proche Gare",
+      "source_url": "https://www.booking.com/hotel/fr/appartement-muse-proche-gare.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "42 m², quarto separado, cozinha, banheiro e sala, 21 Rue des Messageries, proximidade da gare anunciada. Totais de busca datados documentados em FIN15B rodada 17 (artefatos 16916589281, 16917163624, 16920456279, 16919273024); encargos publicados agregados, sem checkout verificado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado; velocidade e dois postos pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1364.16,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-muse-proche-gare.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1181.09,
+            "published_taxes_and_fees": 183.07
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1599.36,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-muse-proche-gare.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1384.73,
+            "published_taxes_and_fees": 214.63
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1834.56,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-muse-proche-gare.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1588.36,
+            "published_taxes_and_fees": 246.2
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2069.76,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-muse-proche-gare.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1792,
+            "published_taxes_and_fees": 277.76
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2304.96,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-muse-proche-gare.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1995.64,
+            "published_taxes_and_fees": 309.32
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "selestat:booking-15250321",
+      "base_id": "selestat",
+      "name": "Aux Portes de Brisach",
+      "source_url": "https://www.booking.com/hotel/fr/aux-portes-de-brisach.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "55 m², quarto separado, cozinha, banheiro e sala. Localidade Sélestat corroborada; acesso porta a porta pendente. Totais de busca datados documentados em FIN15B rodada 17 (artefatos 16916589281, 16917163624, 16920456279, 16919273024); encargos publicados agregados, sem checkout verificado.",
+      "advertised_internet": "Wi-Fi mencionado em fonte agregada; não verificado no anúncio individual.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1488.44,
+          "source_url": "https://www.booking.com/hotel/fr/aux-portes-de-brisach.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1295.4,
+            "published_taxes_and_fees": 193.04
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1733.66,
+          "source_url": "https://www.booking.com/hotel/fr/aux-portes-de-brisach.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1507.71,
+            "published_taxes_and_fees": 225.95
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1978.87,
+          "source_url": "https://www.booking.com/hotel/fr/aux-portes-de-brisach.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1720.02,
+            "published_taxes_and_fees": 258.85
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2234.43,
+          "source_url": "https://www.booking.com/hotel/fr/aux-portes-de-brisach.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1941.28,
+            "published_taxes_and_fees": 293.15
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2472.95,
+          "source_url": "https://www.booking.com/hotel/fr/aux-portes-de-brisach.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2147.79,
+            "published_taxes_and_fees": 325.16
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        }
+      ]
     }
   ],
   "market_indicators": [

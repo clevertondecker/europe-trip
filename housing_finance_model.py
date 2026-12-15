@@ -294,6 +294,18 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
             rows.append(_row("candidate",x["id"],base,x["name"],None,x["source_url"],x["checked_at"],
                          limitations=["Candidato documental sem cotação, taxas, caução ou disponibilidade comprovadas."]))
             for obs in x.get("planning_observations", []):
+                if obs["unit"] == "displayed_stay_total":
+                    rows.append(_row("preliminary_stay_total",
+                        x["id"] + ":" + obs["checkin"] + ":" + obs["checkout"],
+                        base, x["name"], obs["currency"], obs["source_url"], x["checked_at"],
+                        amount=obs["amount"], unit="displayed_stay_total",
+                        checkin=obs["checkin"], checkout=obs["checkout"],
+                        components=dict(obs["components"]),
+                        requires_confirmation=True, applicable=False,
+                        limitations=["Total publicado para as datas e dois adultos; referência de pesquisa, não cotação adotável.",
+                                     "Encargos publicados agregados já incluídos; não são apenas tributo turístico. Outros encargos e caução a confirmar.",
+                                     "Disponibilidade, condições de reserva e adequação ao trabalho remoto a confirmar."]))
+                    continue
                 rows.append(_row("preliminary_monthly", x["id"] + ":" + obs["checkin"] + ":" + obs["checkout"],
                     base, x["name"], obs["currency"], obs["source_url"], x["checked_at"],
                     amount=obs["amount"], unit="displayed_monthly",
