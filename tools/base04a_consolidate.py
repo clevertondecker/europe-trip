@@ -94,6 +94,7 @@ def observation(c,role,date,artifact,feed,idx):
     return {"artifact_id":artifact,"service_date":date,"candidate_index":idx,
         "duration_seconds":arr-dep,"departure_seconds":dep,"arrival_seconds":arr,
         "origin_stop_id":legs[0]["origin_stop_id"],"destination_stop_id":legs[-1]["destination_stop_id"],
+        "origin_feed":legs[0].get("feed",feed),"destination_feed":legs[-1].get("feed",feed),
         "transfers":len(legs)-1,
         "feeds":sorted({l.get("feed",feed) for l in legs}),
         "modes":sorted({"rail" if effective_rail(l) else "multimodal_or_road" for l in legs}),
