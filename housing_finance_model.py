@@ -752,7 +752,6 @@ def planning_housing_band(planning,window):
     Small samples use observed interior dispersion or a documented
     replacement stress. No new scenario ledger and no implied probability.
     """
-    from statistics import median
     D=lambda v:Decimal(str(v))
     cents=lambda v:v.quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
     nights=window["nights"]
@@ -874,6 +873,7 @@ def planning_housing_band(planning,window):
             values["conservative"]["rent_eur"]+=uplift
             values["conservative"]["expense_eur"]+=uplift
             note+=" Conservador inclui diferença de custo de substituição por tarifa semanal; não é aumento confirmado do aluguel."
+        note+=" Caução máxima de alternativas é estresse independente de liquidez, não composição de uma oferta integral."
         known_deposits=[D(a["deposit_eur"]) for a in alternatives if a["deposit_eur"] is not None]
         current=values["conservative"]["deposit_eur"]
         if known_deposits:
