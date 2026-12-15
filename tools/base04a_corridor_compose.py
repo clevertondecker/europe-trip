@@ -186,6 +186,39 @@ def load_reports(directory, manifest):
     return reports
 
 
+def merge_villages(report, path, metadata):
+    """Same byte-identical Fluo edition: merge raw evidence, not feed votes."""
+    if hashlib.sha256(path.read_bytes()).hexdigest() != metadata["zip_sha256"]:
+        raise ValueError("Village artifact hash mismatch")
+    with zipfile.ZipFile(path) as z:
+        if len(z.namelist()) != 1:
+            raise ValueError("Unexpected village ZIP entries")
+        extra = json.loads(z.read(z.namelist()[0]))
+    if (extra["feed"] != report["feed"] or extra["sha256"] != report["sha256"]
+        or extra["sha256"] != metadata["archive_sha256"] or extra["promotion_count"] != 0
+        or extra["valid_for_2027"] is not False):
+        raise ValueError("Village edition or status mismatch")
+    if [d["service_date"] for d in extra["days"]] != [d["service_date"] for d in report["days"]]:
+        raise ValueError("Village dates mismatch")
+    def unique(items):
+        return list({json.dumps(r,sort_keys=True,ensure_ascii=False):r for r in items}.values())
+    inventory = {}
+    for stop in report["endpoint_inventory"] + extra["endpoint_inventory"]:
+        sid=stop["stop_id"]
+        if sid in inventory and inventory[sid]!=stop:
+            raise ValueError("Conflicting village endpoint")
+        inventory[sid]=stop
+    report["endpoint_inventory"]=list(inventory.values())
+    report["planned_edges"]=sorted(set(map(tuple,report["planned_edges"]+extra["planned_edges"])))
+    report["mapped_edges"]=sorted(set(map(tuple,report["mapped_edges"]+extra["mapped_edges"])))
+    for original, additional in zip(report["days"],extra["days"]):
+        if original["calendar"]!=additional["calendar"]:
+            raise ValueError("Same edition calendar mismatch")
+        original["segments"]=unique(original["segments"]+additional["segments"])
+        for key,rows in additional["source_rows"].items():
+            original["source_rows"][key]=unique(original["source_rows"].get(key,[])+rows)
+
+
 def compose_day(reports, scope, day):
     stops, rules, outgoing = {}, {}, defaultdict(list)
     offsets = set()
@@ -311,13 +344,18 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--inputs",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--villages",type=Path)
     args=p.parse_args()
     manifest=json.loads(MANIFEST.read_text(encoding="utf-8"))
     scope=json.loads(SCOPE.read_text(encoding="utf-8"))
     reports=load_reports(args.inputs,manifest)
+    if args.villages:
+        supplemental=json.loads(SCOPE.with_name("base04a_supplemental_2026_12.json").read_text(encoding="utf-8"))
+        merge_villages(reports["fluo_integrated"],args.villages,supplemental["villages"])
     samples=[compose_day(reports,scope,day) for day in manifest["service_dates"]]
     result={"schema_version":1,"source_run_id":manifest["run_id"],"days":samples,
         "max_legs":MAX_LEGS,"max_duration_seconds":MAX_DURATION,"beam":BEAM,
+        "villages_included":bool(args.villages),
         "promotion_count":0,"valid_for_2027":False,"return_verified":False,
         "limitations":["Bounded candidate search, not exhaustive or optimal.",
             "Station identity and transfer hypotheses not commercial/operational verification.",
