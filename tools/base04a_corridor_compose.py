@@ -59,6 +59,8 @@ SWISS = {"amsterdam":"8400058", "angers":"8748400", "basel":"ch:1:sloid:10",
     "rennes":"8747100", "saverne":"8721222", "selestat":"8721405", "spiez":"ch:1:sloid:7483",
     "strasbourg":"8721202", "stuttgart":"8029034", "zurich":"ch:1:sloid:3000"}
 BELGIAN = {"arlon":"8866001", "brussels_midi":"8814001", "liege":"8841004", "namur":"8863008"}
+DUTCH = {"amsterdam":"stoparea:18188","rotterdam":"stoparea:17894",
+         "brussels_midi":"stoparea:482359","cologne":"stoparea:489912"}
 
 
 def rail(kind):
@@ -86,6 +88,8 @@ def parent_identity(feed, ident, stop):
         expected = "Parent" + SWISS[ident] if ident in SWISS else None
     elif feed == "sncb":
         expected = "gs:nmbssncb:S" + BELGIAN[ident] if ident in BELGIAN else None
+    elif feed == "ovapi_nl":
+        expected = DUTCH.get(ident)
     elif feed == "lu":
         return ident == "luxembourg" and stop["stop_id"] == "000200405060"
     else:
@@ -440,6 +444,7 @@ def main():
     p.add_argument("--inputs",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--villages",type=Path)
+    p.add_argument("--dutch",type=Path)
     p.add_argument("--focus-ledger",type=Path)
     p.add_argument("--focus-destination",action="append",default=[])
     args=p.parse_args()
@@ -449,6 +454,20 @@ def main():
     if args.villages:
         supplemental=json.loads(SCOPE.with_name("base04a_supplemental_2026_12.json").read_text(encoding="utf-8"))
         merge_villages(reports["fluo_integrated"],args.villages,supplemental["villages"])
+    if args.dutch:
+        meta=json.loads(SCOPE.with_name("base04a_nl_extended_2026_12.json").read_text(encoding="utf-8"))
+        if hashlib.sha256(args.dutch.read_bytes()).hexdigest()!=meta["zip_sha256"]:
+            raise ValueError("Dutch artifact hash mismatch")
+        with zipfile.ZipFile(args.dutch) as z:
+            if len(z.namelist())!=1:
+                raise ValueError("Unexpected Dutch ZIP entries")
+            nl=json.loads(z.read(z.namelist()[0]))
+        if (nl["feed"]!="ovapi_nl" or nl["sha256"]!=meta["archive_sha256"]
+            or [d["service_date"] for d in nl["days"]]!=manifest["service_dates"]
+            or [d["utc_offset_seconds"] for d in nl["days"]]!=meta["utc_offsets_seconds"]
+            or nl["promotion_count"]!=0 or nl["valid_for_2027"] is not False):
+            raise ValueError("Dutch archive scope or status mismatch")
+        reports["ovapi_nl"]=nl
     if args.focus_ledger:
         if hashlib.sha256(args.focus_ledger.read_bytes()).hexdigest()!="bb8ba9529b6a33242908c7ecf7a511dcd24bcf96225fe330037bee71cbbab24f":
             raise ValueError("Focus ledger hash mismatch")
@@ -478,7 +497,7 @@ def main():
         samples=[compose_day(reports,scope,day) for day in manifest["service_dates"]]
     result={"schema_version":1,"source_run_id":manifest["run_id"],"days":samples,
         "max_legs":5 if focus else MAX_LEGS,"focused_destinations":focus,"max_duration_seconds":MAX_DURATION,"beam":BEAM,
-        "villages_included":bool(args.villages),
+        "villages_included":bool(args.villages),"dutch_included":bool(args.dutch),
         "promotion_count":0,"valid_for_2027":False,"return_verified":False,
         "limitations":["Bounded candidate search, not exhaustive or optimal.",
             "Station identity and transfer hypotheses not commercial/operational verification.",
