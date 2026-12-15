@@ -1,0 +1,69 @@
+name: BASE04B independent baseline and durable audit
+on:
+  push:
+    branches: [base04b-comparison-qualification]
+    paths:
+      - '.github/workflows/base04b-review-replay.yml'
+      - 'tools/base04b_baseline_replay.py'
+      - 'tools/base04b_persist_audit.py'
+      - 'tools/base04b_public_comparison_audit.py'
+      - 'base04b_comparison_diagnostics.py'
+      - 'base04b_research_comparison_model.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Compare independent production checkouts
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base04b-baseline" da1c903c2120fac6ed05bdd513ad420801261d38
+          cp tools/base04b_baseline_replay.py "$RUNNER_TEMP/base04b-baseline/tools/"
+          (cd "$RUNNER_TEMP/base04b-baseline" && python -m tools.base04b_baseline_replay --output "$RUNNER_TEMP/before.json")
+          python -m tools.base04b_baseline_replay --output "$RUNNER_TEMP/after.json"
+          diff -u "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/after.json"
+          echo 'BASE04B_BASELINE: identical 34 x 68 production, mixed priorities, weights, REC04/06/11'
+      - name: Generate durable public comparison summary
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16836807638/zip > "$RUNNER_TEMP/regional.zip"
+          python -m tools.base04b_public_comparison_audit --output "$RUNNER_TEMP/public.json"
+          python -m tools.base04b_persist_audit --public "$RUNNER_TEMP/public.json" --regional "$RUNNER_TEMP/regional.zip" --baseline "$RUNNER_TEMP/after.json" --head "${{ github.sha }}" --output docs/audits/base04b_public_comparison_2026_12.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04b-durable-audit
+          path: docs/audits/base04b_public_comparison_2026_12.json
+          if-no-files-found: error
+  persist:
+    needs: replay
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: base04b-durable-audit
+          path: docs/audits
+      - name: Persist audit only if the reviewed branch head is unchanged
+        run: |
+          git fetch origin base04b-comparison-qualification
+          test "$(git rev-parse FETCH_HEAD)" = "${{ github.sha }}"
+          git add -- docs/audits/base04b_public_comparison_2026_12.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'BASE04B: persist independently verified public comparison audit'
+          git push origin HEAD:refs/heads/base04b-comparison-qualification
