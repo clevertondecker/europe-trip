@@ -1,0 +1,317 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-15",
+  "research_only": true,
+  "official_plan_modified": false,
+  "qualified_stay_quotes": 0,
+  "tariff_reference_rows": [
+    {
+      "origin_id": "benfeld",
+      "destination_id": "strasbourg",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-benfeld-strasbourg",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 3.8,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "advertised_direct_minutes": 22,
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "strasbourg",
+      "destination_id": "benfeld",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-strasbourg-benfeld",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 3.8,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "advertised_direct_minutes": 22,
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "brumath",
+      "destination_id": "strasbourg",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-brumath-strasbourg",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 2.6,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "advertised_direct_minutes": 11,
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "strasbourg",
+      "destination_id": "brumath",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-strasbourg-brumath",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 2.6,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "advertised_direct_minutes": 11,
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "selestat",
+      "destination_id": "strasbourg",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-selestat-strasbourg",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 5.6,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "advertised_direct_minutes": 20,
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "strasbourg",
+      "destination_id": "selestat",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-strasbourg-selestat",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 5.6,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "advertised_direct_minutes": 20,
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "colmar",
+      "destination_id": "strasbourg",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-colmar-strasbourg",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 7.9,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "advertised_direct_minutes": 32,
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "strasbourg",
+      "destination_id": "colmar",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-strasbourg-colmar",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 7.9,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "advertised_direct_minutes": 32,
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "colmar",
+      "destination_id": "mulhouse",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-colmar-mulhouse",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 5.4,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "advertised_direct_minutes": 18,
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "mulhouse",
+      "destination_id": "colmar",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-mulhouse-colmar",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 5.4,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "advertised_direct_minutes": 18,
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "origin_id": "rouffach",
+      "destination_id": "mulhouse",
+      "source_url": "https://www.ter.sncf.com/grand-est/trajet-rouffach-mulhouse",
+      "checked_at": "2026-12-15",
+      "currency": "EUR",
+      "amount_per_person_per_direction": 4.1,
+      "product": "carte_fluo",
+      "mode": "rail",
+      "advertised_direct_minutes": 26,
+      "kind": "published_reference",
+      "service_date": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    }
+  ],
+  "missing_reverse": [
+    {
+      "origin_id": "mulhouse",
+      "destination_id": "rouffach",
+      "reason": "Direct operator URL not accessible; do not mirror outbound."
+    }
+  ],
+  "products": [
+    {
+      "id": "carte_fluo",
+      "source_url": "https://www.ter.sncf.com/grand-est/tarifs-cartes/cartes-reduction/carte-fluo",
+      "currency": "EUR",
+      "adult_card_price": 30,
+      "validity": "1 year",
+      "discount_percent": 50,
+      "companion_days": "weekends and public holidays, eligible TER Fluo",
+      "limitations": "No blanket TGV coverage; Bas-Rhin car exclusions, conditions for onboard purchase; no 2027 price guarantee."
+    },
+    {
+      "id": "alsa_group_day",
+      "source_url": "https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-regionaux/alsa%2B-groupe-journee",
+      "currency": "EUR",
+      "group_min": 2,
+      "group_max": 5,
+      "department_day_price": 28,
+      "alsace_day_price": 45,
+      "urban_zone_day_price": 7.2,
+      "eligible_days": "weekends and public holidays",
+      "limitations": "One day, selected zone and eligible services only; published exceptions; do not add a separate ticket for covered legs."
+    }
+  ],
+  "housing_rechecks": [
+    {
+      "base_id": "benfeld",
+      "identity": "H67G013604",
+      "source_url": "https://www.gites-de-france.com/fr/grand-est/bas-rhin/lalcove-des-ptits-coeurs-h67g013604",
+      "historical_fin14_lines": [
+        903,
+        951
+      ],
+      "new_identity": false,
+      "observed": {
+        "bedroom_closed": 1,
+        "mezzanine": true,
+        "kitchen": true,
+        "internet_advertised": true,
+        "cleaning_included": true,
+        "deposit_eur": 300,
+        "electricity_included_kwh_per_day": 10,
+        "shops_distance_m": 500,
+        "towels_optional_per_person_eur": 12
+      },
+      "notes": "Actual duration price missing; heating/energy above allowance extra. Secondary channel 11097 quotes EUR390–450/week, deposit discrepancy; no calendar. Possible Airbnb alias 12452948. No full cost or workstation confirmation."
+    },
+    {
+      "base_id": "benfeld",
+      "identity": "booking-au-n5",
+      "source_url": "https://www.booking.com/hotel/fr/au-n5-confort-emplacement-central-proche-strasbourg-et-europapark.fr.html",
+      "new_identity": null,
+      "observed": {
+        "bedrooms_reported": 2
+      },
+      "notes": "Indexed individual Booking result only; direct opening returned no useful listing content. New lead not counted as distinct physical property; no price or independent attributes validated."
+    },
+    {
+      "base_id": "rouffach",
+      "identity": "253001921",
+      "source_url": "https://www.massif-des-vosges.fr/sit/253001921-meuble-au-pied-des-cigognes-nathalie-caffier/",
+      "historical_fin14_lines": [
+        948,
+        967
+      ],
+      "new_identity": false,
+      "observed": {
+        "low_week_eur": [
+          250,
+          340
+        ],
+        "high_week_eur": [
+          290,
+          380
+        ],
+        "station_distance_m": 1000,
+        "cleaning_extra": true
+      },
+      "notes": "Official tourism listing now opened, prior Gites.fr 44605 probable alias. Year, stay maximum, all charges and internet/workspace not confirmed. Not a target-window quote."
+    },
+    {
+      "base_id": "rouffach",
+      "identity": "208900829",
+      "source_url": "https://www.papvacances.fr/annonce/location-maison-rouffach-68250-r208900829",
+      "historical_fin14_lines": [
+        669,
+        1242
+      ],
+      "new_identity": false,
+      "observed": {
+        "bands": [
+          {
+            "start": "2027-04-24",
+            "end": "2027-09-25",
+            "weekly_eur": 590,
+            "nightly_eur": 85,
+            "min_nights": 7
+          },
+          {
+            "start": "2027-09-25",
+            "end": "2027-11-20",
+            "weekly_eur": 525,
+            "nightly_eur": 75,
+            "min_nights": 3
+          }
+        ],
+        "cleaning_and_tax_advertised_included": true,
+        "bedrooms": 1,
+        "wifi_advertised": true
+      },
+      "notes": "23 September arrival crosses two bands; no long-stay total or maximum term. Do not price mixed bands or treat tariff as booking."
+    },
+    {
+      "base_id": "rouffach",
+      "identity": "253001935",
+      "source_url": "https://www.massif-des-vosges.fr/sit/253001935-gite-notre-dame-regine-et-alfred-kaatz/",
+      "historical_fin14_lines": [
+        670
+      ],
+      "new_identity": false,
+      "observed": {
+        "weekly_reference_eur": [
+          400,
+          500
+        ],
+        "station_distance_m": 1000,
+        "cleaning_included": true
+      },
+      "notes": "Old capture; possible alias with Gîte Alsace. No date-specific rate, internet or long-stay terms."
+    }
+  ],
+  "limitations": [
+    "All research-only, no entry in rail_fare_observations_2027.json or housing finance totals.",
+    "Published direct minutes are not qualified dated services, nor guaranteed service in 2027.",
+    "No confirmed additional property, complete quote, or comparable all-cost housing range."
+  ]
+}
