@@ -1,0 +1,24 @@
+name: BASE04A village last mile
+on:
+  push:
+    branches: [base04a-candidate-logistics]
+    paths:
+      - '.github/workflows/base04a-last-mile.yml'
+      - 'tools/base04a_last_mile_scan.py'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.base04a_last_mile_scan --output base04a-villages.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04a-villages
+          path: base04a-villages.json
+          if-no-files-found: error
