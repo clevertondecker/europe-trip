@@ -96,7 +96,7 @@ def validate_entry(r,scope):
             require(first is None and last is None and weekdays is None)
         require(all(x["service_id"]==sid for x in o["raw_calendar_dates"])
                 and exceptions==[[x["date"],x["exception_type"]] for x in o["raw_calendar_dates"]])
-        validate_capture(c,day,feeds={f:fs[1:]},stops={
+        validate_capture(c,day,feeds={f:(*fs[1:],c["artifact_id"])},stops={
             (f,sa["stop_id"]):(sa["stop_name"],sa["parent_station"],origin),
             (f,sb["stop_id"]):(sb["stop_name"],sb["parent_station"],dest)})
         labels.append((sa["stop_name"],sb["stop_name"]))
