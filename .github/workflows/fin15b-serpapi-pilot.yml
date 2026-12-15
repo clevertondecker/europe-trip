@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - name: Five candidate bases, exact 49-night window with quota reserve
+      - name: Three priority candidate bases within verified remaining quota
         env:
           SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
         shell: bash
@@ -44,15 +44,13 @@ jobs:
               ("Benfeld", "2027-11-11", (48.35,48.39,7.56,7.62)),
               ("Brumath", "2027-11-11", (48.70,48.76,7.67,7.74)),
               ("Barr", "2027-11-11", (48.38,48.43,7.41,7.48)),
-              ("Rouffach", "2027-11-11", (47.93,47.98,7.27,7.32)),
-              ("Châtenois", "2027-11-11", (48.25,48.29,7.37,7.43)),
           )
-          assert len(cases) == 5
+          assert len(cases) == 3
           try:
               quota = account("before")
           except Exception as exc:
               raise SystemExit("Account check failed: " + type(exc).__name__)
-          if quota.get("plan_monthly_price") != 0 or quota.get("plan_searches_left", 0) < 205:
+          if quota.get("plan_monthly_price") != 0 or quota.get("plan_searches_left", 0) < 203:
               raise SystemExit("Free-plan quota guard stopped batch")
           fields = ("property_id", "name", "link", "type", "hotel_class", "location", "address",
                     "distance", "gps_coordinates", "rating", "reviews", "comfort_rating",
@@ -97,6 +95,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fin15b-serpapi-candidate-bases
+          name: fin15b-serpapi-priority-candidates
           path: serpapi-pilot/
           if-no-files-found: ignore
