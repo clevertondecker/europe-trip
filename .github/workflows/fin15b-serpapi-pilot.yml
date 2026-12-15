@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - name: Complete Metz and Strasbourg date windows with quota reserve
+      - name: Five candidate bases, exact 49-night window with quota reserve
         env:
           SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
         shell: bash
@@ -41,22 +41,18 @@ jobs:
               print("Quota", label, data)
               return data
           cases = (
-              ("Metz", "2027-10-22", (49.07,49.17,6.12,6.24)),
-              ("Metz", "2027-10-27", (49.07,49.17,6.12,6.24)),
-              ("Metz", "2027-11-01", (49.07,49.17,6.12,6.24)),
-              ("Metz", "2027-11-06", (49.07,49.17,6.12,6.24)),
-              ("Strasbourg", "2027-10-22", (48.53,48.63,7.69,7.82)),
-              ("Strasbourg", "2027-10-27", (48.53,48.63,7.69,7.82)),
-              ("Strasbourg", "2027-11-01", (48.53,48.63,7.69,7.82)),
-              ("Strasbourg", "2027-11-06", (48.53,48.63,7.69,7.82)),
-              ("Strasbourg", "2027-11-11", (48.53,48.63,7.69,7.82)),
+              ("Benfeld", "2027-11-11", (48.35,48.39,7.56,7.62)),
+              ("Brumath", "2027-11-11", (48.70,48.76,7.67,7.74)),
+              ("Barr", "2027-11-11", (48.38,48.43,7.41,7.48)),
+              ("Rouffach", "2027-11-11", (47.93,47.98,7.27,7.32)),
+              ("Châtenois", "2027-11-11", (48.25,48.29,7.37,7.43)),
           )
-          assert len(cases) == 9
+          assert len(cases) == 5
           try:
               quota = account("before")
           except Exception as exc:
               raise SystemExit("Account check failed: " + type(exc).__name__)
-          if quota.get("plan_monthly_price") != 0 or quota.get("plan_searches_left", 0) < 209:
+          if quota.get("plan_monthly_price") != 0 or quota.get("plan_searches_left", 0) < 205:
               raise SystemExit("Free-plan quota guard stopped batch")
           fields = ("property_id", "name", "link", "type", "hotel_class", "location", "address",
                     "distance", "gps_coordinates", "rating", "reviews", "comfort_rating",
@@ -101,6 +97,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fin15b-serpapi-booking-final-windows
+          name: fin15b-serpapi-candidate-bases
           path: serpapi-pilot/
           if-no-files-found: ignore
