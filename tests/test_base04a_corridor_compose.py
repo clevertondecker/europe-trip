@@ -1,5 +1,5 @@
 import unittest
-from tools.base04a_corridor_compose import connection, extend_hub_path, rule_floor
+from tools.base04a_corridor_compose import connection, effective_rail, extend_hub_path, rule_floor
 
 
 class Base04ACompositionTest(unittest.TestCase):
@@ -21,6 +21,12 @@ class Base04ACompositionTest(unittest.TestCase):
 
     def test_cross_feed_bus_not_allowed(self):
         self.left["route_type"]="3"
+        self.assertIsNone(connection(self.left,self.right,self.stops,self.rules))
+
+    def test_rail_coded_coach_cannot_join_as_rail(self):
+        self.assertFalse(effective_rail({"route_type":"2","origin_stop_id":"SNCF:OCECarTER87212027"}))
+        self.assertFalse(effective_rail({"route_type":"2","trip_id":"OCESN1:CTE:FR"}))
+        self.left["origin_stop_id"]="SNCF:OCECarTER87212027"
         self.assertIsNone(connection(self.left,self.right,self.stops,self.rules))
 
     def test_published_rules_are_directional(self):
