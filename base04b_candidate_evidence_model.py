@@ -117,7 +117,8 @@ def validate_snapshot(data,scope):
     if not isinstance(data,dict):
         raise ValueError("Invalid BASE04B evidence")
     content={k:v for k,v in data.items() if k!="payload_sha256"}
-    if (data.get("payload_sha256")!=canonical_digest(content)
+    if (data.get("payload_sha256")!="8c11a645dc85e49d94187e3c8080b98436556fbffee0d75781f4de3faaf6c20c"
+        or data.get("payload_sha256")!=canonical_digest(content)
         or data.get("schema_version")!=1 or data.get("source_artifact_id")!=LEDGER_ARTIFACT
         or data.get("source_zip_sha256")!=LEDGER_SHA256
         or data.get("scope_sha256")!=canonical_digest(scope)
