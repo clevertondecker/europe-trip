@@ -423,8 +423,12 @@ def main():
         supplemental=json.loads(SCOPE.with_name("base04a_supplemental_2026_12.json").read_text(encoding="utf-8"))
         merge_villages(reports["fluo_integrated"],args.villages,supplemental["villages"])
     if args.focus_ledger:
+        if hashlib.sha256(args.focus_ledger.read_bytes()).hexdigest()!="bb8ba9529b6a33242908c7ecf7a511dcd24bcf96225fe330037bee71cbbab24f":
+            raise ValueError("Focus ledger hash mismatch")
         with zipfile.ZipFile(args.focus_ledger) as z:
             ledger=json.loads(z.read("base04a-ledger.json"))
+        if ledger["scope"]!=scope or ledger["qualified_count"]!=0:
+            raise ValueError("Focus ledger scope mismatch")
         focus=sorted({r["destination_id"] for r in ledger["rows"]
                       if r["status"]=="no_evidence_in_bounded_search"})
         expected={(b,d,r) for b in scope["base_ids"] for d in scope["destination_ids"] for r in WINDOWS}
