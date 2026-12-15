@@ -1094,6 +1094,12 @@ def render_suggestions(*,plan,discovery=None,research=None):
                 st.caption("Potencial indeterminado ou baixa compatibilidade observada: consulte Todas as cidades. A seleção manual permanece disponível.")
     else:
         _invalidate_discovery_widgets()
+        if st.session_state.get("base04b_research_requested") is True:
+            from base04b_research_comparison_ui import render_candidate_research
+            selected=selected_card_bases(st.session_state,options)
+            render_candidate_research(interests,checked["scope"],discovery=discovery,research=research,selected=selected)
+            st.button("Fechar consulta de novas candidatas",key="base04b_close_research",on_click=_close_candidate_research)
+            return
         st.markdown("#### Comparar minhas cidades")
         render_selection_toolbar(options,cities,navigation="compare")
         selected=selected_card_bases(st.session_state,options)
@@ -1113,10 +1119,6 @@ def render_suggestions(*,plan,discovery=None,research=None):
             st.info("Uma cidade selecionada. Explore e adicione outra para comparar.")
         else:
             st.info("Selecione de duas a cinco cidades na aba Explorar alternativas.")
-        if st.session_state.get("base04b_research_requested") is True:
-            from base04b_research_comparison_ui import render_candidate_research
-            render_candidate_research(interests,checked["scope"],discovery=discovery,research=research,selected=selected)
-            st.button("Fechar consulta de novas candidatas",key="base04b_close_research",on_click=_close_candidate_research)
         from trip_plan_model import BASES
         eligible=[base for base in selected if base in BASES and base!=plan["base_city"]]
         unsupported=[base for base in selected if base not in BASES]
