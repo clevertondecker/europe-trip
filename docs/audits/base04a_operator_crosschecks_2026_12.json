@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-14",
+  "observations": [
+    {
+      "base_id": "barr",
+      "destination_id": "obernai",
+      "direction": "outbound",
+      "operator_url": "https://www.sncf-connect.com/train/horaires/barr/obernai",
+      "operator_date": "2026-12-15",
+      "commercial_number": "31611",
+      "departure_local": "10:14",
+      "arrival_local": "10:21",
+      "gtfs_artifact_id": 16825972002,
+      "gtfs_service_date": "2026-12-22",
+      "gtfs_candidate_index": 10,
+      "agreement": "same_clock_and_inferred_commercial_number_different_date",
+      "feed_relation": "same_operator_feed",
+      "qualification": "documentary_support_only"
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "strasbourg",
+      "direction": "outbound",
+      "operator_url": "https://www.sncf-connect.com/train/horaires/benfeld/strasbourg",
+      "operator_date": "2026-12-15",
+      "commercial_number": "96202",
+      "departure_local": "06:52",
+      "arrival_local": "07:09",
+      "gtfs_artifact_id": 16825972002,
+      "gtfs_service_date": "2026-12-22",
+      "gtfs_candidate_index": 37,
+      "agreement": "same_clock_and_inferred_commercial_number_different_date",
+      "feed_relation": "same_operator_feed",
+      "qualification": "documentary_support_only"
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "strasbourg",
+      "direction": "outbound",
+      "operator_url": "https://www.sncf-connect.com/train/horaires/brumath/strasbourg",
+      "operator_date": "2026-12-14",
+      "commercial_number": "30301",
+      "departure_local": "07:59",
+      "arrival_local": "08:10",
+      "gtfs_artifact_id": 16825972002,
+      "gtfs_service_date": "2026-12-22",
+      "gtfs_candidate_index": 57,
+      "agreement": "same_clock_and_inferred_commercial_number_different_date",
+      "feed_relation": "same_operator_feed",
+      "qualification": "documentary_support_only"
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "colmar",
+      "direction": "outbound",
+      "operator_url": "https://www.sncf-connect.com/train/horaires/rouffach/colmar",
+      "operator_date": "2026-12-15",
+      "commercial_number": "96202",
+      "departure_local": "06:20",
+      "arrival_local": "06:27",
+      "gtfs_artifact_id": 16825972002,
+      "gtfs_service_date": "2026-12-22",
+      "gtfs_candidate_index": 62,
+      "agreement": "same_clock_and_inferred_commercial_number_different_date",
+      "feed_relation": "same_operator_feed",
+      "qualification": "documentary_support_only"
+    }
+  ],
+  "blockers": [
+    "Operator page defaults to a different date; date-specific URLs were not accessible.",
+    "SNCF public timetable and SNCF GTFS originate from the same operator.",
+    "GTFS trip_short_name absent; commercial number identification by trip-ID pattern requires review.",
+    "REC06 exact dated service corroboration not satisfied."
+  ],
+  "qualified_count": 0,
+  "promotion_count": 0,
+  "valid_for_2027": false
+}
