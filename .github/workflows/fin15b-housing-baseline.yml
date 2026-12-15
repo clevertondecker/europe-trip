@@ -68,6 +68,8 @@ jobs:
           if git diff --quiet "$base" HEAD -- . ':!docs/**' ':!.github/**' ':!tools/fin15b_housing_diagnostic.py'; then
             python -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["FIN08"]["identical"] and x["FIN13"]["identical"] and x["inventory_identical"],x' "$out/comparison.json"
           fi
+      - name: B2 targeted regression tests
+        run: python -m unittest tests.test_fin15b_housing_method tests.test_fin11c_integrated_audit tests.test_fin08_base_tradeoff tests.test_fin09c_duration -v
       - uses: actions/upload-artifact@v4
         if: always()
         with:
