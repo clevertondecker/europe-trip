@@ -141,13 +141,16 @@ def colmar_813_hypothesis(left,right,sa,sb):
     rail_ids={"SNCF:OCETrainTER87182014","SNCF:OCETGVINOUI87182014","SNCF:OCEOUIGO87182014"}
     bus_ids={"CG68:130":"4791377","CG68:8036":"4792300"}
     a,b=left["destination_stop_id"],right["origin_stop_id"]
-    def bus(l):
-        return l.get("route_short_name")=="813" and l["route_type"] in ("3","204")
+    def bus(l, destination):
+        return l.get("route_short_name")=={"kaysersberg":"813","eguisheim":"830","riquewihr":"816"}.get(destination) and destination in ("kaysersberg","eguisheim","riquewihr") and l["route_type"] in ("3","204")
+    # Only CG68:130 (code 4791377) is reviewed for lines 830/816.
+    def platform(sid, destination):
+        return sid in bus_ids and (destination=="kaysersberg" or sid=="CG68:130")
     return ((a in rail_ids and effective_rail(left) and b in bus_ids
-             and sb.get("stop_code")==bus_ids[b] and bus(right)
-             and right["destination_id"]=="kaysersberg")
-            or (a in bus_ids and sa.get("stop_code")==bus_ids[a] and bus(left)
-                and left.get("origin_id")=="kaysersberg" and b in rail_ids and effective_rail(right)))
+             and sb.get("stop_code")==bus_ids[b] and bus(right,right["destination_id"])
+             and platform(b,right["destination_id"]))
+            or (a in bus_ids and sa.get("stop_code")==bus_ids[a] and bus(left,left.get("origin_id"))
+                and platform(a,left.get("origin_id")) and b in rail_ids and effective_rail(right)))
 
 
 def ettelbruck_vianden_hypothesis(left,right,sa,sb):
