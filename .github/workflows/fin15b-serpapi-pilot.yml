@@ -19,30 +19,30 @@ jobs:
         run: |
           python - <<'PY'
           import json, os, pathlib, urllib.parse, urllib.request
-          key = os.environ.get("SERPAPI_API_KEY", "")
+          key = os.environ.get("SERPAPI_API_KEY", "").strip()
           if not key:
               print("Pilot not executed: SERPAPI_API_KEY secret missing.")
-              raise SystemExit(0)
+              raise SystemExit(1)
           output = pathlib.Path("serpapi-pilot")
           output.mkdir()
           failures = 0
           for city in ("Colmar", "Sélestat"):
               params = dict(engine="airbnb", q=city + ", France",
                             check_in_date="2027-09-23", check_out_date="2027-11-11",
-                            adults=2, currency="EUR", airbnb_domain="airbnb.fr",
+                            adults=2, currency="EUR", airbnb_domain="airbnb.fr", room_type="entire_home",
                             api_key=key)
               try:
                   url = "https://serpapi.com/search.json?" + urllib.parse.urlencode(params)
                   with urllib.request.urlopen(url, timeout=60) as response:
                       payload = json.load(response)
-                  if payload.get("error"):
+                  if payload.get("error") or payload.get("search_metadata", {}).get("status") != "Success":
                       raise ValueError("API returned an error")
                   rows = payload.get("organic_results", [])
-                  fields = ("listing_id", "title", "name", "link", "rating", "reviews",
+                  fields = ("id", "listing_id", "title", "name", "link", "rating", "reviews",
                             "price", "extracted_price", "old_price", "extracted_old_price",
                             "price_qualifier", "price_breakdown", "price_disclaimers",
                             "check_in_date", "check_out_date", "details", "highlights",
-                            "gps_coordinates")
+                            "gps_coordinates", "host_type", "type")
                   data = {"query": {k: v for k, v in params.items() if k != "api_key"},
                           "results": [{k: row[k] for k in fields if k in row} for row in rows],
                           "note": "Search displays, not verified checkout totals. No promotion."}
@@ -51,6 +51,8 @@ jobs:
                       raise ValueError("Unexpected credential in response")
                   (output / (city + ".json")).write_text(serialized, encoding="utf-8")
                   print(city, "results", len(rows))
+                  for row in rows[:3]:
+                      print("Sample", row.get("name"), row.get("price"), row.get("price_qualifier"))
               except Exception as exc:
                   failures += 1
                   print(city, "request failed:", type(exc).__name__)
