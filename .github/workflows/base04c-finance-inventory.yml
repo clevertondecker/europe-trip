@@ -10,6 +10,8 @@ on:
       - 'docs/audits/base04c_public_rechecks_round2_2026_12.json'
       - 'docs/audits/base04c_daily_access_round3_2026_12.json'
       - 'docs/audits/base04c_meal_airport_round4_2026_12.json'
+      - 'docs/audits/base04c_rail_pass_round6_2026_12.json'
+      - 'docs/audits/base04c_transfer_round7_2026_12.json'
 permissions:
   contents: read
 jobs:
@@ -28,4 +30,73 @@ jobs:
         with:
           name: base04c-finance-inventory
           path: base04c-finance-inventory.json
+          if-no-files-found: error
+
+  financial-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Replay original FIN08 and FIN13 on frozen main and current HEAD
+        run: |
+          set -euo pipefail
+          candidate="$PWD"
+          baseline="$RUNNER_TEMP/base04c-base"
+          out="$RUNNER_TEMP/base04c-financial-parity"
+          mkdir -p "$out"
+          BASE_SHA=71a0f86943cbeee93697d677ebbc9ed1721e9e78
+          git worktree add --detach "$baseline" "$BASE_SHA"
+          printf 'base=%s\nhead=%s\n' "$BASE_SHA" "$(git rev-parse HEAD)" > "$out/provenance.txt"
+          for fixture in tests/test_fin08_reserve_replay.py tests/test_fin13_housing_range.py; do
+            cmp "$baseline/$fixture" "$candidate/$fixture"
+          done
+          for phase in before after; do
+            checkout="$candidate"
+            if [[ "$phase" == before ]]; then checkout="$baseline"; fi
+            (cd "$checkout"; python -u -m unittest tests.test_fin08_reserve_replay tests.test_fin13_housing_range -v) > "$out/$phase.log" 2>&1 || { cat "$out/$phase.log"; exit 1; }
+            cat "$out/$phase.log"
+          done
+          python - "$out" <<'PY'
+          import ast
+          import json
+          import sys
+          from pathlib import Path
+          out = Path(sys.argv[1])
+          def read(phase, marker, parse, keys, count):
+              rows = []
+              for line in (out / (phase + ".log")).read_text().splitlines():
+                  if marker in line:
+                      rows.append(parse(line.split(marker, 1)[1]))
+              indexed = {tuple(row[k] for k in keys): row for row in rows}
+              assert len(rows) == len(indexed) == count, (phase, marker, len(rows))
+              return indexed
+          summary = {}
+          for name, marker, parse, keys, count in (
+              ("FIN08", "FIN08_FINAL_REPLAY ", ast.literal_eval, ("base",), 5),
+              ("FIN13", "FIN13_RANGE_REPLAY ", json.loads, ("base", "days"), 25),
+          ):
+              before = read("before", marker, parse, keys, count)
+              after = read("after", marker, parse, keys, count)
+              assert before.keys() == after.keys(), name
+              changed = [key for key in before if before[key] != after[key]]
+              summary[name] = {"cases": count, "changed": changed, "identical": not changed}
+              (out / (name + "-before.json")).write_text(json.dumps(list(before.values()), indent=2, ensure_ascii=False))
+              (out / (name + "-after.json")).write_text(json.dumps(list(after.values()), indent=2, ensure_ascii=False))
+          (out / "comparison.json").write_text(json.dumps(summary, indent=2))
+          print("BASE04C_FINANCIAL_PARITY", json.dumps(summary))
+          assert all(row["identical"] for row in summary.values()), summary
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: base04c-financial-parity
+          path: ${{ runner.temp }}/base04c-financial-parity
           if-no-files-found: error
