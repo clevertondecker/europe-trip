@@ -125,6 +125,7 @@ def validate_registry(data,scope):
     require(data["schema_version"]==1 and data["scope"]=="base04b_candidate_direct_only"
             and data["report_hashes"]=={str(k):v for k,v in REPORTS.items()}
             and data["scope_sha256"]==canonical_digest(scope)
+            and data["payload_sha256"]=="0d2ef89762bf6b2a8ec7596968a08bc8cb9249d35f0829d6cb6b646280e7e298"
             and data["payload_sha256"]==canonical_digest({k:v for k,v in data.items() if k!="payload_sha256"})
             and data["official_plan_supported"] is False and data["valid_for_2027"] is False
             and data["return_verified"] is False)
