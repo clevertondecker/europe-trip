@@ -1,0 +1,28 @@
+name: BASE04C financial evidence inventory
+on:
+  push:
+    branches: [base04c-finance-plan-integration]
+    paths:
+      - '.github/workflows/base04c-finance-inventory.yml'
+      - 'tools/base04c_finance_inventory.py'
+      - 'tests/test_base04c_finance_inventory.py'
+      - 'docs/audits/base04c_fin14_housing_triage_2026_12.json'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_base04c_finance_inventory.py
+      - run: python -m tools.base04c_finance_inventory --output base04c-finance-inventory.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04c-finance-inventory
+          path: base04c-finance-inventory.json
+          if-no-files-found: error
