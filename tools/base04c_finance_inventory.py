@@ -230,6 +230,89 @@ def research_reference_coverage():
             "official_plan_supported":False,"net_savings_eur":None}
 
 
+def transfer_reference_coverage(data=None):
+    """Validate the public transfer inventory without treating it as quotes."""
+    from urllib.parse import urlsplit
+    if data is None:
+        data=json.loads((TRIAGE.parent/"base04c_transfer_round7_2026_12.json").read_text(encoding="utf-8"))
+    require(data["schema_version"]==1 and data["research_only"] is True
+            and data["official_plan_modified"] is False and data["travelers"]==2
+            and data["complete_transfer_quote_count"]==0 and data["net_savings_eur"] is None
+            and data["synthetic_baggage_profile"]["confirmed_user_preference"] is False,
+            "Invalid transfer research scope")
+    require(data["windows"]["checkin"]==CHECKIN.isoformat()
+            and data["windows"]["checkout_dates"]==[window(n)["checkout"] for n in NIGHTS],
+            "Transfer windows differ from benchmark")
+    def source(row):
+        u=urlsplit(row["source_url"])
+        require(u.scheme=="https" and bool(u.netloc),"Missing transfer source")
+    def positive(value):
+        require(type(value) in (int,float) and Decimal(str(value)).is_finite()
+                and value>0,"Invalid transfer reference price")
+    routes={}
+    for row in data["route_options"]:
+        source(row)
+        require(row["id"] not in routes and row["price"] is None
+                and row["target_date_verified"] is False and row["baggage_verified"] is False,
+                "Unqualified transfer option")
+        routes[row["id"]]=row
+    require(len(routes)==7,"Incomplete route reference inventory")
+    seen=set()
+    dated_count=0
+    shuttle_count=0
+    for row in data["price_references"]:
+        source(row);positive(row["amount"])
+        key=row["route_id"],row["service_date"],row["unit"]
+        require(key not in seen and row["currency"]=="EUR"
+                and row["complete_transfer"] is False and row["target_date_verified"] is False,
+                "Duplicate or promoted transfer reference")
+        seen.add(key)
+        if row["route_id"]=="eap_saint_louis_shuttle":
+            require(row["already_counted_round4"] is True and row["service_date"] is None,
+                    "Shuttle must remain a recheck")
+            shuttle_count+=1
+        else:
+            require(row["route_id"] in routes and row["unit"]=="per_person_one_way_from"
+                    and date.fromisoformat(row["service_date"])<CHECKIN,
+                    "Invalid dated transfer reference")
+            dated_count+=1
+    require(dated_count==5 and shuttle_count==1,"Incomplete or duplicated transfer price coverage")
+    taxis=set()
+    for row in data["taxi_references"]:
+        source(row)
+        key=row["from"],row["to"]
+        require(key not in taxis and row["currency"]=="EUR"
+                and row["kind"]=="airport_published_approximation"
+                and row["target_date_verified"] is False and row["complete_transfer"] is False
+                and row["vehicle_capacity_verified"] is False,"Invalid taxi reference")
+        taxis.add(key)
+        for period in ("day_eur","night_eur"):
+            low,high=row[period]
+            positive(low);positive(high)
+            require(low<=high,"Invalid taxi interval")
+    require(len(taxis)==2,"Incomplete taxi reference inventory")
+    operators=set()
+    for row in data["baggage_references"]:
+        source(row)
+        require(row["operator"] not in operators and row["route_specific_price"] is None,
+                "General baggage policy is not a route-specific fare")
+        operators.add(row["operator"])
+    require(len(operators)==3,"Incomplete baggage reference inventory")
+    bases=set()
+    for row in data["base_access"]:
+        require(row["base_id"] not in bases
+                and row["kind"]=="candidate_access_chain_not_qualified"
+                and row["lodging_to_hub_cost"] is None and row["terminal_to_lodging_cost"] is None
+                and row["full_transfer_cost"] is None and row["connection_margin_verified"] is False
+                and row["flight_time_verified"] is False,"Unknown access cost must remain unknown")
+        bases.add(row["base_id"])
+    require(bases==set(CANDIDATES)|{"colmar","selestat"},"Incomplete transfer base scope")
+    return {"route_reference_count":len(routes),"dated_price_reference_count":dated_count,
+            "shuttle_recheck_count":shuttle_count,"taxi_reference_count":len(taxis),
+            "baggage_policy_reference_count":len(operators),"base_access_reference_count":len(bases),
+            "complete_transfer_quote_count":0,"net_savings_eur":None,"official_plan_supported":False}
+
+
 def produce_inventory():
     triage=load_triage()
     original=json.loads(HOUSING_PATH.read_text(encoding="utf-8"))
@@ -288,6 +371,7 @@ def produce_inventory():
             "baseline_commit":"71a0f86943cbeee93697d677ebbc9ed1721e9e78",
             "reference_fx":{"EUR_BRL":REFERENCE_EUR_BRL,"CHF_BRL":REFERENCE_CHF_BRL},
             "candidates":by_base,"windows":summaries,"research_reference_coverage":research_reference_coverage(),
+            "transfer_reference_coverage":transfer_reference_coverage(),
             "official_admission_count":0,
             "complete_candidate_quotes":0,"valid_for_2027":False,
             "limits":["Not a budget or savings estimate. No private data used.",
