@@ -296,7 +296,10 @@ def merge_villages(report, path, metadata):
             original["source_rows"][key]=unique(original["source_rows"].get(key,[])+rows)
 
 
-def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS):
+def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS, windows=None):
+    windows = WINDOWS if windows is None else windows
+    if not windows or not set(windows) <= set(WINDOWS) or any(not 0<=a<b<=86400 for a,b in windows.values()):
+        raise ValueError("Invalid sample windows")
     stops, rules, outgoing = {}, {}, defaultdict(list)
     offsets = set()
     for f, report in reports.items():
@@ -344,7 +347,7 @@ def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS):
             frontier={p for h in frontier for p in reverse[h]}-seen.keys()
             seen.update({p:depth for p in frontier})
         return seen
-    for role in WINDOWS:
+    for role in windows:
         attempted |= {(b,d,role) for b in bases for d in destinations}
     counters = Counter()
 
@@ -377,14 +380,14 @@ def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS):
         terminal = last["destination_id"] if role=="outbound" else first["origin_id"]
         item = {"base_id":b,"destination_id":d,"direction":role,"service_date":day,
                 "duration_seconds":duration,"legs":legs,"connections":conns,
-                "terminal_identity":terminal,"last_mile_unresolved":d in ("oeschinen","rhine_falls"),
+                "terminal_identity":terminal,"departure_window_seconds":list(windows[role]),"last_mile_unresolved":d in ("oeschinen","rhine_falls"),
                 "status":"candidate_only","valid_for_2027":False,"return_verified":False,
                 "promoted":False}
         score = (duration,len(legs),first["departure_seconds"])
         if key not in best or score < best[key][0]:
             best[key] = (score,item)
 
-    for role, window in WINDOWS.items():
+    for role, window in windows.items():
         starts = bases if role=="outbound" else {i for i in index if proxy(i) in destinations}
         reach=distances({i for i in reverse if proxy(i) in destinations} if role=="outbound" else bases) if focus else None
         for origin in sorted(starts):
@@ -447,6 +450,7 @@ def main():
     p.add_argument("--dutch",type=Path)
     p.add_argument("--focus-ledger",type=Path)
     p.add_argument("--focus-destination",action="append",default=[])
+    p.add_argument("--morning-returns",action="store_true")
     args=p.parse_args()
     manifest=json.loads(MANIFEST.read_text(encoding="utf-8"))
     scope=json.loads(SCOPE.read_text(encoding="utf-8"))
@@ -468,15 +472,27 @@ def main():
             or nl["promotion_count"]!=0 or nl["valid_for_2027"] is not False):
             raise ValueError("Dutch archive scope or status mismatch")
         reports["ovapi_nl"]=nl
+    if args.morning_returns and not args.focus_ledger:
+        raise ValueError("Morning return supplement requires the current ledger")
     if args.focus_ledger:
-        if hashlib.sha256(args.focus_ledger.read_bytes()).hexdigest()!="bb8ba9529b6a33242908c7ecf7a511dcd24bcf96225fe330037bee71cbbab24f":
+        expected_sha=("79ac09f0dde81977a56faf8e918b99dc8adc978607bc924dde5c4b7479509f6a" if args.morning_returns else "bb8ba9529b6a33242908c7ecf7a511dcd24bcf96225fe330037bee71cbbab24f")
+        if hashlib.sha256(args.focus_ledger.read_bytes()).hexdigest()!=expected_sha:
             raise ValueError("Focus ledger hash mismatch")
         with zipfile.ZipFile(args.focus_ledger) as z:
             ledger=json.loads(z.read("base04a-ledger.json"))
         if ledger["scope"]!=scope or ledger["qualified_count"]!=0:
             raise ValueError("Focus ledger scope mismatch")
-        focus=sorted({r["destination_id"] for r in ledger["rows"]
-                      if r["status"]=="no_evidence_in_bounded_search"})
+        if args.morning_returns:
+            missing={(r["base_id"],r["destination_id"],"inbound") for r in ledger["rows"]
+                     if r["direction"]=="inbound" and r["status"]=="no_evidence_in_bounded_search"}
+            longer={(r["base_id"],r["destination_id"],"inbound") for r in ledger["rows"]
+                    if r["direction"]=="outbound" and r["status"]=="preliminary"
+                    and min((v["best_sample_seconds"] for v in r["days"].values() if v["best_sample_seconds"] is not None),default=0)>3*3600}
+            targets=missing & longer
+            focus=sorted({d for b,d,r in targets})
+        else:
+            focus=sorted({r["destination_id"] for r in ledger["rows"]
+                          if r["status"]=="no_evidence_in_bounded_search"})
         if args.focus_destination:
             if not set(args.focus_destination)<=set(focus):
                 raise ValueError("Focused destination not unresolved in ledger")
@@ -484,12 +500,14 @@ def main():
         expected={(b,d,r) for b in scope["base_ids"] for d in scope["destination_ids"] for r in WINDOWS}
         samples=[]
         for day in manifest["service_dates"]:
-            parts=[compose_day(reports,scope,day,focus=d,max_legs=5) for d in focus]
+            parts=[compose_day(reports,scope,day,focus=d,max_legs=5,windows={"inbound":(6*3600,15*3600)} if args.morning_returns else None) for d in focus]
             candidates=[c for part in parts for c in part["candidates"]]
+            if args.morning_returns:
+                candidates=[c for c in candidates if (c["base_id"],c["destination_id"],c["direction"]) in targets]
             found={(c["base_id"],c["destination_id"],c["direction"]) for c in candidates}
             samples.append({"service_date":day,"candidates":candidates,
                 "unresolved":[{"base_id":b,"destination_id":d,"direction":r,
-                "status":"no_candidate_in_bounded_search" if d in focus else "not_targeted_in_supplement"}
+                "status":"no_candidate_in_bounded_search" if ((b,d,r) in targets if args.morning_returns else d in focus) else "not_targeted_in_supplement"}
                 for b,d,r in sorted(expected-found)],
                 "diagnostics":{"focused_destinations":len(focus),"max_legs":5}})
     else:
@@ -498,6 +516,7 @@ def main():
     result={"schema_version":1,"source_run_id":manifest["run_id"],"days":samples,
         "max_legs":5 if focus else MAX_LEGS,"focused_destinations":focus,"max_duration_seconds":MAX_DURATION,"beam":BEAM,
         "villages_included":bool(args.villages),"dutch_included":bool(args.dutch),
+        "sample_purpose":"morning_return_for_multiday_trip_only" if args.morning_returns else "standard_directional_windows",
         "promotion_count":0,"valid_for_2027":False,"return_verified":False,
         "limitations":["Bounded candidate search, not exhaustive or optimal.",
             "Station identity and transfer hypotheses not commercial/operational verification.",
