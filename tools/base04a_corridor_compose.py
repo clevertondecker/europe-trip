@@ -1,0 +1,312 @@
+"""Offline BASE04A composition of dated GTFS legs.
+
+Bounded research search, not a trip planner or an admission gate. A physical
+station identity is not a commercial or operational connection guarantee.
+"""
+import argparse
+from bisect import bisect_left, bisect_right
+from collections import defaultdict, Counter
+from functools import lru_cache
+import hashlib
+import json
+from pathlib import Path
+import zipfile
+
+from tools.base04a_corridor_scan import SCOPE, BASE_HUBS, GROUPS, DESTINATION_PROXIES
+from tools.base04a_gtfs_pilot import WINDOWS
+from tools.data37_gtfs_candidates import public_route_type
+
+MANIFEST = SCOPE.with_name("base04a_corridors_full_2026_12.json")
+MAX_LEGS = 4
+MAX_WAIT = 180 * 60
+MAX_DURATION = 12 * 3600
+BEAM = 60
+ALTERNATIVES = 2
+HUBS = BASE_HUBS | {h for hubs, _ in GROUPS.values() for h in hubs}
+# Exact station parent identities observed in the retained source inventories.
+# Deliberately not inferred from label or proximity. Different terminals remain
+# distinct. Cross-feed rail interchange is still a hypothesis, never verified.
+FRENCH = {
+    "angers": "87484006", "basel": "85000109", "belfort": "87184002",
+    "bern": "85070003", "brussels_midi": "88140010", "colmar": "87182014",
+    "dijon": "87713040", "dol_de_bretagne": "87478073", "freiburg": "80143503",
+    "karlsruhe": "80142281", "kehl": "80142927", "lamballe": "87473108",
+    "lausanne": "85011205", "lille_europe": "87223263", "lille_flandres": "87286005",
+    "luxembourg": "82001000", "metz": "87192039", "mulhouse": "87182063",
+    "nancy": "87141002", "offenburg": "80143099", "paris_est": "87113001",
+    "paris_nord": "87271007", "rennes": "87471003", "saverne": "87212225",
+    "selestat": "87214056", "strasbourg": "87212027", "stuttgart": "80290346",
+}
+FLUO = {"angers":"5756", "basel":"166742", "belfort":"151804", "brussels_midi":"208792",
+    "colmar":"139982", "dijon":"151789", "freiburg":"155791", "karlsruhe":"9965",
+    "kehl":"178098", "lille_europe":"151870", "lille_flandres":"152060",
+    "luxembourg":"171902", "metz":"7334", "mulhouse":"61967", "nancy":"6374",
+    "offenburg":"202280", "paris_est":"179165", "rennes":"151853", "saverne":"28337",
+    "selestat":"8637", "strasbourg":"144528", "stuttgart":"151904"}
+GERMAN = {"amsterdam":"46x0", "basel":"5mh4", "bern":"8kda", "brussels_midi":"cgsg",
+    "cologne":"bw2x", "freiburg":"6vyg", "interlaken_ost":"tdr", "karlsruhe":"9xle",
+    "kehl":"1clt", "liege":"dp8z", "luxembourg":"2yn9", "metz":"611z",
+    "mulhouse":"5h2q", "offenburg":"eor9", "paris_est":"e0de", "paris_nord":"9iau",
+    "rotterdam":"5110", "saarbrucken":"7jkt", "spiez":"dyj6", "strasbourg":"83sy",
+    "stuttgart":"7zm5", "zurich":"ba8b"}
+SWISS = {"amsterdam":"8400058", "angers":"8748400", "basel":"ch:1:sloid:10",
+    "belfort":"8718400", "bern":"ch:1:sloid:7000", "brussels_midi":"8814001",
+    "colmar":"8718201", "dijon":"8771304", "freiburg":"8014350",
+    "grindelwald":"ch:1:sloid:7380", "interlaken_ost":"ch:1:sloid:7492",
+    "karlsruhe":"8014228", "lausanne":"ch:1:sloid:1120", "lauterbrunnen":"ch:1:sloid:7384",
+    "lille_europe":"8722326", "lille_flandres":"8728600", "metz":"8719203",
+    "mulhouse":"8718206", "nancy":"8714100", "offenburg":"8014309", "paris_est":"8711300",
+    "rennes":"8747100", "saverne":"8721222", "selestat":"8721405", "spiez":"ch:1:sloid:7483",
+    "strasbourg":"8721202", "stuttgart":"8029034", "zurich":"ch:1:sloid:3000"}
+BELGIAN = {"arlon":"8866001", "brussels_midi":"8814001", "liege":"8841004", "namur":"8863008"}
+
+
+def rail(kind):
+    return kind == "2" or (kind.isdigit() and 100 <= int(kind) <= 117)
+
+
+def parent_identity(feed, ident, stop):
+    parent = stop.get("parent_station") or ""
+    if feed == "sncf":
+        expected = "StopArea:OCE" + FRENCH[ident] if ident in FRENCH else None
+    elif feed == "fluo_integrated":
+        expected = "ST:" + FLUO[ident] if ident in FLUO else None
+    elif feed.startswith("germany_"):
+        expected = GERMAN.get(ident)
+    elif feed == "swiss":
+        expected = "Parent" + SWISS[ident] if ident in SWISS else None
+    elif feed == "sncb":
+        expected = "gs:nmbssncb:S" + BELGIAN[ident] if ident in BELGIAN else None
+    elif feed == "lu":
+        return ident == "luxembourg" and stop["stop_id"] == "000200405060"
+    else:
+        expected = None
+    return expected is not None and expected == parent
+
+
+def rule_floor(rules, default):
+    minimum = default
+    for r in rules:
+        # Specific rules cannot safely be assumed applicable or irrelevant.
+        if r.get("transfer_type") not in ("0", "2") or any(
+            r.get(k) for k in ("from_route_id", "to_route_id", "from_trip_id", "to_trip_id")
+        ):
+            return None
+        try:
+            value = int(r.get("min_transfer_time") or 0)
+        except (ValueError, TypeError):
+            return None
+        if value < 0 or (r["transfer_type"] == "2" and not r.get("min_transfer_time")):
+            return None
+        minimum = max(minimum, value)
+    return minimum
+
+
+def connection(left, right, stops, rules):
+    hub = left["destination_id"]
+    if hub != right["origin_id"] or hub not in HUBS:
+        return None
+    f, g = left["feed"], right["feed"]
+    a, b = left["destination_stop_id"], right["origin_stop_id"]
+    sa, sb = stops[f][a], stops[g][b]
+    pa, pb = sa.get("parent_station"), sb.get("parent_station")
+    wait = right["departure_seconds"] - left["arrival_seconds"]
+    if not 1200 <= wait <= MAX_WAIT:
+        return None
+    explicit = []
+    if f == g:
+        for x,y in {(a,b),(a,pb),(pa,b),(pa,pb)}:
+            if x and y:
+                explicit.extend(rules[f].get((x,y), ()))
+        floor = rule_floor(explicit,1200)
+        if floor is None:
+            return None
+        if a == b:
+            kind = "same_stop_hypothesis"
+        elif explicit:
+            kind = "published_directed_transfer_hypothesis"
+        elif rail(left["route_type"]) and rail(right["route_type"]) and pa and pa == pb and (
+            parent_identity(f,hub,sa) and parent_identity(g,hub,sb)
+        ):
+            floor = max(floor,1800)
+            kind = "same_station_rail_hypothesis"
+        else:
+            return None
+    else:
+        if not (rail(left["route_type"]) and rail(right["route_type"])
+                and parent_identity(f,hub,sa) and parent_identity(g,hub,sb)):
+            return None
+        # No published rule spans these two feeds. Reject any explicit
+        # restriction on each actual stop/parent interchange locally.
+        local = []
+        for feed, sid, parent in ((f,a,pa),(g,b,pb)):
+            for x,y in {(sid,sid),(sid,parent),(parent,sid),(parent,parent)}:
+                if x and y:
+                    local.extend(rules[feed].get((x,y),()))
+        floor = rule_floor(local,1800)
+        if floor is None:
+            return None
+        kind = "cross_feed_rail_station_hypothesis"
+    if wait < floor:
+        return None
+    return {"hub":hub,"from_feed":f,"to_feed":g,"from_stop_id":a,"to_stop_id":b,
+            "wait_seconds":wait,"minimum_seconds":floor,"status":kind}
+
+
+def load_reports(directory, manifest):
+    reports = {}
+    for item in manifest["sources"]:
+        feed = item["feed"]
+        path = directory / f"{feed}.zip"
+        if hashlib.sha256(path.read_bytes()).hexdigest() != item["zip_sha256"]:
+            raise ValueError("Original artifact hash mismatch")
+        with zipfile.ZipFile(path) as z:
+            if len(z.namelist()) != 1:
+                raise ValueError("Unexpected ZIP entries")
+            report = json.loads(z.read(z.namelist()[0]))
+        if (report["feed"] != feed or report["sha256"] != item["archive_sha256"]
+            or report["promotion_count"] != 0 or report["valid_for_2027"] is not False
+            or [d["service_date"] for d in report["days"]] != manifest["service_dates"]):
+            raise ValueError("Artifact identity mismatch")
+        reports[feed] = report
+    return reports
+
+
+def compose_day(reports, scope, day):
+    stops, rules, outgoing = {}, {}, defaultdict(list)
+    offsets = set()
+    for f, report in reports.items():
+        sample = next(d for d in report["days"] if d["service_date"] == day)
+        if not sample["calendar"]["date_covered"] or not sample["calendar"]["active_services"]:
+            continue
+        if sample["segments"]:
+            offsets.add(sample["utc_offset_seconds"])
+        stops[f] = {r["stop_id"]:r for r in sample["source_rows"]["stops"]}
+        rules[f] = defaultdict(list)
+        for r in sample["source_rows"]["transfers"]:
+            rules[f][r.get("from_stop_id"),r.get("to_stop_id")].append(r)
+        inv = {r["stop_id"]:r["identity"] for r in report["endpoint_inventory"]}
+        for s in sample["segments"]:
+            a,b = s["base_id"],s["destination_id"]
+            l = dict(s["legs"][0],feed=f,origin_id=a,destination_id=b)
+            if (a == b or inv[l["origin_stop_id"]] != a or inv[l["destination_stop_id"]] != b
+                or l["origin_stop_id"] not in stops[f] or l["destination_stop_id"] not in stops[f]
+                or not public_route_type(l["route_type"])
+                or not 0 <= l["departure_seconds"] < l["arrival_seconds"] < 172800):
+                raise ValueError("Invalid segment endpoint or clock")
+            outgoing[a].append(l)
+    if offsets != {3600}:
+        raise ValueError("Unexpected or incompatible UTC offsets")
+    index = {}
+    for a, legs in outgoing.items():
+        legs.sort(key=lambda l:(l["departure_seconds"],l["arrival_seconds"],l["feed"],l["trip_id"]))
+        index[a] = ([l["departure_seconds"] for l in legs],legs)
+    bases, destinations = set(scope["base_ids"]),set(scope["destination_ids"])
+    proxy = lambda i: DESTINATION_PROXIES.get(i,i)
+    best, attempted = {}, set()
+    for role in WINDOWS:
+        attempted |= {(b,d,role) for b in bases for d in destinations}
+    counters = Counter()
+
+    @lru_cache(maxsize=30000)
+    def next_options(feed, trip, sid, hub, arrival, mode):
+        if hub not in index or hub not in HUBS:
+            return ()
+        clock, legs = index[hub]
+        left = {"feed":feed,"trip_id":trip,"destination_stop_id":sid,
+                "destination_id":hub,"arrival_seconds":arrival,"route_type":mode}
+        groups = defaultdict(list)
+        for r in legs[bisect_left(clock,arrival+1200):bisect_right(clock,arrival+MAX_WAIT)]:
+            if (r["feed"],r["trip_id"]) == (feed,trip):
+                continue
+            c = connection(left,r,stops,rules)
+            if c is not None:
+                groups[r["destination_id"],r["feed"],r["destination_stop_id"]].append((r,c))
+        return tuple(x for v in groups.values() for x in sorted(v,key=lambda x:
+            (x[0]["arrival_seconds"],x[0]["departure_seconds"]))[:ALTERNATIVES])
+
+    def offer(role, legs, conns):
+        first,last = legs[0],legs[-1]
+        b,d = ((first["origin_id"],proxy(last["destination_id"])) if role=="outbound"
+               else (last["destination_id"],proxy(first["origin_id"])))
+        key = b,d,role
+        if key not in attempted:
+            return
+        duration = last["arrival_seconds"]-first["departure_seconds"]
+        terminal = last["destination_id"] if role=="outbound" else first["origin_id"]
+        item = {"base_id":b,"destination_id":d,"direction":role,"service_date":day,
+                "duration_seconds":duration,"legs":legs,"connections":conns,
+                "terminal_identity":terminal,"last_mile_unresolved":d in ("oeschinen","rhine_falls"),
+                "status":"candidate_only","valid_for_2027":False,"return_verified":False,
+                "promoted":False}
+        score = (duration,len(legs),first["departure_seconds"])
+        if key not in best or score < best[key][0]:
+            best[key] = (score,item)
+
+    for role, window in WINDOWS.items():
+        starts = bases if role=="outbound" else {i for i in index if proxy(i) in destinations}
+        for origin in sorted(starts):
+            for first in outgoing.get(origin,()):
+                if not window[0]<=first["departure_seconds"]<window[1]:
+                    continue
+                states = [([first],[],frozenset((origin,first["destination_id"])))]
+                for depth in range(MAX_LEGS):
+                    expanded = {}
+                    for legs,conns,visited in states:
+                        last = legs[-1]
+                        if last["arrival_seconds"]-first["departure_seconds"]>MAX_DURATION:
+                            continue
+                        offer(role,legs,conns)
+                        if depth==MAX_LEGS-1 or last["destination_id"] in bases:
+                            continue
+                        for nxt,conn in next_options(last["feed"],last["trip_id"],last["destination_stop_id"],
+                                last["destination_id"],last["arrival_seconds"],last["route_type"]):
+                            counters["expansions"] += 1
+                            if (nxt["destination_id"] in visited or
+                                nxt["arrival_seconds"]-first["departure_seconds"]>MAX_DURATION or
+                                any((l["feed"],l["trip_id"])==(nxt["feed"],nxt["trip_id"]) for l in legs)):
+                                continue
+                            if role=="inbound" and nxt["destination_id"] not in HUBS|bases:
+                                continue
+                            key=(nxt["feed"],nxt["destination_stop_id"],nxt["trip_id"])
+                            state=([*legs,nxt],[*conns,conn],visited|{nxt["destination_id"]})
+                            old=expanded.get(key)
+                            if old is None or nxt["arrival_seconds"]<old[0][-1]["arrival_seconds"]:
+                                expanded[key]=state
+                    states=sorted(expanded.values(),key=lambda x:(x[0][-1]["arrival_seconds"],
+                        x[0][-1]["destination_id"],x[0][-1]["feed"],x[0][-1]["trip_id"]))[:BEAM]
+                    if len(expanded)>BEAM:
+                        counters["beam_pruned"] += len(expanded)-BEAM
+                    if not states:
+                        break
+    return {"service_date":day,"candidates":[best[k][1] for k in sorted(best)],
+            "unresolved":[{"base_id":b,"destination_id":d,"direction":r,
+                "status":"no_candidate_in_bounded_search"} for b,d,r in sorted(attempted-best.keys())],
+            "diagnostics":dict(counters)}
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--inputs",type=Path,required=True)
+    p.add_argument("--output",type=Path,required=True)
+    args=p.parse_args()
+    manifest=json.loads(MANIFEST.read_text(encoding="utf-8"))
+    scope=json.loads(SCOPE.read_text(encoding="utf-8"))
+    reports=load_reports(args.inputs,manifest)
+    samples=[compose_day(reports,scope,day) for day in manifest["service_dates"]]
+    result={"schema_version":1,"source_run_id":manifest["run_id"],"days":samples,
+        "max_legs":MAX_LEGS,"max_duration_seconds":MAX_DURATION,"beam":BEAM,
+        "promotion_count":0,"valid_for_2027":False,"return_verified":False,
+        "limitations":["Bounded candidate search, not exhaustive or optimal.",
+            "Station identity and transfer hypotheses not commercial/operational verification.",
+            "Oeschinen and Rhine Falls terminal proxies require last-mile evidence.",
+            "No candidate is not evidence of absence. No independent corroboration."]}
+    args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    union={(c["base_id"],c["destination_id"],c["direction"]) for d in samples for c in d["candidates"]}
+    print("BASE04A_COMPOSE",json.dumps({"unique_relations":len(union),
+        "days":[{"date":d["service_date"],"count":len(d["candidates"]),
+                  "diagnostics":d["diagnostics"]} for d in samples]}),flush=True)
+
+
+if __name__=="__main__":
+    main()
