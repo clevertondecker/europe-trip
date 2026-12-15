@@ -10,9 +10,8 @@ from datetime import time
 import hashlib
 import json
 from pathlib import Path
-import subprocess
-
-from tools.base04a_gtfs_pilot import SCOPE, WINDOWS
+SCOPE=Path(__file__).resolve().parents[1]/"docs/audits/base04a_scope_2026_12.json"
+WINDOWS={"outbound":(21600,43200),"inbound":(54000,79200)}
 
 DAYS={"2026-12-19","2026-12-20","2026-12-22"}
 BASELINE="9f925cf169d14da0d9c8f760c02ce244fbfb5141"
