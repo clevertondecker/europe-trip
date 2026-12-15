@@ -126,6 +126,26 @@ def selestat_coach_hypothesis(left,right,sa,sb):
         and all(s.get("stop_lat") == "48.259824" and s.get("stop_lon") == "7.443157" for s in (sa,sb)))
 
 
+def colmar_813_hypothesis(left,right,sa,sb):
+    """Documented station complex, no inferred GTFS transfer rule."""
+    if left["feed"] != right["feed"] or left["feed"] != "fluo_integrated":
+        return False
+    if left["destination_id"] != "colmar" or right["origin_id"] != "colmar":
+        return False
+    if sa.get("parent_station") != "ST:139982" or sb.get("parent_station") != "ST:139982":
+        return False
+    rail_ids={"SNCF:OCETrainTER87182014","SNCF:OCETGVINOUI87182014","SNCF:OCEOUIGO87182014"}
+    bus_ids={"CG68:130":"4791377","CG68:8036":"4792300"}
+    a,b=left["destination_stop_id"],right["origin_stop_id"]
+    def bus(l):
+        return l.get("route_short_name")=="813" and l["route_type"] in ("3","204")
+    return ((a in rail_ids and effective_rail(left) and b in bus_ids
+             and sb.get("stop_code")==bus_ids[b] and bus(right)
+             and right["destination_id"]=="kaysersberg")
+            or (a in bus_ids and sa.get("stop_code")==bus_ids[a] and bus(left)
+                and left.get("origin_id")=="kaysersberg" and b in rail_ids and effective_rail(right)))
+
+
 def connection(left, right, stops, rules):
     hub = left["destination_id"]
     if hub != right["origin_id"] or hub not in HUBS:
@@ -149,7 +169,7 @@ def connection(left, right, stops, rules):
             kind = "same_stop_hypothesis"
         elif explicit:
             kind = "published_directed_transfer_hypothesis"
-        elif selestat_coach_hypothesis(left,right,sa,sb):
+        elif selestat_coach_hypothesis(left,right,sa,sb) or colmar_813_hypothesis(left,right,sa,sb):
             floor = max(floor,1800)
             kind = "documented_physical_interchange_hypothesis"
         elif effective_rail(left) and effective_rail(right) and pa and pa == pb and (
@@ -283,13 +303,13 @@ def compose_day(reports, scope, day):
     counters = Counter()
 
     @lru_cache(maxsize=30000)
-    def next_options(feed, trip, sid, hub, arrival, mode, origin_sid):
+    def next_options(feed, trip, sid, hub, arrival, mode, origin_sid, origin_id, route_short_name):
         if hub not in index or hub not in HUBS:
             return ()
         clock, legs = index[hub]
         left = {"feed":feed,"trip_id":trip,"destination_stop_id":sid,
                 "destination_id":hub,"arrival_seconds":arrival,"route_type":mode,
-                "origin_stop_id":origin_sid}
+                "origin_stop_id":origin_sid,"origin_id":origin_id,"route_short_name":route_short_name}
         groups = defaultdict(list)
         for r in legs[bisect_left(clock,arrival+1200):bisect_right(clock,arrival+MAX_WAIT)]:
             if (r["feed"],r["trip_id"]) == (feed,trip):
@@ -339,7 +359,7 @@ def compose_day(reports, scope, day):
                         if depth==MAX_LEGS-1 or last["destination_id"] in bases:
                             continue
                         for nxt,conn in next_options(last["feed"],last["trip_id"],last["destination_stop_id"],
-                                last["destination_id"],last["arrival_seconds"],last["route_type"],last["origin_stop_id"]):
+                                last["destination_id"],last["arrival_seconds"],last["route_type"],last["origin_stop_id"],last["origin_id"],last.get("route_short_name")):
                             counters["expansions"] += 1
                             if (nxt["destination_id"] in visited or
                                 nxt["arrival_seconds"]-first["departure_seconds"]>MAX_DURATION or
