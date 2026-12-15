@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m tools.base04a_corridor_scan --feed ${{ matrix.feed }} --phase pilot --output base04a-corridors-${{ matrix.feed }}.json
+      - run: python -m tools.base04a_corridor_scan --feed ${{ matrix.feed }} --phase all --output base04a-corridors-${{ matrix.feed }}.json
       - uses: actions/upload-artifact@v4
         with:
           name: base04a-corridors-${{ matrix.feed }}
