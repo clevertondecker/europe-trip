@@ -266,7 +266,7 @@ def merge_villages(report, path, metadata):
             original["source_rows"][key]=unique(original["source_rows"].get(key,[])+rows)
 
 
-def compose_day(reports, scope, day):
+def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS):
     stops, rules, outgoing = {}, {}, defaultdict(list)
     offsets = set()
     for f, report in reports.items():
@@ -298,6 +298,22 @@ def compose_day(reports, scope, day):
     bases, destinations = set(scope["base_ids"]),set(scope["destination_ids"])
     proxy = lambda i: DESTINATION_PROXIES.get(i,i)
     best, attempted = {}, set()
+    if focus is not None:
+        destinations &= {focus}
+    if not destinations or not 1<=max_legs<=5:
+        raise ValueError("Invalid focused search")
+    # Reachability ignores clocks and transfer validity: pruning only.
+    reverse=defaultdict(set)
+    for origin, legs in outgoing.items():
+        for leg in legs:
+            reverse[leg["destination_id"]].add(origin)
+    def distances(targets):
+        seen={t:0 for t in targets}
+        frontier=set(targets)
+        for depth in range(1,max_legs+1):
+            frontier={p for h in frontier for p in reverse[h]}-seen.keys()
+            seen.update({p:depth for p in frontier})
+        return seen
     for role in WINDOWS:
         attempted |= {(b,d,role) for b in bases for d in destinations}
     counters = Counter()
@@ -340,8 +356,11 @@ def compose_day(reports, scope, day):
 
     for role, window in WINDOWS.items():
         starts = bases if role=="outbound" else {i for i in index if proxy(i) in destinations}
+        reach=distances({i for i in reverse if proxy(i) in destinations} if role=="outbound" else bases) if focus else None
         for origin in sorted(starts):
             for first in outgoing.get(origin,()):
+                if reach is not None and reach.get(first["destination_id"],max_legs+1)>max_legs-1:
+                    continue
                 if not window[0]<=first["departure_seconds"]<window[1]:
                     continue
                 initial = extend_hub_path((),first)
@@ -349,18 +368,20 @@ def compose_day(reports, scope, day):
                     counters["interior_loop_rejected"] += 1
                     continue
                 states = [([first],[],initial)]
-                for depth in range(MAX_LEGS):
+                for depth in range(max_legs):
                     expanded = {}
                     for legs,conns,visited in states:
                         last = legs[-1]
                         if last["arrival_seconds"]-first["departure_seconds"]>MAX_DURATION:
                             continue
                         offer(role,legs,conns)
-                        if depth==MAX_LEGS-1 or last["destination_id"] in bases:
+                        if depth==max_legs-1 or last["destination_id"] in bases:
                             continue
                         for nxt,conn in next_options(last["feed"],last["trip_id"],last["destination_stop_id"],
                                 last["destination_id"],last["arrival_seconds"],last["route_type"],last["origin_stop_id"],last["origin_id"],last.get("route_short_name")):
                             counters["expansions"] += 1
+                            if reach is not None and reach.get(nxt["destination_id"],max_legs+1)>max_legs-depth-2:
+                                continue
                             if (nxt["destination_id"] in visited or
                                 nxt["arrival_seconds"]-first["departure_seconds"]>MAX_DURATION or
                                 any((l["feed"],l["trip_id"])==(nxt["feed"],nxt["trip_id"]) for l in legs)):
@@ -393,6 +414,7 @@ def main():
     p.add_argument("--inputs",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--villages",type=Path)
+    p.add_argument("--focus-ledger",type=Path)
     args=p.parse_args()
     manifest=json.loads(MANIFEST.read_text(encoding="utf-8"))
     scope=json.loads(SCOPE.read_text(encoding="utf-8"))
@@ -400,9 +422,27 @@ def main():
     if args.villages:
         supplemental=json.loads(SCOPE.with_name("base04a_supplemental_2026_12.json").read_text(encoding="utf-8"))
         merge_villages(reports["fluo_integrated"],args.villages,supplemental["villages"])
-    samples=[compose_day(reports,scope,day) for day in manifest["service_dates"]]
+    if args.focus_ledger:
+        with zipfile.ZipFile(args.focus_ledger) as z:
+            ledger=json.loads(z.read("base04a-ledger.json"))
+        focus=sorted({r["destination_id"] for r in ledger["rows"]
+                      if r["status"]=="no_evidence_in_bounded_search"})
+        expected={(b,d,r) for b in scope["base_ids"] for d in scope["destination_ids"] for r in WINDOWS}
+        samples=[]
+        for day in manifest["service_dates"]:
+            parts=[compose_day(reports,scope,day,focus=d,max_legs=5) for d in focus]
+            candidates=[c for part in parts for c in part["candidates"]]
+            found={(c["base_id"],c["destination_id"],c["direction"]) for c in candidates}
+            samples.append({"service_date":day,"candidates":candidates,
+                "unresolved":[{"base_id":b,"destination_id":d,"direction":r,
+                "status":"no_candidate_in_bounded_search" if d in focus else "not_targeted_in_supplement"}
+                for b,d,r in sorted(expected-found)],
+                "diagnostics":{"focused_destinations":len(focus),"max_legs":5}})
+    else:
+        focus=[]
+        samples=[compose_day(reports,scope,day) for day in manifest["service_dates"]]
     result={"schema_version":1,"source_run_id":manifest["run_id"],"days":samples,
-        "max_legs":MAX_LEGS,"max_duration_seconds":MAX_DURATION,"beam":BEAM,
+        "max_legs":5 if focus else MAX_LEGS,"focused_destinations":focus,"max_duration_seconds":MAX_DURATION,"beam":BEAM,
         "villages_included":bool(args.villages),
         "promotion_count":0,"valid_for_2027":False,"return_verified":False,
         "limitations":["Bounded candidate search, not exhaustive or optimal.",
