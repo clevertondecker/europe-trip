@@ -316,6 +316,62 @@ def transfer_reference_coverage(data=None):
             "complete_transfer_quote_count":0,"net_savings_eur":None,"official_plan_supported":False}
 
 
+def housing_lead_manifest(data=None):
+    """Audit selected documentary leads, not a new housing catalogue."""
+    from urllib.parse import urlsplit
+    if data is None:
+        data=json.loads((TRIAGE.parent/"base04c_housing_leads_manifest_2026_12.json").read_text(encoding="utf-8"))
+    require(data["schema_version"]==1 and data["research_only"] is True,"Invalid lead manifest")
+    docs={}
+    keys=set()
+    urls=set()
+    counts=Counter()
+    allowed={"BASE04C_HOUSING_CONTRACT_ROUND5.md","BASE04C_HOUSING_RECHECK_ROUND9.md",
+             "BASE04C_DECISION_MATRIX_ROUND10.md"}
+    for row in data["rows"]:
+        name=row["document"]
+        require(name in allowed,"Unknown lead provenance")
+        if name not in docs:
+            raw=(TRIAGE.parent/name).read_bytes()
+            docs[name]=(hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest(),
+                        raw.decode("utf-8").splitlines())
+        digest,lines=docs[name]
+        line_number=row["evidence_line"]
+        require(type(line_number) is int and 1<=line_number<=len(lines)
+                and digest==row["document_blob_sha"],"Lead source changed")
+        line=lines[line_number-1]
+        b=row["base_id"]
+        key=(b,row["identity"])
+        require(b in CANDIDATES and CANDIDATES[b].casefold() in line.casefold()
+                and key not in keys and row["source_url"] not in urls
+                and urlsplit(row["source_url"]).scheme=="https"
+                and "("+row["source_url"]+")" in line,"Duplicate or mismatched lead identity")
+        require(row["eligible"] is False and row["target_window_verified"] is False
+                and row["alias_status"] in {"probable_alias","historical_identity","unresolved"}
+                and bool(row["pending"]),"Unqualified lead promoted")
+        unit,value=row["unit"],row["amount"]
+        require(unit in {"no_price","residential_month","night_from","week","week_range"}
+                and (value is None)==(unit=="no_price")
+                and row["currency"]==(None if value is None else "EUR"),"Invalid lead unit")
+        if value is not None:
+            values=value if isinstance(value,list) else [value]
+            require((unit=="week_range")==isinstance(value,list)
+                    and (not isinstance(value,list) or len(value)==2 and value[0]<=value[1]),
+                    "Invalid lead range")
+            for v in values:
+                require(type(v) in (int,float) and v>0 and Decimal(str(v)).is_finite()
+                        and (str(v) in line or str(v).replace(".",",") in line),
+                        "Price not supported by source line")
+            token={"residential_month":"/mês","night_from":"/noite","week":"/semana","week_range":"/semana"}[unit]
+            require(token in line,"Lead price unit differs from source")
+        keys.add(key);urls.add(row["source_url"]);counts[b]+=1
+    require(set(counts)==set(CANDIDATES),"Missing candidate lead coverage")
+    return {"selected_leads_by_base":dict(counts),"selected_lead_count":len(keys),
+            "eligible_count":0,"physical_independence_certified":False,
+            "classification_basis":"manual; selected leads pinned to source lines",
+            "source_documents":{name:digest for name,(digest,_) in docs.items()}}
+
+
 def public_component_comparison(nights, expanded, sources, rows, evidence):
     """Existing REC08/FIN08 producers, identical public hypothetical visits.
 
@@ -439,6 +495,7 @@ def produce_inventory():
             "reference_fx":{"EUR_BRL":REFERENCE_EUR_BRL,"CHF_BRL":REFERENCE_CHF_BRL},
             "candidates":by_base,"windows":summaries,"research_reference_coverage":research_reference_coverage(),
             "transfer_reference_coverage":transfer_reference_coverage(),
+            "housing_lead_manifest":housing_lead_manifest(),
             "official_admission_count":0,
             "complete_candidate_quotes":0,"valid_for_2027":False,
             "limits":["Not a budget or savings estimate. No private data used.",
