@@ -53,6 +53,27 @@ class Base04CFinanceInventoryTest(unittest.TestCase):
             self.assertEqual(r["candidates"][b]["complete_transfer_quote_count"],0)
             self.assertFalse(r["candidates"][b]["walking_access_verified"])
 
+    def test_transfer_reference_scope_and_reject_promoted_cost(self):
+        from tools.base04c_finance_inventory import transfer_reference_coverage, TRIAGE
+        data=json.loads((TRIAGE.parent/"base04c_transfer_round7_2026_12.json").read_text(encoding="utf-8"))
+        result=transfer_reference_coverage(data)
+        self.assertEqual(result["route_reference_count"],7)
+        self.assertEqual(result["dated_price_reference_count"],5)
+        self.assertEqual(result["shuttle_recheck_count"],1)
+        self.assertEqual(result["taxi_reference_count"],2)
+        self.assertEqual(result["baggage_policy_reference_count"],3)
+        self.assertEqual(result["complete_transfer_quote_count"],0)
+        self.assertIsNone(result["net_savings_eur"])
+        for field,value in (("full_transfer_cost",0),("connection_margin_verified",True)):
+            bad=deepcopy(data)
+            bad["base_access"][0][field]=value
+            with self.assertRaises(ValueError):
+                transfer_reference_coverage(bad)
+        bad=deepcopy(data)
+        bad["price_references"].append(deepcopy(bad["price_references"][0]))
+        with self.assertRaises(ValueError):
+            transfer_reference_coverage(bad)
+
     def test_canonical_finance_no_promotion(self):
         result=produce_inventory()
         self.assertEqual(len(result["windows"]),5)
