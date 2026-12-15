@@ -13,6 +13,16 @@ from tests.test_fin08_reserve_replay import fixture
 
 
 class Fin15BHousingMethodTests(unittest.TestCase):
+    def test_observed_eur_display_matches_audit_without_rounding_source(self):
+        from housing_finance_ui import observed_eur_display
+        for value, expected in ((D("2695.085"), "2695.09"), (D("100.005"), "100.01"),
+                                (D("100.004"), "100.00"), (D("3858"), "3858.00")):
+            with self.subTest(value=value):
+                self.assertEqual(observed_eur_display(value), expected)
+        original = D("2695.085")
+        self.assertEqual(observed_eur_display(original), "2695.09")
+        self.assertEqual(original * D("6.30"), D("16979.03550"))
+
     def test_italian_published_totals_are_exact_context_not_adoptable(self):
         from italy_housing_model import dated_stay_references,validate_italy_housing,stay_reference
         from italy_financial_projection import lodging_candidates
