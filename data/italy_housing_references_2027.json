@@ -1935,7 +1935,7 @@
         "limpeza diária",
         "localização caminhável no centro histórico"
       ],
-      "notes": "Tabela 2027/2028, quarto duplo. Preço inferior condicionado a desconto direto e confirmação. Operador anuncia IVA e taxa turística incluídos; não adicionar novamente. Reconferência em 15/12: categoria matrimonial com banheiro interno, climatização, limpeza diária e café em terraço/veranda. Adequação editorial ao padrão balanced para uma noite; vista, ruído, disponibilidade, cancelamento e total contratual ainda pendentes. Não é reserva ou escolha do usuário.",
+      "notes": "Tabela 2027/2028, quarto duplo. Preço inferior condicionado a desconto direto e confirmação. Operador anuncia IVA e taxa turística incluídos; não adicionar novamente. Reconferência em 15/12: categoria matrimonial com banheiro interno, climatização, limpeza diária e café em terraço/veranda. Características compatíveis com conforto em pernoite, porém tarifa em intervalo não permite qualificação formal no seletor; vista, ruído, disponibilidade, cancelamento e total contratual ainda pendentes. Não é reserva ou escolha do usuário.",
       "extra_sources": [
         "https://bebmedea.com/camera-matrimoniale",
         "https://bebmedea.com/camere"
@@ -1962,12 +1962,6 @@
             "cleaning_eur": null,
             "service_eur": null,
             "other_eur": null
-          },
-          "honeymoon_fit": {
-            "variants": [
-              "balanced"
-            ],
-            "reason": "Categoria matrimonial privativa com banheiro, ar-condicionado, limpeza diária, café em terraço/veranda e acesso a pé ao centro histórico; adequado como referência de conforto para pernoite, não cotação. Vista e ruído não comprovados."
           },
           "planning_range": {
             "economy_eur": 95,
