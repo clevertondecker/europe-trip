@@ -71,6 +71,12 @@ def run(repo,out,phase):
                             title=page.get_by_text("Totais publicados para estas datas · casal",exact=True) if phase=="after" else page.get_by_text("Referências disponíveis · 8 noite(s)",exact=True)
                             expect(title).to_be_visible()
                             title.scroll_into_view_if_needed()
+                            # Collapsed expanders may retain a hidden dataframe. Wait for
+                            # the first visible grid in this section to paint, not just the title.
+                            canvases=page.locator('[data-testid="stDataFrame"]:visible canvas')
+                            expect(canvases.first).to_be_visible()
+                            page.wait_for_function("""() => Array.from(document.querySelectorAll('[data-testid="stDataFrame"] canvas')).some(c => { const r=c.getBoundingClientRect(); return r.width>0 && r.height>0; })""")
+                            page.wait_for_timeout(750)
                         else:
                             title=page.get_by_text("Moradia nas candidatas · referências de pesquisa",exact=True) if phase=="after" else page.get_by_text("Bate-voltas e Paris",exact=True)
                             expect(title).to_be_visible()

@@ -156,9 +156,9 @@ def render_housing_catalog(rows, research, names, scope, window, eur_fx, chf_fx)
                    "e condições de trabalho remoto pendentes. Amostra limitada, não faixa recomendada "
                    "nem valor adotável. Não somar ao orçamento acima.")
         st.dataframe([{"Cidade": names[r["base_id"]], "Imóveis": r["count"],
-                       "Menor (EUR)": str(r["eur"]["min"]),
-                       "Mediana (EUR)": str(r["eur"]["median"]),
-                       "Maior (EUR)": str(r["eur"]["max"]),
+                       "Menor (EUR)": f'{r["eur"]["min"]:.2f}',
+                       "Mediana (EUR)": f'{r["eur"]["median"]:.2f}',
+                       "Maior (EUR)": f'{r["eur"]["max"]:.2f}',
                        "Menor (R$)": money_brl(r["brl"]["min"]),
                        "Mediana (R$)": money_brl(r["brl"]["median"]),
                        "Maior (R$)": money_brl(r["brl"]["max"]),
