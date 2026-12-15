@@ -355,6 +355,58 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
     return group_property_observations(rows)
 
 
+def dated_stay_context(scope, window, rows, *, eur_fx):
+    """Descriptive prices for the exact stay; never consumed by the ledger.
+
+    Only explicitly curated Booking property identities, same currency and
+    window. Keep price+published fees paired; no inferred missing charges.
+    Duplicate observations of one identity are counted once; conflicting
+    observations are omitted rather than choosing the cheapest.
+    """
+    from collections import defaultdict
+    from statistics import median
+    from money_units import amount
+    fx = amount(eur_fx, strictly_positive=True)
+    grouped = defaultdict(dict)
+    conflicts = defaultdict(set)
+    scope = set(scope)
+    for row in rows:
+        if (row["kind"] != "preliminary_stay_total" or row["base_id"] not in scope
+                or row["currency"] != "EUR" or not _matches(row, window)
+                or window.get("travelers", 2) != 2 or not row.get("property_key")
+                or row["applicable"] or row["complete_expense"]):
+            continue
+        base, ident = row["base_id"], row["property_key"]
+        value = Decimal(str(row["amount"]))
+        components = tuple(sorted(row["components"].items()))
+        prior = grouped[base].get(ident)
+        if prior is not None and (prior["amount"], prior["components"]) != (value, components):
+            conflicts[base].add(ident)
+        grouped[base][ident] = {"amount": value, "components": components, "name": row["name"],
+                                "source_url": row["source_url"], "property_key": ident}
+    results = []
+    for base, items in sorted(grouped.items()):
+        samples = sorted((v for ident, v in items.items() if ident not in conflicts[base]),
+                         key=lambda r: (r["amount"], r["property_key"]))
+        if not samples:
+            continue
+        values = [r["amount"] for r in samples]
+        n = len(values)
+        central = median(values)
+        band = {"min": values[0], "median": central, "max": values[-1]}
+        sensitivity = (max(abs(median(values[:i]+values[i+1:])-central)/central
+                           for i in range(n)) if n >= 2 else None)
+        results.append({"base_id": base, "count": n, "conflicts_excluded": len(conflicts[base]),
+                        "window": [window["checkin"], window["checkout"]],
+                        "eur": band,
+                        "brl": {k:(v*fx).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
+                                for k,v in band.items()},
+                        "leave_one_out_max_fraction": sensitivity,
+                        "samples": samples, "adoptable": False,
+                        "coverage": "limited", "independently_verified": False})
+    return results
+
+
 def evidence_token(row,window,context):
     """A selection is invalidated by changed price, conditions, dates or identity."""
     return sha256(json.dumps([row,window,context],sort_keys=True,ensure_ascii=False).encode()).hexdigest()

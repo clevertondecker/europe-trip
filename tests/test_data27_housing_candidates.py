@@ -99,7 +99,8 @@ FIN15B_SERPAPI_IDS = {"mulhouse:airbnb-1394881597897993509",
 
 
 FIN15B_BOOKING_IDS = {"mulhouse:booking-11053089", "metz:booking-7724482", "selestat:booking-15250321",
-                      "colmar:booking-7307049", "strasbourg:booking-2977100"}
+                      "colmar:booking-7307049", "strasbourg:booking-2977100",
+                      "mulhouse:booking-13772345", "mulhouse:booking-15796163", "colmar:booking-10438761", "colmar:booking-3060386", "metz:booking-12931385", "metz:booking-12136227", "selestat:booking-14003515", "selestat:booking-8897313", "strasbourg:booking-11014895", "strasbourg:booking-11393889"}
 
 
 FIN15B_RESEARCH_IDS = {"benfeld:airbnb-1168756831103256778", "barr:airbnb-31109467",
@@ -158,7 +159,17 @@ class HousingCandidateTests(unittest.TestCase):
                     "metz:booking-7724482": "2304.96",
                     "selestat:booking-15250321": "2472.95",
                     "colmar:booking-7307049": "3795.36",
-                    "strasbourg:booking-2977100": "3723.25"}
+                    "strasbourg:booking-2977100": "3723.25",
+                    "mulhouse:booking-13772345": "2532.81",
+                    "mulhouse:booking-15796163": "2734.69",
+                    "colmar:booking-10438761": "3858.00",
+                    "colmar:booking-3060386": "3877.20",
+                    "metz:booking-12931385": "3251.64",
+                    "metz:booking-12136227": "3567.33",
+                    "selestat:booking-14003515": "2741.13",
+                    "selestat:booking-8897313": "3999.29",
+                    "strasbourg:booking-11014895": "3759.59",
+                    "strasbourg:booking-11393889": "3831.81"}
         for row in records:
             self.assertEqual(len(row["planning_observations"]), 5)
             self.assertIsNone(row["quote_total"])
@@ -173,8 +184,8 @@ class HousingCandidateTests(unittest.TestCase):
         window = {"checkin": "2027-09-23", "checkout": "2027-11-11", "nights": 49, "travelers": 2}
         rows = [r for r in housing_finance_options(window, research, evidence, load_rec06())
                 if r["kind"] == "preliminary_stay_total"]
-        self.assertEqual(len(rows), 25)
-        self.assertEqual(len({r["property_key"] for r in rows}), 5)
+        self.assertEqual(len(rows), 75)
+        self.assertEqual(len({r["property_key"] for r in rows}), 15)
         self.assertTrue(all(r["related_observations"] == 6 for r in rows))
         for row in rows:
             self.assertFalse(row["applicable"])
@@ -194,6 +205,34 @@ class HousingCandidateTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 validate_housing_observations(modified, research=research)
 
+    def test_fin15b_dated_range_exact_window_dedup_and_conflicts(self):
+        from decimal import Decimal
+        from housing_finance_model import housing_finance_options, dated_stay_context
+        from base_research_expanded_model import load_research
+        from rec06_base_research_model import load_rec06
+        research = load_research(include_candidates=True)
+        evidence = project_housing_evidence(research=research)
+        window = {"checkin":"2027-09-23","checkout":"2027-11-11","nights":49,"travelers":2}
+        rows = housing_finance_options(window,research,evidence,load_rec06())
+        scope = {"colmar","metz","mulhouse","selestat","strasbourg"}
+        bands = dated_stay_context(scope,window,rows,eur_fx=6.30)
+        self.assertEqual(len(bands),5)
+        self.assertTrue(all(b["count"]==3 and b["adoptable"] is False for b in bands))
+        mulhouse = next(b for b in bands if b["base_id"]=="mulhouse")
+        self.assertEqual(mulhouse["eur"], {"min":Decimal("1924.75"), "median":Decimal("2532.81"),
+                                          "max":Decimal("2734.69")})
+        self.assertEqual(mulhouse["brl"]["min"],Decimal("12125.93"))
+        a = next(r for r in rows if r["kind"]=="preliminary_stay_total" and
+                 r["property_key"]=="booking:11053089" and r["checkout"]==window["checkout"])
+        self.assertEqual(dated_stay_context(scope,window,rows+[deepcopy(a)],eur_fx=6.30),bands)
+        conflict = {**a,"amount":a["amount"]+1}
+        band = next(b for b in dated_stay_context(scope,window,rows+[conflict],eur_fx=6.30)
+                    if b["base_id"]=="mulhouse")
+        self.assertEqual(band["count"],2)
+        self.assertEqual(band["conflicts_excluded"],1)
+        self.assertEqual(dated_stay_context(scope,{**window,"checkout":"2027-11-10"},rows,eur_fx=6.30),[])
+        self.assertEqual(dated_stay_context(scope,{**window,"travelers":1},rows,eur_fx=6.30),[])
+
     def test_fin15b_booking_total_ui_read_only(self):
         from streamlit.testing.v1 import AppTest
         from unittest.mock import patch
@@ -206,7 +245,7 @@ class HousingCandidateTests(unittest.TestCase):
         window = {"checkin": "2027-09-23", "checkout": "2027-11-11", "nights": 49, "travelers": 2}
         rows = housing_finance_options(window, research, evidence, load_rec06())
         row = next(r for r in rows if r["kind"] == "preliminary_stay_total"
-                   and r["base_id"] == "mulhouse" and r["checkout"] == window["checkout"])
+                   and r["property_key"] == "booking:11053089" and r["checkout"] == window["checkout"])
         self.assertIn("12.125,93", observed_total_display(row, window, 6.30, 7.10))
         self.assertEqual(observed_total_display(row, {**window, "checkout":"2027-10-22"}, 6.30, 7.10),
                          "Outra janela · não extrapolar")
@@ -222,8 +261,10 @@ render_housing_catalog(rows,research,{r["id"]:r["name"] for r in research["citie
         self.assertFalse(app.exception, [e.message for e in app.exception])
         table = next(f.value for f in app.dataframe if "Evidência" in f.value.columns)
         observed = table[table["Evidência"] == LABELS["preliminary_stay_total"]]
-        self.assertEqual(len(observed), 5)
-        self.assertEqual(sum("observado)" in str(x) for x in observed["Valor conhecido (R$)"]), 1)
+        self.assertEqual(len(observed), 15)
+        self.assertEqual(sum("observado)" in str(x) for x in observed["Valor conhecido (R$)"]), 3)
+        band_table = next(f.value for f in app.dataframe if "Sensibilidade da mediana" in f.value.columns)
+        self.assertEqual(int(band_table.iloc[0]["Imóveis"]), 3)
         self.assertTrue(all("não adotável" in str(x) for x in observed["Compatibilidade"]))
         with patch("financial_quotes_ui.window_for_days", return_value=window):
             quotes = AppTest.from_string("""
@@ -234,7 +275,7 @@ _render_housing(load_data(),new_plan(base="mulhouse"),False,None,current_report=
 """, default_timeout=120).run()
             self.assertFalse(quotes.exception, [e.message for e in quotes.exception])
             table = next(f.value for f in quotes.dataframe if "Origem" in f.value.columns)
-            self.assertEqual(sum(table["Origem"] == LABELS["preliminary_stay_total"]), 5)
+            self.assertEqual(sum(table["Origem"] == LABELS["preliminary_stay_total"]), 15)
             quotes.selectbox(key="fin05d_selected").set_value(row["id"]).run()
             self.assertFalse(quotes.exception, [e.message for e in quotes.exception])
             self.assertTrue(any("Total observado em reais" in c.value for c in quotes.caption))

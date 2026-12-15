@@ -104,7 +104,7 @@ def housing_option_label(row):
 
 def render_housing_catalog(rows, research, names, scope, window, eur_fx, chf_fx):
     """Present the same validated observations in both read-only and edit modes."""
-    from housing_finance_model import seasonal_housing_context, planning_housing_groups
+    from housing_finance_model import seasonal_housing_context, planning_housing_groups, dated_stay_context
     from data26a_housing_evidence_model import project_housing_evidence
     from stay_financial_projection import housing_planning_summary
     evidence=project_housing_evidence(research=research)
@@ -129,6 +129,24 @@ def render_housing_catalog(rows, research, names, scope, window, eur_fx, chf_fx)
                    "econômica e conservadora são alternativas de planejamento, não despesas adicionais. "
                    "Valores brutos de moradia antes da alocação da taxa turística histórica. Encargos não comprovados ainda podem variar.")
         st.dataframe(summary,hide_index=True,width="stretch")
+    observed = dated_stay_context(scope, window, rows, eur_fx=eur_fx)
+    if observed:
+        st.markdown("**Totais publicados para estas datas · referência de pesquisa**")
+        st.caption("Imóveis individuais com layout revisado, mesmo canal e casal. "
+                   "Encargos agregados publicados incluídos; preço final, disponibilidade, caução "
+                   "e condições de trabalho remoto pendentes. Amostra limitada, não faixa recomendada "
+                   "nem valor adotável. Não somar ao orçamento acima.")
+        st.dataframe([{"Cidade": names[r["base_id"]], "Imóveis": r["count"],
+                       "Menor (EUR)": str(r["eur"]["min"]),
+                       "Mediana (EUR)": str(r["eur"]["median"]),
+                       "Maior (EUR)": str(r["eur"]["max"]),
+                       "Menor (R$)": money_brl(r["brl"]["min"]),
+                       "Mediana (R$)": money_brl(r["brl"]["median"]),
+                       "Maior (R$)": money_brl(r["brl"]["max"]),
+                       "Sensibilidade da mediana": ("Amostra única" if r["leave_one_out_max_fraction"] is None
+                           else f'{r["leave_one_out_max_fraction"]:.1%} ao retirar um imóvel'),
+                       "Conflitos excluídos": r["conflicts_excluded"]}
+                      for r in observed], hide_index=True, width="stretch")
     groups=planning_housing_groups(scope,window,rows,evidence)
     seasonal = seasonal_housing_context(scope, window, eur_fx=eur_fx, chf_fx=chf_fx)
     if groups or seasonal:
