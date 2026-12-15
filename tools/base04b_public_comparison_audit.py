@@ -13,7 +13,7 @@ from pathlib import Path
 
 from base04b_candidate_evidence_model import DATES, WINDOWS, candidate_pair_index, paris_screen, indicative_bands
 from base04b_research_comparison_model import CANDIDATES, research_catalog, scoped_overlay, direct_samples, _reference
-from base04b_comparison_diagnostics import counts
+from base04b_comparison_diagnostics import counts, REFERENCE_BUCKETS
 from base_recommendation_evidence_model import build_recommendation_matrix
 from base_recommendation_model import evaluate_matrix
 from base_research_expanded_model import load_research
@@ -71,7 +71,7 @@ def public_report():
         b=cand["base_id"]
         q=cand["qualification"]
         quality=Counter()
-        bands={k:[] for k in ("minimum_reference","dated_or_option","integral_nonrail","local","pending")}
+        bands={k:[] for k in REFERENCE_BUCKETS}
         for d in ids:
             item=classify_evidence(cells[b,d],q,d,base04b_candidate_scope=b in CANDIDATES)
             quality[item["level"]]+=1
@@ -123,6 +123,7 @@ def public_report():
     result={"schema_version":1,"destination_count":len(ids),"base_count":len(rows),
             "public_priority":"interested (equal weights, synthetic)","existing_subset_parity":True,
             "mixed_priority_replays":2,"rows":rows,"pair_comparisons":comparisons,
+            "direct_match_quality":"shared_operator_feed (REC11 B)",
             "limits":["No operational or ranking admission; all 68 destinations retained.",
                       "Exact dated direct samples are not frequency or general minima.",
                       "No matched preliminary coverage for the historical bases; no numerical mixing.",

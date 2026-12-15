@@ -179,6 +179,18 @@ def candidate_pair_index(snapshot=None):
     return {(p["base_id"],p["destination_id"]):deepcopy(p) for p in data["pairs"]}
 
 
+def sample_mode(sample):
+    """The retained snapshot merges nonrail modes; do not invent bus-only detail."""
+    modes=set(sample["modes"])
+    if modes=={"rail"}:
+        return "rail"
+    if modes=={"multimodal_or_road","rail"}:
+        return "mixed_rail_nonrail"
+    if modes=={"multimodal_or_road"}:
+        return "nonrail_unspecified"
+    return "unknown"
+
+
 def indicative_bands(pairs, destination_ids, *, day, direction):
     """Fixed scope count, separate from REC10's qualification and score.
 
@@ -189,16 +201,18 @@ def indicative_bands(pairs, destination_ids, *, day, direction):
         raise ValueError("Invalid indicative comparison scope")
     counts={str(limit):0 for limit in BANDS}
     missing=0
+    mode_counts=Counter()
     for d in destination_ids:
         pair=pairs.get(d)
         sample=pair["directions"][direction]["days"][day] if pair else None
         if sample is None:
             missing+=1
             continue
+        mode_counts[sample_mode(sample)]+=1
         for limit in BANDS:
             counts[str(limit)]+=int(sample["duration_seconds"]<=limit*60)
     return {"denominator":len(destination_ids),"sampled":len(destination_ids)-missing,
-            "missing":missing,"at_most_minutes":counts,
+            "missing":missing,"at_most_minutes":counts,"mode_counts":dict(mode_counts),
             "evidence_kind":"preliminary_dated_sample_not_minimum","qualified":False}
 
 

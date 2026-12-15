@@ -8,15 +8,15 @@ from collections import defaultdict
 from functools import lru_cache
 
 from base04b_candidate_evidence_model import DATES, BANDS, WINDOWS, candidate_pair_index, indicative_bands, paris_screen
-from base04b_comparison_diagnostics import counts
+from base04b_comparison_diagnostics import counts, reference_bucket, REFERENCE_BUCKETS
 from base_research_expanded_model import load_research
 from destination_identity import canonical_destination_id
 from rec06_base_research_model import load_rec06, source_crosscheck_pending
 from rec06_base04b_direct import candidate_research, _registry
 from ux503_destination_base_comparison_model import compare_wishlist_bases
 from rail_reference_projection_model import decorate_comparison
-from recommendation_metrics import comparison_time_eligible
-from rec10_recommendation_policy import usable_time, select_integral_option
+from rail_evidence_unified_model import canonical_place
+from rec11_evidence_model import _official_direct_sample
 
 CANDIDATES = {
     "barr": "Barr", "benfeld": "Benfeld", "brumath": "Brumath",
@@ -87,29 +87,31 @@ def _candidate_direct_index():
     return dict(result)
 
 
-def direct_samples(base,dest,role,day,overlay):
+def direct_sample_groups(base,dest,role,day,overlay):
+    """A and B are separate evidence lanes; retained counts are not frequency."""
+    groups={"shared_operator_feed":[],"independent":[]}
     if base in CANDIDATES:
-        return list(_candidate_direct_index().get((base,dest,role,day),()))
+        groups["shared_operator_feed"]=list(_candidate_direct_index().get((base,dest,role,day),()))
+        return groups
     physical=(base,dest) if role=="outbound" else (dest,base)
-    row=overlay["by_pair"].get(physical)
+    row=overlay["by_pair"].get(physical) or overlay["by_pair"].get(tuple(canonical_place(x) for x in physical))
     minutes=_direct_minutes(row,role,day)
-    return [] if minutes is None else [minutes]
+    if minutes is not None:
+        sample,error=_official_direct_sample(row)
+        relation={"same_duration_shared_operator_feed":"shared_operator_feed",
+                  "same_duration_independent_source":"independent"}.get(row["source_crosscheck"].get("concordance"))
+        if sample is not None and error is None and relation:
+            groups[relation].append(minutes)
+    return groups
 
 
-def _reference(cell):
-    if cell["category"]=="local":
-        return "local",None
-    if usable_time(cell):
-        selected=cell.get("selected_duration") or {}
-        if (not comparison_time_eligible(cell) or selected.get("service_date")
-            or selected.get("duration_kind") in ("service_duration","published_option_duration",
-                "composed_schedule_duration","composed_service_duration")):
-            return "dated_or_option",cell["display_min"]
-        return "minimum_reference",cell["display_min"]
-    option=select_integral_option(cell)
-    if option is not None:
-        return "integral_nonrail",option[1]["duration_min"]
-    return "pending",None
+def direct_samples(base,dest,role,day,overlay):
+    """Strict matched audit: compare only shared-operator corroboration (B)."""
+    return direct_sample_groups(base,dest,role,day,overlay)["shared_operator_feed"]
+
+
+# One presentation classifier for the manual view and public audits.
+_reference=reference_bucket
 
 
 def project_research_comparison(interests,scope,selected,*,discovery,research=None):
@@ -135,7 +137,7 @@ def project_research_comparison(interests,scope,selected,*,discovery,research=No
     result={}
     for base in selected:
         b=canonical_destination_id(base)
-        refs={k:[] for k in ("minimum_reference","dated_or_option","integral_nonrail","local","pending")}
+        refs={k:[] for k in REFERENCE_BUCKETS}
         cells={}
         for d,ident in zip(ids,canonical):
             cell=evidence["cells"][base,d]
@@ -153,10 +155,13 @@ def project_research_comparison(interests,scope,selected,*,discovery,research=No
         for day in DATES:
             direct={}
             for role in WINDOWS:
-                samples={d:direct_samples(b,d,role,day,overlay) for d in canonical}
-                times=[min(v) for v in samples.values() if v]
-                direct[role]={"destinations":len(times),"observed_services":sum(map(len,samples.values())),
-                    "at_most_minutes":counts(times),"denominator":len(ids)}
+                samples=[direct_sample_groups(b,d,role,day,overlay) for d in canonical]
+                direct[role]={}
+                for relation in ("shared_operator_feed","independent"):
+                    values=[s[relation] for s in samples]
+                    times=[min(v) for v in values if v]
+                    direct[role][relation]={"destinations":len(times),"observed_services":sum(map(len,values)),
+                        "at_most_minutes":counts(times),"denominator":len(ids)}
             row={"direct":direct}
             if b in CANDIDATES:
                 pair_samples=[p["paired_days"][day] for p in pairs.values() if p["paired_days"][day]]

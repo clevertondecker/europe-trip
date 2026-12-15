@@ -12,11 +12,52 @@ from base04b_candidate_evidence_model import (
 )
 from destination_identity import canonical_destination_id
 from recommendation_metrics import comparison_time_eligible
-from rec10_recommendation_policy import usable_time, select_integral_option
+from rec10_recommendation_policy import usable_time, select_integral_option, time_evidence_disputed
 
 
 def counts(minutes):
     return {str(limit):sum(m<=limit for m in minutes) for limit in BANDS}
+
+
+REFERENCE_BUCKETS=("minimum_reference","indicative_reference","dated_or_option","integral_nonrail","local","disputed","pending")
+MINIMUM_KINDS={"published_route_minimum","published_day_minimum","official_route_minimum",
+               "official_operator_minimum","historical_minimum","minimum"}
+DATED_KINDS={"service_duration","dated_service","official_timetable_sample","published_option_duration",
+             "composed_schedule_duration","composed_service_duration","composed_schedule_not_minimum"}
+
+
+def reference_bucket(cell):
+    """Presentation only: a minimum needs positive provenance and named endpoints.
+
+    Named stations do not establish door-to-door access or identical stations
+    across references. REC10's existing eligibility/score remains untouched.
+    """
+    if cell["category"]=="local":
+        return "local",None
+    if usable_time(cell):
+        selected=cell.get("selected_duration") or {}
+        kind=selected.get("duration_kind")
+        value=cell.get("display_min")
+        if type(value) is not int or value<=0:
+            raise ValueError("Invalid selected reference duration")
+        if kind in DATED_KINDS:
+            return "dated_or_option",value
+        if (comparison_time_eligible(cell) and kind in MINIMUM_KINDS
+            and selected.get("mode")=="rail"
+            and selected.get("scope") in ("historical_station_to_station","station_named_in_route_page",
+                                          "reviewed_named_station_chain","station_to_station")
+            and all(isinstance(selected.get(k),str) and selected[k].strip()
+                    for k in ("origin_station","destination_station"))
+            and selected.get("comparability") not in (None,"unknown","indicative_only_not_station_comparable",
+                                                      "not_comparable_as_rail_minimum")):
+            return "minimum_reference",value
+        return "indicative_reference",value
+    if time_evidence_disputed(cell) or (cell.get("rec06_reference") or {}).get("mode")=="noncomparable":
+        return "disputed",None
+    option=select_integral_option(cell)
+    if option:
+        return "integral_nonrail",option[1]["duration_min"]
+    return "pending",None
 
 
 def diagnostic_projection(comparison, evidence, snapshot, destination_ids):
@@ -43,35 +84,19 @@ def diagnostic_projection(comparison, evidence, snapshot, destination_ids):
         raise ValueError("Existing projection scope differs from candidate scope")
     existing={}
     for b in base_ids:
-        minima=[]; dated=[]; integral=[]; local=[]; pending=[]
+        buckets={k:[] for k in REFERENCE_BUCKETS}
         status={}
-        for d in ids:
-            cell=canonical_cells[b,d]
-            if cell["category"]=="local":
-                local.append(d);status[d]="local"
-            elif comparison_time_eligible(cell) and usable_time(cell):
-                value=cell["display_min"]
-                selected=cell.get("selected_duration") or {}
-                kind=selected.get("duration_kind")
-                if kind in ("service_duration","published_option_duration","composed_schedule_duration","composed_service_duration") or selected.get("service_date"):
-                    dated.append(value);status[d]="dated_or_option_reference"
-                else:
-                    minima.append(value);status[d]="minimum_comparable"
-            elif usable_time(cell):
-                # No minimum arithmetic for dated or other non-minimum
-                # selected references, even if usable for logistics policy.
-                dated.append(cell["display_min"]);status[d]="dated_or_option_reference"
-            else:
-                option=select_integral_option(cell)
-                if option:
-                    integral.append(option[1]["duration_min"]);status[d]="integral_nonrail"
-                else:
-                    pending.append(d);status[d]="unknown_or_disputed"
-        existing[b]={"denominator":len(ids),"local_ids":local,"pending_ids":pending,
+        for dest in ids:
+            kind,value=reference_bucket(canonical_cells[b,dest])
+            buckets[kind].append((dest,value))
+            status[dest]=kind
+        existing[b]={"denominator":len(ids),"local_ids":[d for d,_ in buckets["local"]],
+            "pending_ids":[d for d,_ in buckets["pending"]],
+            "disputed_ids":[d for d,_ in buckets["disputed"]],
             "status_by_destination":status,
-            "minimum_reference":{"count":len(minima),"at_most_minutes":counts(minima)},
-            "dated_or_option_reference":{"count":len(dated),"at_most_minutes":counts(dated)},
-            "integral_nonrail_reference":{"count":len(integral),"at_most_minutes":counts(integral)},
+            **{label:{"count":len(buckets[kind]),"at_most_minutes":counts([m for _,m in buckets[kind] if m is not None])}
+               for kind,label in (("minimum_reference","minimum_reference"),("indicative_reference","indicative_reference"),
+                                  ("dated_or_option","dated_or_option_reference"),("integral_nonrail","integral_nonrail_reference"))},
             "evidence_lane":"existing_production_projection"}
     index=candidate_pair_index(snapshot)
     candidates={}
