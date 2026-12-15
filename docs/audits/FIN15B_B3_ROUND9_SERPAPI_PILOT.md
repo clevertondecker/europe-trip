@@ -36,3 +36,9 @@ IDs 1184862201291906150 (bail mobilité, não promover), 969487796081367564 (ali
 ## Gate
 
 Validação técnica de acesso positiva; não confundir o campo mensal com total da estadia. Nenhuma nova cotação integral, nenhuma alteração no catálogo canônico ou orçamento. Antes de ampliar, comprovar a adequação geográfica, uso permitido do fornecedor, deduplicação e critérios de conforto. Manter escopo gratuito e limitar consultas explicitamente. 
+
+## Resultado da correção e política de consumo
+
+Run https://github.com/clevertondecker/europe-trip/actions/runs/49612457795 success, artefato 16915195922 baixado e inspecionado. 18 resultados dentro da caixa geográfica; zero rejeições por coordenadas, mas município individual ainda não confirmado. Exemplos: Chez Joséphine EUR1145, Appartement Atelier EUR1324, Superbe appartement avec grande terrasse EUR1356, Gîte des capucins Sélestat EUR1405, Sylo Sélestadien ID 1759648462235023114 EUR1465, Charmant Cottage Châtenois EUR1484. Todos displays mensais. Não equiparar automaticamente Sylo ao ID agregado 1473736547450045959 da rodada 8. Preservar separação geográfica e identidade.
+
+Consumo observado: três requisições HTTP no piloto (duas iniciais + uma correção), uma com resultado geográfico inútil. Saldo real da conta não verificado; limite nominal informado de 250/mês. Diretriz explícita do mantenedor: usar acesso com parcimônia. Não repetir consultas já válidas; reutilizar artefatos e qualificar imóveis em páginas públicas; começar por apenas uma página por cidade/janela prioritária; evitar paginação, janelas adicionais e retries indiscriminados. Proposta de teto inicial adicional 20 requisições, contabilizando tentativas e erros, e reservar a maior parte da franquia para depois de avaliar ganho informacional. Não disparar novas consultas nesta rodada documental. Nenhuma alteração no ledger.
