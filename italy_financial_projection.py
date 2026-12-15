@@ -128,38 +128,84 @@ def select_honeymoon_lodging(housing,city,start,nights,variant):
     return choice,reason
 
 
-def _comfortable_planning_reference(options):
-    """Representative observed middle of comparable whole-stay references.
+def _comfort_option_signature(option):
+    choice,segments=option
+    _,o,_=choice
+    tax=o["tax"]
+    tax_scope=None if tax is None else tuple(tax.get(k) for k in (
+        "per_person_night_eur","max_nights","cap_status","status",
+        "effective_from","effective_to"))
+    return (o["status"],o.get("evidence_kind"),o["breakfast"],tax_scope,
+            tuple(sorted(o["mandatory_fees"].items())),o["cancellation"],
+            o["min_nights"],sum(n for _,_,n in segments))
 
-    Preserve a real property's segments, services and charge conditions.
-    For an even sample use the upper middle observation, not a fictional
-    averaged hotel. Different commercial scopes stay unresolved. This is
-    a planning reference, never an adoption or a reservation.
-    """
+
+def _comfort_option_total(option):
+    return sum(Decimal(str(o["nightly_eur_max"] if o["nightly_eur_max"] is not None
+                           else o["nightly_eur_min"]))*n for _,o,n in option[1])
+
+
+def _comparable_comfort_options(options):
+    """Prefer evidence covering 2027; do not rank distinct commercial scopes."""
     if not options:
-        return None
-    if len(options)==1:
-        return options[0]
-    # Multiple offers of a single property are not independent samples.
-    if len({choice[0]["id"] for choice, _ in options}) != len(options):
-        return None
-    def signature(option):
-        choice,segments=option
-        _,o,_=choice
-        tax=o["tax"]
-        tax_scope=None if tax is None else tuple(tax.get(k) for k in (
-            "per_person_night_eur","max_nights","cap_status","status",
-            "effective_from","effective_to"))
-        return (o["status"],o.get("evidence_kind"),o["breakfast"],tax_scope,
-                tuple(sorted(o["mandatory_fees"].items())),o["cancellation"],
-                o["min_nights"],sum(n for _,_,n in segments))
-    if any(signature(x)!=signature(options[0]) for x in options):
-        return None
-    def total(option):
-        return sum(Decimal(str(o["nightly_eur_max"] if o["nightly_eur_max"] is not None
-                               else o["nightly_eur_min"]))*n for _,o,n in option[1])
-    ordered=sorted(options,key=lambda x:(total(x),x[0][0]["id"],x[0][1]["id"]))
-    return ordered[len(ordered)//2]
+        return []
+    # An older seasonal reference cannot displace a compatible published
+    # 2027 planning reference solely because it adds another candidate.
+    statuses=("published_2027_season","historical_september","seasonal_undated")
+    for status in statuses:
+        preferred=[x for x in options if x[0][1]["status"]==status]
+        if preferred:
+            break
+    else:
+        return []
+    if len({x[0][0]["id"] for x in preferred})!=len(preferred):
+        return []
+    if any(_comfort_option_signature(x)!=_comfort_option_signature(preferred[0])
+           for x in preferred):
+        return []
+    return sorted(preferred,key=lambda x:(_comfort_option_total(x),x[0][0]["id"],x[0][1]["id"]))
+
+
+def _comfortable_planning_reference(options):
+    ordered=_comparable_comfort_options(options)
+    return ordered[len(ordered)//2] if ordered else None
+
+
+def _comfortable_planning_options(housing,city,start,nights,variant):
+    """Whole-stay alternatives, no cross-property segmentation."""
+    if variant=="economy":
+        return []
+    from itertools import groupby
+    preferred=[(x,[(x[0],x[1],nights)]) for x in lodging_candidates(housing,city,start,nights)
+               if variant in x[1].get("honeymoon_fit",{}).get("variants",[])]
+    options=list(preferred)
+    full_ids={x[0][0]["id"] for x in preferred}
+    for prop in housing["properties"]:
+        if (prop["id"] in full_ids or prop["city"]!=city or prop["travelers"]!=2
+                or prop["exclusive_room_or_unit"] is not True or prop["private_bath"] is not True):
+            continue
+        daily=[]
+        for i in range(nights):
+            day=start+timedelta(days=i)
+            offers=[o for o in prop["offers"] if variant in o.get("honeymoon_fit",{}).get("variants",[])
+                     and o["status"]=="published_2027_season" and _period_matches(o,day,1)
+                     and o["nightly_eur_min"]==o["nightly_eur_max"] and o["nightly_eur_min"] is not None
+                     and (o["min_nights"] is None or o["min_nights"]<=nights)]
+            if len(offers)!=1:
+                daily=[]
+                break
+            daily.append(offers[0])
+        if (daily and len({o["room"] for o in daily})==1
+                and all(o["tax"]==daily[0]["tax"] and o["mandatory_fees"]==daily[0]["mandatory_fees"]
+                        and o["breakfast"]==daily[0]["breakfast"]
+                        and o["cancellation"]==daily[0]["cancellation"] for o in daily)):
+            segments=[]
+            for _,group in groupby(daily,key=lambda o:o["id"]):
+                block=list(group)
+                segments.append((prop,block[0],len(block)))
+            first=daily[0]
+            options.append(((prop,first,stay_reference(prop,first,segments[0][2],checkin=start.isoformat())),segments))
+    return options
 
 
 def _planning_lodging(housing,city,start,nights,variant):
@@ -170,48 +216,21 @@ def _planning_lodging(housing,city,start,nights,variant):
     """
     choice,reason=select_honeymoon_lodging(housing,city,start,nights,variant)
     if variant!="economy":
-        from itertools import groupby
-        preferred=[(x,[(x[0],x[1],nights)]) for x in lodging_candidates(housing,city,start,nights)
-                   if variant in x[1].get("honeymoon_fit",{}).get("variants",[])]
-        options=list(preferred)
-        full_ids={x[0][0]["id"] for x in preferred}
-        for prop in housing["properties"]:
-            if (prop["id"] in full_ids or prop["city"]!=city or prop["travelers"]!=2
-                    or prop["exclusive_room_or_unit"] is not True or prop["private_bath"] is not True):
-                continue
-            daily=[]
-            for i in range(nights):
-                day=start+timedelta(days=i)
-                offers=[o for o in prop["offers"] if variant in o.get("honeymoon_fit",{}).get("variants",[])
-                         and o["status"]=="published_2027_season" and _period_matches(o,day,1)
-                         and o["nightly_eur_min"]==o["nightly_eur_max"] and o["nightly_eur_min"] is not None
-                         and (o["min_nights"] is None or o["min_nights"]<=nights)]
-                if len(offers)!=1:
-                    daily=[]
-                    break
-                daily.append(offers[0])
-            if (daily and len({o["room"] for o in daily})==1
-                    and all(o["tax"]==daily[0]["tax"] and o["mandatory_fees"]==daily[0]["mandatory_fees"]
-                            and o["breakfast"]==daily[0]["breakfast"]
-                            and o["cancellation"]==daily[0]["cancellation"] for o in daily)):
-                segments=[]
-                for _,group in groupby(daily,key=lambda o:o["id"]):
-                    block=list(group)
-                    segments.append((prop,block[0],len(block)))
-                first=daily[0]
-                options.append(((prop,first,stay_reference(prop,first,segments[0][2],checkin=start.isoformat())),segments))
+        options=_comfortable_planning_options(housing,city,start,nights,variant)
         if options:
-            reference=_comfortable_planning_reference(options)
+            comparable=_comparable_comfort_options(options)
+            reference=_comfortable_planning_reference(comparable)
             if reference is None:
                 return None,[],"Alternativas confortáveis com escopos distintos; estimativa central não combinada."
             selected,segments=reference
-            if len(options)>1:
+            if len(comparable)>1:
                 return selected,segments,(
-                    f"Referência observada central superior de {len(options)} propriedades comparáveis; "
+                    f"Referência observada central superior de {len(comparable)} propriedades comparáveis; "
                     "mantém composição do imóvel de referência, não escolha nem reserva. "
                     "Taxas desconhecidas e disponibilidade continuam pendentes.")
-            if preferred:
-                return selected,segments,reason
+            if len(segments)==1:
+                return selected,segments,("Referência de conforto aplicável ao período; "
+                    "precedência da evidência publicada para 2027 sobre referência histórica; não cotação." if len(options)>1 else reason)
             return selected,segments,(
                 "Hipótese de planejamento para o mesmo quarto, com tarifas publicadas por faixa; não cotação.")
     if choice is not None:
