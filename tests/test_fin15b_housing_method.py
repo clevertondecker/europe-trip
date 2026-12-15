@@ -1,0 +1,84 @@
+"""FIN15B B2 regression tests: preserve coherent central references."""
+from copy import deepcopy
+from datetime import date
+from decimal import Decimal as D
+import unittest
+from unittest.mock import patch
+
+from housing_finance_model import planning_housing_band
+from rec08_economic_comparison_model import housing_window
+from italy_housing_model import load_italy_housing
+from italy_financial_projection import _planning_lodging, select_honeymoon_lodging
+from tests.test_fin08_reserve_replay import fixture
+
+
+class Fin15BHousingMethodTests(unittest.TestCase):
+    def test_central_fees_and_deposit_follow_rent_contributors(self):
+        samples=[{"id":"a","rent_eur":D(1000),"cleaning_eur":100,"deposit_eur":1000},
+                 {"id":"b","rent_eur":D(2000),"cleaning_eur":20,"deposit_eur":200},
+                 {"id":"c","rent_eur":D(3000),"cleaning_eur":300,"deposit_eur":3000}]
+        group={"base_id":"colmar","samples":samples,"central_eur":D(2000),
+               "platform":"morningcroissant","billing_months":2,
+               "utilities_included":["water","electricity","heating","internet"]}
+        w=housing_window(fixture())
+        with patch("housing_finance_model._replacement_housing_context",return_value=[]):
+            band=planning_housing_band({"kind":"monthly","group":group},w)
+            central=band["scenarios"]["likely"]
+            self.assertEqual(central["cleaning_eur"],D(20))
+            self.assertEqual(central["deposit_eur"],D(200))
+            self.assertEqual(band["scenarios"]["conservative"]["deposit_eur"],D(3000))
+            samples[1]["deposit_eur"]=None
+            samples[1]["cleaning_eur"]=None
+            central=planning_housing_band({"kind":"monthly","group":group},w)["scenarios"]["likely"]
+            self.assertIsNone(central["deposit_eur"])
+            self.assertEqual(central["cleaning_eur"],D("97.50"))
+            samples[1]["deposit_eur"]=0
+            central=planning_housing_band({"kind":"monthly","group":group},w)["scenarios"]["likely"]
+            self.assertEqual(central["deposit_eur"],D(0))
+
+    @staticmethod
+    def alternative(p,suffix,increment=0):
+        q=deepcopy(p)
+        q["id"] += suffix
+        for o in q["offers"]:
+            o["id"]+=suffix
+            for k in ("nightly_eur_min","nightly_eur_max"):
+                if o[k] is not None:
+                    o[k]+=increment
+        return q
+
+    def test_multiple_comparable_comfort_references_preserve_coverage(self):
+        h=load_italy_housing()
+        p=next(p for p in h["properties"] if p["id"]=="pensione_reale")
+        q=self.alternative(p,"_synthetic",20)
+        when=date(2027,9,13)
+        original=deepcopy((p,q))
+        for props in ([p,q],[q,p]):
+            catalog={"properties":props}
+            self.assertIsNone(select_honeymoon_lodging(catalog,"maiori",when,8,"balanced")[0])
+            choice,segments,reason=_planning_lodging(catalog,"maiori",when,8,"balanced")
+            self.assertEqual(choice[0]["id"],q["id"])
+            self.assertEqual(sum(n for _,_,n in segments),8)
+            self.assertIn("não escolha nem reserva",reason)
+            self.assertTrue(all(x["id"]==q["id"] for x,_,_ in segments))
+        self.assertEqual((p,q),original)
+        for o in q["offers"]:
+            o["breakfast"]="extra"
+        choice,segments,_=_planning_lodging({"properties":[p,q]},"maiori",when,8,"balanced")
+        self.assertIsNone(choice)
+        self.assertFalse(segments)
+
+    def test_segmented_reference_independent_of_catalog_order(self):
+        h=load_italy_housing()
+        p=next(p for p in h["properties"] if p["id"]=="quodlibet_rome")
+        q=self.alternative(p,"_synthetic",10)
+        for props in ([p,q],[q,p]):
+            choice,segments,reason=_planning_lodging({"properties":props},"rome",date(2027,9,8),5,"balanced")
+            self.assertEqual(choice[0]["id"],q["id"])
+            self.assertEqual([n for _,_,n in segments],[1,4])
+            self.assertTrue(all(x["id"]==q["id"] for x,_,_ in segments))
+            self.assertIn("não escolha nem reserva",reason)
+
+
+if __name__=="__main__":
+    unittest.main()
