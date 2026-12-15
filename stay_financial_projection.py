@@ -295,11 +295,27 @@ def _planning_housing_components(planning,window,eur_fx):
     rent=_component(entries,label+"; não cotação. "+band["reason"])
     rent["source"]="FIN08 / FIN02"
     fee_entries=[]
-    for k,url in (("cleaning_eur",first["source_url"]),("tax_eur",first["source_url"]),
-                  ("service_eur",_PAP_SERVICE_URL if planning["kind"]=="seasonal" else _SERVICE_URL),("insurance_eur",_INSURANCE_URL)):
+    monthly=planning["kind"]=="monthly"
+    # A composite estimate is not a charge published by its first property.
+    # Retain every contributing source in the conditions of the existing
+    # aggregate provenance row, without introducing a second ledger.
+    contributors="; ".join(f'{x["id"]} ({x["source_url"]}, {x["checked_at"]})' for x in middle)
+    cleaning_url=(first["source_url"] if not monthly or
+                  len(middle)==1 and first["cleaning_eur"] is not None
+                  else "data/housing_quote_observations_2027.json")
+    tax_url=("data/housing_seasonal_tariffs_2027.json" if monthly else first["source_url"])
+    for k,url in (("cleaning_eur",cleaning_url),("tax_eur",tax_url),
+                  ("service_eur",_PAP_SERVICE_URL if not monthly else _SERVICE_URL),("insurance_eur",_INSURANCE_URL)):
         if p[k]>0:
+            detail=""
+            if monthly and k=="cleaning_eur":
+                detail=" Componentes centrais: "+ "; ".join(
+                    f'{x["id"]}: EUR {x["cleaning_eur"]}' if x["cleaning_eur"] is not None
+                    else f'{x["id"]}: desconhecido; proxy EUR97,50' for x in middle)+". "+contributors
+            elif monthly and k=="tax_eur":
+                detail=" Provisão de referência sazonal; não é tributo publicado por este imóvel."
             fee_entries.append(_entry("fin08:"+k,url,"2026-12-12","EUR",k,p[k],1,eur_fx,
-                period,"Premissa de planejamento; "+band["reason"]))
+                period,"Premissa de planejamento; "+band["reason"]+detail))
     fees=_component(fee_entries,"Encargos previstos; limpeza, tributo, serviço e seguro conforme escopo. "+band["reason"])
     utilities=(_component([_entry("fin08:energy",_ENERGY_URL,"2026-12-12","EUR",
                 "planning_energy",p["utilities_eur"],1,eur_fx,period,band["reason"])],
@@ -309,8 +325,12 @@ def _planning_housing_components(planning,window,eur_fx):
                else _unknown("Energia adicional não quantificada; confirmar inclusão e demais contas."))
     deposit=None
     if p["deposit_eur"] is not None:
-        deposit=_component([_entry("fin08:deposit",first["source_url"],first["checked_at"],"EUR",
-            "planning_deposit",p["deposit_eur"],1,eur_fx,period,"Caução de referência, não despesa.")],
+        deposit_source=("data/housing_quote_observations_2027.json" if monthly and len(middle)>1
+                        else first["source_url"])
+        detail=(" Componentes centrais: "+"; ".join(f'{x["id"]}: EUR {x["deposit_eur"]}' for x in middle)
+                +". "+contributors if monthly else "")
+        deposit=_component([_entry("fin08:deposit",deposit_source,first["checked_at"],"EUR",
+            "planning_deposit",p["deposit_eur"],1,eur_fx,period,"Caução de referência, não despesa."+detail)],
             "Caução de planejamento; confirmar valor e devolução.")
     return rent,fees,utilities,deposit
 
