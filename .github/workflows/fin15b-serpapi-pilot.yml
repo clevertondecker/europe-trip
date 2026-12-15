@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - name: Six new comparable full-stay searches with quota reserve
+      - name: Nine missing date windows with quota reserve
         env:
           SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
         shell: bash
@@ -41,19 +41,22 @@ jobs:
               print("Quota", label, data)
               return data
           cases = (
-              ("Colmar", "2027-11-11", (48.04,48.12,7.30,7.40)),
-              ("Selestat", "2027-11-11", (48.22,48.30,7.37,7.50)),
-              ("Mulhouse", "2027-10-27", (47.70,47.79,7.28,7.40)),
-              ("Colmar", "2027-10-27", (48.04,48.12,7.30,7.40)),
-              ("Selestat", "2027-10-27", (48.22,48.30,7.37,7.50)),
-              ("Metz", "2027-11-11", (49.07,49.17,6.12,6.24)),
+              ("Colmar", "2027-10-22", (48.04,48.12,7.30,7.40)),
+              ("Colmar", "2027-11-01", (48.04,48.12,7.30,7.40)),
+              ("Colmar", "2027-11-06", (48.04,48.12,7.30,7.40)),
+              ("Selestat", "2027-10-22", (48.22,48.30,7.37,7.50)),
+              ("Selestat", "2027-11-01", (48.22,48.30,7.37,7.50)),
+              ("Selestat", "2027-11-06", (48.22,48.30,7.37,7.50)),
+              ("Mulhouse", "2027-10-22", (47.70,47.79,7.28,7.40)),
+              ("Mulhouse", "2027-11-01", (47.70,47.79,7.28,7.40)),
+              ("Mulhouse", "2027-11-06", (47.70,47.79,7.28,7.40)),
           )
-          assert len(cases) == 6
+          assert len(cases) == 9
           try:
               quota = account("before")
           except Exception as exc:
               raise SystemExit("Account check failed: " + type(exc).__name__)
-          if quota.get("plan_monthly_price") != 0 or quota.get("plan_searches_left", 0) < 206:
+          if quota.get("plan_monthly_price") != 0 or quota.get("plan_searches_left", 0) < 209:
               raise SystemExit("Free-plan quota guard stopped batch")
           fields = ("property_id", "name", "link", "type", "hotel_class", "location", "address",
                     "distance", "gps_coordinates", "rating", "reviews", "comfort_rating",
@@ -98,6 +101,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fin15b-serpapi-booking-comparable
+          name: fin15b-serpapi-booking-missing-windows
           path: serpapi-pilot/
           if-no-files-found: ignore
