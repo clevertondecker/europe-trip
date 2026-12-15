@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-14",
+  "qualification": "Source leads only, no raw GTFS extracts, no independent corroboration, no qualified routes, no verified returns. Directional leads are not complete attempts for every calendar window.",
+  "feed_sources": [
+    {
+      "url": "https://transport.data.gouv.fr/datasets/offre-du-reseau-de-transport-interurbain-fluo-grand-est",
+      "note": "Public Fluo interurban GTFS resource advertised through 2027-08-29; not downloaded."
+    },
+    {
+      "url": "https://transport.data.gouv.fr/resources/83634",
+      "note": "Public aggregate Grand Est GTFS; not downloaded."
+    },
+    {
+      "url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "note": "Existing REC06 SNCF GTFS source; not downloaded."
+    }
+  ],
+  "observations": [
+    {
+      "base_id": "benfeld",
+      "destination_id": "strasbourg",
+      "direction": "outbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/benfeld/strasbourg",
+      "checked_at": "2026-12-14",
+      "notes": "15 Dec 2026, TER 32300, 05:39–05:56, 17 min, direct; single source."
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "strasbourg",
+      "direction": "inbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/benfeld",
+      "checked_at": "2026-12-14",
+      "notes": "Published directional timetable page; dated service and late return still require extraction."
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "strasbourg",
+      "direction": "outbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/barr/strasbourg",
+      "checked_at": "2026-12-14",
+      "notes": "TER 31601, 05:48–06:28, 40 min, direct; sample date not retained, no admission."
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "strasbourg",
+      "direction": "inbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/barr",
+      "checked_at": "2026-12-14",
+      "notes": "TER 31602, 05:27–06:07, 40 min, direct; sample date not retained; not a late return."
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "strasbourg",
+      "direction": "outbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/brumath/strasbourg",
+      "checked_at": "2026-12-14",
+      "notes": "14 Dec 2026, TER 30111, 06:54–07:07, 13 min, direct."
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "strasbourg",
+      "direction": "inbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/brumath",
+      "checked_at": "2026-12-14",
+      "notes": "TER 35010, 06:16–06:26, 10 min, direct; date not retained."
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "colmar",
+      "direction": "outbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/rouffach/colmar",
+      "checked_at": "2026-12-14",
+      "notes": "15 Dec 2026, TER 96202, 06:20–06:27, 7 min, direct."
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "colmar",
+      "direction": "inbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/colmar/rouffach",
+      "checked_at": "2026-12-14",
+      "notes": "13 Dec 2026, TER 32303, 07:58–08:06, 8 min, direct; different date, not a paired return."
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "colmar",
+      "direction": "outbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/benfeld/colmar",
+      "checked_at": "2026-12-14",
+      "notes": "Directional timetable located; no retained dated service."
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "colmar",
+      "direction": "inbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/colmar/benfeld",
+      "checked_at": "2026-12-14",
+      "notes": "TER 32302, 09:52–10:13, 21 min, direct; date not retained."
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "selestat",
+      "direction": "outbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/benfeld/selestat",
+      "checked_at": "2026-12-14",
+      "notes": "Directional timetable located; no retained dated service."
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "mulhouse",
+      "direction": "outbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/benfeld/mulhouse",
+      "checked_at": "2026-12-14",
+      "notes": "Directional timetable located; no retained dated service."
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "strasbourg",
+      "direction": "outbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/rouffach/strasbourg",
+      "checked_at": "2026-12-14",
+      "notes": "Directional timetable located; no retained dated service."
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "paris",
+      "direction": "outbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/barr/paris",
+      "checked_at": "2026-12-14",
+      "notes": "Directional timetable located; no retained dated complete journey."
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "paris",
+      "direction": "outbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/benfeld/paris",
+      "checked_at": "2026-12-14",
+      "notes": "Directional timetable located; no retained dated complete journey."
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "paris",
+      "direction": "inbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/paris/benfeld",
+      "checked_at": "2026-12-14",
+      "notes": "Directional timetable located; no retained dated complete journey."
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "paris",
+      "direction": "outbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/brumath/paris",
+      "checked_at": "2026-12-14",
+      "notes": "Directional timetable located; no retained dated complete journey."
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "paris",
+      "direction": "inbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/paris/brumath",
+      "checked_at": "2026-12-14",
+      "notes": "Directional timetable located; no retained dated complete journey."
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "paris",
+      "direction": "outbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/rouffach/paris",
+      "checked_at": "2026-12-14",
+      "notes": "Directional timetable located; no retained dated complete journey."
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "paris",
+      "direction": "inbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.sncf-connect.com/train/horaires/paris/rouffach",
+      "checked_at": "2026-12-14",
+      "notes": "Directional timetable located; no retained dated complete journey."
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "selestat",
+      "direction": "outbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/chatenois-gare-87640441",
+      "checked_at": "2026-12-14",
+      "notes": "Operator identifies Châtenois Gare as Car Fluo stop (44219 to Sélestat Schwilgué); distinguish destination stop from railway station, not an admitted through route."
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "selestat",
+      "direction": "inbound",
+      "kind": "documentary_source_lead",
+      "source_url": "https://elsa-mobilites.fr/lignes-fluo/",
+      "checked_at": "2026-12-14",
+      "notes": "Operator identifies Fluo corridor via Châtenois and Sélestat; exact return service, stop, date and clocks not retained."
+    }
+  ]
+}
