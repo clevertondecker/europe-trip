@@ -205,7 +205,7 @@ class Fin11cIntegratedAuditTests(unittest.TestCase):
         # FIN15B: same-platform, exact-window partial displays can be
         # compared at scenario FX, without promoting them to full expense.
         mixed_rent, mixed_fees, mixed_utilities, mixed_deposit = _preliminary_housing("selestat", window, evidence, **FX)
-        self.assertEqual(D(str(mixed_rent["amount_brl"]))+D(str(mixed_fees["amount_brl"])), D("10271.22"))
+        self.assertEqual(D(str(mixed_rent["amount_brl"]))+D(str(mixed_fees["amount_brl"])), D("10271.23"))  # Each monetary provenance row rounds separately.
         self.assertEqual({x["currency"] for x in mixed_rent["provenance"]},{"BRL","EUR"})
         self.assertEqual(mixed_rent["coverage"],"partial")
         self.assertIsNone(mixed_utilities["amount_brl"])
