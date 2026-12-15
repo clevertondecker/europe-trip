@@ -50,8 +50,18 @@ class ItalyHousingTests(unittest.TestCase):
         p=next(p for p in self.research["properties"] if p["id"]=="santa_lucia")
         self.assertEqual(stay_reference(p,p["offers"][0],8)["tax_reference_eur"],64)
         p=next(p for p in self.research["properties"] if p["id"]=="pensione_reale")
-        a,b=[stay_reference(p,o,8) for o in p["offers"]]
+        seasonal=[o for o in p["offers"] if o["status"]=="historical_september"]
+        self.assertEqual(len(seasonal),2)
+        a,b=[stay_reference(p,o,8) for o in seasonal]
         self.assertEqual(b["room_reference_range_eur"][0]-a["room_reference_range_eur"][0],80)
+        dated=[o for o in p["offers"] if o["status"]=="dated_stay_context"]
+        self.assertEqual(len(dated),1)
+        ref=stay_reference(p,dated[0],8,checkin="2027-09-13")
+        self.assertFalse(ref["eligible_reference"])
+        self.assertEqual(ref["room_reference_range_eur"],[None,None])
+        self.assertIsNone(ref["tax_reference_eur"])
+        self.assertEqual(ref["breakfast"],"unknown")
+        self.assertIsNone(ref["confirmed_total_eur"])
 
     def test_unknown_mandatory_tax_not_zero(self):
         stays=self.stays()
