@@ -100,8 +100,11 @@ FIN15B_SERPAPI_IDS = {"mulhouse:airbnb-1394881597897993509",
 
 FIN15B_BOOKING_IDS = {"mulhouse:booking-11053089", "metz:booking-7724482", "selestat:booking-15250321",
                       "colmar:booking-7307049", "strasbourg:booking-2977100",
-                      "mulhouse:booking-13772345", "mulhouse:booking-15796163", "colmar:booking-10438761", "colmar:booking-3060386", "metz:booking-12931385", "metz:booking-12136227", "selestat:booking-14003515", "selestat:booking-8897313", "strasbourg:booking-11014895", "strasbourg:booking-11393889"}
+                      "mulhouse:booking-13772345", "mulhouse:booking-15796163", "colmar:booking-10438761", "colmar:booking-3060386", "metz:booking-12931385", "metz:booking-12136227", "selestat:booking-14003515", "selestat:booking-8897313", "strasbourg:booking-11014895", "strasbourg:booking-11393889",
+                      "colmar:booking-13868175", "colmar:booking-1418103", "colmar:booking-15378575", "selestat:booking-7902587", "selestat:booking-13299358", "selestat:booking-12407754"}
 
+
+FIN15B_PARTIAL_WINDOWS = {"colmar:booking-13868175", "colmar:booking-1418103", "colmar:booking-15378575", "selestat:booking-7902587", "selestat:booking-13299358", "selestat:booking-12407754"}
 
 FIN15B_RESEARCH_IDS = {"benfeld:airbnb-1168756831103256778", "barr:airbnb-31109467",
                        "brumath:airbnb-1497236", "brumath:airbnb-1041154687272081904",
@@ -169,9 +172,15 @@ class HousingCandidateTests(unittest.TestCase):
                     "selestat:booking-14003515": "2741.13",
                     "selestat:booking-8897313": "3999.29",
                     "strasbourg:booking-11014895": "3759.59",
-                    "strasbourg:booking-11393889": "3831.81"}
+                    "strasbourg:booking-11393889": "3831.81",
+                    "colmar:booking-13868175": "3977.54",
+                    "colmar:booking-1418103": "3776.48",
+                    "colmar:booking-15378575": "4545.91",
+                    "selestat:booking-7902587": "5005.06",
+                    "selestat:booking-13299358": "5093.55",
+                    "selestat:booking-12407754": "5194.35"}
         for row in records:
-            self.assertEqual(len(row["planning_observations"]), 5)
+            self.assertEqual(len(row["planning_observations"]), 4 if row["id"] in FIN15B_PARTIAL_WINDOWS else 5)
             self.assertIsNone(row["quote_total"])
             self.assertIsNone(row["availability"])
             self.assertIsNone(row["deposit"])
@@ -184,9 +193,9 @@ class HousingCandidateTests(unittest.TestCase):
         window = {"checkin": "2027-09-23", "checkout": "2027-11-11", "nights": 49, "travelers": 2}
         rows = [r for r in housing_finance_options(window, research, evidence, load_rec06())
                 if r["kind"] == "preliminary_stay_total"]
-        self.assertEqual(len(rows), 75)
-        self.assertEqual(len({r["property_key"] for r in rows}), 15)
-        self.assertTrue(all(r["related_observations"] == 6 for r in rows))
+        self.assertEqual(len(rows), 99)
+        self.assertEqual(len({r["property_key"] for r in rows}), 21)
+        self.assertTrue(all(r["related_observations"] == (5 if r["base_id"]+":booking-"+r["property_key"].split(":")[1] in FIN15B_PARTIAL_WINDOWS else 6) for r in rows))
         for row in rows:
             self.assertFalse(row["applicable"])
             self.assertFalse(row["complete_expense"])
@@ -217,7 +226,12 @@ class HousingCandidateTests(unittest.TestCase):
         scope = {"colmar","metz","mulhouse","selestat","strasbourg"}
         bands = dated_stay_context(scope,window,rows,eur_fx=6.30)
         self.assertEqual(len(bands),5)
-        self.assertTrue(all(b["count"]==3 and b["adoptable"] is False for b in bands))
+        self.assertEqual({b["base_id"]:b["count"] for b in bands}, {"colmar":5,"selestat":6,"metz":3,"mulhouse":3,"strasbourg":3})
+        self.assertTrue(all(b["adoptable"] is False for b in bands))
+        for end,n,col,sel in (("2027-10-22",29,4,3),("2027-10-27",34,6,6),("2027-11-01",39,6,6),("2027-11-06",44,6,6)):
+            result=dated_stay_context(scope,{**window,"checkout":end,"nights":n},rows,eur_fx=6.30)
+            counts={b["base_id"]:b["count"] for b in result}
+            self.assertEqual((counts["colmar"],counts["selestat"]),(col,sel))
         mulhouse = next(b for b in bands if b["base_id"]=="mulhouse")
         self.assertEqual(mulhouse["eur"], {"min":Decimal("1924.75"), "median":Decimal("2532.81"),
                                           "max":Decimal("2734.69")})
