@@ -1,0 +1,35 @@
+name: BASE04B regional same-graph replay
+on:
+  push:
+    branches: [base04b-comparison-qualification]
+    paths:
+      - '.github/workflows/base04b-regional-replay.yml'
+      - 'tools/base04b_regional_replay.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download audited extracts, no provider requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p inputs
+          for pair in fluo_integrated:16827935799 germany_regional:16827830743 germany_long:16827263183 lu:16827218369 sncf:16826833965 sncb:16826223443 swiss:16827004028 villages:16827653211 dutch:16828238937; do
+            name=${pair%:*}
+            id=${pair#*:}
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > inputs/$name.zip
+          done
+      - run: python -m tools.base04b_regional_replay --inputs inputs --output base04b-regional-replay.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04b-regional-replay
+          path: base04b-regional-replay.json
+          if-no-files-found: error
