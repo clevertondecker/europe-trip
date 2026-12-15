@@ -29,7 +29,9 @@ def render_candidate_research(interests,scope,*,discovery,research,selected=()):
         try:
             catalog=research_catalog(research)
             names={c["id"]:c["name"] for c in catalog["cities"]}
-            options=list(names)
+            from rec04_candidate_capabilities import candidate_capabilities
+            caps=candidate_capabilities(research=research,include_base04b_research=True)
+            options=[b for b in names if caps.get(b,{}).get("comparable")]
             picked=st.session_state.get("base04b_research_bases")
             if picked is not None and (not isinstance(picked,list) or len(picked)>5 or any(x not in names for x in picked)):
                 st.session_state.pop("base04b_research_bases",None)
