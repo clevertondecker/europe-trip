@@ -53,6 +53,29 @@ class Base04ACompositionTest(unittest.TestCase):
         self.assertEqual(extend_hub_path(path,valid),
                          ("rouffach","colmar","selestat","strasbourg","kehl","offenburg"))
 
+    def test_selestat_physical_interchange_is_not_reverse_gtfs_rule(self):
+        a="SNCF:OCETrainTER87214056"
+        b="SNCF:OCECarTER87214056"
+        feed="fluo_integrated"
+        left={"feed":feed,"destination_id":"selestat","destination_stop_id":a,
+              "arrival_seconds":36000,"route_type":"2"}
+        right={"feed":feed,"origin_id":"selestat","origin_stop_id":b,
+               "destination_id":"chatenois","destination_stop_id":"SNCF:OCECarTER87640441",
+               "route_type":"3","route_short_name":"P811","departure_seconds":37800}
+        common={"parent_station":"ST:8637","stop_lat":"48.259824","stop_lon":"7.443157"}
+        stops={feed:{a:dict(common,stop_id=a),b:dict(common,stop_id=b,stop_code="4700253")}}
+        rules={feed:{}}
+        self.assertEqual(connection(left,right,stops,rules)["status"],
+                         "documented_physical_interchange_hypothesis")
+        right["departure_seconds"]=37799
+        self.assertIsNone(connection(left,right,stops,rules))
+        right["departure_seconds"]=37800
+        rules[feed][(a,b)]=[{"transfer_type":"3"}]
+        self.assertIsNone(connection(left,right,stops,rules))
+        rules[feed].clear()
+        right["route_short_name"]="OTHER"
+        self.assertIsNone(connection(left,right,stops,rules))
+
     def test_minimum_and_prohibition(self):
         self.assertEqual(rule_floor([{"transfer_type":"2","min_transfer_time":"2400"}],1200),2400)
         self.assertIsNone(rule_floor([{"transfer_type":"3"}],1200))
