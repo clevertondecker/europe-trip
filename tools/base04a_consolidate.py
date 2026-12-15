@@ -81,7 +81,8 @@ def key_of(c, role, composed):
     return (a,b,role) if composed or role=="outbound" else (b,a,role)
 
 
-def observation(c,role,date,artifact,feed,idx):
+def observation(c,role,date,artifact,feed,idx,*,departure_window=None):
+    window=WINDOWS[role] if departure_window is None else departure_window
     legs=c["legs"]
     if (not legs or c["service_date"]!=date
         or c.get("status")!="candidate_only" or c.get("valid_for_2027") is not False
@@ -89,10 +90,11 @@ def observation(c,role,date,artifact,feed,idx):
         or any(not public_route_type(l["route_type"]) for l in legs)):
         raise ValueError("Invalid candidate")
     dep,arr=legs[0]["departure_seconds"],legs[-1]["arrival_seconds"]
-    if not WINDOWS[role][0]<=dep<WINDOWS[role][1] or arr-dep!=c["duration_seconds"]:
+    if not window[0]<=dep<window[1] or arr-dep!=c["duration_seconds"]:
         raise ValueError("Candidate clock mismatch")
     return {"artifact_id":artifact,"service_date":date,"candidate_index":idx,
         "duration_seconds":arr-dep,"departure_seconds":dep,"arrival_seconds":arr,
+        "departure_window_seconds":list(window),
         "origin_stop_id":legs[0]["origin_stop_id"],"destination_stop_id":legs[-1]["destination_stop_id"],
         "origin_feed":legs[0].get("feed",feed),"destination_feed":legs[-1].get("feed",feed),
         "transfers":len(legs)-1,
@@ -223,6 +225,39 @@ def attach_direct_review(result,path):
     result["direct_capture_review_observations"]=len(review["observations"])
 
 
+def attach_daytime_returns(result,path):
+    """Retain morning returns separately from the standard evening window."""
+    source=load_zip(path,"fd013615870d959d2020e6d7168bf874be8bc4069701c153c1cbf085954dd7e1")
+    if source["sample_purpose"]!="morning_return_for_multiday_trip_only":
+        raise ValueError("Unexpected daytime return purpose")
+    rows={(r["base_id"],r["destination_id"],r["direction"]):r for r in result["rows"]}
+    found=set()
+    clean=set()
+    for day in source["days"]:
+        date=day["service_date"]
+        seen=set()
+        for idx,c in enumerate(day["candidates"]):
+            key=c["base_id"],c["destination_id"],c["direction"]
+            if key in seen or key[2]!="inbound" or rows[key]["status"]!="no_evidence_in_bounded_search":
+                raise ValueError("Unexpected daytime return scope")
+            if c.get("departure_window_seconds")!=[21600,54000]:
+                raise ValueError("Unexpected daytime departure window")
+            o=observation(c,"inbound",date,16830222790,None,idx,departure_window=(21600,54000))
+            rows[key].setdefault("daytime_return_observations",[]).append(o)
+            seen.add(key);found.add(key)
+            if not {"published_mode_conflict","rail_interchange_mode_conflict","interior_station_revisit","last_mile_unresolved"}.intersection(o["flags"]):
+                clean.add(key)
+        unresolved={(r["base_id"],r["destination_id"],r["direction"]) for r in day["unresolved"]}
+        if seen & unresolved or seen | unresolved != set(rows):
+            raise ValueError("Incomplete daytime supplement scope")
+    for key in found:
+        rows[key]["daytime_return_status"]="preliminary_multiday_only" if key in clean else "conflicting_or_terminal_only"
+    result["daytime_return_relations"]=len(found)
+    result["daytime_return_complete_preliminary_relations"]=len(clean)
+    result["any_window_candidate_relations"]=result["candidate_relations"]+len(found)
+    result["any_window_without_candidate_relations"]=result["relation_count"]-result["any_window_candidate_relations"]
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--inputs",type=Path,required=True)
@@ -231,6 +266,7 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--previous-composition",action="append",nargs=2,default=[],metavar=("ID","SHA256"))
     p.add_argument("--direct-review",type=Path)
+    p.add_argument("--daytime-returns",type=Path)
     args=p.parse_args()
     scope=json.loads(SCOPE.read_text(encoding="utf-8"))
     leads=json.loads((AUDITS/"base04a_initial_sources_2026_12.json").read_text(encoding="utf-8"))["observations"]
@@ -242,8 +278,11 @@ def main():
     result=build(scope,reports,composed,args.composition_id,leads,previous)
     if args.direct_review:
         attach_direct_review(result,args.direct_review)
+    if args.daytime_returns:
+        attach_daytime_returns(result,args.daytime_returns)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print("BASE04A_LEDGER",json.dumps({k:result[k] for k in ("relation_count","status_counts","candidate_relations","qualified_count")}),flush=True)
+    keys=("relation_count","status_counts","candidate_relations","qualified_count","direct_capture_review_relations","direct_capture_review_observations","daytime_return_relations","daytime_return_complete_preliminary_relations","any_window_candidate_relations","any_window_without_candidate_relations")
+    print("BASE04A_LEDGER",json.dumps({k:result[k] for k in keys if k in result}),flush=True)
 
 
 if __name__=="__main__":
