@@ -572,6 +572,82 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
                                      "contingency_pct":20})
 
 
+def _option_documented_total(option,start,nights):
+    """Whole-stay reference and documented charges; unknown is not zero."""
+    choice,segments=option
+    prop,offer,_=choice
+    room=_comfort_option_total(option)
+    tax=offer["tax"]
+    included_tax="taxa turística incluídos" in offer["conditions"].lower()
+    if tax is None:
+        tax_value=Decimal(0) if included_tax else None
+    elif tax["cap_status"]!="unknown" and _tax_period(tax,start,nights):
+        charged=min(nights,tax["max_nights"]) if tax["max_nights"] is not None else nights
+        tax_value=Decimal(str(tax["per_person_night_eur"]))*2*charged
+    else:
+        tax_value=None
+    fees=offer["mandatory_fees"]
+    complete=tax_value is not None and all(v is not None for v in fees.values())
+    known=room+(tax_value if tax_value is not None else Decimal(0))+sum(
+        (Decimal(str(v)) for v in fees.values() if v is not None),Decimal(0))
+    return {"property_id":prop["id"],"offer_ids":[o["id"] for _,o,_ in segments],
+            "room_eur":room,"known_expense_eur":known,"complete":complete,
+            "sources":list(dict.fromkeys(o.get("source_url",p["source_url"]) for p,o,_ in segments)),
+            "breakfast":offer["breakfast"],"tax_eur":tax_value,"mandatory_fees":dict(fees)}
+
+
+def _lodging_alternative_ranges(housing,plan,provenance,tax_rows):
+    """Use the existing canonical selection, never reselect a hotel.
+
+    Complete comparable alternatives can inform the range. Otherwise the
+    observed room-only dispersion is retained as context, not a new ledger
+    total or a fictional complete stay.
+    """
+    snapshot=plan.get("italy_proposal")
+    if not snapshot or not plan.get("departure_date"):
+        return []
+    counts=[snapshot.get(k+"_nights") for k in ("rome","coast","naples")]
+    if any(type(n) is not int or n<0 for n in counts):
+        return []
+    cursor=date.fromisoformat(plan["departure_date"])
+    results=[]
+    for city,nights in zip(("rome",snapshot.get("coast_base_proposed"),"naples"),counts):
+        if not nights:
+            continue
+        options=_comparable_comfort_options(_comfortable_planning_options(
+            housing,city,cursor,nights,snapshot["variant"]))
+        if len(options)>1:
+            # Match offer IDs, segment counts and canonical FX. No new choice.
+            city_rows=[r for r in provenance if any(r["reference_id"]==o["id"]
+                for option in options for _,o,_ in option[1])]
+            canonical={(r["reference_id"],r["quantity"]) for r in city_rows}
+            matched=[option for option in options
+                     if {(o["id"],n) for _,o,n in option[1]}==canonical]
+            fxs={Decimal(str(r["fx"])) for r in city_rows}
+            if len(matched)==1 and len(fxs)==1:
+                fx=next(iter(fxs))
+                observed=[_option_documented_total(o,cursor,nights) for o in options]
+                selected=_option_documented_total(matched[0],cursor,nights)
+                ids=set(selected["offer_ids"])
+                selected_tax=sum((Decimal(str(r["amount_brl"])) for r in tax_rows
+                    if r["reference_id"].split(":")[0] in ids),Decimal(0))
+                canonical_total=sum((Decimal(str(r["amount_brl"])) for r in city_rows),Decimal(0))+selected_tax
+                # Same breakfast scope is required by the option group. All
+                # mandatory charges must also be documented and reconcile
+                # before an observed total can replace the contextual band.
+                complete=all(o["complete"] for o in observed) and abs(
+                    selected["known_expense_eur"]*fx-canonical_total)<=CENT*len(city_rows)
+                results.append({"city":city,"nights":nights,"options":observed,
+                    "selected_offer_ids":selected["offer_ids"],"count":len(observed),
+                    "room_min_brl":min(o["room_eur"] for o in observed)*fx,
+                    "room_max_brl":max(o["room_eur"] for o in observed)*fx,
+                    "complete_scope":complete,"canonical_total_brl":canonical_total,
+                    "observed_total_min_brl":min(o["known_expense_eur"] for o in observed)*fx if complete else None,
+                    "observed_total_max_brl":max(o["known_expense_eur"] for o in observed)*fx if complete else None})
+        cursor+=timedelta(days=nights)
+    return results
+
+
 def italy_lodging_planning_summary(report,plan):
     """Read the actual canonical lodging rows, never reselect a hotel.
     
@@ -599,8 +675,19 @@ def italy_lodging_planning_summary(report,plan):
     conservative=likely
     missing=[]
     sources=[]
+    alternatives=_lodging_alternative_ranges(housing,plan,provenance,
+        by_key.get("italy_taxes",{}).get("provenance",[]))
+    complete_ids={ident for group in alternatives if group["complete_scope"]
+                  for ident in group["selected_offer_ids"]}
+    for group in alternatives:
+        sources.extend(url for option in group["options"] for url in option["sources"])
+        if group["complete_scope"]:
+            economy-=max(Decimal(0),group["canonical_total_brl"]-group["observed_total_min_brl"])
+            conservative+=max(Decimal(0),group["observed_total_max_brl"]-group["canonical_total_brl"])
     for row in provenance:
         ident=row["reference_id"]
+        if ident in complete_ids:
+            continue
         price=Decimal(str(row["unit_amount"]))
         qty=Decimal(str(row["quantity"]))
         fx=Decimal(str(row["fx"]))
@@ -617,4 +704,7 @@ def italy_lodging_planning_summary(report,plan):
             "conservative_brl":conservative.quantize(CENT,rounding=ROUND_HALF_UP),
             "nights":covered,"missing_ranges":missing,"sources":list(dict.fromkeys(sources)),
             "confidence":"low","limitations":"Amostra limitada; custos de substituição, reajustes, café e encargos podem variar. "
-            "Não é distribuição representativa nem teto."}
+            "Não é distribuição representativa nem teto."+(
+                " Alternativas comparáveis de quarto com encargos desconhecidos permanecem contextuais."
+                if any(not a["complete_scope"] for a in alternatives) else ""),
+            **({"alternative_room_ranges":alternatives} if alternatives else {})}
