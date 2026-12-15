@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - name: Query fixed five-candidate batch, without printing credential
+      - name: Check quota and collect five Booking comparisons
         env:
           SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
         shell: bash
@@ -21,67 +21,78 @@ jobs:
           import json, os, pathlib, urllib.parse, urllib.request, urllib.error
           key = os.environ.get("SERPAPI_API_KEY", "").strip()
           if not key:
-              print("Pilot not executed: SERPAPI_API_KEY secret missing.")
-              raise SystemExit(1)
+              raise SystemExit("Missing secret")
           output = pathlib.Path("serpapi-pilot")
           output.mkdir()
-          failures = 0
+          def request(endpoint, params):
+              url = "https://serpapi.com/" + endpoint + "?" + urllib.parse.urlencode(dict(params, api_key=key))
+              with urllib.request.urlopen(url, timeout=60) as response:
+                  return json.load(response)
+          def save(name, data):
+              serialized = json.dumps(data, ensure_ascii=False, indent=2)
+              if key in serialized:
+                  raise ValueError("Unexpected credential in response")
+              (output / name).write_text(serialized, encoding="utf-8")
+          def account(label):
+              raw = request("account.json", {})
+              allowed = ("plan_monthly_price", "searches_per_month", "plan_searches_left", "total_searches_left", "this_month_usage")
+              data = {k: raw[k] for k in allowed if k in raw}
+              save("quota-" + label + ".json", data)
+              print("Quota", label, data)
+              return data
           cases = (
-              ("Benfeld", "49", "48.39,7.62,48.35,7.56", "2027-11-11"),
-              ("Brumath", "49", "48.76,7.74,48.70,7.67", "2027-11-11"),
-              ("Barr", "49", "48.43,7.48,48.38,7.41", "2027-11-11"),
-              ("Rouffach", "49", "47.98,7.32,47.93,7.27", "2027-11-11"),
-              ("Châtenois", "49", "48.29,7.43,48.25,7.37", "2027-11-11"),
+              ("Colmar", "France", "2027-09-23", "2027-11-11", (48.04, 48.12, 7.30, 7.40), True),
+              ("Selestat", "France", "2027-09-23", "2027-11-11", (48.22, 48.30, 7.37, 7.50), True),
+              ("Rome", "Italy", "2027-09-08", "2027-09-13", (41.84, 41.95, 12.40, 12.56), False),
+              ("Maiori", "Italy", "2027-09-13", "2027-09-21", (40.635, 40.68, 14.62, 14.67), False),
+              ("Naples", "Italy", "2027-09-21", "2027-09-22", (40.81, 40.89, 14.20, 14.30), False),
           )
           assert len(cases) == 5
-          for city, nights, bounds, checkout in cases:
-              north, east, south, west = map(float, bounds.split(","))
-              params = dict(engine="airbnb", map_bounds=bounds,
-                            check_in_date="2027-09-23", check_out_date=checkout,
-                            adults=2, currency="EUR", airbnb_domain="airbnb.fr", room_type="entire_home",
-                            api_key=key)
+          try:
+              quota = account("before")
+          except Exception as exc:
+              raise SystemExit("Account check failed: " + type(exc).__name__)
+          if quota.get("plan_monthly_price") != 0 or quota.get("plan_searches_left", 0) < 5:
+              raise SystemExit("Free-plan quota guard stopped batch")
+          fields = ("property_id", "name", "link", "type", "hotel_class", "location", "address", "distance", "public_transport", "beach_distance", "gps_coordinates", "rating", "reviews", "comfort_rating", "breakfast_rating", "wifi_rating", "check_in_date", "check_out_date", "price", "extracted_price", "currency", "old_price", "extracted_old_price", "price_per_night", "extracted_price_per_night", "taxes_and_fees", "extracted_taxes_and_fees", "price_disclaimer", "deals", "rooms", "cancellation_policy", "payment_policy")
+          failures = 0
+          attempted = 0
+          for city, country, start, end, bounds, france in cases:
+              params = dict(engine="booking", q=city + ", " + country, check_in_date=start, check_out_date=end, adults=2, rooms=1, currency="EUR", hl="en-us", limit=25, rating=8, sort_by="review_score_and_price")
+              if france:
+                  params["property_types"] = "201,220"
               try:
-                  url = "https://serpapi.com/search.json?" + urllib.parse.urlencode(params)
-                  with urllib.request.urlopen(url, timeout=60) as response:
-                      payload = json.load(response)
+                  attempted += 1
+                  payload = request("search.json", params)
                   if payload.get("error") or payload.get("search_metadata", {}).get("status") != "Success":
                       raise ValueError("API returned an error")
-                  raw_rows = payload.get("organic_results", [])
-                  def in_bounds(row):
+                  south, north, west, east = bounds
+                  raw = payload.get("properties", [])
+                  def valid(row):
                       gps = row.get("gps_coordinates") or {}
                       lat, lon = gps.get("latitude"), gps.get("longitude")
-                      return isinstance(lat, (int, float)) and isinstance(lon, (int, float)) and south <= lat <= north and west <= lon <= east
-                  rows = [row for row in raw_rows if in_bounds(row)]
-                  print("Geographic rejects", len(raw_rows) - len(rows))
-                  if not rows:
-                      raise ValueError("No geographically valid results")
-                  fields = ("id", "listing_id", "title", "name", "link", "rating", "reviews",
-                            "price", "extracted_price", "old_price", "extracted_old_price",
-                            "price_qualifier", "price_breakdown", "price_disclaimers",
-                            "check_in_date", "check_out_date", "details", "highlights",
-                            "gps_coordinates", "host_type", "type")
-                  data = {"query": {k: v for k, v in params.items() if k != "api_key"},
-                          "case": {"city": city, "nights": int(nights), "raw_count": len(raw_rows), "geographic_rejects": len(raw_rows)-len(rows)},
-                          "results": [{k: row[k] for k in fields if k in row} for row in rows],
-                          "note": "Search displays, not verified checkout totals. No promotion."}
-                  serialized = json.dumps(data, ensure_ascii=False, indent=2)
-                  if key in serialized:
-                      raise ValueError("Unexpected credential in response")
-                  (output / (city + "-" + nights + ".json")).write_text(serialized, encoding="utf-8")
-                  print(city, nights, "results", len(rows))
+                      return isinstance(lat, (int,float)) and isinstance(lon,(int,float)) and south <= lat <= north and west <= lon <= east
+                  rows = [{k: row[k] for k in fields if k in row} for row in raw if valid(row)]
+                  save(city+".json", {"query":params,"destination":payload.get("search_information",{}).get("destination"),"raw_count":len(raw),"geo_rejects":len(raw)-len(rows),"results":rows,"note":"Search offers for specified dates, not verified checkout; preserve fees and qualifiers."})
+                  print(city, "results", len(rows), "rejected", len(raw)-len(rows))
                   for row in rows[:3]:
-                      print("Sample", row.get("name"), row.get("price"), row.get("price_qualifier"))
+                      print("Sample",row.get("name"),row.get("price"),row.get("taxes_and_fees"))
               except Exception as exc:
                   failures += 1
-                  print(city, "request failed:", type(exc).__name__)
-                  if isinstance(exc, urllib.error.HTTPError) and exc.code in (401, 403, 429):
+                  print(city,"request failed",type(exc).__name__)
+                  if isinstance(exc, urllib.error.HTTPError) and exc.code in (401,403,429):
                       break
+          print("Attempts",attempted)
+          try:
+              account("after")
+          except Exception as exc:
+              print("Final account check failed",type(exc).__name__)
           if failures:
               raise SystemExit(1)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fin15b-serpapi-batch2
+          name: fin15b-serpapi-booking-batch
           path: serpapi-pilot/
           if-no-files-found: ignore
