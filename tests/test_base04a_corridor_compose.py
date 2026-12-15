@@ -76,6 +76,31 @@ class Base04ACompositionTest(unittest.TestCase):
         right["route_short_name"]="OTHER"
         self.assertIsNone(connection(left,right,stops,rules))
 
+    def test_colmar_813_exact_platform_both_directions(self):
+        f="fluo_integrated"
+        a="SNCF:OCETrainTER87182014"
+        b="CG68:8036"
+        rail={"feed":f,"destination_id":"colmar","destination_stop_id":a,
+              "arrival_seconds":36000,"route_type":"2"}
+        bus={"feed":f,"origin_id":"colmar","origin_stop_id":b,
+              "destination_id":"kaysersberg","route_type":"204",
+              "route_short_name":"813","departure_seconds":37800}
+        stops={f:{a:{"stop_id":a,"parent_station":"ST:139982"},
+                  b:{"stop_id":b,"parent_station":"ST:139982","stop_code":"4792300"}}}
+        rules={f:{}}
+        self.assertEqual(connection(rail,bus,stops,rules)["status"],
+                         "documented_physical_interchange_hypothesis")
+        left=dict(bus,origin_id="kaysersberg",destination_id="colmar",destination_stop_id=b,
+                  arrival_seconds=36000)
+        right=dict(rail,origin_id="colmar",origin_stop_id=a,departure_seconds=37800)
+        self.assertEqual(connection(left,right,stops,rules)["status"],
+                         "documented_physical_interchange_hypothesis")
+        rules[f][(b,a)]=[{"transfer_type":"3"}]
+        self.assertIsNone(connection(left,right,stops,rules))
+        self.assertIsNotNone(connection(rail,bus,stops,rules))
+        bus["route_short_name"]="830"
+        self.assertIsNone(connection(rail,bus,stops,rules))
+
     def test_minimum_and_prohibition(self):
         self.assertEqual(rule_floor([{"transfer_type":"2","min_transfer_time":"2400"}],1200),2400)
         self.assertIsNone(rule_floor([{"transfer_type":"3"}],1200))
