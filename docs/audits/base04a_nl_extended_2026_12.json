@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "run_id": 49431958678,
+  "artifact_id": 16828238937,
+  "zip_sha256": "2efd0d326b0efa880e19d3009bf5c3e0d746b0b81feafbad27bbbe36661c9af8",
+  "archive_sha256": "54ed578184b18129dfcd7a202a1914a3164931fc595f090cd3fc23fb4983498a",
+  "source_url": "https://gtfs.ovapi.nl/nl/NL-20261214.gtfs.zip",
+  "license_url": "https://openov.nl/",
+  "policy_url": "https://gtfs.ovapi.nl/README",
+  "service_dates": [
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-22"
+  ],
+  "segments_by_date": [
+    149,
+    138,
+    197
+  ],
+  "utc_offsets_seconds": [
+    3600,
+    3600,
+    3600
+  ],
+  "transfer_rows_per_date": 6351,
+  "parent_ids": {
+    "amsterdam": "stoparea:18188",
+    "rotterdam": "stoparea:17894",
+    "brussels_midi": "stoparea:482359",
+    "cologne": "stoparea:489912"
+  },
+  "observed_edges": [
+    [
+      "amsterdam",
+      "cologne"
+    ],
+    [
+      "cologne",
+      "amsterdam"
+    ],
+    [
+      "amsterdam",
+      "rotterdam"
+    ],
+    [
+      "rotterdam",
+      "amsterdam"
+    ],
+    [
+      "brussels_midi",
+      "rotterdam"
+    ],
+    [
+      "rotterdam",
+      "brussels_midi"
+    ]
+  ],
+  "audit": "All 484 dated legs checked against retained trip, route, calendar and exception rows, exact stop times and public pickup/dropoff. No discrepancies. ZIP digest and pinned archive identity matched. Parent identities are station hypotheses, not published cross-feed transfers. Retained stop_times are endpoint extracts, not complete national trip records. The previous narrower Dutch export is superseded by this byte-identical archive extraction; no independent corroboration.",
+  "qualified_count": 0,
+  "promotion_count": 0,
+  "valid_for_2027": false,
+  "return_verified": false
+}
