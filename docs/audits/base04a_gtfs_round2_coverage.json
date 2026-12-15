@@ -213,5 +213,43 @@
   "qualified_count": 0,
   "promotion_count": 0,
   "valid_for_2027": false,
-  "return_verified": false
+  "return_verified": false,
+  "paris_benfeld_sub180_details": {
+    "service_date": "2026-12-22",
+    "outbound": {
+      "minutes": 176,
+      "legs": [
+        {
+          "mode": "TER coach stop identity",
+          "from_stop": "SNCF:OCECarTER87214122",
+          "to_stop": "SNCF:OCECarTER87214056",
+          "route_short_name": "C33"
+        },
+        {
+          "mode": "TGV INOUI stop identity",
+          "from_stop": "SNCF:OCETGVINOUI87214056",
+          "to_stop": "SNCF:OCETGVINOUI87113001",
+          "route_short_name": "807B"
+        }
+      ]
+    },
+    "inbound": {
+      "minutes": 161,
+      "legs": [
+        {
+          "mode": "TGV INOUI stop identity",
+          "from_stop": "SNCF:OCETGVINOUI87113001",
+          "to_stop": "SNCF:OCETGVINOUI87212027",
+          "route_short_name": "807A"
+        },
+        {
+          "mode": "TER rail stop identity",
+          "from_stop": "SNCF:OCETrainTER87212027",
+          "to_stop": "SNCF:OCETrainTER87214122",
+          "route_short_name": "C33"
+        }
+      ]
+    },
+    "interpretation": "Observed Tuesday multimodal outbound, not a representative weekend threshold or verified same-day outing. Commercial trip numbers absent; review exact route mode and actual boarding."
+  }
 }
