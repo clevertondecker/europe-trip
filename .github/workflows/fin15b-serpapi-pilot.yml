@@ -4,21 +4,21 @@ on:
     branches: [fin15b-housing-cost-consolidation]
     paths:
       - '.github/workflows/fin15b-serpapi-pilot.yml'
-  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   pilot:
+    if: github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - name: Query two cities, without printing credential
+      - name: Query fixed five-case batch, without printing credential
         env:
           SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
         shell: bash
         run: |
           python - <<'PY'
-          import json, os, pathlib, urllib.parse, urllib.request
+          import json, os, pathlib, urllib.parse, urllib.request, urllib.error
           key = os.environ.get("SERPAPI_API_KEY", "").strip()
           if not key:
               print("Pilot not executed: SERPAPI_API_KEY secret missing.")
@@ -26,9 +26,18 @@ jobs:
           output = pathlib.Path("serpapi-pilot")
           output.mkdir()
           failures = 0
-          for city in ("Sélestat",):
-              params = dict(engine="airbnb", map_bounds="48.30,7.50,48.22,7.37",
-                            check_in_date="2027-09-23", check_out_date="2027-11-11",
+          cases = (
+              ("Metz", "49", "49.17,6.24,49.07,6.12", "2027-11-11"),
+              ("Mulhouse", "49", "47.79,7.40,47.70,7.28", "2027-11-11"),
+              ("Strasbourg", "49", "48.63,7.82,48.53,7.69", "2027-11-11"),
+              ("Colmar", "29", "48.12,7.40,48.04,7.30", "2027-10-22"),
+              ("Sélestat", "29", "48.30,7.50,48.22,7.37", "2027-10-22"),
+          )
+          assert len(cases) == 5
+          for city, nights, bounds, checkout in cases:
+              north, east, south, west = map(float, bounds.split(","))
+              params = dict(engine="airbnb", map_bounds=bounds,
+                            check_in_date="2027-09-23", check_out_date=checkout,
                             adults=2, currency="EUR", airbnb_domain="airbnb.fr", room_type="entire_home",
                             api_key=key)
               try:
@@ -41,7 +50,7 @@ jobs:
                   def in_bounds(row):
                       gps = row.get("gps_coordinates") or {}
                       lat, lon = gps.get("latitude"), gps.get("longitude")
-                      return isinstance(lat, (int, float)) and isinstance(lon, (int, float)) and 48.22 <= lat <= 48.30 and 7.37 <= lon <= 7.50
+                      return isinstance(lat, (int, float)) and isinstance(lon, (int, float)) and south <= lat <= north and west <= lon <= east
                   rows = [row for row in raw_rows if in_bounds(row)]
                   print("Geographic rejects", len(raw_rows) - len(rows))
                   if not rows:
@@ -52,24 +61,27 @@ jobs:
                             "check_in_date", "check_out_date", "details", "highlights",
                             "gps_coordinates", "host_type", "type")
                   data = {"query": {k: v for k, v in params.items() if k != "api_key"},
+                          "case": {"city": city, "nights": int(nights), "raw_count": len(raw_rows), "geographic_rejects": len(raw_rows)-len(rows)},
                           "results": [{k: row[k] for k in fields if k in row} for row in rows],
                           "note": "Search displays, not verified checkout totals. No promotion."}
                   serialized = json.dumps(data, ensure_ascii=False, indent=2)
                   if key in serialized:
                       raise ValueError("Unexpected credential in response")
-                  (output / (city + ".json")).write_text(serialized, encoding="utf-8")
-                  print(city, "results", len(rows))
+                  (output / (city + "-" + nights + ".json")).write_text(serialized, encoding="utf-8")
+                  print(city, nights, "results", len(rows))
                   for row in rows[:3]:
                       print("Sample", row.get("name"), row.get("price"), row.get("price_qualifier"))
               except Exception as exc:
                   failures += 1
                   print(city, "request failed:", type(exc).__name__)
+                  if isinstance(exc, urllib.error.HTTPError) and exc.code in (401, 403, 429):
+                      break
           if failures:
               raise SystemExit(1)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fin15b-serpapi-pilot
+          name: fin15b-serpapi-batch1
           path: serpapi-pilot/
           if-no-files-found: ignore
