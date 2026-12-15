@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "collection_head": "920d05e5b9249d8ad9c48f2639a93b1ea07655fe",
+  "run_id": 49430320579,
+  "artifact_id": 16828361843,
+  "zip_sha256": "db3b532233ff88d004b15248add415c0b99efe9030bb01c633c6dc6eef1fae24",
+  "source_run_id": 49427759024,
+  "previous_artifact_id": 16828785512,
+  "previous_ledger_artifact_id": 16827828736,
+  "physical_interchange_evidence": "base04a_selestat_physical_interchange.json",
+  "observations_by_date": [
+    338,
+    326,
+    369
+  ],
+  "composed_unique_relations": 405,
+  "new_relations": 31,
+  "union_candidate_relations": 417,
+  "prior_candidate_relations": 386,
+  "physical_interchange_observations": 74,
+  "physical_interchange_relations": 32,
+  "physical_interchange_paris_inbound_minutes": [
+    212,
+    238,
+    216
+  ],
+  "prior_relations_not_selected_in_new_bounded_search": [
+    [
+      "barr",
+      "interlaken",
+      "outbound"
+    ],
+    [
+      "benfeld",
+      "interlaken",
+      "outbound"
+    ],
+    [
+      "benfeld",
+      "lucerne",
+      "outbound"
+    ],
+    [
+      "benfeld",
+      "rhine_falls",
+      "outbound"
+    ],
+    [
+      "benfeld",
+      "thun",
+      "outbound"
+    ],
+    [
+      "brumath",
+      "interlaken",
+      "outbound"
+    ],
+    [
+      "brumath",
+      "thun",
+      "outbound"
+    ]
+  ],
+  "audit": "Original artifact SHA256 verified. Replayed all 74 physical interchange occurrences against exact Fluo dated segment trip/stop/clocks, P811 route type and label, direction, 30-minute minimum and no explicit type-3 prohibition in retained rows. No discrepancies. New relations are all Chatenois inbound; union retains previous valid hypotheses because beam selection is not exhaustive. No commercial or walking-path guarantee, no independent corroboration; no REC06 admissions.",
+  "promotion_count": 0,
+  "qualified_count": 0,
+  "return_verified": false,
+  "valid_for_2027": false
+}

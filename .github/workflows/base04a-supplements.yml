@@ -1,0 +1,33 @@
+name: BASE04A final supplement ledger
+on:
+  push:
+    branches: [base04a-candidate-logistics]
+    paths:
+      - '.github/workflows/base04a-supplements.yml'
+      - 'tools/base04a_supplement_consolidate.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  consolidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download pinned research artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p inputs
+          for id in 16830074644 16830577420 16831550873 16828649218 16830513559; do
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > inputs/$id.zip
+          done
+      - run: python -m tools.base04a_supplement_consolidate --inputs inputs --output base04a-final-ledger.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04a-final-ledger
+          path: base04a-final-ledger.json
+          if-no-files-found: error

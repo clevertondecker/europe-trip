@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "station": "selestat",
+  "feed": "fluo_integrated",
+  "parent_station": "ST:8637",
+  "minimum_seconds": 1800,
+  "scope": "inbound_to_chatenois_only",
+  "source_urls": [
+    "https://www.garesetconnexions.sncf/fr/gares-services/selestat",
+    "https://www.ter.sncf.com/grand-est/se-deplacer/gares/selestat-87214056",
+    "https://services.fluo.grandest.fr/fr/proximity/stopPoints/4700253?fromTimetable=true"
+  ],
+  "source_artifact_id": 16827935799,
+  "checked_at": "2026-12-14",
+  "pairs": [
+    {
+      "from_stop_id": "SNCF:OCETrainTER87214056",
+      "to_stop_id": "SNCF:OCECarTER87214056"
+    },
+    {
+      "from_stop_id": "SNCF:OCETGVINOUI87214056",
+      "to_stop_id": "SNCF:OCECarTER87214056"
+    }
+  ],
+  "board_stop_code": "4700253",
+  "route_short_name": "P811",
+  "destination_stop_ids": [
+    "SNCF:OCECarTER87640441",
+    "SNCF:OCECarTER87640458"
+  ],
+  "coordinates": {
+    "latitude": 48.259824,
+    "longitude": 7.443157
+  },
+  "status": "physical_interchange_hypothesis_not_published_gtfs_rule",
+  "notes": "Official station and Fluo stop pages identify train and coach access and P811. Retained source rows show identical parent and coordinates; exact walking path and actual connection not guaranteed. Direction is evaluated from actual train arrival and coach departure. No reverse rule inferred, no override of explicit prohibition or restrictive transfer rule. Editorial 30-minute buffer is a hypothesis, not operator minimum.",
+  "qualified": false,
+  "return_verified": false,
+  "valid_for_2027": false
+}

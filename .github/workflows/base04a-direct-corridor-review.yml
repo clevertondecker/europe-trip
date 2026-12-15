@@ -1,0 +1,32 @@
+name: BASE04A direct corridor review
+on:
+  push:
+    branches: [base04a-candidate-logistics]
+    paths:
+      - '.github/workflows/base04a-direct-corridor-review.yml'
+      - 'tools/base04a_direct_corridor_review.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download pinned original direct captures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p inputs
+          gh api repos/${{ github.repository }}/actions/artifacts/16826833965/zip > inputs/sncf.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827935799/zip > inputs/fluo.zip
+      - run: python -m tools.base04a_direct_corridor_review --sncf inputs/sncf.zip --fluo inputs/fluo.zip --output base04a-direct-corridor-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04a-direct-corridor-review
+          path: base04a-direct-corridor-review.json
+          if-no-files-found: error
