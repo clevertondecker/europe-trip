@@ -2,16 +2,6 @@ name: BASE04C financial evidence inventory
 on:
   push:
     branches: [base04c-finance-plan-integration]
-    paths:
-      - '.github/workflows/base04c-finance-inventory.yml'
-      - 'tools/base04c_finance_inventory.py'
-      - 'tests/test_base04c_finance_inventory.py'
-      - 'docs/audits/base04c_fin14_housing_triage_2026_12.json'
-      - 'docs/audits/base04c_public_rechecks_round2_2026_12.json'
-      - 'docs/audits/base04c_daily_access_round3_2026_12.json'
-      - 'docs/audits/base04c_meal_airport_round4_2026_12.json'
-      - 'docs/audits/base04c_rail_pass_round6_2026_12.json'
-      - 'docs/audits/base04c_transfer_round7_2026_12.json'
 permissions:
   contents: read
 jobs:
@@ -25,6 +15,8 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -p test_base04c_finance_inventory.py
+      - name: Existing financial and review-flow regressions
+        run: python -m unittest tests.test_fin08_base_tradeoff tests.test_fin09c_duration tests.test_fin10b_group_financial tests.test_fin11c_integrated_audit tests.test_fin12a_bound_quotes tests.test_fin12a_fare_invalidation tests.test_fin12b_review_flow tests.test_base04b_research_comparison -v
       - run: python -m tools.base04c_finance_inventory --output base04c-finance-inventory.json
       - uses: actions/upload-artifact@v4
         with:
