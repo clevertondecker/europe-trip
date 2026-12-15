@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "run_id": 49430959482,
+  "artifact_id": 16828676657,
+  "zip_sha256": "30a53c10572ead0ee7a284cf373d30f52681edd8956a8960a366a11fba26e2b8",
+  "source_run_id": 49427759024,
+  "previous_ledger_artifact_id": 16827839568,
+  "observations_by_date": [
+    347,
+    326,
+    379
+  ],
+  "unique_composed_relations": 416,
+  "union_candidate_relations": 427,
+  "new_relations": 10,
+  "physical_interchange": {
+    "hub": "colmar",
+    "parent_station": "ST:139982",
+    "line": "813",
+    "minimum_seconds": 1800,
+    "rail_stop_ids": [
+      "SNCF:OCETrainTER87182014",
+      "SNCF:OCETGVINOUI87182014",
+      "SNCF:OCEOUIGO87182014"
+    ],
+    "bus_stops": [
+      {
+        "id": "CG68:130",
+        "code": "4791377"
+      },
+      {
+        "id": "CG68:8036",
+        "code": "4792300"
+      }
+    ],
+    "sources": [
+      "https://services.fluo.grandest.fr/fr/proximity/stopPoints/4792300?fromTimetable=true&lineId=30670",
+      "https://services.fluo.grandest.fr/en/proximity/stopPoints/4791377?fromTimetable=true&lineId=30668",
+      "https://services.fluo.grandest.fr/fr/schedules/line/30668"
+    ],
+    "occurrences": 20,
+    "status": "documented_physical_interchange_hypothesis",
+    "notes": "Both exact stop codes and line 813 verified on operator pages, and same station complex in source inventory. 30-minute margin is editorial, not operator minimum; no reversed published rule. No Sunday sample."
+  },
+  "kaysersberg_minutes": {
+    "barr": {
+      "outbound": [
+        160,
+        null,
+        115
+      ],
+      "inbound": [
+        138,
+        null,
+        161
+      ]
+    },
+    "benfeld": {
+      "outbound": [
+        136,
+        null,
+        110
+      ],
+      "inbound": [
+        118,
+        null,
+        129
+      ]
+    },
+    "brumath": {
+      "outbound": [
+        165,
+        null,
+        158
+      ],
+      "inbound": [
+        170,
+        null,
+        141
+      ]
+    },
+    "chatenois": {
+      "outbound": [
+        120,
+        null,
+        133
+      ],
+      "inbound": [
+        162,
+        null,
+        112
+      ]
+    },
+    "rouffach": {
+      "outbound": [
+        88,
+        null,
+        87
+      ],
+      "inbound": [
+        71,
+        null,
+        71
+      ]
+    }
+  },
+  "service_dates": [
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-22"
+  ],
+  "qualified_count": 0,
+  "promotion_count": 0,
+  "return_verified": false,
+  "valid_for_2027": false
+}

@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-14",
+  "source_url": "https://rheinfall.ch/en/inform/journey/list",
+  "north_bank": {
+    "official_walk_minutes_approx": 8,
+    "editorial_walk_buffer_minutes": 15,
+    "access": "Schlössli Wörth, Neuhausen am Rheinfall",
+    "station_ids": [
+      {
+        "feed": "swiss",
+        "stop_id": "ch:1:sloid:18924:1:1",
+        "parent_station": "Parentch:1:sloid:18924",
+        "source_artifact_id": 16827004028
+      },
+      {
+        "feed": "germany_regional",
+        "stop_id": "dl1j",
+        "parent_station": "elhp",
+        "source_artifact_id": 16827830743
+      }
+    ],
+    "notes": "Only north bank. Source says approximate 8 minute walk from Neuhausen Rheinfall. 15 min is an editorial estimate in either direction, not dated walking route or guarantee. No conversion of south bank arrivals to north bank."
+  },
+  "samples": [
+    {
+      "base_id": "barr",
+      "destination_id": "rhine_falls",
+      "direction": "inbound",
+      "service_date": "2026-12-19",
+      "source_artifact_id": 16828931707,
+      "candidate_index": 190,
+      "rail_chain_departure_seconds": 54060,
+      "rail_chain_arrival_seconds": 76260,
+      "estimated_attraction_departure_seconds": 53160,
+      "estimated_attraction_arrival_seconds": 76260,
+      "estimated_total_seconds": 23100,
+      "standard_window_preserved": false,
+      "status": "documentary_last_mile_estimate_only"
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "rhine_falls",
+      "direction": "inbound",
+      "service_date": "2026-12-20",
+      "source_artifact_id": 16828931707,
+      "candidate_index": 170,
+      "rail_chain_departure_seconds": 54060,
+      "rail_chain_arrival_seconds": 78120,
+      "estimated_attraction_departure_seconds": 53160,
+      "estimated_attraction_arrival_seconds": 78120,
+      "estimated_total_seconds": 24960,
+      "standard_window_preserved": false,
+      "status": "documentary_last_mile_estimate_only"
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "rhine_falls",
+      "direction": "inbound",
+      "service_date": "2026-12-19",
+      "source_artifact_id": 16828931707,
+      "candidate_index": 192,
+      "rail_chain_departure_seconds": 54060,
+      "rail_chain_arrival_seconds": 74100,
+      "estimated_attraction_departure_seconds": 53160,
+      "estimated_attraction_arrival_seconds": 74100,
+      "estimated_total_seconds": 20940,
+      "standard_window_preserved": false,
+      "status": "documentary_last_mile_estimate_only"
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "rhine_falls",
+      "direction": "inbound",
+      "service_date": "2026-12-20",
+      "source_artifact_id": 16828931707,
+      "candidate_index": 172,
+      "rail_chain_departure_seconds": 54060,
+      "rail_chain_arrival_seconds": 74100,
+      "estimated_attraction_departure_seconds": 53160,
+      "estimated_attraction_arrival_seconds": 74100,
+      "estimated_total_seconds": 20940,
+      "standard_window_preserved": false,
+      "status": "documentary_last_mile_estimate_only"
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "rhine_falls",
+      "direction": "inbound",
+      "service_date": "2026-12-19",
+      "source_artifact_id": 16828931707,
+      "candidate_index": 194,
+      "rail_chain_departure_seconds": 54060,
+      "rail_chain_arrival_seconds": 76140,
+      "estimated_attraction_departure_seconds": 53160,
+      "estimated_attraction_arrival_seconds": 76140,
+      "estimated_total_seconds": 22980,
+      "standard_window_preserved": false,
+      "status": "documentary_last_mile_estimate_only"
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "rhine_falls",
+      "direction": "inbound",
+      "service_date": "2026-12-22",
+      "source_artifact_id": 16828931707,
+      "candidate_index": 231,
+      "rail_chain_departure_seconds": 57660,
+      "rail_chain_arrival_seconds": 82920,
+      "estimated_attraction_departure_seconds": 56760,
+      "estimated_attraction_arrival_seconds": 82920,
+      "estimated_total_seconds": 26160,
+      "standard_window_preserved": true,
+      "status": "documentary_last_mile_estimate_only"
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "rhine_falls",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "source_artifact_id": 16828931707,
+      "candidate_index": 232,
+      "rail_chain_departure_seconds": 23700,
+      "rail_chain_arrival_seconds": 50220,
+      "estimated_attraction_departure_seconds": 23700,
+      "estimated_attraction_arrival_seconds": 51120,
+      "estimated_total_seconds": 27420,
+      "standard_window_preserved": true,
+      "status": "documentary_last_mile_estimate_only"
+    }
+  ],
+  "oeschinen": {
+    "source_url": "https://www.oeschinensee.ch/en/tarife-fahrplan/",
+    "published_fall_hours": {
+      "start": "2027-09-20",
+      "end": "2027-11-07",
+      "local_open": "08:30",
+      "local_close": "17:00"
+    },
+    "notes": "Official published season hours are planning context only. Summer/fall 2027 fares/reservation details pending Q1 2027. Need timed gondola and walk to lake, not only Kandersteg railway station; no complete access inferred."
+  },
+  "south_bank": {
+    "notes": "Schloss Laufen is separately served; published visitor entrance CHF 5 per person, not interchangeable with free north bank. No documented exact access clock for this sample."
+  },
+  "qualification": "Documentary access estimates; do not alter GTFS counts, REC06, or 2027 guarantees.",
+  "qualified_count": 0,
+  "promotion_count": 0,
+  "return_verified": false,
+  "valid_for_2027": false
+}

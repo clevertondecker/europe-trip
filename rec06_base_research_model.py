@@ -88,13 +88,19 @@ def _agreement_kind(selected, other):
     return None
 
 
-def _validate_direct_gtfs_capture(item):
+def _validate_direct_gtfs_capture(item, *, base04b_candidate_scope=False):
     """DATA52: strict direct-service capture, not a webpage or operational proof.
 
     Only the two reviewed SNCF/Fluo feed formats are supported. Keep raw
     trip/stop identifiers and archive provenance; calendar membership and
     stop times were extracted by the read-only DATA37 collector.
     """
+    if "base04b_capture_id" in item:
+        if not base04b_candidate_scope:
+            raise ValueError("BASE04B capture requires isolated candidate scope")
+        from rec06_base04b_direct import validate_observation
+        validate_observation(item)
+        return
     if "data62_capture_id" in item:
         from rec06_data62_direct import validate_observation
         validate_observation(item)
@@ -165,9 +171,14 @@ def _validate_direct_gtfs_capture(item):
         raise ValueError("Direct GTFS service clocks do not match")
 
 
-def _validate_source_crosscheck(row):
+def _validate_source_crosscheck(row, *, base04b_candidate_scope=False):
     """Validate explicit source observations; do not infer concordance from URLs."""
     review = row.get("source_crosscheck")
+    if base04b_candidate_scope or "base04b_direct_review_id" in row:
+        if not base04b_candidate_scope:
+            raise ValueError("BASE04B review requires isolated candidate scope")
+        from rec06_base04b_direct import validate_review
+        validate_review(row)
     if ("data62_direct_review_id" in row
             or isinstance(review, dict) and isinstance(review.get("observations"), list)
             and any(isinstance(o, dict) and "data62_capture_id" in o for o in review["observations"])):
@@ -195,7 +206,7 @@ def _validate_source_crosscheck(row):
             raise ValueError("Invalid REC06 source observation")
         parse_iso_date(item["checked_at"])
         if item["capture_origin"] == "current_gtfs":
-            _validate_direct_gtfs_capture(item)
+            _validate_direct_gtfs_capture(item, base04b_candidate_scope=base04b_candidate_scope)
         elif "gtfs_capture" in item:
             raise ValueError("GTFS capture requires explicit provenance")
         if item["service_date"] is not None:
@@ -475,7 +486,7 @@ def _validate_explicit_return(row):
         raise ValueError("Explicit return sample does not match reviewed service")
 
 
-def validate_research(data):
+def validate_research(data, *, base04b_candidate_scope=False):
     if data.get("schema_version") != 1 or data.get("scope") != "rec06_directional_base_research":
         raise ValueError("Invalid REC06 research schema")
     parse_iso_date(data["checked_at"])
@@ -483,6 +494,14 @@ def validate_research(data):
     from trip01_supplemental_discovery import build_exploration_discovery
     bases = {r["id"] for r in load_research(include_candidates=True)["cities"]}
     destinations = {r["id"] for r in build_exploration_discovery()["destinations"]}
+    if base04b_candidate_scope:
+        from base04b_candidate_evidence_model import SCOPE
+        candidate_scope = json.loads(SCOPE.read_text(encoding="utf-8"))
+        candidate_ids = set(candidate_scope["base_ids"])
+        if candidate_ids & bases or data["housing"] or data["urban"]:
+            raise ValueError("BASE04B scope must remain isolated and logistics-only")
+        bases = candidate_ids
+        destinations = set(candidate_scope["destination_ids"])
     def source(row, allowed_origins=bases):
         if not is_https_url(row.get("source_url")) or row["base_id"] not in allowed_origins:
             raise ValueError("Invalid REC06 evidence source/base")
@@ -561,7 +580,7 @@ def validate_research(data):
         if row["kind"] == COMPOSED_MULTIMODAL_KIND:
             validate_multimodal_composition(row)
         _validate_quality_review(row)
-        _validate_source_crosscheck(row)
+        _validate_source_crosscheck(row, base04b_candidate_scope=base04b_candidate_scope)
         _validate_legacy_reconciliation(row)
         _validate_connection_review(row)
         if role == "destination_to_base":

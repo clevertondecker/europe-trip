@@ -1,0 +1,57 @@
+name: BASE04B evidence snapshot
+on:
+  push:
+    branches: [base04b-comparison-qualification]
+    paths:
+      - '.github/workflows/base04b-evidence-snapshot.yml'
+      - 'base04b_candidate_evidence_model.py'
+      - 'tools/base04b_build_snapshot.py'
+      - 'tests/test_base04b_candidate_evidence.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download exact accepted BASE04A ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/${{ github.repository }}/actions/artifacts/16830848130/zip > base04a-ledger.zip
+      - name: Replay accepted research and test adapter
+        run: |
+          python -m tools.base04b_build_snapshot --ledger base04a-ledger.zip --output data/base04b_candidate_evidence_2026_12.json
+          python -m unittest discover -s tests -p test_base04b_candidate_evidence.py
+          python -c 'from base04b_candidate_evidence_model import load_candidate_evidence; assert len(load_candidate_evidence()["pairs"])==340'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04b-evidence-snapshot
+          path: data/base04b_candidate_evidence_2026_12.json
+          if-no-files-found: error
+  persist:
+    needs: build
+    if: github.ref == 'refs/heads/base04b-comparison-qualification'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: base04b-evidence-snapshot
+          path: data
+      - name: Persist only derived evidence on the research branch
+        run: |
+          git fetch origin base04b-comparison-qualification
+          test "$(git rev-parse FETCH_HEAD)" = "${{ github.sha }}"
+          git add -- data/base04b_candidate_evidence_2026_12.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'BASE04B: retain validated candidate evidence snapshot'
+          git push origin HEAD:refs/heads/base04b-comparison-qualification

@@ -1,0 +1,24 @@
+name: BASE04B research comparison
+on:
+  push:
+    branches: [base04b-comparison-qualification]
+    paths:
+      - '.github/workflows/base04b-research-comparison.yml'
+      - 'base04b_research_comparison_model.py'
+      - 'base04b_research_comparison_ui.py'
+      - 'tests/test_base04b_research_comparison.py'
+      - 'rec03a_suggestions_ui.py'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Verify real mixed research scope and Streamlit opt-in
+        run: python -m unittest discover -s tests -p test_base04b_research_comparison.py

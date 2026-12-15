@@ -1,0 +1,26 @@
+name: BASE04B all-base evidence audit
+on:
+  push:
+    branches: [base04b-comparison-qualification]
+    paths:
+      - '.github/workflows/base04b-public-audit.yml'
+      - 'tools/base04b_public_comparison_audit.py'
+      - 'rec11_evidence_model.py'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m tools.base04b_public_comparison_audit --output base04b-public-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04b-public-audit
+          path: base04b-public-audit.json
+          if-no-files-found: error

@@ -1,0 +1,484 @@
+{
+  "schema_version": 1,
+  "ledger_artifact_id": 16830074644,
+  "ledger_zip_sha256": "d6b47da6f3fa48a0d2293365063d439f80a1e822af0e61c54e60d43945b98e40",
+  "service_dates": [
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-22"
+  ],
+  "source_artifact_ids": [
+    16827935799,
+    16827830743,
+    16827263183,
+    16827218369,
+    16826833965,
+    16826223443,
+    16827004028,
+    16827653211,
+    16828238937
+  ],
+  "static_graph_method": "For each date, build directed graph of retained segment endpoint identities, unioning source edges; BFS up to five edges from base to destination terminal aliases or reverse. Ignores clocks, transfers, station equality between feed namespaces, path restrictions and last mile. Only a diagnostic, never route evidence.",
+  "relation_count": 35,
+  "static_path_only": 33,
+  "no_static_path_within_five_edges": 2,
+  "rows": [
+    {
+      "base_id": "benfeld",
+      "destination_id": "haut_koenigsbourg",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        2,
+        2,
+        null
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": true,
+      "qualified": false
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "rennes",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        2,
+        2,
+        2
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "annecy",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        4,
+        4,
+        4
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "arras",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        3,
+        3,
+        3
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "arras",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        4,
+        4,
+        3
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "haut_koenigsbourg",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        2,
+        2,
+        null
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": true,
+      "qualified": false
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "oeschinen",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        4,
+        4,
+        4
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "rennes",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        2,
+        2,
+        2
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "angers",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        2,
+        2,
+        2
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "angers",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        2,
+        2,
+        2
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "haut_koenigsbourg",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        2,
+        2,
+        null
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": true,
+      "qualified": false
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "le_mans",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        2,
+        2,
+        2
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "rennes",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        2,
+        2,
+        2
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "arras",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        3,
+        3,
+        3
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "arras",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        4,
+        4,
+        3
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "haut_koenigsbourg",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        2,
+        2,
+        null
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": true,
+      "qualified": false
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "wengen",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        5,
+        4,
+        4
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "wengen",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        5,
+        5,
+        5
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "annecy",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        4,
+        4,
+        4
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "arras",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        4,
+        4,
+        4
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "arras",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        5,
+        5,
+        4
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "dinan",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        5,
+        5,
+        4
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "grindelwald",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        5,
+        5,
+        5
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "grindelwald",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        5,
+        5,
+        5
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "haut_koenigsbourg",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        2,
+        2,
+        null
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": true,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "lauterbrunnen",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        5,
+        5,
+        5
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "lauterbrunnen",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        5,
+        5,
+        5
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "oeschinen",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        5,
+        5,
+        5
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "oeschinen",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        5,
+        5,
+        5
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "rennes",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        3,
+        3,
+        3
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "rennes",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        3,
+        3,
+        3
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "rhine_falls",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        5,
+        5,
+        5
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "rhine_falls",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        5,
+        5,
+        5
+      ],
+      "status": "static_path_only",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "wengen",
+      "direction": "inbound",
+      "static_edge_count_by_date": [
+        null,
+        null,
+        null
+      ],
+      "status": "no_static_path_within_five_edges",
+      "documentary_alternative": false,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "wengen",
+      "direction": "outbound",
+      "static_edge_count_by_date": [
+        null,
+        null,
+        null
+      ],
+      "status": "no_static_path_within_five_edges",
+      "documentary_alternative": false,
+      "qualified": false
+    }
+  ],
+  "qualified_count": 0,
+  "promotion_count": 0
+}

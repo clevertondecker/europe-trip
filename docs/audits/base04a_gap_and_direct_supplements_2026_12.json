@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "prior_ledger": {
+    "artifact_id": 16830074644,
+    "sha256": "d6b47da6f3fa48a0d2293365063d439f80a1e822af0e61c54e60d43945b98e40"
+  },
+  "paris": {
+    "run_id": 49435271977,
+    "artifact_id": 16830577420,
+    "zip_sha256": "b790639e8401d00231c699d8339b6ad01d31fd4e85f210c6e4df6a4ebcf35821",
+    "source_urls": [
+      "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-l-est",
+      "https://www.sncf-connect.com/aide/correspondances-depuis-gare-montparnasse",
+      "https://www.sncf-connect.com/fr-lu/aide/les-correspondances-depuis-gare-de-lyon-paris?in-app=yes",
+      "https://www.sncf-connect.com/fr-lu/aide/les-correspondances-depuis-gare-du-nord-paris"
+    ],
+    "observations": 35,
+    "relations": 12,
+    "raw_legs": 139,
+    "connections": 104,
+    "urban_transfer_estimates": 35,
+    "raw_leg_or_clock_discrepancies": 0,
+    "internal_loop_discrepancies": 0,
+    "admission": "documentary_only"
+  },
+  "swiss": {
+    "run_id": 49435793652,
+    "artifact_id": 16831550873,
+    "zip_sha256": "a83977ff85571eaf30ba2c61d361c0610fff711483ea1f861b2c639749a7cb3f",
+    "observations": 20,
+    "relations": 12,
+    "complete_preliminary": 7,
+    "terminal_only": 5,
+    "raw_legs": 106,
+    "connections": 86,
+    "raw_leg_or_clock_discrepancies": 0,
+    "internal_loop_discrepancies": 0,
+    "windows": {
+      "outbound": [
+        21600,
+        43200
+      ],
+      "inbound": [
+        21600,
+        79200
+      ]
+    },
+    "maximum_legs": 6,
+    "admission": "separate_multiday_candidates_only"
+  },
+  "direct_registry": {
+    "run_id": 49435441872,
+    "artifact_id": 16831280565,
+    "zip_sha256": "b855e30ebe1661be05c3fc7aefa19be6d21652698b728bcdff8e176bc2834ef6",
+    "registry": "base04a_direct_registry_2026_12.json",
+    "observations": 39,
+    "relations": 16
+  },
+  "direct_corridor": {
+    "run_id": 49436007867,
+    "artifact_id": 16830513559,
+    "zip_sha256": "071ae2ca8cbe8291b273c393e086517eed7804295a25c003eb46188c9d0c174b",
+    "observations": 216,
+    "relations": 19,
+    "overlap_dated_matches": 34,
+    "union_exact_dated_matches": 221,
+    "union_relations": 21,
+    "qualification": "existing capture validator and exact shared-operator concordance; not official admission"
+  },
+  "counts": {
+    "standard_complete": 558,
+    "standard_terminal": 15,
+    "daytime_complete": 72,
+    "swiss_complete": 7,
+    "swiss_terminal": 5,
+    "any_gtfs_candidate": 657,
+    "documentary_only_paris": 12,
+    "documentary_only_castle": 5,
+    "unresolved_even_documentary": 6
+  },
+  "remaining": [
+    [
+      "barr",
+      "annecy",
+      "inbound"
+    ],
+    [
+      "chatenois",
+      "annecy",
+      "inbound"
+    ],
+    [
+      "chatenois",
+      "arras",
+      "inbound"
+    ],
+    [
+      "chatenois",
+      "dinan",
+      "inbound"
+    ],
+    [
+      "chatenois",
+      "rennes",
+      "inbound"
+    ],
+    [
+      "chatenois",
+      "wengen",
+      "outbound"
+    ]
+  ],
+  "qualified_count": 0,
+  "promotion_count": 0,
+  "return_verified": false,
+  "valid_for_2027": false,
+  "notes": "Counts are disjoint relation categories based on prior ledger. Paris urban estimate remains documentary and does not increment GTFS coverage. Long Swiss samples are distinct from standard and daytime windows; 5 terminal proxies remain last-mile unresolved. 221 direct matches deduplicated on base, destination, direction, service date, number and exact endpoint clocks; underlying operator shared. No official ranking or REC06 admission."
+}

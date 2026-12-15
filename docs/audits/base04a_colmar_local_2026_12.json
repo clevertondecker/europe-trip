@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "run_id": 49433975014,
+  "artifact_id": 16830420989,
+  "zip_sha256": "26ce457c0661a44eeacdbd4451a077d7a7cad507ac8549b986e5ab0c06f9112d",
+  "source_artifacts": [
+    16827935799,
+    16827653211
+  ],
+  "sources": [
+    "https://services.fluo.grandest.fr/fr/proximity/stopPoints/4791377?fromTimetable=true&lineId=30647",
+    "https://services.fluo.grandest.fr/fr/schedules/line/30647",
+    "https://services.fluo.grandest.fr/fr/schedules/line/30671"
+  ],
+  "service_dates": [
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-22"
+  ],
+  "observations_by_date": [
+    20,
+    10,
+    20
+  ],
+  "unique_relations": 20,
+  "added_relations": [
+    [
+      "rouffach",
+      "eguisheim",
+      "outbound"
+    ],
+    [
+      "rouffach",
+      "riquewihr",
+      "outbound"
+    ]
+  ],
+  "rouffach": {
+    "eguisheim_minutes": [
+      82,
+      null,
+      59
+    ],
+    "riquewihr_minutes": [
+      74,
+      122,
+      81
+    ]
+  },
+  "connection": {
+    "station": "colmar",
+    "rail_stop": "SNCF:OCETrainTER87182014",
+    "bus_stop": "CG68:130",
+    "bus_stop_code": "4791377",
+    "parent_station": "ST:139982",
+    "minimum_seconds": 1800,
+    "lines": [
+      "830",
+      "816"
+    ],
+    "status": "documented_physical_interchange_hypothesis"
+  },
+  "notes": "Original ZIP hash verified. Both source inventories and clocks checked for the five newly added dated Rouffach observations; no retained explicit prohibition for the exact direction. Official Fluo page confirms platform and both lines. Direct line 830 serves Rouffach local stops; no dated exact local-stop capture yet. 11 composition tests passed.",
+  "consolidation": {
+    "run_id": 49434238864,
+    "artifact_id": 16830074644,
+    "zip_sha256": "d6b47da6f3fa48a0d2293365063d439f80a1e822af0e61c54e60d43945b98e40",
+    "standard_preliminary": 558,
+    "terminal_only": 15,
+    "daytime_return": 72,
+    "any_window_candidates": 645,
+    "unresolved": 35,
+    "direct_capture_review_relations": 16
+  },
+  "qualified_count": 0,
+  "promotion_count": 0,
+  "return_verified": false,
+  "valid_for_2027": false
+}

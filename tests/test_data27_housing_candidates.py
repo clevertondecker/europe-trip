@@ -58,12 +58,46 @@ FIN13_IDS = {"metz:edgarez-vous", "metz:petit-clement", "colmar:alsalori",
              "strasbourg:mc-33933"}
 
 
+FIN14_IDS = {"selestat:airbnb-1657968089986699402", "saverne:airbnb-45723050",
+             "haguenau:airbnb-14157486", "haguenau:repos-des-escargots",
+             "strasbourg:mc-47119",
+             "selestat:airbnb-610026936564777207",
+             "selestat:airbnb-1268667569650106372",
+             "selestat:airbnb-1273273357442372705",
+             "selestat:airbnb-50483840",
+             "selestat:airbnb-1738314597725258100",
+             "selestat:airbnb-1215902949275937290",
+             "selestat:airbnb-33540602",
+             "selestat:airbnb-12443825",
+             "strasbourg:waldner-freundstein",
+             "strasbourg:au-pied-du-dome",
+             "mulhouse:innov-home-1846",
+             "mulhouse:innov-home-3814",
+             "colmar:chez-jeanne-bohly", "colmar:city-saint-joseph-ecki",
+             "haguenau:airbnb-1571844331384116055",
+             "metz:airbnb-850374713832773510", "metz:airbnb-52148511",
+             "metz:gf-h57g002756", "metz:gf-h57g002757",
+             "saverne:vivaweek-563411",
+             "saverne:rives-chateau-1", "saverne:rives-chateau-2",
+             "haguenau:airbnb-1650102986754915446",
+             "haguenau:airbnb-1277995060354487070",
+             "haguenau:airbnb-1277991503769849061",
+             "saverne:airbnb-1301355484381852575",
+             "metz:lodgis-lpa331708101", "metz:lodgis-lpa26722",
+             "mulhouse:barfusser-moka", "mulhouse:barfusser-basalte",
+             "mulhouse:barfusser-sylve", "strasbourg:spotahome-1541288",
+             "colmar:airbnb-1172440283031932527"}
+FIN14_DATED_IDS = {"selestat:airbnb-1657968089986699402",
+                   "selestat:airbnb-1268667569650106372", "selestat:airbnb-12443825"}
+
+
 class HousingCandidateTests(unittest.TestCase):
     def test_fin08_monthly_references_are_not_couple_quotes(self):
         data = load_housing_observations()
         rows = {r["listing_id"]: r for r in data["monthly_offers"]
                 if r["platform"] == "morningcroissant"}
-        for ident, price in (("43348", 1500), ("34361", 1736), ("29498", 1450)):
+        for ident, price in (("43348", 1990), ("34361", 1736), ("29498", 1450),
+                             ("34371", 1300)):
             with self.subTest(ident=ident):
                 row = rows[ident]
                 self.assertEqual(row["advertised_monthly"], price)
@@ -94,7 +128,12 @@ class HousingCandidateTests(unittest.TestCase):
                             and c["availability"] is None and c["verified_internet"] is None
                             and c["deposit"] is None and not c.get("planning_observations")
                             for c in fin13))
-        historical = [c for c in data["candidates"] if c["id"] not in DATA55_IDS | FIN07B_IDS | FIN08_IDS | FIN11B_IDS | FIN13_IDS]
+        fin14 = [c for c in data["candidates"] if c["id"] in FIN14_IDS]
+        self.assertEqual({c["id"] for c in fin14}, FIN14_IDS)
+        self.assertTrue(all(c["status"] == "preliminary" and c["quote_total"] is None
+                            and c["availability"] is None and c["verified_internet"] is None
+                            and c["deposit"] is None for c in fin14))
+        historical = [c for c in data["candidates"] if c["id"] not in DATA55_IDS | FIN07B_IDS | FIN08_IDS | FIN11B_IDS | FIN13_IDS | FIN14_IDS]
         self.assertEqual({c["id"] for c in added}, FIN07B_IDS)
         self.assertTrue(all(c["status"] == "preliminary" and c["quote_total"] is None
                             and c["availability"] is None for c in added))
@@ -103,11 +142,11 @@ class HousingCandidateTests(unittest.TestCase):
         baseline = project_housing_candidates({**data, "candidates": historical})
         self.assertEqual(len(baseline["by_base"]), 5)
         self.assertTrue(all(len(rows) == 3 for rows in baseline["by_base"].values()))
-        self.assertEqual(result["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS))
+        self.assertEqual(result["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS) + len(FIN14_IDS))
         self.assertEqual(len(result["by_base"]["selestat"]), 4 + sum(
-            c["base_id"] == "selestat" for c in fin08 + fin11b + fin13))
+            c["base_id"] == "selestat" for c in fin08 + fin11b + fin13 + fin14))
         self.assertEqual(len(result["by_base"]["saverne"]), 5 + sum(
-            c["base_id"] == "saverne" for c in fin08))
+            c["base_id"] == "saverne" for c in fin08 + fin14))
         self.assertTrue(all(c["status"] == "preliminary" for c in new))
         self.assertEqual(result["complete_quotes_from_candidates"], 0)
         self.assertEqual(project_housing_observations(data)["documented"], len(data["quotes"]))
@@ -119,6 +158,138 @@ class HousingCandidateTests(unittest.TestCase):
         self.assertEqual(documented_housing_counts(rows)["with_documented_quotes"], 0)
         self.assertTrue(all(r["remote_work"]["residential_internet_2027"] is None for r in rows))
         self.assertEqual(sum(c["status"] == "preliminary" for c in historical), 1)
+
+    def test_fin14_dated_price_is_reconciled_and_not_external_municipality(self):
+        from decimal import Decimal
+        data = load_housing_observations()
+        row = next(r for r in data["candidates"] if r["id"] == "selestat:airbnb-1657968089986699402")
+        self.assertEqual(row["base_id"], "selestat")
+        obs, = row["planning_observations"]
+        self.assertEqual((obs["checkin"], obs["checkout"], obs["travelers"], obs["currency"]),
+                         ("2027-09-23", "2027-10-22", 2, "EUR"))
+        self.assertEqual(sum(Decimal(str(v)) for v in obs["components"].values()), Decimal("1499.62"))
+        self.assertEqual(obs["unit"], "displayed_monthly")
+        self.assertIsNone(row["quote_total"])
+        peripheral = ("48866429", "1239499295629986362", "1631203201792857044",
+                      "48048927", "50968714", "1547159966296327884",
+                      "1210969757859236319", "41470180", "1735604679102838201",
+                      "1275259154972762974", "1262993070682601382", "1824906022157350162")
+        self.assertFalse(any(pid in r["source_url"] for pid in peripheral for r in data["candidates"]))
+        for item in data["candidates"]:
+            if item["id"] in FIN14_IDS - FIN14_DATED_IDS:
+                self.assertFalse(item.get("planning_observations"))
+                self.assertIsNone(item["quote_total"])
+        self.assertEqual(sum(r["id"] == "saverne:airbnb-45723050" for r in data["candidates"]), 1)
+        expected = {"selestat:airbnb-1268667569650106372": Decimal("1703.52"),
+                    "selestat:airbnb-12443825": Decimal("1827.04")}
+        for ident, amount in expected.items():
+            item = next(r for r in data["candidates"] if r["id"] == ident)
+            price, = item["planning_observations"]
+            self.assertEqual((item["base_id"], price["checkin"], price["checkout"],
+                              price["travelers"], price["currency"], price["unit"]),
+                             ("selestat", "2027-09-23", "2027-10-22", 2, "EUR", "displayed_monthly"))
+            self.assertEqual(sum(Decimal(str(v)) for v in price["components"].values()), amount)
+            self.assertEqual(Decimal(str(price["amount"])), amount)
+            self.assertIsNone(item["quote_total"])
+            self.assertIsNone(item["availability"])
+        self.assertFalse(any(pid in r["source_url"] for pid in
+                             ("1759648462235023114", "53225009") for r in data["candidates"]))
+
+    def test_fin14_colmar_interactive_monthly_display_is_not_a_quote(self):
+        data = load_housing_observations()
+        rows = {r["id"]: r for r in data["candidates"]}
+        new = rows["colmar:airbnb-1172440283031932527"]
+        existing = rows["colmar:airbnb-969487796081367564"]
+        self.assertEqual(new["base_id"], "colmar")
+        self.assertIn("EUR1987 por mês", new["amenities"])
+        self.assertIn("EUR1671,33/mês", existing["amenities"])
+        self.assertEqual([o["currency"] for o in existing["planning_observations"]], ["BRL", "BRL"])
+        for row in (new, existing):
+            self.assertIsNone(row["quote_total"])
+            self.assertIsNone(row["availability"])
+            self.assertIsNone(row["deposit"])
+        self.assertFalse(new.get("planning_observations"))
+        self.assertEqual(len(data["quotes"]), 0)
+
+    def test_fin14_local_operator_candidates_remain_documentary(self):
+        data = load_housing_observations()
+        candidates = {r["id"]: r for r in data["candidates"]}
+        for ident, base in (("strasbourg:waldner-freundstein", "strasbourg"),
+                            ("strasbourg:au-pied-du-dome", "strasbourg"),
+                            ("mulhouse:innov-home-1846", "mulhouse"),
+                            ("mulhouse:innov-home-3814", "mulhouse"),
+                            ("colmar:chez-jeanne-bohly", "colmar"),
+                            ("colmar:city-saint-joseph-ecki", "colmar"),
+                            ("haguenau:airbnb-1571844331384116055", "haguenau"),
+                            ("metz:airbnb-850374713832773510", "metz"),
+                            ("metz:airbnb-52148511", "metz"),
+                            ("metz:gf-h57g002756", "metz"),
+                            ("metz:gf-h57g002757", "metz"),
+                            ("saverne:vivaweek-563411", "saverne"),
+                            ("saverne:rives-chateau-1", "saverne"),
+                            ("saverne:rives-chateau-2", "saverne"),
+                            ("haguenau:airbnb-1650102986754915446", "haguenau"),
+                            ("haguenau:airbnb-1277995060354487070", "haguenau"),
+                            ("haguenau:airbnb-1277991503769849061", "haguenau"),
+                            ("saverne:airbnb-1301355484381852575", "saverne"),
+                            ("metz:lodgis-lpa331708101", "metz"),
+                            ("metz:lodgis-lpa26722", "metz"),
+                            ("mulhouse:barfusser-moka", "mulhouse"),
+                            ("mulhouse:barfusser-basalte", "mulhouse"),
+                            ("mulhouse:barfusser-sylve", "mulhouse"),
+                            ("strasbourg:spotahome-1541288", "strasbourg")):
+            with self.subTest(ident=ident):
+                row = candidates[ident]
+                self.assertEqual(row["base_id"], base)
+                self.assertIsNone(row["quote_total"])
+                self.assertIsNone(row["availability"])
+                self.assertIsNone(row["deposit"])
+                self.assertFalse(row.get("planning_observations"))
+        self.assertFalse(any(r["listing_id"] in ("46007", "41676", "25726", "1541288", "ut1706926",
+                                                    "ut1734062", "ut1682493")
+                             for r in data["monthly_offers"]))
+
+    def test_fin14_flatio_30_day_references_keep_conflicts_and_remain_preliminary(self):
+        rows = {r["listing_id"]: r for r in load_housing_observations()["monthly_offers"]
+                if r["platform"] == "flatio" and r["base_id"] == "metz"}
+        for ident, price in (("101411", 1415), ("101405", 1740), ("101430", 2417)):
+            with self.subTest(ident=ident):
+                row = rows[ident]
+                self.assertEqual(row["price_basis"], "advertised_average_per_30_days")
+                self.assertEqual(row["advertised_monthly"], price)
+                self.assertEqual(row["min_stay_days"], 5)
+                self.assertIsNone(row["refundable_deposit"])
+                self.assertIsNone(row["available_on_dates"])
+                self.assertIsNone(row["mandatory_fees_complete"])
+                self.assertFalse(housing._qualified_monthly_offer(row))
+        self.assertIn("layout_ambiguous", rows["101405"]["evidence_issues"])
+
+    def test_fin14_requalification_distinguishes_studio_and_unresolved_costs(self):
+        rows = {r["listing_id"]: r for r in load_housing_observations()["monthly_offers"]}
+        for ident in ("43476", "45245", "21368", "44473", "44996", "r466201682"):
+            with self.subTest(ident=ident):
+                self.assertEqual(rows[ident]["source_rechecked_at"], "2026-12-14")
+                self.assertFalse(housing._qualified_monthly_offer(rows[ident]))
+                self.assertIsNone(rows[ident]["available_on_dates"])
+        self.assertEqual(rows["45245"]["bedrooms"], 0)
+        self.assertEqual(rows["43476"]["bedrooms"], 1)
+        self.assertIn("conflicting_versions", rows["43476"]["evidence_issues"])
+
+    def test_fin14_monthly_rechecks_and_scope(self):
+        rows = {r["listing_id"]: r for r in load_housing_observations()["monthly_offers"]}
+        for ident, amount, internet in (("41358", 845, False), ("41511", 620, None),
+                                        ("42960", 1250, False), ("47248", 3000, True)):
+            with self.subTest(ident=ident):
+                row = rows[ident]
+                self.assertEqual(row["source_status"], "individual_rechecked")
+                self.assertEqual(row["source_rechecked_at"], "2026-12-14")
+                self.assertEqual(row["advertised_monthly"], amount)
+                self.assertIs(row["utilities"]["internet"], internet)
+                self.assertIsNone(row["available_on_dates"])
+                self.assertIsNone(row["mandatory_fees_complete"])
+        self.assertEqual(rows["47248"]["bedrooms"], 2)
+        self.assertEqual(rows["47248"]["refundable_deposit"], 1000)
+        self.assertEqual(rows["47248"]["cleaning_fee"], 90)
 
     def test_cannot_promote_candidates_to_confirmations(self):
         data = load_housing_observations()
@@ -162,6 +333,6 @@ class HousingCandidateTests(unittest.TestCase):
             view = build_living_view(housing_observations=data)
             self.assertEqual(validate.call_count, 1)
         self.assertEqual(data, original)
-        self.assertEqual(result["candidates"]["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS))
+        self.assertEqual(result["candidates"]["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS) + len(FIN14_IDS))
         self.assertTrue(all(r["housing_candidate_window"] == data["hypothetical_window"]
                             for r in scope_rows(view)))

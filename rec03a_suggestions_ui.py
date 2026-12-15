@@ -891,6 +891,18 @@ def _time_limit_label(row):
     return "Limite: "+status+" · "+" · ".join(parts)
 
 
+def _open_candidate_research():
+    st.session_state["base04b_research_requested"]=True
+    st.session_state["ux112_active_view"]="Minha comparação"
+    st.session_state["ux112_active_view_shadow"]="Minha comparação"
+
+
+def _close_candidate_research():
+    for key in ("base04b_research_requested",
+                "base04b_research_bases","base04b_sample_date","base04b_detail_destination"):
+        st.session_state.pop(key,None)
+
+
 def render_suggestions(*,plan,discovery=None,research=None):
     st.markdown(page_header(
         "Comparar cidades-base", "NOSSA EUROPA 2027 · EXPLORAR",
@@ -985,6 +997,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
             variant="compact",
         ),unsafe_allow_html=True)
         render_selection_toolbar(options,cities,navigation="explore")
+        st.button("Comparar novas candidatas da Alsácia",key="base04b_open_research",
+                  on_click=_open_candidate_research,help="Consulta logística de pesquisa, sem seleção oficial ou custos.")
         from rec12c_grouped_outings_ui import render_grouped_outing_preview
         render_grouped_outing_preview(result, names, selected)
         from rec13a_discovery_model import project_discovery, research_summary, GAP_LABELS, GROUPS, VISIBLE_GROUPS
@@ -1079,6 +1093,12 @@ def render_suggestions(*,plan,discovery=None,research=None):
                 st.caption("Potencial indeterminado ou baixa compatibilidade observada: consulte Todas as cidades. A seleção manual permanece disponível.")
     else:
         _invalidate_discovery_widgets()
+        if st.session_state.get("base04b_research_requested") is True:
+            from base04b_research_comparison_ui import render_candidate_research
+            selected=selected_card_bases(st.session_state,options)
+            render_candidate_research(interests,checked["scope"],discovery=discovery,research=research,selected=selected)
+            st.button("Fechar consulta de novas candidatas",key="base04b_close_research",on_click=_close_candidate_research)
+            return
         st.markdown("#### Comparar minhas cidades")
         render_selection_toolbar(options,cities,navigation="compare")
         selected=selected_card_bases(st.session_state,options)

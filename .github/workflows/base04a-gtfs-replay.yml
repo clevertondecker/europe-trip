@@ -1,0 +1,28 @@
+name: BASE04A GTFS evidence replay
+on:
+  push:
+    branches: [base04a-candidate-logistics]
+    paths:
+      - '.github/workflows/base04a-gtfs-replay.yml'
+      - 'tools/base04a_gtfs_replay.py'
+      - 'docs/audits/base04a_gtfs_round1_coverage.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch retained original artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16825972002/zip > sncf.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16826712079/zip > fluo.zip
+      - name: Reconcile exact raw evidence and ledger
+        run: python -m tools.base04a_gtfs_replay --sncf sncf.zip --fluo fluo.zip

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "run_id": 49431710984,
+  "artifact_id": 16828868010,
+  "zip_sha256": "c2559c2bb78f335dabfd188ef2ff96e326d97f3ee74d23a60333a926961a4e14",
+  "source_run_id": 49427759024,
+  "service_dates": [
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-22"
+  ],
+  "observations_by_date": [
+    8,
+    5,
+    9
+  ],
+  "unique_relations": 9,
+  "remaining_relation": [
+    "chatenois",
+    "vianden",
+    "inbound"
+  ],
+  "union_candidate_relations_before": 552,
+  "union_candidate_relations_after": 561,
+  "physical_interchange": {
+    "station": "ettelbruck",
+    "feed": "lu",
+    "train_stop_id": "000140701022",
+    "coach_stop_id": "000140701053",
+    "routes": [
+      "180",
+      "181"
+    ],
+    "minimum_seconds": 1800,
+    "source_urls": [
+      "https://www.cfl.lu/fr-FR/network/station/Gare-de-Ettelbruck",
+      "https://www.mobiliteit.lu/fr/lignes-et-plans/toutes-les-lignes/ligne/bus-180-rgtr/",
+      "https://www.mobiliteit.lu/fr/lignes-et-plans/toutes-les-lignes/ligne/bus-181-rgtr/",
+      "https://www.mobiliteit.lu/wp-content/uploads/2026/11/ATP-265509-Ettelbruck-05-2026_BAT-pour-print.pdf"
+    ],
+    "notes": "Official station and line pages confirm rail/bus network. Official plan text indicates walking accesses; screenshot retrieval failed, so no visually verified walking route is asserted. Separate exact stop IDs and coordinates checked in pinned LU archive, 30-minute editorial margin, no override of explicit prohibition."
+  },
+  "replay": {
+    "observations": 22,
+    "legs": 102,
+    "connections": 80,
+    "documented_physical_interchanges": 22,
+    "mode_conflicting_legs": 1,
+    "missing_legs_or_clock_discrepancies": 0,
+    "loop_discrepancies": 0
+  },
+  "qualified_count": 0,
+  "promotion_count": 0,
+  "return_verified": false,
+  "valid_for_2027": false
+}
