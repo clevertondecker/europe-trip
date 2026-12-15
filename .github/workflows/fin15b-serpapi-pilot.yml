@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - name: Query fixed five-case batch, without printing credential
+      - name: Query fixed five-candidate batch, without printing credential
         env:
           SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
         shell: bash
@@ -27,11 +27,11 @@ jobs:
           output.mkdir()
           failures = 0
           cases = (
-              ("Metz", "49", "49.17,6.24,49.07,6.12", "2027-11-11"),
-              ("Mulhouse", "49", "47.79,7.40,47.70,7.28", "2027-11-11"),
-              ("Strasbourg", "49", "48.63,7.82,48.53,7.69", "2027-11-11"),
-              ("Colmar", "29", "48.12,7.40,48.04,7.30", "2027-10-22"),
-              ("Sélestat", "29", "48.30,7.50,48.22,7.37", "2027-10-22"),
+              ("Benfeld", "49", "48.39,7.62,48.35,7.56", "2027-11-11"),
+              ("Brumath", "49", "48.76,7.74,48.70,7.67", "2027-11-11"),
+              ("Barr", "49", "48.43,7.48,48.38,7.41", "2027-11-11"),
+              ("Rouffach", "49", "47.98,7.32,47.93,7.27", "2027-11-11"),
+              ("Châtenois", "49", "48.29,7.43,48.25,7.37", "2027-11-11"),
           )
           assert len(cases) == 5
           for city, nights, bounds, checkout in cases:
@@ -82,6 +82,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fin15b-serpapi-batch1
+          name: fin15b-serpapi-batch2
           path: serpapi-pilot/
           if-no-files-found: ignore
