@@ -122,6 +122,22 @@ class Base04ACompositionTest(unittest.TestCase):
         self.assertIsNotNone(connection(left,right,stops,rules))
         self.assertIsNone(connection(dict(left,route_short_name="950"),right,stops,rules))
 
+    def test_dutch_gateway_requires_exact_parent_and_rail(self):
+        a="8742"; b="2993267"
+        left={"feed":"germany_long","destination_id":"cologne","destination_stop_id":a,
+              "arrival_seconds":36000,"route_type":"2"}
+        right={"feed":"ovapi_nl","origin_id":"cologne","origin_stop_id":b,
+               "departure_seconds":37800,"route_type":"2"}
+        stops={"germany_long":{a:{"stop_id":a,"parent_station":"bw2x"}},
+               "ovapi_nl":{b:{"stop_id":b,"parent_station":"stoparea:489912"}}}
+        rules={"germany_long":{},"ovapi_nl":{}}
+        self.assertEqual(connection(left,right,stops,rules)["status"],
+                         "cross_feed_rail_station_hypothesis")
+        stops["ovapi_nl"][b]["parent_station"]="different"
+        self.assertIsNone(connection(left,right,stops,rules))
+        stops["ovapi_nl"][b]["parent_station"]="stoparea:489912"
+        self.assertIsNone(connection(left,dict(right,route_type="3"),stops,rules))
+
     def test_minimum_and_prohibition(self):
         self.assertEqual(rule_floor([{"transfer_type":"2","min_transfer_time":"2400"}],1200),2400)
         self.assertIsNone(rule_floor([{"transfer_type":"3"}],1200))
