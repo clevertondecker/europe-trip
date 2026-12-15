@@ -1,5 +1,5 @@
 import unittest
-from tools.base04a_corridor_compose import connection, parent_identity, rule_floor
+from tools.base04a_corridor_compose import connection, extend_hub_path, rule_floor
 
 
 class Base04ACompositionTest(unittest.TestCase):
@@ -34,6 +34,18 @@ class Base04ACompositionTest(unittest.TestCase):
                          "published_directed_transfer_hypothesis")
         self.rules["sncf"][("a","b")].append({"transfer_type":"3"})
         self.assertIsNone(connection(self.left,self.right,self.stops,self.rules))
+
+    def test_interior_hub_revisit_rejected(self):
+        left={"origin_id":"rouffach","destination_id":"strasbourg",
+              "reviewed_hub_path":["rouffach","colmar","selestat","strasbourg"]}
+        right={"origin_id":"strasbourg","destination_id":"basel",
+               "reviewed_hub_path":["strasbourg","selestat","colmar","basel"]}
+        path=extend_hub_path((),left)
+        self.assertIsNone(extend_hub_path(path,right))
+        valid={"origin_id":"strasbourg","destination_id":"offenburg",
+               "reviewed_hub_path":["strasbourg","kehl","offenburg"]}
+        self.assertEqual(extend_hub_path(path,valid),
+                         ("rouffach","colmar","selestat","strasbourg","kehl","offenburg"))
 
     def test_minimum_and_prohibition(self):
         self.assertEqual(rule_floor([{"transfer_type":"2","min_transfer_time":"2400"}],1200),2400)
