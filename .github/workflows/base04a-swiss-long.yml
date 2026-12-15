@@ -1,0 +1,46 @@
+name: BASE04A Swiss long chains
+on:
+  push:
+    branches: [base04a-candidate-logistics]
+    paths:
+      - '.github/workflows/base04a-swiss-long.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: base04a-swiss-long
+  cancel-in-progress: true
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download original audited archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p inputs
+          gh api repos/${{ github.repository }}/actions/artifacts/16827935799/zip > inputs/fluo_integrated.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827830743/zip > inputs/germany_regional.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827263183/zip > inputs/germany_long.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827218369/zip > inputs/lu.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16826833965/zip > inputs/sncf.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16826223443/zip > inputs/sncb.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827004028/zip > inputs/swiss.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827653211/zip > inputs/villages.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16830074644/zip > inputs/focus-ledger.zip
+      - name: Test conservative transfer rules
+        run: python -m unittest discover -s tests -p test_base04a_corridor_compose.py
+      - name: Test urban transfer hypotheses
+        run: python -m unittest discover -s tests -p test_base04a_paris_transfer.py
+      - name: Compose directional candidates
+        run: python -m tools.base04a_corridor_compose --inputs inputs --villages inputs/villages.zip --focus-ledger inputs/focus-ledger.zip --swiss-long --output base04a-swiss-long.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04a-swiss-long
+          path: base04a-swiss-long.json
+          if-no-files-found: error

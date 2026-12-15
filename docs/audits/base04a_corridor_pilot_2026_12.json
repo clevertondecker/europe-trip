@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "collection_head": "1e89a1a94c20926709964685b6783d86154ffa6d",
+  "run_id": 49427235455,
+  "service_date": "2026-12-20",
+  "sources": [
+    {
+      "feed": "sncf",
+      "artifact_id": 16826087972,
+      "zip_sha256": "7a1bda1d5d0da3e1ff7300f59d38ccb68fcb3e990e343007b727c6a256896ff3",
+      "archive_sha256": "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
+      "mapped_edges": 860,
+      "segments": 2304,
+      "observed_edges": 211,
+      "utc_offset_seconds": 3600
+    },
+    {
+      "feed": "lu",
+      "artifact_id": 16826454871,
+      "zip_sha256": "a794df01c0f9c6ac748412caa1f764be4e11c4dc1450ab11b09df8f06410ed69",
+      "archive_sha256": "ea3aa1ae63157246b275a350368951255ed5788feeb0ccdd90d78a767b23a9e1",
+      "mapped_edges": 14,
+      "segments": 206,
+      "observed_edges": 6,
+      "utc_offset_seconds": 3600
+    },
+    {
+      "feed": "sncb",
+      "artifact_id": 16825663494,
+      "zip_sha256": "63d2f66bc6a9ca890b1e06a018bc244dd5da3fe00b1cb0788eda816d9ba1039e",
+      "archive_sha256": "f92baf77c73552fa4d6b78a3dc1e264f29f6aa47f3ea548212fe97adfb3f9ab1",
+      "mapped_edges": 10,
+      "segments": 1003,
+      "observed_edges": 10,
+      "utc_offset_seconds": 3600
+    },
+    {
+      "feed": "germany_regional",
+      "artifact_id": 16827157774,
+      "zip_sha256": "9d01f095e0cce9e75006ac60519c9b83f57c92478ec0497960cbc93ef602f598",
+      "archive_sha256": "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
+      "mapped_edges": 368,
+      "segments": 1349,
+      "observed_edges": 87,
+      "utc_offset_seconds": 3600
+    },
+    {
+      "feed": "fluo_integrated",
+      "artifact_id": 16826483647,
+      "zip_sha256": "f0d30f501ff9bedab2e4589a506b083ee816439c90680d98e8dd4d1aadf2e848",
+      "archive_sha256": "154d4c10217313a013d5e5103d57a7b8770fdfe9c04a68eaf47e9f938007d6cc",
+      "mapped_edges": 634,
+      "segments": 1672,
+      "observed_edges": 164,
+      "utc_offset_seconds": 3600
+    },
+    {
+      "feed": "germany_long",
+      "artifact_id": 16825653638,
+      "zip_sha256": "b43be84a992dd279cb3bee69252a78e889c3bae3ae2691ec3ad06a58942a38a5",
+      "archive_sha256": "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
+      "mapped_edges": 208,
+      "segments": 1032,
+      "observed_edges": 100,
+      "utc_offset_seconds": 3600
+    },
+    {
+      "feed": "swiss",
+      "artifact_id": 16825813421,
+      "zip_sha256": "145279e37ced6dafd8bdabc0b896e4daa1d237ea7eb34de3d7efa36851aac36e",
+      "archive_sha256": "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736",
+      "mapped_edges": 828,
+      "segments": 4007,
+      "observed_edges": 236,
+      "utc_offset_seconds": 3600
+    }
+  ],
+  "planned_edges": 1558,
+  "mapped_edges_union": 1352,
+  "observed_edges_union": 423,
+  "segments_total": 11573,
+  "endpoint_identities": 82,
+  "missing_endpoint": [
+    "eguisheim",
+    "ghent",
+    "kaysersberg"
+  ],
+  "mapped_without_observed_segment": [
+    "dinan",
+    "rotterdam",
+    "vianden",
+    "wengen"
+  ],
+  "audit": "All seven original ZIP hashes checked against Actions metadata. All 11,573 retained legs replayed against trip, route, service calendar, stop sequence, time, pickup/dropoff and exported endpoint identity; no discrepancy observed. Endpoint identities are still candidate labels, not blanket equivalence. Feed archive editions may differ (SNCF pinned corridor edition differs from rounds 1 and 2). Segment count and edge count do not increase the 178/680 complete-journey candidate coverage; no cross-feed composition or admission yet.",
+  "qualified_count": 0,
+  "promotion_count": 0,
+  "valid_for_2027": false,
+  "return_verified": false
+}

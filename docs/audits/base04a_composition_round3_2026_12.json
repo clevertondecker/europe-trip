@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "collection_head": "bb83d514b27847c2e40c822af07f36d100305d45",
+  "source_run_id": 49427759024,
+  "composition_run_id": 49429071172,
+  "artifact_id": 16828705089,
+  "zip_sha256": "ccb35920b6649cebe1de3b64aa094fad7c14d7b9825401c4a9be29bd18c0b99f",
+  "superseded": {
+    "run_id": 49428768721,
+    "artifact_id": 16827832141,
+    "relations": 335,
+    "interior_station_loop_observations": 34,
+    "disposition": "Rejected as consolidated evidence; search fixed before re-run."
+  },
+  "service_dates": [
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-22"
+  ],
+  "observations_by_date": [
+    329,
+    314,
+    331
+  ],
+  "unique_composed_relations": 363,
+  "additional_relations": 190,
+  "prior_relations": 178,
+  "union_relations": 368,
+  "without_candidate": 312,
+  "relations_with_cross_feed_hypothesis": 253,
+  "terminal_proxy_relations": [
+    [
+      "barr",
+      "rhine_falls",
+      "inbound"
+    ],
+    [
+      "benfeld",
+      "oeschinen",
+      "inbound"
+    ],
+    [
+      "benfeld",
+      "rhine_falls",
+      "inbound"
+    ],
+    [
+      "brumath",
+      "oeschinen",
+      "inbound"
+    ],
+    [
+      "brumath",
+      "rhine_falls",
+      "inbound"
+    ]
+  ],
+  "connection_occurrences": {
+    "cross_feed_rail_station_hypothesis": 767,
+    "same_stop_hypothesis": 545,
+    "published_directed_transfer_hypothesis": 187,
+    "same_station_rail_hypothesis": 116
+  },
+  "interior_loop_observations_after_fix": 0,
+  "bases": [
+    {
+      "base_id": "barr",
+      "outbound": 35,
+      "inbound": 47,
+      "both_directions": 34
+    },
+    {
+      "base_id": "benfeld",
+      "outbound": 36,
+      "inbound": 48,
+      "both_directions": 35
+    },
+    {
+      "base_id": "brumath",
+      "outbound": 36,
+      "inbound": 50,
+      "both_directions": 35
+    },
+    {
+      "base_id": "chatenois",
+      "outbound": 31,
+      "inbound": 2,
+      "both_directions": 2
+    },
+    {
+      "base_id": "rouffach",
+      "outbound": 37,
+      "inbound": 46,
+      "both_directions": 36
+    }
+  ],
+  "destinations_without_any_candidate": [
+    "amsterdam",
+    "angers",
+    "annecy",
+    "arras",
+    "bruges_be",
+    "dinan",
+    "eguisheim",
+    "ghent",
+    "kaysersberg",
+    "namur",
+    "rotterdam",
+    "saarbrucken",
+    "saint_malo",
+    "saumur",
+    "trier",
+    "vianden",
+    "wengen"
+  ],
+  "paris_composed_minutes": {
+    "barr": {
+      "outbound": [
+        195,
+        207,
+        198
+      ],
+      "inbound": [
+        171,
+        224,
+        188
+      ]
+    },
+    "benfeld": {
+      "outbound": [
+        159,
+        175,
+        166
+      ],
+      "inbound": [
+        161,
+        161,
+        161
+      ]
+    },
+    "brumath": {
+      "outbound": [
+        164,
+        210,
+        152
+      ],
+      "inbound": [
+        146,
+        154,
+        154
+      ]
+    },
+    "chatenois": {
+      "outbound": [
+        344,
+        null,
+        null
+      ],
+      "inbound": [
+        null,
+        null,
+        null
+      ]
+    },
+    "rouffach": {
+      "outbound": [
+        188,
+        212,
+        194
+      ],
+      "inbound": [
+        181,
+        185,
+        188
+      ]
+    }
+  },
+  "audit": "Original corrected artifact SHA-256 checked. All 974 observations replayed against exact dated source segments, duration and directional windows, transfer clocks and stop IDs, no repeated interior station identities after fix. 368 includes 5 terminal-proxy relations with last-mile unresolved; none qualified. Prior rounds and new composition are not independent corroboration. 312 with no candidate in sampled bounded searches are unresolved, not impossible. Beam and per-edge alternatives limit search; selected sample is not a proven optimum.",
+  "qualified_count": 0,
+  "promotion_count": 0,
+  "valid_for_2027": false,
+  "return_verified": false
+}

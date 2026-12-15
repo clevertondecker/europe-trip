@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "collection_head": "3e38c9d5ae4e89c832a1efe71d3520a8117b4cc3",
+  "run_id": 49427759024,
+  "service_dates": [
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-22"
+  ],
+  "sources": [
+    {
+      "feed": "fluo_integrated",
+      "artifact_id": 16827935799,
+      "zip_sha256": "7f88111ed241a31c16c825cbf43e9cd620696cea8299e07873f63fdf3e77538e",
+      "archive_sha256": "154d4c10217313a013d5e5103d57a7b8770fdfe9c04a68eaf47e9f938007d6cc",
+      "mapped_edges": 692,
+      "segments_by_date": [
+        2246,
+        1882,
+        2736
+      ],
+      "observed_edges": 209,
+      "utc_offset_seconds": 3600
+    },
+    {
+      "feed": "germany_regional",
+      "artifact_id": 16827830743,
+      "zip_sha256": "d913f0095fdcd578a35694e660a665395c272177b72c3e9ad7e0f5366ede341d",
+      "archive_sha256": "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
+      "mapped_edges": 374,
+      "segments_by_date": [
+        1432,
+        1349,
+        1666
+      ],
+      "observed_edges": 113,
+      "utc_offset_seconds": 3600
+    },
+    {
+      "feed": "germany_long",
+      "artifact_id": 16827263183,
+      "zip_sha256": "46b09dfc430bd7df74110c2541e04c180cf13cd56871e99cce1bdf8320926b33",
+      "archive_sha256": "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
+      "mapped_edges": 210,
+      "segments_by_date": [
+        1025,
+        1032,
+        1065
+      ],
+      "observed_edges": 108,
+      "utc_offset_seconds": 3600
+    },
+    {
+      "feed": "lu",
+      "artifact_id": 16827218369,
+      "zip_sha256": "480360eeccfe122a1a0426e159af61b489ff74a704292120a26aef67f4feeec8",
+      "archive_sha256": "ea3aa1ae63157246b275a350368951255ed5788feeb0ccdd90d78a767b23a9e1",
+      "mapped_edges": 18,
+      "segments_by_date": [
+        493,
+        336,
+        653
+      ],
+      "observed_edges": 12,
+      "utc_offset_seconds": 3600
+    },
+    {
+      "feed": "sncf",
+      "artifact_id": 16826833965,
+      "zip_sha256": "6f2a6664464e643828bf9018ed26d09041c3dca37695a61d709d1e76a8b8c05f",
+      "archive_sha256": "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
+      "mapped_edges": 1064,
+      "segments_by_date": [
+        2949,
+        2601,
+        3609
+      ],
+      "observed_edges": 274,
+      "utc_offset_seconds": 3600
+    },
+    {
+      "feed": "sncb",
+      "artifact_id": 16826223443,
+      "zip_sha256": "ffca3661360961c1a9b0fbf52488aa89e12b3b3286970d651515c44ded15c156",
+      "archive_sha256": "f92baf77c73552fa4d6b78a3dc1e264f29f6aa47f3ea548212fe97adfb3f9ab1",
+      "mapped_edges": 36,
+      "segments_by_date": [
+        1624,
+        1543,
+        2138
+      ],
+      "observed_edges": 26,
+      "utc_offset_seconds": 3600
+    },
+    {
+      "feed": "swiss",
+      "artifact_id": 16827004028,
+      "zip_sha256": "acf1612149604324f4f3df51c0ae77cd6fb60d7dcd63b9767bdf317a6ae6e8f4",
+      "archive_sha256": "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736",
+      "mapped_edges": 858,
+      "segments_by_date": [
+        4347,
+        4075,
+        4696
+      ],
+      "observed_edges": 249,
+      "utc_offset_seconds": 3600
+    }
+  ],
+  "planned_edges": 1804,
+  "mapped_edges_union": 1564,
+  "observed_edges_union": 486,
+  "segments_total": 43497,
+  "endpoint_identities": 85,
+  "missing_endpoint": [
+    "eguisheim",
+    "kaysersberg"
+  ],
+  "mapped_without_observed_segment": [
+    "rotterdam"
+  ],
+  "audit": "All seven original ZIP hashes verified. Every retained leg replayed against actual trip, route, active calendar, excluded frequency templates, stop sequence, time, pickup/dropoff and exported endpoint identity. No discrepancies in these checks. Labels and transfer feasibility still require review. These are directed station segments, not 43,497 complete trips or qualified logistics. Feed versions differ; only same-date compatible clock samples can be combined, not independent corroboration.",
+  "qualified_count": 0,
+  "promotion_count": 0,
+  "valid_for_2027": false,
+  "return_verified": false
+}

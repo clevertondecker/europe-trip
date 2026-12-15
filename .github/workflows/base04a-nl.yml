@@ -1,0 +1,24 @@
+name: BASE04A Dutch rail supplement
+on:
+  push:
+    branches: [base04a-candidate-logistics]
+    paths:
+      - '.github/workflows/base04a-nl.yml'
+      - 'tools/base04a_nl_scan.py'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m tools.base04a_nl_scan --output base04a-nl.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04a-nl
+          path: base04a-nl.json
+          if-no-files-found: error

@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-14",
+  "shuttle": {
+    "source_url": "https://www.haut-koenigsbourg.fr/media/my0f2s02/fh-ligne-500-2026-web.pdf",
+    "operator_page": "https://www.haut-koenigsbourg.fr/les-actualites/la-navette-du-haut-koenigsbourg-infos-2026/",
+    "page": 1,
+    "visual_review": "Winter timetable and orange service-day calendar checked visually on first PDF page; Saturday 19 and Sunday 20 December 2026 included. Summer schedule applies only to indicated days through 1 November 2026.",
+    "fare_reference": {
+      "amount_eur": 3,
+      "scope": "one-way per passenger, cash, 2026 published fare",
+      "not_2027_quote": true
+    }
+  },
+  "observations": [
+    {
+      "service_date": "2026-12-19",
+      "base_id": "barr",
+      "destination_id": "haut_koenigsbourg",
+      "direction": "inbound",
+      "shuttle": {
+        "departure_local": "15:35",
+        "arrival_local": "16:05",
+        "line": "500",
+        "origin": "Château",
+        "destination": "Sélestat Gare SNCF"
+      },
+      "gtfs_segment": {
+        "artifact_id": 16827935799,
+        "segment_index": 1460,
+        "departure_seconds": 60720,
+        "arrival_seconds": 62100
+      },
+      "wait_seconds": 2820,
+      "duration_seconds": 6000,
+      "status": "documentary_composition_not_REC06_admitted"
+    },
+    {
+      "service_date": "2026-12-19",
+      "base_id": "benfeld",
+      "destination_id": "haut_koenigsbourg",
+      "direction": "inbound",
+      "shuttle": {
+        "departure_local": "15:35",
+        "arrival_local": "16:05",
+        "line": "500",
+        "origin": "Château",
+        "destination": "Sélestat Gare SNCF"
+      },
+      "gtfs_segment": {
+        "artifact_id": 16827935799,
+        "segment_index": 1472,
+        "departure_seconds": 61500,
+        "arrival_seconds": 62340
+      },
+      "wait_seconds": 3600,
+      "duration_seconds": 6240,
+      "status": "documentary_composition_not_REC06_admitted"
+    },
+    {
+      "service_date": "2026-12-19",
+      "base_id": "brumath",
+      "destination_id": "haut_koenigsbourg",
+      "direction": "inbound",
+      "shuttle": {
+        "departure_local": "15:35",
+        "arrival_local": "16:05",
+        "line": "500",
+        "origin": "Château",
+        "destination": "Sélestat Gare SNCF"
+      },
+      "gtfs_segment": {
+        "artifact_id": 16827935799,
+        "segment_index": 1496,
+        "departure_seconds": 61500,
+        "arrival_seconds": 65400
+      },
+      "wait_seconds": 3600,
+      "duration_seconds": 9300,
+      "status": "documentary_composition_not_REC06_admitted"
+    },
+    {
+      "service_date": "2026-12-19",
+      "base_id": "rouffach",
+      "destination_id": "haut_koenigsbourg",
+      "direction": "inbound",
+      "shuttle": {
+        "departure_local": "15:35",
+        "arrival_local": "16:05",
+        "line": "500",
+        "origin": "Château",
+        "destination": "Sélestat Gare SNCF"
+      },
+      "gtfs_segment": {
+        "artifact_id": 16827935799,
+        "segment_index": 1644,
+        "departure_seconds": 60180,
+        "arrival_seconds": 61500
+      },
+      "wait_seconds": 2280,
+      "duration_seconds": 5400,
+      "status": "documentary_composition_not_REC06_admitted"
+    },
+    {
+      "service_date": "2026-12-19",
+      "base_id": "chatenois",
+      "destination_id": "haut_koenigsbourg",
+      "direction": "inbound",
+      "shuttle": {
+        "departure_local": "15:35",
+        "arrival_local": "16:05",
+        "line": "500",
+        "origin": "Château",
+        "destination": "Sélestat Gare SNCF"
+      },
+      "gtfs_segment": {
+        "artifact_id": 16827935799,
+        "segment_index": 1527,
+        "departure_seconds": 63000,
+        "arrival_seconds": 63360
+      },
+      "wait_seconds": 5100,
+      "duration_seconds": 7260,
+      "status": "documentary_composition_not_REC06_admitted"
+    },
+    {
+      "service_date": "2026-12-20",
+      "base_id": "barr",
+      "destination_id": "haut_koenigsbourg",
+      "direction": "inbound",
+      "shuttle": {
+        "departure_local": "15:35",
+        "arrival_local": "16:05",
+        "line": "500",
+        "origin": "Château",
+        "destination": "Sélestat Gare SNCF"
+      },
+      "gtfs_segment": {
+        "artifact_id": 16827935799,
+        "segment_index": 1248,
+        "departure_seconds": 62340,
+        "arrival_seconds": 63780
+      },
+      "wait_seconds": 4440,
+      "duration_seconds": 7680,
+      "status": "documentary_composition_not_REC06_admitted"
+    },
+    {
+      "service_date": "2026-12-20",
+      "base_id": "benfeld",
+      "destination_id": "haut_koenigsbourg",
+      "direction": "inbound",
+      "shuttle": {
+        "departure_local": "15:35",
+        "arrival_local": "16:05",
+        "line": "500",
+        "origin": "Château",
+        "destination": "Sélestat Gare SNCF"
+      },
+      "gtfs_segment": {
+        "artifact_id": 16827935799,
+        "segment_index": 1260,
+        "departure_seconds": 61500,
+        "arrival_seconds": 62340
+      },
+      "wait_seconds": 3600,
+      "duration_seconds": 6240,
+      "status": "documentary_composition_not_REC06_admitted"
+    },
+    {
+      "service_date": "2026-12-20",
+      "base_id": "brumath",
+      "destination_id": "haut_koenigsbourg",
+      "direction": "inbound",
+      "shuttle": {
+        "departure_local": "15:35",
+        "arrival_local": "16:05",
+        "line": "500",
+        "origin": "Château",
+        "destination": "Sélestat Gare SNCF"
+      },
+      "gtfs_segment": {
+        "artifact_id": 16827935799,
+        "segment_index": 1276,
+        "departure_seconds": 61500,
+        "arrival_seconds": 65400
+      },
+      "wait_seconds": 3600,
+      "duration_seconds": 9300,
+      "status": "documentary_composition_not_REC06_admitted"
+    },
+    {
+      "service_date": "2026-12-20",
+      "base_id": "chatenois",
+      "destination_id": "haut_koenigsbourg",
+      "direction": "inbound",
+      "shuttle": {
+        "departure_local": "15:35",
+        "arrival_local": "16:05",
+        "line": "500",
+        "origin": "Château",
+        "destination": "Sélestat Gare SNCF"
+      },
+      "gtfs_segment": {
+        "artifact_id": 16827935799,
+        "segment_index": 1302,
+        "departure_seconds": 63000,
+        "arrival_seconds": 63360
+      },
+      "wait_seconds": 5100,
+      "duration_seconds": 7260,
+      "status": "documentary_composition_not_REC06_admitted"
+    }
+  ],
+  "notes": "Published shuttle clock and dated original Fluo station-to-base legs; exact station complex confirmed, editorial 30-minute minimum. Do not treat as raw bus GTFS or guaranteed transfer. Sunday Rouffach not retained because next direct candidate exceeds 180-minute waiting cap. No admissions, no 2027 operational promise.",
+  "last_mile": [
+    {
+      "destination_id": "oeschinen",
+      "source_url": "https://www.oeschinensee.ch/en/tarife-fahrplan/",
+      "notes": "Kandersteg station to valley gondola station 10–15 minutes on foot, June–October local bus also operates; separate gondola/reservation and access to actual lake still required. Summer 2027 terms planned for Q1 2027. No complete dated trip yet."
+    },
+    {
+      "destination_id": "rhine_falls",
+      "source_url": "https://rheinfall.ch/en/inform/journey/list",
+      "notes": "Neuhausen Rheinfall station about 8 minutes on foot to northern bank; southern bank accessible via Schloss Laufen am Rheinfall station. Distinguish banks and accessibility; source provides nominal access, not exact time of visit or dated rail-and-walk sample."
+    }
+  ],
+  "qualified_count": 0,
+  "promotion_count": 0,
+  "valid_for_2027": false,
+  "return_verified": false
+}

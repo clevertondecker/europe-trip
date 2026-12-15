@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "collection_head": "eb729d2f50f68b4c6a208d6ee00f7689db2dfb12",
+  "run_id": 49426521575,
+  "baseline": "base04a_gtfs_round1_coverage.json",
+  "service_dates": [
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-22"
+  ],
+  "sources": [
+    {
+      "feed": "sncf",
+      "artifact_id": 16827676092,
+      "zip_sha256": "5fa5338baa9b885560164b3415c108738d679e5afa822aea501a0453a5f88ae1",
+      "archive_sha256": "b2ce4a5c0622f0147e9a5e82e0d6a1e59d560c07e2ad946ffa1e88c86ca447f1",
+      "observations": 21,
+      "unique_relations": 8,
+      "distinct_stop_connections": 0
+    },
+    {
+      "feed": "fluo_integrated",
+      "artifact_id": 16825972732,
+      "zip_sha256": "e5160a69a861bc5ff993aa8f6a4fdf4aa5a388f3edf930e16c07f15c5198b6e7",
+      "archive_sha256": "154d4c10217313a013d5e5103d57a7b8770fdfe9c04a68eaf47e9f938007d6cc",
+      "observations": 84,
+      "unique_relations": 31,
+      "distinct_stop_connections": 88,
+      "published_directed_links": 79
+    }
+  ],
+  "additional_relations": [
+    {
+      "base_id": "chatenois",
+      "destination_id": "baden_baden",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "basel",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "belfort",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "colmar",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "dijon",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "epernay",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "haguenau",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "karlsruhe",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "kehl",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "luxembourg",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "mulhouse",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "nancy",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "obernai",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "offenburg",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "paris",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "saint_louis",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "saverne",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "strasbourg",
+      "direction": "outbound",
+      "status": "candidate_only"
+    },
+    {
+      "base_id": "chatenois",
+      "destination_id": "thionville",
+      "direction": "outbound",
+      "status": "candidate_only"
+    }
+  ],
+  "total_unique_relations": 178,
+  "observations": 971,
+  "paris_fluo_minutes": {
+    "barr": {
+      "outbound": [
+        257,
+        303,
+        274
+      ],
+      "inbound": [
+        171,
+        246,
+        188
+      ]
+    },
+    "benfeld": {
+      "outbound": [
+        235,
+        271,
+        176
+      ],
+      "inbound": [
+        161,
+        161,
+        161
+      ]
+    },
+    "brumath": {
+      "outbound": [
+        257,
+        193,
+        194
+      ],
+      "inbound": [
+        146,
+        155,
+        155
+      ]
+    },
+    "rouffach": {
+      "outbound": [
+        188,
+        338,
+        254
+      ],
+      "inbound": [
+        181,
+        185,
+        189
+      ]
+    },
+    "chatenois": {
+      "outbound": [
+        277,
+        367,
+        238
+      ],
+      "inbound": [
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  "audit": "Downloaded originals: both ZIP hashes match Actions. Checked all 105 observations against retained raw trips, routes, dated calendar, pickup/drop-off, exact sequence and seconds, and all 88 distinct-stop connection occurrences against the explicitly directed rules. No inconsistencies in these checks. No commercial guarantee; no independent corroboration. Châtenois return remains unresolved for all but Sélestat and Riquewihr. Paris commercial train numbers absent in selected Fluo legs; threshold observed for Benfeld on Tuesday only in outbound samples; not qualified.",
+  "qualified_count": 0,
+  "promotion_count": 0,
+  "valid_for_2027": false,
+  "return_verified": false,
+  "paris_benfeld_sub180_details": {
+    "service_date": "2026-12-22",
+    "outbound": {
+      "minutes": 176,
+      "legs": [
+        {
+          "mode": "TER coach stop identity",
+          "from_stop": "SNCF:OCECarTER87214122",
+          "to_stop": "SNCF:OCECarTER87214056",
+          "route_short_name": "C33"
+        },
+        {
+          "mode": "TGV INOUI stop identity",
+          "from_stop": "SNCF:OCETGVINOUI87214056",
+          "to_stop": "SNCF:OCETGVINOUI87113001",
+          "route_short_name": "807B"
+        }
+      ]
+    },
+    "inbound": {
+      "minutes": 161,
+      "legs": [
+        {
+          "mode": "TGV INOUI stop identity",
+          "from_stop": "SNCF:OCETGVINOUI87113001",
+          "to_stop": "SNCF:OCETGVINOUI87212027",
+          "route_short_name": "807A"
+        },
+        {
+          "mode": "TER rail stop identity",
+          "from_stop": "SNCF:OCETrainTER87212027",
+          "to_stop": "SNCF:OCETrainTER87214122",
+          "route_short_name": "C33"
+        }
+      ]
+    },
+    "interpretation": "Observed Tuesday multimodal outbound, not a representative weekend threshold or verified same-day outing. Commercial trip numbers absent; review exact route mode and actual boarding."
+  }
+}

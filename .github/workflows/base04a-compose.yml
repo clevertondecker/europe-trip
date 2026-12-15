@@ -1,0 +1,45 @@
+name: BASE04A corridor composition
+on:
+  push:
+    branches: [base04a-candidate-logistics]
+    paths:
+      - '.github/workflows/base04a-compose.yml'
+      - 'tools/base04a_corridor_compose.py'
+      - 'docs/audits/base04a_corridors_full_2026_12.json'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: base04a-compose
+  cancel-in-progress: true
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download original audited archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p inputs
+          gh api repos/${{ github.repository }}/actions/artifacts/16827935799/zip > inputs/fluo_integrated.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827830743/zip > inputs/germany_regional.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827263183/zip > inputs/germany_long.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827218369/zip > inputs/lu.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16826833965/zip > inputs/sncf.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16826223443/zip > inputs/sncb.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827004028/zip > inputs/swiss.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827653211/zip > inputs/villages.zip
+      - name: Test conservative transfer rules
+        run: python -m unittest discover -s tests -p test_base04a_corridor_compose.py
+      - name: Compose directional candidates
+        run: python -m tools.base04a_corridor_compose --inputs inputs --villages inputs/villages.zip --output base04a-composition.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04a-composition
+          path: base04a-composition.json
+          if-no-files-found: error

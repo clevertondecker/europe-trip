@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "service_dates": [
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-22"
+  ],
+  "villages": {
+    "run_id": 49428852348,
+    "artifact_id": 16827653211,
+    "zip_sha256": "ec4253d7d245e70dcbaadc83b83a06e68bb6592a47f3b33363e81b4e3c1a246f",
+    "feed": "fluo_integrated",
+    "archive_sha256": "154d4c10217313a013d5e5103d57a7b8770fdfe9c04a68eaf47e9f938007d6cc",
+    "segments_by_date": [
+      61,
+      0,
+      77
+    ],
+    "observed_edges": [
+      [
+        "colmar",
+        "eguisheim"
+      ],
+      [
+        "eguisheim",
+        "colmar"
+      ],
+      [
+        "colmar",
+        "kaysersberg"
+      ],
+      [
+        "kaysersberg",
+        "colmar"
+      ]
+    ],
+    "status": "dated_legs_only",
+    "notes": "Exact central stops, not Réguisheim or school-only stops. No Sunday segment in sampled archive; does not prove absence. Same underlying archive as full Fluo, so merge by exact IDs/hash rather than independent source. Directed bus-to-rail rules at Colmar cannot be reversed."
+  },
+  "netherlands": {
+    "run_id": 49428981189,
+    "artifact_id": 16827992486,
+    "zip_sha256": "fd6b7a8cb3584ebaf0e421f19e3254933bd3730ff0536ad5ba4690394bd795f6",
+    "feed": "ovapi_nl",
+    "archive_sha256": "54ed578184b18129dfcd7a202a1914a3164931fc595f090cd3fc23fb4983498a",
+    "source_url": "https://gtfs.ovapi.nl/nl/NL-20261214.gtfs.zip",
+    "license_url": "https://openov.nl/",
+    "policy_url": "https://gtfs.ovapi.nl/README",
+    "segments_by_date": [
+      134,
+      123,
+      182
+    ],
+    "observed_edges": [
+      [
+        "amsterdam",
+        "rotterdam"
+      ],
+      [
+        "rotterdam",
+        "amsterdam"
+      ],
+      [
+        "brussels_midi",
+        "rotterdam"
+      ],
+      [
+        "rotterdam",
+        "brussels_midi"
+      ]
+    ],
+    "status": "dated_legs_only_timezone_pending",
+    "notes": "Single identified archive download. Raw endpoint times, service calendar, routes, boarding permissions and station identities verified; agency_timezone, full trip sequence and transfer rules were not retained by this targeted export. Do not join Dutch legs to international journeys until those metadata are captured and replayed. No repeated download solely to fill metadata."
+  },
+  "audit": "Both original ZIP hashes and all 577 dated leg records replayed against retained trips, route type, service dates, origin/destination stop sequence, clock and boarding permissions. No discrepancies. Not end-to-end journeys or qualified logistics.",
+  "qualified_count": 0,
+  "promotion_count": 0,
+  "return_verified": false,
+  "valid_for_2027": false
+}
