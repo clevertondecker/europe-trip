@@ -896,6 +896,25 @@ def planning_housing_band(planning,window):
         current=values["conservative"]["deposit_eur"]
         if known_deposits:
             values["conservative"]["deposit_eur"]=max(known_deposits+([current] if current is not None else []))
+    # Contract incidence is still unknown. Expose coherent conditional
+    # alternatives without asserting an exemption or removing reserves.
+    # The existing combined amount is a precautionary liquidity/expense
+    # envelope, not evidence that both charges apply to any given lease.
+    contract_scenarios=[]
+    if planning["kind"]=="monthly":
+        p=values["likely"]
+        common=p["expense_eur"]-p["tax_eur"]-p["insurance_eur"]
+        contract_scenarios.append({"condition":"Seguro aplicável, não incidência de tributo comprovada",
+            "expense_eur":common+p["insurance_eur"],"tax_eur":None,"insurance_eur":p["insurance_eur"],
+            "conditional_exclusion":"tax_eur","confirmed":False})
+        if planning["group"]["platform"]!="morningcroissant":
+            contract_scenarios.append({"condition":"Tributo aplicável, ausência de obrigação de seguro comprovada",
+                "expense_eur":common+p["tax_eur"],"tax_eur":p["tax_eur"],"insurance_eur":None,
+                "conditional_exclusion":"insurance_eur","confirmed":False})
+        contract_scenarios.append({"condition":"Ambos aplicáveis ou incidência ainda pendente: envelope de precaução",
+            "expense_eur":p["expense_eur"],"tax_eur":p["tax_eur"],"insurance_eur":p["insurance_eur"],
+            "conditional_exclusion":None,"confirmed":False})
+        note+=" Incidência contratual não confirmada: central é envelope de precaução, não oferta com ambos os encargos comprovados. Alternativa condicional se não incidência tributária for demonstrada: EUR "+str(contract_scenarios[0]["expense_eur"])+"."
     if count<5:
         note+=" Amostra pequena: limites observados, sem inferência de percentis de mercado."
     supported=(count>=2 and rent[0]!=rent[2]) or (replacement is not None and replacement["expense_eur"]>values["likely"]["expense_eur"])
@@ -905,4 +924,4 @@ def planning_housing_band(planning,window):
             "replacement":replacement,"rent_dispersion_supported":supported,
             "reason":note,"sources":[_SERVICE_URL,_PAP_SERVICE_URL,_ENERGY_URL,_ENERGY_HIGH_URL,_INSURANCE_URL]+
                 ([a["source_url"] for a in alternatives]),
-            "confirmed":False}
+            "confirmed":False,"conditional_contract_scenarios":contract_scenarios}
