@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/base04a-direct-review.yml'
       - 'tools/base04a_direct_review.py'
+      - 'docs/audits/base04a_direct_registry_2026_12.json'
 permissions:
   contents: read
   actions: read
@@ -24,7 +25,7 @@ jobs:
           mkdir -p inputs
           gh api repos/${{ github.repository }}/actions/artifacts/16825972002/zip > inputs/sncf.zip
           gh api repos/${{ github.repository }}/actions/artifacts/16826712079/zip > inputs/fluo.zip
-      - run: python -m tools.base04a_direct_review --sncf inputs/sncf.zip --fluo inputs/fluo.zip --output base04a-direct-review.json
+      - run: python -m tools.base04a_direct_review --sncf inputs/sncf.zip --fluo inputs/fluo.zip --registry docs/audits/base04a_direct_registry_2026_12.json --output base04a-direct-review.json
       - uses: actions/upload-artifact@v4
         with:
           name: base04a-direct-review
