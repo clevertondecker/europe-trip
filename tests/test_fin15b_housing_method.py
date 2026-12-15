@@ -36,6 +36,22 @@ class Fin15BHousingMethodTests(unittest.TestCase):
             central=planning_housing_band({"kind":"monthly","group":group},w)["scenarios"]["likely"]
             self.assertEqual(central["deposit_eur"],D(0))
 
+    def test_bounds_keep_charges_of_the_same_property(self):
+        samples=[{"id":"a","rent_eur":D(1000),"cleaning_eur":900,"deposit_eur":100},
+                 {"id":"b","rent_eur":D(1500),"cleaning_eur":10,"deposit_eur":200},
+                 {"id":"c","rent_eur":D(2000),"cleaning_eur":20,"deposit_eur":300}]
+        g={"base_id":"colmar","samples":samples,"central_eur":D(1500),
+           "platform":"morningcroissant","billing_months":2,
+           "utilities_included":["water","electricity","heating","internet"]}
+        with patch("housing_finance_model._replacement_housing_context",return_value=[]):
+            band=planning_housing_band({"kind":"monthly","group":g},housing_window(fixture()))
+        self.assertEqual(band["scenarios"]["economy"]["rent_eur"],D(1500))
+        self.assertEqual(band["scenarios"]["economy"]["cleaning_eur"],D(10))
+        self.assertEqual(band["scenarios"]["economy"]["deposit_eur"],D(200))
+        self.assertEqual(band["scenarios"]["conservative"]["rent_eur"],D(2000))
+        self.assertEqual(band["scenarios"]["conservative"]["cleaning_eur"],D(20))
+        self.assertLessEqual(band["scenarios"]["economy"]["expense_eur"],band["scenarios"]["likely"]["expense_eur"])
+
     @staticmethod
     def alternative(p,suffix,increment=0):
         q=deepcopy(p)
