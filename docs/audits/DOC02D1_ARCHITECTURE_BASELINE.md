@@ -336,3 +336,7 @@ Gate final: CI completa do HEAD que inclui este parecer, autorização explícit
 ## Aceite e encerramento — 16/12/2026
 
 CI 49891216497 no HEAD fab2cff14d6e32b854076e3d81d306d36ce93192: checks, shards 0–3 e validate concluídos com sucesso. Mantenedor autorizou explicitamente o merge. Contrato e índice promovidos; alteração exclusivamente de estado documental. Cabeçalho variou 77 bytes por tarefa, POST ajustado 56781 bytes documentais (redução 34.82%), total 224729 (redução 11.89%). CI do HEAD de encerramento obrigatória antes de integrar. Risco residual de identidade mantido; nenhuma alteração funcional ou exclusão.
+
+### Sincronização pós-aceite
+
+BASE04E integrada à main dc9a9bbee21d336cb904d0e6bb8707343f7dbc36 durante encerramento; merge de sincronização 9264982cb596c4953d63d38cee770387e6dac39f. Comparação de árvores completas não truncadas: 136 caminhos alterados pela main, nenhuma sobreposição com os cinco caminhos DOC02D1. O blob de tests/test_rec03a_suggestions.py mudou (76a7b393a94bc58b42dbfdbb22c5675bcd671268 → a635d8652bc5b4ffdbf94324b773c22121479d35), mas o trecho 42–65 selecionado na medição é byte a byte idêntico. Baseline e métricas permanecem válidas no escopo dirigido, sem atribuir mudanças BASE04E a DOC02D1. CI do novo HEAD necessária antes de merge.
