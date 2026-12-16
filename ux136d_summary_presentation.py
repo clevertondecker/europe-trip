@@ -250,7 +250,7 @@ def summary_cards_html(bases,names,facts,preview,samples,origins,work,*,work_ava
             _field("work_status",status,"span","ux136d-muted")+'</div>'+
             ('<details class="ux152-city-proximity"><summary>Faixas de tempo · ida e retorno</summary>'+
              proximity_html(facts[base]["proximity"])+'</details>'
-             if facts.get(base) is not None and facts[base].get("proximity") is not None else "")+
+             if facts.get(base) is not None and (facts[base].get("proximity") or {}).get("nonlocal") else "")+
             '</article>')
     legend="".join(f'<span><span aria-hidden="true" style="display:inline-block;width:9px;height:9px;background:{color};border-radius:2px"></span> {safe(name)}</span>'
                    for key,name,color in DISTRIBUTION if key!="local")
