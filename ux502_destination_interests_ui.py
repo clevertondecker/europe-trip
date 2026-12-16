@@ -127,11 +127,12 @@ def render_wishlist(discovery, *, stage=None) -> bool:
         if "ux501_interest_session" not in st.session_state and "ux502_transient_shadow" in st.session_state:
             st.session_state["ux501_interest_session"] = list(st.session_state["ux502_transient_shadow"])
     if view == "Minha lista":
-        st.markdown(page_header(
-            "Minha lista", "NOSSA EUROPA 2027 · EXPLORAR",
-            "Escolha os lugares que queremos conhecer; use a lista para investigar cidades-base e montar o roteiro.",
-            tag="Da descoberta ao planejamento", variant="compact",
-        ),unsafe_allow_html=True)
+        with st.container(key="ux151_wishlist_header"):
+            st.markdown(page_header(
+                "Minha lista", "NOSSA EUROPA 2027 · EXPLORAR",
+                "Escolha os lugares que queremos conhecer; use a lista para investigar cidades-base e montar o roteiro.",
+                tag="Da descoberta ao planejamento", variant="compact",
+            ),unsafe_allow_html=True)
     # The discovery route owns its own visible interface. Do not render
     # wishlist statistics, backups, or save tools above the photo gallery.
     if view != "Minha lista":

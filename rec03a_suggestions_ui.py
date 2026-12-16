@@ -255,7 +255,8 @@ def _render_scope(interests, discovery, active, names, checked):
     scope = checked["scope"]
     active_ids = [x["destination_id"] for x in active]
     priorities = {x["destination_id"]: PRIORITY_LABELS[x["priority"]]+" · "+x.get("origin","Minha lista") for x in active}
-    st.markdown(section_heading(
+    with st.container(key="ux151_scope_header"):
+        st.markdown(section_heading(
         "CONFIRME O ESCOPO", "Quais destinos vamos considerar?",
         "Escolha os lugares desta pesquisa, sem alterar a wishlist ou o roteiro.",
         variant="compact",
@@ -980,10 +981,11 @@ def render_suggestions(*,plan,discovery=None,research=None):
         from ux99_base_cards_presentation import scope_chips
         st.markdown(scope_chips([x["id"] for x in result["destinations"]],names),
                     unsafe_allow_html=True)
-        a,b=st.columns(2)
-        a.button("Editar destinos",key="rec03a_edit",on_click=_edit)
+    with st.container(key="ux151_scope_actions",gap="small"):
+        a,b=st.columns(2,gap="small")
+        a.button("Editar destinos",key="rec03a_edit",on_click=_edit,width="stretch")
         b.button("Minha lista",key="rec03a_back_wishlist",
-                 on_click=_go,args=("wishlist",))
+                 on_click=_go,args=("wishlist",),width="stretch")
     # The qualification limits must remain visible even when the scope is closed.
     with st.container(key="ux137d_comparison_caveat"):
         st.caption("Os dados mostram mínimos de ida pesquisados. "
@@ -1014,8 +1016,6 @@ def render_suggestions(*,plan,discovery=None,research=None):
         if not unified_evaluation:
             st.button("Comparar novas candidatas da Alsácia",key="base04b_open_research",
                       on_click=_open_candidate_research,help="Consulta logística de pesquisa, sem seleção oficial ou custos.")
-        from rec12c_grouped_outings_ui import render_grouped_outing_preview
-        render_grouped_outing_preview(result, names, selected)
         from rec13a_discovery_model import project_discovery, research_summary, GAP_LABELS, GROUPS, VISIBLE_GROUPS
         potential = project_discovery(result)
         _time_limit_controls(result,names)
@@ -1084,17 +1084,19 @@ def render_suggestions(*,plan,discovery=None,research=None):
             research = research_summary(display_potential, groups)
             gaps_by_dest = {r["destination_id"]: r for r in research["rows"]}
             options_dest = ["all", *gaps_by_dest]
-            with st.container(border=True, key="rec13a_research_summary"):
-                st.markdown("**Onde aprofundar a pesquisa?**")
+            with st.container(key="rec13a_research_summary",gap="small"):
                 st.caption(f'{research["pair_count"]} lacuna(s) direcionada(s) de ida nas categorias escolhidas. Não inclui retornos nem autoriza nova coleta.')
-                for item in research["rows"][:3]:
-                    dest = item["destination_id"]
-                    reasons = ", ".join(f"{GAP_LABELS[k]}: {v}" for k,v in item["reason_counts"].items())
-                    st.caption(f'{names.get(dest,dest)} · {item["pair_count"]} cidade(s) · {item["strong_pair_count"]} forte(s) · {item["mandatory_pair_count"]} imperdível(is) · {reasons}')
-                destination_filter = _discovery_selectbox(
-                    "Investigar lacunas por destino", "rec03a_discovery_destination", options_dest,
-                    lambda d: "Todos os destinos" if d == "all" else
-                        f'{names.get(d,d)} ({gaps_by_dest[d]["pair_count"]} cidades)')
+                with st.expander("Onde aprofundar a pesquisa? · detalhes e filtro"):
+                    for item in research["rows"][:3]:
+                        dest = item["destination_id"]
+                        reasons = ", ".join(f"{GAP_LABELS[k]}: {v}" for k,v in item["reason_counts"].items())
+                        st.caption(f'{names.get(dest,dest)} · {item["pair_count"]} cidade(s) · {item["strong_pair_count"]} forte(s) · {item["mandatory_pair_count"]} imperdível(is) · {reasons}')
+                    destination_filter = _discovery_selectbox(
+                        "Investigar lacunas por destino", "rec03a_discovery_destination", options_dest,
+                        lambda d: "Todos os destinos" if d == "all" else
+                            f'{names.get(d,d)} ({gaps_by_dest[d]["pair_count"]} cidades)')
+                if destination_filter != "all":
+                    st.caption("Filtro de lacunas ativo: "+names.get(destination_filter,destination_filter)+". Revise os detalhes acima para limpar.")
             matching = ({p["base_id"] for p in gaps_by_dest[destination_filter]["pairs"]}
                         if destination_filter in gaps_by_dest else None)
             ordered = [base for group in groups for base in sections[group]
@@ -1122,6 +1124,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
                                           time_limit=(time_limits or {}).get(base))
             if remaining:
                 st.caption("Potencial indeterminado ou baixa compatibilidade observada: consulte Todas as cidades. A seleção manual permanece disponível.")
+        from rec12c_grouped_outings_ui import render_grouped_outing_preview
+        render_grouped_outing_preview(result, names, selected)
     else:
         _invalidate_discovery_widgets()
         if unified_evaluation and st.session_state.get("base04b_research_requested") is True:
