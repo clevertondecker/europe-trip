@@ -4,8 +4,7 @@ on:
     branches: [base04e-targeted-candidate-evidence]
     paths:
       - '.github/workflows/base04e-normal-week.yml'
-      - 'tools/base04e_normal_week.py'
-      - 'tests/test_base04e_normal_week.py'
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:

@@ -35,14 +35,23 @@ WINDOWS = (
 )
 
 
-def edge_plan():
-    terminals = (set(TARGETS) - {"paris"}) | {"paris_est"}
-    edges = {(b, d) for b in BASES for d in terminals | HUBS if b != d}
-    edges |= {(h, d) for h in HUBS for d in terminals | HUBS if h != d}
+def edge_plan(targets=TARGETS, hubs=HUBS):
+    from tools.base04a_corridor_scan import DESTINATION_PROXIES
+    targets = set(targets)
+    # The original pilot deliberately used only Paris Est. Other terminal
+    # proxies are retained as separate physical identities, never joined.
+    terminals = (targets - {"paris", "interlaken", "rhine_falls"}) | {
+        t for t, d in DESTINATION_PROXIES.items() if d in targets and d != "paris"}
+    if "paris" in targets:
+        terminals.add("paris_est")
+    if "interlaken" in targets:
+        terminals.add("interlaken")
+    edges = {(b, d) for b in BASES for d in terminals | hubs if b != d}
+    edges |= {(h, d) for h in hubs for d in terminals | hubs if h != d}
     return edges | {(d, b) for b, d in edges}
 
 
-def scan(feed):
+def scan(feed, *, targets=TARGETS, hubs=HUBS):
     url, source = SOURCES[feed]
     raw, final = download_feed(feed, source=(url, source))
     digest = hashlib.sha256(raw).hexdigest()
@@ -53,7 +62,7 @@ def scan(feed):
         elif stable_final_url(final) != url:
             raise ValueError("Unexpected SNCF redirect")
         stops = {s["stop_id"]: s for s in rows(z, "stops.txt")}
-        edges = edge_plan()
+        edges = edge_plan(targets, hubs)
         wanted = {v for e in edges for v in e}
         mapping = {s:i for s,i in station_inventory(feed, stops).items() if i in wanted}
         eligible = {p for p in edges if set(p) <= set(mapping.values())}
