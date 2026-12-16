@@ -332,3 +332,7 @@ Medição POST revisada, mesmos intervalos e fontes fixas: A1 11546, A2 14813, A
 Árvore candidata contra baseline: 1902→1905 blobs, apenas AGENTS/índice e três novos Markdown, zero exclusões e zero alterações não Markdown, árvores não truncadas. 54 links locais/internos (5 âncoras), zero ausências. Compare com main behind=0. PRs abertos #487/#367/#365/#287 consultados por lista de arquivos alterados, zero sobreposição literal nos cinco caminhos DOC02D1; sem afirmar ausência de impacto semântico futuro. UX134 ainda proposta, não suporte vigente.
 
 Gate final: CI completa do HEAD que inclui este parecer, autorização explícita do mantenedor antes de promoção/merge. Não excluir histórico; não alegar execução local, configuração GCS ou QA visual real.
+
+## Aceite e encerramento — 16/12/2026
+
+CI 49891216497 no HEAD fab2cff14d6e32b854076e3d81d306d36ce93192: checks, shards 0–3 e validate concluídos com sucesso. Mantenedor autorizou explicitamente o merge. Contrato e índice promovidos; alteração exclusivamente de estado documental. Cabeçalho variou 77 bytes por tarefa, POST ajustado 56781 bytes documentais (redução 34.82%), total 224729 (redução 11.89%). CI do HEAD de encerramento obrigatória antes de integrar. Risco residual de identidade mantido; nenhuma alteração funcional ou exclusão.
