@@ -65,6 +65,8 @@ def session_market_inputs(state,plan):
         status=outcome
     elif records:
         status="local"
+    elif outcome=="discarded":
+        status="not_loaded"
     elif matching and state.get(PREFIX+"restore_attempted"):
         status="unavailable"
     else:
@@ -236,8 +238,8 @@ def _persistence(context,base_ids):
             _set_archive(state,[],None)
             state[PREFIX+"dirty"]=False
             state[PREFIX+"loaded"]=False
-            state.pop(PREFIX+"restore_feedback",None)
-            state.pop(PREFIX+"restore_attempted",None)
+            state[PREFIX+"restore_feedback"]=(context,"discarded")
+            state[PREFIX+"restore_attempted"]=True
             state.pop(PREFIX+"generation",None)
             st.rerun()
 

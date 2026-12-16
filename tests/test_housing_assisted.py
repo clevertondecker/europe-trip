@@ -89,6 +89,25 @@ class HousingAssistedTests(unittest.TestCase):
             self.assertEqual(session_market_inputs(state,plan)["market_observations"],[])
             store.assert_not_called()
 
+    def test_discarded_session_allows_only_explicit_recovery(self):
+        from unittest.mock import Mock,patch
+        from housing_assisted_ui import _restore_once,recover_session_market,session_market_inputs
+        context=("owner:a","trip-test")
+        plan={"plan_id":"trip-test"}
+        state={"rec03a_identity":context[0],"housing01_context":context,
+               "housing01_records":[],"housing01_dirty":False,"housing01_loaded":False,
+               "housing01_restore_attempted":True,"housing01_restore_feedback":(context,"discarded")}
+        store=Mock()
+        store.load.return_value=None
+        with patch("housing_assisted_ui.st.session_state",state),patch("housing_assisted_ui._store",return_value=store):
+            _restore_once(context,BASES)
+            store.load.assert_not_called()
+            self.assertEqual(session_market_inputs(state,plan)["restore_status"],"not_loaded")
+            self.assertTrue(session_market_inputs(state,plan)["can_restore"])
+            recover_session_market(plan)
+            store.load.assert_called_once()
+            self.assertEqual(session_market_inputs(state,plan)["restore_status"],"empty")
+
     def test_window(self):
         start=date(2027,12,1)
         for n in (56,60,64,75):
