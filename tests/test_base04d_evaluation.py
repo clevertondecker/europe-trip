@@ -58,6 +58,66 @@ class Base04DEvaluationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluation_projection_options(conflict)
 
+    def test_full_public_scope_replay_and_benchmark(self):
+        # Real default scope, no production state. Compare 34/39 using the same
+        # destinations, weights and runner; independently re-evaluate the
+        # restricted output rather than dropping arbitrary changed fields.
+        from time import perf_counter
+        from statistics import median
+        from tools.base04b_public_comparison_audit import synthetic_scope
+        from trip01_supplemental_discovery import build_exploration_discovery
+        from recommendation_scope_model import confirm_scope
+        discovery = build_exploration_discovery()
+        interests, ids = synthetic_scope(discovery)
+        scope = confirm_scope(interests, ids, discovery)
+        ids = scope["destination_ids"]
+        self.assertEqual(len(ids), 68)
+        old = load_research(include_candidates=True)
+        options = current_projection_options()
+        timings = {"34": [], "39": []}
+        for _ in range(3):
+            start = perf_counter()
+            before = build_recommendation_matrix(interests, ids, discovery=discovery,
+                    research=old, projection_options=options)
+            prior = evaluate_matrix(before)
+            timings["34"].append(perf_counter() - start)
+            start = perf_counter()
+            full = build_recommendation_matrix(interests, ids, discovery=discovery,
+                    projection_options=options)
+            result = evaluate_matrix(full)
+            timings["39"].append(perf_counter() - start)
+        old_ids = set(before["comparison"]["base_ids"])
+        subset = {**full,
+            "comparison": {**full["comparison"],
+                "base_ids": before["comparison"]["base_ids"],
+                "rows": [r for r in full["comparison"]["rows"] if r["base_id"] in old_ids],
+                "summaries": [r for r in full["comparison"]["summaries"] if r["base_id"] in old_ids]},
+            "evidence": {**full["evidence"],
+                "cells": {k: v for k, v in full["evidence"]["cells"].items() if k[0] in old_ids}}}
+        self.assertEqual(before["comparison"]["rows"], subset["comparison"]["rows"])
+        self.assertEqual(before["evidence"]["cells"], subset["evidence"]["cells"])
+        self.assertEqual(prior, evaluate_matrix(subset))
+        self.assertEqual(len(result["candidates"]), 39)
+        old_q = {r["base_id"]: r["qualification"] for r in prior["candidates"]}
+        new_q = {r["base_id"]: r["qualification"] for r in result["candidates"]}
+        self.assertEqual(old_q, {b: new_q[b] for b in old_ids})
+        for b in sorted(CANDIDATES):
+            q = new_q[b]
+            print("BASE04D_CANDIDATE", b, q["category"], q["assessed"], flush=True)
+        print("BASE04D_BENCHMARK", {k: round(median(v)*1000, 2) for k,v in timings.items()}, flush=True)
+
+    def test_simulation_handoff_rejects_every_candidate(self):
+        from rec04_simulation_handoff import request_simulation, apply_simulation_request, ERROR
+        from trip_plan_model import new_plan
+        for base in CANDIDATES:
+            state = {"advisor_plan": new_plan(), "rec03a_identity": "public-fixture"}
+            before = deepcopy(state)
+            request_simulation(state, base)
+            self.assertFalse(apply_simulation_request(state))
+            self.assertIn(ERROR, state)
+            self.assertEqual(state["advisor_plan"], before["advisor_plan"])
+            self.assertNotIn("scenario_base_selected", state)
+
     def test_default_matrix_and_explicit_frozen_scope(self):
         discovery, interests, scope = fixture()
         ids = scope["destination_ids"]

@@ -289,6 +289,23 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
         from ux97_comparison_visual_ui import selected_matrix_html
         st.caption("Seleção inclui candidatas em pesquisa; custos integrais, rotina e adoção não estão qualificados.")
         if area == "Custos":
+            # Keep existing bases' historical references visible without
+            # running a mixed financial scenario or equating unlike prices.
+            from base_research_expanded_model import observed_housing
+            cities = {r["id"]: r for r in research["cities"]}
+            if any(base not in CANDIDATES for base in selected):
+                st.markdown("**Moradia nas bases tradicionais · anúncios históricos**")
+                st.caption("Faixas históricas de anúncios, não cotações para a mesma estadia. "
+                           "Não compare diretamente com os valores mensais datados das candidatas.")
+                for base in selected:
+                    if base in CANDIDATES:
+                        continue
+                    h = observed_housing(cities[base])
+                    if h["count"]:
+                        st.caption(f'{projection["names"][base]} · {h["count"]} anúncios · '
+                                   f'€ {h["minimum_eur_month"]:,.2f}–{h["maximum_eur_month"]:,.2f}/mês')
+                    else:
+                        st.caption(projection["names"][base] + " · sem faixa histórica de anúncios")
             render_candidate_housing_references(research, selected, projection["names"])
             st.info("Custo total comparável ainda não demonstrado para as candidatas. "
                     "Nenhuma cotação ou cenário financeiro é gerado nesta seleção.")
@@ -307,6 +324,11 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
             else:
                 render_candidate_housing_references(research, selected, projection["names"])
         return st.container() if area == "Resumo" else st.expander("Revisar cidade-base no roteiro", expanded=False)
+    # Keep the financial source scope exactly as it was for an all-traditional
+    # selection. Evaluation-only housing candidates must not enter REC08.
+    if any(row.get("base04b_research_only") for row in research["cities"]):
+        research = {**research, "cities": [
+            row for row in research["cities"] if not row.get("base04b_research_only")]}
     # The owner of UX114 fills this outlet exactly once. In detail areas
     # it stays near navigation, not after a potentially long report.
     if area=="Resumo":
