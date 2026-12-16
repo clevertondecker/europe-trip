@@ -19,6 +19,27 @@ def sample(base="mulhouse",ident="123",total=1500,**extra):
 
 
 class HousingAssistedTests(unittest.TestCase):
+    def test_session_market_inputs_is_scoped_and_read_only(self):
+        from unittest.mock import patch
+        from housing_assisted_ui import session_market_inputs
+        plan={"plan_id":"test-trip"}
+        records=upsert([],sample(),BASES)
+        state={"rec03a_identity":"owner:test","housing01_context":("owner:test","test-trip"),
+               "housing01_records":records,"housing01_window":WINDOW,
+               "housing01_restore_attempted":True,"housing01_dirty":True}
+        before=deepcopy(state)
+        with patch("housing_assisted_ui._restore_once") as restore, \
+                patch("housing_assisted_ui._invalidate_adopted") as invalidate:
+            snapshot=session_market_inputs(state,plan)
+            self.assertEqual(snapshot["market_observations"],records)
+            self.assertFalse(snapshot["can_restore"])
+            snapshot["market_observations"][0]["name"]="local copy"
+            self.assertEqual(session_market_inputs(state,{"plan_id":"other"})["market_observations"],[])
+            self.assertEqual(session_market_inputs({**state,"rec03a_identity":"owner:other"},plan)["market_observations"],[])
+            restore.assert_not_called()
+            invalidate.assert_not_called()
+        self.assertEqual(state,before)
+
     def test_window(self):
         start=date(2027,12,1)
         for n in (56,60,64,75):
