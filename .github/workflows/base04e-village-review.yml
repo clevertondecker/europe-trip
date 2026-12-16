@@ -1,0 +1,31 @@
+name: BASE04E village documentary review
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-village-review.yml'
+      - 'tools/base04e_village_review.py'
+      - 'tests/test_base04e_village_review.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest tests.test_base04e_village_review tests.test_base04e_last_mile_replay
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/${{ github.repository }}/actions/artifacts/17031065888/zip > source.zip
+      - run: python -m tools.base04e_village_review --input source.zip --output registry.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-village-documentary-review
+          path: registry.json
+          if-no-files-found: error
