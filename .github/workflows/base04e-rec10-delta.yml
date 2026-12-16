@@ -7,6 +7,7 @@ on:
       - '.github/workflows/base04e-rec10-delta.yml'
       - 'rec06_base04e_weekly.py'
       - 'data/base04e_week_registry_2027_01.zip.b64'
+      - 'data/base04e_expanded_registry_2027_01.zip.b64'
       - 'base04d_evaluation_model.py'
 permissions:
   contents: read

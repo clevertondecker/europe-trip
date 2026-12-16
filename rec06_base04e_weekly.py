@@ -18,6 +18,9 @@ from tools.base04e_week_registry import FEEDS, validate_registry, old_keys, requ
 DATA = Path(__file__).resolve().parent / "data/base04e_week_registry_2027_01.zip.b64"
 ZIP_SHA = "eacb57d443f0258ea06844a1dcb22af02eed0a708487e76adf70fe55891fa892"
 PAYLOAD_SHA = "2d73d8e180ac96dbb85133f03f1d25dc018a65c173b170d5a94dbb68f9bcd260"
+EXPANDED_DATA = DATA.with_name("base04e_expanded_registry_2027_01.zip.b64")
+EXPANDED_ZIP_SHA = "fa4912a35b625046b09c23f1da1304bc60ac1ef37762728ffa35e44d7433a686"
+EXPANDED_PAYLOAD_SHA = "06d8930f657f30dea702a02be6f50b49bcf51859915eac4c358fd9cb49fdcbee"
 CHECKED = "2026-12-16"
 MARKER = "base04e_week_review_id"
 
@@ -34,6 +37,20 @@ def _registry():
     return validate_registry(data, old_keys())
 
 
+@lru_cache(maxsize=1)
+def _expanded_registry():
+    # Lazy import: the expanded validator checks against the original registry.
+    from tools.base04e_expanded_registry import validate_registry as validate_expanded
+    raw = base64.b64decode("".join(EXPANDED_DATA.read_text(encoding="ascii").split()), validate=True)
+    require(hashlib.sha256(raw).hexdigest() == EXPANDED_ZIP_SHA)
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        require(z.namelist() == ["registry.json"])
+        data = json.loads(z.read("registry.json"))
+    require(data["payload_sha256"] == EXPANDED_PAYLOAD_SHA and len(data["records"]) == 30
+            and sum(len(r["legs"]) == 1 for r in data["records"]) == 1)
+    return validate_expanded(data)
+
+
 def review_id(r):
     return f'base04e-week-{r["base_id"]}-{r["destination_id"]}-{r["direction"]}-{r["service_date"]}'
 
@@ -43,12 +60,12 @@ def physical(r):
     return (b,d) if r["direction"]=="outbound" else (d,b)
 
 
-def _observation(r, feed):
+def _observation(r, feed, *, feeds=FEEDS):
     leg = r["legs"][0]
     o = leg["observations"][feed]
     a,b = o["stops"]
     s = o["segment"]
-    source,digest,run,artifact = FEEDS[feed]
+    source,digest,run,artifact = feeds[feed]
     return dict(base04e_week_capture_id=f'{review_id(r)}:{feed}',mode="rail",
         origin_station=a["stop_name"],destination_station=b["stop_name"],
         endpoint_status="named_endpoints",duration_min=r["duration_seconds"]//60,
@@ -65,7 +82,7 @@ def _observation(r, feed):
             route_type=s["route_type"],service_date=r["service_date"]))
 
 
-def build_row(r):
+def build_row(r, *, feeds=FEEDS):
     origin,target=physical(r)
     legs=r["legs"]
     first,last=legs[0],legs[-1]
@@ -76,7 +93,7 @@ def build_row(r):
         mode="rail",kind="official_dated_rail_service" if direct else "official_composed_rail_schedule",
         duration_kind="service_duration" if direct else "composed_schedule_elapsed",
         duration_min=r["duration_seconds"]//60,average_min=None,price_range_eur=None,price_scope=None,
-        source_url=FEEDS["sncf"][0],checked_at=CHECKED,service_date=r["service_date"],
+        source_url=feeds["sncf"][0],checked_at=CHECKED,service_date=r["service_date"],
         origin_station=first["observations"]["sncf"]["stops"][0]["stop_name"],
         destination_station=last["observations"]["sncf"]["stops"][1]["stop_name"],
         service_sample=dict(date=r["service_date"],departure_local=clock(start),arrival_local=clock(end),
@@ -88,7 +105,7 @@ def build_row(r):
     result[MARKER]=review_id(r)
     if direct:
         result["source_crosscheck"]=dict(status="corroborated",concordance="same_duration_shared_operator_feed",
-            agreement_kind="exact_dated_service",observations=[_observation(r,f) for f in FEEDS],checked_at=CHECKED)
+            agreement_kind="exact_dated_service",observations=[_observation(r,f,feeds=feeds) for f in feeds],checked_at=CHECKED)
     else:
         result["composition_id"]=review_id(r)
     return result
@@ -96,11 +113,16 @@ def build_row(r):
 
 @lru_cache(maxsize=1)
 def _indexes():
-    records={review_id(r):r for r in _registry()["records"]}
-    rows={rid:build_row(r) for rid,r in records.items()}
+    from tools.base04e_expanded_registry import FEEDS as expanded_feeds
+    original={review_id(r):r for r in _registry()["records"]}
+    expanded={review_id(r):r for r in _expanded_registry()["records"]}
+    require(len(original)==57 and len(expanded)==30 and not set(original)&set(expanded))
+    records={**original,**expanded}
+    rows={rid:build_row(r) for rid,r in original.items()}
+    rows.update({rid:build_row(r,feeds=expanded_feeds) for rid,r in expanded.items()})
     captures={o["base04e_week_capture_id"]:o for r in rows.values()
               for o in r.get("source_crosscheck",{}).get("observations",[])}
-    require(len(rows)==57 and len(captures)==4)
+    require(len(rows)==87 and len(captures)==6)
     return records,rows,captures
 
 
