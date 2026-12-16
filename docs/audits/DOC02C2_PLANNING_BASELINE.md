@@ -192,3 +192,24 @@ Documentação −49.49%; total controlado −24.83%. Acessos documentais 23→2
 P1.1 Universos distintos; P1.2 BASE04D; P1.3 Handoff; P1.4 Lacunas e Paris. P2.1 Matriz; P2.2 Matriz/Comparabilidade; P2.3 REC10 estrito/REC13A descoberta, inclusive diferença de denominadores, sinais e ordenação; P2.4 Estudo multidimensional. P3.1 Identidade; P3.2 Projeção; P3.3 Escopo; P3.4 Elegibilidade. P4.1 Estado canônico; P4.2 Escolhas; P4.3 Alterações; P4.4 Projeções de jornada. P5.1 Sidecar UX48; P5.2 Hipóteses REC12C; P5.3 Propostas; P5.4 Reconciliação e custo. Todos localizados na inspeção dirigida contra gabarito congelado §§3/5/6. Nenhuma omissão material identificada nesta rodada; não equivale a respostas independentes ou certificação global. Revisar especialmente fronteiras de política (REC10 vs REC13A), identidade e compatibilidade legado, concorrência BASE04E e guardas de grupo antes de aceite.
 
 **Gate B:** candidato e medição inicial concluídos. Próximo: verificar mudanças concorrentes, atualizar AGENTS/índice como candidato de navegação e medir impacto final, review formal e CI. Nenhuma exclusão ou alteração funcional.
+
+## 8. Roteamento candidato e revalidação de concorrência
+
+Commit `056744a5acd118208c185377ac2c522b8024f0a7`: AGENTS.md e índice passam a apontar para PLANNING_CONTRACT como candidato em revisão, sem declarar vigência na main antes do aceite. Política habitual, FIN/LOG, privacidade e retenção preservadas. Header atualizado para refletir medição concluída; seções P1–P5 inalteradas. Árvore completa: 1890→1893 blobs, três adições e duas alterações Markdown, zero deleções e zero diffs não Markdown. Todos os 44 acessos congelados fora de AGENTS mantêm SHA; cinco leituras de AGENTS substituídas deliberadamente pelo novo roteamento.
+
+Concorrência em 16/12/2026: BASE04E #487 HEAD c64a3140, 116 caminhos em duas páginas; UX155 #490 HEAD 21ab8283, 16 caminhos; #367 (1), #365 (1), #287 (5). Nenhuma interseção com os cinco caminhos DOC02C2. BASE04E altera produtores relevantes (base04d_evaluation_model.py, rec06_base_research_model.py e testes); leitura da branch mostra integração proposta de registry semanal revisado ao overlay isolado, com rejeição de sobreposição com BASE04B e conflitos de registros. Não é contrato integrado: main continua congelada. Se BASE04E mergear antes de DOC02C2, reavaliar a admissão semanal, replays e proteção de capacidades, sincronizar main e registrar impacto sobre baseline antes do aceite. Não transportar regras/dados entre branches.
+
+Releitura real de AGENTS 1–100: 3447 bytes, blob `d8239abc8e85a03e4d64de0110498a1083250c78` (+499 por tarefa); mapa do contrato 1–16: 1748 bytes (+19 por tarefa), blob `069ada07a751cc905ae244f864f20c430f269549`. Releitura das seções 17–28, 29–42, 43–54, 55–66, 67–78: respectivamente 3013, 4683, 2463, 3346, 3181 bytes, iguais à seção 7. Mesmo FIN/LOG/política e código/testes. Índice é entrada alternativa e não foi lido na cesta medida, conforme protocolo; não afirmar economia de descoberta independente.
+
+| Tarefa | Doc pré | Doc pós roteamento | Código/testes fixos | Total pós |
+|---|---:|---:|---:|---:|
+| P1 | 22517 | 12904 | 14321 | 27225 |
+| P2 | 28385 | 16682 | 34707 | 51389 |
+| P3 | 13944 | 7658 | 18461 | 26119 |
+| P4 | 38620 | 11246 | 25087 | 36333 |
+| P5 | 19534 | 16232 | 29553 | 45785 |
+| Total | 123000 | 64722 | 122129 | 186851 |
+
+Redução documental 47.38%; total controlado 23.77%. 23→22 acessos documentais e 49→48 totais. Métrica dirigida, não tokens efetivos nem latência. Verificados 76 links relativos/internos nos cinco documentos (5 âncoras internas), zero ausentes; 6 links externos não reconsultados nesta verificação estática. Nenhum histórico removido.
+
+**Gate C:** roteamento candidato e medição pós-roteamento concluídos; concorrência sem sobreposição atual. Próximo Gate D: review formal dos 20 critérios contra fontes, correções se necessário, CI final e aceite explícito. Não mergear automaticamente.
