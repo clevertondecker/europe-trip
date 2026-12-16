@@ -358,3 +358,55 @@ Replay manual controlado ou avaliador com contexto fresco, mesma versão/modelo/
 Inventário e auditoria mecânica completos dentro do escopo detectável; principais conflitos e plano de piloto identificados; 139 retenções DOC01 continuam protegidas, seis arquivos exigem caminho/bytes exatos, 101 alvos documentais anotados. Concorrência reconsultada: #487 (11 paths), #481 (4), #367 (1), #365 (1), #287 (5), zero interseções com oito arquivos DOC02; impacto semântico possível em logística, planejamento/UX e persistência. CI de ec560e3: [{"id":49814128643,"status":"completed","conclusion":"cancelled"}]; CI de 4b0b8c7: [{"id":49814897990,"status":"in_progress","conclusion":null}], na consulta. Novo HEAD após este relatório, não declarar CI final verde.
 
 Recomendação técnica: restringir aprovação futura ao piloto financeiro reversível, sem remoções. Não exigir paridade semântica integral dos 505 documentos de todos os domínios antes do piloto, pois a proposta a reserva para DOC02B/C/D e aprovação individual E; a triagem inicial não é revisão de descarte. Antes de pedir aceite final A, concluir replay pré controlado, revisar o manifesto de conflitos/itens de alto risco e confirmar CI. Em B, leitura integral dos prompts FIN e fontes relevantes, confronto dos consumidores, paridade regra a regra e comparação pós; somente depois aprovação B. Nenhuma exclusão, edição funcional ou merge.
+
+## 19. Incremento 16 — verificação manual dirigida pré-piloto
+
+Base funcional fixa 7b93841731848e9858ed09272e17e9cfcea505a0. Reabertos o índice vigente e trechos dos produtores e testes das cinco perguntas F1–F5; SHAs declarados conferidos com o manifesto da seção 18. O índice oferece módulos gerais, mas não encaminhamento específico por regra (caução, saldo de provisão, janela, adoção e reserva). A lacuna é de navegação e autoridade, não evidência de ausência de implementação.
+
+### Resultado qualitativo por tarefa
+
+- F1: referência histórica conserva duração, provisão e acrescenta somente excesso conhecido; projeção do roteiro retira a rubrica antiga antes da recomposição e mantém pendências; envelope reconciliado distingue despesas, provisão residual e reserva. Referência histórica fora da França não é orçamento local confirmado.
+- F2: mensalidade explícita ou noites/30 como hipótese, janela e casal compatíveis; fallback de mês pago exige 28–30 noites e saída 1–3 dias antes do fim do mês contratual, não é adoção nem alteração do plano. Asserções FIN13/15B preservam limites observados, estresse de substituição, encargos por imóvel e caução desconhecida distinta de zero. Adoções mantêm BRL revisado, invalidam escopo/fonte incompatível e cotação privada ausente/revogada não fornece preço.
+- F3: limites inteiros 45–75 total, 8–15 Itália, 20–30 férias e 1–5 setup, férias estritamente maiores que Itália + setup; janela europeia começa na partida + Itália e termina na partida + total − 1. Checkout conta para consumo; setup integra férias; fins de semana remotos são sábado/domingo. Frequência é hipótese de consumo, não preço; substituição somente dos ingredientes de refeições, mantendo recorrentes e higiene; asserções verificam cobertura parcial. Preview recusa visitas fora das etapas e preserva plano até confirmação.
+- F4: saldo nominal de passeios não é margem global; conversão explícita; envelope acrescenta reserva geral uma vez e absorve upside italiano com margem existente, faixa FIN04A substitui complemento, caução conhecida entra no caixa e desconhecida não vira zero. Stress parcial apenas de despesas automáticas reconciliadas. Revisão transitória usa mesmo produtor, inclui plano, grupos, identidade, adoções, revisões de cotação, FX e resultados no token; valida token antes de gravar. UX153 usa o envelope único, recomendação indicativa sem caução; não inventa recomendação ou caixa quando indisponível. Confirmação única/cancelamento e todos os consumidores ainda requerem revisão específica.
+- F5: rubrica Itália única, substituição pelo delta; cobertura incompleta torna margem indisponível. Proposta exige dias−1 noites, Roma e costa positivas, Nápoles opcional, calendário e catálogo compatíveis; motivo específico de lacuna, sem confirmação de 2027. EUR e CHF distintos, taxa positiva e BRL half-up; ajustes finitos podem ser negativos. Grupo indefinido não gera topologia; demais estratégias produzem ocorrências direcionais, datas/ordem/ocupação incompatíveis mantêm pendências. Revisão específica do escopo aeroporto e da distribuição de custos compartilhados no consumidor ainda necessária.
+
+### Registro de acessos dirigidos
+
+Abaixo, subconjunto auditável das consultas bem-sucedidas, com intervalos solicitados e tamanho UTF-8 da resposta (não tamanho do blob; o conector pode retirar a quebra final). Todos os caminhos referem-se à base acima; SHA de cada arquivo disponível no manifesto da seção 18. A leitura do índice é compartilhada. F4 reutiliza o trecho de envelope em F1. Não se atribui este custo compartilhado separadamente por tarefa. Foram feitas consultas repetidas e outras leituras de preparação/gabarito não contabilizadas; uma tentativa de medir via TextEncoder falhou antes de emitir o registro; a medição abaixo usa encodeURIComponent para bytes UTF-8. Alguns resultados de lote foram truncados na apresentação e trechos relevantes reabertos. Portanto os valores NÃO são contexto total, replay independente, limite superior ou métrica comparável de ganho. Não são pontuação 20/20.
+
+| Tarefa | Tipo | Arquivo | Linhas solicitadas | Bytes retornados |
+|---|---|---|---|---:|
+| F1 | documentation | `docs/INDEX_VIGENTE_HISTORICO.md` | 1–400 | 13807 |
+| F1 | code | `official_budget_model.py` | 1–220 | 6828 |
+| F1 | code | `route_budget_model.py` | 275–310 | 2374 |
+| F1 | code | `route_budget_model.py` | 311–365 | 3100 |
+| F1 | code | `financial_dashboard_model.py` | 351–504 | 10683 |
+| F2 | code | `housing_finance_model.py` | 420–455 | 2015 |
+| F2 | code | `housing_finance_model.py` | 745–805 | 3142 |
+| F2 | test | `tests/test_fin13_housing_range.py` | 1–200 | 12038 |
+| F2 | test | `tests/test_fin15b_housing_method.py` | 109–147 | 2728 |
+| F2 | code | `financial_adoption_model.py` | 190–250 | 3719 |
+| F2 | code | `financial_adoption_model.py` | 390–480 | 4691 |
+| F3 | code | `trip_plan_model.py` | 18–75 | 3615 |
+| F3 | code | `rec08_economic_comparison_model.py` | 22–36 | 713 |
+| F3 | code | `stay_financial_projection.py` | 20–62 | 2225 |
+| F3 | code | `stay_financial_projection.py` | 390–427 | 1782 |
+| F3 | code | `planning_workflow_model.py` | 43–78 | 2122 |
+| F3 | test | `tests/test_fin09a_food_periods.py` | 1–125 | 5387 |
+| F4 | code | `financial_dashboard_model.py` | 265–315 | 2213 |
+| F4 | code | `finance_margin_metrics.py` | 14–45 | 1737 |
+| F4 | code | `financial_comparison_model.py` | 101–177 | 4666 |
+| F4 | code | `financial_dashboard_ui.py` | 272–327 | 3744 |
+| F4 | code | `route_budget_ui.py` | 539–543 | 246 |
+| F5 | code | `unified_budget.py` | 203–211 | 500 |
+| F5 | code | `unified_budget.py` | 255–429 | 11931 |
+| F5 | code | `italy_financial_projection.py` | 331–400 | 4456 |
+| F5 | code | `money_units.py` | 1–80 | 1773 |
+| F5 | code | `outing_financial_projection.py` | 361–564 | 11932 |
+
+27 acessos registrados; 124167 bytes somados (subconjunto), por tarefa F1=36792, F2=28333, F3=15844, F4=12606, F5=30592. Não comparar com os 277735 bytes documentais integrais da seção 18, pois aqui predominam trechos de código/teste e há compartilhamento. Nenhuma economia demonstrada.
+
+### Parecer provisório
+
+As cinco tarefas têm verificação qualitativa dirigida, não um replay pré com contexto fresco: o mesmo avaliador teve acesso ao gabarito e às seleções anteriores. Não atribuir escore de exatidão independente. Para concluir Gate A, executar ou formalizar avaliação manual controlada com registro completo de acessos, pontuação e omissões, fechar lacunas assinaladas acima, revisar concorrência e CI do HEAD final. Manter proteção integral dos seis arquivos de conteúdo exato e dos demais documentos originais. Não iniciar consolidação antes do aceite do mantenedor. Nenhuma exclusão, alteração funcional ou merge neste incremento.
