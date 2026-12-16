@@ -2596,3 +2596,31 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   .ux155-reserve-list dd{text-align:left;}
 }
 .ux155-country-flag{flex:none;line-height:1.35;}
+
+
+/* UX155 comparison: no color semantics for monetary differences. */
+.ux155-comparison-resources,.ux155-comparison-deltas{
+  margin:0!important;padding:0;min-width:0;
+  font-variant-numeric:tabular-nums;
+}
+.ux155-comparison-resources>div,.ux155-comparison-deltas>div{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:.5rem;
+  padding:.22rem 0;min-width:0;
+}
+.ux155-comparison-resources dt,.ux155-comparison-deltas dt{
+  font-size:.875rem;line-height:1.4;overflow-wrap:anywhere;
+}
+.ux155-comparison-resources dd,.ux155-comparison-deltas dd{
+  margin:0!important;font-size:.875rem;font-weight:600;text-align:right;
+}
+.ux155-comparison-deltas{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.45rem 1rem;
+  border-block:1px solid color-mix(in srgb,currentColor 16%,transparent);padding:.3rem 0;
+}
+@media(max-width:640px){
+  .ux155-comparison-resources>div,.ux155-comparison-deltas>div{
+    grid-template-columns:minmax(0,1fr);
+    gap:.1rem;
+  }
+  .ux155-comparison-resources dd,.ux155-comparison-deltas dd{text-align:left;}
+}
