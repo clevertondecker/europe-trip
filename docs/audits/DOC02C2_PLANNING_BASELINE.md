@@ -145,3 +145,50 @@ Antes de redigir qualquer contrato, incluir REC13A e guarda Paris no recorte con
 | Total | 23 / 123000 | 18 / 70300 | 8 / 51829 | 245129 |
 
 **Parecer Gate A:** revisão dirigida suficiente para congelar 20 critérios com esclarecimentos acima e criar candidato reversível P1–P5. Não significa auditoria exaustiva de todos os prompts ou validação independente. Nenhuma alteração de política, produção, AGENTS/índice ou histórico. Candidato, medição pós, review formal e CI pendentes. Se main mudar, verificar deltas antes de promover contrato; BASE04E não é comportamento vigente enquanto aberta.
+
+## 7. Candidato e medição pós dirigida
+
+Candidato `97f2c7485459adfb95adb0afaf5361727dffccfc`, blob `8c76ccf8ee36b77778e13aa73257d5f35ada70ad` em [PLANNING_CONTRACT](../PLANNING_CONTRACT.md). Main ainda `940959e44b4ac2b0ad6a92bd795368e7dd68fa9e`. Árvore completa comparada: 1890→1893 blobs, exatamente três adições Markdown DOC02C2, nenhum blob original alterado/removido. Todos os 49 SHAs dos acessos congelados preservados. 43 links do candidato conferidos (38 destinos relativos e cinco âncoras internas), nenhum inválido. A navegação aponta produtores/testes por tarefa, não reproduz fontes históricas como vigentes.
+
+Medição dirigida em 22 consultas documentais reais, divididas em dois lotes após limite de chamadas do conector no lote inicial (tentativa abortada excluída, sem resultados parciais contabilizados). AGENTS anterior nos dois lados para comparação controlada. Ler mapa L1–16 e seção específica, manter os mesmos acessos FIN/LOG/política de cada tarefa. Todos os 26 acessos de código/testes preservados por SHA; não contados como nova leitura. Caminho do candidato conhecido; sem agente independente, sem medir descoberta ou tokens reais. Não medir novamente por mudança de cesta.
+
+| Tarefa | Arquivo | Linhas | SHA | Bytes |
+|---|---|---|---|---:|
+| P1 | `AGENTS.md` | 1–100 | `7fbc556d1e8f289e3296968951a80d20e9ababe0` | 2948 |
+| P1 | `docs/PLANNING_CONTRACT.md` | 1–16 | `8c76ccf8ee36b77778e13aa73257d5f35ada70ad` | 1729 |
+| P1 | `docs/PLANNING_CONTRACT.md` | 17–28 | `8c76ccf8ee36b77778e13aa73257d5f35ada70ad` | 3013 |
+| P1 | `docs/FINANCIAL_CONTRACT.md` | 5–16 | `25afbb892ddf9cf3f0fe91131ca5e92626c46a79` | 1408 |
+| P1 | `docs/POLITICA_CONECTIVIDADE_HABITUAL.md` | 1–100 | `9d4eaf741b03c2b8d03f4cdf79e365d90a5ec389` | 3288 |
+| P2 | `AGENTS.md` | 1–100 | `7fbc556d1e8f289e3296968951a80d20e9ababe0` | 2948 |
+| P2 | `docs/PLANNING_CONTRACT.md` | 1–16 | `8c76ccf8ee36b77778e13aa73257d5f35ada70ad` | 1729 |
+| P2 | `docs/PLANNING_CONTRACT.md` | 29–42 | `8c76ccf8ee36b77778e13aa73257d5f35ada70ad` | 4683 |
+| P2 | `docs/LOGISTICS_CONTRACT.md` | 40–51 | `7af5a839b6bd78973522d8cb3406057c75aa8ff8` | 3516 |
+| P2 | `docs/POLITICA_CONECTIVIDADE_HABITUAL.md` | 1–100 | `9d4eaf741b03c2b8d03f4cdf79e365d90a5ec389` | 3288 |
+| P3 | `AGENTS.md` | 1–100 | `7fbc556d1e8f289e3296968951a80d20e9ababe0` | 2948 |
+| P3 | `docs/PLANNING_CONTRACT.md` | 1–16 | `8c76ccf8ee36b77778e13aa73257d5f35ada70ad` | 1729 |
+| P3 | `docs/PLANNING_CONTRACT.md` | 43–54 | `8c76ccf8ee36b77778e13aa73257d5f35ada70ad` | 2463 |
+| P4 | `AGENTS.md` | 1–100 | `7fbc556d1e8f289e3296968951a80d20e9ababe0` | 2948 |
+| P4 | `docs/PLANNING_CONTRACT.md` | 1–16 | `8c76ccf8ee36b77778e13aa73257d5f35ada70ad` | 1729 |
+| P4 | `docs/PLANNING_CONTRACT.md` | 55–66 | `8c76ccf8ee36b77778e13aa73257d5f35ada70ad` | 3346 |
+| P4 | `docs/FINANCIAL_CONTRACT.md` | 49–58 | `25afbb892ddf9cf3f0fe91131ca5e92626c46a79` | 2705 |
+| P5 | `AGENTS.md` | 1–100 | `7fbc556d1e8f289e3296968951a80d20e9ababe0` | 2948 |
+| P5 | `docs/PLANNING_CONTRACT.md` | 1–16 | `8c76ccf8ee36b77778e13aa73257d5f35ada70ad` | 1729 |
+| P5 | `docs/PLANNING_CONTRACT.md` | 67–78 | `8c76ccf8ee36b77778e13aa73257d5f35ada70ad` | 3181 |
+| P5 | `docs/LOGISTICS_CONTRACT.md` | 40–51 | `7af5a839b6bd78973522d8cb3406057c75aa8ff8` | 3516 |
+| P5 | `docs/FINANCIAL_CONTRACT.md` | 73–82 | `25afbb892ddf9cf3f0fe91131ca5e92626c46a79` | 4340 |
+
+| Tarefa | Doc pré | Doc pós | Código/testes fixos | Total pré | Total pós |
+|---|---:|---:|---:|---:|---:|
+| P1 | 22517 | 12386 | 14321 | 36838 | 26707 |
+| P2 | 28385 | 16164 | 34707 | 63092 | 50871 |
+| P3 | 13944 | 7140 | 18461 | 32405 | 25601 |
+| P4 | 38620 | 10728 | 25087 | 63707 | 35815 |
+| P5 | 19534 | 15714 | 29553 | 49087 | 45267 |
+| Total | 123000 | 62132 | 122129 | 245129 | 184261 |
+
+Documentação −49.49%; total controlado −24.83%. Acessos documentais 23→22, total 49→48; ganho principal é volume e localização, não número de chamadas. Medida anterior ao roteamento final, que deve ser aferido. FIN/LOG e política não foram substituídos pelo candidato.
+
+### Paridade inicial (20 critérios)
+P1.1 Universos distintos; P1.2 BASE04D; P1.3 Handoff; P1.4 Lacunas e Paris. P2.1 Matriz; P2.2 Matriz/Comparabilidade; P2.3 REC10 estrito/REC13A descoberta, inclusive diferença de denominadores, sinais e ordenação; P2.4 Estudo multidimensional. P3.1 Identidade; P3.2 Projeção; P3.3 Escopo; P3.4 Elegibilidade. P4.1 Estado canônico; P4.2 Escolhas; P4.3 Alterações; P4.4 Projeções de jornada. P5.1 Sidecar UX48; P5.2 Hipóteses REC12C; P5.3 Propostas; P5.4 Reconciliação e custo. Todos localizados na inspeção dirigida contra gabarito congelado §§3/5/6. Nenhuma omissão material identificada nesta rodada; não equivale a respostas independentes ou certificação global. Revisar especialmente fronteiras de política (REC10 vs REC13A), identidade e compatibilidade legado, concorrência BASE04E e guardas de grupo antes de aceite.
+
+**Gate B:** candidato e medição inicial concluídos. Próximo: verificar mudanças concorrentes, atualizar AGENTS/índice como candidato de navegação e medir impacto final, review formal e CI. Nenhuma exclusão ou alteração funcional.
