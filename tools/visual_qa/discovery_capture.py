@@ -255,7 +255,8 @@ def run_fin16(repo, out):
                     expect(control).to_be_visible()
                     settled()
                     expect(checkbox).not_to_be_checked()
-                    expect(page.get_by_text(re.compile(r"^\\d+ registros documentais"))).to_have_count(5)
+                    for count in (12, 14, 22, 17, 16):
+                        expect(page.get_by_text(re.compile(f"^{count} registros documentais"))).to_have_count(1)
                     expect(page.get_by_role("link", name="Maison de Rosita", exact=True)).to_have_count(0)
                     main = page.get_by_test_id("stMain")
                     def capture_state(state):
