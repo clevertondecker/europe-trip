@@ -140,6 +140,12 @@ STYLE="""<style>
 .ux136d-summary .ux152-matrix thead th{background:color-mix(in srgb,currentColor 9%,transparent);font-weight:750}
 .ux136d-summary .ux152-matrix th:first-child{width:140px}
 .ux136d-summary .ux152-matrix tbody th{font-weight:600}
+/* Keep the criterion readable while moving across the selected cities.
+   Use an opaque surface so scrolling values never bleed through. */
+.ux136d-summary .ux152-matrix thead th:first-child,.ux136d-summary .ux152-matrix tr[data-criterion]>th{position:sticky;left:0;z-index:1;background:var(--background-color,#f8f6f1);box-shadow:1px 0 0 color-mix(in srgb,currentColor 25%,transparent)}
+@media(prefers-color-scheme:dark){.ux136d-summary .ux152-matrix thead th:first-child,.ux136d-summary .ux152-matrix tr[data-criterion]>th{background:var(--background-color,#101820)}}
+.ux136d-summary .ux152-matrix th small{font-weight:400}
+.ux136d-summary .ux152-matrix td strong{font-weight:650}
 .ux136d-summary .ux152-matrix .ux152-group th{background:color-mix(in srgb,currentColor 6%,transparent);font-weight:750;padding:7px 10px}
 .ux136d-summary .ux152-matrix .ux152-best{box-shadow:inset 0 0 0 1px #328b80;background:rgba(50,139,128,.13)}
 .ux136d-summary .ux152-matrix small{display:block;font-size:.78rem;line-height:1.4;margin-top:3px}
@@ -250,33 +256,42 @@ def criterion_matrix_html(bases,names,facts,preview,samples,origins,work,*,work_
         return (f'<td data-city="{safe(base)}"'+(' class="ux152-best"' if highlight else '')+
                 '><strong>'+safe(value)+'</strong>'+
                 ('<small>'+safe(note)+'</small>' if note else '')+'</td>')
-    def row(key,label,cells):
-        return '<tr data-criterion="'+key+'"><th scope="row">'+safe(label)+'</th>'+''.join(cells)+'</tr>'
+    def row(key,label,cells,note=""):
+        return ('<tr data-criterion="'+key+'"><th scope="row">'+safe(label)+
+                ('<small>'+safe(note)+'</small>' if note else '')+'</th>'+''.join(cells)+'</tr>')
     def group(label):
         return f'<tr class="ux152-group"><th scope="rowgroup" colspan="{len(bases)+1}">{safe(label)}</th></tr>'
-    def log_row(key,label,format_value):
+    def log_row(key,label,format_value,note=""):
         return row(key,label,[cell(b,*format_value(facts[b])) if facts.get(b) is not None
-                              else cell(b,"Indisponível") for b in bases])
+                              else cell(b,"Indisponível") for b in bases],note)
     def near(f):
         return (f'{f["near"]}/{f["n"]}' if f["n"] else "Não se aplica",
                 f'{f["local"]} locais · {f["unknown"]} sem referência · {f["divergent"]} divergentes')
     def housing(b):
         sample=(ranges or {}).get(b)
-        note=(f'{sample["count"]} anúncio(s) · não cotação' if sample is not None else "Sem pesquisa disponível")
+        note=(f'{sample["count"]} anúncio(s)' if sample is not None else "Sem pesquisa disponível")
         return cell(b,housing_range_text(sample) if sample is not None else "Faixa indisponível",note)
     def subtotal(b):
         v=amounts.get(b)
         preferred=best is not None and v==best
         note=("Menor cesta hipotética · empate" if preferred and sum(x==best for x in amounts.values())>1
-              else "Menor cesta hipotética" if preferred else "Parcial; não é custo total" if not complete else "")
+              else "Menor cesta hipotética" if preferred else "")
         return cell(b,eur(v,missing="Pendente"),note,preferred)
     def pending(f):
-        return (f'Ida {f["ida"]} · retorno {f["return_pending"]}',"Imperdíveis sem referência")
-    finance=group("Financeiro · mesmo período")+row("housing","Moradia pesquisada",[housing(b) for b in bases])+row("subtotal",financial_label(preview,bases),[subtotal(b) for b in bases])
-    logistics=group("Logística · referências documentais")+log_row("near","Até 1h30 de ida",near)+log_row("returns","Retornos classificáveis",lambda f:(f'{f["ret"]}/{f["n"]}' if f["n"] else "Não se aplica","Não confirma bate-volta"))+log_row("overnight","Considerar pernoite",lambda f:(str(f["overnight"]),"Candidatos, não noites programadas"))+log_row("mandatory","Imperdíveis pendentes",pending)
+        return (f'Ida {f["ida"]} · retorno {f["return_pending"]}',)
+    subtotal_note=("Cesta hipotética; não preço garantido" if complete
+                   else "Parcial; não é custo total" if amounts else "Sem valores equivalentes disponíveis")
+    finance=(group("Financeiro · mesmo período")+
+             row("housing","Moradia pesquisada",[housing(b) for b in bases],"Amostras, não cotação")+
+             row("subtotal",financial_label(preview,bases),[subtotal(b) for b in bases],subtotal_note))
+    logistics=(group("Logística · referências documentais")+
+               log_row("near","Até 1h30 de ida",near,"Destinos não locais")+
+               log_row("returns","Retornos classificáveis",lambda f:(f'{f["ret"]}/{f["n"]}' if f["n"] else "Não se aplica",),"Não confirma bate-volta")+
+               log_row("overnight","Considerar pernoite",lambda f:(str(f["overnight"]),),"Candidatos, não noites programadas")+
+               log_row("mandatory","Imperdíveis pendentes",pending,"Sem referência por sentido"))
     routine=group("Rotina")+row("coworking","Trabalho remoto",[cell(b,work_status(work.get(b),work_available),(work.get(b) or {}).get("name","")) for b in bases])
     header='<thead><tr><th scope="col">Indicador</th>'+''.join('<th scope="col" data-city="'+safe(b)+'">'+safe(names[b])+'</th>' for b in bases)+'</tr></thead>'
-    return ('<div class="ux152-scroll-hint">Compare por indicador. Em telas estreitas, deslize a tabela para ver todas as cidades.</div>'
+    return ('<div class="ux152-scroll-hint">Compare por indicador. Deslize nas telas estreitas; os critérios ficam visíveis.</div>'
             '<div class="ux152-matrix-region" role="region" aria-label="Comparação por indicador" tabindex="0">'
             f'<table class="ux152-matrix" aria-label="Comparação das cidades por indicador" style="--ux152-cities:{len(bases)}">'+header+
             '<tbody>'+finance+'</tbody><tbody>'+logistics+'</tbody><tbody>'+routine+'</tbody></table></div>')
