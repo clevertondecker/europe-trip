@@ -292,6 +292,8 @@ def run_fin16(repo, out):
                     for name in ("Maison de Rosita", "Charmant Refuge", "NeoAppart",
                                  "Magnifique appartement 90m²", "Studio meublé entrée indépendante"):
                         expect(page.get_by_role("link", name=name, exact=True)).to_have_count(1)
+                    expect(page.get_by_role("link", name="Au Pied des Cigognes", exact=True)).to_have_count(1)
+                    expect(page.get_by_role("link", name="Rechecagem FIN16 · mesmo imóvel", exact=True)).to_have_count(1)
                     expect(page.get_by_text(re.compile("€425/mês anunciado"))).to_have_count(1)
                     expect(page.get_by_text(re.compile("€830/mês anunciado"))).to_have_count(1)
                     expect(page.get_by_role("button", name=re.compile("Adotar|Aplicar ao orçamento"))).to_have_count(0)
