@@ -191,3 +191,17 @@ Docs 16657; código 43500; 18 seleções. Testes no lote complementar.
 | code | trip_plan_repository.py | 123–157 | 4b1f9fc334100b794e2bd45eab3f567085a53aed | 1987 |
 | code | continuity_ui.py | 46–115 | 2226d0bdb3af4aab7417868cd5e7ca06c0b156f2 | 4004 |
 | code | continuity_ui.py | 166–320 | 2226d0bdb3af4aab7417868cd5e7ca06c0b156f2 | 8193 |
+
+### PRE A3 — testes complementares
+
+Testes 21894; total A3 82051 bytes; 25 seleções no conjunto A3.
+
+| Tipo | Caminho | Intervalo | Blob SHA | Bytes |
+|---|---|---|---|---:|
+| test | tests/test_advisor_auth.py | integral | 0ac7335935e72805fbe13aa4a347f72d6f9a4420 | 1843 |
+| test | tests/test_ux36_private_continuity.py | 13–97 | 20c2e317ee7de4f3aae7658c0adec0baba6aab42 | 4755 |
+| test | tests/test_rec03a_suggestions.py | 42–65 | 76a7b393a94bc58b42dbfdbb22c5675bcd671268 | 1321 |
+| test | tests/test_public_save_diagnostics.py | 19–84 | 61025d824257b54300a38e010ddb23502155a8f9 | 3619 |
+| test | tests/test_ux75_private_cloud_first.py | 11–105 | 265015235318fd9af39c2bd54d1a48037ce39a64 | 4822 |
+| test | tests/test_trip_plan_restore.py | 37–69 | b0a3c3e056502ab1b5fe81c79864691bfa040f80 | 1855 |
+| test | tests/test_plan_reconciliation.py | 18–89 | ee487372b67e3b937541f0f232213c831b7f91d4 | 3679 |
