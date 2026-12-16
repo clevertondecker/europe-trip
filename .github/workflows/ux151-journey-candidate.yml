@@ -63,6 +63,21 @@ jobs:
           set -e
           printf 'Capture: %s\nReport: %s\n' "$capture_status" "$report_status" >> "$GITHUB_STEP_SUMMARY"
           test "$capture_status" = 0 && test "$report_status" = 0
+      - name: Enforce UX151 dark journey contrast
+        if: matrix.profile == 'dark'
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          manifest = json.loads((Path(os.environ["RUNNER_TEMP"]) / "ux151-candidate" / "manifest.json").read_text())
+          required = {"wishlist", "wishlist-empty", "compare", "compare-suggestions", "comparison-summary", "overview", "finance"}
+          cases = {case["id"]: case for case in manifest["cases"]}
+          assert required <= cases.keys(), "Missing dark journey evidence"
+          findings = {key: cases[key]["contrast"]["issues"] for key in sorted(required)
+                      if cases[key]["contrast"]["issues"]}
+          assert not findings, findings
+          print("UX151 dark journey contrast: zero findings in seven cases")
+          PY
       - name: Upload candidate evidence
         if: always()
         uses: actions/upload-artifact@v4

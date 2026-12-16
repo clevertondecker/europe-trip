@@ -2489,3 +2489,27 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stMain"] [data-testid="stCaptionContainer"],
   [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stMain"] [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
 }
+
+/* UX151 — actual dark-mode contrast findings: native multiselect tags and
+   the shared sidebar when the detailed comparison is mounted. */
+@media(prefers-color-scheme:dark){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux151_scope_header) [data-testid="stMultiSelect"] [data-baseweb="tag"]{
+    background:#354755!important;color:#e6edf3!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux151_scope_header) [data-testid="stMultiSelect"] [data-baseweb="tag"] :is(span,svg){
+    color:#e6edf3!important;fill:currentColor;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux151_scope_header) [data-testid="stMultiSelect"] span[title]:not([data-baseweb="tag"] span){
+    color:#142e3b!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"]{
+    background:#18242d!important;border-color:#43535f!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] [data-testid="stBaseButton-primary"]{
+    background:#286078!important;color:#fff!important;border-color:#719ab1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] :is(p,span){color:inherit!important;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] a{
+    color:#9bd5f3!important;opacity:1!important;
+  }
+}
