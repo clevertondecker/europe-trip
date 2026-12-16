@@ -95,12 +95,19 @@ def render_candidate_housing_references(catalog, picked, names):
             if summary["wifi_and_dining_table_needing_adequacy_confirmation"]:
                 st.caption(f'{summary["wifi_and_dining_table_needing_adequacy_confirmation"]} adicionais com Wi-Fi e mesa de refeições; adequação pendente.')
             st.caption("Lavadora, adequação para duas pessoas, disponibilidade e preço integral exigem confirmação por imóvel.")
+        records = evidence.get(base, [])
+        # Explicitly reconciled historical identity; do not deduplicate
+        # other properties by a similar name alone.
+        rechecks = {}
         if show_fin16 and base in context:
-            for _, name, url, _, description in shortlisted_references(base):
+            for ident, name, url, _, description in shortlisted_references(base):
+                if (base == "rouffach" and ident == "tourism-253001921"
+                        and any(row["name"] == name for row in records)):
+                    rechecks[name] = (url, description)
+                    continue
                 st.markdown(f"[{name}]({url})")
                 st.caption(description)
             st.caption("Pistas selecionadas para investigação, não classificação de preço ou disponibilidade.")
-        records = evidence.get(base, [])
         if not records:
             st.caption("Sem imóvel individual registrado neste recorte.")
         for row in records:
@@ -112,6 +119,10 @@ def render_candidate_housing_references(catalog, picked, names):
                                "Imposto publicado incluído; total integral desconhecido.")
             st.caption(row["amenities"])
             st.caption(row["advertised_internet"])
+            if row["name"] in rechecks:
+                url, description = rechecks[row["name"]]
+                st.markdown(f"[Rechecagem FIN16 · mesmo imóvel]({url})")
+                st.caption(description)
 
 
 def render_candidate_research(interests,scope,*,discovery,research,selected=(),fixed_selection=False):
