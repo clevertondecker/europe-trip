@@ -6,6 +6,7 @@ on:
       - '.github/workflows/base04e-german-replay.yml'
       - 'tools/base04e_german_replay.py'
       - 'tests/test_base04e_german_replay.py'
+      - 'tools/base04a_corridor_compose.py'
 permissions:
   contents: read
   actions: read

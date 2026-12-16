@@ -179,7 +179,7 @@ def ettelbruck_vianden_hypothesis(left,right,sa,sb):
             or (a==coach and bus(left) and left.get("origin_id")=="vianden" and effective_rail(right)))
 
 
-def connection(left, right, stops, rules):
+def connection(left, right, stops, rules, *, parent_check=parent_identity):
     hub = left["destination_id"]
     if hub != right["origin_id"] or hub not in HUBS:
         return None
@@ -206,7 +206,7 @@ def connection(left, right, stops, rules):
             floor = max(floor,1800)
             kind = "documented_physical_interchange_hypothesis"
         elif effective_rail(left) and effective_rail(right) and pa and pa == pb and (
-            parent_identity(f,hub,sa) and parent_identity(g,hub,sb)
+            parent_check(f,hub,sa) and parent_check(g,hub,sb)
         ):
             floor = max(floor,1800)
             kind = "same_station_rail_hypothesis"
@@ -214,7 +214,7 @@ def connection(left, right, stops, rules):
             return None
     else:
         if not (effective_rail(left) and effective_rail(right)
-                and parent_identity(f,hub,sa) and parent_identity(g,hub,sb)):
+                and parent_check(f,hub,sa) and parent_check(g,hub,sb)):
             return None
         # No published rule spans these two feeds. Reject any explicit
         # restriction on each actual stop/parent interchange locally.
@@ -299,7 +299,7 @@ def merge_villages(report, path, metadata):
             original["source_rows"][key]=unique(original["source_rows"].get(key,[])+rows)
 
 
-def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS, windows=None, paris_interstation=False):
+def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS, windows=None, paris_interstation=False, parent_check=parent_identity):
     if paris_interstation:
         from tools.base04a_paris_transfer import ALTERNATE_HUBS, reviewed_connection
     else:
@@ -377,7 +377,7 @@ def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS, windows=N
             for r in legs[bisect_left(clock,arrival+1200):bisect_right(clock,arrival+MAX_WAIT)]:
                 if (r["feed"],r["trip_id"]) == (feed,trip):
                     continue
-                c = (connection(left,r,stops,rules) if next_hub==hub
+                c = (connection(left,r,stops,rules,parent_check=parent_check) if next_hub==hub
                      else reviewed_connection(left,r,stops,rules))
                 if c is not None:
                     groups[r["destination_id"],r["feed"],r["destination_stop_id"]].append((r,c))

@@ -12,13 +12,34 @@ import zipfile
 from tools.base04e_normal_week import BASES, DAYS, pair_samples
 from tools.base04e_international_week import GERMAN
 from tools.base04e_expanded_service_review import read as read_french
-from tools.base04a_corridor_compose import compose_day, effective_rail
+from tools.base04a_corridor_compose import compose_day, effective_rail, parent_identity
 
 PINS={
     "germany_long":("29a9bf06f588089daab79ad41bfd4c531b8161eadd7f7a9ce0cfeaaa3fc8ee13",
                     "23cc700958b7ae2e00a6943c2496f71a3b30ccfba02daec91c52a3e65779bfbe",17026429619),
     "germany_regional":("7609239d4aaeffafeff9d27cca268232742637300d3b41e122ae4b2a41c0d96d",
                         "5569d76da16c48475228505f7a58023e9607ee59d7dc07dd4db1ff357a5e7338",17028615401),
+}
+# Exact parent records observed in the 14 December rolling edition.
+# Bind only these pinned archives; never mutate BASE04A historical mappings.
+PARENTS={
+    "baden_baden":("16uj","Baden-Baden","48.7902","8.191036"),
+    "basel":("80hk","Basel SBB","47.547413","7.589563"),
+    "basel_bad_bf":("bngq","Basel Bad Bf","47.567287","7.607805"),
+    "bern":("ddpt","Bern","46.948833","7.439131"),
+    "freiburg":("6twj","Freiburg Hauptbahnhof","47.99746","7.840954"),
+    "gengenbach":("ei66","Gengenbach Bahnhof","48.404625","8.010241"),
+    "heidelberg":("elbd","Heidelberg, Hauptbahnhof","49.404316","8.676243"),
+    "interlaken_ost":("co4k","Interlaken Ost","46.69112","7.870262"),
+    "karlsruhe":("efzl","Karlsruhe Hauptbahnhof","48.993347","8.401036"),
+    "kehl":("34pl","Kehl Bahnhof","48.576664","7.80689"),
+    "mulhouse":("1ba6","Mulhouse Ville","47.741955","7.343048"),
+    "offenburg":("2b7s","Offenburg Bahnhof","48.476498","7.946668"),
+    "spiez":("c5ci","Spiez","46.686398","7.680103"),
+    "strasbourg":("1adm","Strasbourg","48.58534","7.734067"),
+    "titisee":("56eg","Titisee Bahnhof","47.90336","8.155598"),
+    "triberg":("1acf","Triberg Bahnhof","48.140034","8.236886"),
+    "zurich":("aul2","Zürich HB","47.378178","8.540212"),
 }
 WINDOWS=(("outbound",(21600,32400)),("outbound",(32400,43200)),
          ("inbound",(54000,64800)),("inbound",(64800,82800)))
@@ -50,6 +71,35 @@ def covered(report,day):
     return bool(cal["date_covered"] and cal["active_services"])
 
 
+def edition_parent_check(reports,day):
+    """Bind exact parent rows and actual platform IDs from both pinned feeds."""
+    bound=set()
+    for feed in PINS:
+        report=reports[feed]
+        require(report["sha256"]==PINS[feed][1])
+        sample=next(s for s in report["days"] if s["service_date"]==day)
+        raw={s["stop_id"]:s for s in sample["source_rows"]["stops"]}
+        for segment in sample["segments"]:
+            leg=segment["legs"][0]
+            for side,identity in (("origin",segment["base_id"]),("destination",segment["destination_id"])):
+                stop=raw[leg[side+"_stop_id"]]
+                expected=PARENTS.get(identity)
+                if expected is None or stop.get("parent_station")!=expected[0]:
+                    continue
+                parent=raw.get(expected[0],{})
+                if (tuple(parent.get(k) for k in ("stop_id","stop_name","stop_lat","stop_lon"))==expected
+                        and parent.get("location_type")=="1"
+                        and stop.get("location_type") in ("0","",None)
+                        and abs(float(stop["stop_lat"])-float(expected[2]))<=0.003
+                        and abs(float(stop["stop_lon"])-float(expected[3]))<=0.005):
+                    bound.add((feed,identity,stop["stop_id"],expected[0]))
+    def check(feed,identity,stop):
+        if feed in PINS:
+            return (feed,identity,stop["stop_id"],stop.get("parent_station")) in bound
+        return parent_identity(feed,identity,stop)
+    return check
+
+
 def pair_record(a,z,limit):
     p=pair_samples(a,z,limit)
     if p is None:
@@ -67,8 +117,9 @@ def replay(french,long,regional):
         all_covered=all(validity.values())
         pool=[]
         if all_covered:
+            check=edition_parent_check(reports,day)
             for role,window in WINDOWS:
-                data=compose_day(reports,SCOPE,day,max_legs=4,windows={role:window})
+                data=compose_day(reports,SCOPE,day,max_legs=4,windows={role:window},parent_check=check)
                 for c in data["candidates"]:
                     if c["duration_seconds"]>21600 or c["legs"][-1]["arrival_seconds"]>=86400:
                         continue
