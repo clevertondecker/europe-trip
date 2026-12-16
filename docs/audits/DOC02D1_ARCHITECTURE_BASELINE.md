@@ -166,3 +166,28 @@ Docs 21199; código 27231; testes 14808; total 63238 bytes; 17 seleções.
 | test | tests/test_ux122_continuity.py | 31–124 | 68be6aeb06e2c401870e7e87d2bcbc1c18cea1d2 | 6468 |
 | test | tests/test_fin06b1_financial_continuity.py | 66–159 | 586a5412018def0951ec6dcc765a185cffa94df5 | 6188 |
 | test | tests/test_ux36_autosave_retry.py | 24–65 | 8a5d51520e172983f5d7ade3ee5e0b3b6bc495d1 | 2152 |
+
+### PRE A3 — identidade, concorrência e publicação (docs/código)
+
+Docs 16657; código 43500; 18 seleções. Testes no lote complementar.
+
+| Tipo | Caminho | Intervalo | Blob SHA | Bytes |
+|---|---|---|---|---:|
+| doc | AGENTS.md | integral | 13b9e31cc72ce388439a74eef82803de23e2c84f | 3412 |
+| doc | docs/INDEX_VIGENTE_HISTORICO.md | 24–28 | 49e6fbeb5ee0206100aed8b971aa063f1f7355b5 | 962 |
+| doc | docs/UX_3_6_PRIVATE_CONTINUITY_PROMPT.md | integral | 713326d58de0fb87ca6095cd771a4eec8a987b92 | 3546 |
+| doc | docs/prompts/UX52_SIDEBAR_GOOGLE_ACCOUNT.md | integral | 421f3058c5ceda1af2863050f2e169182b42ab22 | 2847 |
+| doc | docs/UX75_PRIVATE_CLOUD_FIRST_SAVE.md | integral | bb2b070b9c59ee3a86876affc0d8bec9042d2d6d | 3769 |
+| doc | docs/ux122_continuity.md | integral | c45945b00ee41aefda54e0ca65160f5b4e52c7cc | 2121 |
+| code | advisor_auth.py | integral | 41448b745cbce10400b335ba3798823034edbecf | 1371 |
+| code | sidebar_account_ui.py | 21–103 | 4133e7e89563eac5e1d81344613e70a5e9e90df7 | 3670 |
+| code | rec03a_session.py | 19–76 | 6c60e003041be5e271fa5e007b2db81d2c334a46 | 3125 |
+| code | app.py | 72–81 | c3ffeae46310841767614a0061ac6aaa8ca16e48 | 583 |
+| code | travel_advisor_ui.py | 33–148 | 1a2dd9a694d78057582acd0b05844d00bd9e1105 | 5522 |
+| code | travel_advisor_ui.py | 377–456 | 1a2dd9a694d78057582acd0b05844d00bd9e1105 | 5924 |
+| code | travel_advisor_ui.py | 567–600 | 1a2dd9a694d78057582acd0b05844d00bd9e1105 | 2456 |
+| code | private_continuity_store.py | integral | a4395ff3faaf2fe232c66b4c28d1c0fbbec54f6e | 5277 |
+| code | public_plan_safety.py | integral | 8c86aa42816d2bc51a97f0300f10db838baf547a | 1388 |
+| code | trip_plan_repository.py | 123–157 | 4b1f9fc334100b794e2bd45eab3f567085a53aed | 1987 |
+| code | continuity_ui.py | 46–115 | 2226d0bdb3af4aab7417868cd5e7ca06c0b156f2 | 4004 |
+| code | continuity_ui.py | 166–320 | 2226d0bdb3af4aab7417868cd5e7ca06c0b156f2 | 8193 |
