@@ -2695,8 +2695,10 @@
           }
         }
       ],
-      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
-      "extra_sources": []
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais. Rechecagem 15/12/2026: Operador anuncia climatização, Wi-Fi, limpeza diária e hospedagem sem refeições. Categoria Deluxe do Booking não foi mapeada para um quarto nominal; plano de alimentação da oferta datada permanece desconhecido.",
+      "extra_sources": [
+        "https://alraggiodisoleincostiera.it/rooms-en/"
+      ]
     },
     {
       "id": "booking_391955",
@@ -2960,8 +2962,10 @@
           }
         }
       ],
-      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
-      "extra_sources": []
+      "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais. Rechecagem 15/12/2026: Operador descreve quarto com varanda, banheiro privativo, climatização e café em estabelecimento a 100 m, incluso na tarifa direta descrita. Categoria genérica do Booking não foi mapeada para a varanda nem sua tarifa; não deduzir café do orçamento.",
+      "extra_sources": [
+        "https://www.vistaviva.it/en/double-room-with-balcony/"
+      ]
     },
     {
       "id": "booking_15731330",
