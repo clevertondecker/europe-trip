@@ -109,31 +109,125 @@ def project_inline_comparison(interests, scope, base_ids, *, discovery, research
     }
 
 
-def _render_choice_context(projection:dict)->None:
-    """Show evidence GAPS per base, not a score or a second time matrix."""
-    must=[d for d in projection["destinations"] if d["priority"]=="must_visit"]
-    if not must:
+def priority_evidence_groups(projection: dict) -> tuple[int, list[dict]]:
+    """Group identical documentary states, not cities with merely equal totals.
+
+    A reference is not a qualified operational journey. Keep missing, local
+    and non-comparable references separate even when counts happen to match.
+    """
+    must = [d for d in projection["destinations"] if d["priority"] == "must_visit"]
+    groups = {}
+    for base in projection["base_ids"]:
+        documented, missing, local, review, other = [], [], [], [], []
+        signature = []
+        for dest in must:
+            cell = projection["cells"][(base, dest["id"])]
+            kind = cell["category"]
+            selected = cell.get("selected_duration") or {}
+            if kind in TIMED:
+                documented.append(dest["name"])
+                needs_review = not comparison_time_eligible(cell)
+                if needs_review:
+                    review.append(dest["name"])
+                state = "rail_review" if needs_review else "rail"
+            elif kind == "local":
+                local.append(dest["name"])
+                state = "local"
+            elif selected.get("reference_type") == "integral":
+                other.append(dest["name"])
+                state = "other"
+            else:
+                missing.append(dest["name"])
+                state = "missing"
+            signature.append((dest["id"], state))
+        signature = tuple(signature)
+        if signature not in groups:
+            groups[signature] = {
+                "bases": [], "documented": documented, "missing": missing,
+                "local": local, "review": review, "other": other,
+            }
+        groups[signature]["bases"].append(base)
+    return len(must), list(groups.values()) if must else []
+
+
+def documentary_card_facts(projection: dict, base: str) -> dict:
+    """Rail references only, from the existing confirmed destination scope."""
+    destinations = projection["destinations"]
+    cells = projection["cells"]
+    eligible = {
+        d["id"]: cells[(base, d["id"])]["display_min"]
+        for d in destinations
+        if comparison_time_eligible(cells[(base, d["id"])])
+    }
+    return {
+        "within_60": sum(minutes <= 60 for minutes in eligible.values()),
+        "within_90": sum(minutes <= 90 for minutes in eligible.values()),
+        "eligible": len(eligible),
+        "total": len(destinations),
+        "paris": eligible.get("paris"),
+    }
+
+
+def _render_documentary_city_cards(projection: dict, research: dict, candidates,
+                                   *, official=None) -> None:
+    """Read-only overview for mixed selections; never mount financial scenarios."""
+    from ux100_base_card_photos import render_base_card_photo
+    from ux_shared_ui_presentation import country_flag
+
+    cities = {row["id"]: row for row in research["cities"]}
+    bases = projection["base_ids"]
+    has_paris = any(d["id"] == "paris" for d in projection["destinations"])
+    st.markdown("#### Cidades em comparação")
+    st.caption("Proximidade ferroviária de ida · contagens descritivas, cobertura desigual "
+               "não implica vantagem. Custos e rotina: consulte as abas específicas.")
+    with st.container(key="ux156_documentary_cards"):
+        for column, base in zip(st.columns(len(bases), gap="small"), bases):
+            with column:
+                with st.container(border=True, key="ux156_city_" + base):
+                    name = projection["names"][base]
+                    render_base_card_photo(base, name)
+                    country = cities.get(base, {}).get("country", "")
+                    flag = country_flag(country)
+                    st.markdown("**" + (flag + " " if flag else "") + name + "**")
+                    status = ("Em pesquisa · sem adoção oficial" if base in candidates
+                              else "Base oficial" if base == official else "Alternativa")
+                    st.caption(" · ".join(filter(None, (country, status))))
+                    facts = documentary_card_facts(projection, base)
+                    st.markdown(f'**{facts["within_60"]}** até 1h · '
+                                f'**{facts["within_90"]}** até 1h30')
+                    st.caption(f'{facts["eligible"]}/{facts["total"]} destinos '
+                               "com ida ferroviária elegível para comparação de mínimos")
+                    if has_paris:
+                        st.caption("Paris · " + (format_minutes(facts["paris"]) + " de ida"
+                                   if facts["paris"] is not None else "referência pendente"))
+
+
+def _render_choice_context(projection: dict) -> None:
+    """Compact priority coverage; detailed times stay in the existing matrix."""
+    total, groups = priority_evidence_groups(projection)
+    if not total:
         st.caption("Nenhum destino foi marcado como imperdível neste escopo.")
         return
-    st.markdown("#### O que cada cidade cobre nos seus destinos imperdíveis")
-    for base in projection["base_ids"]:
-        categories={kind:[] for kind in CATEGORIES}
-        for dest in must:
-            categories[projection["cells"][(base,dest["id"])]["category"]].append(dest["name"])
-        doc=categories["historical"]+categories["reference_only"]
-        incomplete=categories["no_time"]+categories["local"]
-        st.markdown("**"+projection["names"][base]+"** · "+
-                    str(len(doc))+"/"+str(len(must))+
-                    " com referência ferroviária de ida pesquisada")
-        if incomplete:
-            st.caption("Ainda sem tempo/a confirmar acesso: "+", ".join(incomplete)+".")
-        else:
-            st.caption("Todos os imperdíveis têm referência de ida, "
-                       "mas retorno e última milha permanecem pendentes.")
-    common=projection["common_timed_destination_ids"]
-    st.caption(str(len(common))+" de "+str(len(projection["destinations"]))+
-               " destinos possuem tempos de ida pesquisados em todas as bases. "
-               "Compare apenas trajetos equivalentes e verifique as fontes.")
+    if total:
+        with st.container(border=True, key="ux156_priority_summary"):
+            st.markdown("**Destinos imperdíveis · referências de ida**")
+            for group in groups:
+                label = ("Todas as cidades" if len(group["bases"]) == len(projection["base_ids"])
+                         else " · ".join(projection["names"][base] for base in group["bases"]))
+                st.markdown(f'**{label}: {len(group["documented"])}/{total}** '
+                            "com referência ferroviária de ida pesquisada.")
+                for key, prefix in (("missing", "Sem referência ferroviária selecionada"),
+                                    ("local", "Acesso local a confirmar"),
+                                    ("other", "Referência integral não ferroviária · consulte a matriz"),
+                                    ("review", "Comparabilidade a revisar")):
+                    if group[key]:
+                        st.caption(prefix + ": " + ", ".join(group[key]) + ".")
+            st.caption("Retorno e última milha permanecem pendentes. Consulte os destinos "
+                       "marcados com ★ na matriz; referência de ida não comprova bate-volta.")
+    common = projection["common_timed_destination_ids"]
+    st.caption(f'{len(common)} de {len(projection["destinations"])} destinos possuem tempos '
+               "de ida pesquisados em todas as bases. Compare apenas trajetos equivalentes "
+               "e verifique as fontes.")
 
 
 # Documentary corridor fares from the regional research report, 14/12/2026.
@@ -344,8 +438,15 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
             st.info("Acesso cotidiano, internet, condições de moradia e rotina de trabalho ainda precisam ser confirmados.")
             render_candidate_housing_references(research, selected, projection["names"])
         else:
+            if area == "Resumo":
+                _render_documentary_city_cards(projection, research, CANDIDATES,
+                                               official=plan.get("base_city") if isinstance(plan, dict) else None)
             _render_choice_context(projection)
-            st.markdown(selected_matrix_html(projection), unsafe_allow_html=True)
+            if area == "Resumo":
+                with st.expander("Tempos de ida por destino · comparação detalhada", expanded=False):
+                    st.markdown(selected_matrix_html(projection), unsafe_allow_html=True)
+            else:
+                st.markdown(selected_matrix_html(projection), unsafe_allow_html=True)
             if area == "Logística":
                 baseline = {**research, "cities": [
                     row for row in research["cities"] if row["id"] not in CANDIDATES]}

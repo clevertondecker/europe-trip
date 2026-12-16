@@ -2693,3 +2693,94 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
     color:#9bd5f3!important;opacity:1!important;
   }
 }
+
+
+/* UX156: comparison-only editorial surfaces. Reuse the established
+   petrol/sand/green tokens; do not introduce a competing global theme.
+   The browser/Streamlit foreground remains authoritative in dark mode. */
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) {
+  --ux156-line:color-mix(in srgb,var(--sand) 80%,currentColor 20%);
+  --ux156-surface:color-mix(in srgb,white 94%,var(--sand));
+  --ux156-soft:color-mix(in srgb,white 65%,var(--sand));
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .journey-header,
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) :is(.ux96-selection-strip,.ux99-scope-strip){
+  background:var(--ux156-surface);border-color:var(--ux156-line);
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) [class*="st-key-ux96_city_"] [data-testid="stVerticalBlockBorderWrapper"]:has(.ux96-city-header),
+.st-key-ux156_documentary_cards [data-testid="stVerticalBlockBorderWrapper"]{
+  background:var(--ux156-surface);border:1px solid var(--ux156-line);border-radius:12px;box-shadow:none;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux96-city-icon{
+  background:var(--ux156-soft);color:var(--petrol);border-radius:8px;
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux96-city-heading{border-color:var(--ux156-line);padding-bottom:6px}
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux96-city-header{padding:0 0 4px}
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux96-city-flags{margin:5px 0 2px}
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux100-photo-fallback{
+  background:var(--ux156-soft);color:inherit;
+}
+.st-key-ux156_documentary_cards [data-testid="stVerticalBlock"]{gap:.35rem}
+.st-key-ux156_documentary_cards [data-testid="stImage"] img,
+.st-key-ux156_documentary_cards .ux100-photo-fallback{
+  width:100%;height:clamp(92px,11vw,150px);object-fit:cover;border-radius:8px
+}
+.st-key-ux156_documentary_cards .ux100-photo-credit{font-size:.66rem;line-height:1.3}
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux97-panel{
+  background:var(--ux156-surface);border-color:var(--ux156-line);
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux97-table thead th{
+  background:var(--ux156-soft);color:inherit;border-color:var(--ux156-line);
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux97-table tbody :is(td,th){
+  border-color:var(--ux156-line)
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux97-table tbody tr:nth-child(even) :is(td,th){
+  background:var(--ux156-soft)
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux97-table tbody th[scope="row"]{
+  background:var(--ux156-surface)
+}
+[data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux97-table tbody tr:nth-child(even) th[scope="row"]{
+  background:var(--ux156-soft)
+}
+@media(prefers-color-scheme:dark){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view){
+    --ux156-line:#43535f;--ux156-surface:#202c36;--ux156-soft:#263640;
+  }
+  .st-key-ux156_documentary_cards :is(.ux100-photo-credit,.ux100-photo-fallback){color:#c9d9e2!important}
+  .st-key-ux156_documentary_cards .ux100-photo-credit a{color:#9bd5f3!important}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux97-panel{color:#e6edf3}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux97-panel :is(.ux97-section-title,.ux97-subtle,.ux97-footnote,.ux97-cell-time,.ux97-cell-note,.ux97-destination){color:#e6edf3!important}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux97-table tbody :is(td,th){background:var(--ux156-surface);color:#e6edf3}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux96-city-icon{color:#e6edf3}
+}
+.st-key-ux156_documentary_cards [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;align-items:stretch}
+.st-key-ux156_documentary_cards [data-testid="stColumn"]{
+  min-width:min(100%,175px)!important;flex:1 1 175px!important;width:auto!important;
+}
+.st-key-ux156_priority_summary [data-testid="stVerticalBlock"]{gap:.35rem}
+@media(max-width:760px){
+  .st-key-ux156_documentary_cards [data-testid="stColumn"]{min-width:min(100%,220px)!important;flex:1 1 220px!important}
+  .st-key-ux156_documentary_cards [data-testid="stImage"] img,.st-key-ux156_documentary_cards .ux100-photo-fallback{height:135px}
+}
+
+/* UX156 QA: contain intrinsic table widths and reserve photo-credit space. */
+.st-key-ux156_documentary_cards [class*="st-key-ux100_photo_"] [data-testid="stImage"]{height:auto!important;min-height:150px;max-width:100%;}
+.st-key-ux156_documentary_cards [class*="st-key-ux100_photo_"] [data-testid="stImage"] img{display:block;width:100%;height:150px;object-fit:cover;}
+.st-key-ux156_documentary_cards .ux100-photo-fallback{box-sizing:border-box;height:150px;min-height:150px;margin-bottom:5px;}
+.st-key-ux156_documentary_cards .ux100-photo-credit{position:relative;margin-top:5px;padding-top:4px;}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) :is(.ux97-panel,.ux97-scroll){box-sizing:border-box;min-width:0;max-width:100%;width:100%;}
+/* UX137C already uses local containing blocks for visually hidden notes.
+   Mixed BASE04B selections render UX97 outside that wrapper: apply the
+   same constraint so absolute caveat spans cannot escape the scroller. */
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) .ux97-scroll{position:relative;overflow-x:auto;}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) .ux97-cell{position:relative;min-width:0;}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) .ux97-scroll:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px;}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stMarkdown"]:has(.ux97-panel),
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stMarkdownContainer"]:has(.ux97-panel){min-width:0;max-width:100%;}
+@media(max-width:760px){
+  .st-key-ux156_documentary_cards [class*="st-key-ux100_photo_"] [data-testid="stImage"]{min-height:135px}
+  .st-key-ux156_documentary_cards [class*="st-key-ux100_photo_"] [data-testid="stImage"] img,.st-key-ux156_documentary_cards .ux100-photo-fallback{height:135px;min-height:135px}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stMain"] :is([data-testid="stVerticalBlock"],[data-testid="stElementContainer"],[data-testid="stExpander"]){min-width:0;max-width:100%;}
+}

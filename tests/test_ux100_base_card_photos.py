@@ -78,6 +78,11 @@ render_base_card_photo("metz", "Metz")
         from urllib.parse import unquote
         from ux501_destination_photo_service import curated_destination_photo
         expected = {
+            "benfeld": ("Benfeld_rAnciennePorte.JPG", "Ralph Hammann", "4.0"),
+            "barr": ("Barr_plHôteldeVille_01.JPG", "Ralph Hammann", "4.0"),
+            "brumath": ("Brumath02.JPG", "Ralph Hammann", "4.0"),
+            "rouffach": ("Rouffach,_Hôtel_de_ville.jpg", "Rauenstein", "3.0"),
+            "chatenois": ("Châtenois_Mairie_01.JPG", "Ralph Hammann", "4.0"),
             "le_mans": ("Le_Mans_-_Vue_du_centre-ville_depuis_les_Ardriers.jpg",
                         "Yodaspirine", "4.0"),
             "rennes": ("Rennes_-_34_place_des_Lices.jpg", "Fab5669", "4.0"),
@@ -96,6 +101,21 @@ render_base_card_photo("metz", "Metz")
                     self.assertEqual(record["author"], author)
                     self.assertEqual(record["license_url"],
                                      "https://creativecommons.org/licenses/by-sa/" + version + "/")
+
+    def test_every_evaluation_base_has_a_licensed_photo_record(self):
+        from base04d_evaluation_model import evaluation_catalog
+        cities = evaluation_catalog()["cities"]
+        with patch("urllib.request.urlopen", side_effect=AssertionError("Unexpected network call")):
+            for city in cities:
+                with self.subTest(city=city["id"]):
+                    record = base_card_photo_record(city["id"])
+                    self.assertIsNotNone(record)
+                    self.assertTrue(record.get("local_path") or record.get("url"))
+                    self.assertTrue(record["author"])
+                    self.assertTrue(record["license_url"].startswith(
+                        "https://creativecommons.org/"))
+                    self.assertTrue(record["source_page"].startswith(
+                        "https://commons.wikimedia.org/wiki/File:"))
 
     def test_unknown_city_does_not_fetch_unrelated_photo(self):
         self.assertIsNone(base_card_photo_record("ux100_nonexistent_city"))
