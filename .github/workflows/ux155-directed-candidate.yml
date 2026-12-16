@@ -219,3 +219,52 @@ jobs:
           path: ${{ runner.temp }}/ux155-directed-candidate/
           retention-days: 14
           if-no-files-found: error
+
+  contracts:
+    if: github.head_ref == 'ux155-financial-readability' || github.ref_name == 'ux155-financial-readability'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Replay financial ledger against exact UX155 baseline and exercise presentation contracts
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASELINE_SHA: '00938aee5d6c52b9e5655d7ced612ca4d8d98acb'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          out="$RUNNER_TEMP/ux155-contracts"
+          mkdir -p "$out"
+          git worktree add --detach "$RUNNER_TEMP/ux155-base" "$BASELINE_SHA"
+          test "$(git -C "$RUNNER_TEMP/ux155-base" rev-parse HEAD)" = "$BASELINE_SHA"
+          printf 'baseline=%s\ncandidate=%s\n' "$BASELINE_SHA" "$EXPECTED_SHA" > "$out/provenance.txt"
+          python -m pip freeze > "$out/dependencies.txt"
+          ns="ux155-contracts-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          py="$(command -v python)"
+          isolated() { sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 "$py" "$@"; }
+          isolated tools/visual_qa/ux150_ledger_replay.py --repo "$RUNNER_TEMP/ux155-base" --output "$out/before.json"
+          isolated tools/visual_qa/ux150_ledger_replay.py --repo "$PWD" --output "$out/after.json"
+          diff -u "$out/before.json" "$out/after.json" | tee "$out/diff.txt"
+          sha256sum "$out/before.json" "$out/after.json" | tee "$out/hashes.txt"
+          isolated -m unittest discover -s tests -p 'test_ux155*.py' -v 2>&1 | tee "$out/ux155-tests.log"
+          for file in test_ux154_workspace.py test_ux153_promoted_reserve.py test_fin05c_financial_comparison.py test_fin09d_reserve.py test_fin04a_route_budget_ui.py test_fin05a_financial_dashboard.py; do
+            isolated -m unittest discover -s tests -p "$file" -v 2>&1 | tee "$out/$file.log"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux155-ledger-and-contracts
+          path: ${{ runner.temp }}/ux155-contracts/
+          if-no-files-found: error
