@@ -58,6 +58,8 @@ def _reload(store):
 def _persist(store,proposed):
     _quote_context(store)
     state=st.session_state
+    if state.get("ux38_refresh_failed"):
+        raise StorageConflict("Atualize suas cotações antes de alterar a coleção.")
     # Prepare revocation before CAS, publish it only after the quote write
     # succeeds. This is not an atomic write to the separate plan archive.
     from financial_adoption_model import decisions, invalidate_private_quote_revisions, _publish
@@ -105,7 +107,11 @@ def private_quote_collection(*,key,auto_load=False):
                 "Nenhum valor será publicado no GitHub.")
         return None,None
     _quote_context(store)
-    refresh=st.button("Carregar / atualizar minhas cotações",key=key)
+    if state.get("ux38_refresh_failed"):
+        label="Tentar atualizar novamente" if state.get("ux38_quotes") is not None else "Tentar acessar novamente"
+    else:
+        label="Atualizar cotações" if state.get("ux38_quotes") is not None else "Acessar minhas cotações"
+    refresh=st.button(label,key=key)
     if refresh or (auto_load and state.get("ux38_quotes") is None):
         try:
             _reload(store)
@@ -118,9 +124,9 @@ def private_quote_collection(*,key,auto_load=False):
                 state.pop("ux38_generation",None)
                 st.warning("Cotações privadas indisponíveis; nenhuma hipótese antiga será reutilizada.")
                 return store,None
-            st.error("Não foi possível carregar. Seus dados desta sessão foram preservados.")
-    if state.get("ux38_refresh_failed"):
-        st.warning("Cotações da sessão disponíveis apenas para consulta; atualize com sucesso antes de adotar uma hipótese.")
+            st.error("Não foi possível acessar as cotações. Tente novamente; nenhum dado foi alterado.")
+    if state.get("ux38_refresh_failed") and state.get("ux38_quotes") is not None:
+        st.warning("Cópia da sessão desatualizada. Consulte os preços, mas atualize antes de salvar, excluir ou adotar.")
     return store,state.get("ux38_quotes")
 
 
@@ -168,7 +174,7 @@ def _select_quote(label, by_id, key):
     return chosen if chosen in by_id else None
 
 
-def _edit_form(plan,previous=None):
+def _edit_form(plan,previous=None,*,read_only=False):
     is_edit=previous is not None
     bound=bool(previous and previous.get("binding"))
     ident=_form_namespace(previous,plan=plan)
@@ -224,7 +230,7 @@ def _edit_form(plan,previous=None):
                            max_chars=700,key="ux38_"+ident+"_notes")
         fav=st.checkbox("Favorita para comparar (não é reserva)",
                         value=previous["favorite"] if previous else False,key="ux38_"+ident+"_fav")
-        done=st.form_submit_button("Atualizar cotação" if is_edit else "Adicionar cotação privada")
+        done=st.form_submit_button("Atualizar cotação" if is_edit else "Adicionar cotação privada",disabled=read_only)
         draft=st.form_submit_button("Guardar rascunho nesta sessão") if is_edit else False
     if draft:
         st.caption("Rascunho mantido nesta sessão. Nenhuma alteração publicada.")
@@ -281,7 +287,7 @@ def _bound_service_options(plan,catalog,groups):
     return options
 
 
-def _bound_quote_form(plan,catalog,groups,options):
+def _bound_quote_form(plan,catalog,groups,options,*,read_only=False):
     from destination_identity import outing_destination_id
     from quote_research_model import bound_occurrence
     namespace="ux38_bound_"+_plan_namespace(plan)
@@ -294,7 +300,7 @@ def _bound_quote_form(plan,catalog,groups,options):
         source=st.text_input("Fonte HTTPS")
         checked=st.date_input("Data da pesquisa",value=date.today(),max_value=date.today())
         conditions=st.text_area("Condições do serviço (tarifa normal para dois adultos, restrições e taxas)",max_chars=700)
-        submit=st.form_submit_button("Salvar pesquisa vinculada")
+        submit=st.form_submit_button("Salvar pesquisa vinculada",disabled=read_only)
     if not submit:
         return None
     kind,dest,service,day=slot
@@ -341,7 +347,25 @@ def quote_incidence(quote, report, authoritative):
     return "A revisar"
 
 
-def _render_bound_adoption(plan,selected,catalog,groups,quote_snapshot,report=None):
+def private_adoption_description(record, authoritative, report=None):
+    """Presentation only: a cached or failed read does not prove deletion."""
+    if authoritative is None:
+        return ("Adoção invalidada; confirme novamente." if record.get("invalidated") else
+                "Não foi possível verificar a cotação vinculada.")
+    current=next((q for q in authoritative.get("quotes",[]) if q["id"]==record["quote_id"]),None)
+    if current is None:
+        return "Cotação ausente na coleção consultada."
+    if current.get("binding_revision")!=record["binding_revision"]:
+        return "Cotação alterada; revisão incompatível com a adoção."
+    if record.get("invalidated"):
+        return "Adoção invalidada; confirme novamente."
+    status=(report or {}).get("private_quote_status",{}).get(record["quote_id"],{})
+    if status.get("state")=="adopted":
+        return "Adoção ativa e compatível."
+    return "Cotação localizada; adoção a revisar."
+
+
+def _render_bound_adoption(plan,selected,catalog,groups,quote_snapshot,report=None,*,read_only=False):
     from financial_adoption_model import (decisions, resolve_private_quote_adoptions,
         adopt_private_quote, remove_private_quote_adoption)
     from quote_research_model import bound_occurrence
@@ -356,7 +380,7 @@ def _render_bound_adoption(plan,selected,catalog,groups,quote_snapshot,report=No
         if record:
             incidence=quote_incidence(selected,report,quote_snapshot)
             st.caption("Adoção ativa · considerada no relatório" if incidence=="Considerada" else
-                       "Adoção a revisar; incidência desta revisão não comprovada.")
+                       private_adoption_description(record,quote_snapshot,report))
             if st.button("Remover adoção desta cotação",key="ux38_unadopt_"+selected["id"]):
                 remove_private_quote_adoption(state,plan,selected["id"])
                 st.rerun()
@@ -369,7 +393,7 @@ def _render_bound_adoption(plan,selected,catalog,groups,quote_snapshot,report=No
         st.caption(f'{selected["name"]} · {selected["start_date"]} · {total} {selected["currency"]} / casal.')
         st.caption("Adoção substitui somente o ingresso ou sentido indicado. Não é reserva. Salve o roteiro para preservar a escolha.")
         if st.button("Adotar preço pesquisado",key="ux38_adopt_"+selected["id"],
-                     disabled=status=="adopted" and record is not None and record["binding_revision"]==selected.get("binding_revision")):
+                     disabled=read_only or (status=="adopted" and record is not None and record["binding_revision"]==selected.get("binding_revision"))):
             try:
                 current=read_current_private_quotes()
                 adopt_private_quote(state,plan,catalog,current,selected["id"],
@@ -381,26 +405,31 @@ def _render_bound_adoption(plan,selected,catalog,groups,quote_snapshot,report=No
 
 
 def render_quotes_details(plan:dict, *, collection_context=None, private_quote_snapshot=None, report=None)->None:
-    st.markdown("### Cotações para comparar")
-    st.caption("Pesquisas manuais, não pagamentos, reservas ou preços garantidos. "
-               "Salvar pesquisa não altera o orçamento. A adoção é uma ação separada.")
+    st.markdown("### Minhas cotações")
+    st.caption("Guarde os preços que encontrar, compare alternativas e escolha quais considerar no orçamento. "
+               "Salvar uma pesquisa não altera o orçamento nem confirma uma reserva.")
     store,data=_availability() if collection_context is None else collection_context
     from financial_adoption_model import decisions, remove_private_quote_adoption
     quotes=[q for q in (data or {}).get("quotes",[]) if q["plan_id"]==plan["plan_id"]]
     present={q["id"] for q in quotes}
-    orphaned=[p for p in decisions(st.session_state,plan).get("private_quotes",[]) if p["quote_id"] not in present]
-    if orphaned:
-        with st.expander("Recuperar adoções sem cotação disponível"):
-            st.caption("A pesquisa pode estar indisponível ou excluída. Remover o vínculo não exclui pesquisa.")
-            for p in orphaned:
+    unresolved=[p for p in decisions(st.session_state,plan).get("private_quotes",[]) if p["quote_id"] not in present]
+    if unresolved:
+        with st.expander("Revisar vínculos com cotações"):
+            st.caption("Remover o vínculo retira a escolha do orçamento, sem excluir a pesquisa. A ausência de acesso não comprova exclusão.")
+            for p in unresolved:
+                st.caption(private_adoption_description(p,private_quote_snapshot,report))
                 _,dest,service=p["scope"][3]
                 service_label={"outbound":"Ida","inbound":"Retorno"}.get(service,"Ingresso/serviço")
                 st.button("Remover adoção · "+_location_choices().get(dest,dest)+" · "+service_label,
                     key="ux146_orphan_quote_"+p["quote_id"],on_click=remove_private_quote_adoption,
                     args=(st.session_state,plan,p["quote_id"]))
-    if store is None:return
+    if store is None:
+        st.caption("Entre com a conta autorizada para cadastrar e comparar suas pesquisas privadas.")
+        return
+    read_only=bool(st.session_state.get("ux38_refresh_failed"))
     if data is None:
-        st.caption("Carregue a coleção privada para começar, sem alterar a previsão.")
+        st.caption("Tente acessar novamente para continuar." if read_only else
+                   "Acesse suas cotações para consultar ou cadastrar preços, sem alterar o orçamento.")
         return
     if quotes:
         rows=_rows(quotes)
@@ -408,11 +437,13 @@ def render_quotes_details(plan:dict, *, collection_context=None, private_quote_s
                        "Unidade":r["Unidade"],"Período":(q["start_date"]+" → "+q["end_date"]) if q["start_date"] and q["end_date"] else "Sem período",
                        "Incidência":quote_incidence(q,report,private_quote_snapshot)}
                       for q,r in zip(quotes,rows)],hide_index=True,width="stretch")
-    else:st.info("Ainda não há cotações neste planejamento.")
+    else:
+        st.info("Nenhuma cotação nesta cópia da sessão; atualize para verificar." if read_only else
+                "Ainda não há cotações neste planejamento. Cadastre sua primeira pesquisa.")
     detail_slot=st.container(key="ux146_private_quote_detail")
-    with st.expander("Adicionar cotação",expanded=not quotes):
+    with st.expander("Nova cotação",expanded=not quotes):
         try:
-            fresh=_edit_form(plan)
+            fresh=_edit_form(plan,read_only=read_only)
             if fresh is not None:
                 _persist(store,upsert_quote(data,fresh))
                 st.success("Cotação salva no espaço privado.")
@@ -430,7 +461,7 @@ def render_quotes_details(plan:dict, *, collection_context=None, private_quote_s
     if options:
         with st.expander("Pesquisar ingresso ou trem do roteiro"):
             try:
-                linked=_bound_quote_form(plan,catalog,groups,options)
+                linked=_bound_quote_form(plan,catalog,groups,options,read_only=read_only)
                 if linked is not None:
                     _persist(store,upsert_quote(data,linked))
                     st.rerun()
@@ -460,7 +491,7 @@ def render_quotes_details(plan:dict, *, collection_context=None, private_quote_s
                 st.caption(selected["binding"]["conditions"])
             if selected["notes"]:
                 st.caption(selected["notes"])
-        _render_bound_adoption(plan,selected,catalog,groups,private_quote_snapshot,report)
+        _render_bound_adoption(plan,selected,catalog,groups,private_quote_snapshot,report,read_only=read_only)
         # A confirmation belongs only to the currently selected quote, and must
         # be repeated after switching away or when the collection changes.
         delete_context=(context,chosen,data["revision"],st.session_state.get("ux38_generation"),selected.get("binding_revision"))
@@ -485,7 +516,7 @@ def render_quotes_details(plan:dict, *, collection_context=None, private_quote_s
         with st.expander("Editar cotação"):
             st.caption("Para alternar de cotação sem publicar a edição, guarde o rascunho nesta sessão.")
             try:
-                edited=_edit_form(plan,selected)
+                edited=_edit_form(plan,selected,read_only=read_only)
                 if edited is not None:
                     _persist(store,upsert_quote(data,edited))
                     st.success("Cotação atualizada na nuvem.")
@@ -498,7 +529,7 @@ def render_quotes_details(plan:dict, *, collection_context=None, private_quote_s
                 st.error("Não foi possível salvar a edição no armazenamento privado.")
         with st.expander("Excluir cotação"):
             ack=st.checkbox("Confirmo a exclusão desta pesquisa",key="ux38_delete_ack")
-            if st.button("Excluir cotação",disabled=not ack,key="ux38_delete"):
+            if st.button("Excluir cotação",disabled=read_only or not ack,key="ux38_delete"):
                 try:
                     _persist(store,remove_quote(data,chosen))
                     st.success("Cotação excluída da coleção privada.")
