@@ -304,7 +304,7 @@ def _reset_workspace_filters():
     state["flow_journey_filter_status"]="Todos"
     state["flow_journey_filter_query"]=""
     for stage in STAGES:
-        state.pop("flow_journey_workspace_limit_"+stage,None)
+        state.pop("ux154_workspace_limit_"+stage,None)
 
 
 def _workspace_cards(plan,catalog,view,*,full_workspace=False):
@@ -368,7 +368,8 @@ def _workspace_cards(plan,catalog,view,*,full_workspace=False):
                 q=st.text_input("Buscar destino nesta etapa",key="flow_journey_workspace_search_"+stage) if len(entries)>8 else ""
                 visible=[e for e in entries if q.casefold() in e["row"]["name"].casefold()]
                 step=8
-            limit=max(step,st.session_state.get("flow_journey_workspace_limit_"+stage,step))
+            limit_key=("ux154_workspace_limit_" if full_workspace else "flow_journey_workspace_limit_")+stage
+            limit=max(step,st.session_state.get(limit_key,step))
             # Do not reorder a chronological agenda when an editor is opened.
             shown=visible[:limit]
             if focus and not any(e["row"]["id"]==focus for e in shown):
@@ -454,11 +455,11 @@ def _workspace_cards(plan,catalog,view,*,full_workspace=False):
                         st.button("Cancelar edição",key="flow_workspace_cancel_"+key,on_click=_workspace_cancel_edit)
             if len(visible)>limit:
                 st.button(f"Mostrar mais {len(visible)-limit} destinos",key="flow_workspace_more_"+stage,
-                          on_click=lambda s=stage,n=step:st.session_state.update(
-                              {"flow_journey_workspace_limit_"+s:max(n,st.session_state.get("flow_journey_workspace_limit_"+s,n))+n}))
+                          on_click=lambda k=limit_key,n=step:st.session_state.update(
+                              {k:max(n,st.session_state.get(k,n))+n}))
             if visible and ((not full_workspace and q) or len(shown)<len(visible)):
                 st.caption(f"Exibindo {len(shown)} de {len(visible)} destinos")
-            elif q:
+            elif not full_workspace and q:
                 st.caption("Nenhum destino encontrado com esse filtro.")
 
 
