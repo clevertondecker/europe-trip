@@ -2624,3 +2624,26 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   }
   .ux155-comparison-resources dd,.ux155-comparison-deltas dd{text-align:left;}
 }
+
+
+/* UX155 — selected destination: compact reference rows, with complete
+   source details and fare actions still rendered by native widgets. */
+[class*="st-key-ux155_outing_summary_"]{
+  background:color-mix(in srgb,currentColor 3%,transparent);
+  min-width:0;
+}
+.ux155-reference-list{min-width:0;margin:0;color:inherit;}
+.ux155-reference-row{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);
+  align-items:start;gap:.65rem;padding:.45rem 0;
+  border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent);
+}
+.ux155-reference-row:last-child{border-bottom:0;}
+.ux155-reference-row>div{min-width:0;overflow-wrap:anywhere;}
+.ux155-reference-row>div:last-child{text-align:right;font-variant-numeric:tabular-nums;}
+.ux155-reference-row strong{font-size:.9rem;line-height:1.4;}
+.ux155-reference-row small{display:block;font-size:.8rem;line-height:1.4;}
+@media(max-width:480px){
+  .ux155-reference-row{grid-template-columns:minmax(0,1fr);gap:.15rem;}
+  .ux155-reference-row>div:last-child{text-align:left;}
+}
