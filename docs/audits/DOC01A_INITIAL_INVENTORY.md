@@ -222,3 +222,45 @@ No manifesto de dependências foram adicionadas as colunas consolidation_group e
 Os contratos de comparação, planejamento, finanças, QA e proteção de pesquisa foram reabertos para orientar este mapa: UX128, UX131, FIN07A, FIN09D, FIN15B, DATA26A, REC10, REC13A, UX65, UX81, QA02A, política habitual. Proposta de consolidação não é evidência de que todo requisito de cada documento já consta desses contratos; confrontar conteúdo individual, código e testes. Em particular, os tetos R$60/70 mil, quatro bases, 10 dias na Itália e gates de fase de 2026 são descrições históricas, não premissas atuais.
 
 Gate A continua aberto: 33 casos de referências ainda precisam de revisão dirigida e 90 consolidações de verificação substantiva; 34 casos têm retenção explícita por domínio, contrato, evidência, parcialidade ou link específico. Não antecipar exclusões; verificar concorrência e aprovação do manifesto final. A CI regular do HEAD anterior 0b01271 (run 49688412076) terminou cancelada; a auditoria específica 49688412068 passou. Não afirmar suíte integral aprovada ou validação pós-exclusão. Reexecutar no HEAD final.
+
+
+## Rodada 7 — encerramento da proposta de Gate A (escopo conservador)
+
+Revisados os 123 casos genéricos restantes: 29 de arquitetura/pesquisa/QA, 33 de referências e 61 de comparação/finanças/planejamento/continuidade. Cada um recebeu disposição individual, destino ou razão de retenção no [manifesto de dependências](doc01a_candidate_dependency_review_2026_12.tsv). Não há linhas em hold_contract_consolidation ou hold_link_and_semantic_review. A análise foi substantiva nos trechos relevantes, relatórios substitutos, referências, testes e histórico acessíveis; não significa equivalência completa de cada contrato nem leitura linha a linha de todo o repositório. Incertezas permanecem protegidas.
+
+| Disposição no baseline 74e3a5d8 | Arquivos |
+|---|---:|
+| Propostos — lote 1, entregas UX | 5 |
+| Propostos — lote 2, históricos | 9 |
+| Propostos — lote 3, arquitetura/pesquisa/logística | 10 |
+| Propostos — lote 4, pesquisa de custos/Itália e perfil substituído | 4 |
+| Propostos — lote com reparação de links | 9 |
+| Retidos — domínio ativo/concorrência | 67 |
+| Retidos — contrato | 24 |
+| Retidos — evidência | 41 |
+| Retidos — entrega parcial | 5 |
+| Retidos — dependência ou link específico | 2 |
+| **Total** | **176** |
+
+**Proposta definitiva para aprovação deste escopo: 37 arquivos (151.598 bytes brutos, 6,9% dos 534 Markdown); 139 retidos entre os 176; outros 358 Markdown e os 1.350 não Markdown protegidos.** A decisão sobre os retidos é manter neste PR, não afirmar que jamais poderão ser consolidados. Redução líquida só após consolidar, excluir e remover os artefatos temporários de auditoria. Os 37 paths são exatamente as linhas propose_* do manifesto, sem autorização para exclusão de outros arquivos.
+
+Conferência dos dois inventários e manifesto: 534 paths únicos, 176 candidatos únicos, nenhum ausente do inventário, nenhuma linha de largura inválida, 4.370.403 bytes Markdown do baseline. Nos 37 propostos não há referências literais não Markdown nem mudanças/referências nos diffs concorrentes examinados. Há 18 pares de referência de entrada provenientes de arquivos que permanecem, concentrados em sete alvos (AGENTS_COORDINATION, PROMPT_APROFUNDAMENTO_CIDADES_R2, PROMPT_MESTRE_EVOLUCAO_INTEGRAL_2027, PROMPT_PRIMEIRA_COMPARACAO_REAL, CITY_RESEARCH_PACKS_1_2_3_EXECUTION_PROMPT, DATA63_EXECUTION_PROMPT e DATA9_1_SHARED_RAIL_COVERAGE). Reparar os 18 pares, inclusive menções textuais; não reescrever evidência histórica. Demais referências estão entre os próprios propostos. Verificar paths relativos, âncoras e referências dinâmicas; não usar ausência de basename como prova absoluta.
+
+### Delta concorrente antes da aprovação
+
+Main avançou de 74e3a5d8 para 1f33c7260b920e6577ce8fe364ab1e57ca7d975b (28 commits, PR #480 UX150 integrado). Compare retornou 25 paths, quatro adições sem exclusões: dois Markdown novos (docs/audits/UX150_PHASE_A_CRITICAL_REVIEW.md e docs/prompts/UX150_FINANCIAL_CONCEPT_SIMPLIFICATION.md), um workflow e um script. Os quatro são protegidos; nenhum candidato foi modificado. Os 25 patches de #480 foram consultados, sem basename de candidato proposto; os dois novos Markdown também foram consultados separadamente, sem referência literal aos 37. UX152 #483 avançou para a7475e6d; seus três patches atuais não referenciam os 37. #481, #367, #365 e #287 continuam abertos com os mesmos HEADs examinados. Contagem derivada do delta: 1.888 paths, 536 Markdown e 1.352 não Markdown, sem retomar a auditoria integral dos bytes atuais. Conservar retenções do domínio financeiro até revisão de equivalência pós-UX150; integração não autoriza ampliar a lista. Sincronizar branch e repetir verificações na base efetiva antes de excluir. CI do HEAD de classificação 6f4e31a: runs 49691416205 (inventário) e 49691416072 (Validate Streamlit app) em execução na última consulta; não declarar sucesso.
+
+### Plano de execução após aceite explícito
+
+1. Sincronizar com main, verificar diffs e HEADs concorrentes; confirmar lista fechada de 37 paths e permanência dos substitutos, reexaminar sinais de acesso dinâmico relevantes. Em caso de nova dependência, reter o arquivo e explicar a redução do escopo.
+2. Consolidar em README, AGENTS.md e docs/INDEX_VIGENTE_HISTORICO.md apenas regras duráveis que não estejam expressas: ausência não é zero, tarifas e preços históricos não são cotações futuras, origem/destino e direção independentes, não duplicar verbas, comparação não é escolha/adoção, responsabilidade canônica de planejamento e preservação de fontes. Conservar contratos existentes e relatórios substitutos especificados no manifesto; não transformar metas históricas ou preferências antigas em regra vigente.
+3. Corrigir referências do lote vinculado para links imutáveis ao baseline ou substituto canônico. No caso de AGENTS_COORDINATION, tornar AGENTS.md a autoridade vigente, manter ponte histórica explícita e não repetir instruções antigas de agentes.
+4. Remover apenas os arquivos propostos, em commits pequenos pelos lotes do manifesto, depois de garantir a recuperação pelo Git e a permanência de evidências/relatórios. Não movimentar cópias para archive. Verificar referências relativas e acesso dinâmico a cada lote; testar funcionalidade e revisar diff integral. Nenhum código produtivo, dados, fixtures ou fotos serão excluídos.
+5. Medir arquivos e bytes antes/depois sobre base atualizada, incluindo documentação compacta acrescida. Retirar do diff final os TSVs, inventário de trabalho, workflow temporário e prompt DOC01 quando não forem necessários como fonte vigente; manter recuperação no histórico da branch/PR e índice compacto. Não deixar artefatos temporários anular o enxugamento.
+6. Review formal e correções; CI integral no HEAD final e confirmação de que o diff é documental. Não fazer merge sem autorização própria.
+
+### Política de ciclo de vida proposta para consolidação
+
+Um prompt executado não deve virar automaticamente documentação permanente. No encerramento de cada PR, identificar o estado (proposta, vigente, substituído, parcial), extrair apenas decisão/contrato durável para seu destino canônico e registrar PR/commit imutável de recuperação. Preservar relatórios únicos de pesquisa, proveniência, hashes, benchmarks e evidências de QA com resultados/limitações. Manter tarefas pendentes e contratos consumidos. Retirar prompts superados somente após revisão de equivalência, dependências, PRs concorrentes e aprovação; evitar cópias redundantes em archive e novas pastas quando o índice existente resolver. Aplicar esta política no fechamento do DOC01, sem exclusão automática.
+
+**Gate A: proposta de remoção limitada concluída, aguardando aprovação explícita do mantenedor. Gates B–E não iniciados.** Nenhuma exclusão, modificação de código produtivo/dados, merge ou acesso privado. A validação de remoção, CI integral final e revisão ainda são gates de execução; esta auditoria não equivale a aprovação técnica de um diff de exclusão inexistente.
