@@ -77,3 +77,7 @@ B1: vocabulário, fontes e estados de Cotações; B2: hierarquia e acesso a hist
 ## 10. Entrega esperada da fase A
 
 Documento de diagnóstico e proposta revisada no PR, com comparação de alternativas e esboços. Responder especificamente: quais conceitos históricos ainda são indispensáveis e por quê; se HOUSING01 e Minhas cotações realmente devem compartilhar a interface; como reduzir ações de carregamento sem romper privacidade; quais telas precisam mudar; o que manter; como provar que não houve alteração financeira. Aguardar aprovação explícita antes de iniciar B1.
+
+## 11. Revisão do mantenedor — 16/12/2026 (precedência)
+
+Leia a [revisão crítica preliminar da fase A](../audits/UX150_PHASE_A_CRITICAL_REVIEW.md), que incorpora os 19 itens da revisão e tem precedência em conflitos com esta proposta original. Em particular: não habilitar auto_load, não ativar market_inputs automaticamente, separar leitura autoritativa de gestão, distinguir indisponibilidade de adoção efetivamente ausente, corrigir a semântica do aluguel/moradia pelo housing_snapshot, preservar modo histórico funcional e cálculo necessário até demonstrar equivalência, meta sem valor imposto. Incrementos B1 histórico/vocabulário, B2 cotações, B3 moradia, B4 integração. O diagnóstico estático não substitui reprodução de navegador; workflow de baseline isolado adicionado para esse fim. Gate A aberto: inspecionar artefatos e completar diagnóstico antes de solicitar aceite da abordagem. Não iniciar código produtivo nem mergear.
