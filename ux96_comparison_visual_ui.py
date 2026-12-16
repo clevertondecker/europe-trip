@@ -41,7 +41,7 @@ def city_card_header(candidate: dict, city: dict, *, is_selected: bool = False,
     )
     if compact and official_supported is not None:
         eligibility = ('<span>Disponível para o roteiro oficial no app</span>' if official_supported
-                       else '<span>Disponível para pesquisa · não integrado ao roteiro</span>')
+                       else '<span>Candidata em pesquisa · sem integração ao roteiro</span>')
     flags+=eligibility
     flags_by_country = {"França":"🇫🇷", "Alemanha":"🇩🇪", "Suíça":"🇨🇭",
                         "Bélgica":"🇧🇪", "Luxemburgo":"🇱🇺", "Países Baixos":"🇳🇱",
