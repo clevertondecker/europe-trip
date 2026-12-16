@@ -22,7 +22,7 @@ jobs:
           from urllib.parse import unquote, urlsplit
           out = pathlib.Path("doc02a-audit-output")
           out.mkdir()
-          refs = ["7dc86f52c1e95e75d19a85e1a585d49c6c5081e2", "f80f8fe0a9416276094ed84ce5eb1b83bc3ea9cc"]
+          refs = ["7b93841731848e9858ed09272e17e9cfcea505a0"]
           text_ext = {".md",".py",".yml",".yaml",".json",".tsv",".csv",".toml",".txt",".ini",".cfg",".css",".html",".sh",".js",".sql",".rst"}
           dynamic = re.compile(r"\b(?:glob|rglob|walk|iterdir|listdir|scandir|read_text|read_bytes|write_text|write_bytes|open|Path|joinpath|load|loads)\s*\(|\bgit\s+(?:grep|show|ls-files)\b")
           doc_hint = re.compile(r"(?:markdown|\.md\b|docs\b|audits\b|prompts\b|archive\b|document(?:_path|_blob_sha|_name)?\b|source_path\b|evidence_line\b)",re.I)
@@ -40,7 +40,7 @@ jobs:
               md = {p for p in entries if p.lower().endswith(".md")}
               names = collections.defaultdict(list)
               for p in sorted(md): names[posixpath.basename(p).casefold()].append(p)
-              edges, patterns, links, coverage = [], [], [], []
+              edges, patterns, links, coverage, context_rows, url_rows = [], [], [], [], [], []
               target_counts = collections.Counter()
               proc = subprocess.Popen(["git","cat-file","--batch"],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
               for p,(mode,sha,size) in sorted(entries.items()):
@@ -69,6 +69,7 @@ jobs:
                           nearby="\n".join(lines[max(0,i-4):min(len(lines),i+3)])
                           if doc_hint.search(nearby):
                               patterns.append((p,i,"path_or_io_near_doc_hint"))
+                              context_rows.append((p,i,line.strip(),nearby.replace("\n"," | ")))
                   if p in md:
                       for m in link.finditer(text):
                           dest=unquote(m.group(1) or m.group(2))
@@ -77,6 +78,15 @@ jobs:
                           if parts.scheme or parts.netloc:
                               if parts.netloc.lower() in {"github.com","www.github.com"} and "/clevertondecker/europe-trip/blob/" in parts.path:
                                   links.append((p,lineno,"repository_url_requires_ref_review",""))
+                                  suffix=parts.path.split("/blob/",1)[1]
+                                  revision,sep,target=suffix.partition("/")
+                                  status="unresolved_ref_or_path"
+                                  resolved_ref=""
+                                  if sep and re.fullmatch(r"[A-Za-z0-9_.-]+",revision) and not revision.startswith("-"):
+                                      resolved_ref=subprocess.run(["git","rev-parse","--verify",revision+"^{commit}"],capture_output=True,text=True).stdout.strip()
+                                      if resolved_ref and subprocess.run(["git","cat-file","-e",resolved_ref+":"+target],capture_output=True).returncode==0:
+                                          status="verified_existing_at_ref"
+                                  url_rows.append((p,lineno,revision,target,parts.fragment,resolved_ref,status))
                               continue
                           if not parts.path or not parts.path.lower().endswith(".md"): continue
                           resolved=posixpath.normpath(posixpath.join(posixpath.dirname(p),parts.path))
@@ -90,6 +100,8 @@ jobs:
                   ("references",["source","line","target","kind"],sorted(set(edges))),
                   ("dynamic",["source","line","kind"],patterns),
                   ("links",["source","line","status","target"],links),
+                  ("dynamic-context",["source","line","expression","nearby"],context_rows),
+                  ("repository-urls",["source","line","ref","target","fragment","resolved_commit","status"],url_rows),
               ]:
                   with (out/f"{key}-{name}.tsv").open("w",encoding="utf-8",newline="") as f:
                       writer=csv.writer(f,delimiter="\t",lineterminator="\n"); writer.writerow(header); writer.writerows(rows)
