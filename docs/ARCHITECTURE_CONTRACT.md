@@ -1,6 +1,6 @@
 # Contrato técnico — arquitetura, continuidade e integrações (DOC02D1)
 
-**Estado:** candidato documental em revisão, ainda não aprovado como entrada canônica. Base funcional congelada `ec261eaa8fd7d4967c9727f0aadb8e8ebb68495d`. Código/testes integrados prevalecem. [Auditoria e baseline](audits/DOC02D1_ARCHITECTURE_BASELINE.md), [índice](INDEX_VIGENTE_HISTORICO.md). Não altera comportamento, segurança, persistência ou dados. Não abrir arquivos de planos pessoais ou credenciais para auditoria.
+**Estado:** entrada canônica aprovada pelo mantenedor em 16/12/2026, após review formal e CI 49891216497; integração condicionada à CI do commit de encerramento. Base funcional congelada `ec261eaa8fd7d4967c9727f0aadb8e8ebb68495d`. Código/testes integrados prevalecem. [Auditoria e baseline](audits/DOC02D1_ARCHITECTURE_BASELINE.md), [índice](INDEX_VIGENTE_HISTORICO.md). Não altera comportamento, segurança, persistência ou dados. Não abrir arquivos de planos pessoais ou credenciais para auditoria.
 
 ## Onde começar
 
