@@ -53,6 +53,23 @@ def day_context(reports,day):
     return samples,stops,rules,indices,inventories,parent
 
 
+# Explicit bindings observed in the immutable international review artifacts.
+# These are endpoint-only extensions, not substitutions between stations.
+ICE_STRASBOURG = {
+    "sncf": ("StopPoint:OCEICE-87212027", "StopArea:OCE87212027"),
+    "fluo_integrated": ("SNCF:OCEICE87212027", "ST:144528"),
+}
+SWISS_ENDPOINTS = {
+    "thun": ("Parentch:1:sloid:7100","8507100","Thun",{
+        "ch:1:sloid:7100:2:2":("46.75419299","7.63022714","2"),
+        "ch:1:sloid:7100:3:4":("46.75421761","7.62988578","4"),
+    }),
+    "interlaken": ("Parentch:1:sloid:7493","8507493","Interlaken West",{
+        "ch:1:sloid:7493:0:470772":("46.68262879","7.85146423","1"),
+    }),
+}
+
+
 def endpoint(f,ident,stop,leg,parent,inventory):
     sid=stop["stop_id"]
     if inventory.get(sid)!=ident:
@@ -62,6 +79,16 @@ def endpoint(f,ident,stop,leg,parent,inventory):
             and leg["route_type"]=="3" and {leg["origin_id"],leg["destination_id"]}=={"chatenois","selestat"}
             and sid in P811_STOPS and tuple(stop[k] for k in ("stop_name","parent_station","stop_lat","stop_lon"))==P811_STOPS[sid]
             and (ident=="selestat")== (sid=="SNCF:OCECarTER87214056"))
+    if f in ICE_STRASBOURG and ident=="strasbourg" and sid==ICE_STRASBOURG[f][0]:
+        return (stop.get("parent_station")==ICE_STRASBOURG[f][1]
+                and stop.get("stop_name")=="Strasbourg" and stop.get("location_type")=="0"
+                and abs(float(stop["stop_lat"])-48.58511)<0.00001
+                and abs(float(stop["stop_lon"])-7.733882)<0.00001)
+    if f=="swiss" and ident in SWISS_ENDPOINTS:
+        pid,didok,name,platforms=SWISS_ENDPOINTS[ident]
+        return (stop.get("parent_station")==pid and stop.get("didok")==didok
+                and stop.get("stop_name")==name and stop.get("location_type") in ("","0",None)
+                and sid in platforms and tuple(stop.get(k) for k in ("stop_lat","stop_lon","platform_code"))==platforms[sid])
     if f in ("sncf","fluo_integrated") and ident in STATION_SET:
         return station_ok(f,ident,stop,STATION_SET[ident][0],stations=STATION_SET)
     return parent(f,ident,stop)
