@@ -136,6 +136,13 @@ class RecommendationAppTests(unittest.TestCase):
         a.segmented_control(key="ux135_area").set_value("Custos")
         self.run_ok(a)
         self.assertTrue(any("Custo total comparável ainda não demonstrado" in m.value for m in a.info))
+        from data26a_housing_evidence_model import project_housing_evidence
+        groups = project_housing_evidence()["monthly_offers"]["by_base"].get("colmar", [])
+        self.assertTrue(groups, "Colmar deve preservar referências mensais qualificadas")
+        for group in groups:
+            self.assertTrue(any(group["platform"] in c.value and
+                f'{group["stats"]["min"]:,.2f}–{group["stats"]["max"]:,.2f}' in c.value
+                for c in a.caption))
         self.assertFalse(any(w.key and w.key.startswith("rec04_simulate_") for w in a.button))
         self.assertEqual(a.session_state["advisor_plan"],before)
         self.assertEqual(a.session_state["ux502_interests"],wishes)

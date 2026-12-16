@@ -22,3 +22,8 @@ Baseline: main 7dc86f52c1e95e75d19a85e1a585d49c6c5081e2.
 
 ## QA específica BASE04D
 - Navegação real via Playwright 1440/390: sugestões, catálogo de 39, escolha Benfeld e Colmar pelo seletor normal, Resumo, Logística e amostras, Custos, Rotina. Asserções de ausência de seletor paralelo/simulador e preservação dos hashes de plano, desejos e escopo, com seleção canônica. Capturas e relatório preservados em workflow dedicado, sem dados privados nem consultas externas. Execução e inspeção visual ainda pendentes.
+
+## Inspeção visual inicial e refinamento de moradia
+- QA específica run 49808898066, HEAD ed6bce3, passou em 1440×900 e 390×844. Relatório e 16 capturas preservados no artifact 17004499749. Capturas inspecionadas: grupos de sugestões e card de Benfeld rotulado com cobertura 1/13, seleção mista canônica, navegação, amostras, custos e rotina sem overflow detectado. Os dois pares de capturas de custos/moradia mostram o mesmo viewport (não são evidências independentes).
+- Achado visual: Colmar aparecia sem faixa histórica, omitindo anúncios mensais qualificados DATA26A. Corrigido para reaproveitar os grupos de anúncios qualificados da fonte canônica, mantendo unidades, plataforma, utilidades, ressalva sazonal e links individuais, sem gerar cenário financeiro nem combinar com referências mensais não equivalentes das candidatas. AppTest passa a verificar a faixa de cada grupo de Colmar. Nova execução e inspeção visual necessárias.
+- Benchmark UX135C do HEAD 46d6cc4 (run 49808404892) aprovado em 2, 3 e 5 bases tradicionais no universo controlado. Sintaxe/contratos/reachability aprovados em ed6bce3. CI integral do novo HEAD ainda não validada; não mergear antes do aceite.

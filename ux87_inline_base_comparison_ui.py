@@ -295,8 +295,15 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
             cities = {r["id"]: r for r in research["cities"]}
             if any(base not in CANDIDATES for base in selected):
                 st.markdown("**Moradia nas bases tradicionais · anúncios históricos**")
-                st.caption("Faixas históricas de anúncios, não cotações para a mesma estadia. "
+                st.caption("Referências documentais, não cotações para a mesma estadia. "
                            "Não compare diretamente com os valores mensais datados das candidatas.")
+                from data26a_housing_evidence_model import project_housing_evidence
+                try:
+                    monthly = project_housing_evidence(research=research)["monthly_offers"]["by_base"]
+                except (OSError, ValueError, TypeError, KeyError):
+                    _LOG.exception("BASE04D monthly documentary evidence unavailable")
+                    monthly = {}
+                    st.info("Anúncios mensais qualificados indisponíveis nesta consulta.")
                 for base in selected:
                     if base in CANDIDATES:
                         continue
@@ -304,8 +311,32 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
                     if h["count"]:
                         st.caption(f'{projection["names"][base]} · {h["count"]} anúncios · '
                                    f'€ {h["minimum_eur_month"]:,.2f}–{h["maximum_eur_month"]:,.2f}/mês')
-                    else:
-                        st.caption(projection["names"][base] + " · sem faixa histórica de anúncios")
+                    groups = monthly.get(base, [])
+                    if groups:
+                        st.markdown("**" + projection["names"][base] + " · anúncios mensais qualificados**")
+                        st.caption("Faixas amostrais por grupo documental; não asseguram duração "
+                                   "mínima compatível, encargos completos, disponibilidade ou contrato.")
+                        for group in groups:
+                            stats = group["stats"]
+                            unit = ("média/30 dias" if group["price_basis"] == "advertised_average_per_30_days"
+                                    else "mês civil" if group["price_basis"] == "advertised_calendar_month_with_listed_charges"
+                                    else "mês anunciado")
+                            utilities = ", ".join(label + ": " + ("incluída" if value is True else
+                                "à parte" if value is False else "a confirmar")
+                                for key, label in (("water", "água"), ("electricity", "luz"),
+                                                   ("heating", "aquecimento"), ("internet", "internet"))
+                                for value in (group["utilities"].get(key),))
+                            st.caption(f'{group["platform"]} · {group["count"]} imóvel(is) · '
+                                       f'{group["currency"]} {stats["min"]:,.2f}–{stats["max"]:,.2f} / {unit} · '
+                                       + utilities + (" · adicionais sazonais publicados" if group["seasonal_surcharges"] else ""))
+                        with st.expander("Fontes mensais · " + projection["names"][base]):
+                            for group in groups:
+                                for record in group["records"]:
+                                    st.markdown(f'[{record["name"]}]({record["source_url"]}) · '
+                                                f'{record["currency"]} {record["advertised_monthly"]:,.2f} · '
+                                                f'consulta {record["checked_at"]}')
+                    elif not h["count"]:
+                        st.caption(projection["names"][base] + " · sem faixa mensal qualificada ou histórica nesta consulta")
             render_candidate_housing_references(research, selected, projection["names"])
             st.info("Custo total comparável ainda não demonstrado para as candidatas. "
                     "Nenhuma cotação ou cenário financeiro é gerado nesta seleção.")
