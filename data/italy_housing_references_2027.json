@@ -3083,6 +3083,206 @@
       ],
       "notes": "Preço observado em busca, não confirmação de conforto ou disponibilidade. Verificar banheiro, café, ar-condicionado, ruído, acesso, cancelamento e condições finais.",
       "extra_sources": []
+    },
+    {
+      "id": "vesuvio_weekend_napoli",
+      "city": "naples",
+      "name": "Weekend a Napoli",
+      "region": "Vomero",
+      "type": "hotel",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.vesuviotour.com/accommodations/naples/hotel-weekend-a-napoli-napoli/",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Hotel boutique",
+        "banheiro privativo e Wi-Fi anunciados no site oficial",
+        "metrô e funicular nas proximidades"
+      ],
+      "offers": [
+        {
+          "id": "vesuvio_weekend_napoli_double",
+          "room": "Double Room (2+2 guests), ocupação casal sem cama extra",
+          "nightly_eur_min": 156,
+          "nightly_eur_max": 156,
+          "status": "published_2027_season",
+          "evidence_kind": "indicative_tariff_table",
+          "period": "01/09–31/12/2027",
+          "breakfast": "unknown",
+          "tax": {
+            "per_person_night_eur": 5.5,
+            "max_nights": null,
+            "cap_status": "unknown",
+            "source_url": "https://www.vesuviotour.com/accommodations/naples/hotel-weekend-a-napoli-napoli/",
+            "checked_at": "2026-12-15",
+            "effective_from": null,
+            "effective_to": null,
+            "status": "operator_advertised_unverified"
+          },
+          "conditions": "Tabela VesuvioTour, seção Double Room, L439–445 e 601–613: EUR156/quarto/noite, cama extra EUR20 não aplicável ao casal, tributo anunciado EUR5,50/pessoa/noite. Site oficial anuncia café incluído em todos os quartos; não demonstrada inclusão na tarifa da operadora. Sem consulta de disponibilidade, mínimo ou cancelamento.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-01",
+          "period_end": "2027-12-31",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
+        }
+      ],
+      "notes": "Tarifa indicativa de operadora para temporada publicada, não preço de checkout. Para uma noite: EUR156 + EUR11 de tributo anunciado, outros encargos e vigência fiscal pendentes. Acesso ao aeroporto não comparado com alojamentos perto da estação. Não selecionar automaticamente.",
+      "extra_sources": [
+        "https://weekendanapoli.com/en/",
+        "https://www.booking.com/hotel/it/week-end-a-napoli-napoli.html"
+      ]
+    },
+    {
+      "id": "vesuvio_decumani_charme",
+      "city": "naples",
+      "name": "Decumani Hotel de Charme",
+      "region": "Centro histórico",
+      "type": "hotel",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.vesuviotour.com/accommodations/naples/decumani-charme-hotel-napoli/",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Hotel histórico",
+        "banheiro privativo",
+        "café e Wi-Fi anunciados"
+      ],
+      "offers": [
+        {
+          "id": "vesuvio_decumani_charme_comfort",
+          "room": "Comfort Double or Twin room (2 Guests)",
+          "nightly_eur_min": 159,
+          "nightly_eur_max": 159,
+          "status": "published_2027_season",
+          "evidence_kind": "indicative_tariff_table",
+          "period": "01/09–30/09/2027",
+          "breakfast": "included",
+          "tax": null,
+          "conditions": "Tabela VesuvioTour L374–378, 467–496: EUR159 por quarto/noite, café e Wi-Fi incluídos. Tributo, demais encargos, mínimo e cancelamento não discriminados; não presumir zero.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-01",
+          "period_end": "2027-09-30",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
+        },
+        {
+          "id": "vesuvio_decumani_charme_superior",
+          "room": "Superior Double or Twin room (2 Guests)",
+          "nightly_eur_min": 179,
+          "nightly_eur_max": 179,
+          "status": "published_2027_season",
+          "evidence_kind": "indicative_tariff_table",
+          "period": "01/09–30/09/2027",
+          "breakfast": "included",
+          "tax": null,
+          "conditions": "Tabela VesuvioTour L497–501, 590–619: EUR179 por quarto/noite, café e Wi-Fi incluídos. Tributo, demais encargos, mínimo e cancelamento pendentes.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-09-01",
+          "period_end": "2027-09-30",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
+        }
+      ],
+      "notes": "Duas categorias, uma identidade. Banheiro corroborado em Booking e site oficial; não são cotações da data. Sem desconto alimentar automático ou troca de referência de lua de mel.",
+      "extra_sources": [
+        "https://www.decumani.it/en/",
+        "https://www.decumani.it/en/superior-room.html",
+        "https://www.booking.com/hotel/it/decumani-de-charme.html"
+      ]
+    },
+    {
+      "id": "vesuvio_design_ata",
+      "city": "rome",
+      "name": "La Design.aTA Experience B&B",
+      "region": "Pinciano-Parioli",
+      "type": "b&b",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.vesuviotour.com/accommodations/rome/la-design-ata-experience-bed-e-breakfast/",
+      "checked_at": "2026-12-15",
+      "features": [
+        "Dois quartos nomeados com banheiro privativo",
+        "ar-condicionado e Wi-Fi anunciados",
+        "bairro residencial próximo a Villa Borghese"
+      ],
+      "offers": [
+        {
+          "id": "vesuvio_design_ata_fonte",
+          "room": "Double room Fonte (2 Guests)",
+          "nightly_eur_min": 200,
+          "nightly_eur_max": 200,
+          "status": "published_2027_season",
+          "evidence_kind": "indicative_tariff_table",
+          "period": "07/10/2026–31/12/2027 (recorte de vigência 2027)",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Tabela VesuvioTour L361–373 EUR200 por noite/casal. Café descrito no estabelecimento, inclusão na tarifa específica não explicitada. Tributo, outros encargos, mínimo e cancelamento desconhecidos.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-01-01",
+          "period_end": "2027-12-31",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
+        },
+        {
+          "id": "vesuvio_design_ata_angularis",
+          "room": "Double/Twin Angularis (2 Guests)",
+          "nightly_eur_min": 220,
+          "nightly_eur_max": 220,
+          "status": "published_2027_season",
+          "evidence_kind": "indicative_tariff_table",
+          "period": "07/10/2026–31/12/2027 (recorte de vigência 2027)",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Tabela VesuvioTour L374–386 EUR220 por noite/casal. Café descrito no estabelecimento, inclusão na tarifa específica não explicitada. Tributo, outros encargos, mínimo e cancelamento desconhecidos.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-01-01",
+          "period_end": "2027-12-31",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
+        }
+      ],
+      "notes": "CIN publicado IT058091C1JDM7EREU; duas categorias da mesma propriedade. Operadora informa metrô 1,5 km; não confundir distância com acesso a todas as atrações. Cinco noites EUR1000/1100 apenas quarto; não somar as alternativas nem usar como checkout confirmado.",
+      "extra_sources": [
+        "https://www.design-ata.com/rooms",
+        "https://www.design-ata.com/room/angularis",
+        "https://www.design-ata.com/it/camera/fonte-camera-matrimoniale-bagno-privato",
+        "https://www.booking.com/hotel/it/la-design-ata-experience-bed-amp-breakfast.html"
+      ],
+      "cin": "IT058091C1JDM7EREU"
     }
   ],
   "food_evidence": [
