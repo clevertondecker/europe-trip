@@ -1,0 +1,33 @@
+name: BASE04E weekly registry pre-admission
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-week-registry.yml'
+      - 'tools/base04e_week_registry.py'
+      - 'tests/test_base04e_week_registry.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_base04e_week_registry.py
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/17013117200/zip > sncf.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/17011854128/zip > fluo.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/17012429157/zip > review.zip
+      - run: python -m tools.base04e_week_registry --sncf sncf.zip --fluo fluo.zip --review review.zip --output registry.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-week-registry
+          path: registry.json
+          if-no-files-found: error
