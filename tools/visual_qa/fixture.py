@@ -22,6 +22,15 @@ with st.sidebar:
     st.markdown("**Explorar**")
     st.caption("Comparar cidades-base")
 
+# FIN16 component fixture uses the production renderer and research catalog.
+# No private plan, external requests or official financial inputs.
+if case == "fin16":
+    from base04b_research_comparison_model import research_catalog, CANDIDATES
+    from base04b_research_comparison_ui import render_candidate_housing_references
+    st.title("Moradia · candidatas em pesquisa")
+    render_candidate_housing_references(research_catalog(), list(CANDIDATES), CANDIDATES)
+    st.stop()
+
 from rec03a_suggestions_ui import render_recommendation_activity
 from rec03b_handoffs import CHOICE
 from trip01_supplemental_discovery import build_exploration_discovery
