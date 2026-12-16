@@ -45,6 +45,16 @@ def _render_alternative_range_and_target(report):
             st.caption("Diferença da faixa hipotética para a meta: " + _delta(low) + " a " + _delta(high) + ".")
 
 
+def _comparison_resources(projection, report):
+    """Keep each resource separate, without deriving a new subtotal."""
+    rows = (("Despesas sem reserva geral", money_brl(projection["expenses_brl"])),
+            ("Reserva incluída", money_brl(projection["reserve_brl"])),
+            ("Caução fora do subtotal", brl(report["deposit_brl"], missing="A pesquisar")))
+    return '<dl class="ux155-comparison-resources">'+''.join(
+        '<div><dt>'+escape(label)+'</dt><dd>'+escape(value.replace("R$ ", "R$\u00a0"))+'</dd></div>'
+        for label,value in rows)+'</dl>'
+
+
 def render_financial_comparison(current, alternative, *, primary_summary=False, details_container=None,
                                 audit_container=None, priority_action=None):
     st.markdown("### Roteiro atual × alternativa")
@@ -111,8 +121,7 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
                 metric_label = ("Subtotal das despesas consideradas" if primary_summary and label == "Alternativa simulada"
                                 else "Subtotal parcial · " + label.lower())
                 st.metric(metric_label, money_brl(projection["total_brl"]))
-                st.caption("Reserva incluída: " + money_brl(projection["reserve_brl"]) +
-                           " · Caução fora do subtotal: " + brl(report["deposit_brl"], missing="A pesquisar"))
+                st.markdown(_comparison_resources(projection,report),unsafe_allow_html=True)
                 # Source, currency and selected outings remain available below;
                 # avoid repeating secondary data inside the two primary cards.
                 source_label="Projeção fundamentada" if report.get("projection_mode")=="grounded" else "Referência histórica"
@@ -126,11 +135,15 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
                     st.warning(f'Itália: provisão de {report["italy_reference_days"]} dias não recalculada.')
     with st.container(key="ux137f_delta",border=True,gap="small"):
         st.markdown("**Diferença aritmética dos subtotais parciais: " + _delta(view["partial_delta_brl"]) + "**")
+        if view["partial_delta_brl"] is None:
+            st.caption("Escopo ou cobertura não certificados para comparação dos subtotais. "
+                       "Os valores permanecem disponíveis separadamente; não há diferença total calculada.")
+        st.markdown('<dl class="ux155-comparison-deltas">'+''.join(
+            '<div><dt>'+escape(label)+'</dt><dd>'+escape(_delta(value).replace("R$ ", "R$\u00a0"))+'</dd></div>'
+            for label,value in (("Despesas sem reserva",view["expense_delta_brl"]),
+                                ("Reserva",view["reserve_delta_brl"])))+'</dl>',unsafe_allow_html=True)
         st.caption("Alternativa menos roteiro atual. Não é economia confirmada, margem disponível ou comparação de preços finais. "
                    "Os subtotais incluem provisões e excluem despesas ainda não precificadas.")
-        left, right = st.columns(2,gap="small")
-        left.markdown("**Despesas sem reserva:** " + _delta(view["expense_delta_brl"]))
-        right.markdown("**Reserva:** " + _delta(view["reserve_delta_brl"]))
         if view["reserve_delta_brl"]:
             st.caption("Alterar a reserva muda os recursos protegidos, não o custo das despesas.")
     if view["assumptions_differ"]:
