@@ -40,6 +40,55 @@ class HousingAssistedTests(unittest.TestCase):
             invalidate.assert_not_called()
         self.assertEqual(state,before)
 
+    def test_explicit_recovery_failure_retry_and_context_are_safe(self):
+        from unittest.mock import Mock,patch
+        from housing_assisted_ui import recover_session_market,session_market_inputs
+        from private_continuity_store import StorageUnavailable
+        plan={"plan_id":"trip-test"}
+        rows=upsert([],sample(),BASES)
+        state={"rec03a_identity":"owner:a","housing01_context":("owner:a","other-trip"),
+               "housing01_records":rows,"housing01_window":WINDOW}
+        remote=Mock()
+        remote.load.side_effect=[StorageUnavailable("offline"),(encode(rows,BASES,WINDOW),17)]
+        with patch("housing_assisted_ui.st.session_state",state), \
+                patch("housing_assisted_ui._store",return_value=remote), \
+                patch("housing_assisted_ui._catalog",return_value=BASES), \
+                patch("housing_assisted_ui._invalidate_adopted") as invalidate:
+            before=deepcopy(state)
+            recover_session_market(plan)
+            self.assertEqual(session_market_inputs(state,plan)["restore_status"],"unavailable")
+            self.assertTrue(session_market_inputs(state,plan)["can_restore"])
+            self.assertEqual({k:v for k,v in state.items() if k!="housing01_restore_feedback"},before)
+            invalidate.assert_not_called()
+            self.assertEqual(session_market_inputs(state,{"plan_id":"unrelated"})["restore_status"],"not_loaded")
+            recover_session_market(plan)
+            self.assertEqual(session_market_inputs(state,plan)["restore_status"],"loaded")
+            self.assertEqual(state["housing01_records"],rows)
+            self.assertEqual(state["housing01_generation"],17)
+            self.assertFalse(state["housing01_dirty"])
+            self.assertEqual(remote.load.call_count,2)
+            recover_session_market(plan)
+            self.assertEqual(remote.load.call_count,2)
+            remote.save.assert_not_called()
+
+    def test_recovery_never_replaces_dirty_session_or_reads_without_owner(self):
+        from unittest.mock import patch
+        from housing_assisted_ui import recover_session_market,session_market_inputs
+        plan={"plan_id":"trip-test"}
+        rows=upsert([],sample(),BASES)
+        state={"rec03a_identity":"owner:a","housing01_context":("owner:a","trip-test"),
+               "housing01_records":rows,"housing01_dirty":True}
+        before=deepcopy(state)
+        with patch("housing_assisted_ui.st.session_state",state),patch("housing_assisted_ui._store") as store:
+            recover_session_market(plan)
+            recover_session_market({"plan_id":"other-trip"})
+            self.assertEqual(state,before)
+            state["rec03a_identity"]=None
+            recover_session_market(plan)
+            self.assertEqual(session_market_inputs(state,plan)["restore_status"],"unauthorized")
+            self.assertEqual(session_market_inputs(state,plan)["market_observations"],[])
+            store.assert_not_called()
+
     def test_window(self):
         start=date(2027,12,1)
         for n in (56,60,64,75):

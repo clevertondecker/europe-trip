@@ -21,15 +21,39 @@ QUOTE_SOURCE_LABELS={**LABELS,"assisted":"Minha pesquisa de hospedagem","simple"
                      "structured":"Observação de mercado"}
 
 
-def _show_housing_snapshot(housing,city,days,*,alternative=False):
+def _housing_rent_origin(housing,*,adopted=False):
+    """Describe the rent input, not the quality of every component of net cost."""
+    row=housing.get("rows",{}).get("rent",{})
+    decision=row.get("decision_origin")
+    evidence=row.get("evidence_kind")
+    origin=str(row.get("origin") or "").casefold()
+    if adopted or decision=="adopted" or "adotad" in origin:
+        return "Hipótese de moradia adotada no orçamento; não é reserva."
+    if decision=="manual" or origin.startswith("hipótese manual"):
+        return "Hipótese manual de aluguel; preço a confirmar."
+    if decision=="historical" or origin.startswith("provisão de referência"):
+        suffix=" com ajuste manual" if "ajuste manual" in origin else ""
+        return "Provisão histórica"+suffix+"; não é preço pesquisado da cidade."
+    if decision=="automatic":
+        if evidence=="provision":
+            return "Provisão de planejamento baseada em referências; não é cotação integral."
+        if evidence in ("estimate","published_price"):
+            return "Estimativa baseada em referências de mercado; não é preço contratado."
+        return "Estimativa automática; qualidade da evidência a confirmar."
+    return "Origem do aluguel não discriminada; consulte a memória de cálculo."
+
+
+def _show_housing_snapshot(housing,city,days,*,alternative=False,adopted=False):
     scope="na alternativa" if alternative else "no roteiro atual"
     if housing.get("net_brl") is None:
         st.metric("Aluguel considerado "+scope,money_brl(housing["rent"]))
-        st.caption(f"{_name(city)} · {days-1} noites · somente aluguel; encargos e caução separados.")
+        st.caption(f"{_name(city)} · {days-1} noites · somente aluguel; encargos e caução não discriminados. Não é cotação confirmada.")
+        st.caption("Origem do aluguel: "+_housing_rent_origin(housing,adopted=adopted))
         return
     st.metric("Moradia · valor líquido",money_brl(housing["net_brl"]))
     context_label="Alternativa simulada" if alternative else "Roteiro atual"
     st.caption(f"{context_label} · {_name(city)} · {days-1} noites · parcelas conhecidas, não cotação confirmada. Caução fora da despesa.")
+    st.caption("Origem do aluguel: "+_housing_rent_origin(housing,adopted=adopted))
     with st.expander("Composição da moradia"):
         for key,label in (("rent","Aluguel"),("fees","Taxas"),("utilities","Utilidades"),
                           ("gross_brl","Despesa bruta conhecida"),("covered","Conciliação (dedução)"),
@@ -115,8 +139,8 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
                 row=next(r for r in report["rows"] if r["key"]=="rent")
                 snapshot=housing_snapshot(report)
                 if snapshot is None:
-                    snapshot={"rent":rent}
-                _show_housing_snapshot(snapshot,plan["base_city"],official_days)
+                    snapshot={"rent":rent,"rows":{"rent":row}}
+                _show_housing_snapshot(snapshot,plan["base_city"],official_days,adopted=adoption.get("state")=="adopted")
                 if adoption.get("state") == "adopted":
                     st.caption("Valor escolhido para o orçamento; não é reserva. Confira o salvamento privado.")
                 with st.expander("Origem e condições da estimativa"):
@@ -143,14 +167,30 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
         if st.checkbox("Minhas pesquisas de hospedagem",
                        **widget_state("fin05d_market", True, lambda v: type(v) is bool)):
             market=session_market["market_observations"]
-        if not session_market["market_observations"]:
-            if session_market["can_restore"]:
-                if st.button("Recuperar minhas pesquisas de hospedagem",key="ux150_restore_market"):
-                    from housing_assisted_ui import market_inputs
-                    market_inputs(plan)
-                    st.rerun()
-            else:
-                st.caption("Não há pesquisas disponíveis nesta sessão. Para recuperar ou cadastrar, use a pesquisa de moradia da cidade.")
+        status=session_market["restore_status"]
+        if status=="loaded":
+            st.caption("Pesquisas privadas recuperadas nesta sessão.")
+        elif status=="empty":
+            st.info("Coleção privada consultada: nenhuma pesquisa cadastrada.")
+        elif status=="local":
+            st.caption("Pesquisas da sessão preservadas. Para salvar ou reconciliar, use a pesquisa de moradia da cidade.")
+        elif status=="unauthorized":
+            st.info("Armazenamento privado indisponível para esta conta/plano. Verifique o acesso.")
+        elif status=="unavailable":
+            st.warning("Não foi possível recuperar as pesquisas privadas. Nenhum registro foi alterado.")
+        elif status=="blocked":
+            st.caption("Para recuperar neste contexto, abra a pesquisa de moradia da cidade.")
+        else:
+            st.caption("Pesquisas privadas ainda não recuperadas.")
+        if session_market["can_restore"]:
+            label="Tentar recuperar novamente" if status in ("unavailable","unauthorized") else "Recuperar minhas pesquisas de hospedagem"
+            if st.button(label,key="ux150_restore_market"):
+                from housing_assisted_ui import recover_session_market
+                with st.spinner("Recuperando pesquisas privadas…"):
+                    recover_session_market(plan)
+                st.rerun()
+        if session_market["market_observations"] and session_market["market_window"] is None:
+            st.caption("Selecione uma janela na pesquisa de moradia da cidade.")
         if st.checkbox("Minhas cotações salvas",
                        **widget_state("fin05d_simple", True, lambda v: type(v) is bool)):
             if collection is None:

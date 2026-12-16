@@ -284,7 +284,7 @@ from data_model import load_data
 from financial_quotes_ui import _render_housing
 _render_housing(load_data(),st.session_state["test_plan"],False,None)
 """
-        with patch("housing_assisted_ui.market_inputs") as restore, \
+        with patch("housing_assisted_ui.recover_session_market") as restore, \
                 patch("financial_quotes_ui.load_housing_references",
                       return_value=({"cities":[{"id":"colmar","name":"Colmar"},{"id":"selestat","name":"Sélestat"}]},[])):
             app=AppTest.from_string(source,default_timeout=120)
@@ -302,6 +302,62 @@ _render_housing(load_data(),st.session_state["test_plan"],False,None)
             self.assertTrue(any("Consultar não altera o roteiro" in c.value for c in app.caption))
             self.assertEqual(app.session_state["test_plan"],plan)
             restore.assert_not_called()
+
+    def test_market_recovery_ui_distinguishes_unavailable_unauthorized_and_empty(self):
+        from unittest.mock import Mock
+        from private_continuity_store import StorageUnavailable
+        plan=new_plan(base="colmar")
+        source="""
+import streamlit as st
+from data_model import load_data
+from financial_quotes_ui import _render_housing
+_render_housing(load_data(),st.session_state["test_plan"],False,None)
+"""
+        remote=Mock()
+        remote.load.side_effect=[StorageUnavailable("offline"),None]
+        with patch("housing_assisted_ui._store",side_effect=[None,remote,remote]) as store, \
+                patch("housing_assisted_ui._invalidate_adopted") as invalidate, \
+                patch("financial_quotes_ui.load_housing_references",return_value=({"cities":[{"id":"colmar","name":"Colmar"}]},[])):
+            app=AppTest.from_string(source,default_timeout=120)
+            app.session_state["test_plan"]=deepcopy(plan)
+            app.session_state["rec03a_identity"]="owner:test"
+            app.run()
+            store.assert_not_called()
+            self.assertEqual(app.button(key="ux150_restore_market").label,"Recuperar minhas pesquisas de hospedagem")
+            app.button(key="ux150_restore_market").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any("Armazenamento privado indisponível" in c.value for c in app.info))
+            self.assertEqual(app.button(key="ux150_restore_market").label,"Tentar recuperar novamente")
+            app.button(key="ux150_restore_market").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any("Não foi possível recuperar" in c.value for c in app.warning))
+            self.assertFalse(any("nenhuma pesquisa cadastrada" in c.value for c in app.info))
+            app.button(key="ux150_restore_market").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any("nenhuma pesquisa cadastrada" in c.value for c in app.info))
+            self.assertFalse(any(w.key=="ux150_restore_market" for w in app.button))
+            self.assertEqual(remote.load.call_count,2)
+            self.assertEqual(store.call_count,3)
+            invalidate.assert_not_called()
+            remote.save.assert_not_called()
+            self.assertEqual(app.session_state["test_plan"],plan)
+
+    def test_housing_origin_is_derived_from_ledger_without_changing_value(self):
+        from financial_quotes_ui import _housing_rent_origin
+        for row,expected in (
+            ({"decision_origin":"historical","evidence_kind":"provision"},"Provisão histórica"),
+            ({"decision_origin":"automatic","evidence_kind":"estimate"},"referências de mercado"),
+            ({"decision_origin":"automatic","evidence_kind":"provision"},"Provisão de planejamento"),
+            ({"origin":"Hipótese manual"},"Hipótese manual"),
+            ({"origin":"Cotação simples informada adotada"},"adotada"),
+            ({}, "não discriminada"),
+        ):
+            housing={"rent":100,"net_brl":120,"rows":{"rent":row}}
+            before=deepcopy(housing)
+            self.assertIn(expected,_housing_rent_origin(housing))
+            self.assertEqual(housing,before)
+        self.assertIn("adotada",_housing_rent_origin({"rent":100},adopted=True))
+        self.assertIn("não discriminada",_housing_rent_origin({"rent":100}))
 
     def test_unresearched_city_remains_explicit_and_no_handoff(self):
         source = """
