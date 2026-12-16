@@ -1097,7 +1097,29 @@ def open_scenario(page, scenario, *, on_disclosure=None):
         }""")
         if not contrast or any(x["ratio"]<4.5 for x in contrast):
             raise AssertionError(f"UX138A dark contrast: {contrast}")
+    if scenario.subtab=="Resumo" and scenario.id.startswith("comparison-"):
+        matrix=main.locator(".ux152-matrix")
+        if scenario.id in {"comparison-summary","comparison-three","comparison-five","comparison-partial","comparison-dense-two","comparison-dense-three"}:
+            expect(matrix).to_have_count(1)
+            expect(matrix.locator("thead th[data-city]")).to_have_count(scenario.base_count)
+            region=main.locator(".ux152-matrix-region")
+            expect(region).to_have_attribute("tabindex","0")
+            expect(main.locator(".ux138a-essential-limits")).to_be_visible()
+            expect(main.locator(".ux152-city-details")).not_to_have_attribute("open","")
+            for row in matrix.locator("tr[data-criterion]").all():
+                expect(row.locator("td[data-city]")).to_have_count(scenario.base_count)
+            if page.viewport_size["width"]==390:
+                scroll=region.evaluate("""el => {
+                    el.scrollLeft=el.scrollWidth;
+                    const result={left:el.scrollLeft,width:el.clientWidth,total:el.scrollWidth};
+                    el.scrollLeft=0;return result;
+                }""")
+                if not (scroll["total"]>scroll["width"] and scroll["left"]>0):
+                    raise AssertionError(f"UX152 matrix scroll inaccessible: {scroll}")
     if scenario.id in {"comparison-dense-two","comparison-dense-three"}:
+        detail_panel=main.locator(".ux152-city-details")
+        expect(detail_panel).to_have_count(1)
+        detail_panel.locator(":scope > summary").click()
         cards=main.locator(".ux136d-city")
         expect(cards).to_have_count(scenario.base_count)
         expect(main.locator(".ux136d-city[data-base='strasbourg']")).to_be_visible()
@@ -1148,6 +1170,8 @@ def open_scenario(page, scenario, *, on_disclosure=None):
         if len(geometry)==3 and abs(geometry[-1]["y"]-geometry[-2]["y"])>4 and abs(geometry[-2]["y"]-geometry[0]["y"])<4:
             if geometry[-1]["w"]<width-3:
                 raise AssertionError(f"UX138A orphan card: {geometry}")
+        detail_panel.locator(":scope > summary").click()
+        expect(cards.first).not_to_be_visible()
     if scenario.id in {"compare-catalog","compare-suggestions","compare-dense-suggestions"}:
         verify_ux138b_gallery(page)
     if scenario.id in {"comparison-logistics","comparison-dense-logistics"}:
