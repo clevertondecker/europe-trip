@@ -50,8 +50,18 @@ class ItalyHousingTests(unittest.TestCase):
         p=next(p for p in self.research["properties"] if p["id"]=="santa_lucia")
         self.assertEqual(stay_reference(p,p["offers"][0],8)["tax_reference_eur"],64)
         p=next(p for p in self.research["properties"] if p["id"]=="pensione_reale")
-        a,b=[stay_reference(p,o,8) for o in p["offers"]]
+        seasonal=[o for o in p["offers"] if o["status"]=="historical_september"]
+        self.assertEqual(len(seasonal),2)
+        a,b=[stay_reference(p,o,8) for o in seasonal]
         self.assertEqual(b["room_reference_range_eur"][0]-a["room_reference_range_eur"][0],80)
+        dated=[o for o in p["offers"] if o["status"]=="dated_stay_context"]
+        self.assertEqual(len(dated),1)
+        ref=stay_reference(p,dated[0],8,checkin="2027-09-13")
+        self.assertFalse(ref["eligible_reference"])
+        self.assertEqual(ref["room_reference_range_eur"],[None,None])
+        self.assertIsNone(ref["tax_reference_eur"])
+        self.assertEqual(ref["breakfast"],"unknown")
+        self.assertIsNone(ref["confirmed_total_eur"])
 
     def test_unknown_mandatory_tax_not_zero(self):
         stays=self.stays()
@@ -243,6 +253,28 @@ class ItalyHousingTests(unittest.TestCase):
 
 
 class ItalyHousingAppTests(unittest.TestCase):
+    def test_dated_booking_reference_visible_only_for_matching_window(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+from italy_housing_ui import render_housing_inputs
+from trip_plan_model import new_plan
+plan={**new_plan(),"departure_date":"2027-09-08","italy_days":15,"total_days":65}
+distribution={"days":15,"rome_nights":5,"coast_nights":8,"naples_nights":1,"coast_base_proposed":"maiori"}
+render_housing_inputs(plan,distribution,"dated_",["rome_hotel_night","coast_hotel_night","naples_hotel_night","food_couple_per_day"])
+""",default_timeout=120).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        for city,count in (("maiori",8),("rome",8),("naples",5)):
+            app.selectbox(key="dated_ita03_city").set_value(city).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            table=next(f.value for f in app.dataframe if "Total publicado (EUR)" in f.value.columns)
+            self.assertEqual(len(table),count)
+            self.assertFalse(any("dated_2027" in str(option) for widget in app.selectbox
+                                 if widget.key and widget.key.startswith("dated_ita03_offer_")
+                                 for option in widget.options))
+        app.selectbox(key="dated_ita03_city").set_value("minori").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertFalse(any("Total publicado (EUR)" in f.value.columns for f in app.dataframe))
+
     def test_research_and_base_comparison_stay_exploratory(self):
         from streamlit.testing.v1 import AppTest
         app=AppTest.from_string("""

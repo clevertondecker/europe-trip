@@ -1,0 +1,45 @@
+# FIN15B B3 — rodada 17: matriz integral de janelas
+2026-12-15. Continuidade pedida pelo mantenedor; 18 buscas novas, dois lotes de nove sem paginação ou retry. Reserva de 200 créditos mantida. Runs 49623691441 e 49623954289 success; artefatos 16920456279 (SHA256 42c3a7901b1020bb05f79b38267e402fc634c06cd4986d4061b2f0debcb9e830) e 16919273024 (SHA256 14037a298bcfd04cc009b6c3cb3ab3bb6df1298069f0d071a29241e8249be406), efetivamente baixados e processados. Conta gratuita: lote 1 saldo 221→216, lote 2 212→205. Os snapshots entre lotes divergem; não atribuir diferença ao projeto nem cache sem evidência. Último saldo real 205/250, uso 45. 47 tentativas de busca acumuladas no projeto. Sem TinyFish, pagamento, login em fornecedor, contato ou reserva.
+
+## Matriz homogênea, 25 casos
+Reprocessados quatro ZIPs: 16916589281, 16917163624, 16920456279, 16919273024. Booking, mesma entrada 23/09/2027, casal, uma unidade, EUR, rating>=8, property_types=201,220, sort_by=price, limit=25. Saídas 22/10,27/10,01/11,06/11,11/11. 616 cartões dentro das caixas geográficas, 190 IDs distintos, todos com extracted_price e extracted_taxes_and_fees. GPS não delimita município. Triagem igual à rodada 16: uma unidade por cartão, tipo inteiro, >=1 quarto, banheiro, cozinha, >=35m² (referência analítica, não exigência do usuário), sem studio explícito. 327 observações e 98 IDs passam layout; excluídas cinco observações de P55, contrato de mobilidade, restam 322 observações e 97 IDs. Não presumir independência física, adequação laboral, disponibilidade garantida ou completude dos encargos. Preço e encargos agregados uma única vez, sem classificação fiscal inventada. Mediana e máximo apenas da amostra selecionada pelo provedor, não do mercado. Equivalente 30 noites = total ×30/noites. Limite EUR1400/30 noites. Todos os valores abaixo em EUR, preço + encargos publicados. Não selecionar mínimos como orçamento oficial.
+
+| Base | Noites | n geográfico | n layout/contrato | <=teto | Mínimo | Mediana | Máximo | ID menor | Preço | Encargos |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| Colmar |29|25|15|0|2091.90|2323.24|2720.30|906839|1875.45|216.45|
+| Colmar |34|25|17|0|2566.85|3232.43|3747.42|7307049|2226.41|340.44|
+| Colmar |39|25|18|0|2932.00|3762.43|4339.75|3696967|2631.91|300.09|
+| Colmar |44|25|18|0|3200.00|4237.03|4804.90|3696967|2870.55|329.45|
+| Colmar |49|25|17|0|3776.48|4778.40|5442.25|1418103|3440.07|336.41|
+| Metz |29|24|8|0|1364.16|2099.73|2364.65|7724482|1181.09|183.07|
+| Metz |34|24|11|0|1599.36|2826.08|3277.90|7724482|1384.73|214.63|
+| Metz |39|24|11|0|1834.56|3241.68|3742.65|7724482|1588.36|246.20|
+| Metz |44|24|11|0|2069.76|3657.28|4251.25|7724482|1792.00|277.76|
+| Metz |49|24|12|0|2304.96|4234.56|4759.97|7724482|1995.64|309.32|
+| Mulhouse |29|25|10|1|1132.69|1741.68|1982.29|11053089|990.11|142.58|
+| Mulhouse |34|25|12|1|1330.70|2137.44|2499.00|11053089|1163.20|167.50|
+| Mulhouse |39|25|12|1|1528.72|2428.23|2866.50|11053089|1336.29|192.43|
+| Mulhouse |44|25|12|1|1726.73|2719.01|3234.00|11053089|1509.38|217.35|
+| Mulhouse |49|25|12|1|1924.75|3065.64|3962.69|11053089|1682.47|242.28|
+| Sélestat |29|25|10|0|1488.44|2392.09|2679.00|15250321|1295.40|193.04|
+| Sélestat |34|25|15|0|1733.66|3613.57|3994.98|15250321|1507.71|225.95|
+| Sélestat |39|25|16|0|1978.87|4175.85|4709.50|15250321|1720.02|258.85|
+| Sélestat |44|25|17|0|2234.43|4896.00|5544.00|15250321|1941.28|293.15|
+| Sélestat |49|25|18|0|2472.95|5581.24|6839.71|15250321|2147.79|325.16|
+| Strasbourg |29|25|9|0|2223.34|2312.00|2776.60|17493346|2107.43|115.91|
+| Strasbourg |34|24|11|0|2603.50|2855.52|3384.20|2977100|2528.70|74.80|
+| Strasbourg |39|24|10|0|2976.75|3300.56|3878.20|2977100|2890.95|85.80|
+| Strasbourg |44|24|10|0|3350.00|3698.49|4372.20|2977100|3253.20|96.80|
+| Strasbourg |49|24|10|0|3723.25|4407.24|4620.06|2977100|3615.45|107.80|
+
+Âncoras já qualificadas parcialmente na rodada 16: Evasion Mulhousienne (75m², dois quartos, Wi-Fi anunciado), Appartement Muse proche Gare (42m², quarto, Wi-Fi anunciado), Aux Portes de Brisach (55m², quarto, Wi-Fi pendente); mesmos IDs em todas as janelas, não cinco imóveis independentes. Strasbourg P55 ID 11433492, 55m², EUR1201.20/30 noites nas cinco janelas, título exige contrato de mobilidade e mínimo de um mês (inclusive retorno de 29 noites contraditório); https://www.booking.com/hotel/fr/p55-3-pieces-lumineux-et-calme-sur-les-toits.html exige JS, identidade corroborada por https://www.bedandbreakfast.eu/fr/a/LdCVe1DVqB7r/p55-location-mobilite-contrat-1-mois-minimum-3-pieces-lumineux . Não comprovar elegibilidade de Work Anywhere para bail mobilité, ver https://www.service-public.fr/particuliers/vosdroits/F1165. Excluir da comparação turística; preservar como pista condicional. LeT2 ID2977100 38m², quarto separado e cozinha/banheiro no payload; não certificar internet e condições de reserva. https://www.booking.com/hotel/fr/le-t2-strasbourg.html.
+
+## Canais alternativos — qualificação pública
+- Mulhouse Suite Coton, https://housinganywhere.com/room/ut1682493/fr/Mulhouse/rue-des-franciscains : EUR1350/mês, 48m², dois quartos, duas mesas Ethernet, fibra, casal explicitamente aceito, 1–10 meses, cobrança diária publicada para primeiro/último mês (L31–105). Caução exigida mas montante não exibido nesta página, garantia opcional 3% se necessária, proteção locatário cobrada (valor não exibido), comprovantes possíveis. Já alias MC44473, não nova identidade. Não inferir divisor do pró-rata ou transferência das taxas de outro canal. Suite Solstice MC44996 EUR1250/mês, 48m², fibra, mesa para seis e escritório; já catalogada, limpeza EUR80, seguro locativo obrigatório, roupa opcional EUR35/pessoa, caução EUR750, energia acima de 500kWh/mês pode ser cobrada, antecedência máxima seis meses. https://www.morningcroissant.fr/appartement/electricite-internet-inclus-44996 (L35–89,139–181,383–410). Não garantir datas.
+- Colmar Studapart 74759 https://www.studapart.com/fr/accommodation-Colmar/43m2-Entire-home-for-2-people/property/b66bc2ce-71af-4822-847c-39e6e0924923 : EUR680/mês, 43m², quarto, cozinha, fibra e lavadora, 9 Rue Chauffour; snapshot antigo (7 meses); limites específicos e contas não discriminados. Não adotar.
+- Colmar Studapart 78284 https://www.studapart.com/en/accommodation-Colmar/45m2-Entire-home-for-2-people/property/91b761fd-7c2c-4cd0-bfa4-c9458b17664b : EUR565/mês (550+15), 45m², quarto, cozinha, banho, casal, 1 Rue du Grillenbreit, taxa de reserva EUR319, caução EUR800, elegibilidade e documentos profissionais/garantidor; descrição diz gás/eletricidade à parte apesar de lista genérica de contas incluídas, preservar contradição. Duração mínima específica não visível. Plataforma permite a partir de 1 mês em geral (https://help.studapart.com/fr/articles/5214448-peut-on-proposer-un-logement-pour-une-tres-courte-duree), não garante este contrato. Sem confirmar Wi-Fi/contas/duração.
+- Colmar Alsace Chic https://housinganywhere.com/room/ut1734062/fr/Colmar/rue-des-moulins : 54m², quarto, cozinha, Wi-Fi, escritório, casal, gare 10 min anunciados, EUR1100 desde (vitrine EUR1100–1800), eletricidade e seguro à parte, cobrança mês integral, sem regra de pró-rata, disponibilidade e preço específico de setembro não recuperados. Preservar risco de taxa de proteção e cancelamento estrito, não classificar EUR1100 como tarifa efetiva.
+- Groupe MS Mulhouse https://www.ms-properties.fr/louer/courte-duree/index.html desde EUR850/semana para 105m², não competitivo ao teto. Não extrapolar tarifa indicativa.
+
+## Parecer comercial e próximos passos de integração
+442 novas observações Booking (225+217). Total histórico 1026 observações de busca (285 Airbnb + 741 Booking), incluindo repetição de datas e ordenações; não significa 1026 imóveis. Matriz homogênea de 616 cartões franceses separada desse total. Todas as 25 células pesquisadas. Dentro do teto, apenas um ID Booking passa layout e filtro contratual, Evasion; outros canais apresentam Coton e Solstice como candidatos, com condições de contratação/encargos pendentes. Metz EUR1411.20/30 noites, Sélestat EUR1514.05/30 na janela 49, Colmar EUR2312.13, Strasbourg EUR2279.54 sem contrato de mobilidade. Preço baixo residencial não substitui oferta temporária. Não declarar suficiência de mercado, ausência absoluta de ofertas ou mudança de base. A documentação fornece totais concretos de busca em todas as janelas, mas o contrato DATA26A exige decomposição de encargos e não possui campo de encargos agregados não classificados. Recomendação para próxima etapa: avaliar extensão mínima do contrato existente para observação parcial de total datado e encargos publicados agregados, não adotável, sem converter desconhecido em zero, com preservação de proveniência, dedup e replays; conforme prompt, mudança material de schema deve ser submetida ao mantenedor antes de implementar. Nenhum valor oficial alterado. Não continuar consumindo API indiscriminadamente; preservar reserva de 200. B3 comercial com cobertura temporal completa no Booking, representatividade e condições incompletas; B4 final pendente.

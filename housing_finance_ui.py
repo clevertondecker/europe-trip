@@ -11,10 +11,12 @@ from base_research_expanded_model import load_research
 from housing_finance_model import housing_finance_hypothesis, evidence_token, missing_supplement_fields, comparison_housing_reference, housing_reconciliation_limit
 from data_model import money_brl
 
-LABELS={"candidate":"Candidato sem preço","preliminary_monthly":"Preço mensal preliminar (não adotável)","historical_rec06":"Anúncio histórico REC06",
+LABELS={"candidate":"Candidato sem preço","preliminary_monthly":"Preço mensal preliminar (não adotável)",
+        "preliminary_stay_total":"Total publicado da estadia (não adotável)","historical_rec06":"Anúncio histórico REC06",
         "historical_expanded":"Anúncio histórico","monthly_data47b":"Referência mensal DATA47B","structured":"Observação estruturada DATA26A",
         "assisted":"Pesquisa assistida HOUSING01","simple":"Cotação simples UX38"}
-COMPONENTS={"rent_total":"Aluguel","cleaning_fee":"Limpeza","service_fee":"Serviço",
+COMPONENTS={"lodging":"Hospedagem publicada","published_taxes_and_fees":"Encargos agregados publicados",
+            "rent_total":"Aluguel","cleaning_fee":"Limpeza","service_fee":"Serviço",
             "mandatory_taxes":"Tributos","utilities_total":"Utilidades (contas e internet)",
             "refundable_deposit":"Caução reembolsável"}
 
@@ -39,6 +41,14 @@ def split_housing_observations(observations):
     return priced, unpriced
 
 
+def compact_property_observations(group):
+    """A candidate header is not another price; keep full evidence outside cards."""
+    if any(row is not None and row.get("amount") is not None for row, _ in group):
+        return [(row, display) for row, display in group
+                if row is None or row.get("kind") != "candidate" or row.get("amount") is not None]
+    return group
+
+
 def housing_reference_markup(observations):
     """Read-only presentation; no new financial observations or prices."""
     def field(value):
@@ -48,7 +58,7 @@ def housing_reference_markup(observations):
         _, first = group[0]
         names = " / ".join(dict.fromkeys(display["Imóvel"] for _, display in group))
         parts = [f'<article class="ux137f-quote-card"><strong>{field(first["Cidade"])} · {field(names)}</strong>']
-        for _, display in group:
+        for _, display in compact_property_observations(group):
             parts.append(
                 '<div class="ux137f-quote-values">'
                 f'<span>Original: <b class="ux137f-money">{field(display["Preço original"])}</b></span>'
@@ -76,16 +86,50 @@ def safe_housing_source(value):
     return None
 
 
+def split_other_stay_windows(observations, window):
+    """Only collapse other-date published totals; all remain inspectable."""
+    current, other = [], []
+    for row, display in observations:
+        target = (other if row["kind"] == "preliminary_stay_total"
+                  and (row["checkin"],row["checkout"]) != (window["checkin"],window["checkout"])
+                  else current)
+        target.append((row,display))
+    return current, other
+
+
+def housing_display_unit(row):
+    return {"displayed_monthly": "mês exibido",
+            "displayed_stay_total": "estadia (total publicado)"}.get(row["unit"], row["unit"] or "?")
+
+
+def observed_total_display(row, window, eur_fx, chf_fx):
+    """Presentation only; never yields an adoptable hypothesis."""
+    if row["kind"] != "preliminary_stay_total":
+        return None
+    if (row["checkin"], row["checkout"]) != (window["checkin"], window["checkout"]):
+        return "Outra janela · não extrapolar"
+    from decimal import Decimal, ROUND_HALF_UP
+    fx = {"EUR": eur_fx, "CHF": chf_fx, "BRL": 1}[row["currency"]]
+    value = (Decimal(str(row["amount"])) * Decimal(str(fx))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return money_brl(value) + " (observado)"
+
+
+def observed_eur_display(value):
+    """Round descriptive prices consistently with the financial audit, without mutating them."""
+    from decimal import Decimal, ROUND_HALF_UP
+    return format(Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP), ".2f")
+
+
 def housing_option_label(row):
     price = ("Preço não informado" if row["amount"] is None else
-             f'{row["currency"]} {row["amount"]:,.2f} / {row["unit"] or "?"}')
+             f'{row["currency"]} {row["amount"]:,.2f} / {housing_display_unit(row)}')
     period = (f'{row["checkin"]} a {row["checkout"]}' if row["checkin"] else "Período não informado")
     return f'{row["name"]} · {price} · {period} · {LABELS[row["kind"]]}'
 
 
 def render_housing_catalog(rows, research, names, scope, window, eur_fx, chf_fx):
     """Present the same validated observations in both read-only and edit modes."""
-    from housing_finance_model import seasonal_housing_context, planning_housing_groups
+    from housing_finance_model import seasonal_housing_context, planning_housing_groups, dated_stay_context
     from data26a_housing_evidence_model import project_housing_evidence
     from stay_financial_projection import housing_planning_summary
     evidence=project_housing_evidence(research=research)
@@ -110,6 +154,24 @@ def render_housing_catalog(rows, research, names, scope, window, eur_fx, chf_fx)
                    "econômica e conservadora são alternativas de planejamento, não despesas adicionais. "
                    "Valores brutos de moradia antes da alocação da taxa turística histórica. Encargos não comprovados ainda podem variar.")
         st.dataframe(summary,hide_index=True,width="stretch")
+    observed = dated_stay_context(scope, window, rows, eur_fx=eur_fx)
+    if observed:
+        st.markdown("**Totais publicados para estas datas · referência de pesquisa**")
+        st.caption("Imóveis individuais com layout revisado, mesmo canal e casal. "
+                   "Encargos agregados publicados incluídos; preço final, disponibilidade, caução "
+                   "e condições de trabalho remoto pendentes. Amostra limitada, não faixa recomendada "
+                   "nem valor adotável. Não somar ao orçamento acima.")
+        st.dataframe([{"Cidade": names[r["base_id"]], "Imóveis": r["count"],
+                       "Menor (EUR)": observed_eur_display(r["eur"]["min"]),
+                       "Mediana (EUR)": observed_eur_display(r["eur"]["median"]),
+                       "Maior (EUR)": observed_eur_display(r["eur"]["max"]),
+                       "Menor (R$)": money_brl(r["brl"]["min"]),
+                       "Mediana (R$)": money_brl(r["brl"]["median"]),
+                       "Maior (R$)": money_brl(r["brl"]["max"]),
+                       "Sensibilidade da mediana": ("Amostra única" if r["leave_one_out_max_fraction"] is None
+                           else f'{r["leave_one_out_max_fraction"]:.1%} ao retirar um imóvel'),
+                       "Conflitos excluídos": r["conflicts_excluded"]}
+                      for r in observed], hide_index=True, width="stretch")
     groups=planning_housing_groups(scope,window,rows,evidence)
     seasonal = seasonal_housing_context(scope, window, eur_fx=eur_fx, chf_fx=chf_fx)
     if groups or seasonal:
@@ -156,20 +218,22 @@ def render_housing_catalog(rows, research, names, scope, window, eur_fx, chf_fx)
                       "Identidade do imóvel":row.get("property_key"),
                       "Evidência":LABELS[row["kind"]],
                       "Preço original":("Não informado" if row["amount"] is None else
-                        f'{row["currency"]} {row["amount"]:,.2f} / ' + ("mês exibido" if row["kind"]=="preliminary_monthly" else row["unit"] or "?")),
+                        f'{row["currency"]} {row["amount"]:,.2f} / ' + housing_display_unit(row)),
                       "Datas da referência": (f'{row["checkin"]} a {row["checkout"]}' if row["checkin"] else None),
-                      "Valor conhecido (R$)":money_brl(h["known_expense_brl"]) if h else None,
+                      "Valor conhecido (R$)":money_brl(h["known_expense_brl"]) if h else observed_total_display(row,window,eur_fx,chf_fx),
                       "Escopo":("Total inclusivo declarado/documental" if h and h["complete_expense"] else
                                "Hipótese parcial · "+("mensalidades informadas" if row["unit"]=="month" and row["quantity"]>1 else
-                               "pró-rata de 30 noites" if row["unit"] in ("month","30_nights") else "por noite" if row["unit"]=="night" else "estadia") if h else "Mensal anunciado · não é total" if row["kind"]=="preliminary_monthly" else "Não aplicável"),
-                      "Compatibilidade":"A confirmar" if row["requires_confirmation"] and h else "Hipótese aplicável" if h else "Não aplicável à hipótese",
+                               "pró-rata de 30 noites" if row["unit"] in ("month","30_nights") else "por noite" if row["unit"]=="night" else "estadia") if h else "Mensal anunciado · não é total" if row["kind"]=="preliminary_monthly" else
+                               "Total observado · encargos publicados incluídos" if row["kind"]=="preliminary_stay_total" else "Não aplicável"),
+                      "Compatibilidade":"A confirmar" if row["requires_confirmation"] and h else "Hipótese aplicável" if h else "Contexto · não adotável" if row["kind"]=="preliminary_stay_total" else "Não aplicável à hipótese",
                       "Fonte": safe_housing_source(row.get("source_url")),
                       "Consulta": row.get("checked_at"),
                       "Limitações": " · ".join(row.get("limitations") or ()),
                       "Condições": row.get("contract_terms"),
                       "Cancelamento": row.get("cancellation_terms")})
     observations = list(zip(visible, table))
-    priced, unpriced = split_housing_observations(observations)
+    current, other = split_other_stay_windows(observations,window)
+    priced, unpriced = split_housing_observations(current)
     st.markdown("**Imóveis com pelo menos um preço informado**")
     st.caption("Preços observados, não cotações finais. Não some observações nem compare totais parciais como equivalentes.")
     if priced:
@@ -179,6 +243,9 @@ def render_housing_catalog(rows, research, names, scope, window, eur_fx, chf_fx)
     if unpriced:
         with st.expander("Imóveis e referências sem preço informado"):
             st.markdown(housing_reference_markup(unpriced),unsafe_allow_html=True)
+    if other:
+        with st.expander(f"Outras datas · {len(other)} totais publicados (não extrapolar)"):
+            st.markdown(housing_reference_markup(other),unsafe_allow_html=True)
     with st.expander("Tabela completa de evidências e identidades"):
         st.dataframe(table,hide_index=True,width="stretch",
                      column_config={"Fonte": st.column_config.LinkColumn("Fonte")})

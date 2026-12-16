@@ -73,7 +73,7 @@ def group_property_observations(rows):
     """Group same-property observations without merging different price scopes."""
     counts={}
     for row in rows:
-        key=known_property_key(row.get("source_url"))
+        key=row.get("property_key") or known_property_key(row.get("source_url"))
         row["property_key"]=key
         if key is not None:
             group=(row["base_id"], key)
@@ -291,9 +291,27 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
                     contract_terms=record["contract_terms"],cancellation_terms=record["cancellation_terms"],**scope))
     for base,items in evidence["candidates"]["by_base"].items():
         for x in items:
+            booking_key = ("booking:" + x["id"].split(":booking-", 1)[1]
+                           if re.fullmatch(re.escape(base) + r":booking-\d+", x["id"])
+                           and any(o["unit"] == "displayed_stay_total" for o in x.get("planning_observations", []))
+                           else None)
             rows.append(_row("candidate",x["id"],base,x["name"],None,x["source_url"],x["checked_at"],
+                         property_key=booking_key,
                          limitations=["Candidato documental sem cotação, taxas, caução ou disponibilidade comprovadas."]))
             for obs in x.get("planning_observations", []):
+                if obs["unit"] == "displayed_stay_total":
+                    rows.append(_row("preliminary_stay_total",
+                        x["id"] + ":" + obs["checkin"] + ":" + obs["checkout"],
+                        base, x["name"], obs["currency"], obs["source_url"], x["checked_at"],
+                        amount=obs["amount"], unit="displayed_stay_total",
+                        property_key=booking_key,
+                        checkin=obs["checkin"], checkout=obs["checkout"],
+                        components=dict(obs["components"]),
+                        requires_confirmation=True, applicable=False,
+                        limitations=["Total publicado para as datas e dois adultos; referência de pesquisa, não cotação adotável.",
+                                     "Encargos publicados agregados já incluídos; não são apenas tributo turístico. Outros encargos e caução a confirmar.",
+                                     "Disponibilidade, condições de reserva e adequação ao trabalho remoto a confirmar."]))
+                    continue
                 rows.append(_row("preliminary_monthly", x["id"] + ":" + obs["checkin"] + ":" + obs["checkout"],
                     base, x["name"], obs["currency"], obs["source_url"], x["checked_at"],
                     amount=obs["amount"], unit="displayed_monthly",
@@ -335,6 +353,58 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
     for row in rows:
         row["planning_window"]=[window["checkin"],window["checkout"]]
     return group_property_observations(rows)
+
+
+def dated_stay_context(scope, window, rows, *, eur_fx):
+    """Descriptive prices for the exact stay; never consumed by the ledger.
+
+    Only explicitly curated Booking property identities, same currency and
+    window. Keep price+published fees paired; no inferred missing charges.
+    Duplicate observations of one identity are counted once; conflicting
+    observations are omitted rather than choosing the cheapest.
+    """
+    from collections import defaultdict
+    from statistics import median
+    from money_units import amount
+    fx = amount(eur_fx, strictly_positive=True)
+    grouped = defaultdict(dict)
+    conflicts = defaultdict(set)
+    scope = set(scope)
+    for row in rows:
+        if (row["kind"] != "preliminary_stay_total" or row["base_id"] not in scope
+                or row["currency"] != "EUR" or not _matches(row, window)
+                or window.get("travelers", 2) != 2 or not row.get("property_key")
+                or row["applicable"] or row["complete_expense"]):
+            continue
+        base, ident = row["base_id"], row["property_key"]
+        value = Decimal(str(row["amount"]))
+        components = tuple(sorted(row["components"].items()))
+        prior = grouped[base].get(ident)
+        if prior is not None and (prior["amount"], prior["components"]) != (value, components):
+            conflicts[base].add(ident)
+        grouped[base][ident] = {"amount": value, "components": components, "name": row["name"],
+                                "source_url": row["source_url"], "property_key": ident}
+    results = []
+    for base, items in sorted(grouped.items()):
+        samples = sorted((v for ident, v in items.items() if ident not in conflicts[base]),
+                         key=lambda r: (r["amount"], r["property_key"]))
+        if not samples:
+            continue
+        values = [r["amount"] for r in samples]
+        n = len(values)
+        central = median(values)
+        band = {"min": values[0], "median": central, "max": values[-1]}
+        sensitivity = (max(abs(median(values[:i]+values[i+1:])-central)/central
+                           for i in range(n)) if n >= 2 else None)
+        results.append({"base_id": base, "count": n, "conflicts_excluded": len(conflicts[base]),
+                        "window": [window["checkin"], window["checkout"]],
+                        "eur": band,
+                        "brl": {k:(v*fx).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
+                                for k,v in band.items()},
+                        "leave_one_out_max_fraction": sensitivity,
+                        "samples": samples, "adoptable": False,
+                        "coverage": "limited", "independently_verified": False})
+    return results
 
 
 def evidence_token(row,window,context):
@@ -752,7 +822,6 @@ def planning_housing_band(planning,window):
     Small samples use observed interior dispersion or a documented
     replacement stress. No new scenario ledger and no implied probability.
     """
-    from statistics import median
     D=lambda v:Decimal(str(v))
     cents=lambda v:v.quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
     nights=window["nights"]
@@ -796,41 +865,59 @@ def planning_housing_band(planning,window):
         g=planning["group"]
         samples=g["samples"]; count=len(samples)
         center=D(g["central_eur"])
-        ordered=[D(s["rent_eur"]) for s in samples]
-        # Descriptive quartiles for larger groups, not population
-        # confidence intervals.
-        def quartile(q):
-            pos=D(count-1)*D(q)
-            lo=int(pos)
-            hi=min(lo+1,count-1)
-            return ordered[lo]+(ordered[hi]-ordered[lo])*(pos-lo)
-        # Small documentary samples cannot establish stable quartiles.
-        # Retain the observed bounds rather than narrowing the range by
-        # interpolation. The central amount and its provenance stay intact.
-        rent=([ordered[0],center,ordered[-1]] if count<5 else
-              [min(quartile("0.25"),center),center,max(quartile("0.75"),center)])
-        known=[D(s["cleaning_eur"]) for s in samples if s["cleaning_eur"] is not None]
-        # Existing PAP and MorningCroissant observations EUR45–150;
-        # when incomplete, use them as explicitly cross-property proxies.
-        if len(known)<count:
-            known.extend([D(45),D(150)])
-        cleaning=[min(known),D(median(known)),max(known)]
-        if g["platform"]=="morningcroissant":
-            periods=D(g["billing_months"]) if g["billing_months"] else D(nights)/30
-            caps=[max(D(149),v/periods) for v in rent]
-            service=[D(149),(D(149)+caps[1])/2,caps[2]]
-        # Tourist tax depends on the legal contract; economy assumes exempt,
-        # central/upper use actual PAP observations 1.85/3 per adult/night.
+        ordered,middle=planning_central_samples(samples,"rent_eur")
+        # Bound the cost using a whole observed rental alternative, not the
+        # independently cheapest rent, cheapest cleaning and cheapest deposit.
+        # Within this legacy group utility inclusions and charging unit agree.
+        periods=D(g["billing_months"]) if g["billing_months"] else D(nights)/30
+        def costs(sample, index):
+            r=D(sample["rent_eur"])
+            c=(D(sample["cleaning_eur"]) if sample["cleaning_eur"] is not None
+               else (D(45),D("97.5"),D(150))[index])
+            fee=D(0)
+            if g["platform"]=="morningcroissant":
+                cap=max(D(149),r/periods)
+                fee=(D(149),(D(149)+cap)/2,cap)[index]
+            return r,c,fee
+        # Existing rental-median central is retained for incomplete legacy
+        # groups; charges follow precisely those contributors. Full-cost
+        # grouping across differing scopes needs documented equivalence.
+        middle_costs=[costs(sample,1) for sample in middle]
+        central_cleaning=sum((c for _,c,_ in middle_costs),D(0))/len(middle)
+        central_service=sum((f for _,_,f in middle_costs),D(0))/len(middle)
+        def whole_bound(index):
+            options=sorted(ordered,key=lambda sample:(sum(costs(sample,index),D(0)),sample["id"]))
+            # Use an actual observation rather than interpolating incompatible
+            # component extrema; larger samples use an interior observation.
+            pos=(0 if index==0 else len(options)-1)
+            if len(options)>=5:
+                q=D("0.25") if index==0 else D("0.75")
+                raw=D(len(options)-1)*q
+                pos=int(raw) if index==0 else int(raw.to_integral_value(rounding="ROUND_CEILING"))
+            sample=options[pos]
+            return sample,costs(sample,index)
+        low,low_costs=whole_bound(0)
+        high,high_costs=whole_bound(2)
+        rent=[low_costs[0],center,high_costs[0]]
+        cleaning=[low_costs[1],central_cleaning,high_costs[1]]
+        service=[low_costs[2],central_service,high_costs[2]]
+        # Keep the documented tax/insurance stress assumptions pending
+        # property-specific contract evidence. Neither is a confirmed charge.
         tax=[D(0),D("1.85")*2*nights,D(3)*2*nights]
-        insurance=[D(0),D(139),D(139)]  # published annual furnished tenant mean; no prorata assumed
+        insurance=[D(0),D(139),D(139)]
         if {"electricity","heating"}<=set(g["utilities_included"]):
             energy=[D(0)]*3
+        central_deposit=(sum((D(s["deposit_eur"]) for s in middle),D(0))/len(middle)
+                         if all(s["deposit_eur"] is not None for s in middle) else None)
+        deposit=[low["deposit_eur"],central_deposit,high["deposit_eur"]]
+        # Conservative deposit may additionally represent an independent
+        # liquidity stress, explicitly identified instead of a single offer.
         known_deposits=[D(s["deposit_eur"]) for s in samples if s["deposit_eur"] is not None]
-        deposit=([min(known_deposits),D(median(known_deposits)),max(known_deposits)]
-                 if known_deposits else [None]*3)
+        if known_deposits:
+            deposit[2]=max(known_deposits)
         note=("Aluguel temporário; cobrança por períodos inteiros ou 30 noites conforme modalidade. "
               "Serviço, tributo e seguro são premissas contratuais, não preços confirmados. "
-              "Limpeza ausente usa proxy de anúncios; energia usa perfis anuais com estresse de outono. "
+              "Limpeza e serviço acompanham os imóveis de cada cenário; ausência de limpeza usa proxies explícitos EUR45/97,50/150. Caução central desconhecida permanece pendente; máximo é estresse independente de caixa, não caução do imóvel central ou necessariamente do substituto. Energia usa perfis anuais com estresse de outono. "
               "Água, internet, limites e demais encargos não comprovados continuam pendentes.")
     values={}
     for i,key in enumerate(("economy","likely","conservative")):
@@ -841,6 +928,16 @@ def planning_housing_band(planning,window):
                      "insurance_eur":cents(insurance[i]),"fees_eur":fees,
                      "utilities_eur":utilities,"expense_eur":cents(rent[i])+fees+utilities,
                      "deposit_eur":None if deposit[i] is None else cents(D(deposit[i]))}
+    # The legacy central is rent-median-based; unequal charges can place an
+    # interior alternative outside a cost bound. Never publish an inverted
+    # envelope: copy the coherent central scenario rather than mixing parts.
+    if values["economy"]["expense_eur"]>values["likely"]["expense_eur"]:
+        values["economy"]=dict(values["likely"])
+    if values["conservative"]["expense_eur"]<values["likely"]["expense_eur"]:
+        stress_deposit=values["conservative"]["deposit_eur"]
+        values["conservative"]=dict(values["likely"])
+        known=[v for v in (stress_deposit,values["likely"]["deposit_eur"]) if v is not None]
+        values["conservative"]["deposit_eur"]=max(known) if known else None
     base=planning["row"]["base_id"] if planning["kind"]=="seasonal" else planning["group"]["base_id"]
     alternatives=_replacement_housing_context(base,window)
     # Keep the central estimate and decomposition unchanged. Replacement
@@ -864,10 +961,30 @@ def planning_housing_band(planning,window):
             values["conservative"]["rent_eur"]+=uplift
             values["conservative"]["expense_eur"]+=uplift
             note+=" Conservador inclui diferença de custo de substituição por tarifa semanal; não é aumento confirmado do aluguel."
+        note+=" Caução máxima de alternativas é estresse independente de liquidez, não composição de uma oferta integral."
         known_deposits=[D(a["deposit_eur"]) for a in alternatives if a["deposit_eur"] is not None]
         current=values["conservative"]["deposit_eur"]
         if known_deposits:
             values["conservative"]["deposit_eur"]=max(known_deposits+([current] if current is not None else []))
+    # Contract incidence is still unknown. Expose coherent conditional
+    # alternatives without asserting an exemption or removing reserves.
+    # The existing combined amount is a precautionary liquidity/expense
+    # envelope, not evidence that both charges apply to any given lease.
+    contract_scenarios=[]
+    if planning["kind"]=="monthly":
+        p=values["likely"]
+        common=p["expense_eur"]-p["tax_eur"]-p["insurance_eur"]
+        contract_scenarios.append({"condition":"Seguro aplicável, não incidência de tributo comprovada",
+            "expense_eur":common+p["insurance_eur"],"tax_eur":None,"insurance_eur":p["insurance_eur"],
+            "conditional_exclusion":"tax_eur","confirmed":False})
+        if planning["group"]["platform"]!="morningcroissant":
+            contract_scenarios.append({"condition":"Tributo aplicável, ausência de obrigação de seguro comprovada",
+                "expense_eur":common+p["tax_eur"],"tax_eur":p["tax_eur"],"insurance_eur":None,
+                "conditional_exclusion":"insurance_eur","confirmed":False})
+        contract_scenarios.append({"condition":"Ambos aplicáveis ou incidência ainda pendente: envelope de precaução",
+            "expense_eur":p["expense_eur"],"tax_eur":p["tax_eur"],"insurance_eur":p["insurance_eur"],
+            "conditional_exclusion":None,"confirmed":False})
+        note+=" Incidência contratual não confirmada: central é envelope de precaução, não oferta com ambos os encargos comprovados. Alternativa condicional se não incidência tributária for demonstrada: EUR "+str(contract_scenarios[0]["expense_eur"])+"."
     if count<5:
         note+=" Amostra pequena: limites observados, sem inferência de percentis de mercado."
     supported=(count>=2 and rent[0]!=rent[2]) or (replacement is not None and replacement["expense_eur"]>values["likely"]["expense_eur"])
@@ -877,4 +994,4 @@ def planning_housing_band(planning,window):
             "replacement":replacement,"rent_dispersion_supported":supported,
             "reason":note,"sources":[_SERVICE_URL,_PAP_SERVICE_URL,_ENERGY_URL,_ENERGY_HIGH_URL,_INSURANCE_URL]+
                 ([a["source_url"] for a in alternatives]),
-            "confirmed":False}
+            "confirmed":False,"conditional_contract_scenarios":contract_scenarios}

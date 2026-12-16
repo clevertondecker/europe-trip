@@ -460,6 +460,9 @@ def capture(browser,url,output,scenario,profile):
                       "Revisar imóvel em Simulações","Imóveis sem preço",
                       "Fonte e condições da cotação","Usar cotação no roteiro","Editar cotação",
                       "Total simulado","Margem simulada","Reserva protegida","Uso do teto",
+                      "Referência histórica de orçamento","Meta original da planilha","Diferença para a meta histórica",
+                      "Total pela referência histórica","Reserva incluída","Diferença aritmética para a meta",
+                      "Moradia · valor líquido","Aluguel considerado","Minhas pesquisas de hospedagem","Minhas cotações salvas",
                       "Viagem completa · estimativa","Não utilizar para lazer",
                       "Reserva de emergência já incluída","Sem preços contratados",
                       "Valor necessário estimado · inclui reserva","Econômico","Equilibrado","Mais ativo","Personalizado")
@@ -473,7 +476,9 @@ def capture(browser,url,output,scenario,profile):
         # Historical audit labels are readable operational text in both themes.
         # Unlike disabled sliders/buttons, they must meet normal text contrast.
         if scenario.id.startswith("simulations"):
-            historical=("Total simulado","Margem simulada","Reserva protegida",
+            historical=("Referência histórica de orçamento","Meta original da planilha","Diferença para a meta histórica",
+                        "Total pela referência histórica","Reserva incluída","Diferença aritmética para a meta",
+                        "Total simulado","Margem simulada","Reserva protegida",
                         "Uso do teto","Uso da meta","Viagem completa · estimativa",
                         "Valor necessário estimado · inclui reserva",
                         "Reserva de emergência já incluída","Não utilizar para lazer",

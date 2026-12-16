@@ -33,6 +33,80 @@ def reset_context(state,plan):
     return context
 
 
+def _market_context(state,plan):
+    return (state.get("rec03a_identity"),(plan or {}).get("plan_id"))
+
+
+def _owner_context(context):
+    identity,plan_id=context
+    return (isinstance(identity,str) and identity.startswith("owner:") and identity!="owner:unknown"
+            and isinstance(plan_id,str) and 0<len(plan_id)<=200)
+
+
+def session_market_inputs(state,plan):
+    """Read matching session records/status only; no private I/O or mutation."""
+    from copy import deepcopy
+    context=_market_context(state,plan)
+    matching=state.get(PREFIX+"context")==context and context[1] is not None
+    records=deepcopy(state.get(PREFIX+"records",[])) if matching else []
+    selected=deepcopy(state.get(PREFIX+"window")) if matching else None
+    dirty=bool(state.get(PREFIX+"dirty"))
+    feedback=state.get(PREFIX+"restore_feedback")
+    outcome=feedback[1] if isinstance(feedback,tuple) and len(feedback)==2 and feedback[0]==context else None
+    if matching and dirty:
+        status="local"
+    elif matching and state.get(PREFIX+"loaded"):
+        status="loaded" if records else "empty"
+    elif not _owner_context(context):
+        status="unauthorized"
+    elif dirty:
+        status="blocked"
+    elif outcome in ("unavailable","unauthorized"):
+        status=outcome
+    elif records:
+        status="local"
+    elif outcome=="discarded":
+        status="not_loaded"
+    elif matching and state.get(PREFIX+"restore_attempted"):
+        status="unavailable"
+    else:
+        status="not_loaded"
+    return {"market_observations":records,"market_window":selected,"restore_status":status,
+            "can_restore":_owner_context(context) and not dirty and status in
+                          ("not_loaded","unavailable","unauthorized")}
+
+
+def recover_session_market(plan):
+    """Explicit retry. Validate remote data before changing session/archive context."""
+    state=st.session_state
+    context=_market_context(state,plan)
+    if not session_market_inputs(state,plan)["can_restore"]:
+        return
+    try:
+        store=_store(context)
+        if store is None:
+            state[PREFIX+"restore_feedback"]=(context,"unauthorized")
+            return
+        loaded=store.load()
+        records,selected=decode_archive(loaded[0],_catalog()) if loaded else ([],None)
+        selected=normalize_window(selected)
+        generation=loaded[1] if loaded else None
+    except (StorageConflict,StorageUnavailable,ValueError,KeyError,TypeError):
+        state[PREFIX+"restore_feedback"]=(context,"unavailable")
+        return
+    # No reset, invalidation or destructive update happens on failed reads.
+    # Only a successfully decoded archive may replace the scoped session.
+    reset_context(state,plan)
+    _set_archive(state,records,selected)
+    state[PREFIX+"generation"]=generation
+    state[PREFIX+"loaded"]=True
+    state[PREFIX+"dirty"]=False
+    state[PREFIX+"restore_attempted"]=True
+    state.pop(PREFIX+"restore_feedback",None)
+    if records and selected is None:
+        state[PREFIX+"notice"]="Selecione uma janela para os registros recuperados."
+
+
 def market_inputs(plan):
     state=st.session_state
     context=reset_context(state,plan)
@@ -86,16 +160,20 @@ def _restore_once(context,base_ids):
     state[PREFIX+"restore_attempted"]=True
     try:
         store=_store(context)
-        if store is None: return
+        if store is None:
+            state[PREFIX+"restore_feedback"]=(context,"unauthorized")
+            return
         loaded=store.load()
         records,selected=decode_archive(loaded[0],base_ids) if loaded else ([],None)
         _set_archive(state,records,selected)
         state[PREFIX+"generation"]=loaded[1] if loaded else None
         state[PREFIX+"loaded"]=True
         state[PREFIX+"dirty"]=False
+        state.pop(PREFIX+"restore_feedback",None)
         if records and selected is None:
             state[PREFIX+"notice"]="Selecione uma janela para os registros recuperados."
     except (StorageConflict,StorageUnavailable,ValueError,KeyError,TypeError):
+        state[PREFIX+"restore_feedback"]=(context,"unavailable")
         state[PREFIX+"notice"]="Recuperação privada indisponível; tente carregar na seção Moradia."
 
 
@@ -129,6 +207,7 @@ def _persistence(context,base_ids):
                     state[PREFIX+"generation"]=generation
                     state[PREFIX+"loaded"]=True
                     state[PREFIX+"dirty"]=False
+                    state.pop(PREFIX+"restore_feedback",None)
                     st.rerun()
                 except (StorageConflict,StorageUnavailable,ValueError,KeyError,TypeError):
                     st.error("Não foi possível carregar a pesquisa privada. A sessão foi preservada.")
@@ -159,6 +238,8 @@ def _persistence(context,base_ids):
             _set_archive(state,[],None)
             state[PREFIX+"dirty"]=False
             state[PREFIX+"loaded"]=False
+            state[PREFIX+"restore_feedback"]=(context,"discarded")
+            state[PREFIX+"restore_attempted"]=True
             state.pop(PREFIX+"generation",None)
             st.rerun()
 

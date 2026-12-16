@@ -61,6 +61,31 @@ def _render_bands(rows):
         st.markdown(f'**{row["Cidade"]}** · {row["Evidência"]} · {row["Destinos"]} destinos  \n{values}')
 
 
+def render_candidate_housing_references(catalog, picked, names):
+    """Read-only DATA26A evidence in the opt-in research scope only."""
+    from data26a_housing_evidence_model import project_housing_evidence
+    evidence = project_housing_evidence(research=catalog)["candidates"]["by_base"]
+    st.markdown("**Moradia nas candidatas · referências de pesquisa**")
+    st.caption("Preços mensais anunciados ou tarifas documentais, não cotação integral. "
+               "Sem adoção no orçamento, promoção de cidade ou garantia de disponibilidade.")
+    for base in picked:
+        if base not in CANDIDATES:
+            continue
+        st.markdown("**" + names[base] + "**")
+        records = evidence.get(base, [])
+        if not records:
+            st.caption("Sem imóvel individual registrado neste recorte.")
+        for row in records:
+            st.markdown(f'[{row["name"]}]({row["source_url"]})')
+            for obs in row.get("planning_observations", []):
+                if obs["unit"] == "displayed_monthly":
+                    st.caption(f'€ {obs["amount"]:,.2f} por mês exibido · '
+                               f'{obs["checkin"]} a {obs["checkout"]} · dois adultos. '
+                               "Imposto publicado incluído; total integral desconhecido.")
+            st.caption(row["amenities"])
+            st.caption(row["advertised_internet"])
+
+
 def render_candidate_research(interests,scope,*,discovery,research,selected=()):
     with st.expander("Novas candidatas da Alsácia · pesquisa logística",expanded=True):
         st.caption("Compare as cinco candidatas com as cidades atuais usando os mesmos destinos. "
@@ -149,6 +174,7 @@ def render_candidate_research(interests,scope,*,discovery,research,selected=()):
                 st.caption(f'{names[b]} · {sample["paired_four_hours"]} bate-voltas com ≥4h no destino '
                            f'({sample["paired_both_legs_at_most_minutes"]["90"]} até 90 min por trecho) · '
                            f'Paris {f(a)} / {f(z)} · {paris_label}; elegibilidade não certificada.')
+            render_candidate_housing_references(catalog, picked, names)
             ids={r["id"]:r["name"] for r in projection["destinations"]}
             if not ids:
                 st.info("Nenhum destino ativo no recorte.")

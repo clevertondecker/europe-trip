@@ -4,14 +4,64 @@ from data_model import money_brl
 from html import escape
 from base_scenario_model import base_options, hypothetical_city_name
 from housing_finance_model import housing_finance_hypothesis
-from housing_finance_ui import LABELS, COMPONENTS, group_housing_observations, split_housing_observations
+from housing_finance_ui import (LABELS, COMPONENTS, group_housing_observations, split_housing_observations,
+                                housing_display_unit, observed_total_display, split_other_stay_windows, compact_property_observations)
 from financial_quote_handoff import (PUBLIC_KINDS, PRIVATE_KINDS, request_reference, ERROR,
-    simulation_draft, window_for_days, load_housing_references, private_allowed, ACTIVE, row_token)
+    simulation_draft, window_for_days, load_housing_references, private_allowed, ACTIVE, row_token, housing_snapshot)
 from route_budget_model import grounded_itinerary_projection
 from official_budget_model import REFERENCE_EUR_BRL, REFERENCE_CHF_BRL
 from quote_research_ui import render_quotes_details, private_quote_collection, projection_quote_collection
 from ux64_navigation_model import select_public_task
 from ux_widget_state import widget_state
+
+
+# Source labels are presentation, not identities or eligibility rules.
+QUOTE_SOURCE_LABELS={**LABELS,"assisted":"Minha pesquisa de hospedagem","simple":"Minha cotação salva",
+                     "historical_rec06":"Anúncio histórico","monthly_data47b":"Referência mensal",
+                     "structured":"Observação de mercado"}
+
+
+def _housing_rent_origin(housing,*,adopted=False):
+    """Describe the rent input, not the quality of every component of net cost."""
+    row=housing.get("rows",{}).get("rent",{})
+    decision=row.get("decision_origin")
+    evidence=row.get("evidence_kind")
+    origin=str(row.get("origin") or "").casefold()
+    if adopted or decision=="adopted" or "adotad" in origin:
+        return "Hipótese de moradia adotada no orçamento; não é reserva."
+    if decision=="manual" or origin.startswith("hipótese manual"):
+        return "Hipótese manual de aluguel; preço a confirmar."
+    if decision=="historical" or origin.startswith("provisão de referência"):
+        suffix=" com ajuste manual" if "ajuste manual" in origin else ""
+        return "Provisão histórica"+suffix+"; não é preço pesquisado da cidade."
+    if decision=="automatic":
+        if evidence=="provision":
+            return "Provisão de planejamento baseada em referências; não é cotação integral."
+        if evidence in ("estimate","published_price"):
+            return "Estimativa baseada em referências de mercado; não é preço contratado."
+        return "Estimativa automática; qualidade da evidência a confirmar."
+    return "Origem do aluguel não discriminada; consulte a memória de cálculo."
+
+
+def _show_housing_snapshot(housing,city,days,*,alternative=False,adopted=False):
+    scope="na alternativa" if alternative else "no roteiro atual"
+    if housing.get("net_brl") is None:
+        st.metric("Aluguel considerado "+scope,money_brl(housing["rent"]))
+        st.caption(f"{_name(city)} · {days-1} noites · somente aluguel; encargos e caução não discriminados. Não é cotação confirmada.")
+        st.caption("Origem do aluguel: "+_housing_rent_origin(housing,adopted=adopted))
+        return
+    st.metric("Moradia · valor líquido",money_brl(housing["net_brl"]))
+    context_label="Alternativa simulada" if alternative else "Roteiro atual"
+    st.caption(f"{context_label} · {_name(city)} · {days-1} noites · parcelas conhecidas, não cotação confirmada. Caução fora da despesa.")
+    st.caption("Origem do aluguel: "+_housing_rent_origin(housing,adopted=adopted))
+    with st.expander("Composição da moradia"):
+        for key,label in (("rent","Aluguel"),("fees","Taxas"),("utilities","Utilidades"),
+                          ("gross_brl","Despesa bruta conhecida"),("covered","Conciliação (dedução)"),
+                          ("net_brl","Impacto líquido conhecido"),("deposit_brl","Caução reembolsável")):
+            value=housing.get(key)
+            st.caption(label+": "+(money_brl(value) if value is not None else "Não discriminado/a confirmar"))
+        if housing.get("conditions_pending") or any(v in ("unknown","partial","not_itemized") for v in housing.get("coverage",{}).values()):
+            st.caption("Há parcelas ou condições a confirmar; o impacto conhecido não é necessariamente o custo integral.")
 
 
 def _name(city):
@@ -25,7 +75,7 @@ def reference_cards(table, observations=None):
     for group in groups:
         names=" / ".join(dict.fromkeys(str(r["Imóvel"]) for _,r in group))
         parts=['<article class="ux137f-quote-card"><strong>'+escape(names)+'</strong>']
-        for _,row in group:
+        for _,row in compact_property_observations(group):
             def field(key):
                 return escape(str(row[key] if row[key] is not None else "A pesquisar"))
             parts.append(
@@ -68,20 +118,8 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
     if alternative:
         housing = draft.get("housing")
         if housing is not None:
-            if housing.get("net_brl") is not None:
-                st.metric("Moradia considerada na alternativa",money_brl(housing["net_brl"]))
-                st.caption(f"{_name(default_city)} · {days} dias · parcelas conhecidas líquidas, caução separada. "
-                           "Última simulação calculada; valores parciais não são cotação.")
-                with st.expander("Composição da última simulação"):
-                    for key,label in (("rent","Aluguel"),("fees","Taxas"),("utilities","Utilidades"),
-                                      ("gross_brl","Despesa bruta conhecida"),("covered","Conciliação (dedução)"),
-                                      ("net_brl","Impacto líquido conhecido"),("deposit_brl","Caução")):
-                        value=housing.get(key)
-                        st.caption(label+": "+(money_brl(value) if value is not None else "Não discriminado/a confirmar"))
-            else:
-                st.metric("Moradia considerada na alternativa", money_brl(housing["rent"]))
-                st.caption(f"{_name(default_city)} · {days} dias · memória legada: apenas aluguel, sem taxas ou caução. "
-                           "Última simulação calculada; não é cotação.")
+            _show_housing_snapshot(housing,default_city,days,alternative=True)
+            st.caption("Última simulação calculada.")
         else:
             st.caption("Valor da alternativa ainda não calculado.")
     try:
@@ -98,18 +136,17 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
                 st.caption(f"Roteiro salvo: {_name(plan['base_city'])} · {official_days} dias · aluguel {money_brl(rent)}.")
             else:
                 adoption = report.get("adoption_status", {}).get("housing", {})
+                row=next(r for r in report["rows"] if r["key"]=="rent")
+                snapshot=housing_snapshot(report)
+                if snapshot is None:
+                    snapshot={"rent":rent,"rows":{"rent":row}}
+                _show_housing_snapshot(snapshot,plan["base_city"],official_days,adopted=adoption.get("state")=="adopted")
                 if adoption.get("state") == "adopted":
-                    st.metric("Aluguel adotado no orçamento atual", money_brl(rent))
-                    st.caption("Hipótese adotada; taxas e caução são separadas. Não é reserva. Consulte o status do salvamento privado.")
-                else:
-                    row=next(r for r in report["rows"] if r["key"]=="rent")
-                    automatic=row.get("decision_origin")=="automatic"
-                    st.metric("Estimativa de moradia do roteiro atual" if automatic else "Provisão de moradia do roteiro atual",money_brl(rent))
-                    st.caption(f"{_name(plan['base_city'])} · {official_days} dias. Estimativa, não cotação confirmada.")
-                    with st.expander("Origem e condições da estimativa"):
-                        st.caption(row["detail"])
-                    if adoption.get("state") == "review":
-                        st.warning(adoption["reason"] + ". Revise a hipótese.")
+                    st.caption("Valor escolhido para o orçamento; não é reserva. Confira o salvamento privado.")
+                with st.expander("Origem e condições da estimativa"):
+                    st.caption(row["detail"])
+                if adoption.get("state") == "review":
+                    st.warning(adoption["reason"] + ". Revise a hipótese.")
         else:
             st.caption("Provisão atual indisponível.")
     except (ValueError, TypeError, KeyError):
@@ -121,18 +158,47 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
         st.session_state["fin05d_filter_shadow"]="Todas as referências"
         st.session_state["fin05d_selected_shadow"]=review["id"]
         st.caption("Revisão da hipótese de moradia anterior. Se a referência não estiver disponível, selecione outra e confirme novamente.")
-    market = []
-    if st.checkbox("Incluir minhas pesquisas assistidas (HOUSING01)",
-                   **widget_state("fin05d_market", False, lambda v: type(v) is bool)):
-        from housing_assisted_ui import market_inputs
-        market = market_inputs(plan)["market_observations"]
-    simple = []
-    if st.checkbox("Incluir minhas cotações privadas já carregadas",
-                   **widget_state("fin05d_simple", False, lambda v: type(v) is bool)):
-        if collection is None:
-            st.info("Carregue suas cotações na aba Minhas cotações. Nenhuma consulta privada automática.")
+    from housing_assisted_ui import session_market_inputs
+    session_market=session_market_inputs(st.session_state,plan)
+    market=[]
+    simple=[]
+    with st.expander("Fontes de hospedagem"):
+        st.caption("As referências do aplicativo estão sempre disponíveis. Os filtros pessoais apenas mudam a lista, não o orçamento.")
+        if st.checkbox("Minhas pesquisas de hospedagem",
+                       **widget_state("fin05d_market", True, lambda v: type(v) is bool)):
+            market=session_market["market_observations"]
+        status=session_market["restore_status"]
+        if status=="loaded":
+            st.caption("Pesquisas privadas recuperadas nesta sessão.")
+        elif status=="empty":
+            st.info("Coleção privada consultada: nenhuma pesquisa cadastrada.")
+        elif status=="local":
+            st.caption("Pesquisas da sessão preservadas. Para salvar ou reconciliar, use a pesquisa de moradia da cidade.")
+        elif status=="unauthorized":
+            st.info("Armazenamento privado indisponível para esta conta/plano. Verifique o acesso.")
+        elif status=="unavailable":
+            st.warning("Não foi possível recuperar as pesquisas privadas. Nenhum registro foi alterado.")
+        elif status=="blocked":
+            st.caption("Para recuperar neste contexto, abra a pesquisa de moradia da cidade.")
         else:
-            simple = collection["quotes"]
+            st.caption("Pesquisas privadas ainda não recuperadas.")
+        if session_market["can_restore"]:
+            label="Tentar recuperar novamente" if status in ("unavailable","unauthorized") else "Recuperar minhas pesquisas de hospedagem"
+            if st.button(label,key="ux150_restore_market"):
+                from housing_assisted_ui import recover_session_market
+                with st.spinner("Recuperando pesquisas privadas…"):
+                    recover_session_market(plan)
+                st.rerun()
+        if session_market["market_observations"] and session_market["market_window"] is None:
+            st.caption("Selecione uma janela na pesquisa de moradia da cidade.")
+        if st.checkbox("Minhas cotações salvas",
+                       **widget_state("fin05d_simple", True, lambda v: type(v) is bool)):
+            if collection is None:
+                st.caption("Acesse a coleção na aba Minhas cotações para incluir seus preços.")
+            else:
+                simple=collection["quotes"]
+                if st.session_state.get("ux38_refresh_failed"):
+                    st.caption("Cópia desatualizada, somente para consulta.")
     try:
         research, rows = load_housing_references(window, plan["plan_id"], market=market, simple=simple)
         names = {r["id"]: r["name"] for r in research["cities"]}
@@ -149,6 +215,8 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
     city = st.selectbox("Cidade pesquisada", list(city_options), format_func=city_options.get,
                         **widget_state("fin05d_city"+suffix, default_city,
                                        lambda v: v in city_options))
+    if city != default_city:
+        st.caption(f"Pesquisando {_name(city)}; o valor considerado acima continua vinculado a {_name(default_city)}. Consultar não altera o roteiro.")
     if city not in names:
         st.info("Não há referências cadastradas para esta cidade. Selecione outra cidade somente se quiser pesquisar uma alternativa.")
         return
@@ -178,14 +246,17 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
         if h is not None:
             hypotheses[row["id"]] = h
         table.append({"Referência":reference_labels[row["id"]], "Imóvel":row["name"], "Identidade":row.get("property_key"),
-                      "Origem":LABELS[row["kind"]],
+                      "Origem":QUOTE_SOURCE_LABELS[row["kind"]],
                       "Preço original": "A pesquisar" if row["amount"] is None else
-                          f'{row["currency"]} {row["amount"]:,.2f} / ' + ("mês exibido" if row["kind"]=="preliminary_monthly" else row["unit"]),
-                      "Valor conhecido":money_brl(h["known_expense_brl"]) if h else "Não disponível",
+                          f'{row["currency"]} {row["amount"]:,.2f} / ' + housing_display_unit(row),
+                      "Valor conhecido":money_brl(h["known_expense_brl"]) if h else
+                           observed_total_display(row,window,REFERENCE_EUR_BRL,REFERENCE_CHF_BRL) or "Não disponível",
                       "Escopo":(f'Mensal anunciado · {row["checkin"]} a {row["checkout"]} · não é total' if row["kind"]=="preliminary_monthly" else
+                                f'Total publicado · {row["checkin"]} a {row["checkout"]} · encargos publicados incluídos'
+                                if row["kind"]=="preliminary_stay_total" else
                                 "Total documentado" if h and h["complete_expense"] else "Parcial / a validar"),
                       "Compatibilidade":"A confirmar" if h and row["requires_confirmation"] else
-                          "Hipótese aplicável" if h else "Planejamento parcial · não adotável" if row["kind"]=="preliminary_monthly" else "Não aplicável / pendente",
+                          "Hipótese aplicável" if h else "Planejamento parcial · não adotável" if row["kind"] in ("preliminary_monthly","preliminary_stay_total") else "Não aplicável / pendente",
                       "Consulta":row["checked_at"], "Fonte":row["source_url"]})
     observations=list(zip(visible,table))
     groups=group_housing_observations(observations)
@@ -198,12 +269,16 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
     # all filtered observations remain accessible without horizontal scrolling.
     detail_slot = st.container(key="ux137f_quote_detail")
     with st.container(key="ux137f_quote_list"):
-        priced,unpriced=split_housing_observations(observations)
+        current,other=split_other_stay_windows(observations,window)
+        priced,unpriced=split_housing_observations(current)
         if priced:
             st.markdown(reference_cards(table,priced),unsafe_allow_html=True)
         if unpriced:
             with st.expander("Imóveis sem preço"):
                 st.markdown(reference_cards(table,unpriced),unsafe_allow_html=True)
+        if other:
+            with st.expander(f"Outras datas · {len(other)} totais publicados (não extrapolar)"):
+                st.markdown(reference_cards(table,other),unsafe_allow_html=True)
     with st.expander("Tabela completa, fontes e condições"):
         st.dataframe(table,hide_index=True,width="stretch",column_config={"Fonte":st.column_config.LinkColumn("Fonte")})
     options = {r["id"]: r for r in visible}
@@ -211,7 +286,7 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
         st.warning("Referência anterior não disponível na lista atual. Se for privada, carregue-a explicitamente.")
     chosen = detail_slot.selectbox("Consultar uma referência", [None, *options],
                           format_func=lambda x:"Selecione um imóvel" if x is None else
-                              reference_labels[x] + " · " + options[x]["name"] + " · " + next(r["Preço original"] for r in table if r["Referência"]==reference_labels[x]) + " · " + LABELS[options[x]["kind"]],
+                              reference_labels[x] + " · " + options[x]["name"] + " · " + next(r["Preço original"] for r in table if r["Referência"]==reference_labels[x]) + " · " + QUOTE_SOURCE_LABELS[options[x]["kind"]],
                           **widget_state("fin05d_selected"+suffix, None, lambda v:v is None or v in options))
     if chosen is None:
         return
@@ -220,13 +295,18 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
     selected=next(item for item in table if item["Referência"]==reference_labels[chosen])
     with detail_slot.container(border=True):
         st.markdown("**" + reference_labels[chosen] + " · " + row["name"] + "**")
-        st.caption(LABELS[row["kind"]] + " · consultado em " + str(row["checked_at"] or "data desconhecida"))
+        st.caption(QUOTE_SOURCE_LABELS[row["kind"]] + " · consultado em " + str(row["checked_at"] or "data desconhecida"))
         st.caption(f'Janela: {window["checkin"]} a {window["checkout"]} · {window["nights"]} noites.')
         st.text("Preço original: "+selected["Preço original"])
         st.caption(selected["Compatibilidade"]+" · "+selected["Escopo"])
         if not h:
-            st.caption("Preço mensal exibido; total integral da estadia não confirmado." if row["kind"]=="preliminary_monthly"
-                       else "Valor conhecido em reais: Não disponível.")
+            if row["kind"] == "preliminary_stay_total":
+                st.caption(f'Datas da observação: {row["checkin"]} a {row["checkout"]}. '
+                           "Encargos publicados já incluídos; preço final e condições de reserva a confirmar.")
+                st.caption("Total observado em reais: " + selected["Valor conhecido"])
+            else:
+                st.caption("Preço mensal exibido; total integral da estadia não confirmado." if row["kind"]=="preliminary_monthly"
+                           else "Valor conhecido em reais: Não disponível.")
         if h:
             st.metric("Despesa conhecida da estadia (hipótese)", money_brl(h["known_expense_brl"]))
             st.caption("Caução fora da despesa: " + (money_brl(h["deposit_brl"]) if h["deposit_brl"] is not None else "A pesquisar"))

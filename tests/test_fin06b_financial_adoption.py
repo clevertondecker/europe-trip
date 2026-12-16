@@ -295,10 +295,15 @@ data=load_data()
                     app.session_state[k] = deepcopy(v)
                 app.run()
                 self.assertFalse(app.exception, [e.message for e in app.exception])
-                label = "Aluguel adotado no orçamento atual" if name == "Cotações" else "Subtotal das despesas consideradas"
+                label = "Moradia · valor líquido" if name == "Cotações" else "Subtotal das despesas consideradas"
                 metric = next(m.value for m in app.metric if m.label == label)
-                self.assertEqual(metric, money_brl(self.ledger(expected, "rent") if name == "Cotações"
+                housing_net=sum(r["amount_brl"] for r in expected["rows"]
+                                if r["key"] in ("rent","housing_fees","utilities","covered_fees")
+                                and r["amount_brl"] is not None)
+                self.assertEqual(metric, money_brl(housing_net if name == "Cotações"
                                                   else expected["partial_total_brl"]))
+                if name == "Cotações":
+                    self.assertTrue(any("Valor escolhido para o orçamento" in c.value for c in app.caption))
                 observed[name] = metric
         print("FIN06B_UI_OBSERVED", observed)
 

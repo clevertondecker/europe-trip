@@ -228,7 +228,7 @@ class InternationalBasesTests(unittest.TestCase):
                     open_public(app,"Orçamento","Visão financeira")
                     clean(app)
                     self.assertTrue(any(official["country_budget_notice"] in w.value for w in app.warning))
-                    self.assertTrue(any("Total oficial estimado" in m.value and money_brl(official["total"]) in m.value for m in app.markdown))
+                    self.assertTrue(any("Referência histórica de orçamento" in m.value and money_brl(official["total"]) in m.value for m in app.markdown))
                     open_public(app,"Orçamento","Simulações")
                     clean(app)
                     self.assertEqual(app.selectbox(key="ux94_simulation_city").value,city)

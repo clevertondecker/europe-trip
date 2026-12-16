@@ -1,0 +1,113 @@
+name: UX150 — Financial parity and visual QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/ux150-phase-a-qa.yml'
+      - 'app.py'
+      - 'budget_sections_ui.py'
+      - 'quote_research_ui.py'
+      - 'financial_quotes_ui.py'
+      - 'housing_assisted_ui.py'
+      - 'tools/visual_qa/ux150_ledger_replay.py'
+      - 'tools/visual_qa/global_qa/**'
+      - 'tests/test_ux127_budget_parity_ui.py'
+      - 'tests/test_fin05d_quote_journey.py'
+      - 'tests/test_ux38_simple_quotes.py'
+      - 'tests/test_fin12a_quote_consumers.py'
+      - 'tests/test_housing_assisted.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ux150-phase-a-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  baseline-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, mobile, ultrawide, dark]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Capture existing financial scenarios without private data
+        env:
+          PROFILE: ${{ matrix.profile }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/ux150-baseline"
+          mkdir -p "$out"
+          ns="ux150-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          python_bin="$(command -v python)"
+          set +e
+          sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.capture --repo "$PWD" --output "$out" --profile "$PROFILE" --area Orçamento --scenario finance --scenario quotes --scenario quotes-private --scenario quotes-linked --scenario simulations --scenario simulations-alternative --scenario simulations-history --scenario quotes-access --scenario quotes-sources
+          capture_status=$?
+          "$python_bin" -m tools.visual_qa.global_qa.report "$out" --expected-sha "$EXPECTED_SHA" --expected-profile "$PROFILE" --expected-area Orçamento
+          report_status=$?
+          set -e
+          printf 'Capture: %s\nReport: %s\n' "$capture_status" "$report_status" >> "$GITHUB_STEP_SUMMARY"
+          test "$capture_status" = 0 && test "$report_status" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux150-candidate-${{ matrix.profile }}
+          path: ${{ runner.temp }}/ux150-baseline/
+          if-no-files-found: error
+  ledger-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Compare canonical reports on identical public fixtures
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || '1a67840826fc122a5678e36849bee135f3861101' }}
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/ux150-base"
+          out="$RUNNER_TEMP/ux150-ledger"
+          mkdir -p "$out"
+          base="$(git merge-base HEAD "$BASE_SHA")"
+          git worktree add --detach "$baseline" "$base"
+          printf 'base=%s\nhead=%s\n' "$base" "$(git rev-parse HEAD)" > "$out/provenance.txt"
+          ns="ux150-ledger-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          py="$(command -v python)"
+          for phase in before after; do
+            repo="$PWD"
+            if [[ "$phase" == before ]]; then repo="$baseline"; fi
+            sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 "$py" tools/visual_qa/ux150_ledger_replay.py --repo "$repo" --output "$out/$phase.json"
+          done
+          diff -u "$out/before.json" "$out/after.json" | tee "$out/diff.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux150-ledger-parity
+          path: ${{ runner.temp }}/ux150-ledger/
+          if-no-files-found: error
