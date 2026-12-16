@@ -30,29 +30,50 @@ def main():
         expect(page.locator(".st-key-ux64_sidebar_nav_0").get_by_role("button")).to_have_count(1,timeout=120000)
         settled(page)
         open_scenario(page,scenario)
-        # The sidebar remains the sole save owner. Native click may require
-        # opening it on mobile; use the real sidebar toggle rather than JS.
-        save=page.locator(".st-key-ux75_private_save_now").get_by_role("button")
-        if not save.is_visible():
-            page.get_by_test_id("stSidebarCollapsedControl").click()
-        expect(save).to_be_visible()
-        save.click()
-        settled(page)
         close_mobile_sidebar(page)
         main=page.get_by_test_id("stMain")
-        expect(main.get_by_text("Salvo em espaço privado",exact=False).first).to_be_visible()
         agenda=main.locator('[class*="st-key-flow_review_agenda_"]')
         expect(agenda).to_have_count(2)
         initial=main.locator(".ux147-agenda-name").count()
         more=main.get_by_role("button",name=__import__("re").compile(r"^Mostrar mais \d+ destinos$"))
-        while more.count():
+        for _ in range(5):
+            if not more.count():
+                break
             more.first.click()
             settled(page)
+        expect(more).to_have_count(0)
+        expect(main.locator(".ux147-agenda-name")).to_have_count(18)
+        # Save only after expansion, and verify the actual displayed status.
+        # Playwright's is_visible also returns true for an offscreen sidebar.
+        if width<600:
+            intersects="""() => {
+                const side=document.querySelector('[data-testid="stSidebar"]');
+                if(!side) return false;
+                const r=side.getBoundingClientRect();
+                return r.width>2 && r.right>2 && r.left<innerWidth-2;
+            }"""
+            if not page.evaluate(intersects):
+                opener=page.locator('[data-testid="stSidebarCollapsedControl"],[data-testid="stExpandSidebarButton"],[data-testid="collapsedControl"]').filter(visible=True)
+                expect(opener.first).to_be_visible()
+                opener.first.click()
+                page.wait_for_function(intersects)
+        save=page.locator(".st-key-ux75_private_save_now").get_by_role("button")
+        expect(save).to_be_visible()
+        save.click()
+        settled(page)
+        confirmed=page.get_by_test_id("stSidebar").get_by_text("Tudo salvo · confirmado pelo servidor",exact=True)
+        expect(confirmed).to_be_visible(timeout=30000)
+        expect(save).to_have_count(0)
+        close_mobile_sidebar(page)
+        header=main.locator(".journey-header")
+        expect(header).to_contain_text("Salvo em espaço privado")
+        expect(header).to_contain_text("Tudo salvo · confirmado pelo servidor")
+        expect(header).not_to_contain_text("Nuvem privada indisponível")
         expect(main.locator(".ux147-agenda-name")).to_have_count(18)
         main.evaluate("el=>el.scrollTop=0")
         page.screenshot(path=out/"top.png",animations="disabled")
         proof={"sha":args.sha,"profile":args.profile,"initial_count":initial,
-               "saved":True,"complete":measure(page),
+               "saved":True,"saved_header":header.inner_text(),"complete":measure(page),
                "surface":main.evaluate("""el=>{
                 const s=el.querySelector('.st-key-ux147_destinations_surface');
                 const a=el.querySelector('[class*="st-key-flow_review_agenda_"]');

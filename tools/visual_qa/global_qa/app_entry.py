@@ -95,8 +95,10 @@ elif os.environ["QA02_FIXTURE"]=="ux154-workspace":
         state["_ux154_mock_saved_bytes"]=len(raw)
         return (generation or 0)+1
     store=SimpleNamespace(load=lambda:None,save=save)
-    with patch.object(continuity_ui,"_private_store",return_value=store):
-        runpy.run_path(str(repo/"app.py"),run_name="__main__")
+    # Keep the adapter installed across Streamlit reruns, including widget
+    # callbacks. This process serves only this fixture under network isolation.
+    continuity_ui._private_store=lambda:store
+    runpy.run_path(str(repo/"app.py"),run_name="__main__")
 elif journey:
     from tools.visual_qa.global_qa.journey_observer import observe_script
     observe_script(lambda:runpy.run_path(str(repo / "app.py"),run_name="__main__"),
