@@ -111,21 +111,21 @@ def relevant_rules(sample,left,right,feed):
             if r.get("from_stop_id") in origins and r.get("to_stop_id") in targets]
 
 
-def build_entry(row,reports,indexes):
+def build_entry(row,reports,indexes, *, feeds=FEEDS, stations=STATIONS, targets=TARGETS):
     day=row["service_date"]
     legs=[]
     for l in row["legs"]:
         legs.append({**{k:v for k,v in l.items() if k!="sources"},
-            "observations":{f:capture(reports[f],indexes[f,day],l,f) for f in FEEDS}})
+            "observations":{f:capture(reports[f],indexes[f,day],l,f) for f in feeds}})
     connections=[]
     for a,b,c in zip(legs,legs[1:],row["connections"]):
-        connections.append({**c,"raw_rules":{f:relevant_rules(indexes[f,day][0],a,b,f) for f in FEEDS}})
+        connections.append({**c,"raw_rules":{f:relevant_rules(indexes[f,day][0],a,b,f) for f in feeds}})
     out={**row,"legs":legs,"connections":connections}
-    validate_entry(out)
+    validate_entry(out, feeds=feeds, stations=stations, targets=targets)
     return out
 
 
-def validate_observation(o,leg,feed,day):
+def validate_observation(o,leg,feed,day, *, feeds=FEEDS, stations=STATIONS):
     t,r=o["trip"],o["route"]
     a,b=o["stop_times"]; sa,sb=o["stops"]
     l=o["segment"]
@@ -137,7 +137,7 @@ def validate_observation(o,leg,feed,day):
             and type(o["segment_index"]) is int and o["segment_index"]>=0
             and o["retrieved_at"][:10]=="2026-12-16")
     for key,ident,s,st in (("origin",leg["origin_id"],sa,a),("destination",leg["destination_id"],sb,b)):
-        require(station_ok(feed,ident,s,STATIONS[ident][0])
+        require(station_ok(feed,ident,s,stations[ident][0],stations=stations)
                 and s["stop_id"]==st["stop_id"]==l[key+"_stop_id"]
                 and s["stop_name"]==l[key+"_stop"]
                 and int(st["stop_sequence"])==l[key+"_stop_sequence"])
@@ -149,7 +149,7 @@ def validate_observation(o,leg,feed,day):
             and all(x["date"]==day.replace("-","") for x in exceptions))
     c=cal[0] if cal else None
     weekdays="".join(c[k] for k in ("monday","tuesday","wednesday","thursday","friday","saturday","sunday")) if c else None
-    src,sha,run,artifact=FEEDS[feed]
+    src,sha,run,artifact=feeds[feed]
     cap=dict(feed=feed,service=leg["service"],trip_id=t["trip_id"],route_id=r["route_id"],
         agency_id=r["agency_id"],route_type=r["route_type"],calendar=[sid,c["start_date"] if c else None,
         c["end_date"] if c else None,weekdays,[[e["date"],e["exception_type"]] for e in exceptions]],
@@ -157,16 +157,16 @@ def validate_observation(o,leg,feed,day):
         destination=[sb["stop_id"],int(b["stop_sequence"]),clock(arr),b["pickup_type"],b["drop_off_type"]],
         frequency_templates=[],source_url=src,feed_sha256=sha,run_id=run,artifact_id=artifact,
         access_method="reviewed_gtfs_rows",service_date=day)
-    validate_capture(cap,date.fromisoformat(day),feeds=FEEDS,stops={
+    validate_capture(cap,date.fromisoformat(day),feeds=feeds,stops={
         (feed,sa["stop_id"]):(sa["stop_name"],sa["parent_station"],leg["origin_id"]),
         (feed,sb["stop_id"]):(sb["stop_name"],sb["parent_station"],leg["destination_id"])})
     return cap
 
 
-def validate_entry(row):
+def validate_entry(row, *, feeds=FEEDS, stations=STATIONS, targets=TARGETS):
     b,d,role=direction_key(row); day=row["service_date"]
     legs=row["legs"]
-    require(b in BASES and d in TARGETS and role in WINDOWS and day in DATE_SET
+    require(b in BASES and d in targets and role in WINDOWS and day in DATE_SET
             and 1<=len(legs)<=3 and len(row["connections"])==len(legs)-1
             and len({l["service"] for l in legs})==len(legs))
     target="paris_est" if d=="paris" else d
@@ -177,8 +177,8 @@ def validate_entry(row):
             and end-start==row["duration_seconds"] and row["duration_seconds"]<=21600)
     visited=()
     for l in legs:
-        require(set(l["observations"])==set(FEEDS))
-        caps={f:validate_observation(l["observations"][f],l,f,day) for f in FEEDS}
+        require(set(l["observations"])==set(feeds))
+        caps={f:validate_observation(l["observations"][f],l,f,day,feeds=feeds,stations=stations) for f in feeds}
         s,f=l["observations"]["sncf"],l["observations"]["fluo_integrated"]
         sa,sd=map(seconds,(s["stop_times"][1]["arrival_time"],s["stop_times"][1]["departure_time"]))
         fa,fd=map(seconds,(f["stop_times"][1]["arrival_time"],f["stop_times"][1]["departure_time"]))
@@ -195,7 +195,7 @@ def validate_entry(row):
         require(l["destination_id"]==r["origin_id"]==c["hub"] and 1200<=wait<=7200
                 and wait==c["wait_seconds"] and c["operation_verified"] is False)
         floors=[]
-        for f in FEEDS:
+        for f in feeds:
             a,b=l["observations"][f],r["observations"][f]
             sa,sb=a["stops"][1],b["stops"][0]
             require(a["trip"]["trip_id"]!=b["trip"]["trip_id"] and sa["parent_station"]==sb["parent_station"])
