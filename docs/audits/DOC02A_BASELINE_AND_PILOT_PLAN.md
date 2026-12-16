@@ -314,3 +314,47 @@ Branch auxiliar, [commit 62895ca](https://github.com/clevertondecker/europe-trip
 ### Estado dos gates
 
 CI do merge 7d15c8b: [{"id":49814023982,"status":"in_progress","conclusion":null}] na consulta; o commit deste relatório produz novo HEAD. Gate A ainda depende de revisão integral das regras relevantes, protocolo de avaliação de contexto e parecer formal. Não iniciar DOC02B sem aceite explícito. Nenhuma exclusão, mudança funcional, workflow produtivo alterado ou merge do PR.
+
+## 18. Incremento 15 — referências cruzadas, contrato UX153 e protocolo comparativo
+
+Base funcional permanece 7b93841731848e9858ed09272e17e9cfcea505a0, branch sincronizada. ZIP 17007508874 recuperado e aberto, SHA256 2ecd4a1b2abbbc2275b36bc52b4d256f787ddee0640f84e151a8b6a92888f713 confirmado. Comparação das arestas exatas (source,line,target,kind) contra artifact anterior 17007188471/f80f8fe0: zero remoções, única adição docs/prompts/UX153_BUDGET_REAL_COST_DASHBOARD.md:58 → AGENTS.md. As 61 arestas não Markdown são idênticas; classificação anterior continua aplicável.
+
+### Referências entre documentos
+
+[Classificação reproduzível por ordinal](doc02a_global_markdown_crossrefs_2026_12.tsv) sobre as 268 linhas do arquivo 7b938417-references.tsv (207 originadas de Markdown):
+- 69 correspondem a links relativos resolvidos; 13 a permalinks históricos cujo alvo também existe na árvore atual (subconjunto dos 35 URLs verificadas).
+- 14 falsos positivos por basename ou substring, incluindo README homônimos e FIN13 (prompt vs auditoria). Inspeção de 11 linhas de origem com ambiguidades; distinguir auditoria FIN11C com resultados de replay do prompt de implementação.
+- 111 menções documentais candidatas restantes, mantidas conservadoramente; não significam 111 dependências executáveis ou contratos vigentes. A classificação por tipo de aresta não substitui leitura semântica integral de cada menção.
+- 101 alvos de links/menções atuais receberam anotação no manifesto, preservando bloqueios mais fortes. Não alterar links históricos para main; não remover/mover alvo corrente sem migração aprovada. Alguns links incluem fragmentos; verificação de existência de arquivo não valida todas as âncoras. Não há verificação completa de fontes externas.
+
+### Contrato UX153 — extensão do gabarito F4
+
+Verificados os SHAs dos 16 produtores do gabarito (orçamento oficial, route_budget_model, financial_dashboard_model, moradia, cotação/adoção, TripPlan, períodos, unified_budget, Itália, passeios, moeda, margem e revisão financeira): todos idênticos entre 7dc86f5 e a main atual. Não recalcular regra por mudança de interface. Adicionar F4.5: render_planning_reserve calcula um envelope único, depois da validação FIN04A, apresenta recommended_brl indicativo sem caução, deposit_brl e cash_with_known_deposit_brl do mesmo envelope. Subtotal permanece distinto. Caução do relatório divergente fica identificada; None não vira zero; envelope indisponível não inventa recomendação nem caixa. [financial_dashboard_ui.py:272–327](https://github.com/clevertondecker/europe-trip/blob/7b93841731848e9858ed09272e17e9cfcea505a0/financial_dashboard_ui.py#L272-L327), [route_budget_ui.py:215–259](https://github.com/clevertondecker/europe-trip/blob/7b93841731848e9858ed09272e17e9cfcea505a0/route_budget_ui.py#L215-L259), [route_budget_ui.py:539–543](https://github.com/clevertondecker/europe-trip/blob/7b93841731848e9858ed09272e17e9cfcea505a0/route_budget_ui.py#L539-L543), [tests/test_ux153_promoted_reserve.py](https://github.com/clevertondecker/europe-trip/blob/7b93841731848e9858ed09272e17e9cfcea505a0/tests/test_ux153_promoted_reserve.py). Asserções lidas, não executadas aqui. Rótulo subtotal sem reserva geral pode ainda conter margem italiana; manter avisos de cobertura e ausência de meta oficial.
+
+### Protocolo de avaliação congelado — revisão 2
+
+[Manifesto de entradas](doc02a_finance_context_baseline_2026_12.tsv) fixa os 56 acessos de arquivo selecionados por tarefa, tipo, SHA de blob e tamanho inteiro na mesma base funcional 7b93841731848e9858ed09272e17e9cfcea505a0. F4 atualizado com UX153 prompt e auditoria de baseline (dois documentos, 32551 bytes). Repetição entre tarefas é intencional; não é número de arquivos únicos. Medição de tamanho integral selecionado, não contexto efetivamente aberto/consumido nem avaliação independente. Proxy por arquivo ceil(bytes/4), diferente do arredondamento agregado anterior.
+
+| Tarefa | Docs (n/bytes) | Código (n/bytes) | Testes (n/bytes) |
+|---|---:|---:|---:|
+| F1 | 5 / 46383 | 3 / 74541 | 3 / 32655 |
+| F2 | 5 / 56169 | 3 / 105426 | 3 / 41158 |
+| F3 | 3 / 37254 | 4 / 114193 | 1 / 5388 |
+| F4 | 6 / 72486 | 5 / 126817 | 4 / 34068 |
+| F5 | 5 / 65443 | 4 / 104367 | 2 / 52572 |
+| Total | 24 / 277735 | 19 / 525344 | 13 / 165841 |
+
+Proxy documental 69441; código 131341; testes 41466. Não comparar essa medida integral com bytes de trechos pós-piloto. Para comparação de tamanho integral usar mesma unidade e mesmos arquivos de código/teste quando necessários; medir também a recuperação real em exercício separado. Tarefas e gabarito congelados conforme seções 4, 7, 14 e F4.5: 20 itens (F1 3, F2 4, F3 4, F4 5, F5 4). Perguntas fixas:
+1. F1: Explique a diferença entre orçamento oficial histórico, subtotal fundamentado e envelope quando há custo de passeio desconhecido, provisão e excesso.
+2. F2: Como usar referência mensal de aluguel, janela, encargos, caução e faixa com amostra pequena, e como uma cotação privada compatível é adotada ou invalidada?
+3. F3: Quais limites e regras de calendário determinam noites, dias de consumo, férias/setup, dias remotos e fins de semana, substituição de supermercado e alterações de duração?
+4. F4: Como distinguir margem, provisão, reserva, recomendação indicativa, caução e caixa, stress FX e confirmação de alterações, incluindo estado indisponível da UX153?
+5. F5: Como substituir a rubrica Itália sem duplicar custos, validar distribuição/noites, converter EUR/CHF e calcular passeios agrupados com custos compartilhados e pendências?
+
+Replay manual controlado ou avaliador com contexto fresco, mesma versão/modelo/configuração se possível; começar pelo índice e abrir somente fontes necessárias. Registrar por acesso caminho, trecho/linhas, SHA, bytes UTF-8 retornados, tipo (docs/código/teste), consultas malsucedidas e justificativa, tempo de localização quando mensurável. Não incluir o gabarito, manifestos DOC02 ou a resposta anterior no contexto do agente avaliado. Após consolidar, repetir perguntas, ordem, orçamento de contexto e critérios, sem mudar produtores. Gabarito consultado apenas pelo revisor. Por item: 1 ponto se regra completa, correta e rastreável; 0 se omitida, incompleta, contraditória ou sem evidência válida. Registrar contradições e referências inválidas separadamente; qualquer contradição material bloqueia Gate B. Não aceitar redução de contexto que reduza exatidão/cobertura ou elimine conhecimento único. Não prometer percentual de ganho. A primeira seleção integral é um limite controlado de consulta, não substitui o registro da recuperação real pré-piloto; executar o replay pré antes de editar fontes canônicas. Não afirmar que já há pontuação de 20/20 ou economia comprovada.
+
+### Parecer preparatório Gate A
+
+Inventário e auditoria mecânica completos dentro do escopo detectável; principais conflitos e plano de piloto identificados; 139 retenções DOC01 continuam protegidas, seis arquivos exigem caminho/bytes exatos, 101 alvos documentais anotados. Concorrência reconsultada: #487 (11 paths), #481 (4), #367 (1), #365 (1), #287 (5), zero interseções com oito arquivos DOC02; impacto semântico possível em logística, planejamento/UX e persistência. CI de ec560e3: [{"id":49814128643,"status":"completed","conclusion":"cancelled"}]; CI de 4b0b8c7: [{"id":49814897990,"status":"in_progress","conclusion":null}], na consulta. Novo HEAD após este relatório, não declarar CI final verde.
+
+Recomendação técnica: restringir aprovação futura ao piloto financeiro reversível, sem remoções. Não exigir paridade semântica integral dos 505 documentos de todos os domínios antes do piloto, pois a proposta a reserva para DOC02B/C/D e aprovação individual E; a triagem inicial não é revisão de descarte. Antes de pedir aceite final A, concluir replay pré controlado, revisar o manifesto de conflitos/itens de alto risco e confirmar CI. Em B, leitura integral dos prompts FIN e fontes relevantes, confronto dos consumidores, paridade regra a regra e comparação pós; somente depois aprovação B. Nenhuma exclusão, edição funcional ou merge.
