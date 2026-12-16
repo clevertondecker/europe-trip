@@ -131,3 +131,26 @@ DATA64 assinatura ordenada de estado/minutos por par, exclui local de elegíveis
 | tests/test_fin06c1_cost_of_living.py | 836c4978a0ffc7103818377a807edef044e80914 | 9–86: exemplos de varejo e data, cesta não comprovada, passes hipotéticos, refeições com dias/escopo |
 
 Gabarito Q1–Q5 refinado e congelado nos 20 critérios do prompt, com distinções acima. Próximo passo medir PRE por tarefa antes de escrever candidato (AGENTS/índice/fontes históricas substituíveis; política/catálogo e contratos FIN/LOG/PLANNING/ARCH fixos quando pertinentes; código e testes idênticos no POST). Os intervalos de investigação acima não são automaticamente o proxy de leitura; medir seleção explícita, repetida por tarefa, UTF-8 sem LF adicional. Avaliação dirigida, não independente. Nenhuma coleta, replay de arquivo privado, teste ou validação nova de mercado nesta rodada.
+
+## PRE Q1 — planejamento e fontes
+
+D = documentação substituível; F = documentação obrigatória/fixa (catálogo, política e contratos de domínio); C = código; T = testes. Seções inclusivas 1-based, UTF-8, sem LF adicional no recorte; integral conserva conteúdo retornado. Cada acesso repetido conta por tarefa. O conjunto é proxy dirigido de recuperação, não benchmark de tokens/latência.
+
+| Tipo | Fonte | Blob | Intervalo | Bytes |
+|---|---|---|---|---:|
+| D | AGENTS.md | 0a98260b69e3c14e63319d0ac37299d4d96b3e5c | integral | 4195 |
+| D | docs/INDEX_VIGENTE_HISTORICO.md | 99f9d2194cf97fd26f7bfa3ce177cad3baf246ce | 41–59 | 3390 |
+| D | docs/prompts/DATA50A_UNBIASED_BASE_SCREENING.md | bd819a291840cbd69b67d36d55e24b0305512b13 | integral | 2985 |
+| D | docs/prompts/DATA41B_TRANSITOUS_BATCH.md | af9ddf38f6cefec8bb6fbff00400f25a014c1fc3 | integral | 2928 |
+| D | docs/prompts/BASE04A_CANDIDATE_LOGISTICS.md | 159a983968b722f9b98ffb782cfabb305b73beff | integral | 6772 |
+| D | docs/prompts/DATA47D_DECISION_SUFFICIENCY.md | 8f3f446b082c1bd01c161f9a9b34384a4916ffd1 | 53–67 | 2315 |
+| F | docs/CITY_RESEARCH_SOURCE_REGISTRY.md | 867527a3dc4ccff32224d6293567b9a583a1c178 | 1–84 | 10504 |
+| F | docs/POLITICA_CONECTIVIDADE_HABITUAL.md | 9d4eaf741b03c2b8d03f4cdf79e365d90a5ec389 | integral | 3289 |
+| F | docs/LOGISTICS_CONTRACT.md | 7af5a839b6bd78973522d8cb3406057c75aa8ff8 | 28–39 | 4164 |
+| C | tools/transitous_quality.py | f2d0faefbebd435756f72edb632efc8a0c2a45d7 | 25–85 | 3212 |
+| C | data24_coverage_model.py | 9563a17d1d6021ffc7acd01621663f7bd0a5ffda | 31–69 | 2213 |
+| C | data47d_decision_sufficiency_model.py | 3ba37cb298773285ba0a517e6e88270ea54052b1 | 43–109 | 3681 |
+| T | tests/test_data24_coverage.py | be721a4e23a2482f6c38990220b03fe6cdafe531 | 38–75 | 2211 |
+| T | tests/test_data47d_decision_sufficiency.py | df44d19969fde6c41697223b3c1c7e1c6e653a28 | 47–75 | 1775 |
+
+Total Q1: D+F=40542; F=17957; C=9106; T=3986; total=53634; 14 seleções.
