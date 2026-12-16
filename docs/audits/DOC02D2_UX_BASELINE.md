@@ -236,3 +236,16 @@ Total U4: D+F=49259; C=35378; T=10180; F=12728; total=94817; 18 seleções.
 | T | tests/test_qa02a_global.py | b543d9f537fb4957357f6130fb70190e20e82237 | 10–64 | 3378 |
 
 Total U5: D+F=34240; C=34545; T=3378; F=2408; total=72163; 16 seleções.
+
+### PRE consolidada — Gate A
+
+| Tarefa | Docs | Código | Testes | Docs fixos | Seleções | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| U1 | 25334 | 23321 | 6708 | 4246 | 15 | 55363 |
+| U2 | 28201 | 24426 | 7363 | 3173 | 15 | 59990 |
+| U3 | 59246 | 37801 | 17923 | 17897 | 18 | 114970 |
+| U4 | 49259 | 35378 | 10180 | 12728 | 18 | 94817 |
+| U5 | 34240 | 34545 | 3378 | 2408 | 16 | 72163 |
+| Total | 196280 | 155471 | 45552 | 40452 | 82 | 397303 |
+
+Gate A concluído no escopo dirigido: 20 critérios localizados, 82 seleções, fontes e intervalos acima. F está incluído em Docs. Manter F, código e testes no POST; medir AGENTS versionado + mapa do candidato + seção pertinente em substituição a D, sem apagar históricos. Não se trata de benchmark independente nem de medição de tokens. Leituras suplementares de investigação não integram este proxy. Candidato ainda não escrito nesta baseline.
