@@ -1,0 +1,110 @@
+name: DOC02A isolated read-only dependency audit
+on:
+  push:
+    branches: [doc02a-audit-runner-20261216]
+    paths: ['.github/workflows/doc02a-isolated-audit.yml']
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan two immutable tracked trees (no project imports or execution)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import collections, csv, hashlib, json, pathlib, posixpath, re, subprocess
+          from urllib.parse import unquote, urlsplit
+          out = pathlib.Path("doc02a-audit-output")
+          out.mkdir()
+          refs = ["7dc86f52c1e95e75d19a85e1a585d49c6c5081e2", "f80f8fe0a9416276094ed84ce5eb1b83bc3ea9cc"]
+          text_ext = {".md",".py",".yml",".yaml",".json",".tsv",".csv",".toml",".txt",".ini",".cfg",".css",".html",".sh",".js",".sql",".rst"}
+          dynamic = re.compile(r"\b(?:glob|rglob|walk|iterdir|listdir|scandir|read_text|read_bytes|write_text|write_bytes|open|Path|joinpath|load|loads)\s*\(|\bgit\s+(?:grep|show|ls-files)\b")
+          doc_hint = re.compile(r"(?:markdown|\.md\b|docs\b|audits\b|prompts\b|archive\b|document(?:_path|_blob_sha|_name)?\b|source_path\b|evidence_line\b)",re.I)
+          link = re.compile(r"\]\(\s*<?([^)\s>]+)|^\s*\[[^\]]+\]:\s*<?([^>\s]+)",re.M)
+          basename = re.compile(r"(?<![\w.-])[\w.-]+\.md\b",re.I)
+          for ref in refs:
+              raw = subprocess.check_output(["git","ls-tree","-rz","-l",ref])
+              entries = {}
+              for record in raw.split(b"\0"):
+                  if not record: continue
+                  meta, name = record.split(b"\t",1)
+                  mode, kind, sha, size = meta.decode().split()
+                  if kind == "blob":
+                      entries[name.decode("utf-8")] = (mode,sha,int(size))
+              md = {p for p in entries if p.lower().endswith(".md")}
+              names = collections.defaultdict(list)
+              for p in sorted(md): names[posixpath.basename(p).casefold()].append(p)
+              edges, patterns, links, coverage = [], [], [], []
+              target_counts = collections.Counter()
+              proc = subprocess.Popen(["git","cat-file","--batch"],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+              for p,(mode,sha,size) in sorted(entries.items()):
+                  if pathlib.PurePosixPath(p).suffix.lower() not in text_ext and posixpath.basename(p) not in {"Dockerfile","Makefile",".gitignore"}:
+                      coverage.append((p,sha,size,"excluded_nontext_extension"))
+                      continue
+                  proc.stdin.write((sha+"\n").encode()); proc.stdin.flush()
+                  actual,kind,n = proc.stdout.readline().decode().split()
+                  data = proc.stdout.read(int(n))
+                  assert proc.stdout.read(1)==b"\n"
+                  assert actual==sha and kind=="blob" and len(data)==size and hashlib.sha1(b"blob "+str(size).encode()+b"\0"+data).hexdigest()==sha, p
+                  try: text=data.decode("utf-8")
+                  except UnicodeDecodeError:
+                      coverage.append((p,sha,size,"non_utf8")); continue
+                  coverage.append((p,sha,size,"scanned"))
+                  lines=text.splitlines()
+                  for i,line in enumerate(lines,1):
+                      for m in basename.finditer(line):
+                          candidates=names.get(m.group().casefold(),[])
+                          for target in candidates:
+                              if target==p: continue
+                              match = "literal_path" if target in line else ("unique_basename" if len(candidates)==1 else "ambiguous_basename")
+                              edges.append((p,i,target,match))
+                              if p not in md: target_counts[target]+=1
+                      if p not in md and dynamic.search(line):
+                          nearby="\n".join(lines[max(0,i-4):min(len(lines),i+3)])
+                          if doc_hint.search(nearby):
+                              patterns.append((p,i,"path_or_io_near_doc_hint"))
+                  if p in md:
+                      for m in link.finditer(text):
+                          dest=unquote(m.group(1) or m.group(2))
+                          parts=urlsplit(dest)
+                          lineno=text.count("\n",0,m.start())+1
+                          if parts.scheme or parts.netloc:
+                              if parts.netloc.lower() in {"github.com","www.github.com"} and "/clevertondecker/europe-trip/blob/" in parts.path:
+                                  links.append((p,lineno,"repository_url_requires_ref_review",""))
+                              continue
+                          if not parts.path or not parts.path.lower().endswith(".md"): continue
+                          resolved=posixpath.normpath(posixpath.join(posixpath.dirname(p),parts.path))
+                          links.append((p,lineno,"relative_existing" if resolved in md else "relative_unresolved",resolved))
+              proc.stdin.close()
+              assert proc.wait()==0
+              assert len(coverage)==len(entries)
+              key=ref[:8]
+              for name,header,rows in [
+                  ("coverage",["path","sha","bytes","status"],coverage),
+                  ("references",["source","line","target","kind"],sorted(set(edges))),
+                  ("dynamic",["source","line","kind"],patterns),
+                  ("links",["source","line","status","target"],links),
+              ]:
+                  with (out/f"{key}-{name}.tsv").open("w",encoding="utf-8",newline="") as f:
+                      writer=csv.writer(f,delimiter="\t",lineterminator="\n"); writer.writerow(header); writer.writerows(rows)
+              summary={"ref":ref,"tracked_blobs":len(entries),"markdown":len(md),"coverage":dict(collections.Counter(r[3] for r in coverage)),"scanned_bytes":sum(r[2] for r in coverage if r[3]=="scanned"),"reference_candidates":len(set(edges)),"non_markdown_reference_candidates":len(set(e for e in edges if e[0] not in md)),"dynamic_candidates":len(patterns),"links":dict(collections.Counter(x[2] for x in links)),"non_markdown_target_count":len(target_counts)}
+              (out/f"{key}-summary.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8")
+              print("DOC02_SUMMARY "+json.dumps(summary,sort_keys=True),flush=True)
+              for source,line,target,kind in sorted(set(edges)):
+                  if source not in md: print("DOC02_NON_MD "+json.dumps([key,source,line,target,kind]),flush=True)
+              for source,line,status,target in links:
+                  if status=="relative_unresolved": print("DOC02_UNRESOLVED "+json.dumps([key,source,line,target]),flush=True)
+          PY
+      - name: Preserve scan evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: doc02a-dependency-audit
+          path: doc02a-audit-output/
+          if-no-files-found: error
+          retention-days: 30
