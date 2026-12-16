@@ -1,0 +1,315 @@
+{
+  "schema_version": 1,
+  "scope": "base04e_transitous_paris_three_day_research_only",
+  "supersedes": "base04e_transitous_paris_pilot_2026_12.json",
+  "query_count": 30,
+  "itinerary_count": 150,
+  "timezone": "Europe/Paris",
+  "api": "https://api.transitous.org/api/v6/plan",
+  "query_windows_local": {
+    "outbound": "06:00",
+    "inbound": "15:00"
+  },
+  "paired_criteria": {
+    "max_each_elapsed_min": 180,
+    "min_stay_min": 240,
+    "min_connection_gap_min": 20,
+    "same_day": true,
+    "exclude_cancelled": true,
+    "exclude_modes": [
+      "ODM",
+      "FLEX",
+      "CAR"
+    ]
+  },
+  "admitted_count": 0,
+  "independent_corroboration": false,
+  "valid_for_2027": false,
+  "return_verified": false,
+  "raw_archive_in_repo": false,
+  "rows": [
+    {
+      "base_id": "benfeld",
+      "service_date": "2026-12-19",
+      "outbound": {
+        "filename": "benfeld_paris.json",
+        "sha256": "8df458e7d8e01556ab61912eaab3615154ebd5e1ad317c762e13d347450293bc",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 163
+      },
+      "inbound": {
+        "filename": "paris_benfeld.json",
+        "sha256": "12be74b93b8e16f7bfcd2ea6ea7739813b948c7c920dba75e10ea1b6524d1baa",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 164
+      },
+      "paired_sample": {
+        "stay_min": 674,
+        "outbound_index": 0,
+        "inbound_index": 4
+      }
+    },
+    {
+      "base_id": "brumath",
+      "service_date": "2026-12-19",
+      "outbound": {
+        "filename": "brumath_paris.json",
+        "sha256": "1616d428d48632065d18234069171454bf10a6c848bc09172bf86f67a68d2b86",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 168
+      },
+      "inbound": {
+        "filename": "paris_brumath.json",
+        "sha256": "83d3d527d7c447520e27a20ae496ebf728d65e8f47a1ef6fab63c0b6139e619f",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 149
+      },
+      "paired_sample": {
+        "stay_min": 286,
+        "outbound_index": 3,
+        "inbound_index": 1
+      }
+    },
+    {
+      "base_id": "barr",
+      "service_date": "2026-12-19",
+      "outbound": {
+        "filename": "barr_paris.json",
+        "sha256": "fed2d1d5b25cef4a8e6b3f0d6629d3113c5b76ae4ab02167e96644032aef5a13",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 175
+      },
+      "inbound": {
+        "filename": "paris_barr.json",
+        "sha256": "199abd48aa8333f9f6f5ff081a16e18b13a229af3b715d59fe642c8a19684f27",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 172
+      },
+      "paired_sample": {
+        "stay_min": 492,
+        "outbound_index": 0,
+        "inbound_index": 1
+      }
+    },
+    {
+      "base_id": "rouffach",
+      "service_date": "2026-12-19",
+      "outbound": {
+        "filename": "rouffach_paris.json",
+        "sha256": "65da8b2d0823bf0b5f9d8652dc3ac09f1eee1553b01bdf6f7ba5ef7789c7fa13",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 192
+      },
+      "inbound": {
+        "filename": "paris_rouffach.json",
+        "sha256": "a2991e5f136a0db8c3c64228e1ae33475eddcfc34cb8007fcc953cd5bc96013c",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 185
+      },
+      "paired_sample": null
+    },
+    {
+      "base_id": "chatenois",
+      "service_date": "2026-12-19",
+      "outbound": {
+        "filename": "chatenois_paris.json",
+        "sha256": "07cd046ebe68871a1c004dbe17b0efff7d7910cdc1e60863800acc541b984145",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 214
+      },
+      "inbound": {
+        "filename": "paris_chatenois.json",
+        "sha256": "3265aa39641bd4a6925e1bacc8bf0cd1720eb564e204a98193a527b04ced9420",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 197
+      },
+      "paired_sample": null
+    },
+    {
+      "base_id": "benfeld",
+      "service_date": "2026-12-20",
+      "outbound": {
+        "filename": "benfeld_paris(2).json",
+        "sha256": "daeb97b8645d01d179ffea6925da20aed7639ed6ca471c6011ed6191779daa26",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 166
+      },
+      "inbound": {
+        "filename": "paris_benfeld(2).json",
+        "sha256": "47e3fe475149a27ab12681a13d97c728b25efdd2d815bba1581819bff236b052",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 164
+      },
+      "paired_sample": {
+        "stay_min": 275,
+        "outbound_index": 2,
+        "inbound_index": 3
+      }
+    },
+    {
+      "base_id": "brumath",
+      "service_date": "2026-12-20",
+      "outbound": {
+        "filename": "brumath_paris(2).json",
+        "sha256": "57160e9047505bd42db268a9b87256021d2ee740bd75988e870610bdda0dc731",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 154
+      },
+      "inbound": {
+        "filename": "paris_brumath(2).json",
+        "sha256": "b358e9bd14ce4d2a307faf159a82afb918572ddcc2e73cf6703bc7a26c835e0b",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 158
+      },
+      "paired_sample": {
+        "stay_min": 362,
+        "outbound_index": 0,
+        "inbound_index": 2
+      }
+    },
+    {
+      "base_id": "barr",
+      "service_date": "2026-12-20",
+      "outbound": {
+        "filename": "barr_paris(2).json",
+        "sha256": "71576afeb7f7936d728f0e2d6b3c1feccf21613737ab89bf8923950e10e96ba0",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 199
+      },
+      "inbound": {
+        "filename": "paris_barr(2).json",
+        "sha256": "ca2aa8f497cda675975431ec97db2e2c5efca927682ef15e146fda0f5e1998e3",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 171
+      },
+      "paired_sample": null
+    },
+    {
+      "base_id": "rouffach",
+      "service_date": "2026-12-20",
+      "outbound": {
+        "filename": "rouffach_paris(2).json",
+        "sha256": "f2e67049ccd3e039fb4ccca237c333030a45f220bbdfd1bb9a390fd92641b064",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 243
+      },
+      "inbound": {
+        "filename": "paris_rouffach(2).json",
+        "sha256": "4d0101b9b6d9ca392d3bf03b35e174fb84375070c01b79077be1bad63d661f56",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 189
+      },
+      "paired_sample": null
+    },
+    {
+      "base_id": "chatenois",
+      "service_date": "2026-12-20",
+      "outbound": {
+        "filename": "chatenois_paris(2).json",
+        "sha256": "8efd987da676fec729823132d02bd052763e5dcc5b7cc1dfafc6598f65508d98",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 251
+      },
+      "inbound": {
+        "filename": "paris_chatenois(2).json",
+        "sha256": "dffc1dadb5a7646a05770555d09b689874bf5fe5d8609e6a759af488d0cfbad1",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 195
+      },
+      "paired_sample": null
+    },
+    {
+      "base_id": "benfeld",
+      "service_date": "2026-12-22",
+      "outbound": {
+        "filename": "benfeld_paris(1).json",
+        "sha256": "1dc9a55f221eb107f533acbefce444edb52984ac6b38cd7601ab5719ee430394",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 151
+      },
+      "inbound": {
+        "filename": "paris_benfeld(1).json",
+        "sha256": "b001de359e14f94645339a4cbde656a1cdbf688eb9b1bbe649c5217ed70a7e1c",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 164
+      },
+      "paired_sample": {
+        "stay_min": 521,
+        "outbound_index": 0,
+        "inbound_index": 4
+      }
+    },
+    {
+      "base_id": "brumath",
+      "service_date": "2026-12-22",
+      "outbound": {
+        "filename": "brumath_paris(1).json",
+        "sha256": "06da36c9a49adf7b83584f103901fd45355ce09b4ffb0d067167beeb5137b490",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 144
+      },
+      "inbound": {
+        "filename": "paris_brumath(1).json",
+        "sha256": "f1f7099f50e2f18fc36205683b5d85db962d60a67d43bc43c159b14319b66000",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 158
+      },
+      "paired_sample": {
+        "stay_min": 494,
+        "outbound_index": 0,
+        "inbound_index": 3
+      }
+    },
+    {
+      "base_id": "barr",
+      "service_date": "2026-12-22",
+      "outbound": {
+        "filename": "barr_paris(1).json",
+        "sha256": "b9abe9809a1f6518aff29fd48cdbbb39f152c7a5d93b6218158204b845093f36",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 178
+      },
+      "inbound": {
+        "filename": "paris_barr(1).json",
+        "sha256": "4b62ce1002a2387391ee442bf406ed1860c25b9e7214d79f5650ae4fd2887d6f",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 192
+      },
+      "paired_sample": null
+    },
+    {
+      "base_id": "rouffach",
+      "service_date": "2026-12-22",
+      "outbound": {
+        "filename": "rouffach_paris(1).json",
+        "sha256": "428878c6963d73b1cf77a586dc9de9e21eccc9c3f14842f00b6fcd6659640026",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 183
+      },
+      "inbound": {
+        "filename": "paris_rouffach(1).json",
+        "sha256": "0269020fc447f2bf2dff0ade35a0c3c4898e7ce06936e9d84315148f8fc30898",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 192
+      },
+      "paired_sample": null
+    },
+    {
+      "base_id": "chatenois",
+      "service_date": "2026-12-22",
+      "outbound": {
+        "filename": "chatenois_paris(1).json",
+        "sha256": "117d7eac0b584d7c16e7a1ad8d4dc8b3784d2bc3148232df5a49c456383ca23a",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 190
+      },
+      "inbound": {
+        "filename": "paris_chatenois(1).json",
+        "sha256": "d355505032e6d87928c1b1f7ad22906134674967b48e5509470db98253146ccd",
+        "returned_itineraries": 5,
+        "best_elapsed_min": 195
+      },
+      "paired_sample": null
+    }
+  ]
+}
