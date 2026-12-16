@@ -1,0 +1,59 @@
+name: UX150 — Phase A baseline QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/ux150-phase-a-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ux150-phase-a-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  baseline-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, mobile, ultrawide]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Capture existing financial scenarios without private data
+        env:
+          PROFILE: ${{ matrix.profile }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/ux150-baseline"
+          mkdir -p "$out"
+          ns="ux150-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          python_bin="$(command -v python)"
+          set +e
+          sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.capture --repo "$PWD" --output "$out" --profile "$PROFILE" --area Orçamento --scenario finance --scenario quotes --scenario quotes-private --scenario quotes-linked --scenario simulations --scenario simulations-alternative
+          capture_status=$?
+          "$python_bin" -m tools.visual_qa.global_qa.report "$out" --expected-sha "$EXPECTED_SHA" --expected-profile "$PROFILE" --expected-area Orçamento
+          report_status=$?
+          set -e
+          printf 'Capture: %s\nReport: %s\n' "$capture_status" "$report_status" >> "$GITHUB_STEP_SUMMARY"
+          test "$capture_status" = 0 && test "$report_status" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux150-baseline-${{ matrix.profile }}
+          path: ${{ runner.temp }}/ux150-baseline/
+          if-no-files-found: error
