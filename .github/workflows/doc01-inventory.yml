@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          ref: '1a67840826fc122a5678e36849bee135f3861101'
+          ref: '74e3a5d8f849078345512b683d8f7e505d0dbd9f'
           persist-credentials: false
       - name: Inventory tracked documents and literal references
         run: |
@@ -65,8 +65,11 @@ jobs:
           print('DOC01_COUNTS',len(paths),len(docs),sum(r[1] for r in rows),sum(r[2] for r in rows))
           print('DOC01_REFERENCED',sum(bool(r[5]) for r in rows),'NON_DOC_REFERENCES',sum(bool(r[6]) for r in rows))
           for r in rows:
-              if r[0].startswith('PROMPT_') or r[0] == 'AGENTS_COORDINATION.md':
-                  print('DOC01_ROOT',r[0],r[1],r[4],'references=',r[5])
+              if r[0].startswith(('PROMPT_', 'docs/prompts/')) or r[0] == 'AGENTS_COORDINATION.md':
+                  print('DOC01_PROMPT',r[0],r[1],r[4],'references=',r[5])
+          for r in rows:
+              if r[6]:
+                  print('DOC01_RUNTIME_REVIEW',r[0],'references=',r[6])
           print('Literal filename references are preliminary; resolve path ambiguity, dynamic references, external links, origins, open PRs and document semantics before deletion.')
           PY
       - uses: actions/upload-artifact@v4
