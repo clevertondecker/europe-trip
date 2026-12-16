@@ -142,3 +142,27 @@ Docs 14875; código 13576; testes 6108; total 34559 bytes; 12 seleções.
 | code | planning_session.py | 118–142 | 29cf718e5c3633dc041fb75dbcd7efb903dc7027 | 1088 |
 | test | tests/test_arch11_plan_read_models.py | 15–88 | 29990d89dfaaff45b8bb582cef66260803124885 | 3695 |
 | test | tests/test_planning_store.py | 10–55 | 63227fd4f879d832c80f4d3219567f34ff06a401 | 2413 |
+
+### PRE A2 — continuidade e restauração
+
+Docs 21199; código 27231; testes 14808; total 63238 bytes; 17 seleções.
+
+| Tipo | Caminho | Intervalo | Blob SHA | Bytes |
+|---|---|---|---|---:|
+| doc | AGENTS.md | integral | 13b9e31cc72ce388439a74eef82803de23e2c84f | 3412 |
+| doc | docs/INDEX_VIGENTE_HISTORICO.md | 39–63 | 49e6fbeb5ee0206100aed8b971aa063f1f7355b5 | 4235 |
+| doc | docs/UX75_PRIVATE_CLOUD_FIRST_SAVE.md | integral | bb2b070b9c59ee3a86876affc0d8bec9042d2d6d | 3769 |
+| doc | docs/ux122_continuity.md | integral | c45945b00ee41aefda54e0ca65160f5b4e52c7cc | 2121 |
+| doc | docs/UX36_AUTOSAVE_HARDENING.md | integral | ddeb78750d7873cdb9645f70f63cbdb455642761 | 900 |
+| doc | docs/UX_3_6_PRIVATE_CONTINUITY_PROMPT.md | 3–16 | 713326d58de0fb87ca6095cd771a4eec8a987b92 | 1685 |
+| doc | docs/PLANNING_CONTRACT.md | 55–65 | b900b39dddef45e7239fa89744bc8a8e37bfc597 | 3621 |
+| doc | docs/FINANCIAL_CONTRACT.md | 69–71 | 25afbb892ddf9cf3f0fe91131ca5e92626c46a79 | 1456 |
+| code | continuity_archive_model.py | 26–44 | c9a02fbd414f2bc118931a933ad088920f121a12 | 716 |
+| code | continuity_archive_model.py | 87–204 | c9a02fbd414f2bc118931a933ad088920f121a12 | 5932 |
+| code | continuity_archive_model.py | 224–297 | c9a02fbd414f2bc118931a933ad088920f121a12 | 4306 |
+| code | continuity_ui.py | 46–115 | 2226d0bdb3af4aab7417868cd5e7ca06c0b156f2 | 4004 |
+| code | continuity_ui.py | 121–320 | 2226d0bdb3af4aab7417868cd5e7ca06c0b156f2 | 10185 |
+| code | planning_status.py | 1–29 | d32336d5fbd8211b5880de06df00f089a25a2927 | 2088 |
+| test | tests/test_ux122_continuity.py | 31–124 | 68be6aeb06e2c401870e7e87d2bcbc1c18cea1d2 | 6468 |
+| test | tests/test_fin06b1_financial_continuity.py | 66–159 | 586a5412018def0951ec6dcc765a185cffa94df5 | 6188 |
+| test | tests/test_ux36_autosave_retry.py | 24–65 | 8a5d51520e172983f5d7ade3ee5e0b3b6bc495d1 | 2152 |
