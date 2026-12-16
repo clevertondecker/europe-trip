@@ -161,6 +161,7 @@ def validate_composition(row):
 def candidate_research():
     from rec06_base_research_model import validate_research
     from rec06_base04e_chatenois import candidate_rows
+    from rec06_base04e_villages import candidate_rows as village_rows
     return validate_research(dict(schema_version=1,scope="rec06_directional_base_research",
-        checked_at=CHECKED,routes=deepcopy(list(_indexes()[1].values())+candidate_rows()),housing=[],urban=[]),
+        checked_at=CHECKED,routes=deepcopy(list(_indexes()[1].values())+candidate_rows()+village_rows()),housing=[],urban=[]),
         base04b_candidate_scope=True)
