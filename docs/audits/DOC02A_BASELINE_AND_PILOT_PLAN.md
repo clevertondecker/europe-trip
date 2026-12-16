@@ -552,3 +552,53 @@ A resposta original permanece em 7/20 pelo critério estrito (seção 20). A lis
 ### Recomendação formal para Gate A
 
 O inventário e mapa de risco estão disponíveis, a revisão dirigida fechou lacunas de consumidores, e existe medida pré de recuperação com seleção fixa e registro integral desta execução. Recomendo aceitar o início do piloto financeiro reversível, condicionado a CI do HEAD final e aceite explícito do mantenedor da adaptação metodológica: comparar payload recuperado por tarefa, separando documentação, código e teste, com o mesmo orçamento de consulta e perguntas; manter pontuação diagnóstica original separada e avaliar exatidão pós com o gabarito. Não alegar ganho de tokens efetivos ou melhoria causal de qualidade a partir de seleção informada. Se possível, executar antes/depois com agente fresco e avaliação independente em commits isolados; caso não seja disponível, apresentar limitação. Não utilizar os documentos originais como descartáveis; sem exclusões, alterações funcionais, consolidação ou merge antes do aceite. Gate A apresentado para decisão, não aprovado pelo executor.
+
+## 22. DOC02B — contrato candidato, revisão dirigida e comparação de payload
+
+Gate A: CI 49820086089 success nos seis jobs para 857be7fe7005d357fd27fabb728d3823638175d5; aceite de continuidade do mantenedor registrado no PR. Criado [contrato financeiro](../FINANCIAL_CONTRACT.md) em 5526decc, entrada no índice em c6d3b9e. Revisão dirigida em 2cc8eddf0f48ca493aa8be9e4dc31438cb8ab2b6: explicitadas exceções do snapshot Itália 10–15 versus TripPlan 8–15, legado de 10 dias divergente legível mas não precificado, revalidação material da fonte de moradia, dedução de taxa e adoção privada recuperada, mês pago sem mínimo alternativo em dias e empate de grupos. Não confundir mudança alheia no catálogo com revogação da referência específica. Nenhum produtor/teste alterado.
+
+### Checklist de conteúdo (auditoria dirigida, não resposta de agente independente)
+
+Os 20 itens do gabarito congelado estão localizáveis no contrato candidato. Esta é avaliação de presença e rastreabilidade documental pelo mesmo autor, com gabarito conhecido, não novo escore de exatidão independente. Não comparar 20/20 de cobertura documental com 7/20 da resposta resumida pré (métricas diferentes). As fontes abaixo foram conferidas nas rodadas A/B; ainda falta leitura semântica integral dos prompts e revisão de exceções fora do gabarito.
+
+| Item | Onde no contrato | Autoridade | Presença |
+|---|---|---|---|
+| F1.1 | F1 — Referência oficial | `official_budget_model.official_budget_projection` | Explícita |
+| F1.2 | F1 — Subtotal fundamentado | `route_budget_model.route_budget_projection` | Explícita |
+| F1.3 | F1 — Envelope | `financial_dashboard_model.planning_reserve_summary` | Explícita |
+| F2.1 | F2 — Cobrança | `housing_finance_model.monthly_stay_amount / housing_finance_hypothesis` | Explícita |
+| F2.2 | F2 — Mês pago | `housing_finance_model.paid_month_housing_reference` | Explícita |
+| F2.3 | F2 — Faixa / Encargos | `housing_finance_model.planning_housing_band; testes FIN13/15B` | Explícita |
+| F2.4 | F2 — Adoção | `financial_adoption_model.resolve_adoptions / resolve_private_quote_adoptions` | Explícita |
+| F3.1 | F3 — Domínio TripPlan | `trip_plan_model.validate_plan` | Explícita |
+| F3.2 | F3 — Domínio / Consumo | `rec08_economic_comparison_model.housing_window; stay_financial_projection.food_period_counts` | Explícita |
+| F3.3 | F3 — Consumo | `stay_financial_projection.french_grocery_breakdown` | Explícita |
+| F3.4 | F3 — Mudanças | `planning_workflow_model.preview_settings / alternative_timing_conflicts` | Explícita |
+| F4.1 | F4 — FX | `financial_dashboard_model.currency_sensitivity` | Explícita |
+| F4.2 | F4 — Margem ≠ provisão | `finance_margin_metrics.calculate_excursion_margin` | Explícita |
+| F4.3 | F4 — Recomposição + F1 — Envelope | `financial_dashboard_model.planning_reserve_summary` | Explícita |
+| F4.4 | F4 — Revisão FIN12 | `financial_comparison_model.review_itinerary_change; tests/test_fin12b_review_flow.py` | Explícita |
+| F4.5 | F4 — Apresentação UX153 | `financial_dashboard_ui.render_planning_reserve; tests/test_ux153_promoted_reserve.py` | Explícita |
+| F5.1 | F5 — Itália | `unified_budget.italy_reference_amount / scenario_total; tests/test_fin03b_italy_budget.py` | Explícita |
+| F5.2 | F5 — Itália | `italy_financial_projection.researched_italy_estimate; trip_plan_model.validate_plan` | Explícita |
+| F5.3 | F5 — Moedas | `money_units.known_brl / known_eur_equivalent / money_delta` | Explícita |
+| F5.4 | F5 — Passeios | `outing_financial_projection.resolve_grouped_outings; route_budget_model.route_budget_projection` | Explícita |
+
+### Comparação controlada de tamanho recuperado
+
+HEAD medido 2cc8eddf0f48ca493aa8be9e4dc31438cb8ab2b6. 16 consultas documentais bem-sucedidas, zero falhas nesta rodada delimitada; SHA do índice 21ed752f77b5cb228c4ed3400749490b84fc3aa3, SHA do contrato 80afa7558f5d1f76733f4081a2ad16b0e3d26c85. Por tarefa, consultar índice L1–400 (14009 bytes), mapa do contrato L1–16 (2002 bytes), seção da tarefa conforme abaixo. F4 consulta adicional L25 (470 bytes), definição de envelope compartilhada. Contagem UTF-8 de respostas retornadas pelo mesmo conector. Não contabilizar auditoria/gabarito como fonte de resposta. Seleção fixa e informada pelo autor, não recuperação espontânea. Não medido tempo de localização nem consumo real de tokens.
+
+| Tarefa | Seção do contrato | Bytes seção | Docs antes | Docs depois | Código/teste fixos |
+|---|---|---:|---:|---:|---:|
+| F1 | 17–28 | 3014 | 19034 | 19025 | 17312 |
+| F2 | 29–44 | 5364 | 28330 | 21375 | 18927 |
+| F3 | 45–54 | 2463 | 37251 | 18474 | 14353 |
+| F4 | 55–68 | 3824 | 45821 | 20305 | 28173 |
+| F5 | 69–78 | 3587 | 34376 | 19598 | 41976 |
+| Total | 16 acessos documentais | | 164812 | 98777 | 120741 |
+
+Verificação programática da árvore Git completa (truncated=false): 35 registros de acesso código/teste da seção 21, zero divergências de SHA. Para isolar efeito documental, reutilizam-se os tamanhos de respostas dos mesmos intervalos e blobs medidos antes: 99378 bytes de código, 21363 de testes. Não foram reconsultados nesta rodada de medição; total pós é contrafactual controlado, não soma de consultas realmente executadas nesta rodada. Total pré 285553; pós mantendo código/teste fixos 219518. Documentação recuperada cai 66035 bytes (40,07%); total controlado cai 23,13%. F1 quase não reduz porque índice completo e mapa são reabertos, F2 −24,55%, F3 −50,41%, F4 −55,69%, F5 −42,99% em documentação. O índice foi repetido cinco vezes como na baseline. Não remover custo de índice seletivamente nem usar tamanho isolado do contrato como economia. Mais acessos documentais (13 → 16) com menos bytes; custo de chamadas/latência não avaliado.
+
+### Gate B permanece aberto
+
+A primeira revisão encontra cobertura explícita dos 20 itens e redução de payload sob seleção dirigida, sem evidência de regressão material nesse checklist. Limites: não houve avaliação independente, nem replay pós de perguntas por agente com contexto fresco; não declarar ganho causal de exatidão, economia de tokens ou paridade semântica integral. Faltam completar revisão integral dos 28 prompts (alguns lidos apenas por seções), confrontar consumidores de Simulações/Cotações/duração e detalhes de precedência, documentar lacunas/decisões e validar CI do HEAD final. Só então promover o contrato de candidato, ajustar AGENTS.md se necessário e solicitar aceite de B. Nenhuma exclusão, alteração de dados/código, mudança de política de retenção ou merge.
