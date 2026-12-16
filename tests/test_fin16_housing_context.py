@@ -3,7 +3,7 @@ import unittest
 from copy import deepcopy
 from unittest.mock import patch
 
-from fin16_housing_context_model import INDEX, load_fin16_context, project_fin16_context
+from fin16_housing_context_model import INDEX, load_fin16_context, project_fin16_context, shortlisted_references
 
 
 class Fin16HousingContextTest(unittest.TestCase):
@@ -37,6 +37,25 @@ class Fin16HousingContextTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     project_fin16_context(data)
 
+    def test_shortlist_reconciles_to_original_records(self):
+        seen = set()
+        for base, row in self.index["bases"].items():
+            references = shortlisted_references(base)
+            self.assertTrue(references)
+            for ident, name, url, batch, description in references:
+                self.assertIn(ident, row["documentary_ids"])
+                self.assertNotIn(ident, seen)
+                seen.add(ident)
+                records = json.loads(INDEX.with_name(
+                    f"fin16_round{batch}_2026_12.json").read_text(encoding="utf-8"))["records"]
+                source = next(r for r in records if r["record_id"] == ident)
+                self.assertEqual((source["base_id"], source["name"], source["source_url"]), (base, name, url))
+                self.assertIs(source["qualified"], False)
+                self.assertTrue(url.startswith("https://"))
+                self.assertTrue(description)
+        self.assertEqual(len(seen), 9)
+        self.assertEqual(shortlisted_references("colmar"), ())
+
     def test_ui_only_selected_and_existing_evidence_preserved(self):
         from streamlit.testing.v1 import AppTest
         script = """
@@ -52,6 +71,13 @@ render_candidate_housing_references(research_catalog(), ["benfeld", "colmar"], {
         self.assertIn("0 novas cotações integrais qualificadas", captions)
         self.assertNotIn("22 registros documentais", captions)
         self.assertIn("Le Rohan", "\n".join(m.value for m in app.markdown))
+        self.assertFalse(app.button)
+        self.assertNotIn("Maison de Rosita", "\n".join(m.value for m in app.markdown))
+        app.checkbox(key="fin16_show_housing_leads").set_value(True).run()
+        self.assertFalse(app.exception)
+        rendered = "\n".join(m.value for m in app.markdown)
+        self.assertIn("Maison de Rosita", rendered)
+        self.assertNotIn("Studio meublé entrée indépendante", rendered)
         self.assertFalse(app.button)
         with patch("fin16_housing_context_model.load_fin16_context", side_effect=ValueError("invalid")):
             app = AppTest.from_string(script, default_timeout=30).run()
