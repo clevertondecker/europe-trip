@@ -33,6 +33,17 @@ def reset_context(state,plan):
     return context
 
 
+def session_market_inputs(state,plan):
+    """Read matching session records only, without restoring or invalidating."""
+    from copy import deepcopy
+    context=(state.get("rec03a_identity"),(plan or {}).get("plan_id"))
+    if context[1] is None or state.get(PREFIX+"context")!=context:
+        return {"market_observations":[],"market_window":None,"can_restore":True}
+    return {"market_observations":deepcopy(state.get(PREFIX+"records",[])),
+            "market_window":deepcopy(state.get(PREFIX+"window")),
+            "can_restore":not (state.get(PREFIX+"restore_attempted") or state.get(PREFIX+"dirty"))}
+
+
 def market_inputs(plan):
     state=st.session_state
     context=reset_context(state,plan)
