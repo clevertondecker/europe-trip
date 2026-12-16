@@ -1,3 +1,5 @@
+> **SUPERADO pela rodada 3:** a reprodução conservadora encontrou 67 relações direcionais e 31 novas pistas de ida. Os quatro exemplos de Paris da rodada 2 não passaram no filtro reproduzido; não utilizar como resultados confirmados. Ver BASE04E_RAIL_REPLAY_ROUND3.md e o novo manifesto.
+
 # BASE04E — Rodada 2: triagem de cadeias ferroviárias retidas
 2026-12-16. Inventário [workflow 49812677492](https://github.com/clevertondecker/europe-trip/actions/runs/49812677492) passou; teste de escopo, replay BASE04D explícito/padrão e paridade 34 confirmados. No núcleo 150 pares, 13 já avaliáveis, 98 com intercâmbio a resolver, 25 com cadeia a validar, 13 sem amostra padrão em uma direção, 1 multimodal.
 
