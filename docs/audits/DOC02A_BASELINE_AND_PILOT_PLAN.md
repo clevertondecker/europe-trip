@@ -199,3 +199,27 @@ Os 119 documentos do domínio UX receberam classificação individual no manifes
 - **QA e migração:** QA01/02A/02B, UX137A–F, UX138A–C e UX149 contêm baselines, capturas/artefatos, IDs de achados, correções, decisões de não alteração, exceções e resultados por HEAD. Não substituir por um resumo que perca provas. AppTest, CI, browser, produção autenticada e revisão humana são evidências diferentes; protótipo não captura. Contraste AA medido não certifica WCAG completa. UX125/128 e ux123 exigem migração comprovada e auditoria de consumidores antes de remoção, inclusive referências dinâmicas e links históricos.
 
 A classificação atual indica candidatos a contratos e fontes, sem validar precedência exaustiva nem liberar exclusões. Nenhum código, dado ou tela modificado; nenhuma execução de testes ou QA nesta rodada. Gate A pendente; concluir 50 caminhos e verificações de dependências/gabarito antes de solicitar aprovação.
+
+## 13. Incremento 10 — inventário inicial completo e verificação de integridade
+
+Triagem dos 50 caminhos restantes (13 arquitetura/governança e 37 transversais): 11 documentos curtos integral/substancial, 39 por trechos selecionados. Total: **501/501**, dos quais 47 em leitura integral/substancial inicial e 454 em leitura de trechos. Nenhuma equivalência semântica definitiva declarada.
+
+- AGENTS.md, README e INDEX_VIGENTE_HISTORICO são pontos de entrada a preservar; o código e a política explícita prevalecem sobre especificações antigas. AGENT_3_UX mistura contrato de rascunho com descrição de uma etapa anterior: verificar sucessores, não adotá-lo como instrução vigente isolada.
+- ARCH10B, ARCH11 e ARCH13: equivalência de duração/fonte não basta para equivalência documental; projeções defensivas e compatibilidade do TripPlan; baseline de dados versionado separado da validação estrutural. ARCH14 é explicitamente histórico após remoção do cache, com benchmarks preservados. ARCH15E exige auditoria de alcance e finalidade antes de remoção.
+- Guias históricos de publicação GitHub não são instruções para ativar persistência privada. Separar OAuth, Drive read-only, publicação explícita e GCS privado; preservar risco, CAS e consentimento. Não alterar credenciais nem acessar arquivos privados.
+- Relatórios de 14–17/11, TRIP01, WENGEN_RIQUEWIHR e auditorias de mercado contêm observações únicas, hipóteses e resultados antigos. Não promover datas, tetos, número de bases, mínimo de imóveis ou exigência antiga de atrações a regra atual. O README do arquivo histórico e índices de auditoria conservam links e proveniência.
+
+### Integridade mecânica
+
+Reconsulta à árvore completa (não truncada) de `7dc86f52c1e95e75d19a85e1a585d49c6c5081e2`: 501 blobs Markdown e 501 linhas únicas do TSV com 20 colunas, 4.293.052 bytes, correspondência exata de caminho, SHA e tamanho de todos os registros; zero divergências. Conferência dos caminhos literais reconhecíveis nas âncoras candidatas: 18 ocorrências corrigidas/qualificadas (15 testes com prefixo tests/, uma referência BASE04C em docs/prompts/ e duas menções históricas a calendar_visit_model.py, ausente da árvore). Após correção, zero caminhos simples reconhecidos ausentes; as duas menções ao módulo histórico continuam explicitamente pendentes de identificação do sucessor. Não confundir existência de caminho com prova de consumidor, símbolo ou equivalência.
+
+### Gate A — checklist residual
+
+- [x] Universo Markdown congelado e manifesto individual inicial completo.
+- [x] Classificação inicial e preservação de 139 retenções DOC01; cinco conjuntos documentais baseline registrados.
+- [ ] Revisar conteúdo integral e unicidade dos candidatos relevantes, precedência e contratos efetivamente consumidos; mapear referências literais, dinâmicas, testes, scripts e PRs concorrentes. Code Search incompleto não libera remoção.
+- [ ] Completar gabaritos F4/F5 e protocolo de avaliação com consultas de código/testes; medir paridade após piloto.
+- [ ] Sincronizar com main, revisar diff exclusivo e CI no HEAD efetivo; registrar limitações.
+- [ ] Apresentar parecer formal Gate A ao mantenedor e obter aprovação explícita antes de iniciar consolidação piloto.
+
+Nenhum documento histórico removido ou alterado. Não se iniciou DOC02B, não houve execução de testes nem merge. A classificação recomenda retenção até verificação, não exclusão em massa.
