@@ -188,3 +188,28 @@ Total U2: D+F=28201; C=24426; T=7363; F=3173; total=59990; 15 seleções.
 | T | tests/test_ux_planning_journey.py | 30e43b902aa1b152a36885986d1b131739ec7965 | 17–104 | 5249 |
 
 Total U3: D+F=59246; C=37801; T=17923; F=17897; total=114970; 18 seleções.
+
+### PRE U4 — apresentação financeira
+
+| Tipo | Fonte | Blob | Intervalo | Bytes |
+|---|---|---|---|---:|
+| D | AGENTS.md | c2396221eafe6c43a5fb11f64882df35ce55a365 | integral | 3776 |
+| D | docs/INDEX_VIGENTE_HISTORICO.md | ce86dfecc1b9bc36d2b0f45b663c67da9ba095a4 | 40–64 | 4235 |
+| D | docs/prompts/UX140_STAGE_FINANCIAL_SIMULATIONS.md | c54f52757c39f275fe68c1f98815cb1586955101 | 12–58 | 7864 |
+| D | docs/prompts/UX151_INTEGRATED_PLANNING_JOURNEY.md | bc31f55fd4bacfe9a0b65735ad929b713b1f7a32 | 64–79 | 4894 |
+| D | docs/prompts/UX153_BUDGET_REAL_COST_DASHBOARD.md | f3b44efdaa202b379add90befa4c586808280f40 | 8–58 | 8811 |
+| D | docs/prompts/UX155_FINANCIAL_READABILITY.md | 3e1ec4cde9dd7f3176a51f019ee24c2dc05922c7 | 19–42 | 6951 |
+| F | docs/FINANCIAL_CONTRACT.md | 25afbb892ddf9cf3f0fe91131ca5e92626c46a79 | 17–30 | 3641 |
+| F | docs/FINANCIAL_CONTRACT.md | 25afbb892ddf9cf3f0fe91131ca5e92626c46a79 | 59–82 | 9087 |
+| C | app.py | c3ffeae46310841767614a0061ac6aaa8ca16e48 | 1507–1538 | 2397 |
+| C | budget_sections_ui.py | 5718ab0f85c53b7c9da4fb11389365c97315d8af | 13–56 | 2521 |
+| C | financial_quotes_ui.py | 9104dd844aec184b86e756de5720fa45e0bfbaff | 339–389 | 3314 |
+| C | route_budget_ui.py | 7981fe3f63cd545418cc2ac86eeb339b558c607e | 197–230 | 2748 |
+| C | route_budget_ui.py | 7981fe3f63cd545418cc2ac86eeb339b558c607e | 328–420 | 7539 |
+| C | financial_dashboard_ui.py | 2f9b48e0330566bc8b8ca6c8ebd38c5c26d9f888 | 284–388 | 7614 |
+| C | financial_comparison_ui.py | 60a3762cb8a3a4c0862fe2859a0cf4d9df2a219c | 58–180 | 9245 |
+| T | tests/test_ux155_reserve_presentation.py | 38a02d175505f1d81e2d2d5fe9f6f2ec43b4d386 | 16–84 | 3884 |
+| T | tests/test_ux155_comparison_presentation.py | 45b38a879fb92875daa5589577c93b8944262dd2 | 9–61 | 3014 |
+| T | tests/test_ux155_outing_presentation.py | 0bffaeb23aaff852a3dc95836bb55be15dcd5fa4 | 7–58 | 3282 |
+
+Total U4: D+F=49259; C=35378; T=10180; F=12728; total=94817; 18 seleções.
