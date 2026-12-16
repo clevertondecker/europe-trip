@@ -264,3 +264,43 @@ Total Q5: D+F=23990; F=5697; C=20401; T=7282; total=51673; 16 seleções.
 | Total | 172240 | 57395 | 116386 | 43409 | 83 | 389430 |
 
 Documentação total PRE (D+F) = 229635 bytes; código/testes = 159795. 83 seleções congeladas antes do candidato. A medição de Q3 usa três arquivos de testes no proxy (exclui leitura suplementar de test_housing_short_stay_research_model.py para limitar lote); inspeção anterior permanece registrada. Todo F/C/T fica igual no POST. Para pesquisa dirigida, substituir D por AGENTS atualizado, mapa do candidato e seção Q correspondente, conservar fontes originais para evidência e histórico. A escolha dirigida favorece recuperação por tarefa; não mede tokens, custo ou tempo real nem garante equivalência de interpretação independente. Gabarito 20 critérios refinados nos incrementos anteriores; Gate A concluído, sem criação do candidato até este commit.
+
+## Gate B — candidato revisado e paridade dirigida
+
+[RESEARCH_CONTRACT.md](../RESEARCH_CONTRACT.md), blob 5aebfe61999805338d8a60b9d93cedb3cc7d41a8, 22650 bytes; candidato b7d2d84, refinamento 6959031. POST por tarefa: AGENTS projetado 4607 bytes + mapa 1–16 (1767 bytes) + seção correspondente + F fixo. C/T fixos 159795 bytes. Fontes originais preservadas; números de snapshots exigem consulta original, não reconstrução pelo resumo.
+
+| Tarefa | Seção | Bytes seção | F | Docs PRE | Docs POST projetado |
+|---|---|---:|---:|---:|---:|
+| Q1 | 17–26 | 3550 | 17957 | 40542 | 27881 |
+| Q2 | 27–36 | 4191 | 7453 | 32569 | 18018 |
+| Q3 | 37–46 | 5463 | 14997 | 82835 | 26834 |
+| Q4 | 47–56 | 4428 | 11291 | 49699 | 22093 |
+| Q5 | 57–66 | 3246 | 5697 | 23990 | 15317 |
+| Total | | | 57395 | 229635 | 110143 |
+
+Docs −52.04%; contexto total 389430→269938 (−30.68%). 73 ocorrências de links (5 âncoras), todas resolvidas literalmente na árvore completa; não valida conteúdo de URLs externas. Proxy dirigido, não consumo real de tokens/latência.
+
+| Critério congelado | Localização e paridade |
+|---|---|
+| Q1.1 | Adequação da fonte — A/B/C editorial, ID, indicador, período e licença |
+| Q1.2 | Escopo — universo público vs cesta, BASE04A e Paris específico |
+| Q1.3 | Coleta — lote, fonte, política, diagnósticos e não promoção |
+| Q1.4 | Direitos e rastreabilidade — original, append, hash e privacidade |
+| Q2.1 | Contrato específico — helper/schema vs observação, sentido e política |
+| Q2.2 | Amostras e composições — pares explícitos, relógios, calendário e conexão |
+| Q2.3 | Reconciliação — manifesto DATA52, identidade, não sobrescrita, exceção pinada |
+| Q2.4 | Validação e níveis — REC11, propósitos, independência e CI |
+| Q3.1 | Hospedagem e termos — mensal, data, ocupação, encargos e trabalho remoto |
+| Q3.2 | Amostra e robustez — alias, agrupamento, mediana, sensibilidade, Itália |
+| Q3.3 | Componentes — consumo, ingresso, acesso, clima e vida urbana |
+| Q3.4 | Aceite — suficiência comercial distinta da técnica e limites |
+| Q4.1 | Denominador e estado — DATA24, UX132/133, direção e escopo |
+| Q4.2 | Fila e bloqueios — DATA47D B+C, REC05 e confirmações futuras |
+| Q4.3 | Suficiência e sensibilidade — DATA64/BASE04E, reabertura focal |
+| Q4.4 | Consumidores — limites e autoridade, REC11 sem novo veto |
+| Q5.1 | Baseline e delta — universo, razões, rejeições e revisão |
+| Q5.2 | Reprodução — ZIP/feed/hash, checkouts, arquivo privado/expirável |
+| Q5.3 | Review formal — classificação, validação e CI sem garantia de verdade |
+| Q5.4 | Encerramento — aceite, limites, confirmação 2027 e DOC02E/F |
+
+20/20 critérios rastreados (avaliação dirigida, não independente). Sem autorização para exclusão ou nova coleta. Gate B favorável; roteamento e CI final ainda pendentes.
