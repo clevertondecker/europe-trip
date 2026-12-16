@@ -75,7 +75,7 @@ A verificação legal de contratos é condição bloqueante: https://www.service
 5. Só depois computar custo integral da temporada e, se sustentado por método replicável, recalibrar notas.
 
 ## Arquivos executados
-- Prompt: PROMPT_PRIMEIRA_COMPARACAO_REAL.md
+- Prompt: [PROMPT_PRIMEIRA_COMPARACAO_REAL.md](https://github.com/clevertondecker/europe-trip/blob/74e3a5d8f849078345512b683d8f7e505d0dbd9f/PROMPT_PRIMEIRA_COMPARACAO_REAL.md)
 - Observações: data/city_market_observations_2026.json
 - Validação: city_market.py e tests/test_city_market.py
 - UI: página Comparar cidades no app.py; orçamento oficial, Drive e notas históricas intactos.

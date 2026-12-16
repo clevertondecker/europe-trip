@@ -70,4 +70,4 @@ A produção é **read-only**: nenhum JSON canônico, TripPlan, wishlist ou orç
 
 Em todos os pares, mesmo quando há tempo histórico ou indicativo, continuam independentes: **estações, serviço de volta em fim de semana, conexões, horários de 2027, preço para dois adultos, transporte urbano e acesso real às atrações**. Nenhum desses campos pode ser inferido pela presença de um mínimo ferroviário.
 
-**Prompt executado:** `docs/prompts/DATA9_1_SHARED_RAIL_COVERAGE.md`.
+**Prompt executado:** [DATA9_1_SHARED_RAIL_COVERAGE.md](https://github.com/clevertondecker/europe-trip/blob/74e3a5d8f849078345512b683d8f7e505d0dbd9f/docs/prompts/DATA9_1_SHARED_RAIL_COVERAGE.md).

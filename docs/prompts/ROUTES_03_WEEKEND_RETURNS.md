@@ -4,7 +4,7 @@
 >
 > Repositório: `clevertondecker/europe-trip`. Auditoria de apoio: **PR #108** (30 bases × 46 destinos = 1.380 combinações; 94 atrações; somente 54 idas históricas pesquisadas; nenhuma viagem porta-a-porta completa). #108 está/estava em revisão: consultar PR/branch antes de assumir integração à `main`.
 >
-> Preparação: consultar a `main` e PRs abertos, CI, `AGENTS_COORDINATION.md`, contratos ARCH/UX, `evidence_query_model.get_rail_evidence()`, `rail_evidence_unified_model.py`, `ux503_destination_base_comparison_model.py`, e todos os dados afetados. Propor interfaces e diffs pequenos; somente o integrador altera módulos compartilhados.
+> Preparação: consultar a `main` e PRs abertos, CI, [AGENTS_COORDINATION.md](https://github.com/clevertondecker/europe-trip/blob/74e3a5d8f849078345512b683d8f7e505d0dbd9f/AGENTS_COORDINATION.md) (registro histórico, não vigente), contratos ARCH/UX, `evidence_query_model.get_rail_evidence()`, `rail_evidence_unified_model.py`, `ux503_destination_base_comparison_model.py`, e todos os dados afetados. Propor interfaces e diffs pequenos; somente o integrador altera módulos compartilhados.
 >
 > Guardrails: viagem após **04/09/2027**, provável janela setembro–novembro/2027. Não inventar horários/tarifas/retornos de 2027, não calcular trechos por distância geográfica, não inferir ausência de conexão a partir de pesquisa ausente, não transformar tempo de trem entre estações em tempo até a atração, não criar vencedor automático. TripPlan, escolhas oficiais, desejos e backups continuam autoritativos e intactos.
 >
