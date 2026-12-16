@@ -37,3 +37,31 @@ class GermanReplayTests(unittest.TestCase):
         self.assertFalse(check("germany_long","basel",s))
         self.assertFalse(parent_identity("germany_long","strasbourg",s))
         self.assertTrue(parent_identity("germany_long","strasbourg",dict(s,parent_station="83sy")))
+
+    def test_terminal_extrema_preserve_compatible_pair(self):
+        from tools.base04a_corridor_compose import compose_day
+        # Two outward services arrive at different platforms. The fastest
+        # one cannot match the return; the other is a valid same-day sample.
+        feed="sncf"
+        stops=[{"stop_id":s,"parent_station":""} for s in ("a","b1","b2")]
+        def seg(o,d,a,b,dep,arr,trip):
+            return {"base_id":o,"destination_id":d,"legs":[{
+                "origin_stop_id":a,"destination_stop_id":b,"departure_seconds":dep,
+                "arrival_seconds":arr,"trip_id":trip,"route_type":"2","reviewed_hub_path":[]}]}
+        day=DATES[0]
+        report={"days":[{"service_date":day,"calendar":{"date_covered":True,"active_services":1},
+                        "utc_offset_seconds":3600,"source_rows":{"stops":stops,"transfers":[]},
+                        "segments":[seg("benfeld","gengenbach","a","b1",21600,25200,"fast"),
+                                    seg("benfeld","gengenbach","a","b2",21600,27000,"compatible"),
+                                    seg("gengenbach","benfeld","b2","a",57600,61200,"return")]}],
+                "endpoint_inventory":[dict(s,identity="benfeld" if s["stop_id"]=="a" else "gengenbach") for s in stops]}
+        scope={"base_ids":["benfeld"],"destination_ids":["gengenbach"]}
+        old=compose_day({feed:report},scope,day,max_legs=1)
+        new=compose_day({feed:report},scope,day,max_legs=1,pair_limits=(10800,14400))
+        self.assertEqual(old["candidates"],new["candidates"])
+        self.assertNotIn("paired_extremes",old)
+        candidates=[x["candidate"] for x in new["paired_extremes"] if x["limit_seconds"]==10800]
+        p=pair_record([c for c in candidates if c["direction"]=="outbound"],
+                      [c for c in candidates if c["direction"]=="inbound"],10800)
+        self.assertIsNotNone(p)
+        self.assertEqual(p["outbound"]["legs"][0]["destination_stop_id"],"b2")

@@ -299,7 +299,7 @@ def merge_villages(report, path, metadata):
             original["source_rows"][key]=unique(original["source_rows"].get(key,[])+rows)
 
 
-def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS, windows=None, paris_interstation=False, parent_check=parent_identity):
+def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS, windows=None, paris_interstation=False, parent_check=parent_identity, pair_limits=()):
     if paris_interstation:
         from tools.base04a_paris_transfer import ALTERNATE_HUBS, reviewed_connection
     else:
@@ -338,6 +338,9 @@ def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS, windows=N
     bases, destinations = set(scope["base_ids"]),set(scope["destination_ids"])
     proxy = lambda i: DESTINATION_PROXIES.get(i,i)
     best, attempted = {}, set()
+    paired_extremes = {}
+    if any(type(n) is not int or not 0<n<=MAX_DURATION for n in pair_limits):
+        raise ValueError("Invalid paired duration limit")
     if focus is not None:
         destinations &= {focus}
     if not destinations or not 1<=max_legs<=6:
@@ -401,6 +404,19 @@ def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS, windows=N
         score = (duration,len(legs),first["departure_seconds"])
         if key not in best or score < best[key][0]:
             best[key] = (score,item)
+        # A fastest itinerary need not maximize a same-day visit. Keep the
+        # earliest arrival / latest departure for each exact terminal pair.
+        # Optional research projection: preserve historical fastest defaults.
+        if pair_limits and not item["last_mile_unresolved"]:
+            endpoint=(first["feed"],first["origin_stop_id"],last["feed"],last["destination_stop_id"])
+            modes=tuple(sorted({l["route_type"] for l in legs}))
+            for limit in pair_limits:
+                if duration>limit or last["arrival_seconds"]>=86400:
+                    continue
+                pk=(*key,*endpoint,modes,limit)
+                ps=(last["arrival_seconds"] if role=="outbound" else -first["departure_seconds"],duration,len(legs))
+                if pk not in paired_extremes or ps<paired_extremes[pk][0]:
+                    paired_extremes[pk]=(ps,item)
 
     for role, window in windows.items():
         starts = bases if role=="outbound" else {i for i in index if proxy(i) in destinations}
@@ -456,7 +472,9 @@ def compose_day(reports, scope, day, *, focus=None, max_legs=MAX_LEGS, windows=N
     return {"service_date":day,"candidates":[best[k][1] for k in sorted(best)],
             "unresolved":[{"base_id":b,"destination_id":d,"direction":r,
                 "status":"no_candidate_in_bounded_search"} for b,d,r in sorted(attempted-best.keys())],
-            "diagnostics":dict(counters)}
+            "diagnostics":dict(counters),
+            **({"paired_extremes":[{"limit_seconds":k[-1],"candidate":v[1]} for k,v in paired_extremes.items()]}
+               if pair_limits else {})}
 
 
 def main():

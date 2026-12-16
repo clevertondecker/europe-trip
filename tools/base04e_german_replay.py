@@ -116,11 +116,15 @@ def replay(french,long,regional):
         validity={f:covered(r,day) for f,r in reports.items()}
         all_covered=all(validity.values())
         pool=[]
+        extrema={10800:[],14400:[]}
         if all_covered:
             check=edition_parent_check(reports,day)
             for role,window in WINDOWS:
-                data=compose_day(reports,SCOPE,day,max_legs=4,windows={role:window},parent_check=check)
-                for c in data["candidates"]:
+                data=compose_day(reports,SCOPE,day,max_legs=4,windows={role:window},
+                                 parent_check=check,pair_limits=(10800,14400))
+                candidates=[(None,c) for c in data["candidates"]]
+                candidates.extend((e["limit_seconds"],e["candidate"]) for e in data["paired_extremes"])
+                for limit,c in candidates:
                     if c["duration_seconds"]>21600 or c["legs"][-1]["arrival_seconds"]>=86400:
                         continue
                     require(c["base_id"] in BASES and c["destination_id"] in GERMAN
@@ -133,20 +137,28 @@ def replay(french,long,regional):
                         and buses[0].get("route_short_name")=="P811"
                         and {buses[0]["origin_id"],buses[0]["destination_id"]}=={"chatenois","selestat"}):
                         continue
-                    pool.append(dict(c,rail_only=not buses,
-                        uses_german_feed=any(l["feed"] in PINS for l in c["legs"])))
+                    row=dict(c,rail_only=not buses,
+                        uses_german_feed=any(l["feed"] in PINS for l in c["legs"]))
+                    if limit is None:
+                        pool.append(row)
+                    else:
+                        extrema[limit].append(row)
         for b in BASES:
             for d in GERMAN:
                 rows=[c for c in pool if c["base_id"]==b and c["destination_id"]==d]
                 a=[c for c in rows if c["direction"]=="outbound"]
                 z=[c for c in rows if c["direction"]=="inbound"]
+                def paired(limit):
+                    x=[c for c in extrema[limit] if c["base_id"]==b and c["destination_id"]==d]
+                    return pair_record(a+[c for c in x if c["direction"]=="outbound"],
+                                       z+[c for c in x if c["direction"]=="inbound"],limit)
                 result.append({"base_id":b,"destination_id":d,"service_date":day,
                     "calendar_by_feed":validity,
                     "status":"calendar_not_covered" if not all_covered else "bounded_samples" if rows else "no_sample",
                     "directions":{"outbound":a,"inbound":z},
-                    "paired_180":pair_record(a,z,10800),"paired_240":pair_record(a,z,14400)})
+                    "paired_180":paired(10800),"paired_240":paired(14400)})
         print("BASE04E_GERMAN_DAY",json.dumps({"french":french["feed"],"day":day,
-            "calendar":validity,"candidates":len(pool)}),flush=True)
+            "calendar":validity,"candidates":len(pool),"paired_extrema":{str(k):len(v) for k,v in extrema.items()}}),flush=True)
     require(len(result)==len(BASES)*len(GERMAN)*len(DAYS))
     return {"french_feed":french["feed"],"rows":result,"admitted_count":0,
             "return_verified":False,"valid_for_2027":False,"independent_corroboration":False}
@@ -177,7 +189,7 @@ def main():
     data=replay(f,g,r)
     data.update(schema_version=1,source_hashes={x["feed"]:x["sha256"] for x in (f,g,r)},
                 german_artifacts={k:{"id":v[2],"sha256":v[0]} for k,v in PINS.items()},
-                limitations=["Bounded best samples per window; not exhaustive.",
+                limitations=["Bounded fastest samples and terminal-specific visit extrema per window; not exhaustive.",
                     "Cross-network interchange is a reviewed physical hypothesis, not a guarantee.",
                     "Exact reversed endpoint feed/stop for pairs; four hours at destination.",
                     "Missing calendar dates are pending, not evidence of no service.",
