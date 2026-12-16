@@ -1,6 +1,6 @@
 # Contrato de pesquisa, proveniência e qualidade de dados — DOC02D3
 
-**Estado:** candidato documental em revisão. Baseline funcional `5818ed983dd8d7fb3925cd09322e7cd9ab8f2173`. Código, testes integrados, decisões vigentes e evidência original prevalecem. [Auditoria PRE/POST](audits/DOC02D3_RESEARCH_BASELINE.md), [índice documental](INDEX_VIGENTE_HISTORICO.md). Não altera dados ou comportamento.
+**Estado:** contrato canônico aprovado pelo mantenedor em 16/12/2026; incorporação condicionada à CI de encerramento. Baseline funcional `5818ed983dd8d7fb3925cd09322e7cd9ab8f2173`. Código, testes integrados, decisões vigentes e evidência original prevalecem. [Auditoria PRE/POST](audits/DOC02D3_RESEARCH_BASELINE.md), [índice documental](INDEX_VIGENTE_HISTORICO.md). Não altera dados ou comportamento.
 
 ## Onde começar
 
