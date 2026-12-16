@@ -269,7 +269,7 @@ def _render_compact_priorities(report, view):
         render_financial_priorities(view["priorities"], official=True)
 
 
-def render_planning_reserve(report,plan):
+def render_planning_reserve(report,plan, *, summary_slot=None, cash_slot=None):
     """Same partial envelope across consumers; no writes to plan or rates."""
     if report.get("projection_mode")!="grounded":
         return
@@ -278,11 +278,35 @@ def render_planning_reserve(report,plan):
         envelope=planning_reserve_summary(report,plan)
     except (OSError,ValueError,KeyError,TypeError,ArithmeticError):
         envelope=None
+    promoted = summary_slot is not None
     if envelope is None:
-        st.caption("Envelope financeiro indisponível; revise a composição.")
+        if promoted:
+            with summary_slot:
+                st.caption("Quanto reservar: recomendação indisponível; revise a composição.")
+            with cash_slot:
+                deposit = report.get("deposit_brl")
+                st.markdown("**Caução reembolsável da referência do roteiro:** "+("A pesquisar" if deposit is None else money_brl(deposit)))
+                st.caption("Caixa de planejamento indisponível.")
+        else:
+            st.caption("Envelope financeiro indisponível; revise a composição.")
         return
-    with st.expander("Quanto reservar para a viagem?",expanded=False):
-        st.markdown("**Caixa recomendado indicativo (sem caução): "+money_brl(envelope["recommended_brl"])+"**")
+    if promoted:
+        with summary_slot:
+            st.metric("Quanto reservar (indicativo, sem caução)",money_brl(envelope["recommended_brl"]))
+            st.caption("Envelope parcial; não é garantia de suficiência.")
+        with cash_slot:
+            st.markdown("**Caução reembolsável para planejamento:** "+("A pesquisar" if envelope["deposit_brl"] is None else money_brl(envelope["deposit_brl"])))
+            st.markdown("**Caixa com caução conhecida:** "+("A pesquisar" if envelope["cash_with_known_deposit_brl"] is None else money_brl(envelope["cash_with_known_deposit_brl"])))
+    with st.expander("Entender a recomendação" if promoted else "Quanto reservar para a viagem?",expanded=False):
+        if not promoted:
+            st.markdown("**Caixa recomendado indicativo (sem caução): "+money_brl(envelope["recommended_brl"])+"**")
+        else:
+            st.markdown("**Subtotal sem reserva geral:** "+money_brl(envelope["ledger_total_brl"]-envelope["general_reserve_brl"]))
+            st.caption("Pode incluir a margem italiana; não equivale às despesas antes das margens.")
+            st.markdown("**Reserva de emergência:** "+money_brl(envelope["general_reserve_brl"])+" · já incluída no subtotal.")
+            if report.get("deposit_brl") != envelope["deposit_brl"]:
+                value=report.get("deposit_brl")
+                st.caption("Caução da referência do roteiro: "+("A pesquisar" if value is None else money_brl(value))+"; distinta da caução de planejamento do envelope.")
         st.caption("Envelope parcial de planejamento, não custo final, teto ou garantia de suficiência. "
                    "Cenários econômico, provável e conservador são hipóteses de faixa, não probabilidades.")
         for label,key in (("Subtotal canônico com reservas","ledger_total_brl"),
@@ -291,6 +315,8 @@ def render_planning_reserve(report,plan):
                           ("Custo conservador parcial","conservative_brl"),
                           ("Caução reembolsável separada","deposit_brl"),
                           ("Caixa com caução conhecida","cash_with_known_deposit_brl")):
+            if promoted and key in ("deposit_brl","cash_with_known_deposit_brl"):
+                continue
             value=envelope[key]
             st.write(label+": "+("A pesquisar" if value is None else money_brl(value)))
         st.markdown("**Memória do envelope**")
@@ -339,7 +365,7 @@ def render_planning_reserve(report,plan):
             st.caption(issue)
 
 
-def render_financial_dashboard(report, plan, view, *, reference_view=None, durability=None, show_reserve=True):
+def render_financial_dashboard(report, plan, view, *, reference_view=None, durability=None, show_reserve=True, show_kpis=True):
     """Presentation only; caller owns the subtotal, range and widgets."""
     cards = kpi_cards([
         {"name": "Despesas sem reserva", "value": money_brl(view["expenses_brl"]),
@@ -350,9 +376,10 @@ def render_financial_dashboard(report, plan, view, *, reference_view=None, durab
          "value": "A pesquisar" if report["deposit_brl"] is None else money_brl(report["deposit_brl"]),
          "hint": "Separada das despesas", "icon": "◎"},
     ])
-    with st.container(key="fin06b2_kpis"):
-        for col, markup in zip(st.columns(3, gap="small"), cards):
-            col.markdown(markup, unsafe_allow_html=True)
+    if show_kpis:
+        with st.container(key="fin06b2_kpis"):
+            for col, markup in zip(st.columns(3, gap="small"), cards):
+                col.markdown(markup, unsafe_allow_html=True)
     if durability:
         st.caption("Salvamento do conjunto de decisões: "+durability["label"]+" · "+durability["hint"])
     if not report.get("italy_hypothesis_applied",report["italy_hypothesis_adopted"]) and report["italy_days"] != report["italy_reference_days"]:
