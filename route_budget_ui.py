@@ -393,15 +393,17 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             _render_outing_components(report,flags=flags)
         for dest, detail in ((dest,destination_details[dest]),) if dest in destination_details else ():
             with st.container(key="ux146_selected_outing_detail_"+context,gap="small"):
-                st.markdown("**Detalhe · "+flagged_destination_name(detail["name"],dest,flags)+"**")
-                st.caption("Custos da viagem compartilhados não são repetidos neste destino." if detail.get("group_id") else "Parcelas conhecidas do destino.")
-                value = detail["known_brl"]
-                st.caption(("Parcelas consideradas: " + money_brl(value)) if value is not None
-                           else "Nenhum valor monetário conhecido; não significa custo zero.")
-                if detail["pending"]:
-                    st.caption("Pendências: "+_outing_pending_label({"pending":detail["pending"],"overlap":False}))
-                if detail["free_visits"]:
-                    st.caption("Sem ingresso aplicável: "+", ".join(detail["free_visits"]))
+                st.markdown("### Detalhe · "+flagged_destination_name(detail["name"],dest,flags))
+                with st.container(key="ux155_outing_summary_"+context,border=True,gap="xxsmall"):
+                    value = detail["known_brl"]
+                    st.markdown("**Parcelas consideradas: "+(money_brl(value) if value is not None else "A pesquisar")+"**")
+                    if value is None:
+                        st.caption("Nenhum valor monetário conhecido; não significa custo zero.")
+                    st.caption("Custos da viagem compartilhados não são repetidos neste destino." if detail.get("group_id") else "Parcelas conhecidas do destino.")
+                    if detail["pending"]:
+                        st.markdown("**Pendências: "+_outing_pending_label({"pending":detail["pending"],"overlap":False})+"**")
+                    if detail["free_visits"]:
+                        st.caption("Sem ingresso aplicável: "+", ".join(detail["free_visits"]))
                 if detail["pending"] or detail["conditional"]:
                     with st.expander("Pendências e condições do destino"):
                         for pending in detail["pending"]:
@@ -580,9 +582,16 @@ def _render_destination_references(report,dest,detail,context,scope):
         refs.append((label,f'{ref["currency"]} {price} / {labels[ref["unit"]]}',ref))
     if not refs:
         return
-    st.markdown("**Referências pesquisadas**")
-    st.dataframe([{"Referência":f"Ref. {i+1:02d}","Serviço":name,"Preço":price,"Incidência":"Considerada" if ref.get("included_in_budget") else "Não somada",
-                   "Consulta":ref.get("verified_at")} for i,(name,price,ref) in enumerate(refs)],hide_index=True,width="stretch")
+    st.markdown("**Referências pesquisadas** · "+str(len(refs)))
+    from formatting import html_safe
+    # Read-only semantic rows reflow on narrow displays without hiding the
+    # price, original unit, incidence, reference identity or consultation date.
+    st.markdown('<div class="ux155-reference-list">'+''.join(
+        '<div class="ux155-reference-row"><div><strong>'+html_safe(name)+'</strong>'
+        '<small>'+html_safe(f"Ref. {i+1:02d} · "+str(ref.get("verified_at") or "Data não informada"))+'</small>'
+        '</div><div><strong>'+html_safe(price)+'</strong><small>'+
+        ("Considerada" if ref.get("included_in_budget") else "Não somada")+
+        '</small></div></div>' for i,(name,price,ref) in enumerate(refs))+'</div>',unsafe_allow_html=True)
     with st.expander("Fontes e condições das referências"):
         options=list(range(len(refs)))
         idx=st.selectbox("Consultar referência do passeio",options,
@@ -621,19 +630,23 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
         st.warning("Hipótese anterior incompatível; selecione novamente as referências.")
     if detail.get("grouping_unresolved"):
         st.warning("Viagem agrupada: não adote bilhetes independentes sem revisar o percurso.")
-    for ref in detail.get("financial_selection",{}).get("regular_direction_context",()):
-        label="Ida" if ref["direction"]=="outbound" else "Retorno"
-        state="Incluída no subtotal" if ref["included_in_budget"] else "Referência contextual, não somada"
-        st.markdown(f'[{label}: tarifa normal observada]({ref["source_url"]}) · {ref["currency"]} {ref["couple_amount"]:g} para dois · {state}')
-        st.caption(f'Data observada: {ref["observed_date"]} · {ref["conditions"]} Não é opção do editor histórico em EUR.')
+    regular_context=detail.get("financial_selection",{}).get("regular_direction_context",())
+    regional_products=(refs or {}).get("regional_alternatives",[])
+    if regular_context or regional_products:
+        with st.expander("Referências de transporte e alternativas regionais"):
+            for ref in detail.get("financial_selection",{}).get("regular_direction_context",()):
+                label="Ida" if ref["direction"]=="outbound" else "Retorno"
+                state="Incluída no subtotal" if ref["included_in_budget"] else "Referência contextual, não somada"
+                st.markdown(f'[{label}: tarifa normal observada]({ref["source_url"]}) · {ref["currency"]} {ref["couple_amount"]:g} para dois · {state}')
+                st.caption(f'Data observada: {ref["observed_date"]} · {ref["conditions"]} Não é opção do editor histórico em EUR.')
+            for product in refs.get("regional_alternatives",[]):
+                unit={"group_day":"dia","person_day":"dia","person_roundtrip":"ida e volta"}[product["price_unit"]]
+                st.markdown(f'Alternativa regional não somada: [{product["name"]}]({product["source_url"]}) · {product["currency"]} {product["couple_amount"]:g} para o casal / {unit}'+
+                            (" (desde)" if product["price_kind"]=="from" else ""))
+                st.caption(product["validity"]+" · "+product["geography"]+" · "+product["conditions"]+
+                           " · Não é tarifa direcional, não acumular com bilhetes cobertos.")
     if not refs:
         return
-    for product in refs.get("regional_alternatives",[]):
-        unit={"group_day":"dia","person_day":"dia","person_roundtrip":"ida e volta"}[product["price_unit"]]
-        st.markdown(f'Alternativa regional não somada: [{product["name"]}]({product["source_url"]}) · {product["currency"]} {product["couple_amount"]:g} para o casal / {unit}'+
-                    (" (desde)" if product["price_kind"]=="from" else ""))
-        st.caption(product["validity"]+" · "+product["geography"]+" · "+product["conditions"]+
-                   " · Não é tarifa direcional, não acumular com bilhetes cobertos.")
     choices = {}
     suffix = sha256(repr((plan["base_city"], plan["departure_date"], plan["total_days"],
                          plan["italy_days"], dest, refs)).encode()).hexdigest()[:14]
@@ -823,7 +836,14 @@ def _render_outing_components(report, *, flags=None):
                 f"{hotel_refs} referência(s); necessidade a verificar" if hotel_refs else "A verificar se necessário"),
             "Subtotal do ledger":money_brl(d["known_brl"]) if d["known_brl"] is not None else "Desconhecido",
             "Agrupamento":"Estratégia definida · custos no grupo" if d.get("group_id") else "Revisar" if d["grouping_unresolved"] else "Não confirmado"})
-    st.dataframe(records,hide_index=True,width="stretch")
+    st.dataframe(records,hide_index=True,width="stretch",
+                 column_order=["Destino", "Ida considerada" if researched else "Ida adotada",
+                               "Retorno considerado" if researched else "Retorno adotado",
+                               "Atrações consideradas","Subtotal do ledger","Agrupamento",
+                               "Urbano / última milha","Pernoite externo","Ida/volta legada (ilustração)"] if records else None,
+                 column_config={"Destino":st.column_config.TextColumn("Destino",width="medium"),
+                                "Atrações consideradas":st.column_config.TextColumn("Atrações consideradas",width="medium"),
+                                "Subtotal do ledger":st.column_config.TextColumn("Subtotal do ledger",width="medium")})
     st.caption("Valores por moeda antes de conversão; subtotal usa o mesmo ledger. "+
                ("Sentidos automáticos e adotados são distinguidos nas fontes; complementos sem escopo não somados. "
                 if report.get("outing_estimate_coverage") is not None else
