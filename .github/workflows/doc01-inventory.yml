@@ -77,3 +77,102 @@ jobs:
           name: doc01-baseline-inventory
           path: /tmp/doc01_inventory.tsv
           if-no-files-found: error
+      - name: Audit protected paths and candidate dependencies
+        env:
+          DOC01_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python - <<'PY'
+          import collections, csv, io, pathlib, re, subprocess, json, os
+          from pathlib import PurePosixPath
+          def git(*args):
+              return subprocess.check_output(['git', *args])
+          def manifest(name, cls):
+              raw = git('show', f'{os.environ["DOC01_HEAD"]}:docs/audits/{name}').decode()
+              return [r for r in csv.DictReader(io.StringIO(raw), delimiter='\t') if r['provisional_classification'] in cls]
+          candidates = manifest('doc01a_prompt_triage_2026_12.tsv', {'historical_candidate','consolidate_candidate','inconclusive_keep'}) + manifest('doc01a_other_markdown_triage_2026_12.tsv', {'historical_candidate','consolidate_candidate'})
+          assert len(candidates)==176 and len({r['path'] for r in candidates})==176
+          wanted = {r['path']:r for r in candidates}
+          names = collections.defaultdict(set)
+          for p in wanted:
+              names[PurePosixPath(p).name.casefold()].add(p)
+          pattern = re.compile('|'.join(re.escape(n) for n in sorted(names,key=len,reverse=True)),re.I)
+          def read_text(raw):
+              if b'\0' in raw: return None
+              try: return raw.decode('utf-8')
+              except UnicodeDecodeError: return None
+          def classify(p):
+              if p == 'requirements.txt': return 'dependency_configuration_keep'
+              if p.startswith(('.github/','.devcontainer/','.streamlit/')) or p=='.gitignore': return 'configuration_keep'
+              if p.startswith('assets/'): return 'licensed_media_keep' if p.endswith('.webp') else 'stylesheet_keep'
+              if p.startswith('data/'): return 'research_dataset_keep'
+              if p.startswith('docs/audits/'): return 'structured_evidence_keep'
+              if p == 'docs/UX_ALL_DESTINATION_PHOTOS_COVERAGE.json': return 'media_provenance_keep'
+              if p.startswith('docs/prototypes/') and p.endswith('.html'): return 'visual_prototype_review_keep'
+              if p.startswith('tests/'): return 'test_fixture_keep' if not p.endswith('.py') else 'test_code_keep'
+              if p.startswith(('tools/','scripts/')): return 'tool_fixture_keep' if not p.endswith('.py') else 'tool_code_keep'
+              if p.endswith('.py'): return 'application_code_keep'
+              return 'unclassified_keep'
+          paths=[p.decode() for p in git('ls-files','-z').split(b'\0') if p]
+          refs=collections.defaultdict(set); dynamics=[]
+          protected=[]; groups=collections.Counter()
+          for p in paths:
+              f=pathlib.Path(p); raw=f.read_bytes(); s=read_text(raw)
+              if not p.lower().endswith('.md'):
+                  cat=classify(p); groups[cat]+=1
+                  protected.append([p,len(raw),git('rev-parse',f'HEAD:{p}').decode().strip(),len(raw.splitlines()) if s is not None else '',cat,'outside_markdown_removal_scope'])
+              if s is None: continue
+              for m in pattern.finditer(s):
+                  for target in names[m.group(0).casefold()]:
+                      if p != target: refs[target].add(p)
+              if p.endswith(('.py','.yml','.yaml','.sh','.html')):
+                  for i,l in enumerate(s.splitlines(),1):
+                      if re.search(r'\b(?:glob|rglob|iterdir|listdir|walk)\s*\(|\b(?:open|read_text|read_bytes)\s*\(|\.md["\x27]|docs[/\x27"]',l,re.I) and re.search(r'\.md|markdown|docs|document|prompt|report',l,re.I):
+                          dynamics.append([p,i,l.strip()[:280]])
+          assert len(protected)==1350 and not groups['unclassified_keep'],groups
+          print('DOC01_PROTECTED_COUNTS',json.dumps(groups,sort_keys=True))
+          def write(name, header, rows):
+              with open('/tmp/'+name,'w',encoding='utf-8',newline='') as f:
+                  w=csv.writer(f,delimiter='\t');w.writerow(header);w.writerows(rows)
+          write('doc01_protected.tsv',['path','bytes','blob_sha','lines_if_utf8','class','decision'],protected)
+          write('doc01_dynamic_review.tsv',['path','line','excerpt'],dynamics)
+          print('DOC01_DYNAMIC_COUNT',len(dynamics))
+          for p,i,l in dynamics:
+              if re.search(r'\.md|docs[/\x27"]|markdown',l,re.I):
+                  print('DOC01_DYNAMIC',p,i,l)
+          branches={483:'59b105506c48604b1d22d9d55c4884270962f5d0',481:'5c941797cace70323ffa56c21673876978e99d92',480:'f8ed23603136b45e8ed38e0b2a79877f34680fb4',367:'39436692e614a8db780983a93badd4eabf3c0261',365:'c393439b69d1902f4ae6021e76ec06264fbc25f6',287:'5166b7a08c47f1699f84ec4ad5e748f58ffca3cb'}
+          hits=collections.defaultdict(set)
+          for num,sha in branches.items():
+              git('cat-file','-e',sha+'^{commit}')
+              mb=git('merge-base','HEAD',sha).decode().strip()
+              changes=[p.decode() for p in git('diff','--name-only','-z',mb,sha).split(b'\0') if p]
+              present=set(p.decode() for p in git('ls-tree','-r','--name-only','-z',sha).split(b'\0') if p)
+              for p in changes:
+                  if p in wanted: hits[p].add(f'#{num}:changed:{p}')
+                  if p not in present: continue
+                  s=read_text(git('show',f'{sha}:{p}'))
+                  if s is None: continue
+                  for m in pattern.finditer(s):
+                      for target in names[m.group(0).casefold()]:
+                          if p != target: hits[target].add(f'#{num}:ref:{p}')
+              print('DOC01_CONCURRENT',num,sha,len(changes))
+          results=[]
+          for p,r in sorted(wanted.items()):
+              hist=git('log','--first-parent','--format=%H%x09%s','--diff-filter=A','HEAD','--',p).decode().splitlines()
+              origin=hist[-1] if hist else '\t'
+              sha,subject=origin.split('\t',1)
+              recent=git('log','-1','--format=%H%x09%s','HEAD','--',p).decode().strip()
+              nonmd=sorted(x for x in refs[p] if not x.lower().endswith('.md'))
+              row=[p,r['provisional_classification'],sha,subject,recent.replace('\t',' '),';'.join(sorted(refs[p])),';'.join(nonmd),';'.join(sorted(hits[p]))]
+              results.append(row)
+              print('DOC01_CANDIDATE',json.dumps(row,ensure_ascii=False))
+          write('doc01_candidate_dependencies.tsv',['path','preliminary_class','main_first_parent_add','integration_subject','last_change','literal_refs','non_markdown_refs','open_pr_hits'],results)
+          print('DOC01_CANDIDATE_COUNTS',len(results),sum(bool(r[5]) for r in results),sum(bool(r[6]) for r in results),sum(bool(r[7]) for r in results))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: doc01-protected-and-dependencies
+          path: |
+            /tmp/doc01_protected.tsv
+            /tmp/doc01_dynamic_review.tsv
+            /tmp/doc01_candidate_dependencies.tsv
+          if-no-files-found: error
