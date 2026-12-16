@@ -52,7 +52,6 @@ jobs:
           from tools.visual_qa.global_qa.capture import server
           from tools.visual_qa.global_qa.navigation import open_scenario,settled,close_mobile_sidebar,open_public_area,segment,verify_simulation_mode
           from tools.visual_qa.global_qa.scenarios import Scenario,PROFILES
-          from tools.visual_qa.ux154_workspace_fixture import build_workspace_fixture
           repo,out,profile,sha=Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3],sys.argv[4]
           width,height,theme=PROFILES[profile]
           proof={"sha":sha,"profile":profile,"measurements":{},"errors":[]}
@@ -75,10 +74,10 @@ jobs:
               page.screenshot(path=out/name,animations="disabled",caret="hide")
               geometry["image"]=name
               proof["measurements"][label]=geometry
-          def disclosure(main,label):
-              return main.locator("summary").filter(has=main.get_by_text(label,exact=True)).filter(visible=True)
+          def disclosure(page,root,label):
+              return root.locator("summary").filter(has=page.get_by_text(label,exact=True)).filter(visible=True)
           def open_disclosure(page,main,label):
-              summary=disclosure(main,label)
+              summary=disclosure(page,main,label)
               expect(summary).to_have_count(1,timeout=30000)
               details=summary.locator("..")
               if details.get_attribute("open") is None:
@@ -96,7 +95,7 @@ jobs:
               settled(page)
               return ctx,page
           def measure_envelope(page,main,label,prefix):
-              summary=disclosure(main,label)
+              summary=disclosure(page,main,label)
               expect(summary).to_have_count(1,timeout=30000)
               details=summary.locator("..")
               if details.get_attribute("open") is not None:
@@ -140,37 +139,33 @@ jobs:
                   finally:
                       ctx.close()
           def outings(browser):
-              with server(repo,out,theme,"ux154-workspace") as url:
+              with server(repo,out,theme,"grouped") as url:
                   ctx,page=start(browser,url)
                   try:
-                      open_public_area(page,"Orçamento")
-                      segment(page,"ux64_public_task","Simulações")
-                      plan,_,_=build_workspace_fixture()
-                      verify_simulation_mode(page,"filled",changed=False,plan=plan)
+                      open_scenario(page,Scenario("simulations-outings-grouped","Orçamento","Simulações","Simulações financeiras",fixture="grouped",steps=(("simulation","official",""),("outing_consultation","","")),marker_css=".st-key-fin04b_primary_estimate"))
                       main=page.get_by_test_id("stMain")
-                      open_disclosure(page,main,"Custos dos passeios")
-                      group=main.get_by_test_id("stSelectbox").filter(has=main.get_by_text("Consultar passeio ou viagem",exact=True))
-                      expect(group).to_have_count(1)
-                      group.get_by_role("combobox").click()
-                      page.get_by_role("option",name="Viagem em grupo · QA",exact=True).click()
-                      settled(page)
-                      member=main.get_by_test_id("stSelectbox").filter(has=main.get_by_text("Destino da viagem",exact=True))
-                      expect(member).to_have_count(1)
-                      member.get_by_role("combobox").click()
-                      page.get_by_role("option",name="Basel",exact=True).click()
-                      settled(page)
                       detail=main.locator('[class*="st-key-ux146_selected_outing_detail_"]').filter(visible=True)
+                      expect(detail).to_have_count(1)
+                      # The existing grouped fixture exposes unresolved Basel as
+                      # an individual consultation row, not a resolved shared group.
+                      if not detail.get_by_text("Detalhe · Basel",exact=True).count():
+                          selector=main.get_by_test_id("stSelectbox").filter(has=page.get_by_text("Consultar passeio ou viagem",exact=True))
+                          expect(selector).to_have_count(1)
+                          selector.get_by_role("combobox").click()
+                          page.get_by_role("option",name="Basel",exact=True).click()
+                          settled(page)
                       expect(detail.get_by_text("Detalhe · Basel",exact=True)).to_be_visible()
                       checkbox=main.get_by_role("checkbox",name="Detalhar componentes por destino",exact=True)
                       if not checkbox.is_checked():
-                          checkbox.check()
+                          main.locator("label").filter(has=page.get_by_role("checkbox",name="Detalhar componentes por destino",exact=True)).click()
+                          expect(checkbox).to_be_checked()
                           settled(page)
                       tables=main.get_by_test_id("stDataFrame").filter(visible=True)
                       proof["outing_table_count"]=tables.count()
                       checkpoint(page,"basel-closed",detail)
                       open_disclosure(page,detail,"Pendências e condições do destino")
                       checkpoint(page,"basel-conditions",detail)
-                      if disclosure(detail,"Fontes e condições das referências").count():
+                      if disclosure(page,detail,"Fontes e condições das referências").count():
                           open_disclosure(page,detail,"Fontes e condições das referências")
                           checkpoint(page,"basel-references",detail)
                       else:
