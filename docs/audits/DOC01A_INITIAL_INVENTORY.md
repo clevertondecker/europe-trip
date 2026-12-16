@@ -141,3 +141,45 @@ Potencial bruto: 174 candidatos (32,6% dos Markdown), 951.552 bytes (21,8% do vo
 - Executar CI e verificar referências após alterações; nenhum teste de remoção foi executado nesta rodada porque não houve remoções.
 
 Nenhuma exclusão, alteração de código ou merge nesta rodada. Gate A permanece aberto: triagem Markdown 100%, auditoria de segurança ainda não concluída.
+
+## Rodada 5 — inventário não Markdown e validação de referências
+
+Baseline main `74e3a5d8f849078345512b683d8f7e505d0dbd9f`; [run DOC01 49688412068](https://github.com/clevertondecker/europe-trip/actions/runs/49688412068), HEAD `0b01271fd752ee6699b6b86dbbf7fb0c56345339`, job 153055598572, success. Os artefatos `16948347959` (inventário) e `16948677720` (proteções e dependências) foram publicados; o segundo ZIP possui digest do GitHub SHA256 `134963d06facac4507d5ed3b0464f1b9b83d022297fe590c9df0970817f376bb`. Logs consultados diretamente; não foi baixado/recalculado o digest local do ZIP. Os logs confirmam inventário integral e listam os 176 candidatos/casos inconclusivos. A ferramenta temporária reproduz o inventário em checkout Git completo, sem dados privados, e registra os paths, bytes, blobs e linhas UTF-8.
+
+| Categoria protegida | Quantidade |
+|---|---:|
+| Código da aplicação | 325 |
+| Configuração (inclui requirements.txt) | 100 |
+| Testes / fixtures | 501 / 11 |
+| Ferramentas e scripts / fixture de ferramenta | 150 / 1 |
+| Datasets de pesquisa | 88 |
+| Evidências estruturadas em docs/audits | 135 |
+| Imagens licenciadas / proveniência | 36 / 1 |
+| CSS | 1 |
+| Protótipo HTML histórico em docs/prototypes | 1 |
+| **Total não Markdown** | **1.350** |
+
+Todos permanecem protegidos neste PR (classificação pela natureza e função, não afirmação de que todos têm consumidor de runtime). Somados aos 534 Markdown, são 1.884 arquivos inventariados. 136 JSON/CSV em docs incluem 135 arquivos de auditoria e uma cobertura de fotos; não são candidatos à limpeza de texto.
+
+### Dependências e concorrência
+- 176 arquivos (174 candidatos + 2 inconclusivos), 42 com referências de entrada por basename, zero com referência literal em arquivos não Markdown, zero sem commit de adição pela first-parent history. Referências por basename podem ser ambíguas, especialmente README, e exigem resolução por path.
+- O scanner de linhas registrou 163 sinais de possível acesso dinâmico; revisão dos resultados relacionados a Markdown identificou geradores de relatórios, testes de arquivos gerados, links UI e proveniência. Exemplos protegidos: `app.py:1158` (RELATORIO_PRIMEIRA_COMPARACAO_REAL), `tests/test_data24_audit_report.py:98`, `tools/data24_research_coverage.py:17`, `tools/base04c_finance_inventory.py:58,336–337`, `.github/workflows/ux135c-benchmark.yml:10`. Também há glob de trigger DATA64*, que deve ser reavaliado antes de remover documentação de DATA64. A triagem por regex não prova ausência de uso construído dinamicamente; aplicar validação dirigida e diff/link check em cada lote.
+- Comparação Git das alterações próprias de seis PRs frente ao respectivo merge-base com a main: #483 59b1055 (1 path), #481 5c94179 (1), #480 f8ed236 (24), #367 3943669 (1), #365 c393439 (1), #287 5166b7a (5). Zero mudanças nos paths candidatos ou referências literais a eles nas alterações examinadas; os corpos dos PRs também não contêm seus basenames. Dependências semânticas ainda existem, sobretudo UX151/152, UX150 e REC12D4; nenhum desses PRs foi editado. Revalidar HEADs antes de executar.
+- A primeira adição na história principal não equivale a conclusão. Consulta à associação commits→PR confirmou `merged_at` e merge SHA de todos os 22 prompts históricos sem referências literais, além de #256 e #211 (dois inconclusivos). UX125A não demonstra conclusão integral da UX125; o mapa de migração mantém acesso secundário deliberadamente. UX93 foi integrada como mapa, mas permanece referenciada pelo relatório ARCH15E. Manter ambos.
+
+### Proposta de primeiro lote (aguarda aceite)
+O [manifesto de dependências e disposição](doc01a_candidate_dependency_review_2026_12.tsv) preserva cada path, origem, último commit, consumidores literais, impactos concorrentes, PR e merge quando verificados, condição individual e permalink. Dos 176, cinco propostos para o primeiro lote, 171 retidos neste momento; estes não estão aprovados para exclusão. A proposta deliberadamente evita domínios em alteração e documentos com benchmark ou evidência única.
+
+| Arquivo | PR integrado | Proteção / substituição observada |
+|---|---:|---|
+| UX109_INDIVIDUAL_PROFILE_VISUAL_POLISH.md | #234 | Ficha UX124/124B, teste UX109, relatório de implementação preservado |
+| UX118_METZ_SHARED_PHOTO.md | #243 | Resolução compartilhada, registro de origem/autor/licença em código e testes UX100 |
+| UX124B_CITY_PROFILE_VISUAL_POLISH.md | #250 | Relatório de implementação e revisão, teste UX124B; não retirar esse relatório no lote |
+| UX124C_CITY_PROFILE_FINISHING.md | #252 | Teste UX124B de bandeiras, ausência de típico, custos e navegação |
+| UX51_DQ32_VISUAL_EXPLORER.md | #145 | Teste UX51 e documentação de pesquisa DQ32 e migração UX125 |
+
+Potencial bruto deste lote: 25.231 bytes em cinco arquivos. O relatório `docs/ux124b_implementation_review.md`, `docs/DQ32_MACRO_TOURISM_COVERAGE.md` e `docs/audits/ux125_legacy_migration.md` permanecem protegidos como substitutos. O índice de recuperação deve registrar SHA/PR e limites, sem replicar os prompts. As provas acima são inspeção estática de contratos/testes presentes no baseline; não declarar testes funcionalmente executados por este trabalho. A CI regular 49688412076 estava em execução na última consulta.
+
+As 171 retenções são: 41 com referências e semântica pendente, 90 para consolidação de contrato, 21 para comprovação de conclusão/equivalência, 15 por domínio concorrente, 1 por evidência, 1 por contrato, 1 por entrega parcial e 1 por revisão de link. O lote 1 é uma proposta de remoção limitada, não aprovação final do Gate A global. Para os lotes seguintes, não reduzir a exigência de evidência; priorizar os 21 históricos sem prova de equivalência e os 41 links antes da consolidação de 90 contratos. O volume líquido deve ser medido removendo os manifestos temporários e workflow no encerramento, deixando apenas índice compacto de recuperação.
+
+Nenhuma exclusão, alteração produtiva, merge ou acesso a dados privados. Próxima ação: ampliar as decisões individuais e consolidar contratos comprovados, sincronizar com main sem sobrescrever PRs, obter aprovação explícita do plano e executar lote(s) com referências corrigidas e validação integral. Gate A ainda aberto.
