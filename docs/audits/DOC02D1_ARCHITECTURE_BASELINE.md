@@ -260,3 +260,49 @@ Docs 17726; código 9545; testes 4449; total 31720 bytes; 13 seleções.
 | Total | 87108 | 114684 | 53264 | 255056 | 82 |
 
 Cinco tarefas medidas; todos os recortes resolvidos na ref congelada. Gabarito dirigido, não avaliação cega. Próximo gate: contrato candidato, replay pós com código/testes invariantes, equivalência e revisão de roteamento. Nenhuma exclusão ou alteração funcional.
+
+## Incremento 5 — candidato técnico e paridade dirigida inicial
+
+Candidato [ARCHITECTURE_CONTRACT.md](../ARCHITECTURE_CONTRACT.md), blob `6592f8a2fa2e97e2979172dfa4a95f0d79f24167`, revisão 533cbbc14f1a00d27c93b5f028031bff2ccc3d98. Uma única página, cinco seções selecionáveis. Conferidos 54 links locais/internos (5 âncoras) na árvore candidata sem ausências (antes da correção textual de ponteiros, que não mudou links). Complemento de leitura durante redação: draft_plan_store.py (blob 4389377e6c6c2353a0258081b7683c566ee88d65), destination_photo_assets.py 79–98, financial_adoption_archive.py 279–340 (validação de ponteiros de cotação privada), public_plan_safety.py 21–30; estes acessos suplementares são investigação, fora do proxy PRE/POST congelado. Não transformar a métrica em custo integral de execução. Cotações privadas materializadas e ponteiros persistidos são distintos.
+
+### Checklist dirigido de conteúdo (não aprovação independente)
+
+| Critério | Candidato | Evidência de controle / limite |
+|---|---|---|
+| A1.1 | A1 Composição | app.py 70–132, imports e despacho; índice ARCH12; sem nova camada |
+| A1.2 | A1 Autoridade | planning_session.bootstrap, planning_store, plan_read_models; ARCH11 |
+| A1.3 | A1 Mutação | _commit, change_plan, PLANNING P3–P5, no-op/revisão e dirty |
+| A1.4 | A1 Fronteiras/A5 | projeções, fachada routes7, alcance AST não prova utilidade |
+| A2.1 | A2 Estados distintos | planning_status, continuity_ui, draft_plan_store, publicação separada |
+| A2.2 | A2 Arquivo | schema 2/v1, limites, validações, sidecars e ponteiros financeiros; sem prometer criptografia |
+| A2.3 | A2 Recuperação | preview/confirm_restore, apply_pending_restore, restore_private_on_start |
+| A2.4 | A2 Confirmação/A3 GCS | geração positiva, fingerprint, status e falha de leitura |
+| A3.1 | A3 Autorização | advisor_auth, sidebar, _owner_signed_in, _private_store |
+| A3.2 | A3 Troca de identidade | sync_identity, staging e recuperação legada; limite de isolamento explícito |
+| A3.3 | A3 GCS privado | ifGenerationMatch, conflito, opt-in, retry e confirmação |
+| A3.4 | A3 GitHub público | _secure_save, guard público, repo SHA/revisão, exposição residual |
+| A4.1 | A4 Drive | scope read-only, GET/export, snapshot por fonte, sem writeback |
+| A4.2 | A4 Planilha | model_budget, cache divergente, D-004 mapa não TripPlan, FIN |
+| A4.3 | A4 Mídia | Commons, licenças, bytes locais e políticas distintas de cache |
+| A4.4 | A4 Falhas e testes | fonte/modified_at, ausência/fallback, mocks não E2E |
+| A5.1 | A5 Impacto | autoridade, compatibilidade, ARCH-A e protótipo removido |
+| A5.2 | A5 Impacto/Alcance | consumidores, sidecars, privacidade, fixtures, imports dinâmicos |
+| A5.3 | A5 Alcance e CI | workflow atual, quatro shards/receipts e skips, limitações |
+| A5.4 | A5 Review | paridade, riscos, histórico, CI e aceite separado |
+
+20/20 itens com conteúdo localizado por leitura dirigida; não é pontuação de agente independente nem parecer formal. Revisão semântica adicional, validação da árvore e CI permanecem obrigatórias.
+
+### Medição POST projetada (antes de alterar roteamento)
+
+Mesmo código e testes da PRE; por tarefa, AGENTS projetado com um único parágrafo candidato (3776 bytes), cabeçalho/mapa do contrato linhas 1–16 (1714 bytes), apenas seção relevante e trechos FIN/PLANNING mantidos. O índice não é necessário quando AGENTS roteia diretamente. Não remover fonte histórica: pode ser consultada quando a tarefa requer proveniência ou divergência. As cinco seleções de seções não são leitura integral do candidato a cada tarefa.
+
+| Tarefa | Linhas seção | FIN/PLANNING fixos (bytes) | Docs PRE | Docs POST projetado |
+|---|---|---:|---:|---:|
+| A1 | 17–26 | 3621 | 14875 | 11546 |
+| A2 | 27–36 | 5077 | 21199 | 14227 |
+| A3 | 37–46 | 0 | 16657 | 9546 |
+| A4 | 47–56 | 3640 | 16651 | 12303 |
+| A5 | 57–64 | 0 | 17726 | 7898 |
+| Total | | 12338 | 87108 | 55520 |
+
+Redução documental projetada 36,26%; total controlado 255056 → 223468 bytes (12,38%), mantendo 114684 código + 53264 testes. Não medir transferência, tokens ou latência. O roteamento real precisa ser versionado e medido novamente; candidato ainda não aprovado.
