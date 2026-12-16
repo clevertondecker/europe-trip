@@ -43,9 +43,9 @@ def split_housing_observations(observations):
 
 def compact_property_observations(group):
     """A candidate header is not another price; keep full evidence outside cards."""
-    if any(row is not None and row["amount"] is not None for row, _ in group):
+    if any(row is not None and row.get("amount") is not None for row, _ in group):
         return [(row, display) for row, display in group
-                if row is None or row["kind"] != "candidate" or row["amount"] is not None]
+                if row is None or row.get("kind") != "candidate" or row.get("amount") is not None]
     return group
 
 
