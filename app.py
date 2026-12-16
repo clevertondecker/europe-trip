@@ -1425,9 +1425,9 @@ elif page == "Orçamento":
             st.caption("Teste alternativas para dois adultos · o roteiro salvo permanece intacto.")
         live_finance = sync_sources["finance"]["status"] == "live"
         if not live_finance:
-            st.caption("Referência histórica · valide no Drive antes de reservar.")
+            st.caption("A estimativa usa referências pesquisadas e provisões quando necessário.")
         else:
-            st.caption("Valores das subcategorias são recalculados a partir da planilha sincronizada.")
+            st.caption("As provisões da planilha sincronizada são referências, não cotações do roteiro atual.")
         official=official_budget_for_plan(data,live_finance,active_plan())
         # An explicit simulation handoff from Explore is not a fresh visit.
         # Preserve the existing shared candidate and duration in that case.
@@ -1542,7 +1542,7 @@ elif page == "Orçamento":
                 format_func=lambda x:f"Referência {x[:-1]} mil", key="unified_scenario",selection_mode="single",disabled=not custom)
         scenario_id = scenario_id or "70k"
         if scenario_id!=active_plan()["budget_scenario"]:
-            st.info("Premissas históricas alternativas, sem alterar o planejamento oficial. "
+            st.info("Premissas históricas alternativas, sem alterar o roteiro salvo. "
                     "O custo necessário será calculado independentemente do teto.")
         scenario = get_scenario(data,scenario_id)
         baseline = calculate_scenario(scenario)
@@ -1566,7 +1566,7 @@ elif page == "Orçamento":
             target=None
             if custom and compare_target:
                 target=st.number_input("Meta financeira de comparação (R$)",min_value=1000,max_value=10000000,
-                                       value=int(scenario["cap_brl"]),step=1000,key="fin01_target")
+                                       value=None,step=1000,key="fin01_target",placeholder="Informe sua meta")
         with stay_scope:
             st.caption(f"Duração da etapa no roteiro atual: {planned_days} dias. A simulação pode ter outra duração.")
             if custom and 30<=planned_days<=80:
@@ -1995,17 +1995,9 @@ elif page == "Orçamento":
             if not official["outings_available"]:
                 st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga. A margem é incompleta.")
             st.caption("Projeção histórica da planilha · não é a estimativa do roteiro exibida acima")
-            official_cards=kpi_cards([
-                {"name":"Total oficial","value":money_brl(official["total"]),
-                 "hint":"Projeção parcial","icon":"▤"},
-                {"name":"Margem oficial","value":money_brl(official["margin"]),
-                 "hint":"Teto menos projeção","icon":"◈"},
-                {"name":"Teto oficial","value":money_brl(official["cap"]),
-                 "hint":"Cenário oficial","icon":"◎"},
-            ])
-            with st.container(key="ux84_simulation_metrics"):
-                for column,markup in zip(st.columns(3,gap="small"),official_cards):
-                    column.markdown(markup,unsafe_allow_html=True)
+            st.markdown("**Referência histórica de orçamento:** "+money_brl(official["total"])+
+                        " · **Meta original da planilha:** "+money_brl(official["cap"])+
+                        " · **Diferença para a meta histórica:** "+money_brl(official["margin"]))
             if official["margin"]<0:
                 st.caption("A projeção supera a antiga meta de referência; isso não invalida a viagem.")
             if official["has_unknown_outing_costs"]:
@@ -2014,28 +2006,17 @@ elif page == "Orçamento":
                 st.caption(f'Verba de referência para {official["reference_days"]} dias; roteiro atual de {official["planned_days"]} dias.')
         with historical_details:
             st.divider()
-            st.markdown("#### Simulação da referência histórica")
+            st.markdown("##### Cálculo da alternativa pela referência histórica")
             delta=round(result["total"]-official["total"],2)
             delta_label=("+" if delta>0 else "−" if delta<0 else "")+money_brl(abs(delta))
-            st.caption("Simulação, não altera o oficial · "+delta_label+" vs. oficial")
+            st.caption("Somente conciliação histórica · "+delta_label+" vs. referência da planilha")
+            st.markdown("**Total pela referência histórica:** "+money_brl(result["total"])+
+                        " · **Reserva incluída:** "+money_brl(result["reserve_already_in_total"]))
+            if result["margin"] is not None:
+                st.markdown("**Diferença aritmética para a meta:** "+money_brl(result["margin"])+
+                            (" · meta da planilha" if not custom else " · meta informada"))
             if grounded_simulation:
-                st.caption("Somente referência histórica: estes valores e margens não representam a projeção fundamentada exibida no resultado principal.")
-            stats=[
-                ("Total simulado",money_brl(result["total"]),"Valor necessário estimado · inclui reserva" if custom else "Viagem completa · estimativa"),
-                ("Margem simulada",money_brl(result["margin"]) if result["margin"] is not None else "Sem meta","Reserva de emergência já incluída"),
-                ("Reserva protegida",money_brl(result["reserve_already_in_total"]),
-                 "Não utilizar para lazer"),
-                ("Uso da meta" if custom else "Uso do teto",(f"{result['budget_fraction']*100:.1f}%" if result["budget_fraction"] is not None else "Sem meta"),"Sem preços contratados")
-            ]
-            if custom and target is None:
-                stats=[stats[0],stats[2]]
-            for col,(label,value,hint) in zip(st.columns(len(stats),gap="small"),stats):
-                with col:
-                    st.markdown(f"<div class='page-stat page-stat--blue'>"
-                                f"<div class='page-stat__label'>{escape(label)}</div>"
-                                f"<div class='page-stat__value'>{escape(value)}</div>"
-                                f"<div class='page-stat__hint'>{escape(hint)}</div></div>",
-                                unsafe_allow_html=True)
+                st.caption("Estes valores não representam a estimativa do roteiro atual nem da alternativa fundamentada.")
             # FIN03A: explain the same canonical result without re-running the calculator.
             composition = None
             try:

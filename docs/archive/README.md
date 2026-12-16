@@ -31,7 +31,7 @@ A matriz histórica continua versionada e separada do Drive live; revisar manual
 
 A página **Comparar cidades** apresenta, além do ranking editorial, uma amostra padronizada de três anúncios por cidade no mesmo catálogo, passes urbanos nominais e exemplos de trens TER com tarifa Carte Fluo. Os números **não são preços integrais de 55–65 noites**, não garantem imóvel para dois adultos nem inclusão de contas, internet e contrato. A cesta de €137,06/semana é hipótese compartilhada do Drive, não pesquisa local. A separação é intencional para evitar falsa precisão.
 
-- [Prompt executado](../../PROMPT_PRIMEIRA_COMPARACAO_REAL.md)
+- [Prompt executado](https://github.com/clevertondecker/europe-trip/blob/74e3a5d8f849078345512b683d8f7e505d0dbd9f/PROMPT_PRIMEIRA_COMPARACAO_REAL.md)
 - [Pesquisa com URLs, datas e ressalvas](../../RELATORIO_PRIMEIRA_COMPARACAO_REAL.md)
 - [Dados estruturados](../../data/city_market_observations_2026.json)
 - [Validador](../../city_market.py) e [testes](../../tests/test_city_market.py)
@@ -41,7 +41,7 @@ A inclusão futura de uma cidade deve seguir o template de auditoria e coletar o
 
 ### Evolução integral — consolidação das cinco fases
 
-**Implementação:** 14/11/2026 · Prompt mestre: [PROMPT_MESTRE_EVOLUCAO_INTEGRAL_2027.md](../../PROMPT_MESTRE_EVOLUCAO_INTEGRAL_2027.md).
+**Implementação:** 14/11/2026 · Prompt mestre: [PROMPT_MESTRE_EVOLUCAO_INTEGRAL_2027.md](https://github.com/clevertondecker/europe-trip/blob/74e3a5d8f849078345512b683d8f7e505d0dbd9f/PROMPT_MESTRE_EVOLUCAO_INTEGRAL_2027.md).
 
 #### Fase 1 · Integridade
 - `catalog.py` combina as referências de destino do snapshot com os pontos detalhados de `data/itinerary_options_2027.json` usando IDs canônicos (Roma/rome, Nápoles/naples, Luxemburgo/luxembourg). Mantém as notas da fonte oficial quando disponíveis e não inventa preços.
@@ -177,7 +177,7 @@ As issues [#2](https://github.com/clevertondecker/europe-trip/issues/2), [#3](ht
 - **Rascunhos:** área de backup permite baixar e restaurar um arquivo JSON da simulação após validação. Ainda não há armazenamento automático privado entre sessões/dispositivos; por segurança, rascunhos não são gravados automaticamente no repositório público.
 - **Calendário:** um novo modelo puro `calendar_visit_model.py` consegue representar duas visitas explícitas ao mesmo destino e cobrar o trem uma vez por visita. O calendário oficial existente ainda usa a representação legada `assignments`; a migração de múltiplas visitas para a interface exige uma etapa própria e não foi realizada.
 
-**Segurança:** edição e pré-visualização não alteram planos salvos. Aprovação explícita continua obrigatória. Nenhuma credencial, permissão, conteúdo do Drive ou arquivo de plano existente foi modificado por este trabalho. Detalhes de coordenação: [AGENTS_COORDINATION.md](../../AGENTS_COORDINATION.md).
+**Segurança:** edição e pré-visualização não alteram planos salvos. Aprovação explícita continua obrigatória. Nenhuma credencial, permissão, conteúdo do Drive ou arquivo de plano existente foi modificado por este trabalho. Detalhes de coordenação: [AGENTS_COORDINATION.md](https://github.com/clevertondecker/europe-trip/blob/74e3a5d8f849078345512b683d8f7e505d0dbd9f/AGENTS_COORDINATION.md).
 
 
 

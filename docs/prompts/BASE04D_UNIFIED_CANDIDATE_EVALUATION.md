@@ -1,0 +1,36 @@
+# BASE04D — Unificação da avaliação das cidades-base candidatas
+
+## Objetivo
+Permitir que Barr, Benfeld, Brumath, Rouffach e Châtenois sejam avaliadas no mesmo fluxo de recomendação e comparação das 34 cidades atuais, sem predeterminar sua classificação, rebaixar a qualidade das evidências ou autorizar sua adoção no roteiro. O universo esperado no baseline é 39 bases e 68 destinos, mas o escopo de recomendação deve continuar dinâmico conforme os destinos escolhidos.
+
+## Contexto e decisões aprovadas
+- BASE04A (#476): pesquisa de 680 relações direcionais; 637 preliminares completas, 20 terminais, 17 documentais e 6 sem alternativa no ledger final. Pesquisa realizada não equivale a evidência utilizável.
+- BASE04B (#477): perfis, snapshot, 221 serviços em 21 direções revisadas e registro REC06 isolado; comparação manual opt-in; REC04 marca as cinco como recommendable=false e research_only=true. Auditoria pública: avaliáveis REC10 Barr 2, Benfeld 4, Brumath 4, Rouffach 3, Châtenois 0 de 68.
+- BASE04C (#478) e FIN15B: evidências financeiras parciais; não há vantagem líquida comprovada nem autorização de adoção. Não confundir preço mensal anunciado com total de estadia.
+- A decisão do mantenedor é retirar a exclusão a priori do universo de avaliação, não flexibilizar critérios nem declarar nenhuma cidade recomendada.
+- Ler contratos vigentes e confrontar com a main atual. Baseline inicial 7dc86f52c1e95e75d19a85e1a585d49c6c5081e2. Coordenar com UX151 #481, DOC02 #484 e UX153 #485, sem absorver seus escopos; verificar novamente antes do merge.
+
+## 1. Diagnóstico e desenho técnico
+Inventariar consumidores de load_research, research_catalog, candidate_capabilities, base_options, candidate_ids, build_recommendation_matrix, UX503, REC06/REC10/REC11, seleção da comparação, filtros e estado de sessão. Identificar dependências indiretas entre catálogo, recomendação, comparação, orçamento e TripPlan. Não resolver só com alteração de flag. Definir um único universo canônico de avaliação reutilizável e um limite explícito de capacidades: avaliação/comparação independentes de cenário, orçamento ou adoção. Evitar ampliar load_research globalmente sem avaliar todos os consumidores; preferir projeção explícita para avaliação se preservar melhor os contratos. Reutilizar perfis e aliases BASE04B; sem duplicar dados ou criar catálogo divergente. Garantir compatibilidade com chamadas de testes que fornecem research/overlay explícitos.
+
+## 2. Recomendação e comparação principal
+- Incluir as cinco cidades na matriz padrão do motor REC01/REC02 e nas opções da comparação principal; mesmas prioridades, denominador, escopo dinâmico, pesos e regras de seleção atuais. As opções manuais continuam respeitando limites atuais.
+- REC04 deve distinguir elegibilidade à avaliação de recomendação efetiva. Os cinco perfis são avaliáveis/comparáveis, mas scenario_selectable, detailed_budget_supported, official_plan_supported e rental_quote_2027_available permanecem false. Preservar restrições de adoção em todas as entradas, inclusive ações indiretas, seleção persistida e URLs/estado de sessão.
+- Reutilizar o overlay REC06 de evidências revisadas, sem misturar fontes ou sobrescrever pares existentes. As amostras GTFS preliminares, hipóteses de conexão, terminais sem última milha e suplementos não devem ser transformados em tempos qualificados ou mínimos. Não inverter idas/voltas. Integrar somente evidência que satisfaça os contratos vigentes; documentar o restante como preliminar e a causa de não admissão. Não inflar cobertura por serviços repetidos.
+- Manter REC10 (50%/80%, proximidade, imperdíveis, categorias, pesos), REC11 e regras de comparabilidade inalterados. Sem ranking paralelo, pesos econômicos novos ou flexibilização de qualidade. Um destino sem evidência permanece desconhecido. Não excluir cidade por uma lacuna.
+- Exibir as cinco nas categorias calculadas, incluindo pesquisa insuficiente, com rótulo discreto de candidata em pesquisa, cobertura e motivos. Não apresentar potencial econômico como vantagem comprovada. Quando houver referência de hospedagem, manter preço anunciado/unidade/duração/ressalvas; não converter em orçamento oficial.
+- Preservar o detalhe de pesquisa BASE04B útil (amostras direcionais, datas, Paris, qualidade, hospedagem). Integrá-lo ao fluxo principal sem duplicação visual ou criação de uma segunda recomendação; decidir a melhor posição após inspecionar a UI existente. Não esconder candidatas por padrão.
+
+## 3. Proteções e impactos
+Não alterar plano ativo, cidade-base atual, wishlist, persistência financeira, projeções FIN08/FIN13, cotações, valores de ledger, cenários ou seleção de roteiro. Não incluir candidatas em dropdowns de adoção, cálculo detalhado de orçamento ou ações equivalentes. Não consultar fontes pagas nem repetir coleta indiscriminada. Não modificar dados privados. Não promover cidade por ter preço residencial barato, nem aplicar automaticamente o limite Paris como veto de avaliação: exibir a evidência e manter requisitos de adoção existentes.
+
+## 4. Gates de aceite e validação
+1. Testes de universo padrão: 39 perfis únicos, cinco IDs exatos, sem duplicação, cobertura e escopo iguais por destino. Verificar filtros e busca no comparador principal e recomendações.
+2. Comparar baseline das 34 bases com replay restrito ao mesmo subconjunto, prioridades, pesos e células: resultados e evidência idênticos. No universo de 39, mudanças legítimas em destaques relativos são permitidas se explicadas; classificação individual e dados das 34 não devem mudar arbitrariamente. Incluir escopo completo público, subconjuntos e imperdíveis; testar missing, conflitos, aliases, zero cobertura e evidências preliminares. Não forçar as cinco a obter categoria recomendada.
+3. Verificar que as 21 direções revisadas são consumidas quando admissíveis, sem elevar qualidade por hipótese; mostrar contagens por candidata e estado REC10 antes/depois. Demonstrar que registro preliminar não promove automaticamente, e que Paris/retorno/frequência não são garantidos.
+4. Testes negativos para qualquer acesso a adoção, cenário, orçamento, roteiro e mutação de dados. Replays financeiros e de plano conforme impacto; preservar as 34 bases e todos os contratos produtivos.
+5. AppTest e QA navegador desktop/mobile (1440/390): candidatas visíveis no fluxo de recomendação e seleção da comparação, rótulo, mensagens de pesquisa insuficiente, mesma lista de destinos, ausência de controles indevidos, troca de escopo sem stale state, sem overflow. Inspecionar capturas reais, não apenas afirmar execução.
+6. Benchmark contra baseline; medir 34 e 39 bases. CI geral, testes focados, review formal com achados e correções, re-review final e CI verde no HEAD final. Registrar decisão, evidências e limitações em documentação canônica; evitar acumular prompts redundantes (coordenar DOC02).
+
+## 5. Entrega
+PR pequeno e independente, draft durante implementação. Iniciar por diagnóstico, testes de contrato e projeção unificada; só depois ligar a UI. Justificar desvios da proposta se a arquitetura observada indicar solução melhor. Não mergear automaticamente; apresentar matriz de capacidades, resultados por candidata, capturas, replays e limitações remanescentes para decisão do mantenedor.

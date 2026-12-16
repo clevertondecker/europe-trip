@@ -5,7 +5,7 @@ from data_model import calculate_scenario, get_scenario, money_brl
 from unified_budget import resolve_french_budget
 from official_budget_model import official_budget_for_plan
 from quote_research_ui import render_quotes_details
-from ux_shared_ui_presentation import page_header, kpi_cards, next_action, section_heading
+from ux_shared_ui_presentation import page_header, next_action, section_heading
 from ux64_navigation_model import select_public_task
 from financial_quote_handoff import open_financial_quotes
 
@@ -34,30 +34,25 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
             st.button("Consultar cotações",key="fin05d_open_quotes",on_click=open_financial_quotes,
                       args=(st.session_state,"official"))
     with details_slot:
-        with st.expander("Consultar referência histórica oficial"):
+        with st.expander("Consultar histórico e conciliação"):
             _render_historical_summary(official, finance_live)
 
 def _render_historical_summary(official, finance_live):
     if not official["outings_available"]:
         st.warning("Referência da planilha, sem recálculo dos passeios do roteiro. A verba original de passeios permanece incluída; revise a seleção antiga.")
     scenario=official["scenario"]
-    cards=kpi_cards([
-        {"name":"Teto planejado","value":money_brl(scenario["cap_brl"]),
-         "hint":"Cenário oficial · não é gasto","icon":"◎"},
-        {"name":"Total oficial estimado","value":money_brl(official["total"]),
-         "hint":"Referência + excedente conhecido de passeios" if official["outings_available"] else "Planilha · sem recálculo de passeios","icon":"▤"},
-        {"name":"Margem oficial","value":money_brl(official["margin"]),
-         "hint":"Teto menos projeção parcial","icon":"◈"},
-    ])
     with st.container(key="ux84_finance_metrics"):
-        for column,markup in zip(st.columns(3,gap="small"),cards):
-            column.markdown(markup,unsafe_allow_html=True)
+        st.markdown("**Referência histórica de orçamento:** "+money_brl(official["total"])+
+                    " · **Meta original da planilha:** "+money_brl(scenario["cap_brl"])+
+                    " · **Diferença para a meta histórica:** "+money_brl(official["margin"]))
+        st.caption("Referência da planilha"+(" + excedente conhecido de passeios." if official["outings_available"]
+                   else " · sem recálculo de passeios.")+" Não é a estimativa do roteiro atual.")
     st.caption("Dois viajantes · Itália e "+official["base_country"]+" · valores de referência, "
                "não reservas nem preços finais de setembro–novembro de 2027.")
     if official["country_budget_notice"]:
         st.warning(official["country_budget_notice"])
     if official["margin"] < 0:
-        st.warning("A projeção parcial excede o teto.")
+        st.warning("A referência histórica supera a meta original.")
     if official["has_unknown_outing_costs"]:
         st.caption("Há componentes de passeio com preço pendente; a margem não é dinheiro livre.")
     if official["planned_days"] != official["reference_days"]:

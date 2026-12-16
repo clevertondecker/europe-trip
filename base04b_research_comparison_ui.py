@@ -61,8 +61,35 @@ def _render_bands(rows):
         st.markdown(f'**{row["Cidade"]}** · {row["Evidência"]} · {row["Destinos"]} destinos  \n{values}')
 
 
-def render_candidate_research(interests,scope,*,discovery,research,selected=()):
-    with st.expander("Novas candidatas da Alsácia · pesquisa logística",expanded=True):
+def render_candidate_housing_references(catalog, picked, names):
+    """Read-only DATA26A evidence in the opt-in research scope only."""
+    from data26a_housing_evidence_model import project_housing_evidence
+    evidence = project_housing_evidence(research=catalog)["candidates"]["by_base"]
+    st.markdown("**Moradia nas candidatas · referências de pesquisa**")
+    st.caption("Preços mensais anunciados ou tarifas documentais, não cotação integral. "
+               "Sem adoção no orçamento, promoção de cidade ou garantia de disponibilidade.")
+    for base in picked:
+        if base not in CANDIDATES:
+            continue
+        st.markdown("**" + names[base] + "**")
+        records = evidence.get(base, [])
+        if not records:
+            st.caption("Sem imóvel individual registrado neste recorte.")
+        for row in records:
+            st.markdown(f'[{row["name"]}]({row["source_url"]})')
+            for obs in row.get("planning_observations", []):
+                if obs["unit"] == "displayed_monthly":
+                    st.caption(f'€ {obs["amount"]:,.2f} por mês exibido · '
+                               f'{obs["checkin"]} a {obs["checkout"]} · dois adultos. '
+                               "Imposto publicado incluído; total integral desconhecido.")
+            st.caption(row["amenities"])
+            st.caption(row["advertised_internet"])
+
+
+def render_candidate_research(interests,scope,*,discovery,research,selected=(),fixed_selection=False):
+    title = ("Amostras e fontes das candidatas selecionadas" if fixed_selection
+             else "Novas candidatas da Alsácia · pesquisa logística")
+    with st.expander(title,expanded=not fixed_selection):
         st.caption("Compare as cinco candidatas com as cidades atuais usando os mesmos destinos. "
                    "Consulta de pesquisa: não altera a seleção do roteiro, os custos nem as sugestões automáticas.")
         try:
@@ -71,13 +98,18 @@ def render_candidate_research(interests,scope,*,discovery,research,selected=()):
             from rec04_candidate_capabilities import candidate_capabilities
             caps=candidate_capabilities(research=research,include_base04b_research=True)
             options=[b for b in names if caps.get(b,{}).get("comparable")]
-            picked=st.session_state.get("base04b_research_bases")
-            if picked is not None and (not isinstance(picked,list) or len(picked)>5 or any(not isinstance(x,str) or x not in options for x in picked) or len(set(picked))!=len(picked)):
-                st.session_state.pop("base04b_research_bases",None)
-            picked=st.multiselect("Cidades da consulta logística (2–5)",options,
-                default=[b for b in selected if b in options][:4],
-                format_func=lambda b:names[b]+(" · candidata" if b in CANDIDATES else ""),
-                max_selections=5,placeholder="Selecione as cidades",key="base04b_research_bases")
+            if fixed_selection:
+                picked = list(selected)
+                if any(base not in options for base in picked):
+                    raise ValueError("Seleção de pesquisa inválida")
+            else:
+                picked=st.session_state.get("base04b_research_bases")
+                if picked is not None and (not isinstance(picked,list) or len(picked)>5 or any(not isinstance(x,str) or x not in options for x in picked) or len(set(picked))!=len(picked)):
+                    st.session_state.pop("base04b_research_bases",None)
+                picked=st.multiselect("Cidades da consulta logística (2–5)",options,
+                    default=[b for b in selected if b in options][:4],
+                    format_func=lambda b:names[b]+(" · candidata" if b in CANDIDATES else ""),
+                    max_selections=5,placeholder="Selecione as cidades",key="base04b_research_bases")
             if len(picked)<2 or not set(picked)&set(CANDIDATES):
                 st.info("Selecione duas a cinco cidades, incluindo ao menos uma candidata.")
                 return
@@ -149,6 +181,7 @@ def render_candidate_research(interests,scope,*,discovery,research,selected=()):
                 st.caption(f'{names[b]} · {sample["paired_four_hours"]} bate-voltas com ≥4h no destino '
                            f'({sample["paired_both_legs_at_most_minutes"]["90"]} até 90 min por trecho) · '
                            f'Paris {f(a)} / {f(z)} · {paris_label}; elegibilidade não certificada.')
+            render_candidate_housing_references(catalog, picked, names)
             ids={r["id"]:r["name"] for r in projection["destinations"]}
             if not ids:
                 st.info("Nenhum destino ativo no recorte.")

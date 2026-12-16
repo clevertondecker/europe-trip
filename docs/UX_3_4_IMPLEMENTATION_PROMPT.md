@@ -16,7 +16,7 @@ A ferramenta deve responder:
 
 ## Regras não negociáveis
 
-- Ler `AGENTS_COORDINATION.md`, a `main`, PR #38, a estrutura real do Streamlit e as decisões do Drive Living Europe.
+- Ler [AGENTS_COORDINATION.md](https://github.com/clevertondecker/europe-trip/blob/74e3a5d8f849078345512b683d8f7e505d0dbd9f/AGENTS_COORDINATION.md) (registro histórico, não vigente), a `main`, PR #38, a estrutura real do Streamlit e as decisões do Drive Living Europe.
 - Preservar `TripPlan` canônico, `planning_session`, autenticidade/autorização, decisões oficiais do Drive, roteiros italianos e saldos do orçamento.
 - **Comparar não é aplicar**: nunca modificar a base oficial durante seleções ou cálculo. Só permitir aplicação de `mulhouse`, `strasbourg`, `metz`, `nancy` após revisão de uma mudança e confirmação explícita com revisão de versão. As outras cidades permanecem exploratórias.
 - Nem ausência de preço ou rota é igual a zero. Uma rota não pesquisada **não** significa destino perdido, inviável ou que exige pernoite.

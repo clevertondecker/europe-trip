@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from importlib import import_module
 
-from base_research_expanded_model import load_research
 from rail_evidence_unified_model import canonical_place
 from rail_reference_projection_model import decorate_comparison
 from trip01_supplemental_discovery import build_exploration_discovery
@@ -49,7 +48,12 @@ def build_recommendation_matrix(interests: dict, destination_ids: list[str], *,
     Keep raw historical rows distinct from the enriched presentation cells.
     """
     discovery = discovery if discovery is not None else build_exploration_discovery()
-    research = research if research is not None else load_research(include_candidates=True)
+    if research is None:
+        # Only the normal evaluation path expands the universe. Explicit
+        # research inputs remain frozen for historical audits and fixtures.
+        from base04d_evaluation_model import evaluation_catalog, evaluation_projection_options
+        research = evaluation_catalog()
+        projection_options = evaluation_projection_options(projection_options)
     active = set(active_ids(interests, discovery))
     # The wishlist resolves historical aliases; an explicit scope must use
     # the exact active IDs of the current projection, not silently coerce input.

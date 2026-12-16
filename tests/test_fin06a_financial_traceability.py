@@ -154,7 +154,10 @@ class FinancialConsumerParityTests(unittest.TestCase):
         expected = grounded_itinerary_projection(data, False, plan)
         historical = official_budget_for_plan(data, False, plan)
         subtotal = money_brl(expected["partial_total_brl"])
-        rent = money_brl(next(r["amount_brl"] for r in expected["rows"] if r["key"] == "rent"))
+        # The quote page now displays the known net housing expense, not rent alone.
+        housing_net = money_brl(sum(r["amount_brl"] for r in expected["rows"]
+                                    if r["key"] in ("rent","housing_fees","utilities","covered_fees")
+                                    and r["amount_brl"] is not None))
         common = """
 from tools.audit_fin06a_financial_traceability import consumer_fixture
 from data_model import load_data
@@ -191,15 +194,9 @@ _render_housing(data,plan,False,None)
             with patch("budget_sections_ui.render_quotes_details"):
                 app = AppTest.from_string(common + script, default_timeout=120).run()
             self.assertFalse(app.exception, [e.message for e in app.exception])
-            rent_row = next(r for r in expected["rows"] if r["key"] == "rent")
-            if name == "Cotações":
-                label = ("Estimativa de moradia do roteiro atual"
-                         if rent_row.get("decision_origin") == "automatic"
-                         else "Provisão de moradia do roteiro atual")
-            else:
-                label = "Subtotal das despesas consideradas"
+            label = "Moradia · valor líquido" if name == "Cotações" else "Subtotal das despesas consideradas"
             metric = next(m.value for m in app.metric if m.label == label)
-            self.assertEqual(metric, rent if name == "Cotações" else subtotal)
+            self.assertEqual(metric, housing_net if name == "Cotações" else subtotal)
             observed[name] = {"metric": label, "value": metric,
                               "fixture_destinations": len(expected["destination_ids"])}
             if name == "Memória de cálculo":

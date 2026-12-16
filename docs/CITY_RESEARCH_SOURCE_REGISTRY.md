@@ -81,7 +81,7 @@ O exemplo contém `null` de propósito. Não confundir metadados de fonte com ev
 7. Executar testes de integridade, IDs únicos, schemas, links/atribuição e impacto no `TripPlan`.
 8. Revisar este catálogo quando descobrir fonte melhor, queda de serviço, mudança de licença ou publicação nova.
 
-**Governança:** `AGENTS_COORDINATION.md`; alterações em módulos compartilhados pelo integrador. Nenhum commit de dados particulares, chaves, sessões, reservas, planos privados ou arquivos restritos. Este catálogo deve permanecer versionado no GitHub para reutilização; não criar planilhas paralelas por cidade.
+**Governança vigente:** [AGENTS.md](../AGENTS.md). A [coordenação histórica](https://github.com/clevertondecker/europe-trip/blob/74e3a5d8f849078345512b683d8f7e505d0dbd9f/AGENTS_COORDINATION.md) não define ownership atual. Nenhum commit de dados particulares, chaves, sessões, reservas, planos privados ou arquivos restritos. Este catálogo deve permanecer versionado no GitHub para reutilização; não criar planilhas paralelas por cidade.
 
 
 ## Novas fontes municipais verificadas — rodada de 16/11/2026

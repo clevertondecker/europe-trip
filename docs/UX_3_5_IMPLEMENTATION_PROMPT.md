@@ -2,7 +2,7 @@
 
 ## Missão
 
-Atue como integrador do repositório `clevertondecker/europe-trip`. Leia o código e dados atuais, `AGENTS_COORDINATION.md`, os PRs #36, #37, #38 e #39 e os documentos oficiais da pasta Google Drive **Living Europe**. Implemente a **UX 3.5 — Organizar viagem de maneira inteligente**, após validar a integração da UX 3.4 na `main`.
+Atue como integrador do repositório `clevertondecker/europe-trip`. Leia o código e dados atuais, [AGENTS_COORDINATION.md](https://github.com/clevertondecker/europe-trip/blob/74e3a5d8f849078345512b683d8f7e505d0dbd9f/AGENTS_COORDINATION.md) (registro histórico, não vigente), os PRs #36, #37, #38 e #39 e os documentos oficiais da pasta Google Drive **Living Europe**. Implemente a **UX 3.5 — Organizar viagem de maneira inteligente**, após validar a integração da UX 3.4 na `main`.
 
 **Objetivo final:** permitir que duas pessoas planejem a lua de mel italiana e a temporada europeia, distribuindo passeios escolhidos entre **férias, instalação, dias de trabalho remoto, noites e fins de semana**, sem precisar entender a arquitetura interna do software. O calendário deve responder *quando visitar, por que aquela data funciona, o que está pendente de confirmação e quanto afeta o orçamento*.
 

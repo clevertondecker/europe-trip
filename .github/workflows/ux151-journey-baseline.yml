@@ -1,0 +1,66 @@
+name: UX151 journey and financial visual baseline
+on:
+  push:
+    branches: [ux151-integrated-planning-journey]
+    paths:
+      - '.github/workflows/ux151-journey-baseline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ux151-baseline-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  capture:
+    if: github.ref_name == 'ux151-integrated-planning-journey'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, notebook, mobile, ultrawide, dark]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '7b93841731848e9858ed09272e17e9cfcea505a0'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install baseline dependencies
+        run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Capture unchanged journey and financial screens with public fixtures
+        env:
+          PROFILE: ${{ matrix.profile }}
+          BASELINE_SHA: '7b93841731848e9858ed09272e17e9cfcea505a0'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BASELINE_SHA"
+          out="$RUNNER_TEMP/ux151-baseline"
+          mkdir -p "$out"
+          printf 'production=%s\nprofile=%s\n' "$BASELINE_SHA" "$PROFILE" > "$out/provenance.txt"
+          sha256sum tools/visual_qa/global_qa/{scenarios,fixtures,app_entry,navigation,capture,report}.py >> "$out/provenance.txt"
+          ns="ux151-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          py="$(command -v python)"
+          set +e
+          sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$py" -m tools.visual_qa.global_qa.capture --repo "$PWD" --output "$out" --profile "$PROFILE" --area all --scenario wishlist --scenario wishlist-empty --scenario compare --scenario compare-suggestions --scenario comparison-summary --scenario overview --scenario finance --scenario simulations --scenario quotes
+          capture_status=$?
+          "$py" -m tools.visual_qa.global_qa.report "$out" --expected-sha "$BASELINE_SHA" --expected-profile "$PROFILE" --expected-area all
+          report_status=$?
+          set -e
+          printf 'Capture: %s\nReport: %s\n' "$capture_status" "$report_status" >> "$GITHUB_STEP_SUMMARY"
+          test "$capture_status" = 0 && test "$report_status" = 0
+      - name: Upload baseline evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ux151-baseline-${{ matrix.profile }}
+          path: ${{ runner.temp }}/ux151-baseline/
+          retention-days: 14
+          if-no-files-found: error

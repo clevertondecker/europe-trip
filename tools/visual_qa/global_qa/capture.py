@@ -415,7 +415,7 @@ def capture(browser,url,output,scenario,profile):
             critical=[issue for issue in row["diagnostics"]["readability"]["issues"]
                       if issue.get("kind") in ("split-number","clipped-text")
                       and any(key in issue.get("component","") for key in
-                              ("fin06b2_total","fin06b2_kpis","fin06b2_row_","ux137f_quote_list","ux137f_quote_detail"))]
+                              ("fin06b2_total","fin06b2_kpis","fin06b2_row_","ux153_cash","ux153_recommendation","ux137f_quote_list","ux137f_quote_detail"))]
             if critical:
                 row["errors"].append("UX137F financial readability: "+str(critical))
         if scenario.id in {"simulations","simulations-alternative","simulations-custom","simulations-handoffs"}:
@@ -432,6 +432,21 @@ def capture(browser,url,output,scenario,profile):
             if clipped_styles:
                 row["errors"].append("UX137E style selector text clipped: "+str(clipped_styles))
         row["contrast"]=evaluate_contrast(page,global_scope=True)
+        if scenario.id=="finance":
+            prefixes=("Quanto reservar (indicativo, sem caução)","Subtotal das despesas consideradas",
+                      "Caução reembolsável para planejamento","Caixa com caução conhecida",
+                      "Entender a recomendação","Composição detalhada das despesas",
+                      "Consultar histórico e conciliação","Custos pendentes e condições",
+                      "RECURSOS DA VIAGEM","PRIORIDADES","Abrir simulações",
+                      "Envelope parcial","Estimativa parcial fundamentada",
+                      "Valores de referência por categoria, sem cotação definitiva.",
+                      "DISTRIBUIÇÃO","Despesas consideradas sem margens:",
+                      "Consultar fonte","https://www.baslermuenster.ch/")
+            issues=[item for item in row["contrast"]["issues"]
+                    if item["scope"]=="main" and item["text"].startswith(prefixes)]
+            row["ux153_financial_contrast"]={"issues":issues,"theme":theme}
+            if issues:
+                row["errors"].append("UX153 financial contrast: "+str(issues))
         # UX147: dark planning must remain readable even when no agenda
         # rows exist. Gate the reported operational text and selected nav,
         # not unrelated historical global contrast findings.
@@ -460,6 +475,9 @@ def capture(browser,url,output,scenario,profile):
                       "Revisar imóvel em Simulações","Imóveis sem preço",
                       "Fonte e condições da cotação","Usar cotação no roteiro","Editar cotação",
                       "Total simulado","Margem simulada","Reserva protegida","Uso do teto",
+                      "Referência histórica de orçamento","Meta original da planilha","Diferença para a meta histórica",
+                      "Total pela referência histórica","Reserva incluída","Diferença aritmética para a meta",
+                      "Moradia · valor líquido","Aluguel considerado","Minhas pesquisas de hospedagem","Minhas cotações salvas",
                       "Viagem completa · estimativa","Não utilizar para lazer",
                       "Reserva de emergência já incluída","Sem preços contratados",
                       "Valor necessário estimado · inclui reserva","Econômico","Equilibrado","Mais ativo","Personalizado")
@@ -473,7 +491,9 @@ def capture(browser,url,output,scenario,profile):
         # Historical audit labels are readable operational text in both themes.
         # Unlike disabled sliders/buttons, they must meet normal text contrast.
         if scenario.id.startswith("simulations"):
-            historical=("Total simulado","Margem simulada","Reserva protegida",
+            historical=("Referência histórica de orçamento","Meta original da planilha","Diferença para a meta histórica",
+                        "Total pela referência histórica","Reserva incluída","Diferença aritmética para a meta",
+                        "Total simulado","Margem simulada","Reserva protegida",
                         "Uso do teto","Uso da meta","Viagem completa · estimativa",
                         "Valor necessário estimado · inclui reserva",
                         "Reserva de emergência já incluída","Não utilizar para lazer",

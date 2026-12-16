@@ -79,7 +79,14 @@ class SharedEvidenceTests(unittest.TestCase):
         all_view = build_recommendation_matrix(wishes, [x["destination_id"] for x in wishes["items"]],
                                                 discovery=discovery)
         ids = ["angers", "annecy", "rennes", "le_mans", "strasbourg"]
-        manual = decorate_comparison(compare_wishlist_bases(wishes, ids, discovery=discovery))
+        # The default recommendation now consumes the live, reviewed REC06
+        # scope. Compare both paths with identical evidence, not a frozen
+        # historical decoration lacking selected_duration provenance.
+        from base04d_evaluation_model import evaluation_catalog, evaluation_projection_options
+        manual = decorate_comparison(compare_wishlist_bases(
+            wishes, ids, discovery=discovery, research=evaluation_catalog()),
+            **evaluation_projection_options())
+        self.assertEqual(len(all_view["comparison"]["base_ids"]), 39)
         for key, cell in manual["cells"].items():
             self.assertEqual(all_view["evidence"]["cells"][key], cell)
         for key in (("angers", "saumur"), ("annecy", "geneva"), ("rennes", "saint_malo")):

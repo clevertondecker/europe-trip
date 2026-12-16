@@ -125,6 +125,35 @@ STYLE="""<style>
 .ux136d-summary .ux139a-swatch{width:9px;height:9px;flex:0 0 9px;border-radius:2px;outline:1px solid color-mix(in srgb,currentColor 25%,transparent)}
 .ux136d-summary .ux139a-indicator-label{font-size:.79rem;line-height:1.35;overflow-wrap:break-word}
 @container (max-width:420px){.ux136d-summary .ux139a-distribution{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* UX152: more compact decision cards; detailed proximity remains on demand. */
+.ux136d-summary .ux152-city-proximity{margin-top:2px;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);padding-top:6px;font-size:.84rem}
+.ux136d-summary .ux152-city-proximity>summary{cursor:pointer;font-weight:650;line-height:1.4}
+.ux136d-summary .ux152-city-proximity>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
+.ux136d-summary .ux136d-name{border-bottom:2px solid color-mix(in srgb,currentColor 22%,transparent);padding-bottom:6px}
+.ux136d-summary .ux136e-cost-grid{background:color-mix(in srgb,currentColor 4%,transparent);border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:8px;padding:10px;margin-top:2px}
+.ux136d-summary .ux136d-city .ux136d-work{margin-top:0}
+/* UX152: primary criterion-first comparison, with local keyboard-accessible scroll. */
+.ux136d-summary .ux152-matrix-region{overflow-x:auto;max-width:100%;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:10px;margin-top:8px;overscroll-behavior-inline:contain}
+.ux136d-summary .ux152-matrix-region:focus-visible,.ux136d-summary .ux152-city-details>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.ux136d-summary .ux152-matrix{border-collapse:separate;border-spacing:0;width:100%;min-width:calc(140px + var(--ux152-cities) * 130px);table-layout:fixed;font-size:.86rem;font-variant-numeric:tabular-nums}
+.ux136d-summary .ux152-matrix th,.ux136d-summary .ux152-matrix td{padding:9px 10px;text-align:left;vertical-align:top;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);overflow-wrap:anywhere}
+.ux136d-summary .ux152-matrix thead th{background:color-mix(in srgb,currentColor 9%,transparent);font-weight:750}
+.ux136d-summary .ux152-matrix th:first-child{width:140px}
+.ux136d-summary .ux152-matrix tbody th{font-weight:600}
+/* Keep the criterion readable while moving across the selected cities.
+   Use an opaque surface so scrolling values never bleed through. */
+.ux136d-summary .ux152-matrix thead th:first-child,.ux136d-summary .ux152-matrix tr[data-criterion]>th{position:sticky;left:0;z-index:1;background:var(--background-color,#f8f6f1);box-shadow:1px 0 0 color-mix(in srgb,currentColor 25%,transparent)}
+@media(prefers-color-scheme:dark){.ux136d-summary .ux152-matrix thead th:first-child,.ux136d-summary .ux152-matrix tr[data-criterion]>th{background:var(--background-color,#101820)}}
+.ux136d-summary .ux152-matrix th small{font-weight:400}
+.ux136d-summary .ux152-matrix td strong{font-weight:650}
+.ux136d-summary .ux152-matrix .ux152-group th{background:color-mix(in srgb,currentColor 6%,transparent);font-weight:750;padding:7px 10px}
+.ux136d-summary .ux152-matrix .ux152-best{box-shadow:inset 0 0 0 1px #328b80;background:rgba(50,139,128,.13)}
+.ux136d-summary .ux152-matrix small{display:block;font-size:.78rem;line-height:1.4;margin-top:3px}
+.ux136d-summary .ux152-city-details{border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:9px;padding:9px 12px;margin:8px 0}
+.ux136d-summary .ux152-city-details>summary{cursor:pointer;font-weight:650}
+.ux136d-summary .ux152-city-details[open]>.ux136d-grid{margin-top:10px}
+.ux136d-summary .ux152-scroll-hint{font-size:.8rem;margin:4px 0}
+@media(max-width:760px){.ux136d-summary .ux152-matrix th,.ux136d-summary .ux152-matrix td{padding:8px;font-size:.83rem}.ux136d-summary .ux152-matrix th:first-child{width:120px}.ux136d-summary .ux152-matrix{min-width:calc(120px + var(--ux152-cities) * 130px)}}
 </style>"""
 
 
@@ -199,8 +228,6 @@ def _logistics_html(f):
             +f'<span class="ux139a-indicator-label">{safe(name)}</span></div>')
     parts.append('<div class="ux139a-distribution" aria-label="Distribuição dos destinos não locais por ida">'
                  +''.join(indicators)+'</div>')
-    if f.get("proximity") is not None:
-        parts.append(proximity_html(f["proximity"]))
     ret=f'{f["ret"]}/{n}' if n else "Não se aplica"
     parts.append('<div class="ux136d-kpis"><div>'+_field("overnight",f["overnight"],"strong")+
         '<span class="ux136d-muted">Destinos a considerar pernoite</span></div><div>'+_field("returns",ret,"strong")+
@@ -208,6 +235,66 @@ def _logistics_html(f):
     parts.append('<div class="ux136d-muted">'+_field("local",f'{f["local"]} locais')+" · "+
                  _field("mandatory",f'Imperdíveis pendentes: ida {f["ida"]} · retorno {f["return_pending"]}')+'</div>')
     return "".join(parts)
+
+
+def criterion_matrix_html(bases,names,facts,preview,samples,origins,work,*,work_available=True):
+    """Read-only criterion-first view of the very same summary inputs.
+
+    No ranking on coverage, observed housing ranges or incomparable costs.
+    Only an entirely equivalent hypothetical basket permits a price highlight.
+    """
+    amounts=equivalent_amounts(preview,bases)
+    complete=scope_label(preview,bases)=="Cesta hipotética equivalente"
+    best=min(amounts.values()) if complete and len(amounts)==len(bases) and amounts else None
+    # Equal rounded display values are neutral unless the underlying values tie.
+    if best is not None:
+        display=eur(best,missing="Pendente")
+        if any(v!=best and eur(v,missing="Pendente")==display for v in amounts.values()):
+            best=None
+    ranges=samples if samples is not None else (preview or {}).get("housing_sensitivity")
+    def cell(base,value,note="",highlight=False):
+        return (f'<td data-city="{safe(base)}"'+(' class="ux152-best"' if highlight else '')+
+                '><strong>'+safe(value)+'</strong>'+
+                ('<small>'+safe(note)+'</small>' if note else '')+'</td>')
+    def row(key,label,cells,note=""):
+        return ('<tr data-criterion="'+key+'"><th scope="row">'+safe(label)+
+                ('<small>'+safe(note)+'</small>' if note else '')+'</th>'+''.join(cells)+'</tr>')
+    def group(label):
+        return f'<tr class="ux152-group"><th scope="rowgroup" colspan="{len(bases)+1}">{safe(label)}</th></tr>'
+    def log_row(key,label,format_value,note=""):
+        return row(key,label,[cell(b,*format_value(facts[b])) if facts.get(b) is not None
+                              else cell(b,"Indisponível") for b in bases],note)
+    def near(f):
+        return (f'{f["near"]}/{f["n"]}' if f["n"] else "Não se aplica",
+                f'{f["local"]} locais · {f["unknown"]} sem referência · {f["divergent"]} divergentes')
+    def housing(b):
+        sample=(ranges or {}).get(b)
+        note=(f'{sample["count"]} anúncio(s)' if sample is not None else "Sem pesquisa disponível")
+        return cell(b,housing_range_text(sample) if sample is not None else "Faixa indisponível",note)
+    def subtotal(b):
+        v=amounts.get(b)
+        preferred=best is not None and v==best
+        note=("Menor cesta hipotética · empate" if preferred and sum(x==best for x in amounts.values())>1
+              else "Menor cesta hipotética" if preferred else "")
+        return cell(b,eur(v,missing="Pendente"),note,preferred)
+    def pending(f):
+        return (f'Ida {f["ida"]} · retorno {f["return_pending"]}',)
+    subtotal_note=("Cesta hipotética; não preço garantido" if complete
+                   else "Parcial; não é custo total" if amounts else "Sem valores equivalentes disponíveis")
+    finance=(group("Financeiro · mesmo período")+
+             row("housing","Moradia pesquisada",[housing(b) for b in bases],"Amostras, não cotação")+
+             row("subtotal",financial_label(preview,bases),[subtotal(b) for b in bases],subtotal_note))
+    logistics=(group("Logística · referências documentais")+
+               log_row("near","Até 1h30 de ida",near,"Destinos não locais")+
+               log_row("returns","Retornos classificáveis",lambda f:(f'{f["ret"]}/{f["n"]}' if f["n"] else "Não se aplica",),"Não confirma bate-volta")+
+               log_row("overnight","Considerar pernoite",lambda f:(str(f["overnight"]),),"Candidatos, não noites programadas")+
+               log_row("mandatory","Imperdíveis pendentes",pending,"Sem referência por sentido"))
+    routine=group("Rotina")+row("coworking","Trabalho remoto",[cell(b,work_status(work.get(b),work_available),(work.get(b) or {}).get("name","")) for b in bases])
+    header='<thead><tr><th scope="col">Indicador</th>'+''.join('<th scope="col" data-city="'+safe(b)+'">'+safe(names[b])+'</th>' for b in bases)+'</tr></thead>'
+    return ('<div class="ux152-scroll-hint">Compare por indicador. Deslize nas telas estreitas; os critérios ficam visíveis.</div>'
+            '<div class="ux152-matrix-region" role="region" aria-label="Comparação por indicador" tabindex="0">'
+            f'<table class="ux152-matrix" aria-label="Comparação das cidades por indicador" style="--ux152-cities:{len(bases)}">'+header+
+            '<tbody>'+finance+'</tbody><tbody>'+logistics+'</tbody><tbody>'+routine+'</tbody></table></div>')
 
 
 def summary_cards_html(bases,names,facts,preview,samples,origins,work,*,work_available=True):
@@ -242,7 +329,11 @@ def summary_cards_html(bases,names,facts,preview,samples,origins,work,*,work_ava
             _field("subtotal",eur(amounts.get(base),missing="Pendente"),"div","ux136d-money")+'</div></div>'+
             '<div class="ux136d-work"><strong>Trabalho remoto</strong> · '+
             (_field("coworking",cowork["name"],"span","ux136d-muted")+" · " if cowork else "")+
-            _field("work_status",status,"span","ux136d-muted")+'</div></article>')
+            _field("work_status",status,"span","ux136d-muted")+'</div>'+
+            ('<details class="ux152-city-proximity"><summary>Faixas de tempo · ida e retorno</summary>'+
+             proximity_html(facts[base]["proximity"])+'</details>'
+             if facts.get(base) is not None and (facts[base].get("proximity") or {}).get("nonlocal") else "")+
+            '</article>')
     legend="".join(f'<span><span aria-hidden="true" style="display:inline-block;width:9px;height:9px;background:{color};border-radius:2px"></span> {safe(name)}</span>'
                    for key,name,color in DISTRIBUTION if key!="local")
     axis=(f'Escala comum de moradia: € 0 – {eur(upper,missing="Pendente")}. ' if upper else
@@ -255,9 +346,11 @@ def summary_cards_html(bases,names,facts,preview,samples,origins,work,*,work_ava
             "Cesta hipotética, não preço garantido. ")
     limits+="Moradia: amostras, não cotação. Proximidade e retorno não confirmam bate-volta; pernoites não programados."
     return (STYLE+'<section class="ux136d-summary"><div class="ux136d-common">'+safe(label)+
-        ' · comparação das cidades selecionadas</div><div class="ux136d-grid">'+''.join(cards)+
-        '</div><div class="ux136d-legend">'+legend+'</div>'+
+        ' · comparação das cidades selecionadas</div>'+
         '<p class="ux138a-essential-limits">'+safe(limits)+'</p>'+
+        criterion_matrix_html(bases,names,facts,preview,samples,origins,work,work_available=work_available)+
+        '<details class="ux152-city-details"><summary>Detalhes por cidade · distribuição, faixas e hipóteses</summary><div class="ux136d-grid">'+''.join(cards)+
+        '</div><div class="ux136d-legend">'+legend+'</div></details>'+
         '<details class="ux138a-method-disclosure"><summary>Escopo, metodologia e limitações</summary><div class="ux138a-method">'+
         '<div><strong>Despesas · escopo e limites</strong>'+
         _field("financial_scope",_scope_text(preview,bases),"div","ux136d-common")+'</div>'+
@@ -312,13 +405,9 @@ def pair_summary_html(pair,names,facts,preview,samples,work,chosen,neutral,dests
     a,b=pair["base_ids"]
     x,y=facts.get(a),facts.get(b)
     if x is not None and y is not None:
-        if x["scope_ids"]==y["scope_ids"] and x["n"] and y["n"] and x["near"]!=y["near"]:
-            more=a if x["near"]>y["near"] else b
-            log=names[more]+f': {abs(x["near"]-y["near"])} destino(s) não local(is) próximo(s) a mais nas referências atuais.'
-        elif x["scope_ids"]==y["scope_ids"] and x["n"] and y["n"]:
-            log="Mesmo número de destinos não locais próximos nas referências atuais."
-        else:
-            log="Escopos ou denominadores não permitem inferir uma vantagem direta; consulte os indicadores das cidades."
+        # The universe alone does not establish equal nonlocal coverage or
+        # equivalent directions. Only canonical contrast_rows supplies advantages.
+        log="Contagens de proximidade são descritivas; cobertura e semântica podem diferir. Consulte os indicadores das cidades."
         log+=" Menos candidatos observados não comprovam menor esforço; retornos e lacunas precisam ser considerados."
     else:
         log="Comparação logística indisponível para o par."

@@ -8,7 +8,7 @@ A experiência de descoberta precisa funcionar mesmo quando Wikipédia, Commons 
 
 ## Auditoria obrigatória
 
-1. Ler `AGENTS_COORDINATION.md` e os contratos da UX 5.0.
+1. Ler [AGENTS_COORDINATION.md](https://github.com/clevertondecker/europe-trip/blob/74e3a5d8f849078345512b683d8f7e505d0dbd9f/AGENTS_COORDINATION.md) (registro histórico, não vigente) e os contratos da UX 5.0.
 2. Gerar a lista canônica de IDs e nomes via `ux501_destination_discovery_model.build_destination_discovery()`.
 3. Distinguir `photo` editorial, imagem local em `data/destination_photo_assets.json`, e realmente ausentes.
 4. Nunca inferir destino por proximidade geográfica ou pelo nome aproximado de uma imagem.

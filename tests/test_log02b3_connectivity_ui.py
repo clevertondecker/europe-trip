@@ -121,7 +121,7 @@ render_comparison_access(["mulhouse","strasbourg"],{"mulhouse":"Mulhouse","stras
         def clean():
             self.assertFalse(app.exception,[e.message for e in app.exception])
         def total():
-            return next(m.value for m in app.markdown if "page-stat__label'>Total simulado" in m.value)
+            return next(m.value for m in app.markdown if m.value.startswith("**Total pela referência histórica:** "))
         clean()
         self.assertFalse(app.checkbox(key="ux127_custom_simulation").value)
         self.assertTrue(app.slider(key="unified_stay").disabled)

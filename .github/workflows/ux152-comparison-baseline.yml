@@ -1,0 +1,63 @@
+name: UX152 comparison baseline
+on:
+  push:
+    branches: [ux152-base-comparison-visual-redesign]
+    paths:
+      - '.github/workflows/ux152-comparison-baseline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ux152-baseline-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  capture:
+    if: github.ref_name == 'ux152-base-comparison-visual-redesign'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, notebook, mobile, ultrawide, dark]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '1f33c7260b920e6577ce8fe364ab1e57ca7d975b'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install baseline dependencies
+        run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Capture the unmodified comparison
+        env:
+          PROFILE: ${{ matrix.profile }}
+          BASELINE_SHA: '1f33c7260b920e6577ce8fe364ab1e57ca7d975b'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BASELINE_SHA"
+          out="$RUNNER_TEMP/ux152-baseline"
+          mkdir -p "$out"
+          printf 'production=%s\nprofile=%s\n' "$BASELINE_SHA" "$PROFILE" > "$out/provenance.txt"
+          sha256sum tools/visual_qa/global_qa/{scenarios,fixtures,app_entry,navigation,capture,report}.py >> "$out/provenance.txt"
+          scenarios=(comparison-summary comparison-three comparison-five comparison-partial comparison-dense-two comparison-dense-three comparison-logistics comparison-costs comparison-routine comparison-dense-logistics)
+          args=()
+          for scenario in "${scenarios[@]}"; do args+=(--scenario "$scenario"); done
+          ns="ux152-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          python_bin="$(command -v python)"
+          sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.capture --repo "$PWD" --output "$out" --profile "$PROFILE" --area Explorar "${args[@]}"
+          "$python_bin" -m tools.visual_qa.global_qa.report "$out" --expected-sha "$BASELINE_SHA" --expected-profile "$PROFILE" --expected-area Explorar
+      - name: Upload baseline evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ux152-baseline-${{ matrix.profile }}
+          path: ${{ runner.temp }}/ux152-baseline/
+          retention-days: 14
+          if-no-files-found: error

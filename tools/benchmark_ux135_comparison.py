@@ -61,7 +61,11 @@ if "advisor_plan" not in s:
     for dest in DESTINATIONS:
         wishes = set_interest(wishes, dest, "interested", discovery)
     s["ux502_interests"] = wishes
-render_recommendation_activity(plan=s["advisor_plan"], discovery=discovery)
+# Frozen evaluation universe for the cross-version traditional comparison
+# parity gate. The BASE04D default 39-city path is exercised separately.
+from base_research_expanded_model import load_research
+render_recommendation_activity(plan=s["advisor_plan"], discovery=discovery,
+                               research=load_research(include_candidates=True))
 """
 
 
@@ -999,7 +1003,7 @@ def main():
               "qualification_policy": qualification_policy,
               "repeats": args.repeats, "destination_count": len(DESTINATIONS),
               "hash_seed": os.environ.get("PYTHONHASHSEED","random"),
-              "method": "AppTest public REC03A; first comparison after scope confirmation; inclusive times overlap",
+              "method": "AppTest public REC03A; explicit historical catalog for cross-version parity; first comparison after scope confirmation; inclusive times overlap",
               "fixtures": {}}
     with ExitStack() as stack:
         install_probes(stack,probe,root)

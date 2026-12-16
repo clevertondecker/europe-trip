@@ -16,7 +16,7 @@ from money_units import amount
 FILE=Path(__file__).resolve().parent/"data"/"italy_housing_references_2027.json"
 CITIES={"rome","maiori","minori","amalfi","salerno","positano","naples"}
 SEPTEMBER_REFERENCES={"published_2027_season","historical_september","seasonal_undated"}
-CONTEXT_ONLY={"old_historical","generic_undated","candidate_only"}
+CONTEXT_ONLY={"old_historical","generic_undated","candidate_only","dated_stay_context"}
 FOOD_FIELDS=("breakfast_per_couple","lunch_per_couple","dinner_per_couple","snacks_drinks_per_couple")
 
 
@@ -39,6 +39,7 @@ def validate_italy_housing(payload):
         raise ValueError("Contrato de hospedagem italiana incompatível")
     parse_iso_date(payload["checked_at"])
     property_ids,property_names,offer_ids,cin_ids,urls=set(),set(),set(),set(),set()
+    booking_ids=set()
     for prop in payload["properties"]:
         key=(prop["city"],prop["name"].strip().casefold())
         if (prop["id"] in property_ids or key in property_names
@@ -71,6 +72,10 @@ def validate_italy_housing(payload):
                     or offer["availability_confirmed"] is not False
                     or offer["reserved"] is not False):
                 raise ValueError("Referência de hospedagem inválida")
+            if offer["status"] == "dated_stay_context":
+                _validate_dated_total(prop,offer,booking_ids)
+            elif "published_stay_total" in offer:
+                raise ValueError("Total datado não é tarifa sazonal")
             if "honeymoon_fit" in offer:
                 fit=offer["honeymoon_fit"]
                 if (not isinstance(fit,dict) or set(fit)!={"variants","reason"}
@@ -120,8 +125,9 @@ def validate_italy_housing(payload):
                 _optional_amount(value)
             offer_ids.add(offer["id"])
             lo,hi=(_optional_amount(offer[k]) for k in ("nightly_eur_min","nightly_eur_max"))
-            if (offer["status"]=="candidate_only" and (lo is not None or hi is not None)
-                    or offer["status"]!="candidate_only" and (lo is None or lo<=0)
+            unpriced = offer["status"] in {"candidate_only","dated_stay_context"}
+            if (unpriced and (lo is not None or hi is not None)
+                    or not unpriced and (lo is None or lo<=0)
                     or hi is not None and (lo is None or hi<lo)
                     or offer["status"] in SEPTEMBER_REFERENCES and hi is None):
                 raise ValueError("Preço anunciado incoerente")
@@ -178,6 +184,61 @@ def validate_italy_housing(payload):
                     or any(not isinstance(v,str) or not v.strip() for v in notes.values())):
                 raise ValueError("Fundamentação alimentar incompleta")
         ids.add(profile["id"])
+
+
+def _validate_dated_total(prop, offer, seen):
+    from urllib.parse import urlsplit, parse_qs
+    row=offer.get("published_stay_total")
+    fields={"booking_id","checkin","checkout","travelers","currency","lodging",
+            "published_taxes_and_fees","amount","checked_at"}
+    if not isinstance(row,dict) or set(row)!=fields:
+        raise ValueError("Contrato de total publicado inválido")
+    ident=row["booking_id"]
+    if not isinstance(ident,str) or not ident.isdecimal() or ident in seen:
+        raise ValueError("Identidade Booking inválida ou repetida")
+    start,end,checked=(parse_iso_date(row[k]) for k in ("checkin","checkout","checked_at"))
+    if (start.year!=2027 or end.year!=2027 or not checked<=start<end
+            or type(row["travelers"]) is not int or row["travelers"]!=2 or row["currency"]!="EUR"):
+        raise ValueError("Janela, moeda ou ocupação inválida")
+    a,b,total=(_optional_amount(row[k]) for k in ("lodging","published_taxes_and_fees","amount"))
+    if any(v is None for v in (a,b,total)) or a<=0 or b<0 or a+b!=total:
+        raise ValueError("Total publicado não reconciliado")
+    url=urlsplit(offer["source_url"])
+    query=parse_qs(url.query)
+    if (url.hostname!="www.booking.com" or not url.path.startswith("/hotel/it/")
+            or query.get("checkin")!=[row["checkin"]] or query.get("checkout")!=[row["checkout"]]
+            or query.get("group_adults")!=["2"] or query.get("group_children")!=["0"]
+            or query.get("no_rooms")!=["1"] or query.get("selected_currency")!=["EUR"]):
+        raise ValueError("URL de total publicado incompatível")
+    if (offer["breakfast"]!="unknown" or offer["tax"] is not None
+            or any(v is not None for v in offer["mandatory_fees"].values())
+            or offer["period_start"]!=row["checkin"]
+            or offer["period_end"]!=(end-timedelta(days=1)).isoformat()
+            or any(k in offer for k in ("honeymoon_fit","planning_range"))):
+        raise ValueError("Total contextual não confirma encargos, café ou elegibilidade")
+    seen.add(ident)
+
+
+def dated_stay_references(payload, city, checkin, nights):
+    """Read-only exact-window totals; no extrapolation or automatic selection."""
+    if checkin is None or type(nights) is not int or nights<1:
+        return []
+    checkout=(parse_iso_date(checkin)+timedelta(days=nights)).isoformat()
+    result=[]
+    for prop in payload["properties"]:
+        if prop["city"]!=city:
+            continue
+        for offer in prop["offers"]:
+            if offer["status"]!="dated_stay_context":
+                continue
+            row=offer["published_stay_total"]
+            if (row["checkin"],row["checkout"])!=(checkin,checkout):
+                continue
+            result.append({**row,"name":prop["name"],"category":prop["type"],
+                           "room":offer["room"],"region":prop["region"],
+                           "private_bath":prop["private_bath"],"source_url":offer["source_url"],
+                           "conditions":offer["conditions"],"adoptable":False})
+    return sorted(result,key=lambda r:(r["category"],r["amount"],r["booking_id"]))
 
 
 def stay_reference(prop,offer,nights,*,checkin=None):

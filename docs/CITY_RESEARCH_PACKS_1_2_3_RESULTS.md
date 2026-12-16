@@ -1,6 +1,6 @@
 # Execução dos pacotes 1, 2 e 3 — resultado verificável
 
-Data de pesquisa: **16/11/2026**. Base: `main` pós-PRs #55/#58/#59. Plano: `docs/CITY_RESEARCH_PACKS_1_2_3_EXECUTION_PROMPT.md`.
+Data de pesquisa: **16/11/2026**. Base: `main` pós-PRs #55/#58/#59. Plano: [CITY_RESEARCH_PACKS_1_2_3_EXECUTION_PROMPT.md](https://github.com/clevertondecker/europe-trip/blob/74e3a5d8f849078345512b683d8f7e505d0dbd9f/docs/CITY_RESEARCH_PACKS_1_2_3_EXECUTION_PROMPT.md).
 
 ## O que de fato foi enriquecido
 

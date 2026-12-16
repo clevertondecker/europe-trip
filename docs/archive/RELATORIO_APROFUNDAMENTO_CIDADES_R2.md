@@ -53,7 +53,7 @@ Fonte governamental: https://www.service-public.gouv.fr/particuliers/vosdroits/F
 **Nenhum gate completo novo é marcado nesta rodada.** Essa decisão evita fazer parecer que obter uma referência pública de aluguel ou de coworking já resolve a adequação contratual da estadia.
 
 ## Como foi integrado
-- Prompt: `PROMPT_APROFUNDAMENTO_CIDADES_R2.md`
+- Prompt: [PROMPT_APROFUNDAMENTO_CIDADES_R2.md](https://github.com/clevertondecker/europe-trip/blob/74e3a5d8f849078345512b683d8f7e505d0dbd9f/PROMPT_APROFUNDAMENTO_CIDADES_R2.md)
 - Evidência versionada: `data/city_research_round2_2026.json`
 - Validador: `city_research_round2.py` e `tests/test_city_research_round2.py`
 - Streamlit: aba **Comparar cidades → Transporte e custos**, abaixo dos dados já existentes, com tabelas compactas e links diretos.

@@ -1,7 +1,7 @@
 # UX 5.0.3 — Comparar cidades-base pelos destinos desejados
 
 ## Diagnóstico e fontes de verdade
-- Base: `main` após UX 5.0.2 (PR #100). `AGENTS_COORDINATION.md` reserva os arquivos compartilhados ao integrador; este PR altera `app.py` exclusivamente para integração.
+- Base: `main` após UX 5.0.2 (PR #100). [AGENTS_COORDINATION.md](https://github.com/clevertondecker/europe-trip/blob/74e3a5d8f849078345512b683d8f7e505d0dbd9f/AGENTS_COORDINATION.md) (registro histórico, não vigente) reserva os arquivos compartilhados ao integrador; este PR altera `app.py` exclusivamente para integração.
 - `ux502_destination_interests_model.selected_destinations_for_comparison()` é a **única fonte** da cesta ativa; descartados são excluídos, prioridades ordenam os destinos. O comparador não persiste uma cópia.
 - `ux501_destination_discovery_model` mantém identidade, nomes e países; `base_research_expanded_model.load_research()` fornece as 30 candidatas e `observed_housing()` preserva as condições históricas de moradia.
 - `evidence_query_model.get_rail_evidence()` é o seletor ferroviário canônico. Observações alternativas e datas são preservadas. Não inferimos distância, trajetos de volta, tarifas ou 2027.

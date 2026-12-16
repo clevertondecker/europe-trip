@@ -844,6 +844,13 @@ def open_scenario(page, scenario, *, on_disclosure=None):
             field.fill(label)
             field.press("Enter")
             settled(page)
+        elif kind=="expand_exact":
+            summary=page.get_by_test_id("stMain").locator("summary").filter(has=page.get_by_text(label,exact=True)).filter(visible=True)
+            expect(summary).to_have_count(1,timeout=30_000)
+            if summary.locator("..").get_attribute("open") is None:
+                summary.click()
+            expect(summary.locator("..")).to_have_attribute("open","")
+            settled(page)
         elif kind=="expand":
             expander=page.get_by_test_id("stExpander").filter(has_text=label).first
             summary=expander.locator("summary").first
@@ -948,12 +955,56 @@ def open_scenario(page, scenario, *, on_disclosure=None):
     if scenario.id=="simulations-custom":
         verify_italy_simulation_edit(page,on_disclosure=on_disclosure)
     if scenario.id=="finance":
-        subtotal=main.locator(".st-key-fin06b2_total").filter(visible=True)
-        kpis=main.locator(".st-key-fin06b2_kpis").filter(visible=True)
-        expect(subtotal.get_by_test_id("stMetricValue")).to_have_count(1)
-        expect(kpis.locator(".journey-stat__value")).to_have_count(3)
-        for label in ("Despesas sem reserva","Reserva de emergência","Caução reembolsável"):
-            expect(kpis.get_by_text(label,exact=True)).to_be_visible()
+        summary=main.locator(".st-key-fin06b2_total").filter(visible=True)
+        expect(summary).to_have_count(1)
+        expect(summary.get_by_test_id("stMetricValue")).to_have_count(2)
+        recommendation=summary.locator(".st-key-ux153_recommendation")
+        expect(recommendation.get_by_test_id("stMetricValue")).to_have_count(1)
+        expect(recommendation.get_by_text("Quanto reservar (indicativo, sem caução)",exact=True)).to_be_visible()
+        subtotal=summary.get_by_test_id("stMetric").filter(
+            has=page.get_by_text("Subtotal das despesas consideradas",exact=True))
+        expect(subtotal).to_have_count(1)
+        expect(subtotal.get_by_test_id("stMetricValue")).to_be_visible()
+        # Both distinct metrics must be present, in the approved hierarchy.
+        expect(summary.get_by_test_id("stMetricLabel")).to_have_text(
+            ["Quanto reservar (indicativo, sem caução)","Subtotal das despesas consideradas"])
+        cash=summary.locator(".st-key-ux153_cash")
+        expect(cash.get_by_text("Caução reembolsável para planejamento:",exact=True)).to_be_visible()
+        expect(cash.get_by_text("Caixa com caução conhecida:",exact=True)).to_be_visible()
+        # Material warnings must precede cash, not be buried below it.
+        coverage=summary.locator(".st-key-ux153_coverage")
+        expect(coverage).to_have_count(1)
+        # Compare geometry only when a warning actually exists.
+        if coverage.get_by_test_id("stAlert").count():
+            assert coverage.bounding_box()["y"] < cash.bounding_box()["y"],"Coverage warning below cash"
+        # Native columns must stack at phone widths and remain side by side
+        # on wide screens. Preserve reading order in both.
+        first_box=recommendation.bounding_box()
+        second_box=subtotal.bounding_box()
+        if page.viewport_size["width"]<=640:
+            assert second_box["y"]>first_box["y"],"Headline should stack on mobile"
+        elif page.viewport_size["width"]>=1280:
+            assert second_box["x"]>first_box["x"],"Headline should use desktop width"
+        expect(main.locator(".st-key-fin06b2_kpis")).to_have_count(0)
+        expect(main.locator(".st-key-fin09d_reserve_dashboard").get_by_text(
+            "Entender a recomendação",exact=True)).to_be_visible()
+        # Compare browser amounts with the same public fixture and canonical
+        # producers; do not relax the original financial presentation check.
+        from tools.visual_qa.global_qa.fixtures import build_fixture
+        from data_model import load_data,money_brl
+        from route_budget_model import grounded_itinerary_projection
+        from financial_dashboard_model import planning_reserve_summary
+        plan,_=build_fixture(scenario.fixture)
+        report=grounded_itinerary_projection(load_data(),False,plan)
+        envelope=planning_reserve_summary(report,plan)
+        assert envelope is not None,"Financial QA fixture must produce an envelope"
+        expect(subtotal.get_by_test_id("stMetricValue")).to_have_text(money_brl(report["partial_total_brl"]))
+        expect(recommendation.get_by_test_id("stMetricValue")).to_have_text(money_brl(envelope["recommended_brl"]))
+        for label,key in (("Caução reembolsável para planejamento:","deposit_brl"),
+                          ("Caixa com caução conhecida:","cash_with_known_deposit_brl")):
+            amount=envelope[key]
+            expected=label+" "+("A pesquisar" if amount is None else money_brl(amount))
+            expect(cash.locator("p").filter(has_text=label)).to_have_text(expected)
         expenses=main.locator(".st-key-fin06b2_expenses")
         rows=expenses.locator(".fin06b2-expense")
         expect(rows.first).to_be_visible()
@@ -1012,6 +1063,15 @@ def open_scenario(page, scenario, *, on_disclosure=None):
         # Capture the actual selected detail and the responsive inventory.
         # This is a different view from the previous unselected screenshots.
         settled(page)
+    if scenario.id=="quotes-access":
+        expect(main.get_by_role("button",name="Acessar minhas cotações",exact=True)).to_be_visible()
+        expect(main.get_by_text("Ainda não há cotações neste planejamento.",exact=False).filter(visible=True)).to_have_count(0)
+    if scenario.id=="quotes-sources":
+        expect(main.get_by_text("Minhas pesquisas de hospedagem",exact=True)).to_be_visible()
+        expect(main.get_by_text("Impacto líquido conhecido:",exact=False).filter(visible=True)).to_have_count(1)
+    if scenario.id=="simulations-history":
+        expect(main.get_by_text("Referência histórica de orçamento:",exact=True)).to_be_visible()
+        expect(main.get_by_text("Total pela referência histórica:",exact=True)).to_be_visible()
     if scenario.id=="quotes-linked":
         expect(main.get_by_text("Gerenciar cotação",exact=True)).to_be_visible(timeout=30_000)
         expect(main.get_by_text("Usar cotação no roteiro",exact=True)).to_be_visible()
@@ -1038,7 +1098,7 @@ def open_scenario(page, scenario, *, on_disclosure=None):
         # previous overflow-only gate could not detect. Measure actual
         # composited backgrounds for representative visible text.
         contrast=page.evaluate("""() => {
-            const selectors=['.ux136d-name','.ux138a-highlight-title','.ux138a-direction-label',
+            const selectors=['.ux136d-name','.ux152-matrix thead th','.ux152-matrix tbody th','.ux152-matrix tbody td strong','.ux152-matrix tbody td small','.ux138a-highlight-title','.ux138a-direction-label',
                 '.ux138b-destination-title','.ux138b-base-name','.ux138b-time small','.ux138b-pair-label',
                 '.ux138b-direction-status','.ux138b-not-displayed',
                 '.ux138a-duration strong','.ux137c-routine-card h3','.ux137c-routine-card dd',
@@ -1081,7 +1141,42 @@ def open_scenario(page, scenario, *, on_disclosure=None):
         }""")
         if not contrast or any(x["ratio"]<4.5 for x in contrast):
             raise AssertionError(f"UX138A dark contrast: {contrast}")
+    if scenario.subtab=="Resumo" and scenario.id.startswith("comparison-"):
+        matrix=main.locator(".ux152-matrix")
+        if scenario.id in {"comparison-summary","comparison-three","comparison-five","comparison-partial","comparison-dense-two","comparison-dense-three"}:
+            expect(matrix).to_have_count(1)
+            expect(matrix.locator("thead th[data-city]")).to_have_count(scenario.base_count)
+            region=main.locator(".ux152-matrix-region")
+            expect(region).to_have_attribute("tabindex","0")
+            expect(main.locator(".ux138a-essential-limits")).to_be_visible()
+            expect(main.locator(".ux152-city-details")).not_to_have_attribute("open","")
+            city_order=matrix.locator("thead th[data-city]").evaluate_all("els => els.map(e => e.dataset.city)")
+            for row in matrix.locator("tr[data-criterion]").all():
+                expect(row.locator("td[data-city]")).to_have_count(scenario.base_count)
+                if row.locator("td[data-city]").evaluate_all("els => els.map(e => e.dataset.city)")!=city_order:
+                    raise AssertionError("UX152 criterion/city association changed")
+            if page.viewport_size["width"]==390:
+                region.focus()
+                expect(region).to_be_focused()
+                scroll=region.evaluate("""el => {
+                    const header=el.querySelector('thead th:first-child');
+                    const row=el.querySelector('tr[data-criterion] th');
+                    const last=el.querySelector('thead th:last-child');
+                    const start=[header.getBoundingClientRect().left,row.getBoundingClientRect().left];
+                    el.scrollLeft=el.scrollWidth;
+                    const end=[header.getBoundingClientRect().left,row.getBoundingClientRect().left];
+                    const box=el.getBoundingClientRect(), target=last.getBoundingClientRect();
+                    const result={left:el.scrollLeft,width:el.clientWidth,total:el.scrollWidth,
+                        pinned:start.every((x,i)=>Math.abs(x-end[i])<=2),
+                        lastVisible:target.right<=box.right+2 && target.left>=header.getBoundingClientRect().right-2};
+                    el.scrollLeft=0;return result;
+                }""")
+                if not (scroll["total"]>scroll["width"] and scroll["left"]>0 and scroll["pinned"] and scroll["lastVisible"]):
+                    raise AssertionError(f"UX152 matrix scroll/criterion context inaccessible: {scroll}")
     if scenario.id in {"comparison-dense-two","comparison-dense-three"}:
+        detail_panel=main.locator(".ux152-city-details")
+        expect(detail_panel).to_have_count(1)
+        detail_panel.locator(":scope > summary").click()
         cards=main.locator(".ux136d-city")
         expect(cards).to_have_count(scenario.base_count)
         expect(main.locator(".ux136d-city[data-base='strasbourg']")).to_be_visible()
@@ -1108,6 +1203,22 @@ def open_scenario(page, scenario, *, on_disclosure=None):
         disclosure.locator("summary").click()
         expect(disclosure.locator('[data-field="financial_scope"]')).not_to_be_visible()
         expect(limits).to_be_visible()
+        # UX152: the summary keeps the headline facts visible and reveals
+        # the original per-city table without changing the selection.
+        for card in cards.all():
+            detail=card.locator(".ux152-city-proximity")
+            if detail.count():
+                expect(detail).to_have_count(1)
+                table=detail.locator("table")
+                expect(table).not_to_be_visible()
+                expect(card.locator('[data-field="mandatory"]')).to_be_visible()
+                expect(card.locator('[data-field="subtotal"]')).to_be_visible()
+                detail.locator("summary").click()
+                expect(table).to_be_visible()
+                expect(detail).to_contain_text("não bate-volta confirmado")
+                detail.locator("summary").click()
+                expect(table).not_to_be_visible()
+        expect(limits).to_be_visible()
         # A last orphan should consume the remaining row, never a half-width slot.
         geometry=cards.evaluate_all("""els => els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width}})""")
         width=main.locator(".ux136d-grid").bounding_box()["width"]
@@ -1116,6 +1227,8 @@ def open_scenario(page, scenario, *, on_disclosure=None):
         if len(geometry)==3 and abs(geometry[-1]["y"]-geometry[-2]["y"])>4 and abs(geometry[-2]["y"]-geometry[0]["y"])<4:
             if geometry[-1]["w"]<width-3:
                 raise AssertionError(f"UX138A orphan card: {geometry}")
+        detail_panel.locator(":scope > summary").click()
+        expect(cards.first).not_to_be_visible()
     if scenario.id in {"compare-catalog","compare-suggestions","compare-dense-suggestions"}:
         verify_ux138b_gallery(page)
     if scenario.id in {"comparison-logistics","comparison-dense-logistics"}:
