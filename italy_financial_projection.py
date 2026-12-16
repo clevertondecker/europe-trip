@@ -243,6 +243,18 @@ def _planning_lodging(housing,city,start,nights,variant):
         return dated[0],[(prop,offer,nights)],(
             "Referência indicativa publicada; valor nominal superior adotado para planejamento, "
             "desconto não garantido; conforto e disponibilidade a validar.")
+    # A collection of indicative tariff tables is not a comparable market
+    # range. Preserve a unique explicitly documented planning range instead
+    # of losing the provision when unrelated indicative alternatives appear.
+    # Never pick the first/cheapest or break a tie between planning ranges.
+    if dated and all(o.get("evidence_kind")=="indicative_tariff_table" for _,o,_ in dated):
+        ranged=[x for x in dated if x[1].get("planning_range") is not None]
+        if len(ranged)==1:
+            prop,offer,ref=ranged[0]
+            return ranged[0],[(prop,offer,nights)],(
+                "Única faixa de planejamento documentada; outras tabelas indicativas "
+                "não formam amostra comercial equivalente. Valor nominal superior, "
+                "não escolha nem reserva; conforto e disponibilidade a validar.")
     return None,[],reason
 
 
