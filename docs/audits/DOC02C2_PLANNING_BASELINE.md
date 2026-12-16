@@ -213,3 +213,26 @@ Releitura real de AGENTS 1–100: 3447 bytes, blob `d8239abc8e85a03e4d64de011049
 Redução documental 47.38%; total controlado 23.77%. 23→22 acessos documentais e 49→48 totais. Métrica dirigida, não tokens efetivos nem latência. Verificados 76 links relativos/internos nos cinco documentos (5 âncoras internas), zero ausentes; 6 links externos não reconsultados nesta verificação estática. Nenhum histórico removido.
 
 **Gate C:** roteamento candidato e medição pós-roteamento concluídos; concorrência sem sobreposição atual. Próximo Gate D: review formal dos 20 critérios contra fontes, correções se necessário, CI final e aceite explícito. Não mergear automaticamente.
+
+## 9. Review formal dirigido — parecer e correções
+
+Review em 16/12/2026 sobre HEAD `66ae6b4238d5e3399721c114fc926d1cd760998f`, main `940959e44b4ac2b0ad6a92bd795368e7dd68fa9e`, branch sincronizada e mergeable. Escopo exclusivamente documental. Releitura integral do candidato, gabarito §§3/5/6 e produtores/testes adicionais; mesmo avaliador, não independente. CI 49869006350 pendente quando consultada; exige nova validação após correções.
+
+| Critérios | Parecer e evidência |
+|---|---|
+| P1.1–3 | Conforme. BASE04D/REC04, replay 34/39, overlay idempotente, bloqueio de simulação; UX87 seleção mista. Símbolo BASES precisado para trip_plan_model.BASES. |
+| P1.4 | Conforme: paris_screen L219–233 confirma direções, amostra, limite e flags false; preferência não veto REC10, lacuna não exclusão. |
+| P2.1–2 | Conforme: REC01/REC02 pesos, denominadores, comparabilidade, não dominância, distinto REC10. |
+| P2.3 | **P2 corrigido:** qualify_candidates L222–fim usa chave -fração quando há imperdíveis, 1 quando não há (constante comum); ausência não significa cobertura completa. Retifica §5 sem reescrever snapshot. REC13A promising explicita favorável sem desfavorável. Testes REC10 coverage_boundaries/missing_priority_and_long_priority/priorities_and_order e REC13A fourteen_of_fifteen_missing_mandatory/thresholds_and_robust_long. |
+| P2.4 | Conforme: normalized_score e decision_readiness independentes; cesta fixa não ranking contextual. |
+| P3.1–3 | Conforme: destination_identity, ComparisonDestinations, reconcile_scope; prioridade original, sem persistência, reset pelo chamador. |
+| P3.4 | **P2 esclarecido:** itinerary_flow_model.destinations L40–54 inclui escolhas suplementares validadas; ux62_supplemental_outings.supplemental_choices. planning_session.commit_undated_destinations L155–163 exige confirmação. test_ux77_undated_itinerary cobre lote atômico, inválido, etapa, confirmação. |
+| P4.1–2 | Conforme: selected_rows L61–90 mantém metadata-only e datas França sem pacote; Itália independente, escolha sem atrações não gera pacote vazio. Leitura conservadora de rascunhos antigos. |
+| P4.3 | **P2 corrigido:** travel_optimizer.propose_schedule L90–104 inclui plan_id em proposal_id, não em campo separado. trip_plan_model.apply_proposal L172–fim rejeita plan_id incompatível quando fornecido, aceita ausente e não valida proposal_id como identidade. Não alegar que só propostas legadas carecem do campo. Limite da guarda documentado, eventual fortalecimento exige PR funcional independente e revisão dos consumidores. planning_session._commit L36–70 reconcilia grupos/tarifas, limpa propostas e marca dirty; update_fields valida timing dos grupos. |
+| P4.4 | Conforme: timeline organized/dated distinto, board/journey read-only. UX63 group_without_date_is_not_organized/group_period_has_no_fictitious_date e UX154 workspace; mock não prova armazenamento remoto. |
+| P5.1–3 | Conforme: UX48 checkout/legado, intervalo pode incluir dias úteis; REC12C project_grouped_outings L399–451 mantém totais/economia/noites None, sem garantia; otimizador bloqueia grupo/descanso, preserva assignments, LOG L3. |
+| P5.4 | **P3 esclarecido:** planning_session.save_weekend_groups L72–87 reconcilia tarifas e invalida propostas quando sidecar muda; sessão alterada não é persistência privada. FIN F5 preserva topologia/ocorrências. |
+
+Nenhum P1 remanescente identificado. Achados documentais P2/P3 corrigidos, sem alterar código, dados, testes, workflows ou contratos FIN/LOG. Header atualizado. 20 critérios rastreáveis por inspeção dirigida. Método com cesta e caminho conhecidos, sem tokens reais, não prova latência, descoberta independente ou equivalência integral. Testes lidos, não reexecutados nesta revisão. Todos os originais preservados. Conferir árvore, links e medida final por releitura, concorrência BASE04E e CI do HEAD corrigido.
+
+**Parecer favorável condicionado** à verificação pós-correção, CI verde e aceite explícito do mantenedor dos limites. Não declarar contrato aprovado ainda, não mergear automaticamente, nenhum Gate E autorizado.
