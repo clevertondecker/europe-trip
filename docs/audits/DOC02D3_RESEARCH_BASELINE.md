@@ -251,3 +251,16 @@ Total Q4: D+F=49699; F=11291; C=30609; T=14626; total=94934; 17 seleções.
 | T | tests/test_base04e_week_registry.py | 75c09c82f9a38b7965927d34b9f1d4e27a6f9bf6 | integral | 1069 |
 
 Total Q5: D+F=23990; F=5697; C=20401; T=7282; total=51673; 16 seleções.
+
+## Gate A — PRE congelada
+
+| Tarefa | D substituível | F fixa | C | T | Seleções | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| Q1 | 22585 | 17957 | 9106 | 3986 | 14 | 53634 |
+| Q2 | 25116 | 7453 | 25369 | 4119 | 17 | 62057 |
+| Q3 | 67838 | 14997 | 30901 | 13396 | 19 | 127132 |
+| Q4 | 38408 | 11291 | 30609 | 14626 | 17 | 94934 |
+| Q5 | 18293 | 5697 | 20401 | 7282 | 16 | 51673 |
+| Total | 172240 | 57395 | 116386 | 43409 | 83 | 389430 |
+
+Documentação total PRE (D+F) = 229635 bytes; código/testes = 159795. 83 seleções congeladas antes do candidato. A medição de Q3 usa três arquivos de testes no proxy (exclui leitura suplementar de test_housing_short_stay_research_model.py para limitar lote); inspeção anterior permanece registrada. Todo F/C/T fica igual no POST. Para pesquisa dirigida, substituir D por AGENTS atualizado, mapa do candidato e seção Q correspondente, conservar fontes originais para evidência e histórico. A escolha dirigida favorece recuperação por tarefa; não mede tokens, custo ou tempo real nem garante equivalência de interpretação independente. Gabarito 20 critérios refinados nos incrementos anteriores; Gate A concluído, sem criação do candidato até este commit.
