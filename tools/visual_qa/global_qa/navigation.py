@@ -1124,6 +1124,22 @@ def open_scenario(page, scenario, *, on_disclosure=None):
         disclosure.locator("summary").click()
         expect(disclosure.locator('[data-field="financial_scope"]')).not_to_be_visible()
         expect(limits).to_be_visible()
+        # UX152: the summary keeps the headline facts visible and reveals
+        # the original per-city table without changing the selection.
+        for card in cards.all():
+            detail=card.locator(".ux152-city-proximity")
+            if detail.count():
+                expect(detail).to_have_count(1)
+                table=detail.locator("table")
+                expect(table).not_to_be_visible()
+                expect(card.locator('[data-field="mandatory"]')).to_be_visible()
+                expect(card.locator('[data-field="subtotal"]')).to_be_visible()
+                detail.locator("summary").click()
+                expect(table).to_be_visible()
+                expect(detail).to_contain_text("não bate-volta confirmado")
+                detail.locator("summary").click()
+                expect(table).not_to_be_visible()
+        expect(limits).to_be_visible()
         # A last orphan should consume the remaining row, never a half-width slot.
         geometry=cards.evaluate_all("""els => els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width}})""")
         width=main.locator(".ux136d-grid").bounding_box()["width"]
