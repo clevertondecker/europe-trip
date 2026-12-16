@@ -310,3 +310,7 @@ Revisão dos 20 critérios, evidência de produtores/testes e protocolo PRE/POST
 | Limitação residual — não bloqueante | Nenhuma execução nova de QA visual/screenshot ou validação autenticada nesta consolidação; UX156 pode modificar apresentação depois | Blobs produtivos invariantes; manter relatórios históricos, QA visual apropriado em PR funcional e contrato atualizado quando mudanças integrarem |
 
 Correções incorporadas em 33db6139afc084cbd29d0e872edce2b684cb6634, recontadas no Gate B acima. Paridade dirigida 20/20; sem bloqueador documental conhecido ou achado crítico/alto comprovado. Nenhuma alegação de certificação visual atual, WCAG, persistência real, velocidade ou avaliação independente. Nenhum acesso a plano privado ou alteração de CSS/código/fixture/workflow. Parecer favorável condicionado à CI completa do HEAD com este registro e ao aceite explícito do mantenedor antes de promover contrato/merge. Não excluir documentos históricos.
+
+## Aceite do mantenedor e Gate D — 16/12/2026
+
+Aceite explícito para merge recebido. CI 49899643019 do HEAD 347d2db4f2fe0746520d1c87df2a044c86961d03: checks, quatro shards e validate aprovados (6/6). Contrato promovido e índice atualizado, sem mudança de regra funcional. A alteração do cabeçalho acrescenta 76 bytes por tarefa; POST documental final 86652 bytes (−55.85%); total 287675 (−27.59%). As demais seleções permanecem idênticas; medição dirigida. A CI do HEAD de encerramento e a comparação com main atual são obrigatórias antes do merge. Nenhuma exclusão, nenhum QA visual novo.
