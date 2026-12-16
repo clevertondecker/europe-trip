@@ -228,3 +228,26 @@ Total Q3: D+F=82835; F=14997; C=30901; T=13396; total=127132; 19 seleções.
 | T | tests/test_rec11b_evidence_levels.py | b81ad5c1a82d85cbd15253d1c7b4314a18bad366 | 51–111 | 3507 |
 
 Total Q4: D+F=49699; F=11291; C=30609; T=14626; total=94934; 17 seleções.
+
+## PRE Q5 — reprodução e review de dados
+
+| Tipo | Fonte | Blob | Intervalo | Bytes |
+|---|---|---|---|---:|
+| D | AGENTS.md | 0a98260b69e3c14e63319d0ac37299d4d96b3e5c | integral | 4195 |
+| D | docs/INDEX_VIGENTE_HISTORICO.md | 99f9d2194cf97fd26f7bfa3ce177cad3baf246ce | 92–116 | 3093 |
+| D | docs/audits/DATA61A_EVIDENCE_INTEGRITY.md | 0d39dab7f76cd895b4569580d11073bb7f81f213 | integral | 2539 |
+| D | docs/audits/DATA64_SUFFICIENCY.md | 6a68f5db2bde7d7c5b1acc87c9c3acb173439da9 | 68–75 | 2150 |
+| D | docs/audits/BASE04E_FINAL_ACCEPTANCE.md | ebf229b622fa90d7501adcffa4083b17e7ab65e4 | integral | 4085 |
+| D | docs/audits/FIN15B_TECHNICAL_REVIEW_AND_SUFFICIENCY.md | e7b55a34a50ed86c8ec2b9a1cdd6da02258fe0c3 | 35–40 | 2231 |
+| F | docs/ARCHITECTURE_CONTRACT.md | 51ad5140080ab26e524e01666efcad50399a818f | 57–64 | 2408 |
+| F | docs/POLITICA_CONECTIVIDADE_HABITUAL.md | 9d4eaf741b03c2b8d03f4cdf79e365d90a5ec389 | integral | 3289 |
+| C | tools/data61a_replay_artifacts.py | 2548350a1d34d2e0b7baf65ba65a27bc7a0bb959 | integral | 7521 |
+| C | data52_research_manifest.py | 62e3fac47886ac8ec8352180b702b7abb6ac514b | integral | 3552 |
+| C | tools/validate_research_data.py | a346099cfafc3bb8faf90acbe40f9502de299897 | 17–97 | 4535 |
+| C | .github/workflows/data64-sufficiency.yml | ea95e7a8aa7c558c1940efaf3c0137e6933df371 | integral | 2005 |
+| C | .github/workflows/validate.yml | 53f1e6017e2a8f7b7504dc6409eca91e260ef0d8 | integral | 2788 |
+| T | tests/test_data61a_integrity.py | 45e0fe5694c97de2418cd6679ea28ad96bf3c748 | integral | 2419 |
+| T | tests/test_data64_sufficiency.py | 3b2a7d2978c4c9154fe8e55a7ad1114c341efbb6 | 26–98 | 3794 |
+| T | tests/test_base04e_week_registry.py | 75c09c82f9a38b7965927d34b9f1d4e27a6f9bf6 | integral | 1069 |
+
+Total Q5: D+F=23990; F=5697; C=20401; T=7282; total=51673; 16 seleções.
