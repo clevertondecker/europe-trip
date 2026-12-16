@@ -125,6 +125,13 @@ STYLE="""<style>
 .ux136d-summary .ux139a-swatch{width:9px;height:9px;flex:0 0 9px;border-radius:2px;outline:1px solid color-mix(in srgb,currentColor 25%,transparent)}
 .ux136d-summary .ux139a-indicator-label{font-size:.79rem;line-height:1.35;overflow-wrap:break-word}
 @container (max-width:420px){.ux136d-summary .ux139a-distribution{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* UX152: more compact decision cards; detailed proximity remains on demand. */
+.ux136d-summary .ux152-city-proximity{margin-top:2px;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);padding-top:6px;font-size:.84rem}
+.ux136d-summary .ux152-city-proximity>summary{cursor:pointer;font-weight:650;line-height:1.4}
+.ux136d-summary .ux152-city-proximity>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
+.ux136d-summary .ux136d-name{border-bottom:2px solid color-mix(in srgb,currentColor 22%,transparent);padding-bottom:6px}
+.ux136d-summary .ux136e-cost-grid{background:color-mix(in srgb,currentColor 4%,transparent);border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:8px;padding:10px;margin-top:2px}
+.ux136d-summary .ux136d-city .ux136d-work{margin-top:0}
 </style>"""
 
 
@@ -199,8 +206,6 @@ def _logistics_html(f):
             +f'<span class="ux139a-indicator-label">{safe(name)}</span></div>')
     parts.append('<div class="ux139a-distribution" aria-label="Distribuição dos destinos não locais por ida">'
                  +''.join(indicators)+'</div>')
-    if f.get("proximity") is not None:
-        parts.append(proximity_html(f["proximity"]))
     ret=f'{f["ret"]}/{n}' if n else "Não se aplica"
     parts.append('<div class="ux136d-kpis"><div>'+_field("overnight",f["overnight"],"strong")+
         '<span class="ux136d-muted">Destinos a considerar pernoite</span></div><div>'+_field("returns",ret,"strong")+
@@ -242,7 +247,11 @@ def summary_cards_html(bases,names,facts,preview,samples,origins,work,*,work_ava
             _field("subtotal",eur(amounts.get(base),missing="Pendente"),"div","ux136d-money")+'</div></div>'+
             '<div class="ux136d-work"><strong>Trabalho remoto</strong> · '+
             (_field("coworking",cowork["name"],"span","ux136d-muted")+" · " if cowork else "")+
-            _field("work_status",status,"span","ux136d-muted")+'</div></article>')
+            _field("work_status",status,"span","ux136d-muted")+'</div>'+
+            ('<details class="ux152-city-proximity"><summary>Faixas de tempo · ida e retorno</summary>'+
+             proximity_html(facts[base]["proximity"])+'</details>'
+             if facts.get(base) is not None and facts[base].get("proximity") is not None else "")+
+            '</article>')
     legend="".join(f'<span><span aria-hidden="true" style="display:inline-block;width:9px;height:9px;background:{color};border-radius:2px"></span> {safe(name)}</span>'
                    for key,name,color in DISTRIBUTION if key!="local")
     axis=(f'Escala comum de moradia: € 0 – {eur(upper,missing="Pendente")}. ' if upper else
