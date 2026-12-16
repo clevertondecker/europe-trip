@@ -204,3 +204,27 @@ Total Q2: D+F=32569; F=7453; C=25369; T=4119; total=62057; 17 seleções.
 | T | tests/test_data8_attraction_evidence_model.py | cc987a503a3ab707bdb36180f8a74fb591ff197e | 25–97 | 4039 |
 
 Total Q3: D+F=82835; F=14997; C=30901; T=13396; total=127132; 19 seleções.
+
+## PRE Q4 — cobertura e suficiência
+
+| Tipo | Fonte | Blob | Intervalo | Bytes |
+|---|---|---|---|---:|
+| D | AGENTS.md | 0a98260b69e3c14e63319d0ac37299d4d96b3e5c | integral | 4195 |
+| D | docs/INDEX_VIGENTE_HISTORICO.md | 99f9d2194cf97fd26f7bfa3ce177cad3baf246ce | 41–59 | 3390 |
+| D | docs/prompts/DATA24_UNIFIED_RESEARCH_COVERAGE.md | 619478dbac8676b40c68db34416c487249559977 | integral | 3648 |
+| D | docs/prompts/DATA47D_DECISION_SUFFICIENCY.md | 8f3f446b082c1bd01c161f9a9b34384a4916ffd1 | integral | 12987 |
+| D | docs/audits/DATA64_SUFFICIENCY.md | 6a68f5db2bde7d7c5b1acc87c9c3acb173439da9 | integral | 10103 |
+| D | docs/audits/BASE04E_FINAL_ACCEPTANCE.md | ebf229b622fa90d7501adcffa4083b17e7ab65e4 | integral | 4085 |
+| F | docs/PLANNING_CONTRACT.md | b900b39dddef45e7239fa89744bc8a8e37bfc597 | 17–42 | 7775 |
+| F | docs/LOGISTICS_CONTRACT.md | 7af5a839b6bd78973522d8cb3406057c75aa8ff8 | 40–51 | 3516 |
+| C | data24_coverage_model.py | 9563a17d1d6021ffc7acd01621663f7bd0a5ffda | integral | 3489 |
+| C | data47d_decision_sufficiency_model.py | 3ba37cb298773285ba0a517e6e88270ea54052b1 | 43–190 | 8501 |
+| C | ux133a_coverage_model.py | 91f75ded0108088f13a9fa8fe7db1eb23206849d | 13–140 | 6947 |
+| C | rec11_evidence_model.py | 215d042dd2d573e22e6248ebe7e3308eae89aced | 193–258 | 3775 |
+| C | tools/data64_sufficiency.py | 6352b59524462ccde3ed2dd275426259a9eb551e | 147–267 | 7897 |
+| T | tests/test_data47d_decision_sufficiency.py | df44d19969fde6c41697223b3c1c7e1c6e653a28 | 47–116 | 4442 |
+| T | tests/test_data64_sufficiency.py | 3b2a7d2978c4c9154fe8e55a7ad1114c341efbb6 | 26–98 | 3794 |
+| T | tests/test_ux133a_coverage.py | 87cc8d0a745366027a41d0da318af238d94e0cb7 | 27–68 | 2883 |
+| T | tests/test_rec11b_evidence_levels.py | b81ad5c1a82d85cbd15253d1c7b4314a18bad366 | 51–111 | 3507 |
+
+Total Q4: D+F=49699; F=11291; C=30609; T=14626; total=94934; 17 seleções.
