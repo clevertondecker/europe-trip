@@ -249,3 +249,43 @@ Total U5: D+F=34240; C=34545; T=3378; F=2408; total=72163; 16 seleções.
 | Total | 196280 | 155471 | 45552 | 40452 | 82 | 397303 |
 
 Gate A concluído no escopo dirigido: 20 critérios localizados, 82 seleções, fontes e intervalos acima. F está incluído em Docs. Manter F, código e testes no POST; medir AGENTS versionado + mapa do candidato + seção pertinente em substituição a D, sem apagar históricos. Não se trata de benchmark independente nem de medição de tokens. Leituras suplementares de investigação não integram este proxy. Candidato ainda não escrito nesta baseline.
+
+## Gate B — candidato, paridade dirigida e POST projetada
+
+Candidato [UX_CONTRACT.md](../UX_CONTRACT.md), blob 7ce50dd5d61619368951fb3a169ea88592c5d53f, 18610 bytes integralmente. Primeira versão a1d06e8; revisão de precisão 33db613. Seleção por tarefa: AGENTS projetado 4195 bytes + mapa/cabeçalho 1–16 (1560) + seção + F preservado. Não abrir contrato inteiro por tarefa. Mesma base funcional e mesmos C/T; ganho proxy de recuperação dirigida, não custo real de tokens.
+
+| Tarefa | Seção | Bytes seção | F fixo | Docs PRE | Docs POST projetado |
+|---|---|---:|---:|---:|---:|
+| U1 | 17–26 | 2862 | 4246 | 25334 | 12863 |
+| U2 | 27–36 | 2915 | 3173 | 28201 | 11843 |
+| U3 | 37–46 | 3951 | 17897 | 59246 | 27603 |
+| U4 | 47–56 | 3862 | 12728 | 49259 | 22345 |
+| U5 | 57–66 | 3455 | 2408 | 34240 | 11618 |
+| Total | | | 40452 | 196280 | 86272 |
+
+Docs −56.05%; total 397303→287295 (−27.69%). Código 155471 e testes 45552 invariantes. 64 referências do candidato (5 âncoras), nenhuma ausência literal na árvore completa.
+
+| Critério | Localização / regra verificada |
+|---|---|
+| U1.1 | Rotas — UX64/legado, três áreas e tarefas |
+| U1.2 | Fluxo/contexto — handoffs one-shot, identidade, retorno e não adoção |
+| U1.3 | Widgets — shadow, stale, deselect e pré-widget |
+| U1.4 | Conta e ajuda — backend e ARCH |
+| U2.1 | Fontes e escopo — config/CSS/tokens, cascata e helpers |
+| U2.2 | Componentes — hierarquia, ação principal e ressalvas |
+| U2.3 | Responsividade — foco, contraste, overflow, flag decorativa |
+| U2.4 | Mídia — licença/URLs/fallback ARCH |
+| U3.1 | Escopo — wishlist vs plano, projeção pura |
+| U3.2 | Comparação/perfil — UX152, empates, critérios, ficha |
+| U3.3 | Jornada — visão geral, workspace, organizador/agenda |
+| U3.4 | Workspace — filtros, foco, paginação, ações e pendências |
+| U4.1 | Superfícies — rotas/abas reais e compartilhamento |
+| U4.2 | Hierarquia — envelope, subtotal, reserva, caução e caixa |
+| U4.3 | Detalhe — distribuição, incidência, fontes, ausência |
+| U4.4 | Comparação — escopo, delta, preview/ação explícita |
+| U5.1 | Comparação justa — SHA, fixture, renderer e métricas |
+| U5.2 | Harness — isolamento, matriz, captura e report |
+| U5.3 | Testes/limites — estrutura ≠ pixels/serviço real |
+| U5.4 | Gate de revisão — inspeção, evidência, correções e aceite |
+
+20/20 critérios rastreados em revisão dirigida, não avaliação independente. Gate B demonstra ganho; roteamento e revisão final ainda pendentes.
