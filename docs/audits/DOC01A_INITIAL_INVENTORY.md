@@ -84,3 +84,32 @@ PRs abertos observados: #482, #481, #480, #367, #365, #287. #479 deixou de estar
 ### Progresso
 
 Inventário quantitativo e primeiro scan completos para 1a678408. Segundo scan preparado para 74e3a5d8. Triagem explícita de 20 prompts (7 raiz + 6 UX + 7 recentes), além da análise inicial de AGENTS_COORDINATION. 514 dos 534 Markdown ainda fora dessas 20 triagens de prompts; não confundir triagem com classificação final. Nenhuma exclusão, nenhuma alteração produtiva, Gate A pendente.
+
+
+## Rodada 3 — triagem preliminar completa dos prompts (baseline 74e3a5d8)
+
+[Segunda varredura](https://github.com/clevertondecker/europe-trip/actions/runs/49685259491), job 153044804479, concluída com sucesso. Contagem observada: 1.884 paths, 535 arquivos por extensão (534 Markdown e requirements.txt), 4.370.499 bytes, 27.930 linhas. 131 com referência literal de entrada, 22 com referência não documental (incluindo requirements.txt). 404 sem match literal. Os 181 prompts e AGENTS_COORDINATION.md possuem 32 registros com referências (31 prompts + AGENTS), 150 sem referência literal. Referência por basename pode gerar falso positivo; não prova leitura de runtime. Arquivos DATA50A_UNBIASED_BASE_SCREENING.md e UX135C_MEASURED_PERFORMANCE.md têm referências de ferramentas/workflow: protegidos até avaliação de consumidor. A lista completa de 22 paths está no log DOC01_RUNTIME_REVIEW.
+
+[Manifesto de triagem](doc01a_prompt_triage_2026_12.tsv): 182 paths únicos, 7 colunas, zero linhas inválidas, zero pending_content_review no universo de prompts. Contém tamanho, commit de primeira adição no path, referências literais, classificação preliminar, condição individual e permalink do baseline. O commit de adição não prova merge ou equivalência; revisão de conteúdo por seções e trechos selecionados não equivale à análise integral de todo contrato. Foram triados os 117 prompts restantes nesta rodada, totalizando 181 prompts + AGENTS_COORDINATION.md. Nenhum candidato está autorizado para exclusão.
+
+| Classe (somente 181 prompts) | Quantidade | Bytes | Com referências literais |
+|---|---:|---:|---:|
+| Histórico candidato à retirada | 29 | 131.086 | 7 |
+| Candidato à consolidação | 63 | 463.432 | 12 |
+| Preservar/revisar contrato | 62 | 561.329 | 6 |
+| Preservar por pendências | 9 | 45.427 | 2 |
+| Preservar evidência | 16 | 117.895 | 3 |
+| Inconclusivo | 2 | 10.116 | 1 |
+| **Total** | **181** | **1.329.285** | **31** |
+
+Potencial bruto em 92 candidatos: 594.518 bytes (0,595 MB decimal; 13,6% dos bytes Markdown da main atual), 19 com referências literais e 73 sem. Não é redução líquida nem previsão garantida: documentos podem permanecer por contrato, dependências, evidências ou PRs abertos. AGENTS_COORDINATION é candidato separado (5.005 bytes, 15 referências).
+
+### Contratos identificados para consolidação futura
+- Produto e navegação: três áreas, desejos separados de visitas, inclusão explícita sem obrigar base definitiva/datas, estados distintos, organização e salvamento independentes. Comparação: união de interesses ativos e visitas da temporada, origem, exclusões e escopo confirmado, seleção explícita 2–5, não excluir por lacuna, distinguir recomendação de adoção. UX151 e UX134 ainda abertos; confrontar código antes de consolidar.
+- Segurança e continuidade: OIDC não comprova save privado, conflito de versão não pode perder rascunho, backup exige prévia e confirmação; GitHub público não confirma save GCS. Preservar contratos de restauração e isolamento.
+- Evidência logística: ida/retorno e estação/entrada exatas, local não é zero, calendário nominal não é operação garantida, desconhecido não é inferioridade, denominadores e cestas comparáveis; política habitual vigente prevalece. Preservar fontes, hashes, evidências, resultados de pesquisa e dependências REC12D2/D4.
+- Finanças: produtores e ledger canônicos, estimativa ≠ cotação ≠ adoção, subtotal parcial ≠ custo integral, unidade/janela e encargos comparáveis, reserva e caução separadas, não duplicar passeios/grupos/alimentação, prévia revalidada e confirmação única. FIN15B encerrada recentemente e UX150 aberta: não consolidar regras em conflito sem revisar HEAD.
+- Design/QA: componentes existentes, ações nativas, captura real não substituída por AppTest ou protótipo, preservar oráculos e resultados únicos; CI mantém descoberta e cobertura integral de testes.
+
+### Próximos gates
+Main reconfirmada em 74e3a5d8; abertos #482, #481, #480, #367, #365, #287. Restam 353 Markdown fora do universo de 181 prompts (incluem AGENTS_COORDINATION, já triado, e README/AGENTS/políticas protegidos; não afirmar que todos 353 estão sem leitura). Classificar demais relatórios/auditorias/contratos, evidências e arquivos auxiliares protegidos; obter evidência de conclusão/substituição e validar dependências dinâmicas e branches concorrentes antes de recomendar exclusão. Priorizar os 22 prompts históricos sem referências literais para validação de merge, equivalência e consumidor; após aprovação do plano, retirar em lotes. Não excluir com base apenas na triagem. Nenhuma exclusão nem alteração funcional realizada. Gate A ainda pendente; workflow temporário não deve permanecer na main após encerramento.
