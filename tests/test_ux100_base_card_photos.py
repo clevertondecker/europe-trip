@@ -102,6 +102,21 @@ render_base_card_photo("metz", "Metz")
                     self.assertEqual(record["license_url"],
                                      "https://creativecommons.org/licenses/by-sa/" + version + "/")
 
+    def test_every_evaluation_base_has_a_licensed_photo_record(self):
+        from base04d_evaluation_model import evaluation_catalog
+        cities = evaluation_catalog()["cities"]
+        with patch("urllib.request.urlopen", side_effect=AssertionError("Unexpected network call")):
+            for city in cities:
+                with self.subTest(city=city["id"]):
+                    record = base_card_photo_record(city["id"])
+                    self.assertIsNotNone(record)
+                    self.assertTrue(record.get("local_path") or record.get("url"))
+                    self.assertTrue(record["author"])
+                    self.assertTrue(record["license_url"].startswith(
+                        "https://creativecommons.org/"))
+                    self.assertTrue(record["source_page"].startswith(
+                        "https://commons.wikimedia.org/wiki/File:"))
+
     def test_unknown_city_does_not_fetch_unrelated_photo(self):
         self.assertIsNone(base_card_photo_record("ux100_nonexistent_city"))
 
