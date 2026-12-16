@@ -1,0 +1,456 @@
+{
+  "schema_version": 1,
+  "scope": "fin16_contextual_research_only",
+  "checked_at": "2026-12-16",
+  "target_window": {
+    "check_in": "2027-09-23",
+    "check_out": "2027-11-11",
+    "nights": 49,
+    "adults": 2
+  },
+  "records": [
+    {
+      "base_id": "rouffach",
+      "record_id": "gites-pro-liberte",
+      "name": "Gîte de la Liberté",
+      "source_url": "https://www.gites-professionnels.com/hebergement/gite-de-la-liberte/",
+      "source_locator": "L19–25",
+      "checked_at": "2026-12-16",
+      "status": "opened_contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "fiber_advertised",
+      "workspace": "living_dining_office_corner_advertised",
+      "washing_machine": "in_unit_advertised",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "night_from",
+        "amount": 60,
+        "duration_season_dependent": true,
+        "linen": "included"
+      },
+      "unit_type": "entire_house_advertised",
+      "area_m2": 65,
+      "bedrooms": 1,
+      "station_walk_minutes_advertised": 20,
+      "notes": "Professional channel; long stay discount not quantified; no target calendar.",
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null,
+      "qualified": false
+    },
+    {
+      "base_id": "brumath",
+      "record_id": "idealista-1156669",
+      "name": "T3 meublé 65.71 m²",
+      "source_url": "https://www.idealista.fr/immeuble/1156669/",
+      "source_locator": "L70–73",
+      "checked_at": "2026-12-16",
+      "status": "opened_contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "unknown",
+      "workspace": "desk_in_each_bedroom_advertised",
+      "washing_machine": "in_unit_advertised",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "month",
+        "rent": 900,
+        "charges": 95,
+        "charges_scope": [
+          "cold_water",
+          "hot_water",
+          "heating",
+          "common_area_maintenance"
+        ],
+        "agency_fee": 729.38,
+        "refundable_deposit": 1800
+      },
+      "unit_type": "residential_furnished_advertised",
+      "area_m2": 65.71,
+      "bedrooms": 2,
+      "notes": "Couple occupancy mentioned, short contract and installed Wi-Fi not shown. Residential, not tourist offer. Fee makes proportional 49-night illustration EUR2354.55 before unknown costs, equivalent EUR1441.56 per 30 nights; not quote.",
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null,
+      "qualified": false
+    },
+    {
+      "base_id": "barr",
+      "record_id": "gite-vallee",
+      "name": "Gîte de la Vallée",
+      "source_url": "https://le-gite-de-la-vallee.com/le-gite/",
+      "source_locator": "L28–58",
+      "checked_at": "2026-12-16",
+      "status": "opened_contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "fiber_advertised",
+      "workspace": "dining_area_adequacy_unknown",
+      "washing_machine": "washer_and_dryer_advertised",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "rent": null,
+        "heating": "included",
+        "charges": "included_advertised"
+      },
+      "unit_type": "house_attached_to_owner_advertised",
+      "bedrooms": 2,
+      "notes": "Direct operator site; no dated rent, public equipment list not proof of ergonomics.",
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null,
+      "qualified": false
+    },
+    {
+      "base_id": "benfeld",
+      "record_id": "imkiz-xd01f809",
+      "name": "Maison meublée 101 m²",
+      "source_url": "https://www.imkiz.com/immo/xd01f809/a-louer-maison-benfeld",
+      "source_locator": "L13–22,46–48",
+      "checked_at": "2026-12-16",
+      "status": "excluded_as_current_qualified_lead",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "fiber_connection_without_box_explicit",
+      "workspace": "dining_area_adequacy_unknown",
+      "washing_machine": "washer_and_dryer_advertised",
+      "kitchen": "advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "month",
+        "rent": 900,
+        "charges": 250,
+        "agency_fee": 390,
+        "refundable_deposit": 1800
+      },
+      "unit_type": "residential_furnished_with_owner_reserved_rooms",
+      "area_m2": 101,
+      "bedrooms": 2,
+      "notes": "Availability label 2024-05-01, guarantor mandatory, owner reserves garage and room with separate garage access, no internet box; no current compatible contract. Historical contextual price only.",
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null,
+      "qualified": false
+    },
+    {
+      "base_id": "benfeld",
+      "record_id": "laforet-52756580",
+      "name": "Duplex T2 44 m²",
+      "source_url": "https://www.laforet.com/agence-immobiliere/erstein/louer/benfeld/appartement-2-pieces-52756580",
+      "source_locator": "L158–180",
+      "checked_at": "2026-12-16",
+      "status": "opened_contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "unknown",
+      "workspace": "unknown",
+      "washing_machine": "unknown",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "month",
+        "rent": 550,
+        "charges": 160,
+        "agency_fee": 479.6,
+        "refundable_deposit": 550
+      },
+      "unit_type": "residential_furnishing_unknown",
+      "area_m2": 44,
+      "bedrooms": 1,
+      "notes": "Furnishing, installed Wi-Fi, desk, washer and short contract not established.",
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null,
+      "qualified": false
+    },
+    {
+      "base_id": "rouffach",
+      "record_id": "tourism-253003727",
+      "name": "Chez Ben et Maé",
+      "source_url": "https://www.massif-des-vosges.fr/sit/253003727-meuble-chez-ben-et-mae-marie-eve-ernst/",
+      "source_locator": "L76–95",
+      "checked_at": "2026-12-16",
+      "status": "opened_contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "unknown",
+      "workspace": "unknown",
+      "washing_machine": "unknown",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "week",
+        "low_min": 400,
+        "low_max": 950,
+        "cleaning": "included",
+        "linen": "included"
+      },
+      "unit_type": "entire_house_advertised",
+      "bedrooms": 2,
+      "notes": "Neither Wi-Fi nor work table confirmed in source text; no date window.",
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null,
+      "qualified": false
+    },
+    {
+      "base_id": "rouffach",
+      "record_id": "gites-pro-abricots",
+      "name": "Gîte les Abricots",
+      "source_url": "https://www.gites-professionnels.com/hebergement/gite-les-abricots/",
+      "source_locator": "L25–29",
+      "checked_at": "2026-12-16",
+      "status": "opened_contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "unknown",
+      "workspace": "dining_room_adequacy_unknown",
+      "washing_machine": "unknown",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "night_indicative",
+        "amount": 80
+      },
+      "unit_type": "furnished_unit_advertised",
+      "bedrooms": 3,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "record_id": "shared-house-62615",
+      "name": "Un petit Nid d'Amour",
+      "source_url": "https://www.shared-house.com/Louer/Chatenois,fr,62615.htm",
+      "source_locator": "L21–27,47–71,94–105",
+      "checked_at": "2026-12-16",
+      "status": "opened_contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "internet_advertised_type_unspecified",
+      "workspace": "unknown",
+      "washing_machine": "unknown",
+      "kitchen": "kitchenette_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "mixed",
+        "week_mid": 320,
+        "night_sep10_nov22": 43,
+        "cleaning_description": 25,
+        "cleaning_tariff": 17,
+        "tourist_tax_adult_night": 1,
+        "validity_year": null
+      },
+      "unit_type": "apartment_advertised",
+      "area_m2": 22,
+      "bedrooms": 1,
+      "notes": "Conflicting cleaning and nightly/weekly labels; no long stay acceptance, installed Wi-Fi type, work surface or washer.",
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null,
+      "qualified": false
+    },
+    {
+      "base_id": "chatenois",
+      "record_id": "justacote-2489712",
+      "name": "Gîte Rural Marie Louise Nick",
+      "source_url": "https://www.justacote.com/chatenois-67730/hotel-et-autre-hebergement/gite-rural-marie-louise-nick-2489712.htm",
+      "source_locator": "L38–50,71–82",
+      "checked_at": "2026-12-16",
+      "status": "third_party_undated_lead_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "third_party_directory_amenity_unverified",
+      "workspace": "dining_area_adequacy_unknown",
+      "washing_machine": "unknown",
+      "kitchen": "advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "week",
+        "min": 220,
+        "max": 320,
+        "heating": "included",
+        "cleaning": "included",
+        "validity_year": null
+      },
+      "unit_type": "apartment_in_owner_house_advertised",
+      "area_m2": 55,
+      "bedrooms": 1,
+      "notes": "Only third-party directory, no current primary listing found; no proof of active rental, washer or Wi-Fi installation. Seven weeks at lowest tariff is arithmetic only, not quote.",
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null,
+      "qualified": false
+    },
+    {
+      "base_id": "barr",
+      "record_id": "hering-bacchus",
+      "name": "Le Bacchus",
+      "source_url": "https://www.vins-hering.com/l-evasion-7.html",
+      "source_locator": "L48–64,69–99",
+      "checked_at": "2026-12-16",
+      "status": "opened_contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "free_advertised",
+      "workspace": "bar_counter_adequacy_unknown",
+      "washing_machine": "unknown",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "year": 2025,
+        "unit": "week",
+        "low": 426,
+        "mid": 450,
+        "high": 492,
+        "cleaning": 25,
+        "tourist_tax_adult_night": 1.5
+      },
+      "unit_type": "entire_apartment_advertised",
+      "area_m2": 45,
+      "bedrooms": 1,
+      "notes": "Published 2025 tariff only, Saturday–Saturday weekly terms; cannot extrapolate to 2027.",
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null,
+      "qualified": false
+    },
+    {
+      "base_id": "barr",
+      "record_id": "tourism-213010909",
+      "name": "Les Logis du Printemps — second gîte",
+      "source_url": "https://www.paysdebarr.fr/visiter/en/stay/holiday-rentals?id=213010909",
+      "source_locator": "L62–88,101–119",
+      "checked_at": "2026-12-16",
+      "status": "opened_contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "unknown",
+      "workspace": "unknown",
+      "washing_machine": "private_washer_and_dryer_advertised",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "week",
+        "low_min": 460,
+        "low_max": 544,
+        "high_min": 573,
+        "high_max": 663
+      },
+      "unit_type": "gite_advertised",
+      "notes": "Potential same operator as Chez l'Alsacien, different public address; confirm physical unit. No confirmed Wi-Fi/workspace or target dates.",
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null,
+      "qualified": false
+    }
+  ],
+  "rechecks": [
+    {
+      "id": "seloger-262QZHAKCUPW",
+      "url": "https://www.seloger.com/annonce/location/grand-est/bas-rhin-67/brumath-67170/262QZHAKCUPW",
+      "locator": "L209–223,264–290",
+      "new_details": {
+        "rent": 720,
+        "charges": 50,
+        "total_monthly": 770,
+        "deposit": 720,
+        "charge_scope": [
+          "water",
+          "waste",
+          "common_area_maintenance"
+        ],
+        "individual_electric_heating": true
+      },
+      "status": "historical_record_enriched_not_new_unit"
+    },
+    {
+      "id": "tourism-253001921",
+      "url": "https://www.gites.fr/44605",
+      "locator": "L76–115",
+      "new_details": {
+        "wifi": "free",
+        "washer": "in_unit",
+        "workspace": "living_dining_area_adequacy_unknown"
+      },
+      "status": "historical_record_enriched; another fetch redirected to generic city page"
+    },
+    {
+      "id": "tourism-253004089",
+      "url": "https://www.gites-professionnels.com/hebergement/le-nid-2/",
+      "locator": "L23–26",
+      "new_details": {
+        "night_indicative": 55,
+        "area_m2": 25
+      },
+      "status": "probable_same_Le_Nid_not_new_unit"
+    },
+    {
+      "id": "nexvisit",
+      "url": "https://www.nexvisit.com/location-logement-brumath/",
+      "locator": "L87–96,106–142",
+      "new_details": {
+        "discount": "from_two_weeks_amount_unspecified",
+        "workspace": "operator_level_office_corner",
+        "wifi": "operator_level_fiber",
+        "washing_machine": "operator_level_advertised"
+      },
+      "status": "known_operator_two_existing_units; not unit_specific_price"
+    },
+    {
+      "id": "alcove",
+      "url": "https://www.chezvotrehote.fr/region/fiche/annonce-location-gite-bas-rhin-benfeld,11097.html",
+      "locator": "L48–59",
+      "new_details": {
+        "weekly_from": 390
+      },
+      "status": "historical_BASE04C_identity_no_new_price_window"
+    }
+  ],
+  "access_attempts": [
+    {
+      "url": "https://www.airbnb.fr/rooms/1168756831103256778?check_in=2027-09-23&check_out=2027-11-11&adults=2&currency=EUR",
+      "status": "inaccessible"
+    },
+    {
+      "url": "https://www.airbnb.fr/rooms/50663897?check_in=2027-09-23&check_out=2027-11-11&adults=2&currency=EUR",
+      "status": "inaccessible"
+    },
+    {
+      "url": "https://www.booking.com/hotel/fr/la-bulle-de-lumiere-central-et-chaleureux.fr.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0",
+      "status": "javascript_robot_verification_no_price"
+    },
+    {
+      "url": "https://www.airbnb.fr/brumath-france/stays/monthly",
+      "status": "opened_aggregate_not_quote",
+      "locator": "L9–57"
+    },
+    {
+      "url": "https://www.hissla-alsace.fr/maison-barr.php",
+      "status": "index_only_open_failed"
+    },
+    {
+      "url": "https://www.christelleclauss.com/louer/9212-appartement-benfeld-57m-1-chambre.html",
+      "status": "redirected_generic_location_page"
+    }
+  ],
+  "excluded": [
+    {
+      "url": "https://www.seloger.com/annonce/location/grand-est/bas-rhin-67/chatenois-67730/2639BJTHMDP5",
+      "reason": "Non meublé explicitly L235; EUR725 opened snapshot differs index 735; no qualified rent."
+    },
+    {
+      "url": "https://www.gites-professionnels.com/69/joomlannuaire/fiche/6345-gite-westhouse/70-69-rhone",
+      "reason": "Westhouse not Benfeld."
+    },
+    {
+      "url": "https://www.chambresdirect.fr/hebergements/view/le-moulin-des-moines",
+      "reason": "Châtenois Vosges 88170, not Bas-Rhin 67730."
+    },
+    {
+      "url": "https://www.selestat-haut-koenigsbourg.com/fiche-sit/location-de-vacances-m-adolf-bindernheim-261006865/",
+      "reason": "Bindernheim not Benfeld."
+    }
+  ],
+  "counts": {
+    "new_contextual_records_including_excluded_and_unresolved": 11,
+    "previous_records_rechecked": 5,
+    "qualified_quotes": 0,
+    "new_dated_totals": 0
+  }
+}
