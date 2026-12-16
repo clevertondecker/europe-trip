@@ -54,7 +54,7 @@ SHORTLIST = {
     "brumath": (
         ("airbnb-1196968531588827870", "Maison de Cathy et Jean-Louis", "https://www.airbnb.fr/rooms/1196968531588827870", "03_large_batch",
          "Wi-Fi, espaço dedicado e lavadora privativa anunciados. Sem preço integral."),
-        ("paruvendu-1294596763", "T2 rue des Roses", "https://www.paruvendu.fr/immobilier/location/appartement/1294596763A1KILHAP000", "05_direct_operator_rechecks",
+        ("paruvendu-1294596763", "T2 meublé rue des Roses", "https://www.paruvendu.fr/immobilier/location/appartement/1294596763A1KILHAP000", "05_direct_operator_rechecks",
          "€830/mês anunciado, mais €475,53 de agência. Contrato residencial; prazo, Wi-Fi instalado, mesa e lavadora não demonstrados."),
     ),
     "rouffach": (
