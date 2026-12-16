@@ -22,7 +22,11 @@ if not state.get("_qa02_initialized"):
     fixture_name=os.environ["QA02_FIXTURE"]
     # The QA harness can exercise the previous main, whose fixture module
     # does not yet know quote-linked. Construct the identical public plan.
-    if fixture_name=="agenda-composition":
+    if fixture_name=="ux154-workspace":
+        from tools.visual_qa.ux154_workspace_fixture import build_workspace_fixture
+        plan,wishes,groups=build_workspace_fixture()
+        state["ux48_weekend_groups"]=groups
+    elif fixture_name=="agenda-composition":
         from tools.visual_qa.global_qa.agenda_composition import composition_fixture
         plan,wishes,groups=composition_fixture()
         state["ux48_weekend_groups"]=groups
@@ -83,6 +87,16 @@ elif os.environ["QA02_FIXTURE"]=="quote-linked":
     quote_ui.cloud_load=qa_load
     quote_ui.cloud_save=qa_save
     runpy.run_path(str(repo / "app.py"), run_name="__main__")
+elif os.environ["QA02_FIXTURE"]=="ux154-workspace":
+    # Acknowledgement from an in-memory QA adapter, never a network write.
+    from types import SimpleNamespace
+    import continuity_ui
+    def save(raw,generation):
+        state["_ux154_mock_saved_bytes"]=len(raw)
+        return (generation or 0)+1
+    store=SimpleNamespace(load=lambda:None,save=save)
+    with patch.object(continuity_ui,"_private_store",return_value=store):
+        runpy.run_path(str(repo/"app.py"),run_name="__main__")
 elif journey:
     from tools.visual_qa.global_qa.journey_observer import observe_script
     observe_script(lambda:runpy.run_path(str(repo / "app.py"),run_name="__main__"),
