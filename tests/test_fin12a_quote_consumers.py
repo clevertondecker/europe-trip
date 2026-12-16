@@ -59,6 +59,29 @@ class Fin12QuoteConsumerTests(TestCase):
         self.assertEqual(self.state["ux38_quotes"],candidate)
         self.assertTrue(decisions(self.state,self.plan)["private_quotes"][0]["invalidated"])
 
+    def test_adoption_description_does_not_infer_deletion_from_unavailable_read(self):
+        record=decisions(self.state,self.plan)["private_quotes"][0]
+        before=deepcopy(self.state)
+        self.assertIn("Não foi possível verificar",ui.private_adoption_description(record,None))
+        self.assertIn("ausente",ui.private_adoption_description(record,empty_collection()))
+        changed=upsert_quote(self.collection,{**self.quote,"amount":"19"})
+        self.assertIn("revisão incompatível",ui.private_adoption_description(record,changed))
+        self.assertIn("a revisar",ui.private_adoption_description(record,self.collection))
+        report={"private_quote_status":{self.quote["id"]:{"state":"adopted"}}}
+        self.assertIn("ativa e compatível",ui.private_adoption_description(record,self.collection,report))
+        self.assertIn("invalidada",ui.private_adoption_description({**record,"invalidated":True},None))
+        self.assertEqual(self.state,before)
+
+    def test_failed_refresh_blocks_persist_even_if_called_directly(self):
+        self.state["ux38_refresh_failed"]=True
+        before=deepcopy(self.state)
+        with patch.object(ui.st,"session_state",self.state), patch.object(ui,"_quote_context"), \
+                patch.object(ui,"cloud_save") as save:
+            with self.assertRaises(StorageConflict):
+                ui._persist(object(),self.collection)
+            save.assert_not_called()
+        self.assertEqual(self.state,before)
+
     def test_service_options_follow_selected_dated_occurrences(self):
         options=ui._bound_service_options(self.plan,self.catalog,None)
         self.assertIn(("ticket","basel","basel_munster","2027-10-09"),options)
