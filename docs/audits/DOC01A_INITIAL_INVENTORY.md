@@ -183,3 +183,42 @@ Potencial bruto deste lote: 25.231 bytes em cinco arquivos. O relatório `docs/u
 As 171 retenções são: 41 com referências e semântica pendente, 90 para consolidação de contrato, 21 para comprovação de conclusão/equivalência, 15 por domínio concorrente, 1 por evidência, 1 por contrato, 1 por entrega parcial e 1 por revisão de link. O lote 1 é uma proposta de remoção limitada, não aprovação final do Gate A global. Para os lotes seguintes, não reduzir a exigência de evidência; priorizar os 21 históricos sem prova de equivalência e os 41 links antes da consolidação de 90 contratos. O volume líquido deve ser medido removendo os manifestos temporários e workflow no encerramento, deixando apenas índice compacto de recuperação.
 
 Nenhuma exclusão, alteração produtiva, merge ou acesso a dados privados. Próxima ação: ampliar as decisões individuais e consolidar contratos comprovados, sincronizar com main sem sobrescrever PRs, obter aprovação explícita do plano e executar lote(s) com referências corrigidas e validação integral. Gate A ainda aberto.
+
+## Rodada 6 — histórico, links e mapa de consolidação
+
+Main reconfirmada no início em 74e3a5d8. Reabertos os 21 documentos anteriormente em hold_completion_and_equivalence. Consulta commits→PR confirmou 12 merges de documentos de entrega/review (PRs #59, #70, #75, #53, #61, #63, #79, #102, #107, #39, #302, #144). Nove documentos de docs/archive tiveram sua história na raiz consultada; o merge #280 refere-se à movimentação, não à prova de implementação original. Seus commits originais constam das condições individuais. Nove dos 21 passam a proposta de lote 2; 12 continuam protegidos por contratos, evidências ou dependências semânticas. Não interpretar PR documental mergeado como todos os findings resolvidos.
+
+Dos 41 casos genéricos de links, oito receberam nova decisão: cinco propostos para remoção condicionada a reparação de referências, três retidos por contratos/evidência. Para AGENTS_COORDINATION, inspeção dos 15 consumidores confirmou referências a uma governança histórica; os links em INDEX_VIGENTE_HISTORICO e archive/README precisam de permalink fixo; instruções de ownership em prompts históricos não se aplicam a novos trabalhos. O registry de fontes deve apontar explicitamente para AGENTS.md vigente sem eliminar a referência histórica. Conservar snapshots substantivos e modificar apenas referências de recuperação quando autorizado. Outros links inspecionados: archive/README:34,44,144,155,180; RELATORIO_PRIMEIRA_COMPARACAO_REAL:78; docs/archive/RELATORIO_APROFUNDAMENTO_CIDADES_R2:56; README:77; RELATORIO_UX_NOSSA_EUROPA_2_0:8. RELATORIO_REDESIGN_WORKSPACE_ROTEIRO_2027 possui run histórico aprovado e limitações de QA; reclassificado para preservar evidência. Não apagar o relatório histórico de MVP nem RELATORIO_FASE_1. Preservar docs/ux124b_implementation_review.md como substituto da especificação UX124B.
+
+| Disposição atual | Quantidade |
+|---|---:|
+| Proposta lote 1 | 5 |
+| Proposta lote 2 | 9 |
+| Proposta condicionada a reparação de links | 5 |
+| Revisão de contratos e consolidação | 90 |
+| Referências e semântica pendentes | 33 |
+| Domínios concorrentes | 20 |
+| Contrato a preservar/revisar | 6 |
+| Evidência a preservar | 6 |
+| Entrega parcial | 1 |
+| Revisão específica de link | 1 |
+| Total | 176 |
+
+Total proposto até o momento: 19 arquivos, 68.881 bytes brutos; não redução líquida. Nenhuma exclusão autorizada ou implementada.
+
+### Mapa de consolidação (90 documentos)
+No manifesto de dependências foram adicionadas as colunas consolidation_group e proposed_destination_and_gate. Todos os 90 documentos pendentes de consolidação possuem destino proposto, sem equivalência final alegada. Reutilizar INDEX_VIGENTE_HISTORICO.md, README, AGENTS e políticas/contratos existentes; não criar sete novos documentos por reflexo.
+
+| Domínio | Quantidade | Referências para confronto |
+|---|---:|---|
+| Arquitetura | 2 | Índice e AGENTS; código/testes |
+| Comparação e bases | 15 | REC10, REC13A, REC04, BASE04B; UX152/REC12D4 |
+| Finanças | 19 | FIN07A, FIN09D, FIN15B, FIN12A/B e ledger; UX150 |
+| Pesquisa e logística | 22 | Política habitual, evidências, relatórios e manifests DATA/ROUTES/LOG |
+| Planejamento | 22 | UX131, UX64, UX65, mapa UX125; UX151 |
+| Continuidade | 5 | README, UX65, mapa UX125 e testes de privacidade/recuperação |
+| QA e apresentação | 5 | QA01/QA02A/B; evidências visuais, atribuições, review UX124B |
+
+Os contratos de comparação, planejamento, finanças, QA e proteção de pesquisa foram reabertos para orientar este mapa: UX128, UX131, FIN07A, FIN09D, FIN15B, DATA26A, REC10, REC13A, UX65, UX81, QA02A, política habitual. Proposta de consolidação não é evidência de que todo requisito de cada documento já consta desses contratos; confrontar conteúdo individual, código e testes. Em particular, os tetos R$60/70 mil, quatro bases, 10 dias na Itália e gates de fase de 2026 são descrições históricas, não premissas atuais.
+
+Gate A continua aberto: 33 casos de referências ainda precisam de revisão dirigida e 90 consolidações de verificação substantiva; 34 casos têm retenção explícita por domínio, contrato, evidência, parcialidade ou link específico. Não antecipar exclusões; verificar concorrência e aprovação do manifesto final. A CI regular do HEAD anterior 0b01271 foi consultada novamente nesta rodada; registrar seu resultado efetivo separadamente, sem confundir com validação pós-exclusão.
