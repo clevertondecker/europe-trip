@@ -1,0 +1,29 @@
+name: BASE04E REC10 integration replay
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - 'tools/base04e_rec10_delta.py'
+      - '.github/workflows/base04e-rec10-delta.yml'
+      - 'rec06_base04e_weekly.py'
+      - 'data/base04e_week_registry_2027_01.zip.b64'
+      - 'base04d_evaluation_model.py'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest tests.test_base04e_weekly_integration tests.test_base04e_gap_inventory tests.test_base04d_evaluation
+      - run: python -m tools.base04e_rec10_delta --output rec10-delta.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-rec10-delta
+          path: rec10-delta.json
+          if-no-files-found: error

@@ -69,11 +69,8 @@ def gap_kind(directions, assessed, paired_dates):
 def report():
     discovery = build_exploration_discovery()
     value, ids = synthetic_scope(discovery)
-    matrix = build_recommendation_matrix(value, ids, discovery=discovery)
-    evaluation = evaluate_matrix(matrix)
-    frozen, frozen_eval = compare_projection(discovery, value, ids)
-    if matrix["evidence"]["cells"] != frozen["evidence"]["cells"] or evaluation != frozen_eval:
-        raise ValueError("Default BASE04D path differs from reviewed explicit overlay")
+    # Freeze the pre-BASE04E audit: BASE04B explicit overlay, not the evolving default.
+    matrix, evaluation = compare_projection(discovery, value, ids)
     if len(ids) != 68 or len(evaluation["candidates"]) != 39:
         raise ValueError("Unexpected catalog scope")
     canonical = {canonical_destination_id(d): d for d in ids}
