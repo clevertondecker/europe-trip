@@ -40,3 +40,42 @@ def project_fin16_context(index):
 
 def load_fin16_context():
     return project_fin16_context(json.loads(INDEX.read_text(encoding="utf-8")))
+
+
+# Editorial shortlist: source record and batch, not an offer ranking.
+# Prices remain literal contextual labels, never numeric financial inputs.
+SHORTLIST = {
+    "benfeld": (
+        ("airbnb-1236163065364897078", "Logement centre-ville", "https://www.airbnb.fr/rooms/1236163065364897078", "02_workspace_housing",
+         "Wi-Fi, escrivaninha no quarto, mesa na sala, lavadora privativa e cozinha anunciados. Sem preço integral."),
+        ("airbnb-896015276947091188", "Maison de Rosita", "https://www.airbnb.fr/rooms/896015276947091188", "03_large_batch",
+         "Wi-Fi, espaço dedicado e lavadora privativa anunciados. Sem preço integral."),
+    ),
+    "brumath": (
+        ("airbnb-1196968531588827870", "Maison de Cathy et Jean-Louis", "https://www.airbnb.fr/rooms/1196968531588827870", "03_large_batch",
+         "Wi-Fi, espaço dedicado e lavadora privativa anunciados. Sem preço integral."),
+        ("paruvendu-1294596763", "T2 rue des Roses", "https://www.paruvendu.fr/immobilier/location/appartement/1294596763A1KILHAP000", "05_direct_operator_rechecks",
+         "€830/mês anunciado, mais €475,53 de agência. Contrato residencial; prazo, Wi-Fi instalado, mesa e lavadora não demonstrados."),
+    ),
+    "rouffach": (
+        ("stayflex-charmant-refuge", "Charmant Refuge", "https://www.stayflex.fr/logements/charmant-refuge-rouffach", "02_workspace_housing",
+         "Wi-Fi, espaço dedicado, mesa e lavadora anunciados; diária a partir de €60,50, imposto extra. Sem total para a janela."),
+        ("locservice-192632", "Studio meublé entrée indépendante", "https://www.locservice.fr/haut-rhin-68/location-studio-rouffach/192632", "06_contract_and_booking_engines",
+         "€425/mês anunciado, caução reembolsável anunciada de €660. Canal residencial anual; duração, casal, cozinha e mesa não comprovados. Wi-Fi e lavadora anunciados; localização da lavadora desconhecida."),
+        ("tourism-253001921", "Au Pied des Cigognes", "https://www.massif-des-vosges.fr/sit/253001921-meuble-au-pied-des-cigognes-nathalie-caffier/", "01_opened_housing",
+         "€250–340/semana em baixa temporada, limpeza extra; lavadora privativa anunciada. Mesa adequada e Wi-Fi precisam de confirmação; sem preço datado."),
+    ),
+    "barr": (
+        ("airbnb-53685378", "NeoAppart", "https://www.airbnb.fr/rooms/53685378", "01_opened_housing",
+         "Fibra, espaço dedicado e lavadora privativa anunciados. Sem preço integral."),
+    ),
+    "chatenois": (
+        ("airbnb-8792610", "Magnifique appartement 90m²", "https://www.airbnb.fr/rooms/8792610", "02_workspace_housing",
+         "Wi-Fi, escrivaninha, cadeira ergonômica, mesa de refeições, lavadora e secadora privativas anunciados. Identidade com outros canais pendente; sem preço integral."),
+    ),
+}
+
+
+def shortlisted_references(base):
+    """Immutable editorial references for display only."""
+    return SHORTLIST.get(base, ())
