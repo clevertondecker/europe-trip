@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-      - name: Install baseline dependencies
+      - name: Install candidate dependencies
         run: |
           python -m pip install -r requirements.txt 'playwright==1.56.0'
           python -m playwright install --with-deps chromium
@@ -42,13 +42,13 @@ jobs:
       - name: Capture candidate comparison
         env:
           PROFILE: ${{ matrix.profile }}
-          BASELINE_SHA: ${{ github.sha }}
+          CANDIDATE_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$BASELINE_SHA"
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           out="$RUNNER_TEMP/ux152-candidate"
           mkdir -p "$out"
-          printf 'production=%s\nprofile=%s\n' "$BASELINE_SHA" "$PROFILE" > "$out/provenance.txt"
+          printf 'production=%s\nprofile=%s\n' "$CANDIDATE_SHA" "$PROFILE" > "$out/provenance.txt"
           sha256sum tools/visual_qa/global_qa/{scenarios,fixtures,app_entry,navigation,capture,report}.py >> "$out/provenance.txt"
           scenarios=(comparison-summary comparison-three comparison-five comparison-partial comparison-dense-two comparison-dense-three comparison-logistics comparison-costs comparison-routine comparison-dense-logistics)
           args=()
@@ -59,12 +59,12 @@ jobs:
           sudo ip -n "$ns" link set lo up
           python_bin="$(command -v python)"
           sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.capture --repo "$PWD" --output "$out" --profile "$PROFILE" --area Explorar "${args[@]}"
-          "$python_bin" -m tools.visual_qa.global_qa.report "$out" --expected-sha "$BASELINE_SHA" --expected-profile "$PROFILE" --expected-area Explorar
+          "$python_bin" -m tools.visual_qa.global_qa.report "$out" --expected-sha "$CANDIDATE_SHA" --expected-profile "$PROFILE" --expected-area Explorar
       - name: Upload candidate evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ux152-baseline-${{ matrix.profile }}
-          path: ${{ runner.temp }}/ux152-baseline/
+          name: ux152-candidate-${{ matrix.profile }}
+          path: ${{ runner.temp }}/ux152-candidate/
           retention-days: 14
           if-no-files-found: error
