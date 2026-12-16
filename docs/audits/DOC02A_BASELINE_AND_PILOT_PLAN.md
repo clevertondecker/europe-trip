@@ -268,3 +268,32 @@ Além de #481 UX151, #367 REC12D4, #365 REC12D2 e #287 UX134, estão abertos #48
 Manifesto individual atualizado com bloqueio explícito nos quatro documentos. Não propor remoção nem modificar o texto durante piloto, inclusive correção de formatação. Qualquer mudança futura exige migração separada de consumidores e dados, revisão e aprovação. Outros consumidores localizados: tools/historical_catalog_snapshot.py usa JSONs históricos em docs/audits/2026-11-17-rail-attraction-gaps/inputs; BASE04A e DATA63 replays leem manifestos JSON em docs/audits. Não remover diretórios de evidência em massa.
 
 CI: run 49811635530 do HEAD pré-sincronização estava em execução; run 49812128131 do HEAD efc715c estava pendente na consulta. Não declarar verde nem atribuir resultado ao novo HEAD. Gate A continua aberto. A varredura completa via git grep/AST/links necessita ambiente com checkout; não criar workflow de auditoria nem alterar arquivos não documentais nesta branch sem aprovação separada. Alternativa proposta: execução isolada de auditoria read-only em runner autorizado, com saída versionada exclusivamente documental, sem alterar main nem fluxo de CI produtivo. Nenhuma exclusão, alteração funcional ou merge do PR.
+
+## 16. Incremento 13 — varredura global isolada e atualização BASE04D
+
+Main avançou para f80f8fe0a9416276094ed84ce5eb1b83bc3ea9cc, merge BASE04D (#486): 13 caminhos alterados, dois Markdown novos, nenhum dos 501 anteriores alterado/removido. Inventário agora 503/503, 4.308.097 bytes; 49 leituras integrais/substanciais iniciais e 454 por trechos. Os dois novos registros distinguem avaliação/comparação de candidata de recomendação, cenário e adoção. Projeção de avaliação 39×68, overlay REC06 revisado e paridade das 34; preservar evidência de QA/benchmark e limitações.
+
+Com autorização de continuidade, criada branch auxiliar doc02a-audit-runner-20261216, commit [5c69c2b](https://github.com/clevertondecker/europe-trip/commit/5c69c2b72f07d1b7357426cc3a59cdb556949966), workflow exclusivo de push nessa branch, permissões contents:read, checkout sem credencial persistida, leitura de blobs via Git, sem imports do app, sem secrets, sem alterações de main ou workflow produtivo. Clone local continua indisponível por DNS. [Execução 49812730881](https://github.com/clevertondecker/europe-trip/actions/runs/49812730881), job 153473782794, sucesso; artifact 17007188471 (155723 bytes, retenção configurada 30 dias). O código do scanner está na branch auxiliar, não no diff DOC02.
+
+| Métrica | Base congelada 7dc86f5 | Main f80f8fe |
+|---|---:|---:|
+| Blobs rastreados | 1856 | 1862 |
+| Markdown | 501 | 503 |
+| Textuais varridos com Git SHA recalculado | 1820 | 1826 |
+| Excluídos por extensão não textual (imagens) | 36 | 36 |
+| Bytes textuais varridos | 26598072 | 26645816 |
+| Referências candidatas distintas | 267 | 267 |
+| Referências candidatas não Markdown | 61 | 61 |
+| Alvos não Markdown candidatos | 21 | 21 |
+| Padrões dinâmicos candidatos | 215 | 215 |
+| Links Markdown relativos resolvidos pelo padrão | 69 | 69 |
+| Links relativos não resolvidos pelo padrão | 0 | 0 |
+| URLs GitHub próprias a revisar por ref | 35 | 35 |
+
+Método: árvore completa git ls-tree, tamanho e Git SHA-1 recalculado por blob textual, associação de basename/caminho, regex de links e de chamadas de I/O em contexto documental. Não equivale a análise AST completa ou cobertura de referências externas/links complexos. Padrão literal contém falsos positivos por basename; ausência de hit não autoriza remoção. Os TSV completos de cobertura, links, referências e candidatos dinâmicos foram gerados no artifact; resumo e referências não Markdown recuperados dos logs. A inspeção individual dos 215 candidatos dinâmicos e 35 URLs por ref permanece pendente, assim como revisão dos 267 candidatos e vínculos entre documentos. Não afirmar que artifact ZIP foi materializado nesta sessão.
+
+### Referências não Markdown — resolução dirigida dos 61 candidatos
+
+[Manifesto versionado](doc02a_global_non_markdown_references_2026_12.tsv): 7 falsos positivos por basename; 54 ocorrências restantes, 19 alvos. 15 ocorrências hash/linha BASE04C; 4 contratos de geração/reprodução; 1 link UI, 1 gatilho de workflow, 1 entrada editor, 32 referências de proveniência (estas não são prova de leitura executável). Adicionados dois bloqueios de bytes/caminho: docs/audits/data24_research_coverage.md (tools/data24_research_coverage.py:17 e tests/test_data24_audit_report.py:98–100, reprodução exata) e docs/audits/2026-11-17-rail-attraction-gaps/README.md (scripts/audit_rail_and_attraction_gaps.py:261, tests/test_rail_audit_reproducibility.py:29–37,59–81, comparação bytes). Total de seis documentos explicitamente bloqueados. README raiz é entrada Codespaces; RELATORIO_PRIMEIRA_COMPARACAO_REAL.md é link de app.py:1158; UX135C_MEASURED_PERFORMANCE.md é path trigger em workflow. Não remover/mover sem migração aprovada. DATA52 e TRIP01 preservam proveniência; leitura de JSON não implica leitura de Markdown.
+
+O primeiro parser de logs falhou antes de gravar; corrigido para extrair marcadores por comprimento exato e conferida contagem 61. A CI geral do HEAD anterior df49372 estava em andamento na consulta (49812398529); sucesso da auditoria isolada não é sucesso da CI do PR. Gate A continua pendente de revisão de candidatos dinâmicos, links, evidência semântica e parecer formal. Nenhuma exclusão, mudança funcional ou merge.
