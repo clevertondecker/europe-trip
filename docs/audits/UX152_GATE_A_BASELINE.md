@@ -18,7 +18,22 @@ Workflow específico `ux152-comparison-baseline.yml` na branch, checkout fixo da
 ## Gate A
 - [x] Autorização e sincronização da branch.
 - [x] Mapa estático inicial de produtores e consumidores.
-- [ ] Capturas e inspeção real, inclusive distância até indicadores úteis, densidade, clareza e acessibilidade.
-- [ ] Refinar layout e mapa de critérios comparáveis após inspeção.
+- [x] Capturas e inspeção representativa; altura de conteúdo registrada. Medição específica da posição do primeiro indicador e acessibilidade final permanecem na validação comparativa.
+- [x] Refinar layout inicial; mapa integral de critérios e contraexemplos P2 em B2.
 - [ ] B1/B2/B3/B4, testes e review final.
 Nenhuma aprovação visual reivindicada. Não iniciar alteração produtiva antes de inspecionar baseline. Sem merge automático.
+
+## Gate A — resultados da captura e inspeção (16/12/2026)
+Baseline [49691395513](https://github.com/clevertondecker/europe-trip/actions/runs/49691395513): 5/5 jobs aprovados, 50/50 cenários sem erros reportados; 287 imagens no total (desktop 52, notebook 63, mobile 88, ultrawide 32, dark 52). ZIPs 16951305692,16950429157,16950464090,16950593815,16950593780 baixados, SHA256 coincidente com digest publicado, manifests com SHA 1f33c72 e fixture/perfil corretos. Inspeção visual de amostras das páginas do cenário de cinco bases nos cinco perfis, também do resumo de duas bases no ultrawide. Não alegar inspeção manual de todas as imagens. As capturas mostram cards extensos, repetição de tabelas de proximidade e explicações por cidade, custo abaixo de detalhes logísticos; no mobile a comparação por cidade exige rolagem extensa, e a própria navegação/seletores ocupa parte da primeira tela. Dark mantém contraste legível nas capturas examinadas. Nenhum defeito de dados demonstrado.
+
+| Altura de conteúdo (px, manifest) | 2 bases | 3 bases | 5 bases |
+|---|---:|---:|---:|
+| Desktop | 2949 | 3434 | 4464 |
+| Notebook | 3136 | 3972 | 5109 |
+| Mobile | 4981 | 6070 | 8304 |
+| Ultrawide | 2753 | 2976 | 3890 |
+| Dark | 2949 | 3434 | 4464 |
+
+Decisão B1: manter `summary_cards_html` e suas chaves, identidade e layout responsivo legado; mover a tabela detalhada de faixas ida/retorno para disclosure HTML nativo dentro do próprio card, após faixa de aluguel, subtotal e rotina. Mantêm-se visíveis a proporção de proximidade, distribuição, retornos, candidatos a pernoite, destinos locais e imperdíveis pendentes. Evitar disclosure vazio em escopo local/sem dados; borda discreta na identificação e área financeira, sem CSS global novo. Esta é uma primeira compactação, não entrega da matriz de B2. B2 deverá comparar os indicadores existentes por linha e evitar duplicação, com destaque apenas quando o produtor sustenta equivalência. O subtotal DATA47E não é reserva nem caixa FIN13; não importar esses valores do esboço. Não alterar navegação, produtor ou seleção.
+
+B1: commits 4e9a1b4, b3c0e2d, f3d4aa3, b821a12, 702edfa, 416c05b. Novos testes sintéticos de preservação de dados e interação em fixture densa; workflow candidato usa os mesmos dez cenários e cinco perfis, com mudança do harness exclusivamente para verificar a expansão real. QA do candidato e medidas após implementação ainda pendentes. Gate A da intervenção inicial encerrado com baseline aprovado; diagnóstico dos demais componentes evoluirá em B2/B3. Sem aprovação de B1 antes dos resultados.
