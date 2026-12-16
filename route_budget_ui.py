@@ -187,14 +187,19 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             render_recovery_controls()
             return None
     city = hypothetical_city_name(plan["base_city"], base_options(include_candidates=True))
+    recommendation_slot = cash_slot = None
     if not summary_in_comparison:
         if dashboard:
             with st.container(key="fin06b2_total", border=True, gap="small"):
                 st.caption(f'{city} · {report["base_days"] + report["italy_days"]} dias · dois adultos · '
                            f'{report["italy_days"]} dias na Itália + {report["base_days"]} dias na base')
+                if grounded:
+                    recommendation_slot = st.container(key="ux153_recommendation", gap="small")
                 st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
                 st.caption(("Estimativa parcial fundamentada · " if grounded else "Estimativa parcial · ") + str(report["reference_source"]) +
                            " · inclui reserva · preços de 2027 a validar. Não é custo final.")
+                if grounded:
+                    cash_slot = st.container(key="ux153_cash", gap="small")
         else:
             # Group the informational summary using native spacing, not CSS
             # overrides on every nested widget. All amounts and caveats stay.
@@ -234,7 +239,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             from continuity_ui import resolve_private_status, _private_store
             durability=resolve_private_status(plan,load_attractions(),store_available=_private_store() is not None)
         render_financial_dashboard(report, plan, view, reference_view=reference_view, durability=durability,
-                                   show_reserve=reserve_slot is None)
+                                   show_reserve=reserve_slot is None,
+                                    show_kpis=recommendation_slot is None)
         if grounded and reference_view is not None:
             with st.expander("Consultar referência histórica do roteiro, sem adoções"):
                 st.caption("Subtotal anterior das parcelas consideradas: "+money_brl(reference_view["total_brl"])+
@@ -522,7 +528,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     if reserve_slot is not None:
         from financial_dashboard_ui import render_planning_reserve
         with reserve_slot:
-            render_planning_reserve(report,plan)
+            render_planning_reserve(report,plan,summary_slot=recommendation_slot,cash_slot=cash_slot)
     return report
 
 
