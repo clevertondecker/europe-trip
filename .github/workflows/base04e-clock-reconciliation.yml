@@ -1,0 +1,32 @@
+name: BASE04E frozen timetable clock reconciliation
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - 'tools/base04e_paris_clock_reconciliation.py'
+      - '.github/workflows/base04e-clock-reconciliation.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_base04e_paris_clock_reconciliation.py
+      - name: Download retained evidence ZIPs without querying transport services
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16826833965/zip > sncf.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16827935799/zip > fluo.zip
+      - run: python -m tools.base04e_paris_clock_reconciliation --sncf sncf.zip --fluo fluo.zip --output reconciliation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-clock-reconciliation
+          path: reconciliation.json
+          if-no-files-found: error

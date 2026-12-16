@@ -1,0 +1,34 @@
+name: BASE04E international priority week
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-international-week.yml'
+      - 'tools/base04e_international_week.py'
+      - 'tests/test_base04e_international_week.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: base04e-international-week
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [germany_long, germany_regional, swiss]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest tests.test_base04e_international_week
+      - run: python -m tools.base04e_international_week --feed ${{ matrix.feed }} --output raw.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-international-${{ matrix.feed }}
+          path: raw.json
+          if-no-files-found: error

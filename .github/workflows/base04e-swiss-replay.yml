@@ -1,0 +1,41 @@
+name: BASE04E Swiss corridor replay
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-swiss-replay.yml'
+      - 'tools/base04e_swiss_replay.py'
+      - 'tests/test_base04e_swiss_replay.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - feed: sncf
+            artifact: 17021364436
+          - feed: fluo_integrated
+            artifact: 17021127811
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest tests.test_base04e_swiss_replay tests.test_base04e_german_replay
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/${{ matrix.artifact }}/zip > french.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/17027618575/zip > swiss.zip
+      - run: python -m tools.base04e_swiss_replay --french-feed ${{ matrix.feed }} --french french.zip --swiss swiss.zip --output replay.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-swiss-replay-${{ matrix.feed }}
+          path: replay.json
+          if-no-files-found: error

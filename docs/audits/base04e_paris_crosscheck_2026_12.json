@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "scope": "base04e_paris_crosscheck_research_only",
+  "source_query_count": 30,
+  "itinerary_count": 150,
+  "rail_leg_occurrences": {
+    "both_unique": 201,
+    "one_unique": 91,
+    "no_unique_match": 24,
+    "total": 316
+  },
+  "both_feed_chains": 42,
+  "chains_at_most_180": 8,
+  "by_base": {
+    "benfeld": {
+      "outbound": 3,
+      "inbound": 0,
+      "outbound_at_most_180": 3,
+      "inbound_at_most_180": 0
+    },
+    "brumath": {
+      "outbound": 8,
+      "inbound": 0,
+      "outbound_at_most_180": 3,
+      "inbound_at_most_180": 0
+    },
+    "barr": {
+      "outbound": 13,
+      "inbound": 1,
+      "outbound_at_most_180": 2,
+      "inbound_at_most_180": 0
+    },
+    "rouffach": {
+      "outbound": 10,
+      "inbound": 7,
+      "outbound_at_most_180": 0,
+      "inbound_at_most_180": 0
+    },
+    "chatenois": {
+      "outbound": 0,
+      "inbound": 0,
+      "outbound_at_most_180": 0,
+      "inbound_at_most_180": 0
+    }
+  },
+  "priority_return_gaps": {
+    "benfeld": [
+      "832035",
+      "832039",
+      "832057",
+      "832025",
+      "832027",
+      "832033"
+    ],
+    "brumath": [
+      "835044",
+      "835046",
+      "835050",
+      "835052",
+      "830314",
+      "835030",
+      "830110"
+    ]
+  },
+  "admitted_count": 0,
+  "independent_corroboration": false,
+  "return_verified": false,
+  "valid_for_2027": false
+}

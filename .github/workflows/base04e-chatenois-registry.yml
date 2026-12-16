@@ -1,0 +1,33 @@
+name: BASE04E Chatenois documentary registry
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-chatenois-registry.yml'
+      - 'tools/base04e_chatenois_registry.py'
+      - 'tests/test_base04e_chatenois_registry.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest tests.test_base04e_chatenois_registry
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/17011854128/zip > raw.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/17011994504/zip > pairs.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/17021726755/zip > audit.zip
+      - run: python -m tools.base04e_chatenois_registry --raw raw.zip --pairs pairs.zip --audit audit.zip --output registry.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-chatenois-registry
+          path: registry.json
+          if-no-files-found: error

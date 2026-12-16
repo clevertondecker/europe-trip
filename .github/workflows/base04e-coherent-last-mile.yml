@@ -1,0 +1,38 @@
+name: BASE04E coherent last mile replay
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-coherent-last-mile.yml'
+      - 'tools/base04e_last_mile_replay.py'
+      - 'tests/test_base04e_last_mile_replay.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: base04e-coherent-last-mile
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest tests.test_base04e_last_mile_week tests.test_base04e_last_mile_replay
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/${{ github.repository }}/actions/artifacts/17030506154/zip > lu.zip
+      - run: python -m tools.base04e_last_mile_week --feed fluo_integrated --full-chain --output fluo.json
+      - run: python -m tools.base04e_last_mile_replay --fluo fluo.json --lu lu.zip --output replay.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: base04e-coherent-last-mile
+          path: |
+            fluo.json
+            replay.json
+          if-no-files-found: error

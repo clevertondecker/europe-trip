@@ -1,0 +1,26 @@
+name: BASE04E weekly coverage audit
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-week-coverage.yml'
+      - 'tools/base04e_week_coverage.py'
+      - 'docs/audits/base04e_week_pair_coverage_2027_01.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/17012813777/zip > sncf.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/17011994504/zip > fluo.zip
+      - run: python -m tools.base04e_week_coverage --sncf sncf.zip --fluo fluo.zip --manifest docs/audits/base04e_week_pair_coverage_2027_01.json

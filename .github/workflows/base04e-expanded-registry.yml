@@ -1,0 +1,35 @@
+name: BASE04E expanded registry pre-admission
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-expanded-registry.yml'
+      - 'tools/base04e_expanded_registry.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest tests.test_base04e_week_registry tests.test_base04e_weekly_integration tests.test_base04e_expanded_service_review
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/17021364436/zip > sncf.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/17021127811/zip > fluo.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/17022133344/zip > review.zip
+      - run: python -m tools.base04e_expanded_registry --sncf sncf.zip --fluo fluo.zip --review review.zip --output registry.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-expanded-registry
+          path: registry.json
+          if-no-files-found: error
+      - name: UI regression for candidate gallery
+        run: python -m unittest tests.test_rec03a_suggestions.RecommendationAppTests.test_base04d_candidates_in_main_comparison_without_adoption

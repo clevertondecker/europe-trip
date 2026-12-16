@@ -1,0 +1,42 @@
+name: BASE04E German corridor replay
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-german-replay.yml'
+      - 'tools/base04e_german_replay.py'
+      - 'tests/test_base04e_german_replay.py'
+      - 'tools/base04a_corridor_compose.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - feed: sncf
+            artifact: 17021364436
+          - feed: fluo_integrated
+            artifact: 17021127811
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest tests.test_base04e_german_replay
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/${{ matrix.artifact }}/zip > french.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/17026429619/zip > long.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/17028615401/zip > regional.zip
+      - run: python -m tools.base04e_german_replay --french-feed ${{ matrix.feed }} --french french.zip --long long.zip --regional regional.zip --output replay.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-german-replay-${{ matrix.feed }}
+          path: replay.json
+          if-no-files-found: error

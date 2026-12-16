@@ -1,0 +1,57 @@
+name: BASE04E village registry relay and preflight
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-village-transfer.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/${{ github.repository }}/actions/artifacts/17035205137/zip > registry.zip
+      - run: |
+          python - <<'PY'
+          import base64, json
+          from pathlib import Path
+          from copy import deepcopy
+          from rec06_base04e_villages import DATA, candidate_rows, validate_review, validate_multimodal
+          from rec06_base04e_weekly import candidate_research
+          from rec06_base_research_model import validate_research
+          from base04b_research_comparison_model import scoped_overlay
+          from rec10_recommendation_policy import select_integral_option
+          encoded=base64.b64encode(Path("registry.zip").read_bytes()).decode("ascii")
+          DATA.write_text(encoded+"\n",encoding="ascii")
+          rows=candidate_rows()
+          assert len(rows)==30
+          payload=dict(schema_version=1,scope="rec06_directional_base_research",checked_at="2026-12-16",routes=rows,housing=[],urban=[])
+          assert len(validate_research(payload,base04b_candidate_scope=True)["by_pair"])==30
+          try: validate_research(payload)
+          except ValueError: pass
+          else: raise AssertionError("candidate data leaked into global scope")
+          keys={(r["base_id"],r["destination_id"]) for r in rows}
+          existing=set(candidate_research()["by_pair"])|set(scoped_overlay()["by_pair"])
+          assert not keys & existing, keys & existing
+          for r in rows:
+              validate_review(r)
+              detail=validate_multimodal(r)
+              assert detail["operation_verified"] is False and detail["independent_crosscheck"] is False
+              assert select_integral_option({"category":"no_time","rec06_reference":r})==("rec06_nonrail",r), r["composition_id"]
+              bad=deepcopy(r);bad["duration_min"]+=1
+              try: validate_review(bad)
+              except ValueError: pass
+              else: raise AssertionError("tampered row accepted")
+          print("BASE04E_VILLAGE_PREFLIGHT",json.dumps({"rows":len(rows),"overlap":len(keys&existing),"documentary_only":True}),flush=True)
+          for i in range(0,len(encoded),3000):
+              print(f"BASE04E_VILLAGE_RELAY {i//3000:04d} {encoded[i:i+3000]}",flush=True)
+          PY

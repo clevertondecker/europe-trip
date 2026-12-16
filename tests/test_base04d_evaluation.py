@@ -17,6 +17,16 @@ from base_scenario_impact import SUPPORTED_ROUTE_BASES
 from base_scenario_model import base_options
 
 
+def expected_evaluation_overlay():
+    from rec06_base04e_weekly import candidate_research
+    result = scoped_overlay()
+    weekly = candidate_research()["by_pair"]
+    if set(result["by_pair"]) & set(weekly):
+        raise ValueError("BASE04E overlaps historical overlay")
+    result["by_pair"].update(weekly)
+    return result
+
+
 class Base04DEvaluationTest(unittest.TestCase):
     def test_catalog_and_capability_boundary(self):
         old = load_research(include_candidates=True)
@@ -48,7 +58,7 @@ class Base04DEvaluationTest(unittest.TestCase):
         frozen = deepcopy(original)
         projected = evaluation_projection_options(original)
         self.assertEqual(original, frozen)
-        self.assertEqual(projected["rec06_overlay"], scoped_overlay())
+        self.assertEqual(projected["rec06_overlay"], expected_evaluation_overlay())
         self.assertEqual(projected, evaluation_projection_options(projected))
         new_keys = set(projected["rec06_overlay"]["by_pair"]) - set(original["rec06_overlay"]["by_pair"])
         self.assertTrue(new_keys)
@@ -129,7 +139,7 @@ class Base04DEvaluationTest(unittest.TestCase):
                                             projection_options=opts)
         expected = build_recommendation_matrix(interests, ids, discovery=discovery,
                     research=evaluation_catalog(original),
-                    projection_options={"rec06_overlay": scoped_overlay()})
+                    projection_options={"rec06_overlay": expected_evaluation_overlay()})
         self.assertEqual(full, expected)
         self.assertEqual(len(before["comparison"]["base_ids"]), 34)
         self.assertEqual(len(full["comparison"]["base_ids"]), 39)
@@ -142,8 +152,9 @@ class Base04DEvaluationTest(unittest.TestCase):
         candidates = {c["base_id"]: c for c in result["candidates"]}
         self.assertTrue(set(CANDIDATES) <= set(candidates))
         self.assertEqual(sum(map(len, result["qualification_sections"].values())), 39)
-        for base in CANDIDATES:
-            self.assertIn(base, result["qualification_sections"]["insufficient"])
+        self.assertIn("chatenois", result["qualification_sections"]["insufficient"])
+        # Other candidates have new dated observations; their classification is
+        # determined by unchanged REC10, not a frozen insufficient assumption.
         self.assertFalse(result["official_plan_modified"])
 
 

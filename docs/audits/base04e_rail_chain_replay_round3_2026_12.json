@@ -1,0 +1,549 @@
+{
+  "schema_version": 1,
+  "scope": "base04e_conservative_replay_preliminary_only",
+  "supersedes": "base04e_rail_chain_screen_round2_2026_12.json",
+  "source_run_id": 49427759024,
+  "source_artifacts": [
+    16826833965,
+    16827935799
+  ],
+  "matched_segments_by_date": [
+    1030,
+    833,
+    1259
+  ],
+  "screened_directions": 67,
+  "new_outbound_leads": 31,
+  "admitted_count": 0,
+  "valid_for_2027": false,
+  "return_verified": false,
+  "rows": [
+    {
+      "base_id": "benfeld",
+      "destination_id": "basel",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 121,
+      "segments": [
+        {
+          "sncf_index": 349,
+          "fluo_index": 166
+        },
+        {
+          "sncf_index": 3003,
+          "fluo_index": 2128
+        }
+      ]
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "belfort",
+      "direction": "outbound",
+      "service_date": "2026-12-20",
+      "elapsed_minutes": 112,
+      "segments": [
+        {
+          "sncf_index": 215,
+          "fluo_index": 72
+        },
+        {
+          "sncf_index": 1128,
+          "fluo_index": 648
+        }
+      ]
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "colmar",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 79,
+      "segments": [
+        {
+          "sncf_index": 309,
+          "fluo_index": 124
+        },
+        {
+          "sncf_index": 2777,
+          "fluo_index": 1932
+        }
+      ]
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "haguenau",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 74,
+      "segments": [
+        {
+          "sncf_index": 349,
+          "fluo_index": 166
+        },
+        {
+          "sncf_index": 3142,
+          "fluo_index": 2269
+        }
+      ]
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "luxembourg",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "elapsed_minutes": 206,
+      "segments": [
+        {
+          "sncf_index": 266,
+          "fluo_index": 123
+        },
+        {
+          "sncf_index": 2649,
+          "fluo_index": 1946
+        }
+      ]
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "metz",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 134,
+      "segments": [
+        {
+          "sncf_index": 349,
+          "fluo_index": 166
+        },
+        {
+          "sncf_index": 3235,
+          "fluo_index": 2364
+        }
+      ]
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "nancy",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 154,
+      "segments": [
+        {
+          "sncf_index": 348,
+          "fluo_index": 165
+        },
+        {
+          "sncf_index": 3292,
+          "fluo_index": 2419
+        }
+      ]
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "offenburg",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 75,
+      "segments": [
+        {
+          "sncf_index": 349,
+          "fluo_index": 166
+        },
+        {
+          "sncf_index": 3323,
+          "fluo_index": 2451
+        }
+      ]
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "basel",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 129,
+      "segments": [
+        {
+          "sncf_index": 493,
+          "fluo_index": 258
+        },
+        {
+          "sncf_index": 3004,
+          "fluo_index": 2129
+        }
+      ]
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "colmar",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "elapsed_minutes": 74,
+      "segments": [
+        {
+          "sncf_index": 373,
+          "fluo_index": 201
+        },
+        {
+          "sncf_index": 2536,
+          "fluo_index": 1830
+        }
+      ]
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "haguenau",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 57,
+      "segments": [
+        {
+          "sncf_index": 464,
+          "fluo_index": 229
+        },
+        {
+          "sncf_index": 3141,
+          "fluo_index": 2268
+        }
+      ]
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "luxembourg",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 140,
+      "segments": [
+        {
+          "sncf_index": 467,
+          "fluo_index": 232
+        },
+        {
+          "sncf_index": 3224,
+          "fluo_index": 2351
+        }
+      ]
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "metz",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 124,
+      "segments": [
+        {
+          "sncf_index": 419,
+          "fluo_index": 184
+        },
+        {
+          "sncf_index": 2629,
+          "fluo_index": 1718
+        }
+      ]
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "mulhouse",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "elapsed_minutes": 100,
+      "segments": [
+        {
+          "sncf_index": 351,
+          "fluo_index": 179
+        },
+        {
+          "sncf_index": 2671,
+          "fluo_index": 1975
+        }
+      ]
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "offenburg",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 83,
+      "segments": [
+        {
+          "sncf_index": 493,
+          "fluo_index": 258
+        },
+        {
+          "sncf_index": 3324,
+          "fluo_index": 2452
+        }
+      ]
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "belfort",
+      "direction": "outbound",
+      "service_date": "2026-12-20",
+      "elapsed_minutes": 83,
+      "segments": [
+        {
+          "sncf_index": 1778,
+          "fluo_index": 1055
+        },
+        {
+          "sncf_index": 1128,
+          "fluo_index": 648
+        }
+      ]
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "haguenau",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 106,
+      "segments": [
+        {
+          "sncf_index": 2376,
+          "fluo_index": 1530
+        },
+        {
+          "sncf_index": 3142,
+          "fluo_index": 2269
+        }
+      ]
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "luxembourg",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "elapsed_minutes": 171,
+      "segments": [
+        {
+          "sncf_index": 1965,
+          "fluo_index": 1255
+        },
+        {
+          "sncf_index": 2649,
+          "fluo_index": 1946
+        }
+      ]
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "metz",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 166,
+      "segments": [
+        {
+          "sncf_index": 2376,
+          "fluo_index": 1530
+        },
+        {
+          "sncf_index": 3235,
+          "fluo_index": 2364
+        }
+      ]
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "nancy",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 183,
+      "segments": [
+        {
+          "sncf_index": 2375,
+          "fluo_index": 1529
+        },
+        {
+          "sncf_index": 3292,
+          "fluo_index": 2419
+        }
+      ]
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "offenburg",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 107,
+      "segments": [
+        {
+          "sncf_index": 2376,
+          "fluo_index": 1530
+        },
+        {
+          "sncf_index": 3323,
+          "fluo_index": 2451
+        }
+      ]
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "saverne",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 124,
+      "segments": [
+        {
+          "sncf_index": 2376,
+          "fluo_index": 1530
+        },
+        {
+          "sncf_index": 3420,
+          "fluo_index": 2547
+        }
+      ]
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "basel",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "elapsed_minutes": 138,
+      "segments": [
+        {
+          "sncf_index": 107,
+          "fluo_index": 18
+        },
+        {
+          "sncf_index": 2479,
+          "fluo_index": 1776
+        }
+      ]
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "colmar",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 79,
+      "segments": [
+        {
+          "sncf_index": 127,
+          "fluo_index": 11
+        },
+        {
+          "sncf_index": 2777,
+          "fluo_index": 1932
+        }
+      ]
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "haguenau",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 95,
+      "segments": [
+        {
+          "sncf_index": 146,
+          "fluo_index": 30
+        },
+        {
+          "sncf_index": 3141,
+          "fluo_index": 2268
+        }
+      ]
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "luxembourg",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "elapsed_minutes": 178,
+      "segments": [
+        {
+          "sncf_index": 118,
+          "fluo_index": 29
+        },
+        {
+          "sncf_index": 2649,
+          "fluo_index": 1946
+        }
+      ]
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "metz",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 166,
+      "segments": [
+        {
+          "sncf_index": 137,
+          "fluo_index": 21
+        },
+        {
+          "sncf_index": 3235,
+          "fluo_index": 2364
+        }
+      ]
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "mulhouse",
+      "direction": "outbound",
+      "service_date": "2026-12-20",
+      "elapsed_minutes": 100,
+      "segments": [
+        {
+          "sncf_index": 102,
+          "fluo_index": 6
+        },
+        {
+          "sncf_index": 2071,
+          "fluo_index": 1360
+        }
+      ]
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "nancy",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "elapsed_minutes": 153,
+      "segments": [
+        {
+          "sncf_index": 114,
+          "fluo_index": 25
+        },
+        {
+          "sncf_index": 2714,
+          "fluo_index": 2011
+        }
+      ]
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "offenburg",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "elapsed_minutes": 107,
+      "segments": [
+        {
+          "sncf_index": 137,
+          "fluo_index": 21
+        },
+        {
+          "sncf_index": 3323,
+          "fluo_index": 2451
+        }
+      ]
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "saverne",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "elapsed_minutes": 108,
+      "segments": [
+        {
+          "sncf_index": 107,
+          "fluo_index": 18
+        },
+        {
+          "sncf_index": 2803,
+          "fluo_index": 2100
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+name: BASE04E German weekend complement
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-german-weekend.yml'
+      - 'tools/base04e_german_weekend.py'
+      - 'tests/test_base04e_german_weekend.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: base04e-german-weekend
+  cancel-in-progress: false
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, fluo_integrated, germany_long, germany_regional]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest tests.test_base04e_german_weekend
+      - run: python -m tools.base04e_german_weekend --feed ${{ matrix.feed }} --output raw.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-german-weekend-${{ matrix.feed }}
+          path: raw.json
+          if-no-files-found: error

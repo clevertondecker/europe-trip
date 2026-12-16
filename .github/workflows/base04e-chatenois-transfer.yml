@@ -1,0 +1,36 @@
+name: BASE04E Chatenois registry transfer
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-chatenois-transfer.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/${{ github.repository }}/actions/artifacts/17025204105/zip > registry.zip
+      - run: |
+          python - <<'PY'
+          import base64, hashlib, json, zipfile
+          from pathlib import Path
+          from tools.base04e_chatenois_registry import validate_registry
+          raw=Path("registry.zip").read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="bed83c31bf8537bf825d55005c17598ff1faf68ff62726912d0f263d4cb3e980"
+          with zipfile.ZipFile("registry.zip") as z:
+              data=json.loads(z.read("registry.json"))
+          validate_registry(data)
+          assert data["payload_sha256"]=="177409042ff514f89bf25a4465dde7eda6b81b7b4c8063a3588a7c1b8081ed02"
+          encoded=base64.b64encode(raw).decode("ascii")
+          for i in range(0,len(encoded),3000):
+              print(f"BASE04E_CHATENOIS_RELAY {i//3000:04d} {encoded[i:i+3000]}",flush=True)
+          PY
