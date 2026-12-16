@@ -141,7 +141,12 @@ render_budget_summary(load_data(), st.session_state["test_plan"], False)
             markup = "\n".join(m.value for m in app.markdown)
             self.assertIn("Para onde vai o dinheiro?", markup)
             self.assertIn("O que merece nossa atenção?", markup)
-            self.assertIn("Despesas sem reserva", markup)
+            self.assertIn("Subtotal sem reserva geral", markup)
+            from financial_dashboard_model import planning_reserve_summary
+            envelope=planning_reserve_summary(expected,plan)
+            self.assertEqual(next(m.value for m in app.metric if m.label=="Quanto reservar (indicativo, sem caução)"), money_brl(envelope["recommended_brl"]))
+            self.assertIn("**Caução reembolsável para planejamento:** "+("A pesquisar" if envelope["deposit_brl"] is None else money_brl(envelope["deposit_brl"])),markup)
+            self.assertIn("**Caixa com caução conhecida:** "+("A pesquisar" if envelope["cash_with_known_deposit_brl"] is None else money_brl(envelope["cash_with_known_deposit_brl"])),markup)
             self.assertIn(money_brl(expected["partial_total_brl"] - expected["reserve_brl"]), markup)
             self.assertIn("Caução reembolsável", markup)
             self.assertTrue(any("Estimativa parcial" in x.value and "Snapshot" in x.value for x in app.caption))
@@ -153,7 +158,7 @@ render_budget_summary(load_data(), st.session_state["test_plan"], False)
             expected_groups = dashboard_projection(expected)["groups"]
             self.assertEqual(len(rows), len(expected_groups))
             self.assertEqual(len(set(rows)), len(rows))
-            self.assertLess(markup.index("Despesas sem reserva"), markup.index('class="fin06b2-expense"'))
+            self.assertLess(markup.index("Subtotal sem reserva geral"), markup.index('class="fin06b2-expense"'))
             priorities=dashboard_projection(expected)["priorities"]
             self.assertEqual(sum('class="fin06b2-priority"' in m.value for m in app.markdown),
                              max(0,min(3,len(priorities))-1))
