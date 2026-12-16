@@ -37,4 +37,8 @@ Capturas do mantenedor mostram título/contexto repetidos, três indicadores gra
 - A IA deve questionar as sugestões quando a investigação revelar alternativa melhor. Documentar decisões e não implementar alterações estéticas por obrigação. Ao fechar, consolidar somente contratos duráveis no índice/documentação canônica, conforme AGENTS.md e DOC02 concorrente.
 
 ## Sequência
-Gate A (baseline) → B1 (cabeçalho/ações) → B2 (agenda/filtros/largura) → B3 (pendências/rodapé) → C (validação, review e correções). Incrementos pequenos, sem alterações alheias. 
+Gate A (baseline) → B1 (cabeçalho/ações) → B2 (agenda/filtros/largura) → B3 (pendências/rodapé) → C (validação, review e correções). Incrementos pequenos, sem alterações alheias.
+
+## Gate A — primeira evidência
+Run 49825633568: 5/5 jobs aprovados, 30 cenários, 93 capturas principais (desktop 18, notebook 21, mobile 24, ultrawide 12, dark 18), manifestos verificados no SHA baad603. Zero erros e zero apontamentos de contraste nos três cenários Meus destinos nos cinco perfis. Inspeção das primeiras imagens review-agenda em cinco perfis: métricas e CTA dominam primeira dobra, especialmente mobile; largura ociosa ultrawide. Fixture pública review-agenda 12 destinos (2 Itália/10 Europa), não representa caso salvo privado do mantenedor. A captura real fornecida no chat complementa qualitativamente, não será publicada. Fixture dirigida de 18+ e estado salvo ainda pendente; comparar cobertura equivalente antes de aceitar. 
+B1 inicial: compactar título e métricas, usar chamada compacta apenas quando há uma ação, remover repetição da revisão/salvamento no workspace, mover ações de organização/orçamento para topo preservando chaves. Outros consumidores de render_review preservam comportamento por default. B2/B3 e validação dos estados privados permanecem pendentes. 

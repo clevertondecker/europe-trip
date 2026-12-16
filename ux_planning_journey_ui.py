@@ -408,13 +408,14 @@ def _workspace_cards(plan,catalog,view):
                 st.caption("Nenhum destino encontrado com esse filtro.")
 
 
-def render_review(plan,catalog,view,*,global_continuity=False):
+def render_review(plan,catalog,view,*,global_continuity=False,workspace_header=False):
     from continuity_ui import render_primary_private_save,render_continuity_panel
-    st.markdown("#### Revisar e salvar meu rascunho")
-    st.caption(f'{plan["italy_days"]} dias de lua de mel · {plan["total_days"]-plan["italy_days"]} dias de temporada europeia · Base oficial de referência: {_workspace_base(plan)}. Nenhuma reserva confirmada.')
+    if not workspace_header:
+        st.markdown("#### Revisar e salvar meu rascunho")
+        st.caption(f'{plan["italy_days"]} dias de lua de mel · {plan["total_days"]-plan["italy_days"]} dias de temporada europeia · Base oficial de referência: {_workspace_base(plan)}. Nenhuma reserva confirmada.')
     if not global_continuity:
         render_primary_private_save(plan,catalog,compact=True,save_label="Salvar rascunho")
-    else:
+    elif not workspace_header:
         from continuity_ui import resolve_private_status, _private_store
         status=resolve_private_status(plan,catalog,store_available=_private_store() is not None)
         if status["saved"]:
@@ -441,8 +442,9 @@ def render_review(plan,catalog,view,*,global_continuity=False):
                "Salvar registra decisões, não confirma reservas.")
     # Finishing a useful draft does not require selecting days or opening
     # research assistants. Keep the canonical cloud save in the primary path.
-    st.button("Organizar períodos e datas (opcional)",key="flow_journey_review_organize",
-              on_click=_show,args=("organize",),disabled=not bool(view["rows"]))
+    if not workspace_header:
+        st.button("Organizar períodos e datas (opcional)",key="flow_journey_review_organize",
+                  on_click=_show,args=("organize",),disabled=not bool(view["rows"]))
     # The existing recovery panel is itself an expander. Keep it at the same
     # level as the save action so emergency export is never nested twice.
     if not global_continuity:
@@ -508,6 +510,8 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
     action=visual["action"]
     compact_organizer=(organizer_stage in STAGES and state[VIEW]=="organize"
                        and any(r["stage"]==organizer_stage for r in view["rows"]))
+    workspace = (not organizing and organizer_stage is None
+                 and state.get("ux_section")=="Meu planejamento")
     if compact_organizer:
         from ux_shared_ui_presentation import page_header
         st.markdown(page_header("Organizar nossa viagem", "NOSSA EUROPA 2027 · PLANEJAMENTO",
@@ -515,8 +519,17 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
                                 status_label=label,status_hint=hint,saved=visual["saved"],
                                 variant="compact"),unsafe_allow_html=True)
     else:
-        st.markdown(header_html(
-            label,hint,saved=visual["saved"],
+        if workspace:
+            from ux_shared_ui_presentation import page_header
+            with st.container(key="ux154_workspace_header",gap="xxsmall"):
+                st.markdown(page_header(
+                    "Meus destinos","NOSSA EUROPA 2027 · PLANEJAMENTO",
+                    f'{_workspace_base(plan)} · {plan["total_days"]} dias · reservas não confirmadas',
+                    status_label=label,status_hint=hint,saved=visual["saved"],variant="compact",
+                ),unsafe_allow_html=True)
+        else:
+            st.markdown(header_html(
+                label,hint,saved=visual["saved"],
             title="Organizar nossa viagem" if organizing else "Meus destinos" if state.get("ux_section")=="Meu planejamento" else "Meu roteiro",
             tag=("Visitas · "+_stage_label(metric_stage)) if metric_stage else
                 "Visitas por período ou data" if organizing else "Gerencie os lugares da sua viagem",
@@ -535,36 +548,56 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
                 ]
             for column,metric in zip(metric_columns,metrics):
                 column.markdown(metric_html(metric),unsafe_allow_html=True)
-        with st.container(key="flow_journey_next"):
-            st.markdown(next_html(visual),unsafe_allow_html=True)
-            if action=="choose":
-                st.button(LABELS_ACTION[action],key="flow_journey_primary",
-                          type="primary",on_click=_discover)
-            elif action=="exploratory":
-                if not state.get("flow_add_open"):
-                    st.button("Adicionar pelo catálogo de passeios",key="flow_journey_primary",
-                              type="primary",on_click=_open_catalog)
-                    st.button("Comparar cidades-base",key="ux130_planning_compare",
-                              on_click=request_navigation,args=(state,"suggestions"))
+        # The review workspace is already visible. A saved/reviewable draft
+        # needs neither a giant callout nor a button to reopen the same review.
+        if workspace and action=="review" and view["rows"] and state[VIEW] in (None,"review"):
+            with st.container(key="ux154_workspace_context",gap="xxsmall"):
+                if view["eligible_count"]:
+                    st.caption(f'{view["eligible_count"]} destino(s) compatíveis ainda podem entrar no roteiro.')
+                    st.button("Montar meu roteiro",key="flow_journey_primary",type="primary",
+                              on_click=_show,args=("build",))
+        else:
+            with st.container(key="flow_journey_next"):
+                if workspace:
+                    from ux_shared_ui_presentation import next_action
+                    st.markdown(next_action(visual["headline"],visual["explanation"],variant="compact"),
+                                unsafe_allow_html=True)
                 else:
-                    st.caption("Escolha um passeio no catálogo abaixo.")
-            elif action=="review" and state[VIEW]=="review":
-                st.markdown('<a class="journey-next__anchor" href="#journey-review-anchor">'
-                            'Ir para a revisão ↓</a>',unsafe_allow_html=True)
-            elif action=="build" and state[VIEW]=="build":
-                st.markdown('<a class="journey-next__anchor" href="#journey-build-anchor">'
-                            'Ir para a seleção de destinos ↓</a>',unsafe_allow_html=True)
-            elif action=="organize" and state[VIEW]=="organize":
-                st.markdown('<a class="journey-next__anchor" href="#journey-organize-anchor">'
-                            'Ir para a organização ↓</a>',unsafe_allow_html=True)
-            else:
-                st.button(visual["primary_label"] or LABELS_ACTION[action],
-                          key="flow_journey_primary",type="primary",
-                          on_click=_show,args=(action,))
-    if not organizing and state.get("ux_section")=="Meu planejamento":
-        if action!="exploratory":
-            st.caption("Prefira incluir destinos da sua lista. Para outros lugares, use o catálogo de passeios.")
-            st.button("Adicionar pelo catálogo de passeios",key="ux131_open_catalog",on_click=_open_catalog)
+                    st.markdown(next_html(visual),unsafe_allow_html=True)
+                if action=="choose":
+                    st.button(LABELS_ACTION[action],key="flow_journey_primary",
+                              type="primary",on_click=_discover)
+                elif action=="exploratory":
+                    if not state.get("flow_add_open"):
+                        st.button("Adicionar pelo catálogo de passeios",key="flow_journey_primary",
+                                  type="primary",on_click=_open_catalog)
+                        st.button("Comparar cidades-base",key="ux130_planning_compare",
+                                  on_click=request_navigation,args=(state,"suggestions"))
+                    else:
+                        st.caption("Escolha um passeio no catálogo abaixo.")
+                elif action=="review" and state[VIEW]=="review":
+                    st.markdown('<a class="journey-next__anchor" href="#journey-review-anchor">'
+                                'Ir para a revisão ↓</a>',unsafe_allow_html=True)
+                elif action=="build" and state[VIEW]=="build":
+                    st.markdown('<a class="journey-next__anchor" href="#journey-build-anchor">'
+                                'Ir para a seleção de destinos ↓</a>',unsafe_allow_html=True)
+                elif action=="organize" and state[VIEW]=="organize":
+                    st.markdown('<a class="journey-next__anchor" href="#journey-organize-anchor">'
+                                'Ir para a organização ↓</a>',unsafe_allow_html=True)
+                else:
+                    st.button(visual["primary_label"] or LABELS_ACTION[action],
+                              key="flow_journey_primary",type="primary",
+                              on_click=_show,args=(action,))
+    if workspace:
+        with st.container(key="ux154_workspace_actions",gap="small"):
+            with st.container(horizontal=True,gap="small"):
+                if action!="exploratory":
+                    st.button("Adicionar pelo catálogo de passeios",key="ux131_open_catalog",on_click=_open_catalog)
+                if view["rows"] and state[VIEW] in (None,"review"):
+                    st.button("Organizar períodos e datas (opcional)",key="flow_journey_review_organize",
+                              on_click=_show,args=("organize",))
+                st.button("Revisar orçamento",key="flow_journey_budget",
+                          on_click=select_public_task,args=(state,"Orçamento","Visão financeira"))
         if state[VIEW] is None and not view["rows"]:
             _render_unavailable(view)
     note=state.pop("flow_journey_notice",None) or state.pop("flow_notice",None)
@@ -579,9 +612,9 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
         render_build(plan,catalog,view)
     elif state[VIEW]=="review":
         st.markdown('<span id="journey-review-anchor"></span>',unsafe_allow_html=True)
-        render_review(plan,catalog,view,global_continuity=global_continuity)
+        render_review(plan,catalog,view,global_continuity=global_continuity,workspace_header=workspace)
     elif state[VIEW] is None and state.get("ux_section")=="Meu planejamento" and view["rows"]:
-        render_review(plan,catalog,view,global_continuity=global_continuity)
+        render_review(plan,catalog,view,global_continuity=global_continuity,workspace_header=workspace)
     elif state[VIEW]=="organize":
         st.markdown('<span id="journey-organize-anchor"></span>',unsafe_allow_html=True)
         st.markdown("#### Organizar visitas")
@@ -664,6 +697,7 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
         st.button("Revisar e salvar sem definir outras datas",key="flow_journey_skip_dates",
                   on_click=_show,args=("review",))
     # Full editors remain in their owning tasks; avoid a second board or budget.
-    st.button("Revisar orçamento",key="flow_journey_budget",
-              on_click=select_public_task,args=(state,"Orçamento","Visão financeira"))
-    st.caption("Organizar não confirma reservas. Salve quando quiser.")
+    if not workspace:
+        st.button("Revisar orçamento",key="flow_journey_budget",
+                  on_click=select_public_task,args=(state,"Orçamento","Visão financeira"))
+        st.caption("Organizar não confirma reservas. Salve quando quiser.")
