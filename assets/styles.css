@@ -2764,3 +2764,17 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   .st-key-ux156_documentary_cards [data-testid="stColumn"]{min-width:min(100%,220px)!important;flex:1 1 220px!important}
   .st-key-ux156_documentary_cards [data-testid="stImage"] img,.st-key-ux156_documentary_cards .ux100-photo-fallback{height:135px}
 }
+
+/* UX156 QA: contain intrinsic table widths and reserve photo-credit space. */
+.st-key-ux156_documentary_cards [class*="st-key-ux100_photo_"] [data-testid="stImage"]{height:auto!important;min-height:150px;max-width:100%;}
+.st-key-ux156_documentary_cards [class*="st-key-ux100_photo_"] [data-testid="stImage"] img{display:block;width:100%;height:150px;object-fit:cover;}
+.st-key-ux156_documentary_cards .ux100-photo-fallback{box-sizing:border-box;height:150px;min-height:150px;margin-bottom:5px;}
+.st-key-ux156_documentary_cards .ux100-photo-credit{position:relative;margin-top:5px;padding-top:4px;}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) :is(.ux97-panel,.ux97-scroll){box-sizing:border-box;min-width:0;max-width:100%;width:100%;}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stMarkdown"]:has(.ux97-panel),
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stMarkdownContainer"]:has(.ux97-panel){min-width:0;max-width:100%;}
+@media(max-width:760px){
+  .st-key-ux156_documentary_cards [class*="st-key-ux100_photo_"] [data-testid="stImage"]{min-height:135px}
+  .st-key-ux156_documentary_cards [class*="st-key-ux100_photo_"] [data-testid="stImage"] img,.st-key-ux156_documentary_cards .ux100-photo-fallback{height:135px;min-height:135px}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stMain"] :is([data-testid="stVerticalBlock"],[data-testid="stElementContainer"],[data-testid="stExpander"]){min-width:0;max-width:100%;}
+}
