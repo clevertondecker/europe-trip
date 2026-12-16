@@ -227,3 +227,36 @@ Docs 16651; código 20832; testes 6005; total 43488 bytes; 15 seleções.
 | code | ux100_base_card_photos.py | 17–34 | 9b2ba091a03cd9ea82450eab8b202a81b6813c06 | 759 |
 | test | tests/test_drive_sync_v03.py | integral | a1d5fe3a1104b4774346cd8084c95bba366d451e | 2312 |
 | test | tests/test_destination_photos_ux501.py | 125–186 | 9615e746cdb08179acb2fef507f18a85fd60bcc1 | 3693 |
+
+### PRE A5 — arquitetura histórica, ferramentas e CI
+
+Docs 17726; código 9545; testes 4449; total 31720 bytes; 13 seleções.
+
+| Tipo | Caminho | Intervalo | Blob SHA | Bytes |
+|---|---|---|---|---:|
+| doc | AGENTS.md | integral | 13b9e31cc72ce388439a74eef82803de23e2c84f | 3412 |
+| doc | docs/INDEX_VIGENTE_HISTORICO.md | 58–75 | 49e6fbeb5ee0206100aed8b971aa063f1f7355b5 | 2106 |
+| doc | docs/ARCH_STABILIZATION_PLAN.md | 5–23 | 5788ac75ae46de256782e05577ba991376ebb4a1 | 2651 |
+| doc | docs/ARCH13_CI_CONTRACTS.md | integral | 7e8783bcb880c36f450e34e48bc9b09e3819bd92 | 1681 |
+| doc | docs/ARCH15E_ORPHAN_MODULES_AUDIT.md | 1–22 | 25dfbf8b5e1db71de916fbd75f7cf7d2f209ee23 | 2828 |
+| doc | docs/ARCH15E_ORPHAN_MODULES_AUDIT.md | 145–152 | 25dfbf8b5e1db71de916fbd75f7cf7d2f209ee23 | 1632 |
+| doc | docs/AGENT_3_UX.md | integral | 5775e9b08982f95d3bec4a0f94c816e81803c440 | 1295 |
+| doc | docs/ux122_continuity.md | integral | c45945b00ee41aefda54e0ca65160f5b4e52c7cc | 2121 |
+| code | .github/workflows/validate.yml | integral | 53f1e6017e2a8f7b7504dc6409eca91e260ef0d8 | 2788 |
+| code | tools/audit_root_module_reachability.py | integral | 07e979773de9a85f892417ed46d966ea6776b165 | 3583 |
+| code | tools/run_test_shards.py | 60–120 | 7eb06228f5c23165239ba01c7dde8674ce5fc465 | 3174 |
+| test | tests/test_ci01a_sharding.py | integral | 5f8fbcab9f5786df5d4f2f43feb5acdfbb9c94f5 | 1849 |
+| test | tests/test_arch11_plan_read_models.py | 39–88 | 29990d89dfaaff45b8bb582cef66260803124885 | 2600 |
+
+### PRE — resumo congelado
+
+| Tarefa | Docs (bytes) | Código | Testes | Total | Seleções |
+|---|---:|---:|---:|---:|---:|
+| A1 | 14875 | 13576 | 6108 | 34559 | 12 |
+| A2 | 21199 | 27231 | 14808 | 63238 | 17 |
+| A3 | 16657 | 43500 | 21894 | 82051 | 25 |
+| A4 | 16651 | 20832 | 6005 | 43488 | 15 |
+| A5 | 17726 | 9545 | 4449 | 31720 | 13 |
+| Total | 87108 | 114684 | 53264 | 255056 | 82 |
+
+Cinco tarefas medidas; todos os recortes resolvidos na ref congelada. Gabarito dirigido, não avaliação cega. Próximo gate: contrato candidato, replay pós com código/testes invariantes, equivalência e revisão de roteamento. Nenhuma exclusão ou alteração funcional.
