@@ -13,10 +13,10 @@ class Base04EWeeklyIntegrationTests(unittest.TestCase):
         old = scoped_overlay()
         global_rows = load_rec06()
         weekly = candidate_research()["by_pair"]
-        self.assertEqual(len(weekly),87)
+        self.assertEqual(len(weekly),97)
         self.assertFalse(set(weekly) & set(old["by_pair"]))
         projected = evaluation_projection_options()["rec06_overlay"]
-        self.assertEqual(len(projected["by_pair"]),len(old["by_pair"])+87)
+        self.assertEqual(len(projected["by_pair"]),len(old["by_pair"])+97)
         self.assertEqual(old["by_pair"],{k:projected["by_pair"][k] for k in old["by_pair"]})
         self.assertEqual(global_rows,load_rec06())
         self.assertEqual(old,scoped_overlay())
@@ -59,7 +59,8 @@ class Base04EWeeklyIntegrationTests(unittest.TestCase):
         self.assertEqual(sum(r["direction"]=="outbound" for r in expanded),15)
         self.assertEqual(sum(r["direction"]=="inbound" for r in expanded),15)
         self.assertFalse({direction_key(r) for r in expanded}&prior_keys())
-        rows={r["base04e_week_review_id"]:r for r in candidate_research()["by_pair"].values()}
+        rows={r["base04e_week_review_id"]:r for r in candidate_research()["by_pair"].values()
+              if "base04e_week_review_id" in r}
         for r in _registry()["records"]:
             self.assertEqual(rows[review_id(r)],build_row(r))
         for r in expanded:

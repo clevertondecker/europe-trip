@@ -180,7 +180,12 @@ def _validate_direct_gtfs_capture(item, *, base04b_candidate_scope=False):
 def _validate_source_crosscheck(row, *, base04b_candidate_scope=False):
     """Validate explicit source observations; do not infer concordance from URLs."""
     review = row.get("source_crosscheck")
-    if "base04e_week_review_id" in row:
+    if "base04e_chatenois_review_id" in row:
+        if not base04b_candidate_scope:
+            raise ValueError("Chatenois review requires isolated candidate scope")
+        from rec06_base04e_chatenois import validate_review
+        validate_review(row)
+    elif "base04e_week_review_id" in row:
         if not base04b_candidate_scope:
             raise ValueError("BASE04E review requires isolated candidate scope")
         from rec06_base04e_weekly import validate_review
@@ -474,6 +479,10 @@ def _validate_explicit_return(row):
         raise ValueError("Invalid explicit REC06 return")
     kind = row["kind"]
     if kind == "official_bus_timetable":
+        if "base04e_chatenois_review_id" in row:
+            from rec06_base04e_chatenois import validate_review
+            validate_review(row)
+            return
         from rec06_data55_bus import validate_reviewed_bus_return
         validate_reviewed_bus_return(row)
         return
