@@ -141,3 +141,25 @@ D = docs substituíveis; F = docs fixos no POST; C = código; T = testes. SHA de
 | T | tests/test_ux_planning_journey.py | 30e43b902aa1b152a36885986d1b131739ec7965 | 41–54 | 796 |
 
 Total U1: D+F=25334; C=23321; T=6708; F=4246; total=55363; 15 seleções.
+
+### PRE U2 — design system
+
+| Tipo | Fonte | Blob | Intervalo | Bytes |
+|---|---|---|---|---:|
+| D | AGENTS.md | c2396221eafe6c43a5fb11f64882df35ce55a365 | integral | 3776 |
+| D | docs/INDEX_VIGENTE_HISTORICO.md | ce86dfecc1b9bc36d2b0f45b663c67da9ba095a4 | 40–64 | 4235 |
+| D | docs/CSS10_DESIGN_SYSTEM_AUDIT.md | 4428971a583e88814d275b622529ddb4d520ab7b | integral | 3363 |
+| D | docs/prompts/UX81_SHARED_DESIGN_SYSTEM.md | 7983f342553fa0a58e09448a5b86c6c6a4c2ecf7 | 13–80 | 7590 |
+| D | docs/audits/UX149_PLANNING_VISUAL_VALIDATION.md | 0b5dccbe7a594339dabc752fb4ad2cf115eabe69 | 19–37 | 4853 |
+| D | docs/prompts/UX155_FINANCIAL_READABILITY.md | 3e1ec4cde9dd7f3176a51f019ee24c2dc05922c7 | 14–17 | 1211 |
+| F | docs/ARCHITECTURE_CONTRACT.md | 51ad5140080ab26e524e01666efcad50399a818f | 47–56 | 3173 |
+| C | .streamlit/config.toml | c8c27ee2faae4887fd3ee722f29d71653e205e73 | integral | 130 |
+| C | assets/styles.css | aa63d289c0deaf46888e89923b7990ad355be385 | 5–15 | 515 |
+| C | assets/styles.css | aa63d289c0deaf46888e89923b7990ad355be385 | 1997–2139 | 6983 |
+| C | assets/styles.css | aa63d289c0deaf46888e89923b7990ad355be385 | 2517–2696 | 9580 |
+| C | ux_shared_ui_presentation.py | ff8c3e3f823d4aa2a8142b91d4a9c514268c84cb | integral | 7218 |
+| T | tests/test_ux81_shared_presentation.py | a7d402409dfe0be5a7b49d4bc5e558ac27309f41 | 14–58 | 2539 |
+| T | tests/test_css10_stylesheet.py | 2c67aa8d37a3bd682f31ec3fe68fa15d9361c740 | 23–72 | 2930 |
+| T | tests/test_ux155_country_flags.py | eb3b1a7827a770fd65d45922c4ebbd9f9b45beff | 9–41 | 1894 |
+
+Total U2: D+F=28201; C=24426; T=7363; F=3173; total=59990; 15 seleções.
