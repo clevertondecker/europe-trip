@@ -163,3 +163,28 @@ Total U1: D+F=25334; C=23321; T=6708; F=4246; total=55363; 15 seleções.
 | T | tests/test_ux155_country_flags.py | eb3b1a7827a770fd65d45922c4ebbd9f9b45beff | 9–41 | 1894 |
 
 Total U2: D+F=28201; C=24426; T=7363; F=3173; total=59990; 15 seleções.
+
+### PRE U3 — exploração, comparação e planejamento
+
+| Tipo | Fonte | Blob | Intervalo | Bytes |
+|---|---|---|---|---:|
+| D | AGENTS.md | c2396221eafe6c43a5fb11f64882df35ce55a365 | integral | 3776 |
+| D | docs/INDEX_VIGENTE_HISTORICO.md | ce86dfecc1b9bc36d2b0f45b663c67da9ba095a4 | 40–64 | 4235 |
+| D | docs/prompts/UX151_INTEGRATED_PLANNING_JOURNEY.md | bc31f55fd4bacfe9a0b65735ad929b713b1f7a32 | 8–57 | 11989 |
+| D | docs/prompts/UX152_BASE_COMPARISON_VISUAL_REDESIGN.md | a80180364e18a02135b92d209c758351b7f54d84 | 10–19 | 3013 |
+| D | docs/prompts/UX152_BASE_COMPARISON_VISUAL_REDESIGN.md | a80180364e18a02135b92d209c758351b7f54d84 | 66–97 | 7443 |
+| D | docs/prompts/UX154_DESTINATIONS_WORKSPACE.md | d1ab48f64aaf4b7f085f10346bff977cc773b357 | 14–36 | 5981 |
+| D | docs/ux124b_implementation_review.md | 94e13d844c03c128ce5d15df14501b4e7d907db9 | integral | 4912 |
+| F | docs/PLANNING_CONTRACT.md | b900b39dddef45e7239fa89744bc8a8e37bfc597 | 29–78 | 14381 |
+| F | docs/LOGISTICS_CONTRACT.md | 7af5a839b6bd78973522d8cb3406057c75aa8ff8 | 40–51 | 3516 |
+| C | ux502_destination_interests_ui.py | 82ba9527f33269ab9614ea37132cdd6f2e325302 | 79–95 | 971 |
+| C | ux87_inline_base_comparison_ui.py | c3dcd2ee382eebe1776fb090fb02bb30107c1208 | 250–420 | 11554 |
+| C | ux97_comparison_visual_ui.py | fe9a31138395b715ac0977a67a93a59dea5fa49f | 107–153 | 2414 |
+| C | ux124_city_profile_ui.py | 13546320245d90b55ca0d70c560b4caf2d2736b1 | 506–525 | 1201 |
+| C | ux_planning_journey_model.py | 55a573144310dee6c3c965d3999c425f30d081c1 | 10–82 | 3973 |
+| C | ux_planning_journey_ui.py | 97a641369f2c0ded01d7e841305e4d6e353585b2 | 292–524 | 17688 |
+| T | tests/test_ux154_workspace.py | ea86214d0e7c388866f646cb8b49a28c459a9692 | 9–110 | 6521 |
+| T | tests/test_ux152_summary_presentation.py | ebab761b0b1ac9790da86bdbfa3a2695c81bbc7f | 10–106 | 6153 |
+| T | tests/test_ux_planning_journey.py | 30e43b902aa1b152a36885986d1b131739ec7965 | 17–104 | 5249 |
+
+Total U3: D+F=59246; C=37801; T=17923; F=17897; total=114970; 18 seleções.
