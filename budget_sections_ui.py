@@ -19,9 +19,18 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
     dashboard_slot = st.container(key="fin05a_dashboard")
     actions_slot = st.container()
     details_slot = st.container()
+    # All groups are mounted on every rerun; no conditional tabs or widget
+    # unmounting. Headers are populated only when their contents are available.
+    groups, headings = {}, {}
+    with details_slot:
+        for key in ("costs","evidence","history"):
+            group = st.container(key="ux151_fin_details_"+key,gap="small")
+            groups[key] = group
+            with group:
+                headings[key] = st.container(gap="xxsmall")
     with dashboard_slot:
         report = render_route_budget(data, finance_live, plan, context="dashboard",
-                                     details_container=details_slot,grounded=True)
+                                     details_container=details_slot,detail_groups=groups,grounded=True)
     with actions_slot:
         if report is None or not report["available"]:
             st.markdown(next_action(
@@ -33,9 +42,18 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
                       on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
             st.button("Consultar cotações",key="fin05d_open_quotes",on_click=open_financial_quotes,
                       args=(st.session_state,"official"))
-    with details_slot:
-        with st.expander("Consultar histórico e conciliação"):
-            _render_historical_summary(official, finance_live)
+    if report is not None and report["available"]:
+        with headings["costs"]:
+            st.markdown("#### Custos e hipóteses")
+            st.caption("Etapas, passeios e decisões consideradas no orçamento.")
+        with headings["evidence"]:
+            st.markdown("#### Evidências e condições")
+            st.caption("Composição, fontes e parcelas a pesquisar.")
+    with headings["history"]:
+        st.markdown("#### Histórico e conciliação")
+        st.caption("Referências anteriores e ajustes; não somar ao orçamento atual.")
+    with groups["history"].expander("Consultar histórico e conciliação"):
+        _render_historical_summary(official, finance_live)
 
 def _render_historical_summary(official, finance_live):
     if not official["outings_available"]:

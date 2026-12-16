@@ -158,7 +158,7 @@ def _render_commitments(view):
               args=(st.session_state, "organize", commitments[0]["stage"]))
 
 
-def render_overview(plan, catalog, view, storage_label, storage_hint, trip_data, finance_live, eurfx, chffx):
+def render_overview(plan, catalog, view, storage_label, storage_hint, trip_data, finance_live, eurfx, chffx, *, comparison=None):
     from ux_planning_journey_ui import request_planning, _workspace_base
     from ux64_navigation_model import select_public_task
     from itinerary_flow_ui import _compact_budget
@@ -189,6 +189,17 @@ def render_overview(plan, catalog, view, storage_label, storage_hint, trip_data,
             st.button("Consultar meus destinos", key="flow_journey_primary",
                       type="primary", width="stretch", on_click=request_planning,
                       args=(state, "review"))
+        # Keep editor priority intact: research is an independent next
+        # decision, never proof that the current base was recently reviewed.
+        if comparison and comparison["active"] and action != "exploratory":
+            from rec03a_session import request_navigation
+            with st.container(key="ux151_overview_base_context",gap="small"):
+                st.caption("Cidade-base configurada no roteiro: "+base+". "+
+                           ("Revise os destinos considerados na pesquisa de base."
+                            if comparison["needs_scope"] else
+                            "Escopo de pesquisa definido; a escolha da base continua independente."))
+                st.button("Comparar cidades-base",key="ux130_overview_compare",
+                          on_click=request_navigation,args=(state,"suggestions"),width="stretch")
     st.markdown(duration_markup(plan["italy_days"], plan["total_days"]), unsafe_allow_html=True)
     a, b = st.columns(2)
     a.caption(f'Itália · {view["stages"][ITALY_STAGE]["days"]} dias')

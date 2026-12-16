@@ -458,8 +458,10 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
     from rec03a_session import request_navigation
     label,hint=private_status_label(("Rascunho nesta sessão","Salve quando quiser; datas são opcionais."), detailed=summary_only)
     try:
-        view=project_planning(plan,st.session_state.get("ux502_interests",empty_interests()),
-                              _discovery(),catalog,private_saved=label=="Salvo em espaço privado",
+        discovery=_discovery()
+        interests=st.session_state.get("ux502_interests",empty_interests())
+        view=project_planning(plan,interests,
+                              discovery,catalog,private_saved=label=="Salvo em espaço privado",
                               weekend_groups=st.session_state.get("ux48_weekend_groups"))
     except (ValueError,KeyError,TypeError):
         st.error("A lista precisa de revisão. Seu roteiro foi preservado.")
@@ -467,7 +469,10 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
         return
     if summary_only:
         from ux121_overview_ui import render_overview
-        render_overview(plan,catalog,view,label,hint,trip_data,finance_live,eurfx,chffx)
+        from ux502_destination_interests_ui import wishlist_base_context
+        comparison=wishlist_base_context(st.session_state,interests,plan,discovery,catalog)
+        render_overview(plan,catalog,view,label,hint,trip_data,finance_live,eurfx,chffx,
+                        comparison=comparison)
         return
     counts=view["counts"]
     state=st.session_state

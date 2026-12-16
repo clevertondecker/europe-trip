@@ -37,6 +37,10 @@ class PublicWishlistJourneyAppTests(unittest.TestCase):
                          "must_visit")
         self.assertEqual(app.session_state["advisor_plan"],original)
         wishes=deepcopy(app.session_state["ux502_interests"])
+        self.assertEqual(app.button(key="rec03a_open_from_wishlist").label,
+                         "Encontrar cidades-base para minha lista")
+        self.assertEqual(app.button(key="rec03a_open_from_wishlist").proto.type,"primary")
+        self.assertEqual(app.button(key="flow_journey_from_wishlist").proto.type,"secondary")
         app.button(key="flow_journey_from_wishlist").click().run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
         if app.session_state.get("flow_journey_view")!="build":
@@ -83,6 +87,31 @@ class PublicWishlistJourneyAppTests(unittest.TestCase):
         self.assertNotIn("ux502_migrate",buttons)
         self.assertIn("ux501_search",{x.key for x in app.text_input})
         self.assertIn("ux501_country",{x.key for x in app.selectbox})
+
+    def test_comparison_context_is_read_only_and_preserves_explicit_scope(self):
+        from ux502_destination_interests_ui import wishlist_base_context
+        from comparison_destinations_model import project_comparison_destinations
+        from recommendation_scope_model import confirm_scope
+        from trip01_supplemental_discovery import build_trip_discovery
+        from rec03a_session import SCOPE
+        discovery=build_trip_discovery()
+        catalog=load_attractions()
+        plan=new_plan()
+        wishes=set_interest(empty_interests(),"strasbourg","must_visit",discovery)
+        wishes=set_interest(wishes,"italy_rome","interested",discovery)
+        state={}
+        self.assertEqual(wishlist_base_context(state,wishes,plan,discovery,catalog),
+                         {"active":1,"wished":1,"needs_scope":True})
+        projected=project_comparison_destinations(wishes,plan,discovery,catalog)
+        state[SCOPE]=confirm_scope(projected,["strasbourg"],discovery)
+        before=deepcopy((state,wishes,plan))
+        self.assertFalse(wishlist_base_context(state,wishes,plan,discovery,catalog)["needs_scope"])
+        self.assertEqual((state,wishes,plan),before)
+        changed=set_interest(wishes,"colmar","maybe",discovery)
+        self.assertTrue(wishlist_base_context(state,changed,plan,discovery,catalog)["needs_scope"])
+        self.assertEqual((state,wishes,plan),before)
+        italy_only=set_interest(empty_interests(),"italy_rome","interested",discovery)
+        self.assertEqual(wishlist_base_context({},italy_only,plan,discovery,catalog)["wished"],0)
 
     def test_partial_draft_and_exploratory_only_keep_one_primary_action(self):
         discovery=build_exploration_discovery()

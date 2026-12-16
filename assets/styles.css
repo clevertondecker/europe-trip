@@ -2352,3 +2352,164 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
     color:#c9d9e2!important;
   }
 }
+
+/* UX151 — isolate dark palette to wishlist and unconfirmed comparison scope. */
+@media(prefers-color-scheme:dark){
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)){
+    background:#101820!important;--ui-heading:#e6edf3;--ui-link:#9bd5f3;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stSidebar"]{
+    background:#18242d!important;border-color:#43535f!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stSidebar"] :is(.sidebar-brand strong,.sidebar-brand span,.sidebar-brand small){color:#c9d9e2!important;}
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stSidebar"] .stRadio [role="radiogroup"] > label p{color:#e6edf3!important;}
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stSidebar"] .stRadio [role="radiogroup"] > label:is(:hover,:has(input:checked)){background:#354755!important;}
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stMain"] :is(.journey-header,.ui-next-action--compact,[data-testid="stExpander"]){
+    background:#202c36!important;border-color:#43535f!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stMain"] :is(.journey-header__eyebrow,.journey-header__save,.ui-page-header__description,.ui-next-action--compact p,.journey-next__eyebrow,.ui-section-heading p,.ui-section-heading span){
+    color:#c9d9e2!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stMain"] [data-testid="stCaptionContainer"],
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stMain"] [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+    color:#c9d9e2!important;opacity:1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) :is([data-testid="stMain"],[data-testid="stSidebar"]) [data-testid="stBaseButton-primary"]{
+    background:#286078!important;color:#fff!important;border-color:#719ab1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stBaseButton-primary"] :is(p,span){color:inherit!important;}
+  [class*="st-key-ux137b_wish_"]{background:#18242d!important;border-color:#43535f!important;}
+  .st-key-ux151_wishlist_header .journey-header__tag{background:#263640;color:#c9d9e2;border-color:#43535f;}
+}
+
+
+/* UX151 E1–E3 — official financial view only. Keep the signed scale, amounts,
+   widgets and UX153 hierarchy; give the existing information clear surfaces. */
+.st-key-fin05a_dashboard{
+  --ux151-fin-surface:#ffffff;
+  --ux151-fin-muted:#f1f5f7;
+  --ux151-fin-accent:#e9f4f1;
+  --ux151-fin-border:#d1dce0;
+  --ux151-fin-ink:#173c4b;
+  --ux151-fin-note:#fff4dd;
+  --ux151-fin-note-border:#ad7a32;
+}
+.st-key-fin05a_dashboard .st-key-fin06b2_total{
+  background:var(--ux151-fin-surface);border-color:var(--ux151-fin-border);border-radius:12px;
+}
+.st-key-fin05a_dashboard :is(.st-key-ux153_recommendation,.st-key-ux151_financial_subtotal){
+  padding:12px 14px;border:1px solid var(--ux151-fin-border);border-radius:10px;
+  min-width:0;box-sizing:border-box;
+}
+.st-key-fin05a_dashboard .st-key-ux153_recommendation{background:var(--ux151-fin-accent);}
+.st-key-fin05a_dashboard .st-key-ux151_financial_subtotal{background:var(--ux151-fin-muted);}
+.st-key-fin05a_dashboard .st-key-ux153_recommendation [data-testid="stVerticalBlock"]{gap:.2rem;}
+.st-key-fin05a_dashboard .st-key-ux153_cash{padding:.45rem .6rem;background:var(--ux151-fin-muted);border-radius:8px;border-top:0;}
+.st-key-fin05a_dashboard .st-key-fin06b2_expenses [class*="st-key-fin06b2_row_"]{
+  background:var(--ux151-fin-surface);border:1px solid var(--ux151-fin-border);border-radius:9px;padding:8px 10px;
+  min-width:0;box-sizing:border-box;
+}
+.st-key-fin05a_dashboard .st-key-fin06b2_expenses .fin06b2-expense{
+  border-bottom:0;overflow-wrap:anywhere;
+}
+.st-key-fin05a_dashboard .fin06b2-expense > div:first-child > strong{font-size:1rem;color:var(--ux151-fin-ink);}
+.st-key-fin05a_dashboard .fin06b2-expense > div:first-child > .ux137f-money{font-size:1.08rem;}
+.st-key-fin05a_dashboard .ux151-expense-bar{height:9px!important;margin-top:6px!important;}
+.st-key-fin05a_dashboard .fin06b2-primary-note{
+  background:var(--ux151-fin-note);border:1px solid var(--ux151-fin-border);
+  border-left:4px solid var(--ux151-fin-note-border);padding:10px 12px;border-radius:8px;
+  color:var(--ux151-fin-ink);
+}
+.st-key-fin05a_dashboard .fin06b2-priority{
+  background:var(--ux151-fin-muted);border:1px solid var(--ux151-fin-border);
+  padding:10px 12px!important;border-radius:8px;color:var(--ux151-fin-ink);
+}
+.st-key-ux151_overview_base_context{padding:7px 10px;border:1px solid rgba(120,140,145,.3);border-radius:8px;}
+@media(max-width:640px){
+  .st-key-fin05a_dashboard :is(.st-key-ux153_recommendation,.st-key-ux151_financial_subtotal){padding:8px 9px;}
+  .st-key-fin05a_dashboard .st-key-fin06b2_expenses [class*="st-key-fin06b2_row_"]{padding:7px 8px;}
+}
+@media(prefers-color-scheme:dark){
+  .st-key-fin05a_dashboard{
+    --ux151-fin-surface:#18242d;--ux151-fin-muted:#202c36;--ux151-fin-accent:#203c3b;
+    --ux151-fin-border:#43535f;--ux151-fin-ink:#e6edf3;--ux151-fin-note:#3a3023;--ux151-fin-note-border:#d9ad71;
+  }
+  .st-key-fin05a_dashboard .fin06b2-expense small{color:#c9d9e2;}
+  .st-key-fin05a_dashboard .fin06b2-expense .fin06b2-state--review{color:#f1c38e;}
+  .st-key-fin05a_dashboard .fin06b2-expense .fin06b2-state--adopted{color:#a7e3c4;}
+  .st-key-fin05a_dashboard .ux151-expense-bar{background:#334653!important;}
+  .st-key-fin05a_dashboard .ux151-expense-bar span[style*="background:#397c88"]{background:#65aeb5!important;}
+  .st-key-fin05a_dashboard .ux151-expense-bar span[style*="background:#b77937"]{background:#e0a66c!important;}
+}
+
+
+/* UX151 E4: native disclosures remain individually accessible. Group their
+   surfaces without nesting new expanders or conditionally mounting widgets. */
+:is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history):has([data-testid="stExpander"]){
+  border:1px solid #d1dce0;border-radius:12px;padding:12px 14px;background:#fff;min-width:0;
+}
+:is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history) h4{margin:0;padding-top:0;}
+:is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history) [data-testid="stExpander"]{border-color:#d1dce0;}
+@media(max-width:640px){
+  :is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history):has([data-testid="stExpander"]){padding:8px;}
+}
+@media(prefers-color-scheme:dark){
+  :is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history):has([data-testid="stExpander"]){background:#18242d;border-color:#43535f;}
+  :is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history) [data-testid="stExpander"]{border-color:#43535f;}
+}
+
+
+/* UX151 E5 — refine the first real candidate: keep visual grouping, reduce
+   padding and avoid introducing redundant whitespace around native controls. */
+.st-key-fin05a_dashboard :is(.st-key-ux153_recommendation,.st-key-ux151_financial_subtotal){padding:6px 10px;}
+.st-key-fin05a_dashboard .st-key-ux153_recommendation [data-testid="stVerticalBlock"]{gap:0;}
+.st-key-fin05a_dashboard .st-key-ux153_cash{padding:.25rem .5rem;}
+.st-key-fin05a_dashboard .st-key-fin06b2_expenses [class*="st-key-fin06b2_row_"]{padding:3px 8px;}
+.st-key-fin05a_dashboard .st-key-fin06b2_expenses .fin06b2-expense{padding:1px 0 2px!important;}
+.st-key-fin05a_dashboard .fin06b2-primary-note,.st-key-fin05a_dashboard .fin06b2-priority{padding:6px 9px!important;}
+.st-key-fin05a_dashboard .ui-section-heading--compact{margin:4px 0;}
+:is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history):has([data-testid="stExpander"]){padding:7px 10px;}
+:is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history) [data-testid="stVerticalBlock"]{gap:.35rem;}
+@media(max-width:640px){
+  .st-key-fin05a_dashboard :is(.st-key-ux153_recommendation,.st-key-ux151_financial_subtotal){padding:4px 7px;}
+  .st-key-fin05a_dashboard .st-key-fin06b2_expenses [class*="st-key-fin06b2_row_"]{padding:3px 6px;}
+  :is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history):has([data-testid="stExpander"]){padding:6px;}
+}
+@media(prefers-color-scheme:dark){
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stMain"] .ui-next-action--compact h2{color:#e6edf3!important;}
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stSidebar"] [data-testid="stExpander"]{background:#202c36!important;border-color:#43535f!important;}
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stSidebar"] [data-testid="stExpander"] :is([data-testid="stCaptionContainer"],p,small,summary,summary span){color:#e6edf3!important;opacity:1!important;}
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stSidebar"] [data-testid="stExpander"] a{color:#9bd5f3!important;opacity:1!important;}
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stSidebar"] [data-testid="stExpander"] [data-testid="stBaseButton-secondary"]{background:#263640!important;border-color:#43535f!important;color:#e6edf3!important;}
+  .st-key-rec03a_scope_widget [data-baseweb="tag"]{background:#354755!important;color:#e6edf3!important;}
+  .st-key-rec03a_scope_widget [data-baseweb="tag"] :is(span,svg){color:#e6edf3!important;fill:currentColor;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) [data-testid="stMain"] .ui-section-heading :is(span,p){color:#c9d9e2!important;}
+}
+@media(prefers-color-scheme:light){
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stMain"] [data-testid="stCaptionContainer"],
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stMain"] [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
+}
+
+/* UX151 — actual dark-mode contrast findings: native multiselect tags and
+   the shared sidebar when the detailed comparison is mounted. */
+@media(prefers-color-scheme:dark){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux151_scope_header) [data-testid="stMultiSelect"] [data-baseweb="tag"]{
+    background:#354755!important;color:#e6edf3!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux151_scope_header) [data-testid="stMultiSelect"] [data-baseweb="tag"] :is(span,svg){
+    color:#e6edf3!important;fill:currentColor;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux151_scope_header) [data-testid="stMultiSelect"] span[title]:not([data-baseweb="tag"] span){
+    color:#142e3b!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"]{
+    background:#18242d!important;border-color:#43535f!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] [data-testid="stBaseButton-primary"]{
+    background:#286078!important;color:#fff!important;border-color:#719ab1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] [data-testid="stBaseButton-primary"] :is(p,span){color:inherit!important;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stSidebar"] a{
+    color:#9bd5f3!important;opacity:1!important;
+  }
+}
