@@ -2567,3 +2567,32 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 @media(prefers-color-scheme:dark){
   .st-key-ux154_workspace_filters button:disabled{color:#c9d9e2!important;background:#263640!important;border-color:#43535f!important;}
 }
+
+
+/* UX155 — semantic financial presentation only. Keep exact monetary tokens
+   together; allow labels and scenario columns to reflow at actual width. */
+.ux155-reserve-scenarios,.ux155-reserve-list{margin:0!important;padding:0;min-width:0;color:inherit;}
+.ux155-reserve-scenarios{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.5rem;
+}
+.ux155-reserve-scenarios>div{
+  min-width:0;padding:.55rem .7rem;border:1px solid color-mix(in srgb,currentColor 20%,transparent);
+  background:color-mix(in srgb,currentColor 4%,transparent);border-radius:8px;
+}
+.ux155-reserve-scenarios dt,.ux155-reserve-list dt{font-size:.875rem;line-height:1.4;overflow-wrap:anywhere;}
+.ux155-reserve-scenarios dd,.ux155-reserve-list dd{
+  margin:0!important;font-variant-numeric:tabular-nums;font-weight:600;line-height:1.5;
+  white-space:normal;
+}
+.ux155-reserve-scenarios dd{font-size:1.05rem;margin-top:.2rem!important;}
+.ux155-reserve-list>div{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;align-items:baseline;
+  padding:.35rem 0;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);
+}
+.ux155-reserve-list>div:last-child{border-bottom:0;}
+.ux155-reserve-list dd{text-align:right;font-size:.875rem;}
+@media(max-width:400px){
+  .ux155-reserve-list>div{grid-template-columns:minmax(0,1fr);}
+  .ux155-reserve-list dd{text-align:left;}
+}
+.ux155-country-flag{flex:none;line-height:1.35;}
