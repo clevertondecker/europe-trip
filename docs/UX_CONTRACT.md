@@ -1,6 +1,6 @@
 # Contrato de UX, navegação e QA visual — DOC02D2
 
-**Estado:** candidato documental em revisão. Baseline funcional `4253005404c5038bc6e210902a23af3714389876`. Código, testes e projeções integrados prevalecem; [auditoria e baseline](audits/DOC02D2_UX_BASELINE.md), [índice](INDEX_VIGENTE_HISTORICO.md). Não implementar redesign, alterar CSS, dados ou comportamento por esta consolidação.
+**Estado:** contrato canônico aprovado pelo mantenedor em 16/12/2026; incorporação condicionada à CI de encerramento. Baseline funcional `4253005404c5038bc6e210902a23af3714389876`. Código, testes e projeções integrados prevalecem; [auditoria e baseline](audits/DOC02D2_UX_BASELINE.md), [índice](INDEX_VIGENTE_HISTORICO.md). Não implementar redesign, alterar CSS, dados ou comportamento por esta consolidação.
 
 ## Onde começar
 
