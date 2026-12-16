@@ -197,7 +197,7 @@ render_outing_guide(build_outing_guide(new_plan(base="belfort"),catalog,load_bas
                     self.assertTrue(official["has_unknown_costs"])
                     open_public(app,"Orçamento","Visão financeira")
                     self.assertFalse(app.exception,[e.message for e in app.exception])
-                    self.assertTrue(any("Total oficial estimado" in x.value and money_brl(official["total"]) in x.value for x in app.markdown))
+                    self.assertTrue(any("Referência histórica de orçamento" in x.value and money_brl(official["total"]) in x.value for x in app.markdown))
                     open_public(app,"Orçamento","Simulações")
                     self.assertFalse(app.exception,[e.message for e in app.exception])
                     self.assertEqual(app.selectbox(key="ux94_simulation_city").value,city)
