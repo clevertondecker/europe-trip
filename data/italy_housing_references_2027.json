@@ -320,10 +320,11 @@
           }
         }
       ],
-      "notes": "Possível ruído de via; confirmar características, cancelamento e condições atuais. Reconferência 11/12/2026: €80 em setembro corroborado. O operador anuncia limite de cinco noites de taxa; a referência municipal 2026 do catálogo não informa esse limite. Manter divergência explícita, revalidar regra 2027; não substituir fonte municipal pela comercial.",
+      "notes": "Possível ruído de via; confirmar características, cancelamento e condições atuais. Reconferência 11/12/2026: €80 em setembro corroborado. O operador anuncia limite de cinco noites de taxa; a referência municipal 2026 do catálogo não informa esse limite. Manter divergência explícita, revalidar regra 2027; não substituir fonte municipal pela comercial. Rechecagem 15/12/2026: arts. 4–5 do regulamento municipal vigente desde 2026 estabelecem cobrança a cada pernoite e prorrogação anual se não modificada. O site comercial ainda anuncia limite de cinco dias. Para oito noites/casal, EUR48 pelo cenário municipal contra EUR30 pelo comercial; preservar EUR48 como referência conservadora, não confirmar tarifa fiscal de 2027.",
       "extra_sources": [
         "https://www.hoteleuropaminori.it/camere.html",
-        "https://www.hoteleuropaminori.it/en/rates.html"
+        "https://www.hoteleuropaminori.it/en/rates.html",
+        "https://static.paytourist.com/media/minori/documents/1/default/1013/Regol.-Imposta-di-Soggiorno.pdf-693afa8c752f1.pdf"
       ],
       "cin": "IT065068A1OCE4C5LQ"
     },
@@ -439,9 +440,13 @@
           "source_url": "https://thebettertrip.app/amalfi-coast/hotel-santa-lucia-minori/which-room/"
         }
       ],
-      "notes": "Candidato de conforto; não estimar diária sem preço e tipo de quarto confirmado.",
+      "notes": "Candidato de conforto; não estimar diária sem preço e tipo de quarto confirmado. Rechecagem 15/12/2026: site oficial anuncia café buffet, redução direta de 5%, taxa EUR4/pessoa nas primeiras cinco noites e cancelamento gratuito até três dias; sem preço de setembro nem garantia de aplicação do desconto. Regulamento municipal arts. 4–5 exige cada pernoite e prevê prorrogação anual se não alterado. Oito noites/casal: EUR64 municipal versus EUR40 comercial. Operador parceiro descreve Economy e Classic com banheiro privativo e ar-condicionado; não extrapolar para todas as categorias. Site oficial informa praia a menos de 100 m e parada de ônibus próxima; calendário de transporte 2027 ainda não verificado.",
       "extra_sources": [
-        "https://thebettertrip.app/amalfi-coast/hotel-santa-lucia-minori/which-room/"
+        "https://thebettertrip.app/amalfi-coast/hotel-santa-lucia-minori/which-room/",
+        "https://static.paytourist.com/media/minori/documents/1/default/1013/Regol.-Imposta-di-Soggiorno.pdf-693afa8c752f1.pdf",
+        "https://www.hotelsantalucia.it/en/",
+        "https://www.hotelsantalucia.it/en/come.html",
+        "https://www.ignas.com/it/offerte-vacanze-campania/minori/hotel-santa-lucia"
       ]
     },
     {
@@ -571,8 +576,10 @@
           }
         }
       ],
-      "notes": "Não interpretar como preço de setembro; comparar conforto e localização, cotar datas.",
-      "extra_sources": []
+      "notes": "Não interpretar como preço de setembro; comparar conforto e localização, cotar datas. Rechecagem 15/12/2026: tabela em inglês confirma preço por casal/noite, climatização e tributos/serviços anunciados como incluídos; sem calendário de temporadas ou discriminação de imposto turístico. Standard EUR50–270 baixa, 80–330 média, 100–390 alta; Superior EUR70–300/100–390/120–450, respectivamente. Não atribuir setembro a uma temporada nem usar mínimos como cotação.",
+      "extra_sources": [
+        "https://www.hotelbellevueamalfi.com/rates.html"
+      ]
     },
     {
       "id": "baia",
@@ -1759,9 +1766,13 @@
           "cancellation": "Sem penalidade até 15 dias antes da chegada; demais condições a confirmar."
         }
       ],
-      "notes": "Banheiro privativo e acesso com malas/escadas não confirmados. Não habilitar como referência elegível até confirmar banheiro. Não presumir proximidade a pé da praia. A página oficial de quartos confirma terraços e encosta, mas não explicita banheiro privativo; não elevar elegibilidade. Reconferência 11/12: tabela de 2027 agora explícita. Operador anuncia terraço e oferta de lua de mel; não confirma banheiro privativo nem disponibilidade. Manter contextual; não presumir benefício promocional.",
+      "notes": "Banheiro privativo e acesso com malas/escadas não confirmados. Não habilitar como referência elegível até confirmar banheiro. Não presumir proximidade a pé da praia. A página oficial de quartos confirma terraços e encosta, mas não explicita banheiro privativo; não elevar elegibilidade. Reconferência 11/12: tabela de 2027 agora explícita. Operador anuncia terraço e oferta de lua de mel; não confirma banheiro privativo nem disponibilidade. Manter contextual; não presumir benefício promocional. Rechecagem 15/12/2026: tabela direta 2027 EUR130/casal/noite com café, sinal 30%, sem penalidade até 15 dias. VesuvioTour anuncia EUR120/casal/noite para jun–set/2027; condições de café e tarifa do parceiro não comprovadamente equivalentes, não substituir preço direto. Município 2026 confirma EUR2/pessoa/pernoite para agriturismo, art. 5 prevê cobrança a cada noite e prorrogação se não alterada. Cenários ilustrativos de oito noites: direto EUR1040+32=1072; parceiro EUR960+32=992 antes de encargos/condições pendentes. Parceiro menciona 120 degraus e ajuda com malas; distâncias internas da ficha são contraditórias (600 m e 3 km até praia). Banheiro privativo e acesso diário sem carro permanecem não demonstrados. Não adotar como escolha automática.",
       "extra_sources": [
-        "https://www.agriturismovillamaria.it/en/rooms/"
+        "https://www.agriturismovillamaria.it/en/rooms/",
+        "https://static.paytourist.com/media/minori/documents/1/default/1013/Regol.-Imposta-di-Soggiorno.pdf-693afa8c752f1.pdf",
+        "https://static.paytourist.com/media/minori/documents/2/default/1014/Tariffe-Minori-2026.pdf-694abb6e11380.pdf",
+        "https://www.vesuviotour.com/accommodations/cetara-nerano-and-minori/agriturismo-villa-maria-minori-amalfi/",
+        "https://www.agriturismovillamaria.it/location/"
       ]
     },
     {
