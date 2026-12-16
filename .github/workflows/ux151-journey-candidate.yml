@@ -1,0 +1,88 @@
+name: UX151 journey and financial candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ux502_destination_interests_ui.py'
+      - 'rec03a_suggestions_ui.py'
+      - 'ux121_overview_ui.py'
+      - 'budget_sections_ui.py'
+      - 'financial_dashboard_ui.py'
+      - 'route_budget_ui.py'
+      - 'assets/styles.css'
+      - 'tests/test_ux91_public_wishlist_journey.py'
+      - '.github/workflows/ux151-journey-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ux151-candidate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, notebook, mobile, ultrawide, dark]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install candidate dependencies
+        run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Capture candidate journey and financial screens with public fixtures
+        env:
+          PROFILE: ${{ matrix.profile }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          out="$RUNNER_TEMP/ux151-candidate"
+          mkdir -p "$out"
+          printf 'production=%s\nprofile=%s\n' "$EXPECTED_SHA" "$PROFILE" > "$out/provenance.txt"
+          sha256sum tools/visual_qa/global_qa/{scenarios,fixtures,app_entry,navigation,capture,report}.py >> "$out/provenance.txt"
+          ns="ux151-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          py="$(command -v python)"
+          set +e
+          sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$py" -m tools.visual_qa.global_qa.capture --repo "$PWD" --output "$out" --profile "$PROFILE" --area all --scenario wishlist --scenario wishlist-empty --scenario compare --scenario compare-suggestions --scenario comparison-summary --scenario overview --scenario finance --scenario simulations --scenario quotes
+          capture_status=$?
+          "$py" -m tools.visual_qa.global_qa.report "$out" --expected-sha "$EXPECTED_SHA" --expected-profile "$PROFILE" --expected-area all
+          report_status=$?
+          set -e
+          printf 'Capture: %s\nReport: %s\n' "$capture_status" "$report_status" >> "$GITHUB_STEP_SUMMARY"
+          test "$capture_status" = 0 && test "$report_status" = 0
+      - name: Enforce UX151 dark journey contrast
+        if: matrix.profile == 'dark'
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          manifest = json.loads((Path(os.environ["RUNNER_TEMP"]) / "ux151-candidate" / "manifest.json").read_text())
+          required = {"wishlist", "wishlist-empty", "compare", "compare-suggestions", "comparison-summary", "overview", "finance"}
+          cases = {case["id"]: case for case in manifest["cases"]}
+          assert required <= cases.keys(), "Missing dark journey evidence"
+          findings = {key: cases[key]["contrast"]["issues"] for key in sorted(required)
+                      if cases[key]["contrast"]["issues"]}
+          assert not findings, findings
+          print("UX151 dark journey contrast: zero findings in seven cases")
+          PY
+      - name: Upload candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ux151-candidate-${{ matrix.profile }}
+          path: ${{ runner.temp }}/ux151-candidate/
+          retention-days: 14
+          if-no-files-found: error

@@ -149,6 +149,27 @@ class OverviewTests(unittest.TestCase):
             self.assertEqual(app.session_state["advisor_plan"],before)
             self.assertEqual(app.session_state["ux502_interests"],interests)
 
+    def test_overview_base_research_handoff_preserves_plan_and_wishes(self):
+        from tests.nav_helpers import open_public
+        from tools.visual_qa.global_qa.fixtures import build_fixture
+        from copy import deepcopy
+        plan,wishes=build_fixture("filled")
+        app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/"app.py"),default_timeout=120)
+        with patch("continuity_ui._private_store",return_value=None):
+            app.run()
+            app.session_state["advisor_plan"]=deepcopy(plan)
+            app.session_state["ux502_interests"]=deepcopy(wishes)
+            open_public(app,"Planejar","Visão geral")
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertIn("ux130_overview_compare",{b.key for b in app.button})
+            self.assertEqual(app.session_state["advisor_plan"],plan)
+            app.button(key="ux130_overview_compare").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.session_state["advisor_plan"],plan)
+            self.assertEqual(app.session_state["ux502_interests"],wishes)
+            self.assertEqual(app.session_state["ux64_public_task"],"Comparar bases")
+            self.assertIn("rec03a_confirm_subset",{b.key for b in app.button})
+
     def test_duration_strip_uses_actual_days(self):
         from ux121_overview_ui import duration_markup
         markup=duration_markup(15,70)
