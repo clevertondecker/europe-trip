@@ -955,12 +955,42 @@ def open_scenario(page, scenario, *, on_disclosure=None):
     if scenario.id=="simulations-custom":
         verify_italy_simulation_edit(page,on_disclosure=on_disclosure)
     if scenario.id=="finance":
-        subtotal=main.locator(".st-key-fin06b2_total").filter(visible=True)
-        kpis=main.locator(".st-key-fin06b2_kpis").filter(visible=True)
-        expect(subtotal.get_by_test_id("stMetricValue")).to_have_count(1)
-        expect(kpis.locator(".journey-stat__value")).to_have_count(3)
-        for label in ("Despesas sem reserva","Reserva de emergência","Caução reembolsável"):
-            expect(kpis.get_by_text(label,exact=True)).to_be_visible()
+        summary=main.locator(".st-key-fin06b2_total").filter(visible=True)
+        expect(summary).to_have_count(1)
+        expect(summary.get_by_test_id("stMetricValue")).to_have_count(2)
+        recommendation=summary.locator(".st-key-ux153_recommendation")
+        expect(recommendation.get_by_test_id("stMetricValue")).to_have_count(1)
+        expect(recommendation.get_by_text("Quanto reservar (indicativo, sem caução)",exact=True)).to_be_visible()
+        subtotal=summary.get_by_test_id("stMetric").filter(
+            has=page.get_by_text("Subtotal das despesas consideradas",exact=True))
+        expect(subtotal).to_have_count(1)
+        expect(subtotal.get_by_test_id("stMetricValue")).to_be_visible()
+        # Both distinct metrics must be present, in the approved hierarchy.
+        expect(summary.get_by_test_id("stMetricLabel")).to_have_text(
+            ["Quanto reservar (indicativo, sem caução)","Subtotal das despesas consideradas"])
+        cash=summary.locator(".st-key-ux153_cash")
+        expect(cash.get_by_text("Caução reembolsável para planejamento:",exact=True)).to_be_visible()
+        expect(cash.get_by_text("Caixa com caução conhecida:",exact=True)).to_be_visible()
+        expect(main.locator(".st-key-fin06b2_kpis")).to_have_count(0)
+        expect(main.locator(".st-key-fin09d_reserve_dashboard").get_by_text(
+            "Entender a recomendação",exact=True)).to_be_visible()
+        # Compare browser amounts with the same public fixture and canonical
+        # producers; do not relax the original financial presentation check.
+        from tools.visual_qa.global_qa.fixtures import build_fixture
+        from data_model import load_data,money_brl
+        from route_budget_model import grounded_itinerary_projection
+        from financial_dashboard_model import planning_reserve_summary
+        plan,_=build_fixture(scenario.fixture)
+        report=grounded_itinerary_projection(load_data(),False,plan)
+        envelope=planning_reserve_summary(report,plan)
+        assert envelope is not None,"Financial QA fixture must produce an envelope"
+        expect(subtotal.get_by_test_id("stMetricValue")).to_have_text(money_brl(report["partial_total_brl"]))
+        expect(recommendation.get_by_test_id("stMetricValue")).to_have_text(money_brl(envelope["recommended_brl"]))
+        for label,key in (("Caução reembolsável para planejamento:","deposit_brl"),
+                          ("Caixa com caução conhecida:","cash_with_known_deposit_brl")):
+            amount=envelope[key]
+            expected=label+" "+("A pesquisar" if amount is None else money_brl(amount))
+            expect(cash.locator("p").filter(has_text=label)).to_have_text(expected)
         expenses=main.locator(".st-key-fin06b2_expenses")
         rows=expenses.locator(".fin06b2-expense")
         expect(rows.first).to_be_visible()
