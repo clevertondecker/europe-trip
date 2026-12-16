@@ -100,3 +100,17 @@ class PriorityEvidencePresentationTests(TestCase):
         self.assertEqual(documentary_card_facts(projection, "a")["paris"], 175)
         projection["cells"]["a", "paris"]["status"] = "crosscheck_pending"
         self.assertIsNone(documentary_card_facts(projection, "a")["paris"])
+
+
+    def test_integral_reference_is_not_grouped_with_missing_rail(self):
+        projection = self.projection(bases=("a", "b"))
+        projection["cells"]["a", "0"] = {
+            "category": "no_time", "display_min": None,
+            "selected_duration": {"reference_type": "integral", "minutes": 45},
+        }
+        projection["cells"]["b", "0"] = {"category": "no_time", "display_min": None}
+        total, groups = priority_evidence_groups(projection)
+        self.assertEqual(total, 2)
+        self.assertEqual(len(groups), 2)
+        self.assertEqual(groups[0]["other"], ["Destino 0"])
+        self.assertEqual(groups[1]["missing"], ["Destino 0"])
