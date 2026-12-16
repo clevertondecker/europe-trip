@@ -602,3 +602,29 @@ Verificação programática da árvore Git completa (truncated=false): 35 regist
 ### Gate B permanece aberto
 
 A primeira revisão encontra cobertura explícita dos 20 itens e redução de payload sob seleção dirigida, sem evidência de regressão material nesse checklist. Limites: não houve avaliação independente, nem replay pós de perguntas por agente com contexto fresco; não declarar ganho causal de exatidão, economia de tokens ou paridade semântica integral. Faltam completar revisão integral dos 28 prompts (alguns lidos apenas por seções), confrontar consumidores de Simulações/Cotações/duração e detalhes de precedência, documentar lacunas/decisões e validar CI do HEAD final. Só então promover o contrato de candidato, ajustar AGENTS.md se necessário e solicitar aceite de B. Nenhuma exclusão, alteração de dados/código, mudança de política de retenção ou merge.
+
+## 23. DOC02B — revisão dos consumidores e limites comerciais
+
+Revisão em 518541e9e8d2468adec9e33c6ad201fc191b9cd4; contrato blob f80cceb78736cd6bca88b3a628693284dee2cfb4. Complementada leitura integral FIN05C/D/E, trechos remanescentes FIN10, FIN11, FIN12A/B, FIN13–15B, review metodológico e parecer técnico FIN15B. As leituras dirigidas de alguns prompts anteriores ainda não equivalem a revisão integral de cada uma das 28 fontes. Não transportar números, ordens de PR, requisitos de QA específicos ou proposta não implementada para regra vigente.
+
+| Contrato adicional | Evidência do produtor na base funcional | Disposição |
+|---|---|---|
+| Cotações e rascunho de Simulações | financial_quote_handoff.py L78–152; financial_quotes_ui.py L339–390 | Memória de moradia derivada do ledger, não autoridade; escopo oficial/alternativa e invalidação local |
+| Leitura privada | quote_research_ui.py L77–122; quote_research_model.py L276–365 | Opt-in de consulta geral distinto da leitura autoritativa necessária para ponteiro ativo; escopo de vínculo restrito EUR/CHF, ocorrência independente datada, ingresso ou trem 2ª classe |
+| Comparabilidade e confirmação | financial_comparison_model.py L46–177 | Delta suprimido quando escopo não demonstrado; prévia exige envelope; operação só de grupo distinta de plano; recálculo atual, sem fallback mutante |
+| Comparação de duração | italy_housing_model.py L585–628 | Mesma cesta e insumos, candidato com conflito mantém report=None |
+| Estratégias de grupo | ux48_weekend_groups_model.py L26–67 | Topologia e ocorrência real; independentes sem noites, continuous com ordem efetiva, polo temporário com noites e local; não deduplicar deslocamentos pelo par |
+| Moradia | housing_finance_model.py L738–765; stay_financial_projection.py L82–170; FIN15B_METHOD_REVIEW e FIN15B_TECHNICAL_REVIEW_AND_SUFFICIENCY | Tarifário sazonal e grupo mensal têm precedência específica; display parcial até um mês/30 noites, mesma plataforma, mesma janela, deduplicação e FX; sinal não é custo adicional, ergonomia não verificada é pendência |
+
+O documento ganhou 4269 bytes para preservar regras que vão além do checklist F1–F5; 64 links de arquivo validados em árvore completa, zero ausentes. Medição repetida no HEAD indicado, mesmo procedimento seção 22, índice e mapa com 14009 e 2002 bytes por tarefa, F4 adicional L25 470 bytes; todos os 16 acessos documentais bem-sucedidos.
+
+| Tarefa | Linhas da seção | Bytes seção | Docs pré | Docs pós revisado |
+|---|---|---:|---:|---:|
+| F1 | 17–28 | 3014 | 19034 | 19025 |
+| F2 | 29–46 | 7649 | 28330 | 23660 |
+| F3 | 47–56 | 2705 | 37251 | 18716 |
+| F4 | 57–70 | 4507 | 45821 | 20988 |
+| F5 | 71–80 | 4280 | 34376 | 20291 |
+| Total | | | 164812 | 102680 |
+
+Redução documental 37,70%; mantendo os 120741 bytes de código/testes fixos (base funcional e arquivos intocados), total controlado 223421 vs 285553 = 21,76%. Não são tokens reais; não há agente independente. Menor redução que seção 22 é deliberada: preferimos cobertura de contratos e exceções a compressão artificial. Nenhuma alteração de código, dados, testes, preço ou plano. Gate B aberto: terminar leitura/revisão de lacunas históricas e conferir símbolos/âncoras, validar CI final e então ajustar roteamento AGENTS.md. Preservar todas as fontes; não mergear nem excluir.
