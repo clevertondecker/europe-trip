@@ -628,3 +628,28 @@ O documento ganhou 4269 bytes para preservar regras que vão além do checklist 
 | Total | | | 164812 | 102680 |
 
 Redução documental 37,70%; mantendo os 120741 bytes de código/testes fixos (base funcional e arquivos intocados), total controlado 223421 vs 285553 = 21,76%. Não são tokens reais; não há agente independente. Menor redução que seção 22 é deliberada: preferimos cobertura de contratos e exceções a compressão artificial. Nenhuma alteração de código, dados, testes, preço ou plano. Gate B aberto: terminar leitura/revisão de lacunas históricas e conferir símbolos/âncoras, validar CI final e então ajustar roteamento AGENTS.md. Preservar todas as fontes; não mergear nem excluir.
+
+## 24. DOC02B — rastreabilidade de símbolos e roteamento experimental
+
+Base funcional permanece 7b93841731848e9858ed09272e17e9cfcea505a0; compare main...branch antes dos novos commits: behind=0, somente dez arquivos documentais. Revisão adicional integral de FIN05A/B, FIN07A, FIN09A/B/C/D, FIN11A/B/C (complementando intervalos lidos anteriormente) e FIN13 audit. Regras de FIN05 de apresentação, FIN07 de precedência, FIN12 de equivalência e FIN09 de consumo/itens compartilhados foram confrontadas com route_budget_model.py L30–81, financial_dashboard_model.py L75–148, quote_research_model.py L248–274 e unified_budget.py L131–145. Nenhuma proposta histórica, snapshot ou preço foi promovido a regra vigente por data de PR. Não afirmar leitura integral de todas as fontes quando trechos anteriores foram selecionados/limitados.
+
+Verificação mecânica de existência dos símbolos citados: 40 definições verificadas nos 21 módulos (inclui dashboard_projection e comparable_quotes, usados no complemento). Primeira tentativa de lote excedeu limite de chamadas e não produziu registro; repetida em dois lotes com sucesso, zero símbolos ausentes. Existência não comprova equivalência semântica sozinha. Não houve edição dos módulos.
+
+- 3e4ab04947b0655b8819e5614c44fec48e7d613b: precedência por componente, agrupamento/percentuais/prioridades, equivalência de cotações e base de contingência italiana refinados. Contrato permanece candidato.
+- 0b61363d5c5e469458e70f6355e54ca8248825fa: acrescenta uma instrução curta ao AGENTS.md, apenas roteamento ao contrato candidato e código/testes. Não promove autoridade documental antes do Gate B. As instruções anteriores, política de logística e condições de retenção permanecem intactas. Esta alteração é parte reversível do piloto, não autorização de limpeza.
+
+### Medição atualizada (mesmo protocolo dirigido)
+
+HEAD 0b61363d5c5e469458e70f6355e54ca8248825fa, contrato blob 910e4e3100b8908ac2fa7c46c823ffb66afbabff. Índice e mapa repetidos como seção 22; 16 consultas com sucesso. AGENTS.md não foi incluído nem no pré nem no pós, para preservar o protocolo; ganho de roteamento direto ainda não medido. F4 reabre L25 (470 bytes).
+| Tarefa | Linhas | Bytes seção | Docs pós |
+|---|---|---:|---:|
+| F1 | 17–30 | 3641 | 19652 |
+| F2 | 31–48 | 7951 | 23962 |
+| F3 | 49–58 | 2705 | 18716 |
+| F4 | 59–72 | 4507 | 20988 |
+| F5 | 73–82 | 4340 | 20351 |
+| Total | | | 103669 |
+
+164812 → 103669 bytes documentais (−37,10%); total controlado 285553 → 224410 bytes (−21,41%), mantendo 120741 bytes de código/teste fixos da seção 21. Não são tokens efetivos nem resultados de agente independente. F1 agora tem pequeno aumento: o índice repetido domina e a distribuição ganhou guardrail. Aceitar custo pela preservação de regras, não esconder regressão local. O roteamento direto futuro pode diminuir leitura de índice, mas não alegar economia sem medida comparável.
+
+Parecer técnico provisório: piloto materialmente útil, sem contradição conhecida no checklist dirigido; revisão formal final deve confirmar o diff, integridade de arquivos protegidos, concorrência, referências/âncoras e CI. A avaliação do autor permanece não cega, e a leitura semântica integral de todas as fontes/auditorias históricas não foi certificada. Não converter presença documental em escore independente. Gate B não aprovado nem mergeado. Nenhuma exclusão ou alteração funcional.
