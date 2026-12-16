@@ -2677,3 +2677,19 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   .ux155-reserve-scenarios dd,.ux155-reserve-list dd,
   .ux155-comparison-deltas dd,.ux155-reference-row>div:last-child{text-align:left;}
 }
+
+
+/* UX155 regression QA: contextual next-step explanations must remain
+   readable inside their native disclosure in the dark overview. */
+@media(prefers-color-scheme:dark){
+  [class*="st-key-ux155_next_action_"] [data-testid="stExpander"]{
+    background:#202c36!important;border-color:#43535f!important;
+    color:#e6edf3!important;
+  }
+  [class*="st-key-ux155_next_action_"] [data-testid="stExpander"] :is(summary,p,span,strong,em){
+    color:#e6edf3!important;opacity:1!important;
+  }
+  [class*="st-key-ux155_next_action_"] [data-testid="stExpander"] a{
+    color:#9bd5f3!important;opacity:1!important;
+  }
+}
