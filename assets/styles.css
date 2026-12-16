@@ -2335,3 +2335,20 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stSidebar"] .stRadio [role="radiogroup"] > label:is(:hover,:has(input:checked)){background:#354755!important;}
   .st-key-fin05a_dashboard :is(.ui-section-heading,.ui-section-heading--compact) :is(p,small,span){color:#c9d9e2!important;}
 }
+
+/* UX153: readable financial caveats and source links in the complete
+   financial view, including the historical disclosure's section heading. */
+@media(prefers-color-scheme:light){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stMain"] [data-testid="stCaptionContainer"],
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stMain"] [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+    color:#405966!important;opacity:1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stMain"] :is([data-testid="stMarkdownContainer"],[data-testid="stCaptionContainer"]) a:not([role="button"]){
+    color:#195c7a!important;opacity:1!important;
+  }
+}
+@media(prefers-color-scheme:dark){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stMain"] .ui-section-heading :is(p,small,span){
+    color:#c9d9e2!important;
+  }
+}
