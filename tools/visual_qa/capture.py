@@ -125,6 +125,52 @@ def capture_case(browser, url, out, case, width, height, theme, sidebar):
         oracle = json.loads((out / (case + ".json")).read_text(encoding="utf-8"))
         if set(oracle) != set(expected_bases):
             raise RuntimeError("Unexpected canonical base selection")
+        matrix = page.locator(".ux152-matrix")
+        details = page.locator(".ux152-city-details")
+        if matrix.count() or details.count():
+            expect(matrix).to_have_count(1)
+            expect(details).to_have_count(1)
+            expect(matrix).to_be_visible()
+            expect(details).not_to_have_attribute("open", "")
+            headers = matrix.locator("thead th[data-city]")
+            expect(headers).to_have_count(count)
+            if headers.evaluate_all("els => els.map(el => el.dataset.city)") != expected_bases:
+                raise RuntimeError("Unexpected matrix city order")
+            fields_by_criterion = {"housing": "housing_range", "subtotal": "subtotal",
+                                   "near": "near", "returns": "returns", "overnight": "overnight"}
+            for criterion, field in fields_by_criterion.items():
+                row = matrix.locator(f'tr[data-criterion="{criterion}"]')
+                expect(row).to_have_count(1)
+                cells = row.locator("td[data-city]")
+                expect(cells).to_have_count(count)
+                if cells.evaluate_all("els => els.map(el => el.dataset.city)") != expected_bases:
+                    raise RuntimeError("Unexpected matrix value order: " + criterion)
+                for base in expected_bases:
+                    value = row.locator(f'td[data-city="{base}"] > strong')
+                    expect(value).to_be_visible()
+                    expect(value).to_have_text(oracle[base][field])
+            for base in expected_bases:
+                expect(headers.and_(matrix.locator(f'th[data-city="{base}"]'))).to_have_text(oracle[base]["name"])
+            region = page.locator(".ux152-matrix-region")
+            expect(region).to_have_count(1)
+            expect(region).to_have_attribute("tabindex", "0")
+            access = region.evaluate("""el => {
+                const last=el.querySelector('thead th:last-child');
+                const before=el.scrollLeft;
+                el.scrollLeft=el.scrollWidth;
+                const r=last.getBoundingClientRect(), box=el.getBoundingClientRect();
+                const result={width:el.clientWidth,total:el.scrollWidth,left:el.scrollLeft,
+                    last_visible:r.right<=box.right+2 && r.right>box.left};
+                el.scrollLeft=before;return result;
+            }""")
+            if not access["last_visible"] or (access["total"]>access["width"]+2 and access["left"]<=0):
+                raise RuntimeError("Matrix last city is not accessible: " + str(access))
+            result["matrix"] = {"bases": expected_bases, "verified_fields": fields_by_criterion,
+                                "access": access, "default_collapsed": True}
+            # Exercise the actual disclosure instead of removing the prior
+            # value/visibility checks or changing production CSS for QA.
+            details.locator(":scope > summary").click()
+            expect(details).to_have_attribute("open", "")
         cards = page.locator('[data-base]:has([data-field="name"])')
         expect(cards).to_have_count(count)
         if cards.evaluate_all("(els) => els.map(el => el.dataset.base)") != expected_bases:
@@ -211,6 +257,28 @@ def capture_case(browser, url, out, case, width, height, theme, sidebar):
             result["warnings"].append("Cards do not stack in mobile viewport")
 
         result["contrast"] = evaluate_contrast(page)
+        details = page.locator(".ux152-city-details")
+        if details.count():
+            result["expanded_geometry"] = result["geometry"].copy()
+            details.locator(":scope > summary").click()
+            expect(details).not_to_have_attribute("open", "")
+            expect(cards.first).not_to_be_visible()
+            expect(page.locator(".ux152-matrix")).to_be_visible()
+            result["matrix"]["details_verified_and_closed"] = True
+            result["geometry"] = main.evaluate("""el => ({
+                clientWidth: el.clientWidth, scrollWidth: el.scrollWidth,
+                clientHeight: el.clientHeight, scrollHeight: el.scrollHeight
+            })""")
+            if result["geometry"]["scrollWidth"] > result["geometry"]["clientWidth"] + 2:
+                result["warnings"].append("Horizontal overflow in collapsed matrix")
+            # Preserve contrast findings from expanded details AND the initial matrix.
+            collapsed = evaluate_contrast(page)
+            expanded = result["contrast"]
+            minima = [x["minimum"] for x in (expanded, collapsed) if x["minimum"] is not None]
+            result["contrast"] = {"measured": expanded["measured"] + collapsed["measured"],
+                "unsupported": expanded["unsupported"] + collapsed["unsupported"],
+                "minimum": min(minima) if minima else None,
+                "issues": expanded["issues"] + collapsed["issues"]}
         # Measure the real sticky header rather than assuming the first 24px
         # of the viewport are unobstructed. Preserve raw viewport images.
         header = page.get_by_test_id("stHeader")
