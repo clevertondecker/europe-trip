@@ -2306,3 +2306,32 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   .st-key-fin05a_dashboard .fin06b2-state--adopted{color:#a7e3c4;}
   .st-key-fin05a_dashboard .fin06b2-state--review{color:#f1c38e;}
 }
+
+/* UX153 B1 refinement: use available width without crowding mobile. */
+.st-key-ux153_headline [data-testid="stColumn"]{min-width:0;}
+.st-key-ux153_headline [data-testid="stMetricLabel"]{white-space:normal;}
+.st-key-ux153_coverage:empty{display:none;}
+.st-key-ux153_cash [data-testid="stVerticalBlock"]{gap:.2rem;}
+@media(max-width:640px){
+  .st-key-ux153_headline [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.45rem!important;}
+  .st-key-ux153_headline [data-testid="stColumn"]{flex:1 1 100%!important;width:100%!important;min-width:0!important;}
+}
+@media(prefers-color-scheme:dark){
+  /* The details slot is a sibling of the dashboard, not its descendant.
+     Scope the legacy surface override to this active public screen. */
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) :is([data-testid="stMain"],[data-testid="stSidebar"]) [data-testid="stExpander"]{
+    background:#202c36!important;border-color:#43535f!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) :is([data-testid="stMain"],[data-testid="stSidebar"]) [data-testid="stCaptionContainer"],
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) :is([data-testid="stMain"],[data-testid="stSidebar"]) [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+    color:#c9d9e2!important;opacity:1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) :is([data-testid="stMain"],[data-testid="stSidebar"]) [data-testid="stBaseButton-primary"]{
+    background:#286078!important;color:#fff!important;border-color:#719ab1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) :is([data-testid="stMain"],[data-testid="stSidebar"]) [data-testid="stBaseButton-primary"] :is(p,span){color:inherit!important;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stSidebar"] a{color:#9bd5f3!important;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stSidebar"] .stRadio [role="radiogroup"] > label p{color:#e6edf3!important;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stSidebar"] .stRadio [role="radiogroup"] > label:is(:hover,:has(input:checked)){background:#354755!important;}
+  .st-key-fin05a_dashboard :is(.ui-section-heading,.ui-section-heading--compact) :is(p,small,span){color:#c9d9e2!important;}
+}

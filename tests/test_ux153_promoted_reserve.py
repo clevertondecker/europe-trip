@@ -38,7 +38,7 @@ render_planning_reserve({"projection_mode":"grounded","deposit_brl":Decimal("200
                     self.assertEqual(producer.call_count,1)
                 self.assertFalse(app.exception,[e.message for e in app.exception])
                 self.assertEqual([m.value for m in app.metric],[money_brl(case["recommended_brl"])])
-                markup="\n".join(m.value for m in app.markdown)
+                markup = "\n".join(m.value for m in app.markdown).replace("\u00a0"," ")
                 self.assertIn("**Caução reembolsável para planejamento:** "+("A pesquisar" if deposit is None else money_brl(deposit)),markup)
                 cash=case["cash_with_known_deposit_brl"]
                 self.assertIn("**Caixa com caução conhecida:** "+("A pesquisar" if cash is None else money_brl(cash)),markup)

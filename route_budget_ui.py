@@ -187,19 +187,27 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             render_recovery_controls()
             return None
     city = hypothetical_city_name(plan["base_city"], base_options(include_candidates=True))
-    recommendation_slot = cash_slot = None
+    recommendation_slot = cash_slot = coverage_slot = None
     if not summary_in_comparison:
         if dashboard:
             with st.container(key="fin06b2_total", border=True, gap="small"):
                 st.caption(f'{city} · {report["base_days"] + report["italy_days"]} dias · dois adultos · '
                            f'{report["italy_days"]} dias na Itália + {report["base_days"]} dias na base')
                 if grounded:
-                    recommendation_slot = st.container(key="ux153_recommendation", gap="small")
-                st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
-                st.caption(("Estimativa parcial fundamentada · " if grounded else "Estimativa parcial · ") + str(report["reference_source"]) +
-                           " · inclui reserva · preços de 2027 a validar. Não é custo final.")
-                if grounded:
+                    with st.container(key="ux153_headline", gap="small"):
+                        primary, secondary = st.columns([1.2, 1], gap="medium")
+                        with primary:
+                            recommendation_slot = st.container(key="ux153_recommendation", gap="small")
+                        with secondary:
+                            st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
+                    st.caption("Estimativa parcial fundamentada · " + str(report["reference_source"]) +
+                               " · inclui reserva · preços de 2027 a validar. Não é custo final.")
+                    coverage_slot = st.container(key="ux153_coverage", gap="small")
                     cash_slot = st.container(key="ux153_cash", gap="small")
+                else:
+                    st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
+                    st.caption("Estimativa parcial · " + str(report["reference_source"]) +
+                               " · inclui reserva · preços de 2027 a validar. Não é custo final.")
         else:
             # Group the informational summary using native spacing, not CSS
             # overrides on every nested widget. All amounts and caveats stay.
@@ -209,16 +217,19 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                            f'{len(report["destination_ids"])} destinos europeus selecionados.')
                 st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
                 st.caption(("Projeção fundamentada · " if grounded else "Referência histórica · ")+"Inclui reserva. Não é custo final, mínimo garantido ou economia confirmada.")
-    if grounded:
-        from italy_financial_status_ui import render_italy_projection_status
-        render_italy_projection_status(report,key="fin07c_"+context,show_amount=not dashboard,
-                                      show_action=not dashboard,compact=context=="simulation")
-    if grounded and not summary_in_comparison:
-        unknown=[r["label"] for r in report["rows"] if r.get("coverage")=="unknown" and r["amount_brl"] is None
-                 and not (report.get("italy_estimate_blocker") and r.get("category")=="italy")]
-        if unknown:
-            st.warning(f"{len(unknown)} parcelas sem valor considerado: "+", ".join(unknown)+
-                       ". Não estão incluídas no subtotal; consulte a memória de cálculo antes de avaliar o orçamento.")
+    # Keep material coverage notices between the headline and cash, without
+    # duplicating the existing warnings or changing other consumers.
+    with (coverage_slot if coverage_slot is not None else nullcontext()):
+        if grounded:
+            from italy_financial_status_ui import render_italy_projection_status
+            render_italy_projection_status(report,key="fin07c_"+context,show_amount=not dashboard,
+                                          show_action=not dashboard,compact=context=="simulation")
+        if grounded and not summary_in_comparison:
+            unknown=[r["label"] for r in report["rows"] if r.get("coverage")=="unknown" and r["amount_brl"] is None
+                     and not (report.get("italy_estimate_blocker") and r.get("category")=="italy")]
+            if unknown:
+                st.warning(f"{len(unknown)} parcelas sem valor considerado: "+", ".join(unknown)+
+                           ". Não estão incluídas no subtotal; consulte a memória de cálculo antes de avaliar o orçamento.")
     # Populate only after validating the optional inputs in the details section.
     # On every rerun this slot starts empty, preventing stale or invalid ranges.
     range_summary_slot = None if summary_in_comparison else st.container(key="fin04b_range_summary")

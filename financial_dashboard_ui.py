@@ -295,8 +295,13 @@ def render_planning_reserve(report,plan, *, summary_slot=None, cash_slot=None):
             st.metric("Quanto reservar (indicativo, sem caução)",money_brl(envelope["recommended_brl"]))
             st.caption("Envelope parcial; não é garantia de suficiência.")
         with cash_slot:
-            st.markdown("**Caução reembolsável para planejamento:** "+("A pesquisar" if envelope["deposit_brl"] is None else money_brl(envelope["deposit_brl"])))
-            st.markdown("**Caixa com caução conhecida:** "+("A pesquisar" if envelope["cash_with_known_deposit_brl"] is None else money_brl(envelope["cash_with_known_deposit_brl"])))
+            # A nonbreaking currency space preserves the monetary token on
+            # narrow screens; the label can still wrap independently.
+            for label,key in (("Caução reembolsável para planejamento","deposit_brl"),
+                              ("Caixa com caução conhecida","cash_with_known_deposit_brl")):
+                value=envelope[key]
+                amount="A pesquisar" if value is None else money_brl(value).replace("R$ ", "R$\u00a0")
+                st.markdown("**"+label+":** "+amount)
     with st.expander("Entender a recomendação" if promoted else "Quanto reservar para a viagem?",expanded=False):
         if not promoted:
             st.markdown("**Caixa recomendado indicativo (sem caução): "+money_brl(envelope["recommended_brl"])+"**")

@@ -138,7 +138,7 @@ render_budget_summary(load_data(), st.session_state["test_plan"], False)
             self.assertEqual(next(m.value for m in app.metric
                                   if m.label=="Subtotal das despesas consideradas"),
                              money_brl(expected["partial_total_brl"]))
-            markup = "\n".join(m.value for m in app.markdown)
+            markup = "\n".join(m.value for m in app.markdown).replace("\u00a0"," ")
             self.assertIn("Para onde vai o dinheiro?", markup)
             self.assertIn("O que merece nossa atenção?", markup)
             self.assertIn("Subtotal sem reserva geral", markup)
@@ -222,7 +222,7 @@ render_financial_dashboard(report, plan, dashboard_projection(report))
 """
         app = AppTest.from_string(source, default_timeout=120).run()
         self.assertFalse(app.exception, [e.message for e in app.exception])
-        markup = "\n".join(m.value for m in app.markdown)
+        markup = "\n".join(m.value for m in app.markdown).replace("\u00a0"," ")
         self.assertIn("aria-label=\"Distribuição financeira\"", markup)
         self.assertIn("width:", markup)
         self.assertIn(money_brl(-100), markup)

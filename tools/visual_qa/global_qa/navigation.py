@@ -971,6 +971,20 @@ def open_scenario(page, scenario, *, on_disclosure=None):
         cash=summary.locator(".st-key-ux153_cash")
         expect(cash.get_by_text("Caução reembolsável para planejamento:",exact=True)).to_be_visible()
         expect(cash.get_by_text("Caixa com caução conhecida:",exact=True)).to_be_visible()
+        # Material warnings must precede cash, not be buried below it.
+        coverage=summary.locator(".st-key-ux153_coverage")
+        expect(coverage).to_have_count(1)
+        # Compare geometry only when a warning actually exists.
+        if coverage.get_by_test_id("stAlert").count():
+            assert coverage.bounding_box()["y"] < cash.bounding_box()["y"],"Coverage warning below cash"
+        # Native columns must stack at phone widths and remain side by side
+        # on wide screens. Preserve reading order in both.
+        first_box=recommendation.bounding_box()
+        second_box=subtotal.bounding_box()
+        if page.viewport_size["width"]<=640:
+            assert second_box["y"]>first_box["y"],"Headline should stack on mobile"
+        elif page.viewport_size["width"]>=1280:
+            assert second_box["x"]>first_box["x"],"Headline should use desktop width"
         expect(main.locator(".st-key-fin06b2_kpis")).to_have_count(0)
         expect(main.locator(".st-key-fin09d_reserve_dashboard").get_by_text(
             "Entender a recomendação",exact=True)).to_be_visible()
