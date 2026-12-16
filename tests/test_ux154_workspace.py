@@ -61,3 +61,41 @@ render_review(plan,catalog,view,workspace_header=True)
             self.assertEqual({b.key for b in app.button if b.key and b.key.startswith("flow_workspace_organize_")},expected)
             self.assertEqual(app.session_state["advisor_plan"],plan)
             self.assertEqual(app.session_state["ux48_weekend_groups"],groups)
+
+
+    def test_eighteen_destinations_saved_with_mock_store(self):
+        from streamlit.testing.v1 import AppTest
+        from unittest.mock import patch, MagicMock
+        from tools.visual_qa.ux154_workspace_fixture import build_workspace_fixture
+        plan,wishes,groups=build_workspace_fixture()
+        app=AppTest.from_string("""
+import streamlit as st
+from attractions_model import load_attractions
+from planning_session import active_plan
+from ux_planning_journey_ui import render_planning_journey
+from continuity_ui import render_global_private_save
+plan=active_plan()
+catalog=load_attractions()
+with st.sidebar:
+    render_global_private_save(plan,catalog)
+render_planning_journey(plan,catalog,global_continuity=True)
+""",default_timeout=120)
+        app.session_state["advisor_plan"]=deepcopy(plan)
+        app.session_state["ux502_interests"]=deepcopy(wishes)
+        app.session_state["ux48_weekend_groups"]=deepcopy(groups)
+        app.session_state["ux_area"]="Meu roteiro"
+        app.session_state["ux_section"]="Meu planejamento"
+        store=MagicMock()
+        store.save.return_value=17
+        with patch("continuity_ui._private_store",return_value=store):
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(sum(bool(b.key and b.key.startswith("flow_workspace_organize_")) for b in app.button),18)
+            self.assertFalse(any(b.key and b.key.startswith("flow_workspace_more_") for b in app.button))
+            self.assertEqual(sum(b.key=="ux75_private_save_now" for b in app.button),1)
+            app.button(key="ux75_private_save_now").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.session_state["ux36_cloud_status"],"Salvo em espaço privado")
+            self.assertFalse(any("Seu rascunho está salvo em espaço privado." in m.value for m in app.markdown))
+            self.assertEqual(app.session_state["advisor_plan"],plan)
+            self.assertEqual(app.session_state["ux48_weekend_groups"],groups)

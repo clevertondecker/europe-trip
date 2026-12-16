@@ -310,9 +310,12 @@ def ux147_baseline(page, scenario, output, row):
             search.fill(names[-1])
             search.press("Enter")
             settled(page)
-            expect(long_stage.locator(lines)).to_have_count(1)
-            expect(long_stage.locator(".ux147-agenda-name")).to_have_text(names[-1])
-            details=long_stage.get_by_role("button",name="Detalhes",exact=True)
+            # A global filter may hide an empty agenda, changing its visible
+            # positional index. Assert against the global result, not nth(1).
+            filtered=main if expanded_workspace else long_stage
+            expect(filtered.locator(lines)).to_have_count(1)
+            expect(filtered.locator(".ux147-agenda-name")).to_have_text(names[-1])
+            details=filtered.get_by_role("button",name="Detalhes",exact=True).filter(visible=True)
             details.press("Enter")
             edit=page.get_by_role("button",name="Editar passeio",exact=True).filter(visible=True)
             expect(edit).to_be_visible()
@@ -326,7 +329,7 @@ def ux147_baseline(page, scenario, output, row):
             cancel.click()
             settled(page)
             expect(cancel).to_have_count(0)
-            expect(long_stage.locator(".ux147-agenda-name")).to_have_text(names[-1])
+            expect(filtered.locator(".ux147-agenda-name")).to_have_text(names[-1])
             search.fill("")
             search.press("Enter")
             settled(page)

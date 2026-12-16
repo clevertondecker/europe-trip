@@ -160,7 +160,8 @@ render_planning_journey(active_plan(),load_attractions())
             self.assertEqual(app.session_state["flow_journey_view"],"review")
             self.assertEqual(app.session_state["ux_area"],"Meu roteiro")
             self.assertEqual(app.session_state["ux_section"],"Meu planejamento")
-            self.assertTrue(any("Revisar e salvar meu rascunho" in x.value for x in app.markdown))
+            self.assertEqual({b.key for b in app.button if b.key and b.key.startswith("flow_workspace_organize_")},
+                             {"flow_workspace_organize_strasbourg","flow_workspace_organize_colmar"})
             self.assertTrue(any("Nuvem privada" in x.value for x in app.warning))
         # Run the existing persistence adapter using only a mock store.
         from unittest.mock import MagicMock

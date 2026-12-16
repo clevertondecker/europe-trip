@@ -2554,3 +2554,16 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   .st-key-ux154_workspace_filters{padding:8px;}
   .st-key-ux154_workspace_filters button{min-height:44px;}
 }
+
+
+/* UX154 B3 — group only actual outstanding destinations and retain the
+   distinction between compatible wishes and research-only destinations. */
+.st-key-ux154_workspace_pending{
+  border:1px solid var(--ux149-border);border-radius:9px;background:var(--ux149-surface);padding:10px 12px;
+}
+.st-key-ux154_workspace_pending h4{margin:0;padding:0;}
+.st-key-ux154_workspace_filters button:disabled{opacity:1!important;color:#52636c!important;border-color:#c9d2d8!important;background:#eef2f4!important;}
+.st-key-ux154_workspace_filters button:disabled :is(p,span){color:inherit!important;opacity:1!important;}
+@media(prefers-color-scheme:dark){
+  .st-key-ux154_workspace_filters button:disabled{color:#c9d9e2!important;background:#263640!important;border-color:#43535f!important;}
+}

@@ -481,17 +481,23 @@ def render_review(plan,catalog,view,*,global_continuity=False,workspace_header=F
     if not view["rows"]:
         st.info("Nenhum destino incluído. Você pode manter sua lista de desejos sem inventar passeios.")
     _workspace_cards(plan,catalog,view,full_workspace=workspace_header)
-    if view["pending"]:
-        st.info(f'{len(view["pending"])} destino(s) ainda sem período ou data. Isso não impede salvar o rascunho.')
-    if view["eligible_count"]:
-        st.caption(f'{view["eligible_count"]} desejo(s) compatíveis ainda não incluídos.')
-        for stage in STAGES:
-            if view["batches"][stage]["eligible"]:
-                st.write(LABELS_STAGE[stage]+": "+", ".join(r["name"] for r in view["batches"][stage]["eligible"]))
-        st.button("Voltar a incluir destinos",key="flow_journey_review_build",on_click=_show,args=("build",))
-    _render_unavailable(view)
-    if view["unsupported"]:
-        st.button("Consultar minha lista",key="flow_workspace_research_only",on_click=_choose)
+    from contextlib import nullcontext
+    has_pending=bool(view["pending"] or view["eligible_count"] or view["unsupported"])
+    panel=st.container(key="ux154_workspace_pending",gap="small") if workspace_header and has_pending else nullcontext()
+    with panel:
+        if workspace_header and has_pending:
+            st.markdown("#### Pendências do roteiro")
+        if view["pending"]:
+            st.info(f'{len(view["pending"])} destino(s) ainda sem período ou data. Isso não impede salvar o rascunho.')
+        if view["eligible_count"]:
+            st.caption(f'{view["eligible_count"]} desejo(s) compatíveis ainda não incluídos.')
+            for stage in STAGES:
+                if view["batches"][stage]["eligible"]:
+                    st.write(LABELS_STAGE[stage]+": "+", ".join(r["name"] for r in view["batches"][stage]["eligible"]))
+            st.button("Voltar a incluir destinos",key="flow_journey_review_build",on_click=_show,args=("build",))
+        _render_unavailable(view)
+        if view["unsupported"] and not workspace_header:
+            st.button("Consultar minha lista",key="flow_workspace_research_only",on_click=_choose)
     st.caption("Retornos, reservas, moradia e custos de 2027 ainda precisam de confirmação. "
                "Salvar registra decisões, não confirma reservas.")
     # Finishing a useful draft does not require selecting days or opening
@@ -645,6 +651,8 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
     if workspace:
         with st.container(key="ux154_workspace_actions",gap="small"):
             with st.container(horizontal=True,gap="small"):
+                st.button("Consultar minha lista",key="flow_workspace_research_only" if view["unsupported"] else "ux154_workspace_wishlist",
+                          on_click=_choose)
                 if action!="exploratory":
                     st.button("Adicionar pelo catálogo de passeios",key="ux131_open_catalog",on_click=_open_catalog)
                 if view["rows"] and state[VIEW] in (None,"review"):
