@@ -2755,8 +2755,12 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux97-table tbody :is(td,th){background:var(--ux156-surface);color:#e6edf3}
   [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) .ux96-city-icon{color:#e6edf3}
 }
+.st-key-ux156_documentary_cards [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;align-items:stretch}
+.st-key-ux156_documentary_cards [data-testid="stColumn"]{
+  min-width:min(100%,175px)!important;flex:1 1 175px!important;width:auto!important;
+}
+.st-key-ux156_priority_summary [data-testid="stVerticalBlock"]{gap:.35rem}
 @media(max-width:760px){
-  .st-key-ux156_documentary_cards [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important}
   .st-key-ux156_documentary_cards [data-testid="stColumn"]{min-width:min(100%,220px)!important;flex:1 1 220px!important}
   .st-key-ux156_documentary_cards [data-testid="stImage"] img,.st-key-ux156_documentary_cards .ux100-photo-fallback{height:135px}
 }
