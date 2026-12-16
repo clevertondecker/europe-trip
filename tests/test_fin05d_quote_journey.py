@@ -271,6 +271,38 @@ _render_housing(load_data(),plan,False,None)
             self.assertEqual(list(prices["Referência"]),list(sources["Referência"]))
             self.assertEqual(app.selectbox(key="fin05d_selected").value,"test:c")
 
+    def test_housing_summary_consumes_canonical_net_and_sources_do_not_restore(self):
+        from data_model import load_data,money_brl
+        from route_budget_model import grounded_itinerary_projection
+        from financial_quote_handoff import housing_snapshot
+        plan=new_plan(base="colmar")
+        expected=housing_snapshot(grounded_itinerary_projection(load_data(),False,plan))
+        self.assertIsNotNone(expected)
+        source="""
+import streamlit as st
+from data_model import load_data
+from financial_quotes_ui import _render_housing
+_render_housing(load_data(),st.session_state["test_plan"],False,None)
+"""
+        with patch("housing_assisted_ui.market_inputs") as restore, \
+                patch("financial_quotes_ui.load_housing_references",
+                      return_value=({"cities":[{"id":"colmar","name":"Colmar"},{"id":"selestat","name":"Sélestat"}]},[])):
+            app=AppTest.from_string(source,default_timeout=120)
+            app.session_state["test_plan"]=deepcopy(plan)
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(next(m.value for m in app.metric if m.label=="Moradia considerada no roteiro atual (líquida conhecida)"),
+                             money_brl(expected["net_brl"]))
+            self.assertTrue(app.checkbox(key="fin05d_market").value)
+            self.assertTrue(app.checkbox(key="fin05d_simple").value)
+            app.checkbox(key="fin05d_market").uncheck().run()
+            app.checkbox(key="fin05d_market").check().run()
+            app.selectbox(key="fin05d_city").set_value("selestat").run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any("Consultar não altera o roteiro" in c.value for c in app.caption))
+            self.assertEqual(app.session_state["test_plan"],plan)
+            restore.assert_not_called()
+
     def test_unresearched_city_remains_explicit_and_no_handoff(self):
         source = """
 import streamlit as st
@@ -315,7 +347,7 @@ _render_housing(load_data(), plan, False, None)
             app = AppTest.from_string(source,default_timeout=120).run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
             self.assertEqual(app.radio(key="fin05d_context").value,"Alternativa simulada")
-            self.assertTrue(any(m.label=="Moradia considerada na alternativa" for m in app.metric))
+            self.assertTrue(any(m.label=="Aluguel considerado na alternativa" for m in app.metric))
             self.assertTrue(any("Provisão atual indisponível" in m.value for m in app.caption))
 
     def test_ux140_italy_quote_roundtrip_keeps_compatible_inputs_and_ledger(self):
