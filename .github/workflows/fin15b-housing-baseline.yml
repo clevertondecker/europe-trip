@@ -69,7 +69,7 @@ jobs:
             python -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["FIN08"]["identical"] and x["FIN13"]["identical"] and x["inventory_identical"],x' "$out/comparison.json"
           fi
       - name: B2 targeted regression tests
-        run: python -m unittest tests.test_fin15b_housing_method tests.test_fin11c_integrated_audit tests.test_fin08_base_tradeoff tests.test_fin09c_duration tests.test_fin09a_baseline tests.test_data27_housing_candidates tests.test_base04b_research_comparison tests.test_ita03_housing -v
+        run: python -m unittest tests.test_fin15b_housing_method tests.test_fin11c_integrated_audit tests.test_fin08_base_tradeoff tests.test_fin09c_duration tests.test_fin09a_baseline tests.test_data27_housing_candidates tests.test_base04b_research_comparison tests.test_ita03_housing tests.test_data47a_housing_market tests.test_fin06c3_trip_expenses tests.test_ux145_housing_consultation tests.test_base04c_finance_inventory -v
       - uses: actions/upload-artifact@v4
         if: always()
         with:
