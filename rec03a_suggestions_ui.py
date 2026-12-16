@@ -428,8 +428,6 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
             compact=candidate.get("logistics") is not None,
         ),unsafe_allow_html=True)
         candidate_only = meta.get("base04b_research_only", False)
-        if candidate_only:
-            st.caption("Candidata em pesquisa · avaliação logística, sem adoção no roteiro ou orçamento oficial.")
         if time_limit is not None:
             st.caption(_time_limit_label(time_limit))
         from ux98_base_insights_presentation import project_base_insights, logistics_card_facts
@@ -464,7 +462,19 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
                 coverage += f' · {facts["gap_count"]} pendentes'
             if qualification:
                 doc, usable = qualification["documented"], qualification["assessed"]
-                st.caption(f'Cobertura documental: {doc["numerator"]}/{doc["denominator"]} ({doc["value"]:.0%}) · Utilizável: {usable["numerator"]}/{usable["denominator"]} ({usable["value"]:.0%}). Retorno e 2027 não confirmados.')
+                same_coverage = (doc["numerator"], doc["denominator"], doc["value"]) == (
+                    usable["numerator"], usable["denominator"], usable["value"])
+                if not discovery_row or not same_coverage:
+                    label = (f'Cobertura documental: {doc["numerator"]}/{doc["denominator"]} '
+                             f'({doc["value"]:.0%})')
+                    if not same_coverage:
+                        label += (f' · Utilizável: {usable["numerator"]}/{usable["denominator"]} '
+                                  f'({usable["value"]:.0%})')
+                    else:
+                        label += " · Utilizável: mesma cobertura"
+                    st.caption(label + ". Retorno e 2027 não confirmados.")
+                else:
+                    st.caption("Cobertura documental: igual à exibida acima · Utilizável: mesma cobertura. Retorno e 2027 não confirmados.")
             else:
                 st.caption(coverage+". Retorno e 2027 não confirmados.")
             from ux99_base_cards_presentation import logistics_distribution
@@ -477,10 +487,14 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
                 durations=[candidate["evidence"][d]["display_min"] for d in qualification["rail_ids"]]
                 durations+=list(qualification["integral_other_minutes"].values())
                 n=facts["scope_count"]-facts["local_count"]
-                st.caption("Idas utilizáveis (trem e outros modos integrais) · "+
-                           " · ".join(f"até {label}: {count}" for label,count in
-                                      zip(PROXIMITY_LABELS,cumulative_counts(durations)))+
-                           f" · {n} não locais de {facts['scope_count']} ({facts['local_count']} locais). Retornos não avaliados aqui.")
+                counts = dict(zip(PROXIMITY_LABELS, cumulative_counts(durations)))
+                st.markdown("**"+str(counts["1h"])+"** até 1h · **"+
+                            str(counts["1h30"])+"** até 1h30")
+                st.caption("Idas utilizáveis · trem e outros modos integrais. Retornos não avaliados.")
+                with st.expander("Mais faixas de proximidade", expanded=False):
+                    st.caption("Idas utilizáveis (trem e outros modos integrais) · "+
+                               " · ".join(f"até {label}: {count}" for label,count in counts.items())+
+                               f" · {n} não locais de {facts['scope_count']} ({facts['local_count']} locais). Retornos não avaliados aqui.")
             else:
                 st.caption("Referências mínimas de ida por trem; locais e outros modos separados.")
             if facts["advantage"]:
