@@ -180,7 +180,12 @@ def _validate_direct_gtfs_capture(item, *, base04b_candidate_scope=False):
 def _validate_source_crosscheck(row, *, base04b_candidate_scope=False):
     """Validate explicit source observations; do not infer concordance from URLs."""
     review = row.get("source_crosscheck")
-    if "base04e_chatenois_review_id" in row:
+    if "base04e_village_review_id" in row:
+        if not base04b_candidate_scope:
+            raise ValueError("Village review requires isolated candidate scope")
+        from rec06_base04e_villages import validate_review
+        validate_review(row)
+    elif "base04e_chatenois_review_id" in row:
         if not base04b_candidate_scope:
             raise ValueError("Chatenois review requires isolated candidate scope")
         from rec06_base04e_chatenois import validate_review
