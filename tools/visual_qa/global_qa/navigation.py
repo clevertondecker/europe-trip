@@ -1106,16 +1106,29 @@ def open_scenario(page, scenario, *, on_disclosure=None):
             expect(region).to_have_attribute("tabindex","0")
             expect(main.locator(".ux138a-essential-limits")).to_be_visible()
             expect(main.locator(".ux152-city-details")).not_to_have_attribute("open","")
+            city_order=matrix.locator("thead th[data-city]").evaluate_all("els => els.map(e => e.dataset.city)")
             for row in matrix.locator("tr[data-criterion]").all():
                 expect(row.locator("td[data-city]")).to_have_count(scenario.base_count)
+                if row.locator("td[data-city]").evaluate_all("els => els.map(e => e.dataset.city)")!=city_order:
+                    raise AssertionError("UX152 criterion/city association changed")
             if page.viewport_size["width"]==390:
+                region.focus()
+                expect(region).to_be_focused()
                 scroll=region.evaluate("""el => {
+                    const header=el.querySelector('thead th:first-child');
+                    const row=el.querySelector('tr[data-criterion] th');
+                    const last=el.querySelector('thead th:last-child');
+                    const start=[header.getBoundingClientRect().left,row.getBoundingClientRect().left];
                     el.scrollLeft=el.scrollWidth;
-                    const result={left:el.scrollLeft,width:el.clientWidth,total:el.scrollWidth};
+                    const end=[header.getBoundingClientRect().left,row.getBoundingClientRect().left];
+                    const box=el.getBoundingClientRect(), target=last.getBoundingClientRect();
+                    const result={left:el.scrollLeft,width:el.clientWidth,total:el.scrollWidth,
+                        pinned:start.every((x,i)=>Math.abs(x-end[i])<=2),
+                        lastVisible:target.right<=box.right+2 && target.left>=header.getBoundingClientRect().right-2};
                     el.scrollLeft=0;return result;
                 }""")
-                if not (scroll["total"]>scroll["width"] and scroll["left"]>0):
-                    raise AssertionError(f"UX152 matrix scroll inaccessible: {scroll}")
+                if not (scroll["total"]>scroll["width"] and scroll["left"]>0 and scroll["pinned"] and scroll["lastVisible"]):
+                    raise AssertionError(f"UX152 matrix scroll/criterion context inaccessible: {scroll}")
     if scenario.id in {"comparison-dense-two","comparison-dense-three"}:
         detail_panel=main.locator(".ux152-city-details")
         expect(detail_panel).to_have_count(1)
