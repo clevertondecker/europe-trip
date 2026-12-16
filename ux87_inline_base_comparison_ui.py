@@ -143,6 +143,9 @@ def priority_evidence_groups(projection: dict) -> tuple[int, list[dict]]:
 def _render_choice_context(projection: dict) -> None:
     """Compact priority coverage; detailed times stay in the existing matrix."""
     total, groups = priority_evidence_groups(projection)
+    if not total:
+        st.caption("Nenhum destino foi marcado como imperdível neste escopo.")
+        return
     if total:
         with st.container(border=True):
             st.markdown("**Destinos imperdíveis · referências de ida**")
