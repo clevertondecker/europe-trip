@@ -140,6 +140,57 @@ def priority_evidence_groups(projection: dict) -> tuple[int, list[dict]]:
     return len(must), list(groups.values()) if must else []
 
 
+def documentary_card_facts(projection: dict, base: str) -> dict:
+    """Rail references only, from the existing confirmed destination scope."""
+    destinations = projection["destinations"]
+    cells = projection["cells"]
+    eligible = {
+        d["id"]: cells[(base, d["id"])]["display_min"]
+        for d in destinations
+        if comparison_time_eligible(cells[(base, d["id"])])
+    }
+    return {
+        "within_60": sum(minutes <= 60 for minutes in eligible.values()),
+        "within_90": sum(minutes <= 90 for minutes in eligible.values()),
+        "eligible": len(eligible),
+        "total": len(destinations),
+        "paris": eligible.get("paris"),
+    }
+
+
+def _render_documentary_city_cards(projection: dict, research: dict, candidates) -> None:
+    """Read-only overview for mixed selections; never mount financial scenarios."""
+    from ux100_base_card_photos import render_base_card_photo
+    from ux_shared_ui_presentation import country_flag
+
+    cities = {row["id"]: row for row in research["cities"]}
+    bases = projection["base_ids"]
+    st.markdown("#### Cidades em comparação")
+    st.caption("Proximidade ferroviária de ida · contagens descritivas, cobertura desigual "
+               "não implica vantagem. Custos e rotina: consulte as abas específicas.")
+    batch_size = 2 if len(bases) == 4 else 3
+    with st.container(key="ux156_documentary_cards"):
+        for start in range(0, len(bases), batch_size):
+            batch = bases[start:start + batch_size]
+            for column, base in zip(st.columns(len(batch), gap="small"), batch):
+                with column:
+                    with st.container(border=True, key="ux156_city_" + base):
+                        name = projection["names"][base]
+                        render_base_card_photo(base, name)
+                        flag = country_flag(cities.get(base, {}).get("country"))
+                        st.markdown("**" + (flag + " " if flag else "") + name + "**")
+                        if base in candidates:
+                            st.caption("Em pesquisa · sem adoção oficial")
+                        facts = documentary_card_facts(projection, base)
+                        st.markdown(f'**{facts["within_60"]}** até 1h · '
+                                    f'**{facts["within_90"]}** até 1h30')
+                        st.caption(f'{facts["eligible"]}/{facts["total"]} destinos '
+                                   "com referência ferroviária comparável de ida")
+                        if any(d["id"] == "paris" for d in projection["destinations"]):
+                            st.caption("Paris · " + (format_minutes(facts["paris"]) + " de ida"
+                                       if facts["paris"] is not None else "referência pendente"))
+
+
 def _render_choice_context(projection: dict) -> None:
     """Compact priority coverage; detailed times stay in the existing matrix."""
     total, groups = priority_evidence_groups(projection)
@@ -375,8 +426,14 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
             st.info("Acesso cotidiano, internet, condições de moradia e rotina de trabalho ainda precisam ser confirmados.")
             render_candidate_housing_references(research, selected, projection["names"])
         else:
+            if area == "Resumo":
+                _render_documentary_city_cards(projection, research, CANDIDATES)
             _render_choice_context(projection)
-            st.markdown(selected_matrix_html(projection), unsafe_allow_html=True)
+            if area == "Resumo":
+                with st.expander("Tempos de ida por destino · comparação detalhada", expanded=False):
+                    st.markdown(selected_matrix_html(projection), unsafe_allow_html=True)
+            else:
+                st.markdown(selected_matrix_html(projection), unsafe_allow_html=True)
             if area == "Logística":
                 baseline = {**research, "cities": [
                     row for row in research["cities"] if row["id"] not in CANDIDATES]}
