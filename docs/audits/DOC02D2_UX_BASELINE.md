@@ -74,3 +74,46 @@ A baseline funcional permanece 4253005404c5038bc6e210902a23af3714389876. Os prom
 | tests/test_ux155_outing_presentation.py | 0bffaeb23aaff852a3dc95836bb55be15dcd5fa4 | 7–58: unidade/incidência/data/fonte, contexto de transporte sem adoção, detalhe preservado |
 
 Nenhuma suíte executada neste incremento, nenhum screenshot inspecionado. Próximo: completar U1 navegação/handoffs e testes, U2 CSS/componentes/consumidores, U3 panorama/ficha/organizador e jornada, U4 rubricas e comparação financeira, U5 contrato do report/fixtures/artefatos. Congelar PRE apenas após rastrear os 20 critérios; sem candidato nesta rodada.
+
+## Incremento 3 — fechamento dirigido do gabarito
+
+| Fonte | Blob SHA | Trecho de controle |
+|---|---|---|
+| app.py | c3ffeae46310841767614a0061ac6aaa8ca16e48 | 70–132 restore/intenções pré-widget, 171 CSS, 330–333 conta/salvar, 417–428 navegação, 517/753/767 planejamento, 687/691/1184 atalhos, 1413–1419 orçamento, 1507–1538 tabs, 2086–2141 projeção |
+| assets/styles.css | aa63d289c0deaf46888e89923b7990ad355be385 | 5–10 tokens, 1997–2267 Planejar, 2268–2516 financeiro/escopos, 2517–2696 workspace e UX155 |
+| ux113_comparison_panorama_ui.py | 4fbee79efaec32c28b3f5dbbc928f146c46ed7e9 | 24–103 status/escopo, 177–230 fallback e resumo |
+| ux136d_summary_presentation.py | 81bb2b675d9085b15c325d67200a6ef02e279c41 | 129–156 matriz scroll local, sticky e foco; 164–206 fatos/escopo |
+| ux124_city_profile_ui.py | 13546320245d90b55ca0d70c560b4caf2d2736b1 | 512–526 ficha única, personalização de prioridades, assunto e prefixo |
+| ux502_destination_interests_ui.py | 82ba9527f33269ab9614ea37132cdd6f2e325302 | 79–95 contexto wishlist read-only; 159–234 ações |
+| ux_planning_journey_model.py | 55a573144310dee6c3c965d3999c425f30d081c1 | 10–82 projeção/next/editor_next, 84–157 contexto/agenda |
+| ux121_overview_ui.py | 2c3c76741d3415f51d208c4b2b313c62d5ae4d42 | 161–234 visão geral e CTA |
+| budget_sections_ui.py | 5718ab0f85c53b7c9da4fb11389365c97315d8af | 13–56 dashboard fundamentado, agrupamentos costs/evidence/history; 94–106 detalhe |
+| financial_comparison_ui.py | 60a3762cb8a3a4c0862fe2859a0cf4d9df2a219c | 48–180 delta, escopo, duas projeções; 223–277 sumários por etapa |
+| financial_review_handoff.py | 6351fdc6d1fbb34ad374be503dff740abdd32d88 | 14–37 etapas e shadow, 41–171 revisão e simulação |
+| stage_expense_distribution_ui.py | c8771bd3132a011409024b0d2a1964a02a4186a7 | 301–348 distribuição reconciliada e fallback |
+| italy_expense_distribution_ui.py | 50465d2989fdfa84f06ebdeb8ff9339f11b3b928 | 302–348 distribuição/margem italiana |
+| tools/visual_qa/global_qa/report.py | 0be7af63d98153ee30328957eba2f4af5c5244bb | 10–128 valida tiles contíguos, SHA, cenário, fixture, viewport/tema, geometria, evidências e PNG íntegro |
+| tools/visual_qa/global_qa/scenarios.py | d6aacb9b9bec4eb4784780165cb5ad3e8317656a | 82–135 cinco perfis e seleção; inventário cobre 11 tarefas, não produto cartesiano |
+| tools/visual_qa/global_qa/isolation.py | 25c12aeb4047488808babb93ef5926600840642b | 7–22 Linux loopback only, rejeita secrets, ambiente allowlist/HOME sintético |
+| .github/workflows/ux155-comparable-renderer.yml | ca1b3cb6c4862c1f9e74d75e8274dd1b7081e80a | 37–154 renderer real isolado com ledgers sintéticos; comparação de totais, overflow/contraste/screenshots; não fluxo completo de viagem |
+
+### Regras verificadas e limites
+
+- U1: bootstrap_ux converte compatibilidade legada; app aplica recuperação e intents antes de widgets, com restore, identidade e regras ARCH. UX504 request one-shot validado; request_planning leva identity/plan_id, apply descarta incompatível, não confirma plano. render_guided_home importado mas sem chamada no app; atalhos contextuais efetivamente usados. Não reativar home histórica. select_public_task troca foco/rota, preserva seleção manual, área Explorar e wishlist compartilham ferramenta interna; shadow não ressuscita chave invalidada e deselect em navegação é no-op. Nenhuma prova de deep links URL.
+- U2: config nativa distinta de cascata CSS. app carrega styles.css; :root único e tokens legados/atuais; repetir seletor pode ser necessário em breakpoint/especificidade. Helpers compartilhados produzem HTML escapado read-only, variantes, KPIs individuais para colunas nativas, status textual e foco separados. Ações reais são widgets nativos. UX149/151/154/155 usam marcadores/keys escopados; 44px é regra de controles específicos, não WCAG integral. Mídia/URL/licenças em ARCH A4; não confundir fallback visual isolado com disponibilidade.
+- U3: UX151 contexto de comparação da wishlist por reconcile_scope puro, não reconciliação mutante em leitura; comparar bases com áreas e seleção canônicas, não promoção automática. Ficha UX124 única por base/prefixo e assunto, personaliza rotas sem alterar pesquisa. UX152 disclosure e matriz preservam relação critério/cidade, scroll local e aviso, não criar score. Agenda completa WORKSPACE_LIMIT=24 **por etapa**, resumida passo 8; filtro cobre universo antes da paginação; manter foco e ações, pendências separadas, organizar não confirma reservas. Projeção read-only e next/editor_next distintos; CTA depende do estado. Guardar detalhes de autoridade no PLANNING.
+- U4: navegação real de Simulações tem tabs Itália, Temporada europeia, Geral (restore_review_stage, chave nativa com callback); monta todas no rerun, placeholders ordenam apresentação independentemente da avaliação. Consultas/distribuição/editor/evidências dependem do contexto; não prometer tabs Resumo/Distribuição/Margem/Editor/Evidências universalmente. Dashboard usa três agrupamentos de detalhe (custos, evidências, histórico); Cotações possui suas quatro abas próprias. Renderização de comparação atual/alternativa usa modelo canônico, aviso de escopo/cobertura, delta None=Não comparável, zero legítimo e diferença aritmética não economia. Não misturar reserva/caução com despesas, não recalcular ledger na UI. Referências contextuais não somadas, ações diretas preservadas.
+- U5: matriz global tem desktop 1440×900, notebook 1280×800, mobile 390×844, ultrawide 3440×1440 e dark 1440×900; subconjuntos prioritários para mobile/ultrawide, não todas combinações. Captura browser por fixture, namespace isolado, HOME sintético, sem secrets, manifests com SHA/tema/cenário e tiles contíguos, PNG verificado. Report distingue diagnósticos e falhas; não inferir que toda issue de contraste é gate. UX155 renderer comparável é ensaio sintético explícito, não jornada completa. QA pareado exige mesma tarefa/fixture/viewport/tema/renderer, checkout limpo e critérios comparáveis; inspecionar imagens reais e ações quando houver mudança visual. Este PR não muda UI; não exige nova captura para afirmar equivalência de blobs, não certifica qualidade visual atual. CI padrão e review semântico obrigatórios.
+
+### Testes complementares — asserções lidas
+| Teste | SHA | Evidência |
+|---|---|---|
+| tests/test_ux64_public_navigation.py | 3f56c0e47b928ecc69aac61d4d52baefe7880edf | 11–72: 3 áreas, rotas legadas, wishlist, seleção manual e AppTest |
+| tests/test_ux_widget_state.py | b8a40770b44d621ef4abd6cab93a6b6483b49f7a | 9–60: reset, callbacks inválidos, deselect e shadow |
+| tests/test_ux81_shared_presentation.py | a7d402409dfe0be5a7b49d4bc5e558ac27309f41 | 14–58: escape, status/foco, cards, sem botão HTML falso |
+| tests/test_css10_stylesheet.py | 2c67aa8d37a3bd682f31ec3fe68fa15d9361c740 | 23–72: root, tokens, foco, mobile e AppTest, não pixels |
+| tests/test_ux_planning_journey.py | 30e43b902aa1b152a36885986d1b131739ec7965 | 17–104: next, identidade/handoff, contadores globais/etapa e não mutação |
+| tests/test_ux155_comparison_presentation.py | 45b38a879fb92875daa5589577c93b8944262dd2 | 9–61: delta zero/None, reserva, caução, CTA, sem mutação |
+| tests/test_qa02a_global.py | b543d9f537fb4957357f6130fb70190e20e82237 | 10–64: inventário, perfis, hipóteses reais em fixture, modelo canônico |
+
+Gabarito congelado U1–U5 com 20 critérios do prompt, refinado pelas distinções acima; restrição: avaliação dirigida, não independente. Próxima medição PRE por tarefa: AGENTS, índice, históricos pertinentes, trechos canônicos de domínio preservados no POST, fontes code/test selecionadas por intervalos inclusivos 1-based, UTF-8 sem LF adicional para recortes, integral quando indicado. Cada acesso repetido conta por tarefa; não mede bytes efetivos de rede, tokens ou latência. Nenhuma captura nova ou suíte executada nesta auditoria.
