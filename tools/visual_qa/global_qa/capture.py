@@ -415,7 +415,7 @@ def capture(browser,url,output,scenario,profile):
             critical=[issue for issue in row["diagnostics"]["readability"]["issues"]
                       if issue.get("kind") in ("split-number","clipped-text")
                       and any(key in issue.get("component","") for key in
-                              ("fin06b2_total","fin06b2_kpis","fin06b2_row_","ux137f_quote_list","ux137f_quote_detail"))]
+                              ("fin06b2_total","fin06b2_kpis","fin06b2_row_","ux153_cash","ux153_recommendation","ux137f_quote_list","ux137f_quote_detail"))]
             if critical:
                 row["errors"].append("UX137F financial readability: "+str(critical))
         if scenario.id in {"simulations","simulations-alternative","simulations-custom","simulations-handoffs"}:
@@ -432,6 +432,21 @@ def capture(browser,url,output,scenario,profile):
             if clipped_styles:
                 row["errors"].append("UX137E style selector text clipped: "+str(clipped_styles))
         row["contrast"]=evaluate_contrast(page,global_scope=True)
+        if scenario.id=="finance":
+            prefixes=("Quanto reservar (indicativo, sem caução)","Subtotal das despesas consideradas",
+                      "Caução reembolsável para planejamento","Caixa com caução conhecida",
+                      "Entender a recomendação","Composição detalhada das despesas",
+                      "Consultar histórico e conciliação","Custos pendentes e condições",
+                      "RECURSOS DA VIAGEM","PRIORIDADES","Abrir simulações",
+                      "Envelope parcial","Estimativa parcial fundamentada",
+                      "Valores de referência por categoria, sem cotação definitiva.",
+                      "DISTRIBUIÇÃO","Despesas consideradas sem margens:",
+                      "Consultar fonte","https://www.baslermuenster.ch/")
+            issues=[item for item in row["contrast"]["issues"]
+                    if item["scope"]=="main" and item["text"].startswith(prefixes)]
+            row["ux153_financial_contrast"]={"issues":issues,"theme":theme}
+            if issues:
+                row["errors"].append("UX153 financial contrast: "+str(issues))
         # UX147: dark planning must remain readable even when no agenda
         # rows exist. Gate the reported operational text and selected nav,
         # not unrelated historical global contrast findings.
