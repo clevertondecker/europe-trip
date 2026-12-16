@@ -24,15 +24,17 @@ class BudgetUx84Tests(unittest.TestCase):
                 self.assertTrue(money_brl(projection["total"]).startswith("R$"))
         self.assertEqual(data,original)
 
-    def test_summary_and_simulation_use_same_pure_component_contract(self):
+    def test_summary_and_simulation_keep_consistent_historical_disclosure(self):
         budget=(ROOT/"budget_sections_ui.py").read_text()
         app=(ROOT/"app.py").read_text()
         for source in (budget,app):
             self.assertIn("page_header(",source)
-            self.assertIn("kpi_cards(",source)
             self.assertIn("section_heading(",source)
+            for label in ("Referência histórica de orçamento","Meta original da planilha",
+                          "Diferença para a meta histórica"):
+                self.assertIn(label,source)
         self.assertIn('key="ux84_finance_metrics"',budget)
-        self.assertIn('key="ux84_simulation_metrics"',app)
+        self.assertIn('financial_audit.expander("Referência histórica e conciliação")',app)
         self.assertIn('next_action(',budget)
 
     def test_simulation_keys_remain_and_official_confirmation_is_isolated(self):
@@ -64,7 +66,13 @@ render_budget_summary(load_data(),new_plan(),False)
 """
         app=AppTest.from_string(script,default_timeout=90).run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
-        self.assertTrue(any("ui-kpi-card" in x.value for x in app.markdown))
+        from official_budget_model import official_budget_for_plan
+        from trip_plan_model import new_plan
+        official=official_budget_for_plan(load_data(),False,new_plan())
+        historical=next(x.value for x in app.markdown if "Referência histórica de orçamento:" in x.value)
+        for key in ("total","cap","margin"):
+            self.assertIn(money_brl(official[key]),historical)
+        self.assertTrue(any(x.label=="Consultar histórico e conciliação" for x in app.expander))
         app.button(key="ux84_go_simulations").click().run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertEqual((app.session_state["ux_area"],app.session_state["ux_section"]),

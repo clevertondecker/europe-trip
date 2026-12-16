@@ -844,6 +844,13 @@ def open_scenario(page, scenario, *, on_disclosure=None):
             field.fill(label)
             field.press("Enter")
             settled(page)
+        elif kind=="expand_exact":
+            summary=page.get_by_test_id("stMain").locator("summary").filter(has=page.get_by_text(label,exact=True)).filter(visible=True)
+            expect(summary).to_have_count(1,timeout=30_000)
+            if summary.locator("..").get_attribute("open") is None:
+                summary.click()
+            expect(summary.locator("..")).to_have_attribute("open","")
+            settled(page)
         elif kind=="expand":
             expander=page.get_by_test_id("stExpander").filter(has_text=label).first
             summary=expander.locator("summary").first
@@ -1012,6 +1019,15 @@ def open_scenario(page, scenario, *, on_disclosure=None):
         # Capture the actual selected detail and the responsive inventory.
         # This is a different view from the previous unselected screenshots.
         settled(page)
+    if scenario.id=="quotes-access":
+        expect(main.get_by_role("button",name="Acessar minhas cotações",exact=True)).to_be_visible()
+        expect(main.get_by_text("Ainda não há cotações neste planejamento.",exact=False).filter(visible=True)).to_have_count(0)
+    if scenario.id=="quotes-sources":
+        expect(main.get_by_text("Minhas pesquisas de hospedagem",exact=True)).to_be_visible()
+        expect(main.get_by_text("Impacto líquido conhecido:",exact=False).filter(visible=True)).to_have_count(1)
+    if scenario.id=="simulations-history":
+        expect(main.get_by_text("Referência histórica de orçamento:",exact=True)).to_be_visible()
+        expect(main.get_by_text("Total pela referência histórica:",exact=True)).to_be_visible()
     if scenario.id=="quotes-linked":
         expect(main.get_by_text("Gerenciar cotação",exact=True)).to_be_visible(timeout=30_000)
         expect(main.get_by_text("Usar cotação no roteiro",exact=True)).to_be_visible()

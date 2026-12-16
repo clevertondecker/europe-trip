@@ -229,7 +229,7 @@ render_budget_summary(load_data(), new_plan(), False)
         self.assertFalse(unavailable.exception, [e.message for e in unavailable.exception])
         self.assertFalse(any(m.label == "Subtotal das despesas consideradas" for m in unavailable.metric))
         self.assertTrue(any("Estimativa do roteiro indisponível" in x.value for x in unavailable.warning))
-        self.assertTrue(any(x.label == "Consultar referência histórica oficial" for x in unavailable.expander))
+        self.assertTrue(any(x.label == "Consultar histórico e conciliação" for x in unavailable.expander))
         self.assertEqual(sum(b.key == "ux84_go_simulations" for b in unavailable.button), 1)
 
 
