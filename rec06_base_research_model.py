@@ -95,6 +95,12 @@ def _validate_direct_gtfs_capture(item, *, base04b_candidate_scope=False):
     trip/stop identifiers and archive provenance; calendar membership and
     stop times were extracted by the read-only DATA37 collector.
     """
+    if "base04e_week_capture_id" in item:
+        if not base04b_candidate_scope:
+            raise ValueError("BASE04E capture requires isolated candidate scope")
+        from rec06_base04e_weekly import validate_observation
+        validate_observation(item)
+        return
     if "base04b_capture_id" in item:
         if not base04b_candidate_scope:
             raise ValueError("BASE04B capture requires isolated candidate scope")
@@ -174,7 +180,12 @@ def _validate_direct_gtfs_capture(item, *, base04b_candidate_scope=False):
 def _validate_source_crosscheck(row, *, base04b_candidate_scope=False):
     """Validate explicit source observations; do not infer concordance from URLs."""
     review = row.get("source_crosscheck")
-    if base04b_candidate_scope or "base04b_direct_review_id" in row:
+    if "base04e_week_review_id" in row:
+        if not base04b_candidate_scope:
+            raise ValueError("BASE04E review requires isolated candidate scope")
+        from rec06_base04e_weekly import validate_review
+        validate_review(row)
+    elif base04b_candidate_scope or "base04b_direct_review_id" in row:
         if not base04b_candidate_scope:
             raise ValueError("BASE04B review requires isolated candidate scope")
         from rec06_base04b_direct import validate_review
@@ -654,7 +665,7 @@ def composed_rail_detail(row):
     evidence = _composed_rail_evidence()
     journey = validate_composed_rail(row,evidence)
     from rec06_data52_crossfeed import is_reviewed_crossfeed
-    if is_reviewed_crossfeed(row):
+    if is_reviewed_crossfeed(row) or "base04e_week_review_id" in row:
         return deepcopy(journey)
     captures = {c["id"]:c for c in evidence["captures"]}
     return {**deepcopy(journey), "legs": [

@@ -26,7 +26,12 @@ def evaluation_projection_options(options=None):
     result = dict(options or {})
     overlay = result.get("rec06_overlay")
     overlay = deepcopy(overlay) if overlay is not None else load_rec06()
-    additions = _qualified_candidate_overlay()["by_pair"]
+    from rec06_base04e_weekly import candidate_research
+    additions = dict(_qualified_candidate_overlay()["by_pair"])
+    weekly = candidate_research()["by_pair"]
+    if set(additions) & set(weekly):
+        raise ValueError("BASE04E cannot overwrite existing candidate evidence")
+    additions.update(weekly)
     for key, row in additions.items():
         if key in overlay["by_pair"] and overlay["by_pair"][key] != row:
             raise ValueError("Conflicting BASE04D reviewed evidence")

@@ -684,6 +684,9 @@ def _validate_capture(capture, day, checked_at):
 
 def validate_composed_rail(row, evidence):
     """Fail closed; check the actual referenced retained observations, not URLs alone."""
+    if "base04e_week_review_id" in row:
+        from rec06_base04e_weekly import validate_composition
+        return validate_composition(row)
     from rec06_data52_crossfeed import is_reviewed_crossfeed, validate_crossfeed
     if is_reviewed_crossfeed(row):
         return validate_crossfeed(row)
