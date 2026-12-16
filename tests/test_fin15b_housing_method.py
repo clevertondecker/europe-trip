@@ -83,6 +83,29 @@ class Fin15BHousingMethodTests(unittest.TestCase):
                     self.assertEqual(segments,old_segments)
         self.assertEqual(len([p for p in records if p["city"]=="naples"]),2)
 
+    def test_indicative_tariffs_do_not_break_unique_documented_planning_range(self):
+        h=load_italy_housing()
+        p=next(p for p in h["properties"] if p["id"]=="medea_naples")
+        other=next(p for p in h["properties"] if p["id"]=="vesuvio_weekend_napoli")
+        when=date(2027,9,21)
+        for props in ([p,other],[other,p]):
+            choice,segments,reason=_planning_lodging({"properties":props},"naples",when,1,"balanced")
+            self.assertEqual(choice[0]["id"],p["id"])
+            self.assertEqual(segments[0][1]["nightly_eur_max"],136)
+            self.assertIn("Única faixa de planejamento documentada",reason)
+        duplicate=self.alternative(p,"_synthetic",0)
+        for props in ([p,duplicate,other],[other,duplicate,p]):
+            choice,segments,_=_planning_lodging({"properties":props},"naples",when,1,"balanced")
+            self.assertIsNone(choice)
+            self.assertFalse(segments)
+        unrelated=deepcopy(other)
+        unrelated["offers"][0].pop("evidence_kind")
+        unrelated["offers"][0]["nightly_eur_min"]=150
+        unrelated["offers"][0]["nightly_eur_max"]=160
+        choice,segments,_=_planning_lodging({"properties":[p,unrelated]},"naples",when,1,"balanced")
+        self.assertIsNone(choice)
+        self.assertFalse(segments)
+
     def test_central_fees_and_deposit_follow_rent_contributors(self):
         samples=[{"id":"a","rent_eur":D(1000),"cleaning_eur":100,"deposit_eur":1000},
                  {"id":"b","rent_eur":D(2000),"cleaning_eur":20,"deposit_eur":200},
