@@ -473,10 +473,10 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
                         label += (f' · Utilizável: {usable["numerator"]}/{usable["denominator"]} '
                                   f'({usable["value"]:.0%})')
                     else:
-                        label += " · mesma cobertura utilizável"
+                        label += " · Utilizável: mesma cobertura"
                     st.caption(label + ". Retorno e 2027 não confirmados.")
                 else:
-                    st.caption("Cobertura documental e utilizável coincidem. Retorno e 2027 não confirmados.")
+                    st.caption("Cobertura documental: igual à exibida acima · Utilizável: mesma cobertura. Retorno e 2027 não confirmados.")
             else:
                 st.caption(coverage+". Retorno e 2027 não confirmados.")
             from ux99_base_cards_presentation import logistics_distribution
