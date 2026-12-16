@@ -41,6 +41,16 @@ def evaluate_contrast(page, *, global_scope=False, root_selector=None):
             while(walker.nextNode()){
                 const node=walker.currentNode, text=node.textContent.trim(), el=node.parentElement;
                 if(!text || seen.has(node) || el.closest('script,style,svg,[aria-hidden="true"]')) continue;
+                // Chromium can expose stale Range geometry inside closed
+                // nested details while layout is settling. Only the direct
+                // summary is rendered in a closed native disclosure.
+                let concealed=false;
+                for(let disclosure=el.closest('details');disclosure;disclosure=disclosure.parentElement?.closest('details')){
+                    if(disclosure.open) continue;
+                    const summary=[...disclosure.children].find(child=>child.tagName==='SUMMARY');
+                    if(!summary || !summary.contains(el)){concealed=true;break;}
+                }
+                if(concealed) continue;
                 const range=document.createRange();range.selectNodeContents(node);
                 if(!range.getClientRects().length) continue;
                 seen.add(node);

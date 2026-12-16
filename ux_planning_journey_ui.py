@@ -395,7 +395,17 @@ def _workspace_cards(plan,catalog,view,*,full_workspace=False):
                         with content:
                             with st.container(gap="xxsmall",key="flow_review_actions_"+key):
                                 with st.container(width="stretch",key="flow_review_name_"+key):
-                                    st.markdown('<div class="ux147-agenda-name"><strong>'+escape(row["name"])+'</strong></div>',unsafe_allow_html=True)
+                                    name_html='<div class="ux147-agenda-name"><strong>'+escape(row["name"])+'</strong></div>'
+                                    if full_workspace:
+                                        from ux_shared_ui_presentation import country_flag
+                                        flag=country_flag(timing.get("country"))
+                                        if flag:
+                                            # Keep the canonical name node unchanged for search,
+                                            # accessibility and the existing agenda parity contract.
+                                            name_html=('<div style="display:flex;align-items:center;gap:.4rem;min-width:0">'
+                                                       '<span aria-hidden="true" class="ux155-country-flag">'+flag+'</span>'
+                                                       +name_html+'</div>')
+                                    st.markdown(name_html,unsafe_allow_html=True)
                                 with st.container(horizontal=True,gap="xxsmall",vertical_alignment="center",key="ux148_agenda_controls_"+key):
                                     st.button(entry["action"],key="flow_workspace_organize_"+key,
                                               on_click=_workspace_organize,args=(key,stage),
