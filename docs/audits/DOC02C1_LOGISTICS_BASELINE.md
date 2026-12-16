@@ -109,3 +109,41 @@ Base funcional inalterada. Releitura de produtores, contratos e testes complemen
 Testes complementares localizados: test_data62_direct (strict_json_types/reject_mutations), test_data63_gtfs (global_capture_namespace/seasonal_multimodal_return), test_data63_nominal (date_and_scope_mutations), test_base04b_direct_registry (exact_registry_fails_closed/scoped_admission), test_rail_component_contract_review (independent_last_miles, missing_return_last_mile, partial_fare, local), test_attraction_last_mile_model (reverse_leg_must_be_independent_and_dated), test_data8_local_access_model (cannot_turn_editorial_into_verified_duration), test_log02b3_connectivity_ui (price_units_and_exchange_are_read_only/budget_panel_does_not_change_plan_or_reference), test_data26b1_fare_references (revision_requires_matching_currency_units_direction_and_date). Nomes e trechos dirigidos, sem nova execução. Todos os detalhes históricos, manifests, registros e hashes originais permanecem intactos.
 
 **Parecer do recorte:** suficiente para criar candidato reversível L1–L4, sem descarte ou promoção de autoridade. Gabarito de 16 itens congelado com as exceções acima. Auditoria global de todos os documentos DATA/LOG/REC não certificada; manter escopo dirigido e reconhecer necessidade de revisão dos consumidores e das fontes específicas em cada alteração futura. Os acessos exploratórios não integram métrica comparável. Política habitual permanece autoridade e deve ser lida diretamente em L1/L2; não duplicá-la como novo contrato. Sem atualização de AGENTS/índice até validar candidato e medir pós. CI final e aceite pendentes.
+
+## 6. Medição pós dirigida e revisão de paridade inicial
+
+Candidato b02301c2 (commit e79e51b); main atual 00938aee (UX154 #488), merge de sincronização e2a48431. Comparação integral de árvores: 1.887 blobs na main, 1.890 no merge, exatamente três adições DOC02C1, sem sobreposição com alterações UX154. Os 42 SHAs da baseline permanecem idênticos; consumidores logísticos medidos não mudaram. UX154 altera apresentação de destinos e QA, não os produtores do gabarito. PRs ativos #487 (78 caminhos), #367 (1), #365 (1), #287 (5): nenhum conflito com os cinco caminhos DOC02C1 previstos. Revalidar na revisão final.
+
+14 consultas documentais pós efetivamente executadas no candidato sincronizado; manter os 22 acessos de código/teste da baseline por SHA idêntico (não nova leitura contabilizada). AGENTS antigo mantido nos dois lados nesta medição de navegação controlada. Política lida integralmente L1/L2; para L3/L4 a pergunta é sobre interpretação de referências, não nova seleção/rejeição de evidência; em tarefa real de pesquisa, ler a política obrigatoriamente também nesses domínios. Acesso direto ao mapa por caminho conhecido; não medir descoberta independente. Nenhuma consulta malsucedida.
+
+| Tarefa | Arquivo | Linhas | SHA | Bytes |
+|---|---|---|---|---:|
+| L1 | `AGENTS.md` | 1–100 | `c268623688b4668d6d9409c604c42aefca157ba9` | 2594 |
+| L1 | `docs/LOGISTICS_CONTRACT.md` | 1–15 | `b02301c2df131b462e6cb90b1bb474c6b6a5489a` | 1929 |
+| L1 | `docs/LOGISTICS_CONTRACT.md` | 16–27 | `b02301c2df131b462e6cb90b1bb474c6b6a5489a` | 2646 |
+| L1 | `docs/POLITICA_CONECTIVIDADE_HABITUAL.md` | 1–100 | `9d4eaf741b03c2b8d03f4cdf79e365d90a5ec389` | 3288 |
+| L2 | `AGENTS.md` | 1–100 | `c268623688b4668d6d9409c604c42aefca157ba9` | 2594 |
+| L2 | `docs/LOGISTICS_CONTRACT.md` | 1–15 | `b02301c2df131b462e6cb90b1bb474c6b6a5489a` | 1929 |
+| L2 | `docs/LOGISTICS_CONTRACT.md` | 28–39 | `b02301c2df131b462e6cb90b1bb474c6b6a5489a` | 3934 |
+| L2 | `docs/POLITICA_CONECTIVIDADE_HABITUAL.md` | 1–100 | `9d4eaf741b03c2b8d03f4cdf79e365d90a5ec389` | 3288 |
+| L3 | `AGENTS.md` | 1–100 | `c268623688b4668d6d9409c604c42aefca157ba9` | 2594 |
+| L3 | `docs/LOGISTICS_CONTRACT.md` | 1–15 | `b02301c2df131b462e6cb90b1bb474c6b6a5489a` | 1929 |
+| L3 | `docs/LOGISTICS_CONTRACT.md` | 40–51 | `b02301c2df131b462e6cb90b1bb474c6b6a5489a` | 3516 |
+| L4 | `AGENTS.md` | 1–100 | `c268623688b4668d6d9409c604c42aefca157ba9` | 2594 |
+| L4 | `docs/LOGISTICS_CONTRACT.md` | 1–15 | `b02301c2df131b462e6cb90b1bb474c6b6a5489a` | 1929 |
+| L4 | `docs/LOGISTICS_CONTRACT.md` | 52–63 | `b02301c2df131b462e6cb90b1bb474c6b6a5489a` | 3339 |
+
+| Tarefa | Doc pré | Doc pós | Código/testes fixos | Total pré | Total pós |
+|---|---:|---:|---:|---:|---:|
+| L1 | 9255 | 10457 | 27144 | 36399 | 37601 |
+| L2 | 32592 | 11745 | 16707 | 49299 | 28452 |
+| L3 | 32168 | 8039 | 25637 | 57805 | 33676 |
+| L4 | 38119 | 7862 | 27719 | 65838 | 35581 |
+| Total | 112134 | 38103 | 97207 | 209341 | 135310 |
+
+Documentação −66,02%; total controlado −35,36%; acessos documentais 20→14, total 42→36. L1 aumenta 1202 bytes (+12,99%) por mapa/consulta de seção além da política; não esconder esse custo. Medição não independente, não prova economia de tokens. Não comparar com métricas DOC02B como mesma cesta. Ajuste de roteamento neste commit adiciona 382 bytes ao AGENTS, repetidos nas quatro tarefas; estimativa conservadora com roteamento: 39631 bytes documentais (−64.66%) e 136838 total (−34.63%). Confirmar conteúdo efetivamente retornado no HEAD final. Não contabilizar índice atualizado porque o caminho direto o dispensa nas tarefas medidas.
+
+### Paridade dirigida
+L1.1 identidade dirigida e não inferência de retorno: seção L1 Identidade; L1.2 UTC/offset/DST: Tempo; L1.3 contagem e detalhes sem proteção comercial: Transferência; L1.4 calendário, visita e dois acessos sem futuro confirmado: Janela. L2.1 política e restrições: Política vigente + documento integral; L2.2 provenance e replay: Proveniência; L2.3 feed, composição, exceções e modalidade: Corroboração e composição; L2.4 cobertura dirigida/independente: Cobertura + L3. L3.1 resolução/proveniência: Resolução compartilhada; L3.2 guardas: Admissão; L3.3 A/B/C/D/local: Diagnóstico, B multimodal distinto de ferroviário; L3.4 triagem/opt-in: Uso no planejamento. L4.1 aeroportos/direção: Aeroportos; L4.2 acesso: Última milha; L4.3 moeda/condições/direção: Tarifa; L4.4 incompletude/ledger: Escopo financeiro. Os 16 itens têm referência localizada no candidato e correspondência dirigida com seção 3/5; zero omissões materiais identificadas nesta inspeção, não teste independente de respostas nem certificação integral do histórico.
+
+46 links Markdown do contrato resolvidos na árvore; quatro âncoras internas e âncora F5 conferidas nos títulos. Mantidos todos os originais. Parecer inicial favorável ao roteamento como **candidato**; AGENTS preserva política obrigatória e demais instruções, índice marca revisão. Gate de aceite/CI ainda aberto. Review formal deve verificar símbolos e limites dos produtores, medições com roteamento final, links do delta integral e estado de main. Nenhuma exclusão ou alteração funcional.

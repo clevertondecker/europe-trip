@@ -23,6 +23,7 @@ Este índice distingue **documentação operacional vigente**, **snapshots de pe
 | Acesso urbano e caminhada | `dq30_walking_access_model.py`, `data8_local_access_model.py` | Evidências distintas: documentada ≠ hipótese editorial |
 | Validação automatizada | [validate.yml](../.github/workflows/validate.yml) | Workflow vigente, Python 3.11 |
 | Financeiro — contratos e recuperação seletiva | [Contrato financeiro (piloto DOC02B)](FINANCIAL_CONTRACT.md) | Entrada canônica aprovada no Gate B; código/testes integrados prevalecem, histórico preservado |
+| Logística — contratos e recuperação seletiva | [Contrato logístico (DOC02C1)](LOGISTICS_CONTRACT.md) | Candidato em revisão; política habitual, código/testes e evidência original prevalecem |
 | Segurança de publicação de planos | `public_plan_safety.py` e `private_continuity_store.py` | Separar repositório público de dados privados |
 
 ## Histórico de integração de novembro (não é o estado atual)
