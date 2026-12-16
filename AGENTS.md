@@ -7,3 +7,9 @@
 - Keep dates, direction, station identity, clocks, regular service calendar, permissions and transfers faithful to the evidence. Do not imply operation on a disrupted date, availability in 2027, commercial connection protection or a verified return. Structural closures and recurring calendar restrictions are material. For operational planning, verify the actual travel dates.
 - Preserve original extracts and their hashes where available; never treat missing/expired evidence as verified. Check coverage against the same universe, record limitations, and submit a formal review on each new DATA PR before merge. CI passing alone is not a data review.
 - Keep historical audits as historical snapshots; current policy and current code govern future decisions.
+
+## Documentation lifecycle
+
+- Treat implementation prompts as work specifications, not permanent instructions. At PR closure, distinguish current contracts, historical evidence, superseded proposals and unfinished work. Consolidate durable rules in existing canonical documentation; consult [the documentation index](docs/INDEX_VIGENTE_HISTORICO.md).
+- Preserve unique research observations, original extracts, source metadata, hashes, benchmarks and QA/review results with their limitations. Keep unfinished work and contracts with consumers. Never substitute current assumptions for historical results.
+- Remove superseded documents only after checking equivalent contracts, literal and dynamic references, concurrent PRs, recovery at an immutable Git commit and maintainer approval. Repair references before removal; do not duplicate prompts in an archive merely to reduce clutter. Code, data, fixtures and private records require separate review.

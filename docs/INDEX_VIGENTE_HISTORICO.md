@@ -63,7 +63,7 @@ Inventário inicial por responsabilidade, não uma proposta de mover diretórios
 
 | Documento | Interpretação correta |
 |---|---|
-| [AGENTS_COORDINATION.md](../AGENTS_COORDINATION.md) | Plano de três agentes de fase anterior; não é a lista atual de PRs abertos |
+| [AGENTS_COORDINATION.md](https://github.com/clevertondecker/europe-trip/blob/74e3a5d8f849078345512b683d8f7e505d0dbd9f/AGENTS_COORDINATION.md) | Plano de três agentes de fase anterior; não é a lista atual de PRs abertos |
 | [ARCH_STABILIZATION_PLAN.md](ARCH_STABILIZATION_PLAN.md) | Plano original de arquitetura; iniciativas implementadas parcialmente ou em fases posteriores |
 | [DQ31_LOGISTICS_FIRST_AUDIT.md](DQ31_LOGISTICS_FIRST_AUDIT.md) | Evidências e decisões da fase DQ 3.1, não cálculo de viagem completa |
 | [UX503_DESTINATION_LED_BASE_COMPARISON.md](UX503_DESTINATION_LED_BASE_COMPARISON.md) | Entrega da comparação por wishlist; consultar código para alterações posteriores |
@@ -80,6 +80,23 @@ Inventário inicial por responsabilidade, não uma proposta de mover diretórios
 5. `TripPlan` é o estado oficial; favoritos e comparações exploratórias são read-only até ação explícita.
 6. Comparações multicritério somente se dados e cenários forem equivalentes. Cobertura documental não equivale a nota de qualidade ou viabilidade.
 7. Dados em `data/user_plans/` requerem decisão separada de privacidade/retenção; não remover ou expor por ajustes documentais.
+
+8. Verbas já consideradas não são somadas novamente; saldo nominal de provisão e margem não são dinheiro livre garantido. Caução, reservas, hipóteses e compromissos têm estados próprios. Tarifas condicionais não provam tarifa normal, e observação parcial de alimentação não representa cesta mensal.
+9. Extrações de interface preservam contratos, fontes, fotos licenciadas e ações canônicas, com regressões verificáveis. QA estrutural não certifica a aparência real nem persistência externa autenticada.
+
+## Ciclo de vida e recuperação documental
+
+A política de fechamento de PR está em [AGENTS.md](../AGENTS.md). Documentos substituídos ou executados podem ser consultados no commit original, sem segunda cópia na árvore vigente. Não utilizar tetos, cestas e configurações de novembro de 2026 como premissas atuais.
+
+**DOC01 / [PR #482](https://github.com/clevertondecker/europe-trip/pull/482):** [manifesto de classificação e recuperação](https://github.com/clevertondecker/europe-trip/blob/6f4e31a2ff42f83350ec8e833dcd0f3fc3e10767/docs/audits/doc01a_candidate_dependency_review_2026_12.tsv) (176 candidatos; 37 propostas aprovadas; caminho, origem, condição, substituto e permalink por linha). [Auditoria e plano aprovados](https://github.com/clevertondecker/europe-trip/blob/bb1beb9816c6f2b05bc8321ad246e4aecc6f9e2d/docs/audits/DOC01A_INITIAL_INVENTORY.md). Relatórios e evidências substitutos continuam versionados.
+
+Baselines históricos (não indicadores atuais):
+
+- [DATA44C, #324](https://github.com/clevertondecker/europe-trip/pull/324): alvo de 300/374 pares prioritários, 80%; não inferir resultado não confirmado. [DATA50B2](audits/DATA50B2_RESEARCH_ROUNDS.md): 19 composições e 8/13 destinos públicos por base; não identifica cesta privada de 14 destinos.
+- [DATA51A, #396](https://github.com/clevertondecker/europe-trip/pull/396): CI histórica 47870772036 confirmou 281/340 requisitos, 348/442 ocorrências, sete baselines completas, zero hipóteses REC12D2 aptas à revisão bilateral. Paris obrigatório é sensibilidade, não alteração de escopo. [DATA51C1](audits/DATA51C1_DIRECTED_LOGISTICS.md): 55 admissões em 128 tentativas, 108 pares, sem equivalência à viabilidade operacional.
+- [LOG01C1](audits/LOG01C1_CONSULTATION.md): 345 oportunidades, 42 referências não aninhadas; [DATA63](audits/DATA63_PRIORITY_BASES.md): 29 admissões, duas referências Paris mantidas, Riquewihr diferida. Preservar ledgers, fontes e hashes.
+- [Pesquisa das cinco bases](../PESQUISA_COMPARATIVA_5_BASES_2027.md) e [pacotes de pesquisa](CITY_RESEARCH_PACKS_1_2_3_RESULTS.md): janelas, universos e lacunas históricos. Os relatórios [custos/logística](archive/PESQUISA_CUSTOS_LOGISTICA_NOV2026.md), [conciliação alimentar](archive/PESQUISA_COMPLEMENTAR_GASTOS_NOV2026.md) e [lua de mel](../RELATORIO_REVISAO_LUA_DE_MEL_ITALIA_2027.md) preservam fontes e resultados parciais, não cotações futuras.
+- Ficha inicial e propostas UX106/109/124B/124C foram substituídas pela ficha única e [registro de implementação UX124B](ux124b_implementation_review.md), mantendo ressalvas de QA e testes. O antigo painel redundante de roteiro (UX46) não deve ser recriado. Não interpretar proposta documental como implementação comprovada.
 
 ## Como validar
 
