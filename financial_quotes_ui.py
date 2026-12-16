@@ -4,7 +4,8 @@ from data_model import money_brl
 from html import escape
 from base_scenario_model import base_options, hypothetical_city_name
 from housing_finance_model import housing_finance_hypothesis
-from housing_finance_ui import LABELS, COMPONENTS, group_housing_observations, split_housing_observations
+from housing_finance_ui import (LABELS, COMPONENTS, group_housing_observations, split_housing_observations,
+                                housing_display_unit, observed_total_display, split_other_stay_windows, compact_property_observations)
 from financial_quote_handoff import (PUBLIC_KINDS, PRIVATE_KINDS, request_reference, ERROR,
     simulation_draft, window_for_days, load_housing_references, private_allowed, ACTIVE, row_token, housing_snapshot)
 from route_budget_model import grounded_itinerary_projection
@@ -50,7 +51,7 @@ def reference_cards(table, observations=None):
     for group in groups:
         names=" / ".join(dict.fromkeys(str(r["Imóvel"]) for _,r in group))
         parts=['<article class="ux137f-quote-card"><strong>'+escape(names)+'</strong>']
-        for _,row in group:
+        for _,row in compact_property_observations(group):
             def field(key):
                 return escape(str(row[key] if row[key] is not None else "A pesquisar"))
             parts.append(
@@ -207,12 +208,15 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
         table.append({"Referência":reference_labels[row["id"]], "Imóvel":row["name"], "Identidade":row.get("property_key"),
                       "Origem":QUOTE_SOURCE_LABELS[row["kind"]],
                       "Preço original": "A pesquisar" if row["amount"] is None else
-                          f'{row["currency"]} {row["amount"]:,.2f} / ' + ("mês exibido" if row["kind"]=="preliminary_monthly" else row["unit"]),
-                      "Valor conhecido":money_brl(h["known_expense_brl"]) if h else "Não disponível",
+                          f'{row["currency"]} {row["amount"]:,.2f} / ' + housing_display_unit(row),
+                      "Valor conhecido":money_brl(h["known_expense_brl"]) if h else
+                           observed_total_display(row,window,REFERENCE_EUR_BRL,REFERENCE_CHF_BRL) or "Não disponível",
                       "Escopo":(f'Mensal anunciado · {row["checkin"]} a {row["checkout"]} · não é total' if row["kind"]=="preliminary_monthly" else
+                                f'Total publicado · {row["checkin"]} a {row["checkout"]} · encargos publicados incluídos'
+                                if row["kind"]=="preliminary_stay_total" else
                                 "Total documentado" if h and h["complete_expense"] else "Parcial / a validar"),
                       "Compatibilidade":"A confirmar" if h and row["requires_confirmation"] else
-                          "Hipótese aplicável" if h else "Planejamento parcial · não adotável" if row["kind"]=="preliminary_monthly" else "Não aplicável / pendente",
+                          "Hipótese aplicável" if h else "Planejamento parcial · não adotável" if row["kind"] in ("preliminary_monthly","preliminary_stay_total") else "Não aplicável / pendente",
                       "Consulta":row["checked_at"], "Fonte":row["source_url"]})
     observations=list(zip(visible,table))
     groups=group_housing_observations(observations)
@@ -225,12 +229,16 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
     # all filtered observations remain accessible without horizontal scrolling.
     detail_slot = st.container(key="ux137f_quote_detail")
     with st.container(key="ux137f_quote_list"):
-        priced,unpriced=split_housing_observations(observations)
+        current,other=split_other_stay_windows(observations,window)
+        priced,unpriced=split_housing_observations(current)
         if priced:
             st.markdown(reference_cards(table,priced),unsafe_allow_html=True)
         if unpriced:
             with st.expander("Imóveis sem preço"):
                 st.markdown(reference_cards(table,unpriced),unsafe_allow_html=True)
+        if other:
+            with st.expander(f"Outras datas · {len(other)} totais publicados (não extrapolar)"):
+                st.markdown(reference_cards(table,other),unsafe_allow_html=True)
     with st.expander("Tabela completa, fontes e condições"):
         st.dataframe(table,hide_index=True,width="stretch",column_config={"Fonte":st.column_config.LinkColumn("Fonte")})
     options = {r["id"]: r for r in visible}
@@ -252,8 +260,13 @@ def _render_housing(data, plan, finance_live, collection, *, private_quote_snaps
         st.text("Preço original: "+selected["Preço original"])
         st.caption(selected["Compatibilidade"]+" · "+selected["Escopo"])
         if not h:
-            st.caption("Preço mensal exibido; total integral da estadia não confirmado." if row["kind"]=="preliminary_monthly"
-                       else "Valor conhecido em reais: Não disponível.")
+            if row["kind"] == "preliminary_stay_total":
+                st.caption(f'Datas da observação: {row["checkin"]} a {row["checkout"]}. '
+                           "Encargos publicados já incluídos; preço final e condições de reserva a confirmar.")
+                st.caption("Total observado em reais: " + selected["Valor conhecido"])
+            else:
+                st.caption("Preço mensal exibido; total integral da estadia não confirmado." if row["kind"]=="preliminary_monthly"
+                           else "Valor conhecido em reais: Não disponível.")
         if h:
             st.metric("Despesa conhecida da estadia (hipótese)", money_brl(h["known_expense_brl"]))
             st.caption("Caução fora da despesa: " + (money_brl(h["deposit_brl"]) if h["deposit_brl"] is not None else "A pesquisar"))

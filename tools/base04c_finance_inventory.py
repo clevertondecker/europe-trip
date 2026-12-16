@@ -111,8 +111,15 @@ def scoped_payload(original,triage):
     Most historical displays lack the required four components. Retain those
     in the audit, not as fabricated planning_observations.
     """
+    # Validate the live catalog first. FIN15B adds research-only candidates to it;
+    # this historical FIN14 replay must isolate its frozen triage population.
+    project_housing_evidence(original,research=load_research(include_candidates=True))
     result=deepcopy(original)
-    require(not set(CANDIDATES)&{r["base_id"] for r in result["candidates"]},"Production candidate overlap")
+    current=[r for r in result["candidates"] if r["base_id"] in CANDIDATES]
+    require(all(r["quote_total"] is None and r["deposit"] is None and r["availability"] is None
+                and all(o["unit"]=="displayed_monthly" for o in r.get("planning_observations",[]))
+                for r in current),"Unexpected qualified or incompatible candidate evidence")
+    result["candidates"]=[r for r in result["candidates"] if r["base_id"] not in CANDIDATES]
     for r in triage["listing_rows"]:
         ident,b=r["listing_id"],r["base_id"]
         record={"id":b+":airbnb-"+ident,"base_id":b,"name":"Airbnb "+ident,

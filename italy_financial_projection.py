@@ -128,48 +128,113 @@ def select_honeymoon_lodging(housing,city,start,nights,variant):
     return choice,reason
 
 
+def _comfort_option_signature(option):
+    choice,segments=option
+    _,o,_=choice
+    tax=o["tax"]
+    tax_scope=None if tax is None else tuple(tax.get(k) for k in (
+        "per_person_night_eur","max_nights","cap_status","status",
+        "effective_from","effective_to"))
+    return (o["status"],o.get("evidence_kind"),o["breakfast"],tax_scope,
+            tuple(sorted(o["mandatory_fees"].items())),o["cancellation"],
+            o["min_nights"],sum(n for _,_,n in segments))
+
+
+def _comfort_option_total(option):
+    return sum(Decimal(str(o["nightly_eur_max"] if o["nightly_eur_max"] is not None
+                           else o["nightly_eur_min"]))*n for _,o,n in option[1])
+
+
+def _comparable_comfort_options(options):
+    """Prefer evidence covering 2027; do not rank distinct commercial scopes."""
+    if not options:
+        return []
+    # An older seasonal reference cannot displace a compatible published
+    # 2027 planning reference solely because it adds another candidate.
+    statuses=("published_2027_season","historical_september","seasonal_undated")
+    for status in statuses:
+        preferred=[x for x in options if x[0][1]["status"]==status]
+        if preferred:
+            break
+    else:
+        return []
+    if len({x[0][0]["id"] for x in preferred})!=len(preferred):
+        return []
+    if any(_comfort_option_signature(x)!=_comfort_option_signature(preferred[0])
+           for x in preferred):
+        return []
+    return sorted(preferred,key=lambda x:(_comfort_option_total(x),x[0][0]["id"],x[0][1]["id"]))
+
+
+def _comfortable_planning_reference(options):
+    ordered=_comparable_comfort_options(options)
+    return ordered[len(ordered)//2] if ordered else None
+
+
+def _comfortable_planning_options(housing,city,start,nights,variant):
+    """Whole-stay alternatives, no cross-property segmentation."""
+    if variant=="economy":
+        return []
+    from itertools import groupby
+    preferred=[(x,[(x[0],x[1],nights)]) for x in lodging_candidates(housing,city,start,nights)
+               if variant in x[1].get("honeymoon_fit",{}).get("variants",[])]
+    options=list(preferred)
+    full_ids={x[0][0]["id"] for x in preferred}
+    for prop in housing["properties"]:
+        if (prop["id"] in full_ids or prop["city"]!=city or prop["travelers"]!=2
+                or prop["exclusive_room_or_unit"] is not True or prop["private_bath"] is not True):
+            continue
+        daily=[]
+        for i in range(nights):
+            day=start+timedelta(days=i)
+            offers=[o for o in prop["offers"] if variant in o.get("honeymoon_fit",{}).get("variants",[])
+                     and o["status"]=="published_2027_season" and _period_matches(o,day,1)
+                     and o["nightly_eur_min"]==o["nightly_eur_max"] and o["nightly_eur_min"] is not None
+                     and (o["min_nights"] is None or o["min_nights"]<=nights)]
+            if len(offers)!=1:
+                daily=[]
+                break
+            daily.append(offers[0])
+        if (daily and len({o["room"] for o in daily})==1
+                and all(o["tax"]==daily[0]["tax"] and o["mandatory_fees"]==daily[0]["mandatory_fees"]
+                        and o["breakfast"]==daily[0]["breakfast"]
+                        and o["cancellation"]==daily[0]["cancellation"] for o in daily)):
+            segments=[]
+            for _,group in groupby(daily,key=lambda o:o["id"]):
+                block=list(group)
+                segments.append((prop,block[0],len(block)))
+            first=daily[0]
+            options.append(((prop,first,stay_reference(prop,first,segments[0][2],checkin=start.isoformat())),segments))
+    return options
+
+
 def _planning_lodging(housing,city,start,nights,variant):
-    """Keep exact/comfort selectors intact; fill planning gaps only.
-    
-    A single property/room may span published adjacent tariff bands.
-    No cross-property split and no discount assumed.
+    """Keep strict selectors intact; resolve comparable planning references.
+
+    Enumerate full-window offers and same-room adjacent published bands.
+    No cross-property split, artificial hotel averaging or assumed discount.
     """
     choice,reason=select_honeymoon_lodging(housing,city,start,nights,variant)
-    if choice is not None and variant in choice[1].get("honeymoon_fit",{}).get("variants",[]):
-        return choice,[(choice[0],choice[1],nights)],reason
     if variant!="economy":
-        from itertools import groupby
-        for prop in housing["properties"]:
-            if (prop["city"]!=city or prop["travelers"]!=2 or prop["exclusive_room_or_unit"] is not True
-                    or prop["private_bath"] is not True):
-                continue
-            daily=[]
-            for i in range(nights):
-                day=start+timedelta(days=i)
-                options=[o for o in prop["offers"] if variant in o.get("honeymoon_fit",{}).get("variants",[])
-                         and o["status"]=="published_2027_season" and _period_matches(o,day,1)
-                         and o["nightly_eur_min"]==o["nightly_eur_max"] and o["nightly_eur_min"] is not None
-                         and (o["min_nights"] is None or o["min_nights"]<=nights)]
-                if len(options)!=1:
-                    daily=[]
-                    break
-                daily.append(options[0])
-            if (daily and len({o["room"] for o in daily})==1
-                    and all(o["tax"]==daily[0]["tax"] and o["mandatory_fees"]==daily[0]["mandatory_fees"]
-                            and o["breakfast"]==daily[0]["breakfast"] for o in daily)):
-                segments=[]
-                for _,group in groupby(daily,key=lambda o:o["id"]):
-                    block=list(group)
-                    segments.append((prop,block[0],len(block)))
-                first=daily[0]
-                return (prop,first,stay_reference(prop,first,segments[0][2],checkin=start.isoformat())),segments,(
-                    "Hipótese de planejamento para o mesmo quarto, com tarifas publicadas por faixa; não cotação.")
+        options=_comfortable_planning_options(housing,city,start,nights,variant)
+        if options:
+            comparable=_comparable_comfort_options(options)
+            reference=_comfortable_planning_reference(comparable)
+            if reference is None:
+                return None,[],"Alternativas confortáveis com escopos distintos; estimativa central não combinada."
+            selected,segments=reference
+            if len(comparable)>1:
+                return selected,segments,(
+                    f"Referência observada central superior de {len(comparable)} propriedades comparáveis; "
+                    "mantém composição do imóvel de referência, não escolha nem reserva. "
+                    "Taxas desconhecidas e disponibilidade continuam pendentes.")
+            if len(segments)==1:
+                return selected,segments,("Referência de conforto aplicável ao período; "
+                    "precedência da evidência publicada para 2027 sobre referência histórica; não cotação." if len(options)>1 else reason)
+            return selected,segments,(
+                "Hipótese de planejamento para o mesmo quarto, com tarifas publicadas por faixa; não cotação.")
     if choice is not None:
         return choice,[(choice[0],choice[1],nights)],reason
-    # One dated indicative property may support a planning value even when
-    # the strict point-price selector cannot choose. Use nominal upper rate
-    # when the range depends on a discount. Other unresolved alternatives
-    # remain pending rather than manufacturing a property selection.
     dated=[x for x in lodging_candidates(housing,city,start,nights)
            if x[1]["status"]=="published_2027_season"
            and x[1]["nightly_eur_max"] is not None]
@@ -178,6 +243,18 @@ def _planning_lodging(housing,city,start,nights,variant):
         return dated[0],[(prop,offer,nights)],(
             "Referência indicativa publicada; valor nominal superior adotado para planejamento, "
             "desconto não garantido; conforto e disponibilidade a validar.")
+    # A collection of indicative tariff tables is not a comparable market
+    # range. Preserve a unique explicitly documented planning range instead
+    # of losing the provision when unrelated indicative alternatives appear.
+    # Never pick the first/cheapest or break a tie between planning ranges.
+    if dated and all(o.get("evidence_kind")=="indicative_tariff_table" for _,o,_ in dated):
+        ranged=[x for x in dated if x[1].get("planning_range") is not None]
+        if len(ranged)==1:
+            prop,offer,ref=ranged[0]
+            return ranged[0],[(prop,offer,nights)],(
+                "Única faixa de planejamento documentada; outras tabelas indicativas "
+                "não formam amostra comercial equivalente. Valor nominal superior, "
+                "não escolha nem reserva; conforto e disponibilidade a validar.")
     return None,[],reason
 
 
@@ -507,6 +584,82 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
                                      "contingency_pct":20})
 
 
+def _option_documented_total(option,start,nights):
+    """Whole-stay reference and documented charges; unknown is not zero."""
+    choice,segments=option
+    prop,offer,_=choice
+    room=_comfort_option_total(option)
+    tax=offer["tax"]
+    included_tax="taxa turística incluídos" in offer["conditions"].lower()
+    if tax is None:
+        tax_value=Decimal(0) if included_tax else None
+    elif tax["cap_status"]!="unknown" and _tax_period(tax,start,nights):
+        charged=min(nights,tax["max_nights"]) if tax["max_nights"] is not None else nights
+        tax_value=Decimal(str(tax["per_person_night_eur"]))*2*charged
+    else:
+        tax_value=None
+    fees=offer["mandatory_fees"]
+    complete=tax_value is not None and all(v is not None for v in fees.values())
+    known=room+(tax_value if tax_value is not None else Decimal(0))+sum(
+        (Decimal(str(v)) for v in fees.values() if v is not None),Decimal(0))
+    return {"property_id":prop["id"],"offer_ids":[o["id"] for _,o,_ in segments],
+            "room_eur":room,"known_expense_eur":known,"complete":complete,
+            "sources":list(dict.fromkeys(o.get("source_url",p["source_url"]) for p,o,_ in segments)),
+            "breakfast":offer["breakfast"],"tax_eur":tax_value,"mandatory_fees":dict(fees)}
+
+
+def _lodging_alternative_ranges(housing,plan,provenance,tax_rows):
+    """Use the existing canonical selection, never reselect a hotel.
+
+    Complete comparable alternatives can inform the range. Otherwise the
+    observed room-only dispersion is retained as context, not a new ledger
+    total or a fictional complete stay.
+    """
+    snapshot=plan.get("italy_proposal")
+    if not snapshot or not plan.get("departure_date"):
+        return []
+    counts=[snapshot.get(k+"_nights") for k in ("rome","coast","naples")]
+    if any(type(n) is not int or n<0 for n in counts):
+        return []
+    cursor=date.fromisoformat(plan["departure_date"])
+    results=[]
+    for city,nights in zip(("rome",snapshot.get("coast_base_proposed"),"naples"),counts):
+        if not nights:
+            continue
+        options=_comparable_comfort_options(_comfortable_planning_options(
+            housing,city,cursor,nights,snapshot["variant"]))
+        if len(options)>1:
+            # Match offer IDs, segment counts and canonical FX. No new choice.
+            city_rows=[r for r in provenance if any(r["reference_id"]==o["id"]
+                for option in options for _,o,_ in option[1])]
+            canonical={(r["reference_id"],r["quantity"]) for r in city_rows}
+            matched=[option for option in options
+                     if {(o["id"],n) for _,o,n in option[1]}==canonical]
+            fxs={Decimal(str(r["fx"])) for r in city_rows}
+            if len(matched)==1 and len(fxs)==1:
+                fx=next(iter(fxs))
+                observed=[_option_documented_total(o,cursor,nights) for o in options]
+                selected=_option_documented_total(matched[0],cursor,nights)
+                ids=set(selected["offer_ids"])
+                selected_tax=sum((Decimal(str(r["amount_brl"])) for r in tax_rows
+                    if r["reference_id"].split(":")[0] in ids),Decimal(0))
+                canonical_total=sum((Decimal(str(r["amount_brl"])) for r in city_rows),Decimal(0))+selected_tax
+                # Same breakfast scope is required by the option group. All
+                # mandatory charges must also be documented and reconcile
+                # before an observed total can replace the contextual band.
+                complete=all(o["complete"] for o in observed) and abs(
+                    selected["known_expense_eur"]*fx-canonical_total)<=CENT*len(city_rows)
+                results.append({"city":city,"nights":nights,"options":observed,
+                    "selected_offer_ids":selected["offer_ids"],"count":len(observed),
+                    "room_min_brl":min(o["room_eur"] for o in observed)*fx,
+                    "room_max_brl":max(o["room_eur"] for o in observed)*fx,
+                    "complete_scope":complete,"canonical_total_brl":canonical_total,
+                    "observed_total_min_brl":min(o["known_expense_eur"] for o in observed)*fx if complete else None,
+                    "observed_total_max_brl":max(o["known_expense_eur"] for o in observed)*fx if complete else None})
+        cursor+=timedelta(days=nights)
+    return results
+
+
 def italy_lodging_planning_summary(report,plan):
     """Read the actual canonical lodging rows, never reselect a hotel.
     
@@ -534,8 +687,19 @@ def italy_lodging_planning_summary(report,plan):
     conservative=likely
     missing=[]
     sources=[]
+    alternatives=_lodging_alternative_ranges(housing,plan,provenance,
+        by_key.get("italy_taxes",{}).get("provenance",[]))
+    complete_ids={ident for group in alternatives if group["complete_scope"]
+                  for ident in group["selected_offer_ids"]}
+    for group in alternatives:
+        sources.extend(url for option in group["options"] for url in option["sources"])
+        if group["complete_scope"]:
+            economy-=max(Decimal(0),group["canonical_total_brl"]-group["observed_total_min_brl"])
+            conservative+=max(Decimal(0),group["observed_total_max_brl"]-group["canonical_total_brl"])
     for row in provenance:
         ident=row["reference_id"]
+        if ident in complete_ids:
+            continue
         price=Decimal(str(row["unit_amount"]))
         qty=Decimal(str(row["quantity"]))
         fx=Decimal(str(row["fx"]))
@@ -552,4 +716,7 @@ def italy_lodging_planning_summary(report,plan):
             "conservative_brl":conservative.quantize(CENT,rounding=ROUND_HALF_UP),
             "nights":covered,"missing_ranges":missing,"sources":list(dict.fromkeys(sources)),
             "confidence":"low","limitations":"Amostra limitada; custos de substituição, reajustes, café e encargos podem variar. "
-            "Não é distribuição representativa nem teto."}
+            "Não é distribuição representativa nem teto."+(
+                " Alternativas comparáveis de quarto com encargos desconhecidos permanecem contextuais."
+                if any(not a["complete_scope"] for a in alternatives) else ""),
+            **({"alternative_room_ranges":alternatives} if alternatives else {})}

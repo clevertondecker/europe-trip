@@ -37,7 +37,14 @@ class HousingMarketIndicatorTests(unittest.TestCase):
         self.assertEqual(result["market_indicators"]["total"], len(self.research["cities"]))
         self.assertEqual(result["market_indicators"]["complete_quotes_from_indicators"], 0)
         self.assertEqual(result["quotes"]["documented"], len(data["quotes"]))
-        self.assertEqual(result["candidates"]["documentary_candidates"], len(data["candidates"]))
+        scope = {row["id"] for row in self.research["cities"]}
+        visible = [row for row in data["candidates"] if row["base_id"] in scope]
+        excluded = [row for row in data["candidates"] if row["base_id"] not in scope]
+        self.assertEqual(result["candidates"]["documentary_candidates"], len(visible))
+        self.assertEqual(set(result["candidates"]["by_base"]), {row["base_id"] for row in visible})
+        from base04b_research_comparison_model import CANDIDATES
+        self.assertTrue(all(row["base_id"] in CANDIDATES and row["quote_total"] is None
+                            for row in excluded))
         legacy = project_housing_evidence({"schema_version": 1, "quotes": []}, research=self.research)
         self.assertEqual(legacy["market_indicators"]["covered"], 0)
 

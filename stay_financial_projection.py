@@ -104,13 +104,18 @@ def _preliminary_housing(base, window, evidence, eur_fx, chf_fx):
     if not matches:
         return None
     from housing_finance_model import known_property_key, planning_central_samples
-    # Same dated display and fee scope; never pool different platforms or
-    # native currencies when mandatory extras and aliasing are unresolved.
+    # Same platform, date, occupancy, display unit and reconciled tax
+    # decomposition. Currency is not a separate commercial scope here:
+    # compare the observed partial amount at the scenario FX. This is
+    # deliberately NOT a full-stay or cross-platform price comparison.
+    rates = {"BRL": amount(1), "EUR": amount(eur_fx,strictly_positive=True),
+             "CHF": amount(chf_fx,strictly_positive=True)}
     unique = {}
     for candidate, obs in matches:
         property_key = known_property_key(candidate["source_url"])
         key = property_key or candidate["id"]
         sample = {"id": candidate["id"], "gross": amount(obs["amount"]),
+                  "gross_brl": amount(obs["amount"])*rates[obs["currency"]],
                   "candidate": candidate, "observation": obs, "property_key": property_key}
         if key in unique:
             previous = unique[key]["observation"]
@@ -120,12 +125,13 @@ def _preliminary_housing(base, window, evidence, eur_fx, chf_fx):
         unique[key] = sample
     samples = list(unique.values())
     scopes = {(s["property_key"].split(":",1)[0] if s["property_key"] else None,
-               s["observation"]["currency"], s["observation"]["unit"]) for s in samples}
+               s["observation"]["unit"]) for s in samples}
     if len(scopes) != 1 or (len(samples)>1 and any(not s["property_key"] for s in samples)):
         return None
-    ordered, middle = planning_central_samples(samples, "gross")
-    currency = middle[0]["observation"]["currency"]
-    fx = {"BRL": 1, "EUR": eur_fx, "CHF": chf_fx}[currency]
+    currencies={s["observation"]["currency"] for s in samples}
+    price_key="gross" if len(currencies)==1 else "gross_brl"
+    ordered, middle = planning_central_samples(samples, price_key)
+    range_currency=next(iter(currencies)) if len(currencies)==1 else "BRL"
     reason = ("Preço mensal anunciado para as datas e casal, usado uma única vez como "
               "referência parcial de planejamento; não é total integral da estadia. "
               "Impostos discriminados já incluídos, não somar novamente. "
@@ -134,8 +140,10 @@ def _preliminary_housing(base, window, evidence, eur_fx, chf_fx):
               "Dois escritórios independentes são opcionais.")
     if len(ordered)>1:
         reason += (f' Mediana FIN08 de {len(ordered)} imóveis distintos; faixa observada mensal '
-                   f'{currency} {ordered[0]["gross"]:.2f}–{ordered[-1]["gross"]:.2f}. '
+                   f'{range_currency} {ordered[0][price_key]:.2f}–{ordered[-1][price_key]:.2f}. '
                    "Amostra limitada, não faixa integral nem previsão de mercado.")
+    if len(currencies)>1:
+        reason += " Displays na mesma plataforma normalizados pelo câmbio do cenário; moedas originais preservadas, encargos desconhecidos não comparados."
     period = [window["checkin"], window["checkout"]]
     weight = 1/len(middle)
     rent_entries, fee_entries = [], []
@@ -143,6 +151,8 @@ def _preliminary_housing(base, window, evidence, eur_fx, chf_fx):
                   "Limpeza, serviço e demais encargos continuam desconhecidos.")
     for s in middle:
         candidate, obs = s["candidate"], s["observation"]
+        currency=obs["currency"]
+        fx=rates[currency]
         tax = amount(obs["components"]["tax"])
         net = amount(obs["amount"]) - tax
         rent_entries.append(_entry(candidate["id"] + ":planning", obs["source_url"], candidate["checked_at"],
@@ -200,6 +210,23 @@ def _housing(plan,window,eur_fx,chf_fx,*,rows=None,evidence=None,planning_contex
             if planning_context is not None:
                 planning_context["selected"]=planning
             return _planning_housing_components(planning,window,eur_fx)
+        # Keep distinct documentary groups visible even when an equal-rank
+        # tie cannot establish a common central amount. No fallback to the
+        # cheapest group or to catalogue order; no cross-platform pooling
+        # without complete commercial equivalence.
+        from housing_finance_model import planning_housing_groups, planning_housing_band
+        groups=planning_housing_groups([plan["base_city"]],window,rows,evidence)
+        if len(groups)>1:
+            for g in groups:
+                band=planning_housing_band({"kind":"monthly","group":g},window)
+                p=band["scenarios"]
+                context.append(f'Grupo condicional {g["platform"]}, {g["bedrooms"]} quarto(s), '
+                    f'{g["count"]} referência(s), {g["unit"]}, utilidades: '
+                    f'{", ".join(g["utilities_included"])}; despesa provisionada '
+                    f'EUR {p["economy"]["expense_eur"]} / {p["likely"]["expense_eur"]} / '
+                    f'{p["conservative"]["expense_eur"]}; não combinado. '
+                    f'{band["reason"]}')
+
     # Do not choose the cheapest of different apartments or mix inclusive
     # and room-only scopes. The FIN02 producer already suppresses aliases.
     if not candidates:
@@ -295,11 +322,27 @@ def _planning_housing_components(planning,window,eur_fx):
     rent=_component(entries,label+"; não cotação. "+band["reason"])
     rent["source"]="FIN08 / FIN02"
     fee_entries=[]
-    for k,url in (("cleaning_eur",first["source_url"]),("tax_eur",first["source_url"]),
-                  ("service_eur",_PAP_SERVICE_URL if planning["kind"]=="seasonal" else _SERVICE_URL),("insurance_eur",_INSURANCE_URL)):
+    monthly=planning["kind"]=="monthly"
+    # A composite estimate is not a charge published by its first property.
+    # Retain every contributing source in the conditions of the existing
+    # aggregate provenance row, without introducing a second ledger.
+    contributors="; ".join(f'{x["id"]} ({x["source_url"]}, {x["checked_at"]})' for x in middle)
+    cleaning_url=(first["source_url"] if not monthly or
+                  len(middle)==1 and first["cleaning_eur"] is not None
+                  else "data/housing_quote_observations_2027.json")
+    tax_url=("data/housing_seasonal_tariffs_2027.json" if monthly else first["source_url"])
+    for k,url in (("cleaning_eur",cleaning_url),("tax_eur",tax_url),
+                  ("service_eur",_PAP_SERVICE_URL if not monthly else _SERVICE_URL),("insurance_eur",_INSURANCE_URL)):
         if p[k]>0:
+            detail=""
+            if monthly and k=="cleaning_eur":
+                detail=" Componentes centrais: "+ "; ".join(
+                    f'{x["id"]}: EUR {x["cleaning_eur"]}' if x["cleaning_eur"] is not None
+                    else f'{x["id"]}: desconhecido; proxy EUR97,50' for x in middle)+". "+contributors
+            elif monthly and k=="tax_eur":
+                detail=" Provisão de referência sazonal; não é tributo publicado por este imóvel."
             fee_entries.append(_entry("fin08:"+k,url,"2026-12-12","EUR",k,p[k],1,eur_fx,
-                period,"Premissa de planejamento; "+band["reason"]))
+                period,"Premissa de planejamento; "+band["reason"]+detail))
     fees=_component(fee_entries,"Encargos previstos; limpeza, tributo, serviço e seguro conforme escopo. "+band["reason"])
     utilities=(_component([_entry("fin08:energy",_ENERGY_URL,"2026-12-12","EUR",
                 "planning_energy",p["utilities_eur"],1,eur_fx,period,band["reason"])],
@@ -309,8 +352,12 @@ def _planning_housing_components(planning,window,eur_fx):
                else _unknown("Energia adicional não quantificada; confirmar inclusão e demais contas."))
     deposit=None
     if p["deposit_eur"] is not None:
-        deposit=_component([_entry("fin08:deposit",first["source_url"],first["checked_at"],"EUR",
-            "planning_deposit",p["deposit_eur"],1,eur_fx,period,"Caução de referência, não despesa.")],
+        deposit_source=("data/housing_quote_observations_2027.json" if monthly and len(middle)>1
+                        else first["source_url"])
+        detail=(" Componentes centrais: "+"; ".join(f'{x["id"]}: EUR {x["deposit_eur"]}' for x in middle)
+                +". "+contributors if monthly else "")
+        deposit=_component([_entry("fin08:deposit",deposit_source,first["checked_at"],"EUR",
+            "planning_deposit",p["deposit_eur"],1,eur_fx,period,"Caução de referência, não despesa."+detail)],
             "Caução de planejamento; confirmar valor e devolução.")
     return rent,fees,utilities,deposit
 
@@ -566,4 +613,6 @@ def housing_planning_summary(base,window,rows,evidence,eur_fx,chf_fx):
             "sources":list(dict.fromkeys(sources+(band["sources"] if band else []))),
             "limitations":"; ".join(c["reason"] for c in parts)+(("; "+band["reason"]) if band else ""),
             "utilities_scope":"Incluídas conforme referência" if utilities["coverage"]=="not_applicable" else "Provisão ou pendência",
-            "bedrooms":selected["group"]["bedrooms"] if selected and selected["kind"]=="monthly" else None}
+            "bedrooms":selected["group"]["bedrooms"] if selected and selected["kind"]=="monthly" else None,
+            **({"conditional_contract_scenarios":band["conditional_contract_scenarios"]}
+               if band and band.get("conditional_contract_scenarios") else {})}

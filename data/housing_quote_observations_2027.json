@@ -1033,7 +1033,7 @@
       "source_url": "https://www.gites-professionnels.com/hebergement/alsalori-gite/",
       "checked_at": "2026-12-13",
       "status": "preliminary",
-      "amenities": "F2 de 34 m², quarto separado, cozinha equipada, banheiro e lavadora; EUR 40/noite para 1–2 pessoas, desconto de 10% semanal e 20% mensal. Tarifa indicativa sem ano; não aplicar desconto mensal a noites excedentes sem regra, contas, limpeza, tributo e permanência contínua pendentes.",
+      "amenities": "F2 de 34 m², quarto separado, cozinha equipada, banheiro e lavadora; EUR 40/noite para 1–2 pessoas, desconto de 10% semanal e 20% mensal. Tarifa indicativa sem ano; não aplicar desconto mensal a noites excedentes sem regra, contas, limpeza, tributo e permanência contínua pendentes. Rechecagem 15/12/2026: endereço 22 Rue Roesselmann, segundo andar, estação a 8 min a pé segundo ficha; tarifa explicitamente para 1–2 pessoas, sem vigência ou regra de mês residual.",
       "advertised_internet": "Wi-Fi anunciado; velocidade e dois postos pendentes.",
       "availability": null,
       "verified_internet": null,
@@ -1049,7 +1049,7 @@
       "source_url": "https://www.gites-professionnels.com/hebergement/colmar-sweet-home/",
       "checked_at": "2026-12-13",
       "status": "preliminary",
-      "amenities": "Apartamento com dois quartos, cozinha, banheiro, sala e garagem, mínimo duas noites; desde EUR 80/noite, desconto semanal de 15% e mensal de 50%, limpeza EUR 40, enxoval EUR 15, caução EUR 300. Preço desde, não tarifa fixa; vigência, sazonalidade, contas e permanência pendentes.",
+      "amenities": "Apartamento com dois quartos, cozinha, banheiro, sala e garagem, mínimo duas noites; desde EUR 80/noite, desconto semanal de 15% e mensal de 50%, limpeza EUR 40, enxoval EUR 15, caução EUR 300. Preço desde, não tarifa fixa; vigência, sazonalidade, contas e permanência pendentes. Rechecagem 15/12/2026: mesma identidade de Booking https://www.booking.com/hotel/fr/colmar-sweet-home.html, Airbnb 43687668 e Cotoon https://www.cotoon.com/location/appartement-colmar-colmar-sweet-home-parking-692299.html (28 Cours Sainte-Anne, dois quartos, 61–62 m², garagem e elevador). Cotoon anuncia desde EUR85/noite, limpeza EUR70, caução EUR300, aquecimento/internet/enxoval incluídos e tributo no total; não transferir desconto ou composição entre canais. Nenhuma cotação datada ou regra residual.",
       "advertised_internet": "Wi-Fi anunciado; velocidade e dois postos pendentes.",
       "availability": null,
       "verified_internet": null,
@@ -1862,6 +1862,2625 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "colmar:gite-nucleaire-946",
+      "base_id": "colmar",
+      "name": "Les Magnolias — duplex",
+      "source_url": "https://legitedunucleaire.com/detail-logement?id=946",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "48 m², quarto separado, casal, cozinha, banheiro (corroborado no Booking), lavadora. EUR 1200/mês para 2; EUR 280/semana ou 45/noite de 15/09 a 21/11 sem ano explícito, mínimo 2 noites, limpeza opcional EUR 30, caução EUR 300 anunciada. Água, aquecimento, energia, enxoval incluídos. Regra de dias residuais, tributo e vigência 2027 pendentes. Provável alias Booking https://www.booking.com/hotel/fr/les-magnolias-colmar.fr.html (48 rue du Ladhof, 48 m², um quarto, gare 3,4 km). Consulta alvo 49 noites não retornou preço; não contar alias novamente.",
+      "advertised_internet": "Wi-Fi gratuito anunciado; desempenho e dois postos não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "colmar:place-de-la-cath-enapparte",
+      "base_id": "colmar",
+      "name": "Gîte Place de la Cath’ — En Apparté",
+      "source_url": "https://www.explore-grandest.com/offres/hebergements/locations-vacances/gite-place-de-la-cath-a-colmar/",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "6 Place de la Cathédrale, apartamento para casal com quarto separado, cozinha e banheiro, elevador. EUR 136/noite, mínimo 2 noites, oferta publicada válida 31/12/2025–30/12/2027, enxoval, limpeza final e contas incluídos. Página também exibe 'a partir de'; taxa turística, depósito, duração máxima, desconto longo e total individual não comprovados. Referência tarifária superior, não amostra integral de 29–49 noites.",
+      "advertised_internet": "Wi-Fi anunciado; dois postos de trabalho e velocidade desconhecidos.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "mulhouse:airbnb-1394881597897993509",
+      "base_id": "mulhouse",
+      "name": "Magnifique T3 Bas-Rebberg avec jardin",
+      "source_url": "https://www.airbnb.fr/rooms/1394881597897993509",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro, dois quartos fechados, cozinha e banheiro, gare a 10 min a pé segundo anfitrião; nota 4,63/24. Operador Home Solutions. SerpApi artifact 16914292761, 23/09–11/11/2027, dois adultos: display mensal EUR 984.13, não total integral. Encargos finais, contrato, disponibilidade e caução pendentes.",
+      "advertised_internet": "Wi-Fi 34 Mbps e espaço de trabalho anunciados; upload e dois postos não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 984.13,
+          "source_url": "https://www.airbnb.fr/rooms/1394881597897993509?adults=2&check_in=2027-09-23&check_out=2027-11-11",
+          "components": {
+            "base": 1355.1,
+            "long_discount": -391.3,
+            "platform_discount": -29.88,
+            "tax": 50.21
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "mulhouse:airbnb-1106402255981840577",
+      "base_id": "mulhouse",
+      "name": "L’Atelier",
+      "source_url": "https://www.airbnb.fr/rooms/1106402255981840577",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro 45 m², quarto separado, cozinha, banheiro e lavadora; gare a 10 min a pé anunciada; nota 4,92/26. SerpApi artifact 16914292761, 23/09–11/11/2027, dois adultos: display mensal EUR 1117.68, não total integral. Encargos finais, contrato, disponibilidade e caução pendentes.",
+      "advertised_internet": "Fibra e espaço de trabalho anunciados; dois postos e velocidade operacional pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1117.68,
+          "source_url": "https://www.airbnb.fr/rooms/1106402255981840577?adults=2&check_in=2027-09-23&check_out=2027-11-11",
+          "components": {
+            "base": 1532.14,
+            "long_discount": -439.83,
+            "platform_discount": -33.86,
+            "tax": 59.23
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "metz:airbnb-525006636075432558",
+      "base_id": "metz",
+      "name": "Le Graoully",
+      "source_url": "https://www.airbnb.fr/rooms/525006636075432558",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro 50 m², quarto separado, cozinha, banheiro e lavadora; terceiro andar sob telhado, gare a 8 min a pé segundo anfitrião; nota 4,88/69. SerpApi artifact 16914292761, 23/09–11/11/2027, dois adultos: display mensal EUR 1243.16, não total integral. Encargos finais, contrato, disponibilidade e caução pendentes.",
+      "advertised_internet": "Wi-Fi anunciado, velocidade e dois postos não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1243.16,
+          "source_url": "https://www.airbnb.fr/rooms/525006636075432558?adults=2&check_in=2027-09-23&check_out=2027-11-11",
+          "components": {
+            "base": 1781.62,
+            "long_discount": -615.77,
+            "platform_discount": -36.14,
+            "tax": 113.45
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "mulhouse:booking-11053089",
+      "base_id": "mulhouse",
+      "name": "Evasion Mulhousienne",
+      "source_url": "https://www.booking.com/hotel/fr/evasion-mulhousienne.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "75 m², dois quartos, sala, cozinha e banheiro privados. Estação a 1,9 km segundo anúncio. Mesmo endereço de outras unidades; não contar aliases. Totais de busca datados documentados em FIN15B rodada 17 (artefatos 16916589281, 16917163624, 16920456279, 16919273024); encargos publicados agregados, sem checkout verificado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado; velocidade e ergonomia pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1132.69,
+          "source_url": "https://www.booking.com/hotel/fr/evasion-mulhousienne.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 990.11,
+            "published_taxes_and_fees": 142.58
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1330.7,
+          "source_url": "https://www.booking.com/hotel/fr/evasion-mulhousienne.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1163.2,
+            "published_taxes_and_fees": 167.5
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1528.72,
+          "source_url": "https://www.booking.com/hotel/fr/evasion-mulhousienne.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1336.29,
+            "published_taxes_and_fees": 192.43
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1726.73,
+          "source_url": "https://www.booking.com/hotel/fr/evasion-mulhousienne.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1509.38,
+            "published_taxes_and_fees": 217.35
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1924.75,
+          "source_url": "https://www.booking.com/hotel/fr/evasion-mulhousienne.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1682.47,
+            "published_taxes_and_fees": 242.28
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "metz:booking-7724482",
+      "base_id": "metz",
+      "name": "Appartement Muse proche Gare",
+      "source_url": "https://www.booking.com/hotel/fr/appartement-muse-proche-gare.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "42 m², quarto separado, cozinha, banheiro e sala, 21 Rue des Messageries, proximidade da gare anunciada. Totais de busca datados documentados em FIN15B rodada 17 (artefatos 16916589281, 16917163624, 16920456279, 16919273024); encargos publicados agregados, sem checkout verificado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado; velocidade e dois postos pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1364.16,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-muse-proche-gare.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1181.09,
+            "published_taxes_and_fees": 183.07
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1599.36,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-muse-proche-gare.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1384.73,
+            "published_taxes_and_fees": 214.63
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1834.56,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-muse-proche-gare.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1588.36,
+            "published_taxes_and_fees": 246.2
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2069.76,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-muse-proche-gare.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1792,
+            "published_taxes_and_fees": 277.76
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2304.96,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-muse-proche-gare.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1995.64,
+            "published_taxes_and_fees": 309.32
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "selestat:booking-15250321",
+      "base_id": "selestat",
+      "name": "Aux Portes de Brisach",
+      "source_url": "https://www.booking.com/hotel/fr/aux-portes-de-brisach.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "55 m², quarto separado, cozinha, banheiro e sala. Localidade Sélestat corroborada; acesso porta a porta pendente. Totais de busca datados documentados em FIN15B rodada 17 (artefatos 16916589281, 16917163624, 16920456279, 16919273024); encargos publicados agregados, sem checkout verificado.",
+      "advertised_internet": "Wi-Fi mencionado em fonte agregada; não verificado no anúncio individual.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1488.44,
+          "source_url": "https://www.booking.com/hotel/fr/aux-portes-de-brisach.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1295.4,
+            "published_taxes_and_fees": 193.04
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1733.66,
+          "source_url": "https://www.booking.com/hotel/fr/aux-portes-de-brisach.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1507.71,
+            "published_taxes_and_fees": 225.95
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1978.87,
+          "source_url": "https://www.booking.com/hotel/fr/aux-portes-de-brisach.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1720.02,
+            "published_taxes_and_fees": 258.85
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2234.43,
+          "source_url": "https://www.booking.com/hotel/fr/aux-portes-de-brisach.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1941.28,
+            "published_taxes_and_fees": 293.15
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2472.95,
+          "source_url": "https://www.booking.com/hotel/fr/aux-portes-de-brisach.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2147.79,
+            "published_taxes_and_fees": 325.16
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "colmar:booking-7307049",
+      "base_id": "colmar",
+      "name": "Bonjour Colmar — Superior Apartment",
+      "source_url": "https://www.booking.com/hotel/fr/bonjour-colmar.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "45 m², quarto separado, cozinha e banheiro privativos, 3 Place des Martyrs de la Résistance. Ficha Bedandbreakfast.eu distingue Superior Apartment da unidade de dois quartos. Gare a 1,3 km segundo ficha. Totais datados da matriz FIN15B rodada 17, artefatos 16917163624, 16920456279 e 16919273024. Mesma tipologia de quarto nas cinco janelas. Encargos agregados publicados; não checkout confirmado.",
+      "advertised_internet": "Internet não confirmada para a unidade; dois postos pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2192.16,
+          "source_url": "https://www.booking.com/hotel/fr/bonjour-colmar.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1902,
+            "published_taxes_and_fees": 290.16
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2566.85,
+          "source_url": "https://www.booking.com/hotel/fr/bonjour-colmar.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2226.41,
+            "published_taxes_and_fees": 340.44
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3002.97,
+          "source_url": "https://www.booking.com/hotel/fr/bonjour-colmar.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2604,
+            "published_taxes_and_fees": 398.97
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3426.8,
+          "source_url": "https://www.booking.com/hotel/fr/bonjour-colmar.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2970.95,
+            "published_taxes_and_fees": 455.85
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3795.36,
+          "source_url": "https://www.booking.com/hotel/fr/bonjour-colmar.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3290.05,
+            "published_taxes_and_fees": 505.31
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "strasbourg:booking-2977100",
+      "base_id": "strasbourg",
+      "name": "LeT2 Appartement Moderne avec Terrasse et Parking",
+      "source_url": "https://www.booking.com/hotel/fr/le-t2-strasbourg.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "38 m², um quarto, cozinha, banheiro, lavadora e terraço, 75 Rue d'Ostwald. Fonte Planet of Hotels corrobora tipologia Apartment with Terrace. Totais datados da matriz FIN15B rodada 17, artefatos 16917163624, 16920456279 e 16919273024. Mesma tipologia de quarto nas cinco janelas. Encargos agregados publicados; não checkout confirmado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado; relatos de lentidão no agregador, velocidade e ergonomia pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2230.25,
+          "source_url": "https://www.booking.com/hotel/fr/le-t2-strasbourg.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2166.45,
+            "published_taxes_and_fees": 63.8
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2603.5,
+          "source_url": "https://www.booking.com/hotel/fr/le-t2-strasbourg.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2528.7,
+            "published_taxes_and_fees": 74.8
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2976.75,
+          "source_url": "https://www.booking.com/hotel/fr/le-t2-strasbourg.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2890.95,
+            "published_taxes_and_fees": 85.8
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3350,
+          "source_url": "https://www.booking.com/hotel/fr/le-t2-strasbourg.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3253.2,
+            "published_taxes_and_fees": 96.8
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3723.25,
+          "source_url": "https://www.booking.com/hotel/fr/le-t2-strasbourg.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3615.45,
+            "published_taxes_and_fees": 107.8
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "benfeld:airbnb-1168756831103256778",
+      "base_id": "benfeld",
+      "name": "Le Rohan",
+      "source_url": "https://www.airbnb.fr/rooms/1168756831103256778",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro, quarto separado, sala, cozinha e banheiro; fibra anunciada, acesso à gare e dois postos pendentes. Fonte de preço: artefato 16916405321, 23/09–11/11/2027, dois adultos; display mensal, não total da estadia. Sem confirmação de contrato ou disponibilidade.",
+      "advertised_internet": "Fibra anunciada; operação, upload e trabalho simultâneo não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1138.67,
+          "source_url": "https://www.airbnb.fr/rooms/1168756831103256778?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+          "components": {
+            "base": 1659.67,
+            "long_discount": -547.69,
+            "platform_discount": -34.47,
+            "tax": 61.16
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "barr:airbnb-31109467",
+      "base_id": "barr",
+      "name": "Vignes & Ville",
+      "source_url": "https://www.airbnb.fr/rooms/31109467",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro, quarto separado, kitchenette, banheiro e mesa para 2–4. Página em inglês disponível em https://www.airbnb.com/rooms/31109467 (snapshot anterior); ficha francesa não recuperada nesta rodada. Fonte de preço: artefato 16916405321, 23/09–11/11/2027, dois adultos; display mensal, não total da estadia. Sem confirmação de contrato ou disponibilidade.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade e ergonomia para dois pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1240.74,
+          "source_url": "https://www.airbnb.fr/rooms/31109467?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+          "components": {
+            "base": 2034.81,
+            "long_discount": -809.47,
+            "platform_discount": -37.99,
+            "tax": 53.39
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "brumath:airbnb-1497236",
+      "base_id": "brumath",
+      "name": "Alsace-Petite Maison de caractère",
+      "source_url": "https://www.airbnb.fr/rooms/1497236",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Casa inteira 85 m², dois quartos, cozinha, lavadora, banho, espaço de trabalho anunciado no payload, gare próxima segundo anfitrião. Acima de EUR1400. Fonte de preço: artefato 16916405321, 23/09–11/11/2027, dois adultos; display mensal, não total da estadia. Sem confirmação de contrato ou disponibilidade.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade e dois postos não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1424.83,
+          "source_url": "https://www.airbnb.fr/rooms/1497236?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+          "components": {
+            "base": 2743.62,
+            "long_discount": -1349.83,
+            "platform_discount": -43.2,
+            "tax": 74.24
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "brumath:airbnb-1041154687272081904",
+      "base_id": "brumath",
+      "name": "Duplex cosy et chaleureux climatisé",
+      "source_url": "https://www.airbnb.fr/rooms/1041154687272081904",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Duplex 60 m², quarto separado, cozinha e banheiro, anunciado para teletrabalho, gare 15 min a pé segundo anfitrião. Acima de EUR1400. Fonte de preço: artefato 16916405321, 23/09–11/11/2027, dois adultos; display mensal, não total da estadia. Sem confirmação de contrato ou disponibilidade.",
+      "advertised_internet": "Wi-Fi anunciado; operação e dois postos pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1468.3,
+          "source_url": "https://www.airbnb.fr/rooms/1041154687272081904?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+          "components": {
+            "base": 2874.24,
+            "long_discount": -1427.83,
+            "platform_discount": -44.84,
+            "tax": 66.73
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "chatenois:airbnb-50663897",
+      "base_id": "chatenois",
+      "name": "Chez Joséphine",
+      "source_url": "https://www.airbnb.fr/rooms/50663897",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Apartamento inteiro para casal, quarto separado, cozinha, banheiro e um espaço de trabalho anunciado; última milha e retorno dominical via Sélestat pendentes. Fonte de preço: artefato 16916405321, 23/09–11/11/2027, dois adultos; display mensal, não total da estadia. Sem confirmação de contrato ou disponibilidade.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade e segundo posto a confirmar.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_monthly",
+          "amount": 1144.98,
+          "source_url": "https://www.airbnb.fr/rooms/50663897?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+          "components": {
+            "base": 1620.35,
+            "long_discount": -501.11,
+            "platform_discount": -34.7,
+            "tax": 60.44
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "rouffach:gites-fr-44605",
+      "base_id": "rouffach",
+      "name": "Au Pied des Cigognes",
+      "source_url": "https://www.gites.fr/gites_gite-au-pied-des-cigognes_rouffach_44605.htm",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "Apartamento 33 m², quarto separado, cozinha, banheiro e lavadora. Tarifa publicada EUR250/semana para casal, limpeza EUR40 e couchage EUR50 como suplementos; outras durações mediante consulta. Ficha turística indica EUR250–340/semana baixa e enxoval incluído (versões diferentes). Sem vigência 2027, total datado ou confirmação da regra de cobrança. Não extrapolar. Gare a 1 km segundo ficha turística.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade, upload e trabalho simultâneo pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "mulhouse:booking-13772345",
+      "base_id": "mulhouse",
+      "name": "Spacieux 2 Pièces",
+      "source_url": "https://www.booking.com/hotel/fr/appartement-t2-53m2-residence-prive-parking-prive.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "53 m², 7 Rue de Gunsbach; quarto, cozinha e banheiro; tram a 100m anunciado. Acesso real à gare não verificado. Identidade/layout corroborados: https://www.amimir.com/fr/hoteles/1201298-appartement-t2-dans-une-residence-avec-une-place-de-parking-privee-gratuite/. Preços extraídos dos artefatos 16916589281,16917163624,16920456279,16919273024, mesma tipologia nas cinco janelas; encargos publicados agregados, não checkout confirmado.",
+      "advertised_internet": "Wi-Fi anunciado em agregador. Velocidade e dois postos não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1428.1,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-t2-53m2-residence-prive-parking-prive.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1236.45,
+            "published_taxes_and_fees": 191.65
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1674.33,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-t2-53m2-residence-prive-parking-prive.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1449.64,
+            "published_taxes_and_fees": 224.69
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1908.06,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-t2-53m2-residence-prive-parking-prive.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1652,
+            "published_taxes_and_fees": 256.06
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2220.43,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-t2-53m2-residence-prive-parking-prive.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1922.45,
+            "published_taxes_and_fees": 297.98
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2532.81,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-t2-53m2-residence-prive-parking-prive.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2192.91,
+            "published_taxes_and_fees": 339.9
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "mulhouse:booking-15796163",
+      "base_id": "mulhouse",
+      "name": "Saint Fiacre RDC",
+      "source_url": "https://www.booking.com/hotel/fr/saint-fiacre-rdc-3-pers-proche-gare-mulhouse.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "45 m², 2 Rue Saint-Fiacre, um quarto, sala/cozinha e banheiro. Não incluir outra unidade do mesmo endereço neste grupo. Identidade/layout corroborados: https://saint-fiacre-rdc-3-pers-proche-gare-mulhouse.mulhouse-hotels.com/en/. Preços extraídos dos artefatos 16916589281,16917163624,16920456279,16919273024, mesma tipologia nas cinco janelas; encargos publicados agregados, não checkout confirmado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado em agregador. Velocidade e dois postos não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1587.55,
+          "source_url": "https://www.booking.com/hotel/fr/saint-fiacre-rdc-3-pers-proche-gare-mulhouse.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1380.54,
+            "published_taxes_and_fees": 207.01
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1881.53,
+          "source_url": "https://www.booking.com/hotel/fr/saint-fiacre-rdc-3-pers-proche-gare-mulhouse.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1635.07,
+            "published_taxes_and_fees": 246.46
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2181.29,
+          "source_url": "https://www.booking.com/hotel/fr/saint-fiacre-rdc-3-pers-proche-gare-mulhouse.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1894.6,
+            "published_taxes_and_fees": 286.69
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2466.05,
+          "source_url": "https://www.booking.com/hotel/fr/saint-fiacre-rdc-3-pers-proche-gare-mulhouse.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2141.15,
+            "published_taxes_and_fees": 324.9
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2734.69,
+          "source_url": "https://www.booking.com/hotel/fr/saint-fiacre-rdc-3-pers-proche-gare-mulhouse.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2373.74,
+            "published_taxes_and_fees": 360.95
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "colmar:booking-10438761",
+      "base_id": "colmar",
+      "name": "La Symphonie",
+      "source_url": "https://www.booking.com/hotel/fr/la-symphonie-joli-appt-a-colmar.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "43 m², 95 Rue du Ladhof, quarto, cozinha, banheiro e varanda; enxoval anunciado. Sem confirmação de última milha. Identidade/layout corroborados: https://www.booking.com/hotel/fr/la-symphonie-joli-appt-a-colmar.fr.html. Preços extraídos dos artefatos 16916589281,16917163624,16920456279,16919273024, mesma tipologia nas cinco janelas; encargos publicados agregados, não checkout confirmado.",
+      "advertised_internet": "Fibra anunciada. Velocidade e dois postos não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2278.92,
+          "source_url": "https://www.booking.com/hotel/fr/la-symphonie-joli-appt-a-colmar.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2171.62,
+            "published_taxes_and_fees": 107.3
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2678.44,
+          "source_url": "https://www.booking.com/hotel/fr/la-symphonie-joli-appt-a-colmar.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2552.64,
+            "published_taxes_and_fees": 125.8
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3084.01,
+          "source_url": "https://www.booking.com/hotel/fr/la-symphonie-joli-appt-a-colmar.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2939.71,
+            "published_taxes_and_fees": 144.3
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3486.13,
+          "source_url": "https://www.booking.com/hotel/fr/la-symphonie-joli-appt-a-colmar.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3323.33,
+            "published_taxes_and_fees": 162.8
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3858,
+          "source_url": "https://www.booking.com/hotel/fr/la-symphonie-joli-appt-a-colmar.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3676.7,
+            "published_taxes_and_fees": 181.3
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "colmar:booking-3060386",
+      "base_id": "colmar",
+      "name": "Les Charpentiers",
+      "source_url": "https://www.booking.com/hotel/fr/les-charpentiers.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "54 m², 2 Rue des Charpentiers, quarto, sala, cozinha, banheiro e lavadora. Alias Airbnb 41974879 por nome/endereço/layout; não contar como segunda unidade. Gare 800m anunciados. Identidade/layout corroborados: https://www.airbnb.fr/rooms/41974879. Preços extraídos dos artefatos 16916589281,16917163624,16920456279,16919273024, mesma tipologia nas cinco janelas; encargos publicados agregados, não checkout confirmado.",
+      "advertised_internet": "Internet operacional e espaços de trabalho não verificados. Velocidade e dois postos não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2323.24,
+          "source_url": "https://www.booking.com/hotel/fr/les-charpentiers.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2158,
+            "published_taxes_and_fees": 165.24
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2711.73,
+          "source_url": "https://www.booking.com/hotel/fr/les-charpentiers.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2518,
+            "published_taxes_and_fees": 193.73
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3100.22,
+          "source_url": "https://www.booking.com/hotel/fr/les-charpentiers.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2878,
+            "published_taxes_and_fees": 222.22
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3488.71,
+          "source_url": "https://www.booking.com/hotel/fr/les-charpentiers.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3238,
+            "published_taxes_and_fees": 250.71
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3877.2,
+          "source_url": "https://www.booking.com/hotel/fr/les-charpentiers.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3598,
+            "published_taxes_and_fees": 279.2
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "metz:booking-12931385",
+      "base_id": "metz",
+      "name": "Le Marnie",
+      "source_url": "https://www.booking.com/hotel/fr/le-marnie-metz.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "42 m², 69 Rue Kellermann, quarto, cozinha, banheiro, sala e lavadora. Gare 15 min a pé segundo ficha turística; sofá-cama adicional tem suplemento não necessário para casal na cama dupla. Identidade/layout corroborados: https://tourisme-meurtheetmoselle.fr/accueil/lessentiel/patrimoine/musees/838171251-meuble-le-marnie. Preços extraídos dos artefatos 16916589281,16917163624,16920456279,16919273024, mesma tipologia nas cinco janelas; encargos publicados agregados, não checkout confirmado.",
+      "advertised_internet": "Wi-Fi anunciado na ficha turística. Velocidade e dois postos não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1924.44,
+          "source_url": "https://www.booking.com/hotel/fr/le-marnie-metz.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1666.18,
+            "published_taxes_and_fees": 258.26
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2256.24,
+          "source_url": "https://www.booking.com/hotel/fr/le-marnie-metz.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1953.45,
+            "published_taxes_and_fees": 302.79
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2588.04,
+          "source_url": "https://www.booking.com/hotel/fr/le-marnie-metz.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2240.73,
+            "published_taxes_and_fees": 347.31
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2919.84,
+          "source_url": "https://www.booking.com/hotel/fr/le-marnie-metz.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2528,
+            "published_taxes_and_fees": 391.84
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3251.64,
+          "source_url": "https://www.booking.com/hotel/fr/le-marnie-metz.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2815.27,
+            "published_taxes_and_fees": 436.37
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "metz:booking-12136227",
+      "base_id": "metz",
+      "name": "Appartement confortable gare proche hyper-centre",
+      "source_url": "https://www.booking.com/hotel/fr/appartement-confortable-gare-proche-hyper-centre.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "68 m², 11 Rue Pasteur, quarto, cozinha e banheiro; gare 600m segundo ficha individual. Identidade/layout corroborados: https://www.gites.fr/gites_appartement-confortable-gare-proche-hyper-centre_metz_h8177474.htm. Preços extraídos dos artefatos 16916589281,16917163624,16920456279,16919273024, mesma tipologia nas cinco janelas; encargos publicados agregados, não checkout confirmado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado. Velocidade e dois postos não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2121.49,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-confortable-gare-proche-hyper-centre.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1840.14,
+            "published_taxes_and_fees": 281.35
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2482.94,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-confortable-gare-proche-hyper-centre.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2153.09,
+            "published_taxes_and_fees": 329.85
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2844.41,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-confortable-gare-proche-hyper-centre.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2466.05,
+            "published_taxes_and_fees": 378.36
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3205.87,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-confortable-gare-proche-hyper-centre.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2779,
+            "published_taxes_and_fees": 426.87
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3567.33,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-confortable-gare-proche-hyper-centre.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3091.95,
+            "published_taxes_and_fees": 475.38
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "selestat:booking-14003515",
+      "base_id": "selestat",
+      "name": "Le Douplex - Centre ville",
+      "source_url": "https://www.booking.com/hotel/fr/le-douplex-centre-ville-wifi-netflix-selestat.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "60 m², 6 Rue de la Cigogne, quarto, cozinha e banheiro. Endereço distinto do Sylo e do Petit Nid; não fundir nomes genéricos. Identidade/layout corroborados: https://www.booking.com/hotel/fr/le-douplex-centre-ville-wifi-netflix-selestat.fr.html. Preços extraídos dos artefatos 16916589281,16917163624,16920456279,16919273024, mesma tipologia nas cinco janelas; encargos publicados agregados, não checkout confirmado.",
+      "advertised_internet": "Wi-Fi anunciado no próprio título e ficha. Velocidade e dois postos não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1638.62,
+          "source_url": "https://www.booking.com/hotel/fr/le-douplex-centre-ville-wifi-netflix-selestat.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1424.09,
+            "published_taxes_and_fees": 214.53
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 1914.25,
+          "source_url": "https://www.booking.com/hotel/fr/le-douplex-centre-ville-wifi-netflix-selestat.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1662.73,
+            "published_taxes_and_fees": 251.52
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2189.87,
+          "source_url": "https://www.booking.com/hotel/fr/le-douplex-centre-ville-wifi-netflix-selestat.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1901.36,
+            "published_taxes_and_fees": 288.51
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2465.5,
+          "source_url": "https://www.booking.com/hotel/fr/le-douplex-centre-ville-wifi-netflix-selestat.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2140,
+            "published_taxes_and_fees": 325.5
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2741.13,
+          "source_url": "https://www.booking.com/hotel/fr/le-douplex-centre-ville-wifi-netflix-selestat.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2378.64,
+            "published_taxes_and_fees": 362.49
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "selestat:booking-8897313",
+      "base_id": "selestat",
+      "name": "Appartement des chevaliers",
+      "source_url": "https://www.booking.com/hotel/fr/appartement-des-chevaliers-designed-by-cm.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "40 m², 4 Rue des Chevaliers, quarto, cozinha e banheiro. Outro imóvel Designed by C.M no endereço não incluído; independência do grupo não presumida. Identidade/layout corroborados: https://www.cybevasion.fr/appartements-appartement-des-chevaliers---designed-by-c-m-selestat-eh5778368.html. Preços extraídos dos artefatos 16916589281,16917163624,16920456279,16919273024, mesma tipologia nas cinco janelas; encargos publicados agregados, não checkout confirmado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado em agregador. Velocidade e dois postos não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2409.75,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-des-chevaliers-designed-by-cm.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2086.36,
+            "published_taxes_and_fees": 323.39
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2852.43,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-des-chevaliers-designed-by-cm.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2469.64,
+            "published_taxes_and_fees": 382.79
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3277.26,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-des-chevaliers-designed-by-cm.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2837.45,
+            "published_taxes_and_fees": 439.81
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3652.11,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-des-chevaliers-designed-by-cm.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3162,
+            "published_taxes_and_fees": 490.11
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3999.29,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-des-chevaliers-designed-by-cm.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3462.59,
+            "published_taxes_and_fees": 536.7
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "strasbourg:booking-11014895",
+      "base_id": "strasbourg",
+      "name": "Berne",
+      "source_url": "https://www.booking.com/hotel/fr/berne.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "40 m², 7 Rue de Berne, quarto, cozinha e banheiro; enxoval incluído anunciado. Acesso à gare pendente. Identidade/layout corroborados: https://www.booking.com/hotel/fr/berne.fr.html. Preços extraídos dos artefatos 16916589281,16917163624,16920456279,16919273024, mesma tipologia nas cinco janelas; encargos publicados agregados, não checkout confirmado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado. Velocidade e dois postos não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2286.56,
+          "source_url": "https://www.booking.com/hotel/fr/berne.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2207.04,
+            "published_taxes_and_fees": 79.52
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2656.61,
+          "source_url": "https://www.booking.com/hotel/fr/berne.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2563.87,
+            "published_taxes_and_fees": 92.74
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3026.65,
+          "source_url": "https://www.booking.com/hotel/fr/berne.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2920.7,
+            "published_taxes_and_fees": 105.95
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3393.12,
+          "source_url": "https://www.booking.com/hotel/fr/berne.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3274.08,
+            "published_taxes_and_fees": 119.04
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3759.59,
+          "source_url": "https://www.booking.com/hotel/fr/berne.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3627.46,
+            "published_taxes_and_fees": 132.13
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "strasbourg:booking-11393889",
+      "base_id": "strasbourg",
+      "name": "2 Cosy appart Neudorf",
+      "source_url": "https://www.booking.com/hotel/fr/may-lovers-cosy-appart-terrasse-near-city-center.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "45 m², 2 Rue du Mai, quarto, cozinha, banheiro e terraço. Acesso à gare pendente. Identidade/layout corroborados: https://www.booking.com/hotel/fr/may-lovers-cosy-appart-terrasse-near-city-center.fr.html. Preços extraídos dos artefatos 16916589281,16917163624,16920456279,16919273024, mesma tipologia nas cinco janelas; encargos publicados agregados, não checkout confirmado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado. Velocidade e dois postos não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2275.97,
+          "source_url": "https://www.booking.com/hotel/fr/may-lovers-cosy-appart-terrasse-near-city-center.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 1992,
+            "published_taxes_and_fees": 283.97
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2664.93,
+          "source_url": "https://www.booking.com/hotel/fr/may-lovers-cosy-appart-terrasse-near-city-center.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2332,
+            "published_taxes_and_fees": 332.93
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3053.89,
+          "source_url": "https://www.booking.com/hotel/fr/may-lovers-cosy-appart-terrasse-near-city-center.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2672,
+            "published_taxes_and_fees": 381.89
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3442.85,
+          "source_url": "https://www.booking.com/hotel/fr/may-lovers-cosy-appart-terrasse-near-city-center.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3012,
+            "published_taxes_and_fees": 430.85
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3831.81,
+          "source_url": "https://www.booking.com/hotel/fr/may-lovers-cosy-appart-terrasse-near-city-center.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3352,
+            "published_taxes_and_fees": 479.81
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "colmar:booking-13868175",
+      "base_id": "colmar",
+      "name": "Le Gîte du Facteur d'Orgues",
+      "source_url": "https://www.booking.com/hotel/fr/le-gite-du-facteur-d-orgues.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "52 m², 136 Route d'Ingersheim, dois quartos, cozinha, banheiro, entrada independente no terreno do proprietário. Ônibus próximo e comércio anunciados. Site direto https://www.gitedufacteurdorgues.com/nos-tarifs publica EUR75/noite casal até 31/10/2026, EUR85 até 04/01/2027, sinal 30% e caução EUR150; não vigentes para setembro 2027, não transferir condições ao Booking. Ficha individual: https://www.france-voyage.com/locations-vacances/location-colmar-102767.htm. Preços da mesma tipologia nos artefatos 16917163624 e 16920456279; janela ausente não extrapolada. Encargos agregados publicados; não checkout confirmado.",
+      "advertised_internet": "Wi-Fi e Ethernet anunciados. Velocidade operacional e trabalho simultâneo pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-22",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2636.91,
+          "source_url": "https://www.booking.com/hotel/fr/le-gite-du-facteur-d-orgues.html?checkin=2027-09-23&checkout=2027-10-22&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2303.84,
+            "published_taxes_and_fees": 333.07
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3083.78,
+          "source_url": "https://www.booking.com/hotel/fr/le-gite-du-facteur-d-orgues.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2693.29,
+            "published_taxes_and_fees": 390.49
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3530.67,
+          "source_url": "https://www.booking.com/hotel/fr/le-gite-du-facteur-d-orgues.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3082.75,
+            "published_taxes_and_fees": 447.92
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3977.54,
+          "source_url": "https://www.booking.com/hotel/fr/le-gite-du-facteur-d-orgues.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3472.2,
+            "published_taxes_and_fees": 505.34
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "colmar:booking-1418103",
+      "base_id": "colmar",
+      "name": "Colmarappart Rue Des Clefs — Schwarz",
+      "source_url": "https://www.booking.com/hotel/fr/colmarappart-rue-des-clefs.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "46 m² e camas individuais no payload Booking; ficha municipal SCHWARTZ informa 55 m² e cama dupla, 1 Rue des Clefs. Divergência de área/cama entre canais; confirmar unidade antes de reservar. Não contar outras unidades do operador. Ficha individual: https://www.tourisme-colmar.com/fr/loisirs-fr/lieux-de-loisirs/parcs-a-themes/F235015279_colmar-appart-schwartz-colmar. Preços da mesma tipologia nos artefatos 16917163624 e 16920456279; janela ausente não extrapolada. Encargos agregados publicados; não checkout confirmado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado na ficha municipal da unidade SCHWARTZ. Velocidade operacional e trabalho simultâneo pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 2643.68,
+          "source_url": "https://www.booking.com/hotel/fr/colmarappart-rue-des-clefs.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2410.25,
+            "published_taxes_and_fees": 233.43
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3021.28,
+          "source_url": "https://www.booking.com/hotel/fr/colmarappart-rue-des-clefs.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 2753.53,
+            "published_taxes_and_fees": 267.75
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3398.88,
+          "source_url": "https://www.booking.com/hotel/fr/colmarappart-rue-des-clefs.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3096.8,
+            "published_taxes_and_fees": 302.08
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3776.48,
+          "source_url": "https://www.booking.com/hotel/fr/colmarappart-rue-des-clefs.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3440.07,
+            "published_taxes_and_fees": 336.41
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": null,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "colmar:booking-15378575",
+      "base_id": "colmar",
+      "name": "Chez Agnès",
+      "source_url": "https://www.booking.com/hotel/fr/chez-agnes-charme-alsacien-en-plein-coeur-de-colmar-avec-parking-prive.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "45 m², 25 Boulevard Saint-Pierre, quarto separado, cozinha, banheiro; estação a 9 minutos a pé segundo anúncio. Ficha individual: https://www.booking.com/hotel/fr/chez-agnes-charme-alsacien-en-plein-coeur-de-colmar-avec-parking-prive.es.html. Preços da mesma tipologia nos artefatos 16917163624 e 16920456279; janela ausente não extrapolada. Encargos agregados publicados; não checkout confirmado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado. Velocidade operacional e trabalho simultâneo pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3232.43,
+          "source_url": "https://www.booking.com/hotel/fr/chez-agnes-charme-alsacien-en-plein-coeur-de-colmar-avec-parking-prive.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3066,
+            "published_taxes_and_fees": 166.43
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3712.46,
+          "source_url": "https://www.booking.com/hotel/fr/chez-agnes-charme-alsacien-en-plein-coeur-de-colmar-avec-parking-prive.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3521,
+            "published_taxes_and_fees": 191.46
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 4129.18,
+          "source_url": "https://www.booking.com/hotel/fr/chez-agnes-charme-alsacien-en-plein-coeur-de-colmar-avec-parking-prive.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3916,
+            "published_taxes_and_fees": 213.18
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 4545.91,
+          "source_url": "https://www.booking.com/hotel/fr/chez-agnes-charme-alsacien-en-plein-coeur-de-colmar-avec-parking-prive.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 4311,
+            "published_taxes_and_fees": 234.91
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "selestat:booking-7902587",
+      "base_id": "selestat",
+      "name": "Cocon sous les toits",
+      "source_url": "https://www.booking.com/hotel/fr/cocon-sous-les-toits.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "35 m², 3A Avenue Robert Schuman, quarto separado, cozinha, banheiro, lavadora, mesa de trabalho anunciada. Acesso a gare ainda não verificado. Ficha individual: https://www.gites.fr/gites_cocon---selestat---parking-gratuit---proche-europa-park---route-des-vins---haut-koenigsbourg_selestat_h5092084.htm. Preços da mesma tipologia nos artefatos 16917163624 e 16920456279; janela ausente não extrapolada. Encargos agregados publicados; não checkout confirmado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado. Velocidade operacional e trabalho simultâneo pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3504.85,
+          "source_url": "https://www.booking.com/hotel/fr/cocon-sous-les-toits.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3325,
+            "published_taxes_and_fees": 179.85
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 4021.8,
+          "source_url": "https://www.booking.com/hotel/fr/cocon-sous-les-toits.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3815,
+            "published_taxes_and_fees": 206.8
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 4559.85,
+          "source_url": "https://www.booking.com/hotel/fr/cocon-sous-les-toits.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 4325,
+            "published_taxes_and_fees": 234.85
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 5005.06,
+          "source_url": "https://www.booking.com/hotel/fr/cocon-sous-les-toits.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 4747,
+            "published_taxes_and_fees": 258.06
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "selestat:booking-13299358",
+      "base_id": "selestat",
+      "name": "Appartement proche gare",
+      "source_url": "https://www.booking.com/hotel/fr/appartement-proche-gare-selestat.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "45 m², 1a Rue de Saint-Dié, quarto, cozinha e banheiro; térreo segundo agregador. Ficha individual: https://www.booking.com/hotel/fr/appartement-proche-gare-selestat.fr.html. Preços da mesma tipologia nos artefatos 16917163624 e 16920456279; janela ausente não extrapolada. Encargos agregados publicados; não checkout confirmado.",
+      "advertised_internet": "Internet de alta velocidade anunciada. Velocidade operacional e trabalho simultâneo pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3534.3,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-proche-gare-selestat.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3060,
+            "published_taxes_and_fees": 474.3
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 4054.05,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-proche-gare-selestat.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3510,
+            "published_taxes_and_fees": 544.05
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 4573.8,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-proche-gare-selestat.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3960,
+            "published_taxes_and_fees": 613.8
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 5093.55,
+          "source_url": "https://www.booking.com/hotel/fr/appartement-proche-gare-selestat.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 4410,
+            "published_taxes_and_fees": 683.55
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "selestat:booking-12407754",
+      "base_id": "selestat",
+      "name": "Bel appartement 3 pièces dans une résidence calme",
+      "source_url": "https://www.booking.com/hotel/fr/bel-appartement-3-pieces-dans-une-residence-calme.html",
+      "checked_at": "2026-12-15",
+      "status": "preliminary",
+      "amenities": "72 m², 31c Rue d'Ebersheim, dois quartos, cozinha, banheiro e lavadora; endereço distinto do 29A Rue d'Ebersheim. Ficha individual: https://www.gites.fr/gites_bel-appartement-3-pieces-dans-une-residence-calme_selestat_h8400664.htm. Preços da mesma tipologia nos artefatos 16917163624 e 16920456279; janela ausente não extrapolada. Encargos agregados publicados; não checkout confirmado.",
+      "advertised_internet": "Wi-Fi gratuito anunciado. Velocidade operacional e trabalho simultâneo pendentes.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null,
+      "planning_observations": [
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-10-27",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 3677.1,
+          "source_url": "https://www.booking.com/hotel/fr/bel-appartement-3-pieces-dans-une-residence-calme.html?checkin=2027-09-23&checkout=2027-10-27&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3183.64,
+            "published_taxes_and_fees": 493.46
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-01",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 4212.6,
+          "source_url": "https://www.booking.com/hotel/fr/bel-appartement-3-pieces-dans-une-residence-calme.html?checkin=2027-09-23&checkout=2027-11-01&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 3647.27,
+            "published_taxes_and_fees": 565.33
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-06",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 4703.47,
+          "source_url": "https://www.booking.com/hotel/fr/bel-appartement-3-pieces-dans-une-residence-calme.html?checkin=2027-09-23&checkout=2027-11-06&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 4072.27,
+            "published_taxes_and_fees": 631.2
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        },
+        {
+          "checkin": "2027-09-23",
+          "checkout": "2027-11-11",
+          "travelers": 2,
+          "currency": "EUR",
+          "unit": "displayed_stay_total",
+          "amount": 5194.35,
+          "source_url": "https://www.booking.com/hotel/fr/bel-appartement-3-pieces-dans-une-residence-calme.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0&lang=en-us&selected_currency=EUR",
+          "components": {
+            "lodging": 4497.27,
+            "published_taxes_and_fees": 697.08
+          },
+          "private_unit": true,
+          "separate_bedroom": true,
+          "private_bathroom": true,
+          "kitchen": true,
+          "internet_advertised": true,
+          "workspace": "unknown"
+        }
+      ]
     }
   ],
   "market_indicators": [
