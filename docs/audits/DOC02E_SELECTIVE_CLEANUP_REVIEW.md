@@ -116,3 +116,29 @@ Base `f98ec613bd3e536e530a2ab1f36b8565084cf8f4`. Leitura integral de 18 prompts 
 | [LOG03A_IMPLEMENTATION](https://github.com/clevertondecker/europe-trip/blob/f98ec613bd3e536e530a2ab1f36b8565084cf8f4/docs/prompts/LOG03A_IMPLEMENTATION.md) | [#447](https://github.com/clevertondecker/europe-trip/pull/447) / [5420a72](https://github.com/clevertondecker/europe-trip/commit/5420a72c638fc1b640b0e1502debb935e24eeecd) | conditional_candidate | LOG L2/L3; practical_trip_comparison_model.py; tests/test_data51c3_logistics_comparison.py:301–335 | 36 ocorrências #446, 31 retornos/5 idas/5 matinais, seleção exata e papel do sentido; verificar baseline e correções de composição, não aceitar coincidência de URL/minutos. |
 
 Acumulado: 54/160 especificações iniciais, 32 candidatos condicionais e 22 retidos. Nenhuma exclusão nem equivalência final aprovada. Pesquisa indexada de referências permanece bloqueador; leitura direta deverá incluir links relativos, nomes de caminho, padrões dinâmicos e consumidores externos conhecidos.
+
+### Varredura direta de referências — núcleo vigente, primeira parcela
+
+Base f98ec613bd3e536e530a2ab1f36b8565084cf8f4. Controle positivo FIN02 recuperado por leitura direta, ao contrário da busca indexada. Verificados os 32 candidatos condicionais contra 11 documentos inteiros, por nome de arquivo exato (menção textual não é necessariamente link ou dependência):
+
+- AGENTS.md — fc2c2c025f116cb87d5be4f42832f4121121565b
+- README.md — 70b61c93b13e16e5e13a9c126937927bcf2123cc
+- docs/INDEX_VIGENTE_HISTORICO.md — 7294f71febbb27b061494ea0cdba326fb85afd27
+- docs/ARCHITECTURE_CONTRACT.md — 51ad5140080ab26e524e01666efcad50399a818f
+- docs/FINANCIAL_CONTRACT.md — 25afbb892ddf9cf3f0fe91131ca5e92626c46a79
+- docs/LOGISTICS_CONTRACT.md — 7af5a839b6bd78973522d8cb3406057c75aa8ff8
+- docs/PLANNING_CONTRACT.md — b900b39dddef45e7239fa89744bc8a8e37bfc597
+- docs/UX_CONTRACT.md — 09fb7e4cfb95576bf99f752433e95f2b2da7b29d
+- docs/RESEARCH_CONTRACT.md — 56c24de37f95c29810c1112c286684e49e6a5fee
+- docs/CITY_RESEARCH_SOURCE_REGISTRY.md — 867527a3dc4ccff32224d6293567b9a583a1c178
+- docs/POLITICA_CONECTIVIDADE_HABITUAL.md — 9d4eaf741b03c2b8d03f4cdf79e365d90a5ec389
+
+| Candidato | Origem | Linha | Contém caminho prompts/ |
+|---|---|---:|---|
+| docs/prompts/FIN02_HOUSING_FINANCIAL_INTEGRATION.md | docs/FINANCIAL_CONTRACT.md | 47 | true |
+| docs/prompts/FIN09D_IMPLEMENTATION.md | docs/FINANCIAL_CONTRACT.md | 71 | true |
+| docs/prompts/LOG01D_FARE_EVIDENCE_PLANNING.md | docs/LOGISTICS_CONTRACT.md | 58 | false |
+| docs/prompts/REC13A_DISCOVERY_POTENTIAL.md | docs/PLANNING_CONTRACT.md | 37 | true |
+| docs/prompts/DATA41B_TRANSITOUS_BATCH.md | docs/RESEARCH_CONTRACT.md | 23 | true |
+
+Esta parcela não abrange todos Markdown nem código/scripts/workflows, referências dinâmicas/externas. Checkout local novamente indisponível: git ls-remote github.com falhou por DNS. Não concluir ausência de dependência por falta de ocorrência nesta parcela. Links de arquivos homônimos em audits/ precisam ser distinguidos dos prompts. Gate E continua bloqueado.
