@@ -96,7 +96,10 @@ jobs:
           before=deepcopy((current,alternative))
           view=compare_route_estimates(current,alternative)
           assert view["partial_delta_brl"]==(None if case=="unavailable" else delta)
-          render_financial_comparison(current,alternative,primary_summary=True)
+          with st.container(key="ux135_area"):
+              with st.container(key="ux137f_result"):
+                  with st.container(key="fin05c_comparison"):
+                      render_financial_comparison(current,alternative,primary_summary=True)
           assert (current,alternative)==before
           '''
           expected={"positive":"+R$ 500,00","negative":"−R$ 100,00","zero":"R$ 0,00","unavailable":"Não comparável"}
