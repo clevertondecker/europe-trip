@@ -379,8 +379,12 @@ def _render_bound_adoption(plan,selected,catalog,groups,quote_snapshot,report=No
     with st.expander("Usar cotação no roteiro"):
         if record:
             incidence=quote_incidence(selected,report,quote_snapshot)
-            st.caption("Adoção ativa · considerada no relatório" if incidence=="Considerada" else
-                       private_adoption_description(record,quote_snapshot,report))
+            if incidence=="Considerada":
+                st.caption("Adoção ativa · considerada no relatório")
+            else:
+                st.caption(private_adoption_description(record,quote_snapshot,report))
+                if selected.get("binding_revision")!=record["binding_revision"]:
+                    st.caption("A versão desta lista difere da versão escolhida para o orçamento.")
             if st.button("Remover adoção desta cotação",key="ux38_unadopt_"+selected["id"]):
                 remove_private_quote_adoption(state,plan,selected["id"])
                 st.rerun()
