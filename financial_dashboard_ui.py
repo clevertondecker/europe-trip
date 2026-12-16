@@ -73,7 +73,7 @@ def expense_bar(view, group):
     color = "#b77937" if group["amount_brl"] < 0 else "#397c88"
     axis = ('<span style="position:absolute;left:50%;height:100%;width:1px;background:currentColor;opacity:.4"></span>'
             if signed else "")
-    return share, ('<div aria-hidden="true" style="position:relative;height:5px;'
+    return share, ('<div class="ux151-expense-bar" aria-hidden="true" style="position:relative;height:5px;'
                    'background:rgba(120,140,145,.16);border-radius:4px;margin-top:5px;overflow:hidden">'
                    + axis + f'<span style="position:absolute;left:{left:.5f}%;width:{width:.5f}%;height:100%;background:{color}"></span></div>')
 

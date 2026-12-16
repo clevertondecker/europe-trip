@@ -199,7 +199,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                         with primary:
                             recommendation_slot = st.container(key="ux153_recommendation", gap="small")
                         with secondary:
-                            st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
+                            with st.container(key="ux151_financial_subtotal",gap="small"):
+                                st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
                     st.caption("Estimativa parcial fundamentada · " + str(report["reference_source"]) +
                                " · inclui reserva · preços de 2027 a validar. Não é custo final.")
                     coverage_slot = st.container(key="ux153_coverage", gap="small")
