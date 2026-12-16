@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import zipfile
 
-from tools.base04e_normal_week import DAYS
+from tools.base04e_normal_week import BASES, DAYS, edge_plan
 from tools.base04a_last_mile_scan import exact_stops
 from tools.base04a_gtfs_pilot import SOURCES
 from tools.base04a_corridor_scan import station_inventory
@@ -23,12 +23,17 @@ FEEDS = ("fluo_integrated", "lu")
 LU_NAMES = {"luxembourg": "luxembourg_city", "ettelbruck": "ettelbruck", "vianden": "vianden"}
 
 
-def scope(feed, stops):
+def scope(feed, stops, *, full_chain=False):
     if feed == "fluo_integrated":
         mapping = {sid: ident for sid, ident in station_inventory(feed, stops).items()
                    if ident in HUBS | {"riquewihr", "haut_koenigsbourg"}}
         mapping.update(exact_stops(stops))
         edges = {(h, v) for h in HUBS for v in VILLAGES}
+        if full_chain:
+            hubs = HUBS | {"saverne", "metz", "nancy", "luxembourg"}
+            edges = edge_plan(VILLAGES | {"luxembourg"}, hubs)
+            mapping.update({sid: ident for sid, ident in station_inventory(feed, stops).items()
+                            if ident in set(BASES) | hubs})
     elif feed == "lu":
         mapping = {sid: ident for sid, ident in LU_STOPS.items()
                    if sid in stops and endpoint_allowed(LU_NAMES[ident], stops[sid])}
@@ -49,7 +54,7 @@ def allowed(feed, a, b, leg):
     return True  # village modes and line identities retained for subsequent review
 
 
-def scan(feed):
+def scan(feed, *, full_chain=False):
     if feed == "fluo_integrated":
         url, source = SOURCES[feed]
         pinned = None
@@ -64,7 +69,7 @@ def scan(feed):
         elif digest != pinned or stable_final_url(final) != url:
             raise ValueError("Unexpected Luxembourg archive identity")
         stops = {r["stop_id"]: r for r in rows(z,"stops.txt")}
-        mapping, edges = scope(feed, stops)
+        mapping, edges = scope(feed, stops, full_chain=full_chain)
         mapped = {p for p in edges if set(p) <= set(mapping.values())}
         days = []
         for day in DAYS:
@@ -103,8 +108,11 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--feed",choices=FEEDS,required=True)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--full-chain",action="store_true",help="Capture base and hub legs in the same Fluo publication")
     a = p.parse_args()
-    data = scan(a.feed)
+    if a.full_chain and a.feed != "fluo_integrated":
+        p.error("--full-chain requires Fluo")
+    data = scan(a.feed, full_chain=a.full_chain)
     a.output.write_text(json.dumps(data,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
     print("BASE04E_LAST_MILE",json.dumps({"feed":a.feed,"sha256":data["sha256"],
           "mapped_edges":len(data["mapped_edges"]),"identities":sorted({x["identity"] for x in data["endpoint_inventory"]})}),flush=True)
