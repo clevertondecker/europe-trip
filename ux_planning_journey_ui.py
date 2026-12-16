@@ -286,16 +286,65 @@ def _workspace_base(plan):
                  if x["id"]==plan["base_city"]),plan["base_city"])
 
 
-def _workspace_cards(plan,catalog,view):
+WORKSPACE_LIMIT=24
+
+
+def _workspace_matches(entry, query, status):
+    """Filter canonical agenda entries without changing timing or order."""
+    from unicodedata import normalize, combining
+    def folded(value):
+        return "".join(c for c in normalize("NFKD",value.casefold()) if not combining(c))
+    return (folded(query.strip()) in folded(entry["row"]["name"])
+            and (status=="Todos" or bool(entry["timing"]["organized"])==(status=="Organizados")))
+
+
+def _reset_workspace_filters():
+    state=st.session_state
+    state["flow_journey_filter_stage"]="Todas"
+    state["flow_journey_filter_status"]="Todos"
+    state["flow_journey_filter_query"]=""
+    for stage in STAGES:
+        state.pop("flow_journey_workspace_limit_"+stage,None)
+
+
+def _workspace_cards(plan,catalog,view,*,full_workspace=False):
     from itinerary_flow_model import get_choice
     from itinerary_flow_ui import _edit_destination, _navigate, _period_label
     from ux_planning_journey_model import review_agenda
     places={r["id"]:r for r in _discovery()["destinations"]}
     primary_places={r["id"]:r for r in catalog["destinations"]}
     stages=tuple(sorted(STAGES,key=lambda stage:stage!=st.session_state.get("flow_journey_stage_hint")))
+    focus=st.session_state.get("flow_journey_workspace_edit")
+    if full_workspace:
+        # Disable filter changes while an unsaved inline editor is open.
+        # The user must explicitly save or cancel that edit first.
+        with st.container(key="ux154_workspace_filters",gap="small"):
+            cols=st.columns([1,1,2],gap="small")
+            stage_filter=cols[0].selectbox("Etapa",("Todas",*STAGES),
+                format_func=lambda v:LABELS_STAGE.get(v,v),key="flow_journey_filter_stage",disabled=bool(focus))
+            status_filter=cols[1].selectbox("Organização",("Todos","Organizados","A organizar"),
+                key="flow_journey_filter_status",disabled=bool(focus))
+            query=cols[2].text_input("Buscar destino",key="flow_journey_filter_query",disabled=bool(focus))
+            st.button("Limpar filtros",key="flow_journey_filter_reset",on_click=_reset_workspace_filters,
+                      disabled=bool(focus) or (stage_filter=="Todas" and status_filter=="Todos" and not query))
+            if focus:
+                st.caption("Finalize ou cancele a edição antes de alterar os filtros.")
+        agendas={stage:review_agenda(view["rows"],view["board"],stage) for stage in stages}
+        matches={stage:[e for e in agendas[stage] if _workspace_matches(e,query,status_filter)]
+                 for stage in stages if stage_filter=="Todas" or stage==stage_filter}
+        # Keep the editing row mounted even if external state changes.
+        if focus:
+            for stage,entries in agendas.items():
+                if any(e["row"]["id"]==focus for e in entries):
+                    matches[stage]=[e for e in entries if e["row"]["id"]==focus or e in matches.get(stage,[])]
+        count=sum(len(rows) for rows in matches.values())
+        st.caption(f"{count} de {len(view['rows'])} destinos · filtros não alteram o roteiro.")
+        if not count and view["rows"]:
+            st.info("Nenhum destino corresponde aos filtros.")
+        stages=tuple(stage for stage in stages if stage in matches)
     for stage in stages:
         with st.container(key="ux149_review_stage_"+stage,gap="small"):
-            entries=review_agenda(view["rows"],view["board"],stage)
+            entries=agendas[stage] if full_workspace else review_agenda(view["rows"],view["board"],stage)
             days=plan["italy_days"] if stage==ITALY_STAGE else plan["total_days"]-plan["italy_days"]
             organized=sum(e["timing"]["organized"] for e in entries)
             with st.container(key="ux149_stage_header_"+stage,gap="xxsmall"):
@@ -311,10 +360,15 @@ def _workspace_cards(plan,catalog,view):
                 st.info("Nenhum destino incluído nesta etapa.")
                 if stage==FRANCE_STAGE:
                     st.button("Explorar destinos",key="flow_workspace_empty_france",on_click=_discover)
-            q=st.text_input("Buscar destino nesta etapa",key="flow_journey_workspace_search_"+stage) if len(entries)>8 else ""
-            visible=[e for e in entries if q.casefold() in e["row"]["name"].casefold()]
-            limit=st.session_state.get("flow_journey_workspace_limit_"+stage,8)
-            focus=st.session_state.get("flow_journey_workspace_edit")
+            if full_workspace:
+                q=query
+                visible=matches[stage]
+                step=WORKSPACE_LIMIT
+            else:
+                q=st.text_input("Buscar destino nesta etapa",key="flow_journey_workspace_search_"+stage) if len(entries)>8 else ""
+                visible=[e for e in entries if q.casefold() in e["row"]["name"].casefold()]
+                step=8
+            limit=max(step,st.session_state.get("flow_journey_workspace_limit_"+stage,step))
             # Do not reorder a chronological agenda when an editor is opened.
             shown=visible[:limit]
             if focus and not any(e["row"]["id"]==focus for e in shown):
@@ -400,9 +454,9 @@ def _workspace_cards(plan,catalog,view):
                         st.button("Cancelar edição",key="flow_workspace_cancel_"+key,on_click=_workspace_cancel_edit)
             if len(visible)>limit:
                 st.button(f"Mostrar mais {len(visible)-limit} destinos",key="flow_workspace_more_"+stage,
-                          on_click=lambda s=stage:st.session_state.update(
-                              {"flow_journey_workspace_limit_"+s:st.session_state.get("flow_journey_workspace_limit_"+s,8)+8}))
-            if visible and (q or len(shown)<len(visible)):
+                          on_click=lambda s=stage,n=step:st.session_state.update(
+                              {"flow_journey_workspace_limit_"+s:max(n,st.session_state.get("flow_journey_workspace_limit_"+s,n))+n}))
+            if visible and ((not full_workspace and q) or len(shown)<len(visible)):
                 st.caption(f"Exibindo {len(shown)} de {len(visible)} destinos")
             elif q:
                 st.caption("Nenhum destino encontrado com esse filtro.")
@@ -426,7 +480,7 @@ def render_review(plan,catalog,view,*,global_continuity=False,workspace_header=F
                        (" Use Salvar minha viagem no painel Minha viagem." if status["can_save"] else ""))
     if not view["rows"]:
         st.info("Nenhum destino incluído. Você pode manter sua lista de desejos sem inventar passeios.")
-    _workspace_cards(plan,catalog,view)
+    _workspace_cards(plan,catalog,view,full_workspace=workspace_header)
     if view["pending"]:
         st.info(f'{len(view["pending"])} destino(s) ainda sem período ou data. Isso não impede salvar o rascunho.')
     if view["eligible_count"]:

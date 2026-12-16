@@ -318,8 +318,8 @@ render_planning_journey(active_plan(),load_attractions())
         with patch("continuity_ui._private_store",return_value=store):
             app.run()
             self.assertFalse(app.exception,[x.message for x in app.exception])
-            app.button(key="flow_journey_primary").click().run()
-            self.assertFalse(app.exception,[x.message for x in app.exception])
+            # The review is already mounted in the compact workspace.
+            self.assertNotIn("flow_journey_primary",{x.key for x in app.button})
             self.assertIn("ux75_private_save_now",{x.key for x in app.button})
             self.assertIn("flow_journey_review_organize",{x.key for x in app.button})
             self.assertEqual(

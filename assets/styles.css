@@ -2532,3 +2532,25 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   .st-key-ux147_destinations_surface:has(.st-key-ux154_workspace_header) .st-key-flow_journey_metrics .journey-stat__content{padding:0;min-width:0;}
   .st-key-ux154_workspace_actions button{min-height:44px;}
 }
+
+
+/* UX154 B2 — use the full destination surface, retaining actual-width
+   container queries and the existing date/action grid. */
+.st-key-ux147_destinations_surface:has(.st-key-ux154_workspace_header) :is([class*="st-key-ux149_review_stage_"],[class*="st-key-flow_review_agenda_"]){
+  width:100%;max-width:none;min-width:0;margin-inline:0;
+}
+.st-key-ux147_destinations_surface:has(.st-key-ux154_workspace_header) [class*="st-key-flow_review_experiences_"]{
+  max-width:100%;min-width:0;
+}
+.st-key-ux147_destinations_surface:has(.st-key-ux154_workspace_header) [class*="st-key-flow_review_line_"]{padding:.22rem 0 .45rem;}
+.st-key-ux154_workspace_filters{
+  border:1px solid var(--ux149-border);border-radius:9px;background:var(--ux149-surface);padding:8px 12px;
+}
+.st-key-ux154_workspace_filters [data-testid="stWidgetLabel"] p{font-weight:600;}
+@media(prefers-color-scheme:dark){
+  .st-key-ux154_workspace_filters [data-testid="stSelectbox"] [data-baseweb="select"]{color:#e6edf3!important;}
+}
+@media(max-width:640px){
+  .st-key-ux154_workspace_filters{padding:8px;}
+  .st-key-ux154_workspace_filters button{min-height:44px;}
+}

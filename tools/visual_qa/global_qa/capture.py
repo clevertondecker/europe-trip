@@ -267,7 +267,15 @@ def ux147_baseline(page, scenario, output, row):
                         return {width:el.getBoundingClientRect().width,
                             name:n.y+n.height/2,day:d.y+d.height/2,action:b.y+b.height/2};
                     }""")
-                    if geometry["width"]>982 or abs(geometry["name"]-geometry["action"])>4 or abs(geometry["day"]-geometry["action"])>4:
+                    expanded_workspace=main.locator(".st-key-ux154_workspace_header").count()>0
+                    if expanded_workspace:
+                        ratio=agenda.nth(index).evaluate("""el=>{
+                            const surface=el.closest('.st-key-ux147_destinations_surface');
+                            return el.getBoundingClientRect().width/surface.getBoundingClientRect().width;
+                        }""")
+                        if ratio<.90:
+                            raise AssertionError("UX154 agenda width ratio: "+str(ratio))
+                    if (not expanded_workspace and geometry["width"]>982) or abs(geometry["name"]-geometry["action"])>4 or abs(geometry["day"]-geometry["action"])>4:
                         raise AssertionError("UX147 review agenda geometry: "+str(geometry))
         if scenario.id=="destinations-review-agenda":
             # One exact date plus flexible visits, a stage longer than eight,
@@ -277,19 +285,27 @@ def ux147_baseline(page, scenario, output, row):
             date_text=days.filter(has_text=re.compile(r"^\d{2} [a-z]{3}$")).inner_text()
             expect(days.filter(has_text="Flexível").first).to_be_visible()
             lines='[class*="st-key-flow_review_line_"]'
-            long_stage=next(agenda.nth(i) for i in range(agenda.count())
-                            if agenda.nth(i).locator(lines).count()==8)
+            expanded_workspace=main.locator(".st-key-ux154_workspace_filters").count()>0
             more=main.get_by_role("button",name=re.compile(r"^Mostrar mais \d+ destinos$"))
-            expect(more).to_be_visible()
-            expected_total=8+int(re.search(r"\d+",more.inner_text()).group())
-            more.click()
-            settled(page)
+            if expanded_workspace:
+                long_stage=next(agenda.nth(i) for i in range(agenda.count())
+                                if agenda.nth(i).locator(lines).count()>8)
+                expect(more).to_have_count(0)
+                expect(main.locator(lines)).to_have_count(12)
+                expected_total=10
+            else:
+                long_stage=next(agenda.nth(i) for i in range(agenda.count())
+                                if agenda.nth(i).locator(lines).count()==8)
+                expect(more).to_be_visible()
+                expected_total=8+int(re.search(r"\d+",more.inner_text()).group())
+                more.click()
+                settled(page)
             expect(long_stage.locator(".ux147-agenda-name")).to_have_count(expected_total,timeout=15000)
             names=long_stage.locator(".ux147-agenda-name").all_inner_texts()
             if len(names)<=8 or len(set(names))!=len(names):
                 raise AssertionError("UX147 pagination did not reveal distinct destinations")
             snapshot("long-agenda",long_stage.locator(lines).last)
-            search=main.get_by_role("textbox",name="Buscar destino nesta etapa")
+            search=main.get_by_role("textbox",name="Buscar destino" if expanded_workspace else "Buscar destino nesta etapa",exact=True)
             expect(search).to_be_visible()
             search.fill(names[-1])
             search.press("Enter")
@@ -304,6 +320,8 @@ def ux147_baseline(page, scenario, output, row):
             settled(page)
             cancel=main.get_by_role("button",name="Cancelar edição",exact=True)
             expect(cancel).to_be_visible()
+            if expanded_workspace:
+                expect(search).to_be_disabled()
             snapshot("editor-open",cancel)
             cancel.click()
             settled(page)
