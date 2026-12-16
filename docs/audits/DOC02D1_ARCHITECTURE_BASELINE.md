@@ -37,3 +37,50 @@ AGENTS e índice vigente também consultados como orientação inicial; não con
 ## Próximo gate
 
 Inventário de testes, consumidores e prompts ARCH/UX; revisar corpo dos produtores, chamadas e casos de borda; refinar/congelar gabarito e medir acessos por tarefa em bytes UTF-8 com intervalos explícitos. Nenhuma regra canônica redigida. Não calcular percentual arbitrário de conclusão; nenhum review, CI final ou equivalência aprovada.
+
+## Incremento 2 — árvore congelada e rastreabilidade de segurança/continuidade
+
+Consulta recursiva à árvore da ref congelada: 1902 blobs, 517 Markdown, resposta não truncada. O caminho raiz calendar_visit_model.py não pertence à árvore. Isso confirma o descompasso com AGENT_3_UX, não autoriza excluir documento nem concluir ausência de consumidores indiretos.
+
+### Fontes complementares localizadas
+
+| Fonte | Blob SHA | Âncoras/observações |
+|---|---|---|
+| trip_plan_repository.py | 4b1f9fc334100b794e2bd45eab3f567085a53aed | safe_path 17, save 123–157 |
+| travel_advisor_ui.py | 1a2dd9a694d78057582acd0b05844d00bd9e1105 | _owner_config 98, _owner_signed_in 111, _secure_save 120 |
+| commons_client.py | c071379bbd662901d87448626653925e13322db5 | is_image_url 16, parse_metadata 28, query_imageinfo 81 |
+| docs/ARCH11_TRIPPLAN_PROJECTIONS.md | 953eafbb03741fe40a89edc32e31636cce215a30 | projeções e compatibilidade |
+| docs/ARCH_STABILIZATION_PLAN.md | 5788ac75ae46de256782e05577ba991376ebb4a1 | proposta histórica ARCH1.0–1.4, não status vigente |
+| docs/UX36_AUTOSAVE_HARDENING.md | ddeb78750d7873cdb9645f70f63cbdb455642761 | dirty, fingerprint de falha, opt-out; QA autenticado distinto |
+| docs/UX75_PRIVATE_CLOUD_FIRST_SAVE.md | bb2b070b9c59ee3a86876affc0d8bec9042d2d6d | GCS principal, publicação pública separada, migração |
+| docs/UX_3_6_PRIVATE_CONTINUITY_PROMPT.md | 713326d58de0fb87ca6095cd771a4eec8a987b92 | proposta de segurança e configuração, não prova configuração |
+| docs/ux122_continuity.md | c45945b00ee41aefda54e0ca65160f5b4e52c7cc | confirmação, navegação e limites de QA |
+| docs/prompts/UX52_SIDEBAR_GOOGLE_ACCOUNT.md | 421f3058c5ceda1af2863050f2e169182b42ab22 | especificação de conta, não boundary por si |
+| docs/ARCH13_CI_CONTRACTS.md | 7e8783bcb880c36f450e34e48bc9b09e3819bd92 | números e comandos históricos, comparar workflow atual |
+| docs/archive/PROMPT_SINCRONIZACAO_DRIVE.md | 2c4f3de3e5332e6febdd23a7b8cbb4f880976066 | intenção inicial read-only, não repetir IDs nem inferir autoridade sobre TripPlan |
+
+### Regras rastreadas (evidência dirigida, não avaliação independente)
+
+- A1.1: app.py 74–81, 132–148, 330: recuperação legada, restauração pendente e privada antes dos widgets, autosave privado, cache Drive TTL 300 s e sidebar. Ainda mapear exceções de bootstrap e despacho. ARCH11 descreve projeções defensivas e preenchimento de chaves ausentes; conferir implementação integral de bootstrap e commit.
+- A2.2: continuity_archive_model.py 26–44, 87–166, 185–204: schema 2, aceita v1 sem adoções financeiras e normaliza com defaults, exige seção financeira em v2; storage local_file_only é formato do arquivo inclusive quando usado pelo GCS, não prova localidade física. Limite 450000 bytes e até 12 estudos + rascunhos combinados. Valida TripPlan, contexto, estudos, calendário, favoritos, wishlist, grupos e adoções financeiras. Fingerprint de decisões exclui exported_at e continuation; hash é detector de mudança, não assinatura ou autorização.
+- A2.3: continuity_archive_model.py 224–297: prévia distingue identidade/revisão e diferenças auxiliares; confirmação rejeita prévia obsoleta e arquivo trocado; mesmo ID alterado avança revisão acima de ambas. continuity_ui.py 46–110 aplica recuperação manual antes de widgets e desativa autosaves; 166–220 só tenta recuperação privada inicial sem recuperação local/alteração local marcada; snapshot GitHub e geração GCS separados. Falta verificar reset/logout e migração em todos consumidores.
+- A2.4/A3.3: private_continuity_store.py 31–112: chave por hash do e-mail normalizado, não um mecanismo de autorização; metadados 404 significam objeto ausente, leitura de conteúdo fixada à geração, 404/412 nessa leitura significam conflito. Escrita com geração esperada ou 0 para criar; 409/412 conflito; confirmação exige geração retornada. Configuração sintática não comprova bucket privado/IAM efetivos. continuity_ui.py 121–132 exige owner verificado antes de construir store; 230–249 bloqueia escrita quando leitura financeira falhou, confirma geração positiva e atualiza fingerprints apenas após resposta; 252–282 evita repetir falha idêntica em reruns e mantém alterações pendentes; 285–320 erro/conflito precede hash coincidente, sucesso exige disponibilidade e geração/fingerprint. Salvo público não prova salvo privado.
+- A3.1/A3.4: advisor_auth.py 13–34 exige login explícito, issuer Google, e-mail verificado, endereço correspondente (normalizado) e expiração superior ao relógio +30s. travel_advisor_ui.py 98–131 exige configuração, token, owner e reconhecimento explícito da visibilidade pública antes de _secure_save. trip_plan_repository.py 17–19 valida ID do caminho; 123–157 valida plano/guard público, SHA esperado, revisão estritamente maior para atualização e trata conflitos HTTP; não fornece autorização por si. Não abrir arquivos de planos públicos para esta auditoria. Guard é mínimo, não garantia de anonimato/remoção de histórico.
+
+### Testes localizados e amostra de asserções revisadas
+
+| Teste | Blob SHA | Verificação |
+|---|---|---|
+| tests/test_advisor_auth.py | 0ac7335935e72805fbe13aa4a347f72d6f9a4420 | 12–31: issuer, proprietário, verificação, expiração e login rejeitados quando inválidos |
+| tests/test_ux36_private_continuity.py | 20c2e317ee7de4f3aae7658c0adec0baba6aab42 | 13–97: mocks de credenciais/HTTP; chave sem e-mail, geração 0/42, leitura 9, conflito e falha explícita; 102–130 fingerprint/status |
+| tests/test_ux122_continuity.py | 68be6aeb06e2c401870e7e87d2bcbc1c18cea1d2 | 31–124: roundtrip simulado, grupos/wishlist, geração inválida, restore local e opt-out, erro precede sucesso, um save sem duplicação |
+| tests/test_plan_reconciliation.py | ee487372b67e3b937541f0f232213c831b7f91d4 | 18–89: cópias intactas, revisão aumenta, IDs distintos rejeitados, SHA rechecado, conflito não é sucesso |
+| tests/test_trip_plan_restore.py | b0a3c3e056502ab1b5fe81c79864691bfa040f80 | 10–69: definições de ordenação, bootstrap legado e ausência de leitura sem owner; asserções ainda a revisar |
+| tests/test_fin06b1_financial_continuity.py | 586a5412018def0951ec6dcc765a185cffa94df5 | 52–322: definições de roundtrip, migração, stale, falha de leitura e escopo; asserções ainda a revisar |
+| tests/test_arch11_plan_read_models.py | 29990d89dfaaff45b8bb582cef66260803124885 | 15–88: definições de defesa, drift e revisão; asserções ainda a revisar |
+| tests/test_planning_store.py | 63227fd4f879d832c80f4d3219567f34ff06a401 | 10–57: definições de revisão, sincronização e ausência de confirmação silenciosa; asserções ainda a revisar |
+| tests/test_drive_sync.py | 130f9f4ecdfc05addd58db239daf9fd09457a132 | 5–16: definições de parsing; asserções ainda a revisar |
+| tests/test_drive_sync_v03.py | a1d5fe3a1104b4774346cd8084c95bba366d451e | 6–38: definições de decisão explícita, premissas, alteração sem recálculo; asserções ainda a revisar |
+| tests/test_ux52_sidebar_google_account.py | c1e1ebc5a335f74817bc3421e20ec7664bd4ec60 | 26–67: definições de estado fail closed, render sem secrets; asserções ainda a revisar |
+
+Nenhum teste executado neste incremento; nenhum acesso a bucket, Drive ou plano privado. A1/A4/A5 e A3.2 ainda requerem leitura dirigida, inclusive workflow e alcance/imports; não congelar gabarito/medição antes de fechar lacunas. Não tratar as 11 definições de arquivo de teste como 11 suítes aprovadas. As garantias de configuração real, concorrência E2E autenticada e aparência não foram avaliadas.
