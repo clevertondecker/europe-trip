@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "scope": "base04e_paris_fluo_missing_legs",
+  "source": "30 user-supplied Transitous responses and retained SNCF/Fluo crosscheck; 35 occurrences / 33 distinct dated keys",
+  "rows": [
+    {
+      "date": "2026-12-19",
+      "number": "831760",
+      "origin": "strasbourg",
+      "destination": "barr",
+      "departure_seconds": 70200,
+      "arrival_seconds": 72660
+    },
+    {
+      "date": "2026-12-19",
+      "number": "832006",
+      "origin": "benfeld",
+      "destination": "strasbourg",
+      "departure_seconds": 22740,
+      "arrival_seconds": 24540
+    },
+    {
+      "date": "2026-12-19",
+      "number": "832010",
+      "origin": "benfeld",
+      "destination": "strasbourg",
+      "departure_seconds": 26340,
+      "arrival_seconds": 28140
+    },
+    {
+      "date": "2026-12-19",
+      "number": "832013",
+      "origin": "brumath",
+      "destination": "strasbourg",
+      "departure_seconds": 35220,
+      "arrival_seconds": 36180
+    },
+    {
+      "date": "2026-12-19",
+      "number": "832035",
+      "origin": "strasbourg",
+      "destination": "benfeld",
+      "departure_seconds": 72420,
+      "arrival_seconds": 74100
+    },
+    {
+      "date": "2026-12-19",
+      "number": "832039",
+      "origin": "strasbourg",
+      "destination": "benfeld",
+      "departure_seconds": 76020,
+      "arrival_seconds": 77700
+    },
+    {
+      "date": "2026-12-19",
+      "number": "832044",
+      "origin": "benfeld",
+      "destination": "strasbourg",
+      "departure_seconds": 40740,
+      "arrival_seconds": 42540
+    },
+    {
+      "date": "2026-12-19",
+      "number": "832057",
+      "origin": "strasbourg",
+      "destination": "benfeld",
+      "departure_seconds": 81420,
+      "arrival_seconds": 83100
+    },
+    {
+      "date": "2026-12-19",
+      "number": "835044",
+      "origin": "strasbourg",
+      "destination": "brumath",
+      "departure_seconds": 65940,
+      "arrival_seconds": 66540
+    },
+    {
+      "date": "2026-12-19",
+      "number": "835046",
+      "origin": "strasbourg",
+      "destination": "brumath",
+      "departure_seconds": 71340,
+      "arrival_seconds": 71940
+    },
+    {
+      "date": "2026-12-20",
+      "number": "2377",
+      "origin": "parisest",
+      "destination": "strasbourg",
+      "departure_seconds": 68100,
+      "arrival_seconds": 74400
+    },
+    {
+      "date": "2026-12-20",
+      "number": "831790",
+      "origin": "strasbourg",
+      "destination": "barr",
+      "departure_seconds": 75600,
+      "arrival_seconds": 78120
+    },
+    {
+      "date": "2026-12-20",
+      "number": "832020",
+      "origin": "benfeld",
+      "destination": "strasbourg",
+      "departure_seconds": 51540,
+      "arrival_seconds": 53340
+    },
+    {
+      "date": "2026-12-20",
+      "number": "832022",
+      "origin": "benfeld",
+      "destination": "strasbourg",
+      "departure_seconds": 55080,
+      "arrival_seconds": 56940
+    },
+    {
+      "date": "2026-12-20",
+      "number": "832039",
+      "origin": "strasbourg",
+      "destination": "benfeld",
+      "departure_seconds": 76020,
+      "arrival_seconds": 77700
+    },
+    {
+      "date": "2026-12-20",
+      "number": "832044",
+      "origin": "benfeld",
+      "destination": "strasbourg",
+      "departure_seconds": 40740,
+      "arrival_seconds": 42540
+    },
+    {
+      "date": "2026-12-20",
+      "number": "832055",
+      "origin": "brumath",
+      "destination": "strasbourg",
+      "departure_seconds": 31620,
+      "arrival_seconds": 32580
+    },
+    {
+      "date": "2026-12-20",
+      "number": "835050",
+      "origin": "strasbourg",
+      "destination": "brumath",
+      "departure_seconds": 66120,
+      "arrival_seconds": 66660
+    },
+    {
+      "date": "2026-12-20",
+      "number": "835052",
+      "origin": "strasbourg",
+      "destination": "brumath",
+      "departure_seconds": 71340,
+      "arrival_seconds": 71940
+    },
+    {
+      "date": "2026-12-22",
+      "number": "830110",
+      "origin": "strasbourg",
+      "destination": "brumath",
+      "departure_seconds": 71340,
+      "arrival_seconds": 72000
+    },
+    {
+      "date": "2026-12-22",
+      "number": "830314",
+      "origin": "strasbourg",
+      "destination": "brumath",
+      "departure_seconds": 64140,
+      "arrival_seconds": 64800
+    },
+    {
+      "date": "2026-12-22",
+      "number": "832003",
+      "origin": "brumath",
+      "destination": "strasbourg",
+      "departure_seconds": 22560,
+      "arrival_seconds": 23460
+    },
+    {
+      "date": "2026-12-22",
+      "number": "832006",
+      "origin": "benfeld",
+      "destination": "strasbourg",
+      "departure_seconds": 22740,
+      "arrival_seconds": 24540
+    },
+    {
+      "date": "2026-12-22",
+      "number": "832010",
+      "origin": "benfeld",
+      "destination": "strasbourg",
+      "departure_seconds": 26340,
+      "arrival_seconds": 28140
+    },
+    {
+      "date": "2026-12-22",
+      "number": "832011",
+      "origin": "brumath",
+      "destination": "strasbourg",
+      "departure_seconds": 29820,
+      "arrival_seconds": 30780
+    },
+    {
+      "date": "2026-12-22",
+      "number": "832014",
+      "origin": "benfeld",
+      "destination": "strasbourg",
+      "departure_seconds": 33540,
+      "arrival_seconds": 35340
+    },
+    {
+      "date": "2026-12-22",
+      "number": "832025",
+      "origin": "strasbourg",
+      "destination": "benfeld",
+      "departure_seconds": 63420,
+      "arrival_seconds": 65100
+    },
+    {
+      "date": "2026-12-22",
+      "number": "832027",
+      "origin": "strasbourg",
+      "destination": "benfeld",
+      "departure_seconds": 65220,
+      "arrival_seconds": 66900
+    },
+    {
+      "date": "2026-12-22",
+      "number": "832033",
+      "origin": "strasbourg",
+      "destination": "benfeld",
+      "departure_seconds": 70620,
+      "arrival_seconds": 72300
+    },
+    {
+      "date": "2026-12-22",
+      "number": "832035",
+      "origin": "strasbourg",
+      "destination": "benfeld",
+      "departure_seconds": 72420,
+      "arrival_seconds": 74100
+    },
+    {
+      "date": "2026-12-22",
+      "number": "835030",
+      "origin": "strasbourg",
+      "destination": "brumath",
+      "departure_seconds": 65940,
+      "arrival_seconds": 66540
+    },
+    {
+      "date": "2026-12-22",
+      "number": "9563",
+      "origin": "parisest",
+      "destination": "strasbourg",
+      "departure_seconds": 55200,
+      "arrival_seconds": 61500
+    },
+    {
+      "date": "2026-12-22",
+      "number": "9579",
+      "origin": "parisest",
+      "destination": "strasbourg",
+      "departure_seconds": 64320,
+      "arrival_seconds": 70680
+    }
+  ]
+}
