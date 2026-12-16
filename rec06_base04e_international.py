@@ -25,7 +25,7 @@ SOURCES={
     "fluo_integrated":"https://transport.data.gouv.fr/resources/83634",
     "germany_long":"https://gtfs.de/de/feeds/de_fv/",
     "germany_regional":"https://gtfs.de/de/feeds/de_rv/",
-    "swiss":"https://opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
+    "swiss":"https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
 }
 
 
