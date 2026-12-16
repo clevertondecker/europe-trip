@@ -128,11 +128,15 @@ jobs:
               checkpoint(page,prefix+"-expanded",details)
               for title in ("Memória do envelope","Sensibilidade cambial parcial (não somada ao caixa)"):
                   open_disclosure(page,details,title)
-              limits=details.locator("summary").filter(has=page.get_by_text(re.compile(r"^Limitações e condições \\(\\d+\\)$"))).filter(visible=True)
-              if limits.count():
+              limits=details.locator("summary").filter(has=page.get_by_text(re.compile(r"^Limitações e condições \(\d+\)$"))).filter(visible=True)
+              # Every rendered limitations disclosure must actually open.
+              limit_labels=details.locator("summary").filter(has_text="Limitações e condições").filter(visible=True)
+              if limit_labels.count():
                   expect(limits).to_have_count(1)
                   limits.click()
                   expect(limits.locator("..")).to_have_attribute("open","")
+              expect(details.locator("details:not([open])")).to_have_count(0)
+              settled(page)
               checkpoint(page,prefix+"-fully-expanded",details)
               summary.click()
               expect(details).not_to_have_attribute("open","")
@@ -194,8 +198,11 @@ jobs:
                           checkpoint(page,"basel-references",detail)
                       else:
                           proof["basel_reference_disclosure"]="not rendered in this fixture"
-                      if disclosure(page,detail,"Referências de transporte e alternativas regionais").count():
-                          open_disclosure(page,detail,"Referências de transporte e alternativas regionais")
+                      for title in ("Referências de transporte e alternativas regionais","Fontes das despesas consideradas"):
+                          if disclosure(page,detail,title).count():
+                              open_disclosure(page,detail,title)
+                      expect(detail.locator("details:not([open])")).to_have_count(0)
+                      settled(page)
                       checkpoint(page,"basel-fully-expanded",detail)
                   finally:
                       ctx.close()
