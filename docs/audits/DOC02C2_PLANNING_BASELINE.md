@@ -236,3 +236,11 @@ Review em 16/12/2026 sobre HEAD `66ae6b4238d5e3399721c114fc926d1cd760998f`, main
 Nenhum P1 remanescente identificado. Achados documentais P2/P3 corrigidos, sem alterar código, dados, testes, workflows ou contratos FIN/LOG. Header atualizado. 20 critérios rastreáveis por inspeção dirigida. Método com cesta e caminho conhecidos, sem tokens reais, não prova latência, descoberta independente ou equivalência integral. Testes lidos, não reexecutados nesta revisão. Todos os originais preservados. Conferir árvore, links e medida final por releitura, concorrência BASE04E e CI do HEAD corrigido.
 
 **Parecer favorável condicionado** à verificação pós-correção, CI verde e aceite explícito do mantenedor dos limites. Não declarar contrato aprovado ainda, não mergear automaticamente, nenhum Gate E autorizado.
+
+## 10. Aceite e encerramento reversível
+
+Mantenedor autorizou expressamente o merge em 16/12/2026, após review formal e comunicação da limitação real de identidade das propostas; autorização registrada no PR #491. CI [49869453787](https://github.com/clevertondecker/europe-trip/actions/runs/49869453787) do HEAD `2f14ff62c936b5a1e08b2eba456c4ef8dd726749` concluída com sucesso nos seis jobs (checks, shards 0–3, validate). Parecer favorável e aceite para navegação canônica, sem exclusão de histórico ou alteração funcional. Não confundir revisão dirigida com avaliação independente.
+
+Main avançou para `42b6a33bd4f2fe11c3ab6f574106d13080bf6483` (UX155 #490, 18 caminhos). Revisão do delta: bandeiras decorativas e hierarquia financeira/visual; nomes e IDs canônicos preservados, nenhuma mudança de regra de domínio ou interseção nos cinco caminhos DOC02C2. Os 49 acessos congelados mantêm seus SHAs na nova main; BASE04E permanece aberta e não é contrato vigente. Sincronização usa árvore integral da nova main com somente os cinco caminhos documentais do PR, sem descartar UX155. Métrica pós-review (65.514/123.000 bytes documentais, 187.643/245.129 total; redução 46,74%/23,45%) é snapshot anterior ao encerramento, já registrada no corpo do PR; não afirmar medida idêntica após mudança de status.
+
+AGENTS, índice e contrato formalizam aceite. CI do HEAD de encerramento/sincronização deve passar antes do squash merge autorizado. Nenhum Gate E ou mudança funcional autorizado; DOC02D permanece etapa separada.

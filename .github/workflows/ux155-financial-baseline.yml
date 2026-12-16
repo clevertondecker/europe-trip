@@ -1,0 +1,109 @@
+name: UX155 financial readability baseline
+on:
+  push:
+    branches: [ux155-financial-readability]
+    paths:
+      - '.github/workflows/ux155-financial-baseline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ux155-baseline-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  baseline:
+    if: github.ref_name == 'ux155-financial-readability'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, notebook, mobile, ultrawide, dark]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '00938aee5d6c52b9e5655d7ced612ca4d8d98acb'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install frozen baseline dependencies
+        run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Capture baseline and directed public fixtures
+        env:
+          PROFILE: ${{ matrix.profile }}
+          BASELINE_SHA: '00938aee5d6c52b9e5655d7ced612ca4d8d98acb'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BASELINE_SHA"
+          out="$RUNNER_TEMP/ux155-baseline"
+          mkdir -p "$out"/{finance,planning,saved,directed}
+          printf 'production=%s\nprofile=%s\n' "$BASELINE_SHA" "$PROFILE" > "$out/provenance.txt"
+          sha256sum requirements.txt financial_dashboard_ui.py route_budget_ui.py ux_planning_journey_ui.py assets/styles.css tools/visual_qa/global_qa/{scenarios,fixtures,app_entry,navigation,capture,report}.py >> "$out/provenance.txt"
+          python -m pip freeze > "$out/dependencies.txt"
+          ns="ux155-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          py="$(command -v python)"
+          isolated() {
+            sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$py" "$@"
+          }
+          set +e
+          isolated -m tools.visual_qa.global_qa.capture --repo "$PWD" --output "$out/finance" --profile "$PROFILE" --area Orçamento --scenario finance --scenario simulations --scenario simulations-alternative --scenario simulations-history --scenario simulations-outings --scenario simulations-outings-grouped --scenario quotes
+          finance=$?
+          "$py" -m tools.visual_qa.global_qa.report "$out/finance" --expected-sha "$BASELINE_SHA" --expected-profile "$PROFILE" --expected-area Orçamento
+          finance_report=$?
+          isolated -m tools.visual_qa.global_qa.capture --repo "$PWD" --output "$out/planning" --profile "$PROFILE" --area Planejar --scenario destinations-review-agenda --scenario destinations-empty
+          planning=$?
+          "$py" -m tools.visual_qa.global_qa.report "$out/planning" --expected-sha "$BASELINE_SHA" --expected-profile "$PROFILE" --expected-area Planejar
+          planning_report=$?
+          isolated -m tools.visual_qa.global_qa.ux154_workspace_capture --repo "$PWD" --output "$out/saved" --sha "$BASELINE_SHA" --profile "$PROFILE"
+          saved=$?
+          isolated - "$PWD" "$out/directed" "$PROFILE" "$BASELINE_SHA" <<'PY'
+          import json,sys,traceback
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          from tools.visual_qa.global_qa.capture import server,capture
+          from tools.visual_qa.global_qa.scenarios import Scenario,PROFILES
+          repo,out,profile,sha=Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3],sys.argv[4]
+          results=[]
+          cases=[
+              ("finance-filled","filled","Visão financeira","Visão financeira",".st-key-fin05a_dashboard",(("expand_exact","","Entender a recomendação"),)),
+              ("finance-financial","financial","Visão financeira","Visão financeira",".st-key-fin05a_dashboard",(("expand_exact","","Entender a recomendação"),)),
+              ("finance-empty","empty","Visão financeira","Visão financeira",".st-key-fin05a_dashboard",(("expand_exact","","Entender a recomendação"),)),
+              ("simulation-envelope","filled","Simulações","Simulações financeiras",".st-key-fin04b_primary_estimate",(("simulation","official",""),("expand_exact","","Quanto reservar para a viagem?"))),
+              ("alternative-envelope","filled","Simulações","Simulações financeiras",".st-key-fin05c_comparison",(("simulation","changed",""),("expand_exact","","Quanto reservar para a viagem?"))),
+          ]
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch()
+              for name,fixture,task,marker,css,steps in cases:
+                  folder=out/name
+                  folder.mkdir(parents=True,exist_ok=True)
+                  try:
+                      with server(repo,folder,PROFILES[profile][2],fixture) as url:
+                          scenario=Scenario(name,"Orçamento",task,marker,fixture=fixture,marker_css=css,steps=steps)
+                          row=capture(browser,url,folder,scenario,profile)
+                  except Exception:
+                      row={"id":name,"errors":[traceback.format_exc()],"images":[]}
+                  row["fixture"]=fixture
+                  results.append(row)
+                  (out/"manifest.json").write_text(json.dumps({"sha":sha,"profile":profile,"cases":results},ensure_ascii=False,indent=2),encoding="utf-8")
+              browser.close()
+          if len(results)!=len(cases) or any(r.get("errors") or not r.get("images") for r in results):
+              raise SystemExit(1)
+          PY
+          directed=$?
+          set -e
+          printf 'Finance: %s/%s\nPlanning: %s/%s\nSaved: %s\nDirected: %s\n' "$finance" "$finance_report" "$planning" "$planning_report" "$saved" "$directed" >> "$GITHUB_STEP_SUMMARY"
+          test "$finance" = 0 && test "$finance_report" = 0 && test "$planning" = 0 && test "$planning_report" = 0 && test "$saved" = 0 && test "$directed" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux155-baseline-${{ matrix.profile }}
+          path: ${{ runner.temp }}/ux155-baseline/
+          retention-days: 14
+          if-no-files-found: error

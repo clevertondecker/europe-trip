@@ -1,0 +1,162 @@
+name: UX155 comparable delta renderer
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'financial_comparison_ui.py'
+      - 'assets/styles.css'
+      - '.github/workflows/ux155-comparable-renderer.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ux155-comparable-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  paired:
+    if: github.head_ref == 'ux155-financial-readability' || github.ref_name == 'ux155-financial-readability'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, notebook, mobile, ultrawide, dark]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Compare actual Streamlit renderer with synthetic historical ledgers
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASELINE_SHA: '00938aee5d6c52b9e5655d7ced612ca4d8d98acb'
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          base="$RUNNER_TEMP/ux155-comparable-base"
+          git worktree add --detach "$base" "$BASELINE_SHA"
+          test "$(git -C "$base" rev-parse HEAD)" = "$BASELINE_SHA"
+          out="$RUNNER_TEMP/ux155-comparable"
+          mkdir -p "$out"
+          ns="ux155-comparable-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          py="$(command -v python)"
+          sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$py" - "$base" "$PWD" "$out" "$PROFILE" "$BASELINE_SHA" "$EXPECTED_SHA" <<'PY'
+          import json,sys,traceback,tempfile
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright,expect
+          from tools.visual_qa.global_qa import capture
+          from tools.visual_qa.global_qa.scenarios import PROFILES
+          from tools.visual_qa.contrast import evaluate_contrast
+          base,head,out=map(Path,sys.argv[1:4])
+          profile,base_sha,head_sha=sys.argv[4:]
+          width,height,theme=PROFILES[profile]
+          proof={"profile":profile,"baseline_sha":base_sha,"candidate_sha":head_sha,
+                 "scope":"isolated production comparison renderer; synthetic reserve variation, not saved trip UI","cases":{},"errors":[]}
+          entry='''import os,sys
+          from pathlib import Path
+          from copy import deepcopy
+          from decimal import Decimal
+          repo=Path(os.environ["QA02_REPO"])
+          sys.path.insert(0,str(repo))
+          from tools.visual_qa.global_qa.isolation import require_isolation
+          require_isolation(repo)
+          import streamlit as st
+          from data_model import load_data
+          from trip_plan_model import new_plan
+          from route_budget_model import current_itinerary_projection
+          from financial_comparison_model import compare_route_estimates
+          from financial_comparison_ui import render_financial_comparison
+          st.set_page_config(layout="wide",initial_sidebar_state="collapsed")
+          st.markdown("<style>"+(repo/"assets/styles.css").read_text(encoding="utf-8")+"</style>",unsafe_allow_html=True)
+          plan=new_plan(base="strasbourg")
+          plan.update(total_days=75,italy_days=15)
+          current=current_itinerary_projection(load_data(),False,plan)
+          alternative=deepcopy(current)
+          case=st.radio("QA · variação sintética",["positive","negative","zero","unavailable"],horizontal=True)
+          delta={"positive":Decimal("500"),"negative":Decimal("-100"),"zero":Decimal("0"),"unavailable":Decimal("0")}[case]
+          reserve=next(row for row in alternative["rows"] if row["key"]=="reserve")
+          reserve["amount_brl"]+=delta
+          alternative["reserve_brl"]+=delta
+          alternative["partial_total_brl"]+=delta
+          alternative["deposit_brl"]=None
+          if case=="unavailable":
+              alternative["italy_comparable_to_history"]=False
+          before=deepcopy((current,alternative))
+          view=compare_route_estimates(current,alternative)
+          assert view["partial_delta_brl"]==(None if case=="unavailable" else delta)
+          with st.container(key="ux135_area"):
+              with st.container(key="ux137f_result"):
+                  with st.container(key="fin05c_comparison"):
+                      render_financial_comparison(current,alternative,primary_summary=True)
+          assert (current,alternative)==before
+          '''
+          expected={"positive":"+R$ 500,00","negative":"−R$ 100,00","zero":"R$ 0,00","unavailable":"Não comparável"}
+          try:
+              with tempfile.TemporaryDirectory() as temp,sync_playwright() as pw:
+                  capture.HERE=Path(temp)
+                  (capture.HERE/"app_entry.py").write_text(entry,encoding="utf-8")
+                  browser=pw.chromium.launch()
+                  for label,repo in (("baseline",base),("candidate",head)):
+                      folder=out/label
+                      folder.mkdir()
+                      with capture.server(repo,folder,theme,"ux155-comparable") as url:
+                          ctx=browser.new_context(viewport={"width":width,"height":height},color_scheme=theme,locale="pt-BR",service_workers="block")
+                          ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith(url+"/") else route.abort())
+                          page=ctx.new_page()
+                          page.set_default_timeout(30000)
+                          page.goto(url+"/",wait_until="domcontentloaded")
+                          main=page.get_by_test_id("stMain")
+                          panel=main.locator(".st-key-ux137f_delta")
+                          for case,value in expected.items():
+                              radio=main.get_by_role("radio",name=case,exact=True)
+                              expect(radio).to_have_count(1,timeout=120000)
+                              if not radio.is_checked():
+                                  # filter(has=...) must use a relative locator, not one
+                                  # anchored again at stMain inside each label.
+                                  target=main.locator("label").filter(has=page.get_by_role("radio",name=case,exact=True))
+                                  expect(target).to_have_count(1)
+                                  target.click()
+                                  expect(radio).to_be_checked()
+                              expect(panel.get_by_text("Diferença aritmética dos subtotais parciais: "+value,exact=True)).to_be_visible()
+                              expect(main.get_by_role("button",name="Consultar cotações",exact=True)).to_be_visible()
+                              page.evaluate("async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}")
+                              overflow=main.evaluate("el=>el.scrollWidth-el.clientWidth")
+                              assert overflow<=2,overflow
+                              cards=[main.locator(".st-key-ux137f_compare_"+side).get_by_test_id("stMetricValue").inner_text() for side in ("current","alternative")]
+                              contrast=evaluate_contrast(page,root_selector=".st-key-ux137f_delta,.ux155-comparison-resources")
+                              assert not contrast["issues"],contrast
+                              panel.scroll_into_view_if_needed()
+                              page.screenshot(path=folder/(case+".png"),animations="disabled")
+                              panel.screenshot(path=folder/(case+"-delta.png"),animations="disabled")
+                              proof["cases"][label+"/"+case]={"expected":value,"totals":cards,"text":panel.inner_text(),
+                                  "height":panel.bounding_box()["height"],"overflow":overflow,"contrast":contrast}
+                          ctx.close()
+                  browser.close()
+              for case in expected:
+                  assert proof["cases"]["baseline/"+case]["totals"]==proof["cases"]["candidate/"+case]["totals"],case
+          except Exception:
+              proof["errors"].append(traceback.format_exc())
+          finally:
+              (out/"proof.json").write_text(json.dumps(proof,ensure_ascii=False,indent=2),encoding="utf-8")
+          if proof["errors"] or len(proof["cases"])!=8:
+              raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux155-comparable-${{ matrix.profile }}
+          path: ${{ runner.temp }}/ux155-comparable/
+          if-no-files-found: error
+          retention-days: 14

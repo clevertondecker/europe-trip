@@ -1,0 +1,194 @@
+name: UX155 directed baseline measurements
+on:
+  push:
+    branches: [ux155-financial-readability]
+    paths:
+      - '.github/workflows/ux155-directed-baseline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ux155-directed-baseline-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  measure:
+    if: github.ref_name == 'ux155-financial-readability'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, notebook, mobile, ultrawide, dark]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '00938aee5d6c52b9e5655d7ced612ca4d8d98acb'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Measure real financial blocks with disclosures open and closed
+        env:
+          PROFILE: ${{ matrix.profile }}
+          BASELINE_SHA: '00938aee5d6c52b9e5655d7ced612ca4d8d98acb'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BASELINE_SHA"
+          out="$RUNNER_TEMP/ux155-directed-baseline"
+          mkdir -p "$out"
+          ns="ux155-measure-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          py="$(command -v python)"
+          sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$py" - "$PWD" "$out" "$PROFILE" "$BASELINE_SHA" <<'PY'
+          import json,sys,traceback,re
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright,expect
+          from tools.visual_qa.global_qa.capture import server
+          from tools.visual_qa.global_qa.navigation import open_scenario,settled,close_mobile_sidebar,open_public_area,segment,verify_simulation_mode
+          from tools.visual_qa.global_qa.scenarios import Scenario,PROFILES
+          repo,out,profile,sha=Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3],sys.argv[4]
+          width,height,theme=PROFILES[profile]
+          proof={"sha":sha,"profile":profile,"measurements":{},"errors":[]}
+          def checkpoint(page,label,locator):
+              expect(locator).to_be_visible(timeout=30000)
+              close_mobile_sidebar(page)
+              locator.evaluate("el=>el.scrollIntoView({block:'start',inline:'nearest'})")
+              page.evaluate("async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}")
+              geometry=locator.evaluate("""el=>{
+                  const rect=el.getBoundingClientRect(),main=el.closest('[data-testid="stMain"]');
+                  const mr=main.getBoundingClientRect();
+                  const visible=n=>n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden';
+                  return {height:Math.round(rect.height),width:Math.round(rect.width),
+                    top_in_main:Math.round(rect.top-mr.top+main.scrollTop),
+                    page_height:main.scrollHeight,page_overflow:main.scrollWidth-main.clientWidth,
+                    block_overflow:el.scrollWidth-el.clientWidth,text:el.innerText,
+                    visible_controls:[...el.querySelectorAll('button,summary,[role="combobox"],input,a[href]')].filter(visible).map(n=>({text:n.innerText||n.getAttribute('aria-label')||'',role:n.getAttribute('role')||n.tagName,href:n.getAttribute('href')}))};
+              }""")
+              name=label+".png"
+              page.screenshot(path=out/name,animations="disabled",caret="hide")
+              geometry["image"]=name
+              proof["measurements"][label]=geometry
+          def disclosure(page,root,label):
+              return root.locator("summary").filter(has=page.get_by_text(label,exact=True)).filter(visible=True)
+          def open_disclosure(page,main,label):
+              summary=disclosure(page,main,label)
+              expect(summary).to_have_count(1,timeout=30000)
+              details=summary.locator("..")
+              if details.get_attribute("open") is None:
+                  summary.click()
+              expect(details).to_have_attribute("open","")
+              settled(page)
+              return details
+          def start(browser,url):
+              ctx=browser.new_context(viewport={"width":width,"height":height},color_scheme=theme,locale="pt-BR",timezone_id="America/Sao_Paulo",service_workers="block")
+              ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith(url+"/") else route.abort())
+              page=ctx.new_page()
+              page.set_default_timeout(35000)
+              page.goto(url+"/",wait_until="domcontentloaded")
+              expect(page.locator(".st-key-ux64_sidebar_nav_0").get_by_role("button")).to_have_count(1,timeout=120000)
+              settled(page)
+              return ctx,page
+          def measure_envelope(page,main,label,prefix):
+              summary=disclosure(page,main,label)
+              expect(summary).to_have_count(1,timeout=30000)
+              details=summary.locator("..")
+              if details.get_attribute("open") is not None:
+                  summary.click()
+              expect(details).not_to_have_attribute("open","")
+              checkpoint(page,prefix+"-closed",details)
+              # Native keyboard interaction rather than injected open state.
+              summary.focus()
+              summary.press("Enter")
+              expect(details).to_have_attribute("open","")
+              settled(page)
+              checkpoint(page,prefix+"-expanded",details)
+              expect(details.get_by_text("Memória do envelope",exact=True)).to_be_visible()
+              expect(details.get_by_text("Sensibilidade cambial parcial (não somada ao caixa)",exact=True)).to_be_visible()
+              summary.click()
+              expect(details).not_to_have_attribute("open","")
+          def finance(browser):
+              with server(repo,out,theme,"financial") as url:
+                  ctx,page=start(browser,url)
+                  try:
+                      open_scenario(page,Scenario("finance","Orçamento","Visão financeira","Visão financeira",fixture="financial",marker_css=".st-key-fin05a_dashboard"))
+                      main=page.get_by_test_id("stMain")
+                      for key in ("ux153_recommendation","ux153_cash"):
+                          checkpoint(page,key,main.locator(".st-key-"+key))
+                      measure_envelope(page,main,"Entender a recomendação","promoted")
+                  finally:
+                      ctx.close()
+          def simulations(browser):
+              with server(repo,out,theme,"filled") as url:
+                  ctx,page=start(browser,url)
+                  try:
+                      open_scenario(page,Scenario("simulations","Orçamento","Simulações","Simulações financeiras",steps=(("simulation","official",""),),marker_css=".st-key-fin04b_primary_estimate"))
+                      main=page.get_by_test_id("stMain")
+                      measure_envelope(page,main,"Quanto reservar para a viagem?","official")
+                      delta=main.locator(".st-key-ux137f_delta")
+                      def comparison(label):
+                          if label in ("changed","reset"):
+                              checkpoint(page,"comparison-"+label,delta)
+                      verify_simulation_mode(page,"filled",changed=True,on_step=comparison)
+                      measure_envelope(page,main,"Quanto reservar para a viagem?","alternative")
+                  finally:
+                      ctx.close()
+          def outings(browser):
+              with server(repo,out,theme,"grouped") as url:
+                  ctx,page=start(browser,url)
+                  try:
+                      open_scenario(page,Scenario("simulations-outings-grouped","Orçamento","Simulações","Simulações financeiras",fixture="grouped",steps=(("simulation","official",""),("outing_consultation","","")),marker_css=".st-key-fin04b_primary_estimate"))
+                      main=page.get_by_test_id("stMain")
+                      detail=main.locator('[class*="st-key-ux146_selected_outing_detail_"]').filter(visible=True)
+                      expect(detail).to_have_count(1)
+                      # The existing grouped fixture exposes unresolved Basel as
+                      # an individual consultation row, not a resolved shared group.
+                      if not detail.get_by_text("Detalhe · Basel",exact=True).count():
+                          selector=main.get_by_test_id("stSelectbox").filter(has=page.get_by_text("Consultar passeio ou viagem",exact=True))
+                          expect(selector).to_have_count(1)
+                          selector.get_by_role("combobox").click()
+                          page.get_by_role("option",name="Basel",exact=True).click()
+                          settled(page)
+                      expect(detail.get_by_text("Detalhe · Basel",exact=True)).to_be_visible()
+                      checkbox=main.get_by_role("checkbox",name="Detalhar componentes por destino",exact=True)
+                      if not checkbox.is_checked():
+                          main.locator("label").filter(has=page.get_by_role("checkbox",name="Detalhar componentes por destino",exact=True)).click()
+                          expect(checkbox).to_be_checked()
+                          settled(page)
+                      tables=main.get_by_test_id("stDataFrame").filter(visible=True)
+                      proof["outing_table_count"]=tables.count()
+                      checkpoint(page,"basel-closed",detail)
+                      open_disclosure(page,detail,"Pendências e condições do destino")
+                      checkpoint(page,"basel-conditions",detail)
+                      if disclosure(page,detail,"Fontes e condições das referências").count():
+                          open_disclosure(page,detail,"Fontes e condições das referências")
+                          checkpoint(page,"basel-references",detail)
+                      else:
+                          proof["basel_reference_disclosure"]="not rendered in this fixture"
+                  finally:
+                      ctx.close()
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch()
+              for name,case in (("promoted",finance),("simulations",simulations),("outings",outings)):
+                  try:
+                      case(browser)
+                  except Exception:
+                      proof["errors"].append({"case":name,"traceback":traceback.format_exc()})
+                  finally:
+                      (out/"proof.json").write_text(json.dumps(proof,ensure_ascii=False,indent=2),encoding="utf-8")
+              browser.close()
+          if proof["errors"]:
+              raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux155-directed-baseline-${{ matrix.profile }}
+          path: ${{ runner.temp }}/ux155-directed-baseline/
+          retention-days: 14
+          if-no-files-found: error

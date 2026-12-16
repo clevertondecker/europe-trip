@@ -2567,3 +2567,129 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 @media(prefers-color-scheme:dark){
   .st-key-ux154_workspace_filters button:disabled{color:#c9d9e2!important;background:#263640!important;border-color:#43535f!important;}
 }
+
+
+/* UX155 — semantic financial presentation only. Keep exact monetary tokens
+   together; allow labels and scenario columns to reflow at actual width. */
+.ux155-reserve-scenarios,.ux155-reserve-list{margin:0!important;padding:0;min-width:0;color:inherit;}
+.ux155-reserve-scenarios{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.5rem;
+}
+.ux155-reserve-scenarios>div{
+  min-width:0;padding:.55rem .7rem;border:1px solid color-mix(in srgb,currentColor 20%,transparent);
+  background:color-mix(in srgb,currentColor 4%,transparent);border-radius:8px;
+}
+.ux155-reserve-scenarios dt,.ux155-reserve-list dt{font-size:.875rem;line-height:1.4;overflow-wrap:anywhere;}
+.ux155-reserve-scenarios dd,.ux155-reserve-list dd{
+  margin:0!important;font-variant-numeric:tabular-nums;font-weight:600;line-height:1.5;
+  white-space:normal;
+}
+.ux155-reserve-scenarios dd{font-size:1.05rem;margin-top:.2rem!important;}
+.ux155-reserve-list>div{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;align-items:baseline;
+  padding:.35rem 0;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);
+}
+.ux155-reserve-list>div:last-child{border-bottom:0;}
+.ux155-reserve-list dd{text-align:right;font-size:.875rem;}
+@media(max-width:400px){
+  .ux155-reserve-list>div{grid-template-columns:minmax(0,1fr);}
+  .ux155-reserve-list dd{text-align:left;}
+}
+.ux155-country-flag{flex:none;line-height:1.35;}
+
+
+/* UX155 comparison: no color semantics for monetary differences. */
+.ux155-comparison-resources,.ux155-comparison-deltas{
+  margin:0!important;padding:0;min-width:0;
+  font-variant-numeric:tabular-nums;
+}
+.ux155-comparison-resources>div,.ux155-comparison-deltas>div{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:.5rem;
+  padding:.22rem 0;min-width:0;
+}
+.ux155-comparison-resources dt,.ux155-comparison-deltas dt{
+  font-size:.875rem;line-height:1.4;overflow-wrap:anywhere;
+}
+.ux155-comparison-resources dd,.ux155-comparison-deltas dd{
+  margin:0!important;font-size:.875rem;font-weight:600;text-align:right;
+}
+.ux155-comparison-deltas{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.45rem 1rem;
+  border-block:1px solid color-mix(in srgb,currentColor 16%,transparent);padding:.3rem 0;
+}
+@media(max-width:640px){
+  .ux155-comparison-resources>div,.ux155-comparison-deltas>div{
+    grid-template-columns:minmax(0,1fr);
+    gap:.1rem;
+  }
+  .ux155-comparison-resources dd,.ux155-comparison-deltas dd{text-align:left;}
+}
+
+
+/* UX155 — selected destination: compact reference rows, with complete
+   source details and fare actions still rendered by native widgets. */
+[class*="st-key-ux155_outing_summary_"]{
+  background:color-mix(in srgb,currentColor 3%,transparent);
+  min-width:0;
+}
+.ux155-reference-list{min-width:0;margin:0;color:inherit;}
+.ux155-reference-row{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);
+  align-items:start;gap:.65rem;padding:.45rem 0;
+  border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent);
+}
+.ux155-reference-row:last-child{border-bottom:0;}
+.ux155-reference-row>div{min-width:0;overflow-wrap:anywhere;}
+.ux155-reference-row>div:last-child{text-align:right;font-variant-numeric:tabular-nums;}
+.ux155-reference-row strong{font-size:.9rem;line-height:1.4;}
+.ux155-reference-row small{display:block;font-size:.8rem;line-height:1.4;}
+@media(max-width:480px){
+  .ux155-reference-row{grid-template-columns:minmax(0,1fr);gap:.15rem;}
+  .ux155-reference-row>div:last-child{text-align:left;}
+}
+
+
+/* UX155 — narrow decision panels: retain readable labels and exact amounts
+   on a single row where the actual container has room. */
+.ux155-reserve-scenarios,.ux155-reserve-list,.ux155-comparison-deltas,.ux155-reference-list{
+  container-type:inline-size;
+}
+@container (max-width:36rem){
+  .ux155-reserve-scenarios>div{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    align-items:baseline;gap:.45rem;padding:.35rem .5rem;
+  }
+  .ux155-reserve-scenarios dd{margin:0!important;font-size:.95rem;text-align:right;}
+  .ux155-reserve-list>div,.ux155-comparison-deltas>div{
+    grid-template-columns:minmax(0,1fr) auto;gap:.4rem;
+  }
+  .ux155-reserve-list dd,.ux155-comparison-deltas dd{text-align:right;}
+  .ux155-reference-row{
+    grid-template-columns:minmax(0,1fr) minmax(0,45%);gap:.45rem;
+  }
+  .ux155-reference-row>div:last-child{text-align:right;}
+}
+@container (max-width:15rem){
+  .ux155-reserve-scenarios>div,.ux155-reserve-list>div,
+  .ux155-comparison-deltas>div,.ux155-reference-row{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .ux155-reserve-scenarios dd,.ux155-reserve-list dd,
+  .ux155-comparison-deltas dd,.ux155-reference-row>div:last-child{text-align:left;}
+}
+
+
+/* UX155 regression QA: contextual next-step explanations must remain
+   readable inside their native disclosure in the dark overview. */
+@media(prefers-color-scheme:dark){
+  [class*="st-key-ux155_next_action_"] [data-testid="stExpander"]{
+    background:#202c36!important;border-color:#43535f!important;
+    color:#e6edf3!important;
+  }
+  [class*="st-key-ux155_next_action_"] [data-testid="stExpander"] :is(summary,p,span,strong,em){
+    color:#e6edf3!important;opacity:1!important;
+  }
+  [class*="st-key-ux155_next_action_"] [data-testid="stExpander"] a{
+    color:#9bd5f3!important;opacity:1!important;
+  }
+}

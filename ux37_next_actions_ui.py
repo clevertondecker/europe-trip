@@ -67,8 +67,8 @@ def render_next_actions(plan: dict, catalog: dict) -> None:
         st.info("Sem próximas ações identificadas nas regras atuais. "
                 "Continue revisando pesquisas e reservas manualmente.")
         return
-    for action in actions:
-        with st.container(border=True):
+    for index, action in enumerate(actions):
+        with st.container(border=True,key="ux155_next_action_"+str(index)):
             st.markdown("**" + action["title"] + "**")
             st.caption(action["status"] + " · " + action["detail"])
             with st.expander("Por que isso importa?"):

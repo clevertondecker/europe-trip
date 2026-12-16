@@ -1,6 +1,6 @@
-# Contrato de planejamento — candidato DOC02C2
+# Contrato de planejamento — DOC02C2
 
-**Estado:** candidato de navegação; medição pós-roteamento e review formal concluídos, aguardando CI e aceite. Base funcional congelada `940959e44b4ac2b0ad6a92bd795368e7dd68fa9e`. Código/testes integrados prevalecem; [gabarito e auditoria](audits/DOC02C2_PLANNING_BASELINE.md) e [índice](INDEX_VIGENTE_HISTORICO.md). Nenhuma mudança de política, cálculo, catálogo, plano, persistência ou UX. Não certifica toda a documentação histórica. Não tratar PRs abertos como comportamento vigente.
+**Estado:** entrada canônica de navegação aprovada pelo mantenedor após review formal e CI 49869453787; sincronização com UX155 e validação do commit de encerramento requeridas antes do merge. Base funcional congelada `940959e44b4ac2b0ad6a92bd795368e7dd68fa9e`. Código/testes integrados prevalecem; [gabarito e auditoria](audits/DOC02C2_PLANNING_BASELINE.md) e [índice](INDEX_VIGENTE_HISTORICO.md). Nenhuma mudança de política, cálculo, catálogo, plano, persistência ou UX. Não certifica toda a documentação histórica. Não tratar PRs abertos como comportamento vigente.
 
 ## Onde começar
 
