@@ -1086,17 +1086,17 @@ def render_suggestions(*,plan,discovery=None,research=None):
             options_dest = ["all", *gaps_by_dest]
             with st.container(key="rec13a_research_summary",gap="small"):
                 st.caption(f'{research["pair_count"]} lacuna(s) direcionada(s) de ida nas categorias escolhidas. Não inclui retornos nem autoriza nova coleta.')
-                with st.expander("Onde aprofundar a pesquisa? · detalhes e filtro"):
+                destination_filter = _discovery_selectbox(
+                    "Investigar lacunas por destino", "rec03a_discovery_destination", options_dest,
+                    lambda d: "Todos os destinos" if d == "all" else
+                        f'{names.get(d,d)} ({gaps_by_dest[d]["pair_count"]} cidades)')
+                if destination_filter != "all":
+                    st.caption("Filtro de lacunas ativo: "+names.get(destination_filter,destination_filter)+". Selecione Todos os destinos para limpar.")
+                with st.expander("Onde aprofundar a pesquisa? · detalhes"):
                     for item in research["rows"][:3]:
                         dest = item["destination_id"]
                         reasons = ", ".join(f"{GAP_LABELS[k]}: {v}" for k,v in item["reason_counts"].items())
                         st.caption(f'{names.get(dest,dest)} · {item["pair_count"]} cidade(s) · {item["strong_pair_count"]} forte(s) · {item["mandatory_pair_count"]} imperdível(is) · {reasons}')
-                    destination_filter = _discovery_selectbox(
-                        "Investigar lacunas por destino", "rec03a_discovery_destination", options_dest,
-                        lambda d: "Todos os destinos" if d == "all" else
-                            f'{names.get(d,d)} ({gaps_by_dest[d]["pair_count"]} cidades)')
-                if destination_filter != "all":
-                    st.caption("Filtro de lacunas ativo: "+names.get(destination_filter,destination_filter)+". Revise os detalhes acima para limpar.")
             matching = ({p["base_id"] for p in gaps_by_dest[destination_filter]["pairs"]}
                         if destination_filter in gaps_by_dest else None)
             ordered = [base for group in groups for base in sections[group]

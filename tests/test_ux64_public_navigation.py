@@ -71,7 +71,8 @@ class ContextualActivityAppTests(unittest.TestCase):
         self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertEqual(
             [b.label for b in app.button if b.key=="rec03a_open_from_wishlist"],
-            ["Comparar cidades-base"])
+            ["Encontrar cidades-base para minha lista"])
+        self.assertEqual(app.button(key="rec03a_open_from_wishlist").proto.type,"primary")
         # Detailed comparison is reachable only within its canonical task.
         self.assertFalse(any(b.key=="ux503_open_from_wishlist"
                              for b in app.button))

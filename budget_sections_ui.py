@@ -24,8 +24,9 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
     groups, headings = {}, {}
     with details_slot:
         for key in ("costs","evidence","history"):
-            with st.container(key="ux151_fin_details_"+key,gap="small") as group:
-                groups[key] = group
+            group = st.container(key="ux151_fin_details_"+key,gap="small")
+            groups[key] = group
+            with group:
                 headings[key] = st.container(gap="xxsmall")
     with dashboard_slot:
         report = render_route_budget(data, finance_live, plan, context="dashboard",
