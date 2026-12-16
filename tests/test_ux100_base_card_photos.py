@@ -78,6 +78,11 @@ render_base_card_photo("metz", "Metz")
         from urllib.parse import unquote
         from ux501_destination_photo_service import curated_destination_photo
         expected = {
+            "benfeld": ("Benfeld_rAnciennePorte.JPG", "Ralph Hammann", "4.0"),
+            "barr": ("Barr_plHôteldeVille_01.JPG", "Ralph Hammann", "4.0"),
+            "brumath": ("Brumath02.JPG", "Ralph Hammann", "4.0"),
+            "rouffach": ("Rouffach,_Hôtel_de_ville.jpg", "Rauenstein", "3.0"),
+            "chatenois": ("Châtenois_Mairie_01.JPG", "Ralph Hammann", "4.0"),
             "le_mans": ("Le_Mans_-_Vue_du_centre-ville_depuis_les_Ardriers.jpg",
                         "Yodaspirine", "4.0"),
             "rennes": ("Rennes_-_34_place_des_Lices.jpg", "Fab5669", "4.0"),
