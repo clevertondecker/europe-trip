@@ -2264,3 +2264,91 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   [data-testid="stAppViewContainer"]:has(.st-key-ux149_planning_navigation)
     [data-testid="stMain"] .page-section{color:#E6EDF3!important;}
 }
+
+/* UX153 — one financial summary, with an indicative reserve before the ledger.
+   Keep financial values readable and the native disclosures/controls intact. */
+.st-key-fin06b2_total [data-testid="stMetricValue"]{
+  font-size:clamp(1.3rem,2.4vw,1.9rem);
+}
+.st-key-fin06b2_total .st-key-ux153_recommendation [data-testid="stMetricValue"]{
+  font-size:clamp(1.75rem,4vw,3rem);font-weight:750;
+}
+.st-key-ux153_cash{
+  border-top:1px solid rgba(120,140,145,.3);padding-top:.5rem;
+}
+.st-key-ux153_cash [data-testid="stMarkdownContainer"] p{margin-bottom:0;}
+@media(max-width:640px){
+  .st-key-fin06b2_total [data-testid="stMetricValue"]{font-size:clamp(1.25rem,5vw,1.75rem);}
+  .st-key-fin06b2_total .st-key-ux153_recommendation [data-testid="stMetricValue"]{
+    font-size:clamp(1.55rem,6.5vw,2rem);
+  }
+}
+/* Match the existing finance theme treatment, confined to Visão financeira.
+   Other public routes and shared theme tokens are unaffected. */
+@media(prefers-color-scheme:dark){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header){
+    background:#101820!important;--ui-heading:#e6edf3;--ui-link:#9bd5f3;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stSidebar"]{
+    background:#18242d!important;border-color:#43535f!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stSidebar"] :is(.sidebar-brand strong,.sidebar-brand span,.sidebar-brand small){color:#c9d9e2!important;}
+  :is(.st-key-ux137f_finance_header,.st-key-fin05a_dashboard) [data-testid="stCaptionContainer"],
+  :is(.st-key-ux137f_finance_header,.st-key-fin05a_dashboard) [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+    color:#c9d9e2!important;opacity:1!important;
+  }
+  .st-key-fin05a_dashboard [data-testid="stExpander"]{
+    background:#202c36!important;border-color:#43535f!important;
+  }
+  .st-key-fin06b2_total [data-testid="stMetricValue"]{color:#e6edf3!important;}
+  .st-key-fin06b2_total [data-testid="stMetricLabel"]{color:#c9d9e2!important;}
+  .st-key-fin06b2_total :is([data-testid="stMetricLabel"],[data-testid="stMetricValue"]) :is(p,span){color:inherit!important;}
+  .st-key-fin05a_dashboard .fin06b2-state--adopted{color:#a7e3c4;}
+  .st-key-fin05a_dashboard .fin06b2-state--review{color:#f1c38e;}
+}
+
+/* UX153 B1 refinement: use available width without crowding mobile. */
+.st-key-ux153_headline [data-testid="stColumn"]{min-width:0;}
+.st-key-ux153_headline [data-testid="stMetricLabel"]{white-space:normal;}
+.st-key-ux153_coverage:empty{display:none;}
+.st-key-ux153_cash [data-testid="stVerticalBlock"]{gap:.2rem;}
+@media(max-width:640px){
+  .st-key-ux153_headline [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.45rem!important;}
+  .st-key-ux153_headline [data-testid="stColumn"]{flex:1 1 100%!important;width:100%!important;min-width:0!important;}
+}
+@media(prefers-color-scheme:dark){
+  /* The details slot is a sibling of the dashboard, not its descendant.
+     Scope the legacy surface override to this active public screen. */
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) :is([data-testid="stMain"],[data-testid="stSidebar"]) [data-testid="stExpander"]{
+    background:#202c36!important;border-color:#43535f!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) :is([data-testid="stMain"],[data-testid="stSidebar"]) [data-testid="stCaptionContainer"],
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) :is([data-testid="stMain"],[data-testid="stSidebar"]) [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+    color:#c9d9e2!important;opacity:1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) :is([data-testid="stMain"],[data-testid="stSidebar"]) [data-testid="stBaseButton-primary"]{
+    background:#286078!important;color:#fff!important;border-color:#719ab1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) :is([data-testid="stMain"],[data-testid="stSidebar"]) [data-testid="stBaseButton-primary"] :is(p,span){color:inherit!important;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stSidebar"] a{color:#9bd5f3!important;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stSidebar"] .stRadio [role="radiogroup"] > label p{color:#e6edf3!important;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stSidebar"] .stRadio [role="radiogroup"] > label:is(:hover,:has(input:checked)){background:#354755!important;}
+  .st-key-fin05a_dashboard :is(.ui-section-heading,.ui-section-heading--compact) :is(p,small,span){color:#c9d9e2!important;}
+}
+
+/* UX153: readable financial caveats and source links in the complete
+   financial view, including the historical disclosure's section heading. */
+@media(prefers-color-scheme:light){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stMain"] [data-testid="stCaptionContainer"],
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stMain"] [data-testid="stCaptionContainer"] :is(p,span,strong,em){
+    color:#405966!important;opacity:1!important;
+  }
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stMain"] :is([data-testid="stMarkdownContainer"],[data-testid="stCaptionContainer"]) a:not([role="button"]){
+    color:#195c7a!important;opacity:1!important;
+  }
+}
+@media(prefers-color-scheme:dark){
+  [data-testid="stAppViewContainer"]:has(.st-key-ux137f_finance_header) [data-testid="stMain"] .ui-section-heading :is(p,small,span){
+    color:#c9d9e2!important;
+  }
+}

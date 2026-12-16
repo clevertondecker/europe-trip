@@ -254,6 +254,11 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
     try:
         from rec06_base_research_model import load_rec06
         rec06_overlay = load_rec06()
+        from base04b_research_comparison_model import CANDIDATES
+        candidate_selection = bool(set(selected) & set(CANDIDATES))
+        if candidate_selection:
+            from base04d_evaluation_model import evaluation_projection_options
+            rec06_overlay = evaluation_projection_options({"rec06_overlay": rec06_overlay})["rec06_overlay"]
         projection = project_inline_comparison(
             interests, scope, selected, discovery=discovery, research=research, rec06_overlay=rec06_overlay)
     except (ValueError, KeyError, TypeError, ImportError, OSError):
@@ -277,6 +282,84 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
         reconcile_scenario_context({"basket":basket,"base_ids":projection["base_ids"]},plan,st.session_state)
     except (KeyError,ValueError,TypeError,AttributeError,ImportError,OSError):
         _LOG.exception("UX135 scenario context unavailable")
+    if candidate_selection:
+        # The comparison itself is shared. Financial scenario producers are
+        # deliberately not called for a mixed research selection.
+        from base04b_research_comparison_ui import render_candidate_research, render_candidate_housing_references
+        from ux97_comparison_visual_ui import selected_matrix_html
+        st.caption("Seleção inclui candidatas em pesquisa; custos integrais, rotina e adoção não estão qualificados.")
+        if area == "Custos":
+            # Keep existing bases' historical references visible without
+            # running a mixed financial scenario or equating unlike prices.
+            from base_research_expanded_model import observed_housing
+            cities = {r["id"]: r for r in research["cities"]}
+            if any(base not in CANDIDATES for base in selected):
+                st.markdown("**Moradia nas bases tradicionais · anúncios históricos**")
+                st.caption("Referências documentais, não cotações para a mesma estadia. "
+                           "Não compare diretamente com os valores mensais datados das candidatas.")
+                from data26a_housing_evidence_model import project_housing_evidence
+                try:
+                    monthly = project_housing_evidence(research=research)["monthly_offers"]["by_base"]
+                except (OSError, ValueError, TypeError, KeyError):
+                    _LOG.exception("BASE04D monthly documentary evidence unavailable")
+                    monthly = {}
+                    st.info("Anúncios mensais qualificados indisponíveis nesta consulta.")
+                for base in selected:
+                    if base in CANDIDATES:
+                        continue
+                    h = observed_housing(cities[base])
+                    if h["count"]:
+                        st.caption(f'{projection["names"][base]} · {h["count"]} anúncios · '
+                                   f'€ {h["minimum_eur_month"]:,.2f}–{h["maximum_eur_month"]:,.2f}/mês')
+                    groups = monthly.get(base, [])
+                    if groups:
+                        st.markdown("**" + projection["names"][base] + " · anúncios mensais qualificados**")
+                        st.caption("Faixas amostrais por grupo documental; não asseguram duração "
+                                   "mínima compatível, encargos completos, disponibilidade ou contrato.")
+                        for group in groups:
+                            stats = group["stats"]
+                            unit = ("média/30 dias" if group["price_basis"] == "advertised_average_per_30_days"
+                                    else "mês civil" if group["price_basis"] == "advertised_calendar_month_with_listed_charges"
+                                    else "mês anunciado")
+                            utilities = ", ".join(label + ": " + ("incluída" if value is True else
+                                "à parte" if value is False else "a confirmar")
+                                for key, label in (("water", "água"), ("electricity", "luz"),
+                                                   ("heating", "aquecimento"), ("internet", "internet"))
+                                for value in (group["utilities"].get(key),))
+                            st.caption(f'{group["platform"]} · {group["count"]} imóvel(is) · '
+                                       f'{group["currency"]} {stats["min"]:,.2f}–{stats["max"]:,.2f} / {unit} · '
+                                       + utilities + (" · adicionais sazonais publicados" if group["seasonal_surcharges"] else ""))
+                        with st.expander("Fontes mensais · " + projection["names"][base]):
+                            for group in groups:
+                                for record in group["records"]:
+                                    st.markdown(f'[{record["name"]}]({record["source_url"]}) · '
+                                                f'{record["currency"]} {record["advertised_monthly"]:,.2f} · '
+                                                f'consulta {record["checked_at"]}')
+                    elif not h["count"]:
+                        st.caption(projection["names"][base] + " · sem faixa mensal qualificada ou histórica nesta consulta")
+            render_candidate_housing_references(research, selected, projection["names"])
+            st.info("Custo total comparável ainda não demonstrado para as candidatas. "
+                    "Nenhuma cotação ou cenário financeiro é gerado nesta seleção.")
+        elif area == "Rotina":
+            st.info("Acesso cotidiano, internet, condições de moradia e rotina de trabalho ainda precisam ser confirmados.")
+            render_candidate_housing_references(research, selected, projection["names"])
+        else:
+            _render_choice_context(projection)
+            st.markdown(selected_matrix_html(projection), unsafe_allow_html=True)
+            if area == "Logística":
+                baseline = {**research, "cities": [
+                    row for row in research["cities"] if row["id"] not in CANDIDATES]}
+                render_candidate_research(interests, scope, discovery=discovery,
+                                          research=baseline, selected=selected,
+                                          fixed_selection=True)
+            else:
+                render_candidate_housing_references(research, selected, projection["names"])
+        return st.container() if area == "Resumo" else st.expander("Revisar cidade-base no roteiro", expanded=False)
+    # Keep the financial source scope exactly as it was for an all-traditional
+    # selection. Evaluation-only housing candidates must not enter REC08.
+    if any(row.get("base04b_research_only") for row in research["cities"]):
+        research = {**research, "cities": [
+            row for row in research["cities"] if not row.get("base04b_research_only")]}
     # The owner of UX114 fills this outlet exactly once. In detail areas
     # it stays near navigation, not after a potentially long report.
     if area=="Resumo":

@@ -1,0 +1,108 @@
+name: UX153 directed financial baseline
+on:
+  push:
+    branches: [ux153-budget-real-cost-dashboard]
+    paths:
+      - '.github/workflows/ux153-financial-directed-baseline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ux153-directed-baseline-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  capture:
+    if: github.ref_name == 'ux153-budget-real-cost-dashboard'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, mobile, dark]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '7dc86f52c1e95e75d19a85e1a585d49c6c5081e2'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Inspect real financial disclosure in three public fixtures
+        env:
+          PROFILE: ${{ matrix.profile }}
+          BASELINE_SHA: '7dc86f52c1e95e75d19a85e1a585d49c6c5081e2'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BASELINE_SHA"
+          out="$RUNNER_TEMP/ux153-directed"
+          mkdir -p "$out"
+          ns="ux153-directed-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          py="$(command -v python)"
+          sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$py" - "$PWD" "$out" "$PROFILE" "$BASELINE_SHA" <<'PY'
+          import json,sys,traceback
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          from tools.visual_qa.global_qa.capture import server, capture
+          from tools.visual_qa.global_qa.scenarios import Scenario, PROFILES
+          repo,out,profile,sha=Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3],sys.argv[4]
+          results=[]
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch()
+              for fixture in ("filled","financial","empty"):
+                  folder=out/fixture
+                  folder.mkdir(parents=True,exist_ok=True)
+                  row={"fixture":fixture}
+                  try:
+                      with server(repo,folder,PROFILES[profile][2],fixture) as url:
+                          scenario=Scenario("finance","Orçamento","Visão financeira","Visão financeira",
+                              fixture=fixture,marker_css=".st-key-fin05a_dashboard",
+                              steps=(("expand_exact","","Quanto reservar para a viagem?"),))
+                          row=capture(browser,url,folder,scenario,profile)
+                  except Exception:
+                      row["errors"]=[traceback.format_exc()]
+                  results.append(row)
+                  (out/"manifest.json").write_text(json.dumps({"sha":sha,"profile":profile,"cases":results},
+                      ensure_ascii=False,indent=2),encoding="utf-8")
+              browser.close()
+          if len(results)!=3 or any(r.get("errors") or not r.get("images") for r in results):
+              raise SystemExit(1)
+          PY
+      - name: Upload directed evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ux153-directed-${{ matrix.profile }}
+          path: ${{ runner.temp }}/ux153-directed/
+          retention-days: 14
+          if-no-files-found: error
+  contracts:
+    if: github.ref_name == 'ux153-budget-real-cost-dashboard'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '7dc86f52c1e95e75d19a85e1a585d49c6c5081e2'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Re-run existing reserve and FIN04A contracts
+        run: |
+          set -euo pipefail
+          ns="ux153-contracts-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          py="$(command -v python)"
+          sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 "$py" -m unittest discover -s tests -p 'test_fin09d_reserve.py' -v
+          sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 "$py" -m unittest discover -s tests -p 'test_fin04a_route_budget_ui.py' -v
