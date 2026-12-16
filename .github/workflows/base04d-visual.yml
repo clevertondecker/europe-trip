@@ -1,0 +1,37 @@
+name: BASE04D unified candidate visual QA
+on:
+  push:
+    branches: [base04d-unified-candidate-evaluation]
+    paths:
+      - '**.py'
+      - '.github/workflows/base04d-visual.yml'
+      - 'assets/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: base04d-visual-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - run: python tools/visual_qa/base04d_capture.py --repo . --output base04d-visual
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: base04d-visual
+          path: base04d-visual
+          if-no-files-found: error
+          retention-days: 14

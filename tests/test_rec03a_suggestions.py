@@ -109,6 +109,45 @@ class RecommendationAppTests(unittest.TestCase):
         a.button(key=key).click()
         return self.run_ok(a)
 
+    def test_base04d_candidates_in_main_comparison_without_adoption(self):
+        from rec03b_handoffs import CHOICE
+        a=self.make_app([("paris","must_visit"),("basel","interested")],"compare")
+        self.click(a,"rec03a_confirm_subset")
+        before=deepcopy(a.session_state["advisor_plan"])
+        wishes=deepcopy(a.session_state["ux502_interests"])
+        # The insufficient group is visible and uses the same gallery/selector.
+        self.assertTrue(any("Benfeld" in c.value and "candidatas:" in c.value
+                            for c in a.caption))
+        a.segmented_control(key="rec03a_catalog_mode").set_value("Todas as cidades")
+        self.run_ok(a)
+        for base in ("benfeld","colmar"):
+            a.selectbox(key="rec03a_city").set_value(base)
+            self.run_ok(a)
+            a.checkbox(key="rec03a_pick_"+base).check()
+            self.run_ok(a)
+        self.assertEqual(a.session_state[CHOICE],["benfeld","colmar"])
+        a.segmented_control(key="ux112_active_view").set_value("Minha comparação")
+        self.run_ok(a)
+        self.assertTrue(any("Seleção inclui candidatas" in c.value for c in a.caption))
+        a.segmented_control(key="ux135_area").set_value("Logística")
+        self.run_ok(a)
+        self.assertTrue(any("Amostras e fontes das candidatas" in e.label for e in a.expander))
+        self.assertFalse(any(w.key=="base04b_research_bases" for w in a.multiselect))
+        a.segmented_control(key="ux135_area").set_value("Custos")
+        self.run_ok(a)
+        self.assertTrue(any("Custo total comparável ainda não demonstrado" in m.value for m in a.info))
+        from data26a_housing_evidence_model import project_housing_evidence
+        groups = project_housing_evidence()["monthly_offers"]["by_base"].get("colmar", [])
+        self.assertTrue(groups, "Colmar deve preservar referências mensais qualificadas")
+        for group in groups:
+            self.assertTrue(any(group["platform"] in c.value and
+                f'{group["stats"]["min"]:,.2f}–{group["stats"]["max"]:,.2f}' in c.value
+                for c in a.caption))
+        self.assertFalse(any(w.key and w.key.startswith("rec04_simulate_") for w in a.button))
+        self.assertEqual(a.session_state["advisor_plan"],before)
+        self.assertEqual(a.session_state["ux502_interests"],wishes)
+        self.assertEqual(a.session_state[CHOICE],["benfeld","colmar"])
+
     def test_optional_time_limit_keeps_manual_selection_and_scope(self):
         from rec03b_handoffs import CHOICE
         a=self.make_app([("paris","must_visit"),("basel","interested")],"compare")
