@@ -117,3 +117,27 @@ Nenhuma suíte executada neste incremento, nenhum screenshot inspecionado. Próx
 | tests/test_qa02a_global.py | b543d9f537fb4957357f6130fb70190e20e82237 | 10–64: inventário, perfis, hipóteses reais em fixture, modelo canônico |
 
 Gabarito congelado U1–U5 com 20 critérios do prompt, refinado pelas distinções acima; restrição: avaliação dirigida, não independente. Próxima medição PRE por tarefa: AGENTS, índice, históricos pertinentes, trechos canônicos de domínio preservados no POST, fontes code/test selecionadas por intervalos inclusivos 1-based, UTF-8 sem LF adicional para recortes, integral quando indicado. Cada acesso repetido conta por tarefa; não mede bytes efetivos de rede, tokens ou latência. Nenhuma captura nova ou suíte executada nesta auditoria.
+
+### PRE U1 — navegação e continuidade
+
+D = docs substituíveis; F = docs fixos no POST; C = código; T = testes. SHA de baseline fixa.
+
+| Tipo | Fonte | Blob | Intervalo | Bytes |
+|---|---|---|---|---:|
+| D | AGENTS.md | c2396221eafe6c43a5fb11f64882df35ce55a365 | integral | 3776 |
+| D | docs/INDEX_VIGENTE_HISTORICO.md | ce86dfecc1b9bc36d2b0f45b663c67da9ba095a4 | 40–64 | 4235 |
+| D | docs/prompts/UX64_NAVIGATION_AND_CONTEXTUAL_HELP.md | f6ab017e952867ad6ba61917f52545d667a80491 | 18–81 | 9579 |
+| D | docs/UX504_GUIDED_NAVIGATION.md | 692fe07bbf0c69d92ffa567d07479826a6661dc8 | 17–41 | 3498 |
+| F | docs/ARCHITECTURE_CONTRACT.md | 51ad5140080ab26e524e01666efcad50399a818f | 27–36 | 4246 |
+| C | app.py | c3ffeae46310841767614a0061ac6aaa8ca16e48 | 70–132 | 3940 |
+| C | ux64_navigation_model.py | cc96cb9b22edb37bc5ea643ebe16f1104a2180ca | integral | 4386 |
+| C | ux64_navigation_ui.py | 40a42be263d6f747569a02471a61470f8e4c2a5f | integral | 2094 |
+| C | ux_navigation.py | 6273da18a68a9843128d096010897162c6c46652 | 135–269 | 6896 |
+| C | ux_widget_state.py | 35ccb206c6d9a16cabb83577ae3d9f0126998be0 | integral | 2281 |
+| C | ux_planning_journey_ui.py | 97a641369f2c0ded01d7e841305e4d6e353585b2 | 41–95 | 2684 |
+| C | ux504_guided_journey_model.py | c64e8ec686c892821433039548f4620a839d0309 | 99–121 | 1040 |
+| T | tests/test_ux64_public_navigation.py | 3f56c0e47b928ecc69aac61d4d52baefe7880edf | 11–72 | 3375 |
+| T | tests/test_ux_widget_state.py | b8a40770b44d621ef4abd6cab93a6b6483b49f7a | 9–60 | 2537 |
+| T | tests/test_ux_planning_journey.py | 30e43b902aa1b152a36885986d1b131739ec7965 | 41–54 | 796 |
+
+Total U1: D+F=25334; C=23321; T=6708; F=4246; total=55363; 15 seleções.
