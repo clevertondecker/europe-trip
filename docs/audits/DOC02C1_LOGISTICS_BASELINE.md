@@ -1,0 +1,93 @@
+# DOC02C1 — baseline e auditoria de contratos logísticos
+
+## 1. Base e protocolo
+Base congelada `3780b695a75a44290296b25e40e47e44938bf7ab` (DOC02A/B integrada). PR #489, draft. Política vigente preservada. Recorte dirigido, não inventário exaustivo de todos os documentos DATA/LOG/REC. Foram realizadas leituras preliminares de política, produtores, prompts, auditorias e nomes de testes; depois os 42 acessos abaixo foram efetivamente requisitados ao conector GitHub, com intervalos fixados e bytes UTF-8 do texto retornado (não tamanho integral do blob). Intervalos podem exceder fim do arquivo; conector devolve apenas conteúdo existente. Todos os SHAs verificados na árvore completa da base. Sem consultas externas, leitura privada, execução local de testes ou revalidação de operação de transporte. Nenhuma falha nas 42 consultas medidas.
+
+A seleção é dirigida pelo mesmo avaliador que estudou as fontes e o plano; não é replay independente ou contexto fresco. Leituras exploratórias anteriores não contabilizadas. Repetições de AGENTS, política e índice contam por tarefa, não como arquivos únicos. Pós deve manter os acessos de código/teste fixos (se base funcional congelada), contar AGENTS em todas as tarefas e preservar leitura obrigatória da política onde pertinente. Índice somente quando necessário. Sem inferir consumo de tokens, latência ou desempenho real do agente. Medir pós antes de decidir benefício; não alterar gabarito para facilitar comparação.
+
+| Tarefa | Documentação (n/bytes) | Código (n/bytes) | Testes (n/bytes) | Total |
+|---|---:|---:|---:|---:|
+| L1 | 3 / 9255 | 3 / 16392 | 3 / 10752 | 36399 |
+| L2 | 6 / 32592 | 2 / 9289 | 2 / 7418 | 49299 |
+| L3 | 5 / 32168 | 4 / 16018 | 2 / 9619 | 57805 |
+| L4 | 6 / 38119 | 3 / 15020 | 3 / 12699 | 65838 |
+| Total | 20 / 112134 | 12 / 56719 | 10 / 40488 | 209341 |
+
+## 2. Registro reproduzível dos acessos
+d = documentação, c = código, t = testes. Todos os caminhos na base acima.
+
+| Tarefa | Tipo | Caminho | Linhas pedidas | SHA blob | Bytes |
+|---|---|---|---|---|---:|
+| L1 | d | `AGENTS.md` | 1–100 | `c268623688b4668d6d9409c604c42aefca157ba9` | 2594 |
+| L1 | d | `docs/POLITICA_CONECTIVIDADE_HABITUAL.md` | 1–100 | `9d4eaf741b03c2b8d03f4cdf79e365d90a5ec389` | 3288 |
+| L1 | d | `docs/LOGISTICS_COMPONENT_BACKLOG_CONTRACT.md` | 1–100 | `8d347245e791ce6b69932b66f45612342891909f` | 3373 |
+| L1 | c | `rail_temporal_contract.py` | 47–120 | `924ad5662c81005ca12d25bd607c7ff030908177` | 3424 |
+| L1 | c | `rail_transfer_contract.py` | 13–90 | `d29913fb8a68aef3132c97ca97957f893d83e1bb` | 3446 |
+| L1 | c | `weekend_return_validation_model.py` | 33–190 | `fe360e0f129516fbf2fe8408e8fed94737e3ccaa` | 9522 |
+| L1 | t | `tests/test_weekend_return_validation_model.py` | 33–149 | `58dd7526603b8832b256cfa907e8b542da2219cb` | 6288 |
+| L1 | t | `tests/test_rail_temporal_contract.py` | 8–60 | `2bab07ae7a3c68c488fba1b2417627defc938508` | 2463 |
+| L1 | t | `tests/test_rail_transfer_contract.py` | 14–60 | `a45482ae247f257a7f14de49d5f9cd37b6d8cc5b` | 2001 |
+| L2 | d | `AGENTS.md` | 1–100 | `c268623688b4668d6d9409c604c42aefca157ba9` | 2594 |
+| L2 | d | `docs/POLITICA_CONECTIVIDADE_HABITUAL.md` | 1–100 | `9d4eaf741b03c2b8d03f4cdf79e365d90a5ec389` | 3288 |
+| L2 | d | `docs/audits/DATA61A_EVIDENCE_INTEGRITY.md` | 1–100 | `0d39dab7f76cd895b4569580d11073bb7f81f213` | 2538 |
+| L2 | d | `docs/audits/DATA62_DIRECT_RECOVERY.md` | 1–100 | `ebc523b747a838a0b6aa5acfe5b935d4f6b073a5` | 7801 |
+| L2 | d | `docs/audits/DATA63_PRIORITY_BASES.md` | 1–100 | `c427144c9d04b546654298bbbe988b13a3780dce` | 11253 |
+| L2 | d | `docs/audits/REC11B_EVIDENCE_LEVELS.md` | 1–100 | `0c0662fcdabddd2a8e8db6b2b04421296e05669f` | 5118 |
+| L2 | c | `rec06_base_research_model.py` | 287–355 | `0c0c47c1d8c93b15f7b05c8453942f8101f94265` | 3851 |
+| L2 | c | `rail_component_contract.py` | 118–208 | `3d5e50f3fe62b4b3bd5ecc1b6920ec38493ab0c4` | 5438 |
+| L2 | t | `tests/test_data61a_integrity.py` | 1–60 | `45e0fe5694c97de2418cd6679ea28ad96bf3c748` | 2418 |
+| L2 | t | `tests/test_rec11b_evidence_levels.py` | 51–131 | `b81ad5c1a82d85cbd15253d1c7b4314a18bad366` | 5000 |
+| L3 | d | `AGENTS.md` | 1–100 | `c268623688b4668d6d9409c604c42aefca157ba9` | 2594 |
+| L3 | d | `docs/INDEX_VIGENTE_HISTORICO.md` | 1–400 | `7e41db1e62660122f6c7df8d48ccbeec88f39a4c` | 14024 |
+| L3 | d | `docs/audits/LOG01B_SHARED_RESOLUTION.md` | 1–100 | `c23c4968791df8f901bc7c4863fdb4c82dfa76fb` | 6797 |
+| L3 | d | `docs/audits/LOG01C2_PLANNING.md` | 1–100 | `17adc0218680b8e0c59eb59372ec7b0b7685b55a` | 3635 |
+| L3 | d | `docs/audits/REC11B_EVIDENCE_LEVELS.md` | 1–100 | `0c0662fcdabddd2a8e8db6b2b04421296e05669f` | 5118 |
+| L3 | c | `base_change_model.py` | 51–101 | `3c3f936ce33d25936d346041f0108fbc514bc0e2` | 2508 |
+| L3 | c | `rail_pair_projection_model.py` | 1–160 | `90515eccde7dbea45b7d188041f3db6a76e61878` | 6490 |
+| L3 | c | `rec10_recommendation_policy.py` | 30–100 | `171e39be79b5e1302cf88c6be1c551fb8d5f0a10` | 3246 |
+| L3 | c | `rec11_evidence_model.py` | 193–270 | `215d042dd2d573e22e6248ebe7e3308eae89aced` | 3774 |
+| L3 | t | `tests/test_log01b_shared_resolution.py` | 124–205 | `9660ac511e1892d85d8a1798e38d4d82db560b22` | 5062 |
+| L3 | t | `tests/test_log01c2_planning.py` | 99–173 | `e47f2c5488fa324fbf088912f538bf08ba1ecd49` | 4557 |
+| L4 | d | `AGENTS.md` | 1–100 | `c268623688b4668d6d9409c604c42aefca157ba9` | 2594 |
+| L4 | d | `docs/INDEX_VIGENTE_HISTORICO.md` | 1–400 | `7e41db1e62660122f6c7df8d48ccbeec88f39a4c` | 14024 |
+| L4 | d | `docs/prompts/LOG02B1_AIRPORT_ACCESS.md` | 1–100 | `58ad8088e40027d5a9555b527c6d704a90765f8d` | 8349 |
+| L4 | d | `docs/prompts/LOG02B2_CONNECTIVITY.md` | 1–100 | `4da5839d8d20c115ac39854e4a290a4dd7a3a4d8` | 5938 |
+| L4 | d | `docs/prompts/LOG02B3_COMPARISON_INTEGRATION.md` | 1–100 | `77ed50a9c19c47f2a5f14c25da16464ad72f810c` | 3014 |
+| L4 | d | `docs/audits/LOG01D_FARE_EVIDENCE_PLANNING.md` | 1–100 | `1947409f5bb0eca7d309bbca867d93ae9990eafb` | 4200 |
+| L4 | c | `log01d_fare_planning_model.py` | 208–300 | `b7f6bd18743eebfa3ce931d750925a9aac267ca9` | 5489 |
+| L4 | c | `log02b3_connectivity_ui.py` | 29–188 | `c7fd144a1291731be5b44cff20460404bfd5a9bd` | 7632 |
+| L4 | c | `data8_local_access_model.py` | 70–110 | `ed48463e1ee5c11e6286954ea5668a3746fe4aa0` | 1899 |
+| L4 | t | `tests/test_log01d_fare_planning.py` | 45–118 | `26c96b6c8057a6e5863e677bb7fe633c711f23e5` | 5148 |
+| L4 | t | `tests/test_log02b1_airport_inventory.py` | 36–114 | `08094a9f471c1e92fc37b1d957547d8973041411` | 4489 |
+| L4 | t | `tests/test_log02b2_connectivity.py` | 30–75 | `f7cafe2b43e01a04c683627d1d2816f5a6aa96bc` | 3062 |
+
+## 3. Gabarito dirigido — revisão inicial das 16 regras
+As referências de teste abaixo foram localizadas no código; nomes de testes e partes relevantes lidos, não execução nesta rodada. As quatro perguntas do plano permanecem fixas. A cobertura semântica completa do gabarito ainda deve ser revisada antes da consolidação.
+
+| Item | Regra/autoridade verificável | Teste ou evidência |
+|---|---|---|
+| L1.1 | validate_service_leg e weekend_roundtrip_evidence: par invertido compatível, fonte HTTPS, IDs de estações, sem deduzir volta; rail_evidence_unified_model.route_evidence preserva observações | test_weekend_return_validation_model: test_missing_leg, test_direction_calendar_station_and_order |
+| L1.2 | normalize_service_instants L47+: offset explícito, ordem UTC, validação IANA se fornecido, legado HH:MM sem offset local_clock_only, não inventar data noturna | test_rail_temporal_contract: test_crosses_midnight_without_arrival_date_not_inferred, test_dst_fall_back_same_wall_hour_with_different_offsets |
+| L1.3 | normalize_transfers e validate_transfer_chain: contagem/legado, detalhes quando exigidos, fonte, IDs e cronologia; não garantia de conexão | test_rail_transfer_contract; test_weekend_return_validation_model.test_transfer_chain_and_positive_time |
+| L1.4 | weekend_roundtrip_evidence exige dois sentidos, calendário de cada amostra, fim de semana, acesso em ambos os sentidos e janela/visita; inclusive sábado→domingo coerente; resultado histórico não confirma outing_feasible/valid_for_2027 | test_weekend_return_validation_model.test_never_claims_future_viability_from_documents, test_both_last_mile_directions_are_required, test_saturday_outbound_sunday_return_is_valid_historical_pair |
+| L2.1 | Política habitual aprovada, restrição pontual fora da viagem não veto isolado, sem afirmar circulação; DATA61A preserva Kehl nominal | test_data61a_integrity.test_temporary_restriction_does_not_remove_nominal_connectivity |
+| L2.2 | DATA61A/62/63: extratos e hashes, calendário/permissões/clocks/IDs, distinguir coleta de replay e aprovação; não republicar backup privado; compactação não é feed integral | test_data61a_integrity.test_source_extract_hashes; revisar validadores e replay DATA62/63 |
+| L2.3 | source_crosscheck_pending; validate_official_multimodal; REC11 fonte selecionada; DATA62 mesmo operador não independente, coincidência de relógio não prova serviço; DATA63 ônibus substitutivo não trem mesmo com route_type=2 | test_rec11b_evidence_levels.test_exact_service_requires_same_sample_and_station; test_rec11d_pilots (revisão adicional) |
+| L2.4 | build_component_records: par único, categorias e estados independentes, local sem tempo ferroviário, fonte selecionada, não modificar precedência; DATA/BASE snapshots conservam denominador | test_rail_component_contract_review (revisão adicional); BASE04B/LOG01A histórico |
+| L3.1 | planning_route_reference(s), pair_projection_row, selected_duration; preserva chaves públicas e alias explícito, fonte/data da duração, não metadata alheia; opt-out para reprodução histórica | test_log01b_shared_resolution.test_four_actual_luxembourg_pairs_and_legacy_contract, test_real_batch_and_unit_parity_and_baseline |
+| L3.2 | usable_time e select_integral_option: qualificação histórica/indicativa não disputada, integral separado com validação, minutos positivos inteiros na seleção; local separado | test_log01b_shared_resolution.test_integral_modality_is_not_a_rail_minimum; test_rec10_recommendation_qualification (revisão adicional) |
+| L3.3 | classify_evidence/evidence_purposes: A direto exato independente; B direto oficial íntegro sem independência, ou official_dated_multimodal validado; composição nominal C, contrato conflitante/pending D, local separado. B multimodal não amostra ferroviária. Diagnóstico não novo veto/ranking | test_rec11b_evidence_levels.test_exact_service_requires_same_sample_and_station, test_diagnostic_failure_cannot_interrupt_recommendation; REC11D |
+| L3.4 | LOG01C2: referência ferroviária qualificada opt-in, integral não passa filtro rail nem rascunho de um dia; aprovação explícita e não mutação; limite editorial de 420 min exige confirmar produtor vigente | test_log01c2_planning.test_real_research_draft_and_explicit_approval, test_integral_candidate_does_not_pass_rail_limit_or_day_guard; revisar consumidores atuais |
+| L4.1 | LOG02B1/B2 e dq21_travel_model: aeroporto BSL/MLH/EAP único, direção e endpoints, serviço, amostra e composição não sincronizada, rota/anúncio aéreo separado | test_log02b1_airport_inventory.test_pilot_preserved_and_alias_not_duplicated, test_reject_invalid_catalog_sources_samples_and_composed_totals; test_log02b2_connectivity.test_announced_not_current_and_legacy_preserved |
+| L4.2 | dq20 compare_airport_access, data8 local_access_scenario, last mile efetiva em ambos sentidos; não porta a porta nem caminhada editorial como prova | test_data8_local_access_model e test_attraction_last_mile_model (revisão adicional); LOG02B1 |
+| L4.3 | LOG01D directional fares, calendário observado precede desde legado qualificado, faixa de anúncios não bilhete selecionado, condição explícita, dois adultos por direção, sem retorno inferido | test_log01d_fare_planning.test_direction_and_precedence, test_products_are_alternatives |
+| L4.4 | LOG01D pares de escopo equivalente, grupos incertos não somados, local só interurbano não aplicável; LOG02B3 referências de só ida e provisão preservada; FINANCIAL_CONTRACT rege ledger | test_log01d_fare_planning.test_pair_partial_local_and_grouping, test_data47e_and_log01d_coexist_in_comparison; test_log02b3_connectivity_ui (revisão adicional) |
+
+## 4. Disposições iniciais de fontes e limites
+- Política habitual: contrato explícito vigente; não copiar ou reduzir seu alcance. LOGISTICS_COMPONENT_BACKLOG_CONTRACT: estado e contagens do snapshot, sem converter em cobertura atual.
+- LOG01A/B/C1/C2/D: auditorias históricas de transição de consumidores; preservar métricas e falhas específicas. Reutilizar apenas invariantes conferidos nos produtores. LOG02B1/B2/B3: snapshots de coleta/acesso e decisões de integração; separar métricas e estado de CI histórico de fatos atuais.
+- DATA61A: decisão vigente da política e evidência histórica de integridade; DATA62/63: decisões de admissão específicas, condições, ledger e backup. Não substituir hashes, datas, critérios do lote ou notas de operação. REC11B/C/D: distinção da classificação diagnóstica e evidência de exemplos; não generalizar B como exclusivamente direto.
+- BASE04B: comparação pública e registro de captura; não promover candidata ou generalizar parâmetros do recorte. BASE04D: capacidades e elegibilidade ficam para C2; BASE04E/UX154/REC12D/UX134 em andamento não são contrato integrado.
+- Inventário dirigido da árvore incluiu 25 prompts/auditorias LOG/DATA/REC/BASE e testes pertinentes; ainda falta classificação individual das demais fontes relevantes e leitura dirigida de validadores de captura (GTFS, multimodal, composição, registro candidato), consumidores de rascunho e contratos de aeroporto/última milha e respectivos testes. Não afirmar exaustividade nem iniciar remoções.
+- Main e branch estavam alinhadas no início do lote. Gate A de C1 ainda aberto: completar lacunas acima e congelar gabarito final antes de criar contrato, AGENTS ou índice. CI ainda não verificada. Nenhuma mudança funcional.
+
