@@ -325,3 +325,7 @@ Revisão dirigida dos 20 critérios e dos contratos de domínio referenciados. R
 | Limitação residual — não bloqueante | Não houve nova coleta, verificação contemporânea de preço, reexecução de backup privado ou auditoria independente | Contrato preserva limites, F/C/T invariantes, históricos continuam fontes de números; FIN16 permanece separado |
 
 Sem achado crítico/alto comprovado ou bloqueador documental conhecido. Paridade dirigida 20/20; não afirmar ausência de toda falha possível ou validade atual de todas as fontes. Parecer favorável condicionado à CI completa do HEAD final e ao aceite explícito do mantenedor antes de promoção/merge. Nenhuma exclusão autorizada; DOC02E deverá comprovar equivalência, dependências e recuperação antes de solicitar autorização.
+
+## Aceite do mantenedor e Gate D — 16/12/2026
+
+Autorização explícita de merge recebida. CI 49915347221 do HEAD revisado e313cc0135f8ec019a1d99794ee36b28ceb8a089 aprovada (checks, quatro shards, validate: 6/6). Contrato e índice promovidos; somente mudança de estado documental, sem alteração de regra. Novo cabeçalho acrescenta 76 bytes por tarefa; POST final documental 110523 bytes (−51.87%), total 270318 bytes (−30.59%). F/C/T e demais recortes invariantes. Contrato blob 56c24de37f95c29810c1112c286684e49e6a5fee, índice blob 7294f71febbb27b061494ea0cdba326fb85afd27. Revalidar CI do HEAD de encerramento e alinhamento com main antes do merge. Sem nova pesquisa, replay privado, exclusão ou autorização de limpeza DOC02E.
