@@ -1,0 +1,42 @@
+name: UX156 mixed comparison visual QA
+on:
+  push:
+    branches: [ux156-base-comparison-polish]
+    paths:
+      - '**.py'
+      - 'assets/styles.css'
+      - '.github/workflows/ux156-mixed-visual.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ux156-mixed-visual-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    if: github.ref_name == 'ux156-base-comparison-polish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Capture mixed selection and verify native navigation
+        run: |
+          mkdir -p ux156-visual
+          git rev-parse HEAD > ux156-visual/sha.txt
+          python tools/visual_qa/ux156_capture.py --repo . --output ux156-visual
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux156-visual
+          path: ux156-visual/
+          if-no-files-found: error
+          retention-days: 14
