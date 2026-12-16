@@ -76,6 +76,10 @@ CURATED_COMMONS_FILES = {
              "CC BY-SA 4.0"),
     # UX156: exact street in Benfeld, subject and CC BY-SA 4.0 verified 2026-12-16.
     "benfeld": ("Benfeld rAnciennePorte.JPG", "Ralph Hammann", "CC BY-SA 4.0"),
+    "barr": ("Barr plHôteldeVille 01.JPG", "Ralph Hammann", "CC BY-SA 4.0"),
+    "brumath": ("Brumath02.JPG", "Ralph Hammann", "CC BY-SA 4.0"),
+    "rouffach": ("Rouffach, Hôtel de ville.jpg", "Rauenstein", "CC BY-SA 3.0"),
+    "chatenois": ("Châtenois Mairie 01.JPG", "Ralph Hammann", "CC BY-SA 4.0"),
     # Base cards: reviewed Commons file pages, 2026-12-03.
     "le_mans": ("Le Mans - Vue du centre-ville depuis les Ardriers.jpg",
                 "Yodaspirine", "CC BY-SA 4.0"),
