@@ -55,6 +55,17 @@ def validate(root, version, report, expected_sha=None):
             errors.append(label + "Missing or misordered city cards")
         if set(row.get("expected_fields", {})) != set(BASES[:count]):
             errors.append(label + "Missing projection evidence")
+        matrix = row.get("matrix")
+        if matrix is not None:
+            access = matrix.get("access", {})
+            if (matrix.get("bases") != list(BASES[:count])
+                    or matrix.get("verified_fields") != {"housing": "housing_range", "subtotal": "subtotal",
+                                                         "near": "near", "returns": "returns", "overnight": "overnight"}
+                    or matrix.get("default_collapsed") is not True
+                    or matrix.get("details_verified_and_closed") is not True
+                    or access.get("last_visible") is not True
+                    or not row.get("expanded_geometry")):
+                errors.append(label + "Incomplete matrix or disclosure evidence")
         if case == "rail" and not row.get("rail_highlights"):
             errors.append(label + "Missing direction-specific rail evidence")
         contrast = row.get("contrast", {})
@@ -118,7 +129,7 @@ def render(root, baseline_sha=None, candidate_sha=None):
                 row = cases[version].get(key, {})
                 parts.append(f'<div class="panel"><h3>{version} · seção {section}</h3>')
                 if section == 1:
-                    parts.append("<pre>" + escape(json.dumps({k: row.get(k) for k in ("errors", "warnings", "sections", "geometry", "cards", "fonts", "sidebar_width", "rail_highlights", "contrast", "section_framing", "header_overlap_px")}, ensure_ascii=False, indent=2)) + "</pre>")
+                    parts.append("<pre>" + escape(json.dumps({k: row.get(k) for k in ("errors", "warnings", "sections", "geometry", "expanded_geometry", "matrix", "cards", "fonts", "sidebar_width", "rail_highlights", "contrast", "section_framing", "header_overlap_px")}, ensure_ascii=False, indent=2)) + "</pre>")
                 for image in row.get("images", []):
                     if Path(image).name.startswith(f"{section:02d}-") or (section == 1 and image.endswith("failure.png")):
                         src = escape(version + "/" + image, quote=True)
