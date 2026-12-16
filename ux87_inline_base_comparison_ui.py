@@ -109,31 +109,59 @@ def project_inline_comparison(interests, scope, base_ids, *, discovery, research
     }
 
 
-def _render_choice_context(projection:dict)->None:
-    """Show evidence GAPS per base, not a score or a second time matrix."""
-    must=[d for d in projection["destinations"] if d["priority"]=="must_visit"]
-    if not must:
-        st.caption("Nenhum destino foi marcado como imperdível neste escopo.")
-        return
-    st.markdown("#### O que cada cidade cobre nos seus destinos imperdíveis")
+def priority_evidence_groups(projection: dict) -> tuple[int, list[dict]]:
+    """Group identical documentary states, not cities with merely equal totals.
+
+    A reference is not a qualified operational journey. Keep missing, local
+    and non-comparable references separate even when counts happen to match.
+    """
+    must = [d for d in projection["destinations"] if d["priority"] == "must_visit"]
+    groups = {}
     for base in projection["base_ids"]:
-        categories={kind:[] for kind in CATEGORIES}
+        documented, missing, local, review = [], [], [], []
         for dest in must:
-            categories[projection["cells"][(base,dest["id"])]["category"]].append(dest["name"])
-        doc=categories["historical"]+categories["reference_only"]
-        incomplete=categories["no_time"]+categories["local"]
-        st.markdown("**"+projection["names"][base]+"** · "+
-                    str(len(doc))+"/"+str(len(must))+
-                    " com referência ferroviária de ida pesquisada")
-        if incomplete:
-            st.caption("Ainda sem tempo/a confirmar acesso: "+", ".join(incomplete)+".")
-        else:
-            st.caption("Todos os imperdíveis têm referência de ida, "
-                       "mas retorno e última milha permanecem pendentes.")
-    common=projection["common_timed_destination_ids"]
-    st.caption(str(len(common))+" de "+str(len(projection["destinations"]))+
-               " destinos possuem tempos de ida pesquisados em todas as bases. "
-               "Compare apenas trajetos equivalentes e verifique as fontes.")
+            cell = projection["cells"][(base, dest["id"])]
+            kind = cell["category"]
+            if kind in TIMED:
+                documented.append(dest["name"])
+                if not comparison_time_eligible(cell):
+                    review.append(dest["name"])
+            elif kind == "local":
+                local.append(dest["name"])
+            else:
+                missing.append(dest["name"])
+        signature = tuple(tuple(items) for items in (documented, missing, local, review))
+        if signature not in groups:
+            groups[signature] = {
+                "bases": [], "documented": documented, "missing": missing,
+                "local": local, "review": review,
+            }
+        groups[signature]["bases"].append(base)
+    return len(must), list(groups.values()) if must else []
+
+
+def _render_choice_context(projection: dict) -> None:
+    """Compact priority coverage; detailed times stay in the existing matrix."""
+    total, groups = priority_evidence_groups(projection)
+    if total:
+        with st.container(border=True):
+            st.markdown("**Destinos imperdíveis · referências de ida**")
+            for group in groups:
+                label = ("Todas as cidades" if len(group["bases"]) == len(projection["base_ids"])
+                         else " · ".join(projection["names"][base] for base in group["bases"]))
+                st.markdown(f'**{label}: {len(group["documented"])}/{total}** '
+                            "com referência ferroviária de ida pesquisada.")
+                for key, prefix in (("missing", "Sem tempo pesquisado"),
+                                    ("local", "Acesso local a confirmar"),
+                                    ("review", "Comparabilidade a revisar")):
+                    if group[key]:
+                        st.caption(prefix + ": " + ", ".join(group[key]) + ".")
+            st.caption("Retorno e última milha permanecem pendentes. Consulte os destinos "
+                       "marcados com ★ na matriz; referência de ida não comprova bate-volta.")
+    common = projection["common_timed_destination_ids"]
+    st.caption(f'{len(common)} de {len(projection["destinations"])} destinos possuem tempos '
+               "de ida pesquisados em todas as bases. Compare apenas trajetos equivalentes "
+               "e verifique as fontes.")
 
 
 # Documentary corridor fares from the regional research report, 14/12/2026.
