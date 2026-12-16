@@ -1,0 +1,53 @@
+name: BASE04E international documentary review
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-international-review.yml'
+      - 'tools/base04e_international_review.py'
+      - 'tests/test_base04e_international_review.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: german_week_sncf
+            artifacts: 'sncf:17021364436 germany_long:17026429619 germany_regional:17028615401 german_week_sncf:17028119136'
+          - key: german_week_fluo
+            artifacts: 'fluo_integrated:17021127811 germany_long:17026429619 germany_regional:17028615401 german_week_fluo:17029995016'
+          - key: german_weekend_sncf
+            artifacts: 'sncf:17032461484 germany_long:17031441205 germany_regional:17031466290 german_weekend_sncf:17031227617'
+          - key: german_weekend_fluo
+            artifacts: 'fluo_integrated:17031926103 germany_long:17031441205 germany_regional:17031466290 german_weekend_fluo:17031757292'
+          - key: swiss_sncf
+            artifacts: 'sncf:17021364436 swiss:17027618575 swiss_sncf:17030125608'
+          - key: swiss_fluo
+            artifacts: 'fluo_integrated:17021127811 swiss:17027618575 swiss_fluo:17028782340'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest tests.test_base04e_international_review
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACTS: ${{ matrix.artifacts }}
+        run: |
+          mkdir evidence
+          for item in delta:17034748171 $ARTIFACTS; do
+            gh api "repos/${{ github.repository }}/actions/artifacts/${item#*:}/zip" > "evidence/${item%%:*}.zip"
+          done
+      - run: python -m tools.base04e_international_review --key ${{ matrix.key }} --inputs evidence --output registry.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-international-review-${{ matrix.key }}
+          path: registry.json
+          if-no-files-found: error
