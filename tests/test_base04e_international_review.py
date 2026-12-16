@@ -1,5 +1,5 @@
 import unittest
-from tools.base04e_international_review import endpoint
+from tools.base04e_international_review import endpoint, regular_stop_time
 from tools.base04e_chatenois_feeder import STOPS
 
 
@@ -20,3 +20,12 @@ class InternationalReviewTest(unittest.TestCase):
         self.assertFalse(endpoint("swiss","thun",s,l,lambda *a:True,{"platform":"bern"}))
         self.assertFalse(endpoint("swiss","thun",s,l,lambda *a:False,{"platform":"thun"}))
         self.assertTrue(endpoint("swiss","thun",s,l,lambda *a:True,{"platform":"thun"}))
+
+    def test_gtfs_regular_defaults_and_restrictions(self):
+        for field in ("pickup_type","drop_off_type"):
+            for row in ({},{field:""},{field:"0"}):
+                self.assertTrue(regular_stop_time(row,field))
+            for value in ("1","2","3","unknown",None):
+                self.assertFalse(regular_stop_time({field:value},field))
+            self.assertFalse(regular_stop_time({field:"", "start_pickup_drop_off_window":"08:00:00"},field))
+            self.assertFalse(regular_stop_time({field:"0", "end_pickup_drop_off_window":"09:00:00"},field))
