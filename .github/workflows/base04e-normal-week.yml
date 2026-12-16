@@ -1,9 +1,5 @@
 name: BASE04E normal-week official timetable pilot
 on:
-  push:
-    branches: [base04e-targeted-candidate-evidence]
-    paths:
-      - '.github/workflows/base04e-normal-week.yml'
   workflow_dispatch:
 permissions:
   contents: read
