@@ -34,3 +34,53 @@ AGENTS_COORDINATION.md já declara natureza histórica, mas contém instruções
 
 ## Estado e bloqueios
 Leitura de árvore integral via API GitHub (equivalente ao inventário de paths/tamanhos, sem checkout local). git ls-remote no container falhou por DNS; não foi possível rodar git grep, testes ou examinar a árvore de trabalho local. Os sete prompts acima receberam triagem inicial, outros 493 Markdown seguem pendentes de classificação individual (incluindo documentos reconhecidos como protegidos). A investigação de referências precisa cobrir código, testes, workflows, URLs, links, dependências dinâmicas e branches ativas. Gate A ainda NÃO aprovado: não excluir nenhum documento antes de revisar e aprovar o manifesto de exclusões.
+
+
+## Rodada 2 — resultado da varredura automatizada e rebase lógico do inventário
+
+[Run 49684938623](https://github.com/clevertondecker/europe-trip/actions/runs/49684938623), job 153043698065: sucesso, checkout do baseline 1a678408, inventário e artefato TSV gerados. [Artefato 16948480506](https://github.com/clevertondecker/europe-trip/actions/runs/49684938623/artifacts/16948480506). Logs observados: 1.843 paths, 501 arquivos por extensão (inclui requirements.txt), 4.113.425 bytes, 26.711 linhas segundo splitlines de bytes. 126 arquivos possuem referência literal de basename; 22 têm referência em arquivo não documental. 375 não tiveram match literal, o que NÃO constitui prova de ausência de consumidores. Cada linha do TSV inclui caminho, bytes, linhas, heading, primeira adição por path, entradas referenciadoras e classificação pendente; ainda não é um manifesto de exclusões.
+
+Referências literais dos prompts raiz identificadas no checkout:
+- PROMPT_APROFUNDAMENTO_CIDADES_R2.md: docs/archive/RELATORIO_APROFUNDAMENTO_CIDADES_R2.md.
+- PROMPT_AUDITORIA_CIDADES.md: RELATORIO_AUDITORIA_CIDADES.md; docs/archive/README.md.
+- PROMPT_AUDITORIA_ESTILO_DE_VIDA.md: docs/archive/RELATORIO_VIABILIDADE_FINANCEIRA.md.
+- PROMPT_CATALOGO_ATRACOES_ROTEIRO_ADAPTATIVO_2027.md: RELATORIO_IMPLEMENTACAO_ATRACOES_2027.md; docs/archive/README.md.
+- PROMPT_DE_EVOLUCAO.md: docs/archive/PROMPT_IMPLEMENTACAO_MVP.md.
+- PROMPT_MESTRE_EVOLUCAO_INTEGRAL_2027.md: docs/archive/README.md.
+- PROMPT_PRIMEIRA_COMPARACAO_REAL.md: RELATORIO_PRIMEIRA_COMPARACAO_REAL.md; docs/archive/README.md.
+- AGENTS_COORDINATION.md: 15 documentos, incluindo índice, arquivo histórico, prompts de pesquisa e ROUTES_01–06. Não há consumidor não documental identificado para esses oito paths no scan literal. Links e textos de referência históricos devem ser resolvidos antes de remoção. Não reescrever conteúdo histórico substantivo; preservar via permalink e ajustar somente referências necessárias na árvore sobrevivente.
+
+### Main mudou durante a auditoria
+
+FIN15B #479 mergeado, commit [74e3a5d8](https://github.com/clevertondecker/europe-trip/commit/74e3a5d8f849078345512b683d8f7e505d0dbd9f). Árvore atual sem truncamento: 1.884 blobs e 29.441.646 bytes; 534 Markdown e 4.370.403 bytes. Acréscimo de 41 arquivos e 34 Markdown (257.074 bytes), dos quais 33 em docs/audits e 1 em docs/prompts. Agora 174 prompts nesse diretório + 7 raiz = 181. Nenhum Markdown possui SHA de blob duplicado exatamente. Preservar todos os novos documentos FIN15B até revisão de evidência, inclusive relatórios de rodadas; não confundir ausência de duplicação byte a byte com valor substantivo. Workflow temporário atualizado para checkout fixo de 74e3a5d8 e impressão de referências por prompt e consumidores não documentais. O primeiro relatório continua válido como snapshot anterior; o novo baseline precisa do segundo scan. Checkout local retestado (git ls-remote): DNS github.com indisponível.
+
+### Lote 2 — UX (classificação individual preliminar)
+
+| Prompt em docs/prompts | Evidência de conclusão e decisão |
+|---|---|
+| UX121_PLANNING_OVERVIEW.md | #246 mergeado. Candidato condicionado: resumo e projeções read-only, estado de salvamento independente, base única, datas opcionais e ausência de progresso artificial devem permanecer nos contratos atuais. Proteger até revisar dependência da UX151. |
+| UX125_LEGACY_NAVIGATION_CLEANUP.md | Inconclusivo: status do documento pendente; busca por título não encontrou PR mergeado correspondente. Não usar ausência de resultado como prova. Verificar migração campo a campo, dependências e consumidores de legado. |
+| UX128_UNIFIED_COMPARISON.md | #263 mergeado. Contém decisão de migração importante e compatibilidade de sessões: escopo legado não confirma escolha; migração sem sobrescrever moderno. Consolidar regra e condição para retirar adaptadores; manter até revisão de UX151 e referências. |
+| UX130_WISHLIST_FIRST.md | #265 mergeado apesar de texto ainda dizer draft. Candidato condicionado: desejos não são visitas, status passivo, comparação opcional, handoffs. Consolidar sem confundir priorização de ações da UX151 com regra de negócio. |
+| UX131_SINGLE_INCLUSION.md | #266 mergeado apesar de texto ainda dizer draft. Valor contratual alto: união de wishlist ativa e destinos incluídos da temporada, origem planned-only, deduplicação, exclusões explícitas, escopo e identidade, mutação só após confirmação. Preservar até consolidar no índice/contrato vigente e verificar UX151. |
+| UX136_COMPARISON_SIMPLIFICATION.md | #401 mergeado. Candidato condicionado: visual não muda critérios, retorno independente, cesta comparável, filtro só de apresentação, revisão oficial. Metas aspiracionais de altura não são contrato; preservar limitações e referência histórica. |
+
+### Lote 3 — hospedagem, candidatas e UX recente
+
+| Prompt em docs/prompts | Evidência e classificação |
+|---|---|
+| FIN14_QUALIFIED_HOUSING_PERIPHERY.md | #471 mergeado como encerramento parcial documental. Manter por enquanto: metas de representatividade e logística não plenamente atendidas; relatório FIN14_HOUSING_RESEARCH_CLOSURE.md e FIN15B sucessora precisam ser reconciliados. |
+| FIN15B_HOUSING_COST_CONSOLIDATION.md | #479 recém-mergeado. Manter nesta etapa: critérios atuais de faixa, comparabilidade, encargos, caução e amostra, relatório de suficiência e gates precisam ser consolidados; sem presumir pesquisa completa. |
+| BASE04A_CANDIDATE_LOGISTICS.md | #476 mergeado; encerramento de pesquisa com seis lacunas residuais e 20 últimas milhas abertas, sem garantia de admissão. Manter até confrontar handoff e evidências. |
+| BASE04B_COMPARISON_QUALIFICATION.md | #477 mergeado. Candidato condicionado à preservação das regras de seleção, restrições, pesquisa versus base oficial e dados ausentes; dependências com BASE04C/FIN15B. |
+| BASE04C_FINANCE_PLAN_INTEGRATION.md | #478 mergeado como encerramento parcial, nenhuma candidata habilitada. Manter pendência real e critérios de autorização; não apagar como se adoção estivesse concluída. |
+| UX147_PHASE_A_DIAGNOSTIC.md | #472 mergeado, fase A contém evidência observada/limitações de QA. Tratar como auditoria histórica, não simples prompt; preservar medições únicas e rastreabilidade; comparar UX148/UX150. |
+| UX148_REVIEW_AGENDA_ALIGNMENT.md | #474 mergeado segundo busca; candidato condicionado à confirmação da implementação, testes e dependências UX150/151. Regras de edição e data flexível continuam vigentes. |
+
+### Proteção concorrente
+
+PRs abertos observados: #482, #481, #480, #367, #365, #287. #479 deixou de estar aberto; foi atualizado o baseline, mas a branch DOC01 ainda parte do baseline original. Não remover documentos de PR ativo ou compartilhados com suas propostas antes de revisar as mudanças das branches. Não declarar exclusão segura para nenhum candidato desta rodada enquanto a leitura de consumidores, prova de substituição e avaliação de todos os documentos não estiver concluída. A política de proteção de dados continua válida.
+
+### Progresso
+
+Inventário quantitativo e primeiro scan completos para 1a678408. Segundo scan preparado para 74e3a5d8. Triagem explícita de 20 prompts (7 raiz + 6 UX + 7 recentes), além da análise inicial de AGENTS_COORDINATION. 514 dos 534 Markdown ainda fora dessas 20 triagens de prompts; não confundir triagem com classificação final. Nenhuma exclusão, nenhuma alteração produtiva, Gate A pendente.
