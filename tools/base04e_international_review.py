@@ -67,6 +67,14 @@ def endpoint(f,ident,stop,leg,parent,inventory):
     return parent(f,ident,stop)
 
 
+def regular_stop_time(row, field):
+    # GTFS Schedule reference: omitted/empty or 0 = regular scheduled service.
+    # Preserve raw fields; reject prohibited/on-demand service and flexible windows.
+    return (row.get(field, "") in ("", "0")
+            and not row.get("start_pickup_drop_off_window")
+            and not row.get("end_pickup_drop_off_window"))
+
+
 def review_direction(c,context):
     samples,stops,rules,indices,inventories,parent=context
     day=c["service_date"]; legs=c["legs"]
@@ -87,14 +95,15 @@ def review_direction(c,context):
                 and t["route_id"]==l["route_id"]==r["route_id"]
                 and t["service_id"]==l["service_id"] and r["route_type"]==l["route_type"]
                 and not cap["frequencies"] and active(raw,day,t["service_id"]),"trip/calendar")
-        require(a["pickup_type"]=="0" and b["drop_off_type"]=="0"
+        require(regular_stop_time(a,"pickup_type") and regular_stop_time(b,"drop_off_type")
                 and int(a["stop_sequence"])<int(b["stop_sequence"])
-                and seconds(a["departure_time"])==l["departure_seconds"]<l["arrival_seconds"]==seconds(b["arrival_time"]),"clock/pickup")
+                and seconds(a["departure_time"])==l["departure_seconds"]<l["arrival_seconds"]==seconds(b["arrival_time"]),"clock/pickup: "+json.dumps({"feed":f,"pickup":a.get("pickup_type"),"dropoff":b.get("drop_off_type"),"departure":a.get("departure_time"),"arrival":b.get("arrival_time"),"segment_clocks":[l["departure_seconds"],l["arrival_seconds"]]},sort_keys=True))
         for side,stop,st in (("origin",sa,a),("destination",sb,b)):
             require(stop["stop_id"]==st["stop_id"]==l[side+"_stop_id"]
                     and stop["stop_name"]==l[side+"_stop"]
                     and int(st["stop_sequence"])==l[side+"_stop_sequence"]
-                    and endpoint(f,l[side+"_id"],stop,l,parent,inventories[f]),"endpoint binding")
+                    and endpoint(f,l[side+"_id"],stop,l,parent,inventories[f]),
+                    "endpoint binding: "+json.dumps({"feed":f,"identity":l[side+"_id"],"stop":stop,"parent":stops[f].get(stop.get("parent_station"))},ensure_ascii=False,sort_keys=True))
             pid=stop.get("parent_station")
             if pid and pid in stops[f]:
                 cap.setdefault("parents",{})[side]=stops[f][pid]
