@@ -113,3 +113,31 @@ Potencial bruto em 92 candidatos: 594.518 bytes (0,595 MB decimal; 13,6% dos byt
 
 ### Próximos gates
 Main reconfirmada em 74e3a5d8; abertos #482, #481, #480, #367, #365, #287. Restam 353 Markdown fora do universo de 181 prompts (incluem AGENTS_COORDINATION, já triado, e README/AGENTS/políticas protegidos; não afirmar que todos 353 estão sem leitura). Classificar demais relatórios/auditorias/contratos, evidências e arquivos auxiliares protegidos; obter evidência de conclusão/substituição e validar dependências dinâmicas e branches concorrentes antes de recomendar exclusão. Priorizar os 22 prompts históricos sem referências literais para validação de merge, equivalência e consumidor; após aprovação do plano, retirar em lotes. Não excluir com base apenas na triagem. Nenhuma exclusão nem alteração funcional realizada. Gate A ainda pendente; workflow temporário não deve permanecer na main após encerramento.
+
+## Rodada 4 — cobertura integral da triagem preliminar Markdown
+
+Baseline reconfirmado: main `74e3a5d8f849078345512b683d8f7e505d0dbd9f`. PR #482 permanece draft; sua base registrada ainda é 1a678408. O inventário complementar [doc01a_other_markdown_triage_2026_12.tsv](doc01a_other_markdown_triage_2026_12.tsv) contém os outros 352 Markdown, com path, bytes, blob SHA, classificação, justificativa individual e permalink imutável. A classificação resulta da inspeção de conteúdo, cabeçalhos e trechos relevantes; não certifica equivalência integral de contratos ou ausência de dependências.
+
+Conferência dos dois manifestos contra a árvore Git recursiva não truncada: 534 registros, 534 paths únicos, 534 Markdown na árvore, zero ausentes, zero extras, zero divergências de tamanho, zero divergências de SHA nos 352 registros com blob SHA e zero pendências de classificação preliminar. Total: 4.370.403 bytes.
+
+| Classe | Arquivos | Bytes |
+|---|---:|---:|
+| Histórico candidato à retirada | 57 | 227.706 |
+| Candidato à consolidação | 117 | 723.846 |
+| Preservar/revisar contrato | 112 | 858.611 |
+| Preservar por pendências | 10 | 53.739 |
+| Preservar evidência | 230 | 2.443.520 |
+| Inconclusivo | 2 | 10.116 |
+| Canônico protegido | 6 | 52.865 |
+| **Total** | **534** | **4.370.403** |
+
+Potencial bruto: 174 candidatos (32,6% dos Markdown), 951.552 bytes (21,8% do volume Markdown). Não é meta de exclusão nem redução líquida: a consolidação mantém informação necessária, e os manifestos também ocupam espaço. Evidências FIN15B, referências comerciais, identidades, datas, preços, artefatos, hashes, replays e resultados negativos únicos foram mantidos conservadoramente. Não confundir documentação de trabalho antiga com evidência descartável.
+
+### Condições restantes do Gate A
+- Inventariar os 1.350 blobs não Markdown quanto a natureza, produtores/consumidores e proteção de evidências; arquivos produtivos não entram em remoção documental.
+- Validar individualmente candidatos contra referências literais, consumidores dinâmicos, histórico de merge, equivalência de contratos e evidências únicas; resolver os dois inconclusivos.
+- Rever conflitos e referências nas branches concorrentes: UX152, UX151, UX150, REC12D4, REC12D2 e UX134. Atualizar base do PR de forma segura antes de qualquer exclusão.
+- Produzir manifesto final por path: manter, consolidar (destino e informação preservada) ou retirar (prova de substituição/encerramento e recuperação pelo Git). Submeter a aprovação explícita antes da etapa B.
+- Executar CI e verificar referências após alterações; nenhum teste de remoção foi executado nesta rodada porque não houve remoções.
+
+Nenhuma exclusão, alteração de código ou merge nesta rodada. Gate A permanece aberto: triagem Markdown 100%, auditoria de segurança ainda não concluída.
