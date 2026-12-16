@@ -289,3 +289,24 @@ Docs −56.05%; total 397303→287295 (−27.69%). Código 155471 e testes 45552
 | U5.4 | Gate de revisão — inspeção, evidência, correções e aceite |
 
 20/20 critérios rastreados em revisão dirigida, não avaliação independente. Gate B demonstra ganho; roteamento e revisão final ainda pendentes.
+
+## Gate C e review formal — 16/12/2026
+
+Roteamento versionado: AGENTS blob 0a98260b69e3c14e63319d0ac37299d4d96b3e5c, 4195 bytes conforme projetado; índice blob 4ac7bec997056ce2960b0349fef6587fc176894b; contrato blob 7ce50dd5d61619368951fb3a169ea88592c5d53f, 18610 bytes. O POST dirigido confirmado é 86272 bytes documentais (−56.05%) e 287295 total (−27.69%). Os 201023 bytes selecionados de código/testes permanecem iguais. Redução proxy de recuperação seletiva, não contagem real de tokens. O cabeçalho de aceite, se aprovado, exigirá ajuste de métrica.
+
+Árvore completa da baseline e branch em 75f12b0b36b79b239050be9222f48b414cdbd4bf: 2034→2037 blobs, zero remoções, AGENTS e índice modificados, três Markdown adicionados (prompt, auditoria, contrato). Zero mudanças não Markdown; árvores não truncadas. Main alinhada (behind=0). 64 links internos (5 âncoras) resolvem na árvore. Cinco PRs concorrentes #495 UX156, #493 FIN16, #367 REC12D4, #365 REC12D2 e #287 UX134 consultados; nenhum caminho DOC02D2 sobreposto. UX156 é trabalho aberto de acabamento da comparação, não comportamento integrado; revalidar se main avançar.
+
+### Parecer formal dirigido
+
+Revisão dos 20 critérios, evidência de produtores/testes e protocolo PRE/POST; releituras específicas de ux136d_summary_presentation 240–299, ux_planning_journey_model 107–157, ux_planning_journey_ui 310–390/476–525, budget_sections_ui 13–56, financial_dashboard_ui 284–388, global_qa/report 30–75 e helpers compartilhados. Não se trata de avaliação independente ou inspeção contemporânea de screenshots.
+
+| Severidade / status | Achado | Tratamento |
+|---|---|---|
+| Média — corrigido | Destaque UX152 não se aplica a qualquer custo equivalente; cesta hipotética inteira e montantes disponíveis para todas as bases; arredondamento pode neutralizar falso empate | Especificação exata de criterion_matrix_html e não destaque de cobertura/amostra de moradia |
+| Média — corrigido | Busca normalizada e limite de agenda foram descritos sem distinguir workspace completo e resumido | 24 por etapa no completo, 8 por etapa no resumido, normalização somente no completo, grupos atômicos e foco |
+| Média — corrigido | Faixa FIN04A e composição de detalhes precisam preservar não acúmulo e montagem por rerun | FIN04A substitui complemento, três containers sempre montados, cabeçalhos/disclosures condicionais; não introduzir tabs que desmontam widgets |
+| Baixa — corrigido | Slot de revisão UX114 não tem sempre a mesma apresentação | Direto no Resumo e expander nas demais áreas, preenchimento único |
+| Baixa — corrigido | Report visual exige gates dirigidos além de presença de diagnósticos | readability_contract=1, autocontroles QA-B1 e overflow mobile para cenários específicos; demais diagnósticos não automaticamente bloqueantes |
+| Limitação residual — não bloqueante | Nenhuma execução nova de QA visual/screenshot ou validação autenticada nesta consolidação; UX156 pode modificar apresentação depois | Blobs produtivos invariantes; manter relatórios históricos, QA visual apropriado em PR funcional e contrato atualizado quando mudanças integrarem |
+
+Correções incorporadas em 33db6139afc084cbd29d0e872edce2b684cb6634, recontadas no Gate B acima. Paridade dirigida 20/20; sem bloqueador documental conhecido ou achado crítico/alto comprovado. Nenhuma alegação de certificação visual atual, WCAG, persistência real, velocidade ou avaliação independente. Nenhum acesso a plano privado ou alteração de CSS/código/fixture/workflow. Parecer favorável condicionado à CI completa do HEAD com este registro e ao aceite explícito do mantenedor antes de promover contrato/merge. Não excluir documentos históricos.
