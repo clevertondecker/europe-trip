@@ -1060,12 +1060,28 @@ def render_suggestions(*,plan,discovery=None,research=None):
                 st.caption(f'{len(potential["recovered_ids"])} cidade(s) adicionais para investigar em relação à qualificação documental anterior.')
             if not sections["recommended"]:
                 st.info("Ainda não temos evidências suficientes para recomendar uma cidade-base com confiança. Consulte as candidatas disponíveis ou Todas as cidades.")
-            available_groups = ["all", *[g for g in VISIBLE_GROUPS if sections[g]]]
+            display_groups = VISIBLE_GROUPS
+            display_potential = potential
+            if unified_evaluation:
+                # Include newly evaluated profiles in their actual groups,
+                # not in a parallel gallery or as artificial recommendations.
+                sections = {**sections, **{
+                    group: [base for base in sections[group]
+                            if cities[base].get("base04b_research_only")]
+                    for group in ("insufficient", "low")}}
+                display_groups = (*VISIBLE_GROUPS, "insufficient", "low")
+                display_potential = {**potential, "groups": sections}
+                for group in ("insufficient", "low"):
+                    if sections[group]:
+                        st.caption(GROUPS[group] + " · candidatas: " +
+                                   ", ".join(cities[b]["name"] for b in sections[group]) +
+                                   ". Use o filtro por potencial para selecioná-las.")
+            available_groups = ["all", *[g for g in display_groups if sections[g]]]
             group_filter = _discovery_selectbox(
                 "Filtrar sugestões por potencial", "rec03a_discovery_group", available_groups,
                 lambda g: "Todos os grupos" if g == "all" else f"{GROUPS[g]} ({len(sections[g])})")
-            groups = VISIBLE_GROUPS if group_filter == "all" else (group_filter,)
-            research = research_summary(potential, groups)
+            groups = display_groups if group_filter == "all" else (group_filter,)
+            research = research_summary(display_potential, groups)
             gaps_by_dest = {r["destination_id"]: r for r in research["rows"]}
             options_dest = ["all", *gaps_by_dest]
             with st.container(border=True, key="rec13a_research_summary"):
@@ -1102,29 +1118,6 @@ def render_suggestions(*,plan,discovery=None,research=None):
                             for column,base in zip(columns,ids[offset:offset+2]):
                                 with column:
                                     _card(by_id[base],result,names,cities,plan["base_city"],options,
-                                          potential["by_base"][base],
-                                          time_limit=(time_limits or {}).get(base))
-            # Preserve REC13A's usual group ordering and thresholds. The five
-            # newly evaluated profiles must also be visible when evidence is
-            # insufficient; never label them promising solely to show a card.
-            if unified_evaluation and group_filter == "all":
-                pending_candidates = [
-                    base for group in ("insufficient", "low") for base in sections[group]
-                    if cities[base].get("base04b_research_only")
-                    and (matching is None or base in matching)
-                    and (time_limits is None or time_limits[base]["status"] != "not_met")
-                ]
-                for group in ("insufficient", "low"):
-                    group_ids = [base for base in pending_candidates if base in sections[group]]
-                    if not group_ids:
-                        continue
-                    st.markdown("##### " + GROUPS[group] + " · novas candidatas")
-                    st.caption("Exibidas para investigação; a classificação do motor não foi alterada.")
-                    with st.container(key="base04d_pending_" + group):
-                        for offset in range(0, len(group_ids), 2):
-                            for column, base in zip(st.columns(2, gap="medium"), group_ids[offset:offset+2]):
-                                with column:
-                                    _card(by_id[base], result, names, cities, plan["base_city"], options,
                                           potential["by_base"][base],
                                           time_limit=(time_limits or {}).get(base))
             if remaining:
