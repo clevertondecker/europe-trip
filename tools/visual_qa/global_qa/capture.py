@@ -462,7 +462,7 @@ def capture(browser,url,output,scenario,profile):
                       "Total simulado","Margem simulada","Reserva protegida","Uso do teto",
                       "Referência histórica de orçamento","Meta original da planilha","Diferença para a meta histórica",
                       "Total pela referência histórica","Reserva incluída","Diferença aritmética para a meta",
-                      "Moradia considerada","Aluguel considerado","Minhas pesquisas de hospedagem","Minhas cotações salvas",
+                      "Moradia · valor líquido","Aluguel considerado","Minhas pesquisas de hospedagem","Minhas cotações salvas",
                       "Viagem completa · estimativa","Não utilizar para lazer",
                       "Reserva de emergência já incluída","Sem preços contratados",
                       "Valor necessário estimado · inclui reserva","Econômico","Equilibrado","Mais ativo","Personalizado")

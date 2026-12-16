@@ -26,8 +26,9 @@ def _show_housing_snapshot(housing,city,days,*,alternative=False):
         st.metric("Aluguel considerado "+scope,money_brl(housing["rent"]))
         st.caption(f"{_name(city)} · {days-1} noites · somente aluguel; encargos e caução separados.")
         return
-    st.metric("Moradia considerada "+scope+" (líquida conhecida)",money_brl(housing["net_brl"]))
-    st.caption(f"{_name(city)} · {days-1} noites · parcelas conhecidas, não cotação confirmada. Caução fora da despesa.")
+    st.metric("Moradia · valor líquido",money_brl(housing["net_brl"]))
+    context_label="Alternativa simulada" if alternative else "Roteiro atual"
+    st.caption(f"{context_label} · {_name(city)} · {days-1} noites · parcelas conhecidas, não cotação confirmada. Caução fora da despesa.")
     with st.expander("Composição da moradia"):
         for key,label in (("rent","Aluguel"),("fees","Taxas"),("utilities","Utilidades"),
                           ("gross_brl","Despesa bruta conhecida"),("covered","Conciliação (dedução)"),

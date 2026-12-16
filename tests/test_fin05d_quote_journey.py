@@ -291,7 +291,7 @@ _render_housing(load_data(),st.session_state["test_plan"],False,None)
             app.session_state["test_plan"]=deepcopy(plan)
             app.run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
-            self.assertEqual(next(m.value for m in app.metric if m.label=="Moradia considerada no roteiro atual (líquida conhecida)"),
+            self.assertEqual(next(m.value for m in app.metric if m.label=="Moradia · valor líquido"),
                              money_brl(expected["net_brl"]))
             self.assertTrue(app.checkbox(key="fin05d_market").value)
             self.assertTrue(app.checkbox(key="fin05d_simple").value)

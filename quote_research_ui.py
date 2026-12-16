@@ -115,6 +115,9 @@ def private_quote_collection(*,key,auto_load=False):
     if refresh or (auto_load and state.get("ux38_quotes") is None):
         try:
             _reload(store)
+            if refresh and not auto_load:
+                state["ux38_refresh_notice"]=True
+                st.rerun()
             if refresh:
                 st.success("Cotações privadas carregadas.")
         except (ValueError,KeyError,TypeError,StorageConflict,StorageUnavailable):
@@ -124,9 +127,15 @@ def private_quote_collection(*,key,auto_load=False):
                 state.pop("ux38_generation",None)
                 st.warning("Cotações privadas indisponíveis; nenhuma hipótese antiga será reutilizada.")
                 return store,None
+            if refresh:
+                st.rerun()
+    if state.pop("ux38_refresh_notice",False):
+        st.success("Cotações privadas carregadas.")
+    if state.get("ux38_refresh_failed"):
+        if state.get("ux38_quotes") is None:
             st.error("Não foi possível acessar as cotações. Tente novamente; nenhum dado foi alterado.")
-    if state.get("ux38_refresh_failed") and state.get("ux38_quotes") is not None:
-        st.warning("Cópia da sessão desatualizada. Consulte os preços, mas atualize antes de salvar, excluir ou adotar.")
+        else:
+            st.warning("Cópia da sessão desatualizada. Consulte os preços, mas atualize antes de salvar, excluir ou adotar.")
     return store,state.get("ux38_quotes")
 
 
