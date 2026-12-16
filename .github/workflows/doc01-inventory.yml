@@ -1,0 +1,76 @@
+name: DOC01 temporary inventory
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    if: github.event.pull_request.head.ref == 'doc01-documentation-audit-and-cleanup' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: '1a67840826fc122a5678e36849bee135f3861101'
+          persist-credentials: false
+      - name: Inventory tracked documents and literal references
+        run: |
+          python - <<'PY'
+          import collections, csv, pathlib, re, subprocess
+          def git(*args):
+              return subprocess.check_output(['git', *args])
+          rows = []
+          paths = [p.decode() for p in git('ls-files', '-z').split(b'\0') if p]
+          docs = [p for p in paths if pathlib.PurePosixPath(p).suffix.lower() in {'.md','.rst','.txt','.pdf','.doc','.docx','.odt','.rtf'}]
+          names = collections.defaultdict(list)
+          for p in docs:
+              names[pathlib.PurePosixPath(p).name.casefold()].append(p)
+          matcher = re.compile('|'.join(re.escape(n) for n in sorted(names, key=len, reverse=True)), re.I)
+          refs = collections.defaultdict(set)
+          headings = {}
+          for p in paths:
+              f = pathlib.Path(p)
+              if not f.is_file() or f.is_symlink():
+                  continue
+              raw = f.read_bytes()
+              if b'\0' in raw:
+                  continue
+              try:
+                  s = raw.decode('utf-8')
+              except UnicodeDecodeError:
+                  continue
+              if p in docs:
+                  headings[p] = next((l.lstrip('# ').strip()[:200] for l in s.splitlines() if l.startswith('# ')), '')
+              for m in matcher.finditer(s):
+                  for target in names[m.group(0).casefold()]:
+                      if p != target:
+                          refs[target].add(p)
+          origin = {}
+          for p in docs:
+              # Addition history at this exact path; renames require human review.
+              history = git('log','--format=%H','--diff-filter=A','--',p).decode().splitlines()
+              origin[p] = history[-1] if history else ''
+          for p in docs:
+              f = pathlib.Path(p)
+              b = f.read_bytes()
+              incoming = sorted(refs[p])
+              non_doc = [v for v in incoming if v not in docs]
+              rows.append([p,len(b),len(b.splitlines()),headings.get(p,''),origin[p],';'.join(incoming),';'.join(non_doc),'pending_manual_review'])
+          with open('/tmp/doc01_inventory.tsv','w',encoding='utf-8',newline='') as f:
+              w = csv.writer(f,delimiter='\t')
+              w.writerow(['path','bytes','lines','heading','first_add_commit_at_path','literal_basename_references','non_document_references','classification'])
+              w.writerows(rows)
+          print('DOC01_COUNTS',len(paths),len(docs),sum(r[1] for r in rows),sum(r[2] for r in rows))
+          print('DOC01_REFERENCED',sum(bool(r[5]) for r in rows),'NON_DOC_REFERENCES',sum(bool(r[6]) for r in rows))
+          for r in rows:
+              if r[0].startswith('PROMPT_') or r[0] == 'AGENTS_COORDINATION.md':
+                  print('DOC01_ROOT',r[0],r[1],r[4],'references=',r[5])
+          print('Literal filename references are preliminary; resolve path ambiguity, dynamic references, external links, origins, open PRs and document semantics before deletion.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: doc01-baseline-inventory
+          path: /tmp/doc01_inventory.tsv
+          if-no-files-found: error
