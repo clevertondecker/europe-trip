@@ -464,7 +464,19 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
                 coverage += f' · {facts["gap_count"]} pendentes'
             if qualification:
                 doc, usable = qualification["documented"], qualification["assessed"]
-                st.caption(f'Cobertura documental: {doc["numerator"]}/{doc["denominator"]} ({doc["value"]:.0%}) · Utilizável: {usable["numerator"]}/{usable["denominator"]} ({usable["value"]:.0%}). Retorno e 2027 não confirmados.')
+                same_coverage = (doc["numerator"], doc["denominator"], doc["value"]) == (
+                    usable["numerator"], usable["denominator"], usable["value"])
+                if not discovery_row or not same_coverage:
+                    label = (f'Cobertura documental: {doc["numerator"]}/{doc["denominator"]} '
+                             f'({doc["value"]:.0%})')
+                    if not same_coverage:
+                        label += (f' · Utilizável: {usable["numerator"]}/{usable["denominator"]} '
+                                  f'({usable["value"]:.0%})')
+                    else:
+                        label += " · mesma cobertura utilizável"
+                    st.caption(label + ". Retorno e 2027 não confirmados.")
+                else:
+                    st.caption("Cobertura documental e utilizável coincidem. Retorno e 2027 não confirmados.")
             else:
                 st.caption(coverage+". Retorno e 2027 não confirmados.")
             from ux99_base_cards_presentation import logistics_distribution
