@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "scope": "fin16_contextual_research_only",
+  "checked_at": "2026-12-16",
+  "target_window": {
+    "check_in": "2027-09-23",
+    "check_out": "2027-11-11",
+    "nights": 49,
+    "adults": 2
+  },
+  "records": [
+    {
+      "base_id": "rouffach",
+      "record_id": "vivaweek-221872",
+      "name": "Ancienne maison vigneronne — Homedemeure",
+      "source_url": "https://www.vivaweek.com/fr/maison-villa-rouffach-haut-rhin/221872",
+      "source_locator": "L111–153,180–244",
+      "physical_identity_status": "possible_alias_existing_operator_Homedemeure_unresolved",
+      "unit_type": "entire_house_advertised",
+      "area_m2": 110,
+      "bedrooms": 2,
+      "wifi": "internet_advertised_type_unspecified",
+      "workspace": "dining_table_seating_five_advertised_adequacy_unknown",
+      "washing_machine": "washer_and_dryer_advertised",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "night",
+        "amount": 121,
+        "occupancy": 1,
+        "min_nights": 5,
+        "monthly": null,
+        "couple_price": "inquiry_only",
+        "refundable_deposit": 1000,
+        "charges": "included_advertised",
+        "cleaning": "included_advertised",
+        "tourist_tax": "extra"
+      },
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null,
+      "notes": "No monthly rate populated. High solo tariff, couple tariff not published."
+    }
+  ],
+  "rechecks": [
+    {
+      "base_id": "rouffach",
+      "id": "leboncoin-3303365111",
+      "url": "https://www.leboncoin.fr/ad/locations/3303365111",
+      "locator": "L43–61,135–159",
+      "status": "FIN14_L671_exact_recheck_not_new",
+      "monthly": 855,
+      "rent": 655,
+      "charges": 200,
+      "deposit": 1310,
+      "notes": "73 m², two bedrooms, furnished, equipped kitchen. Wi-Fi, washer, usable worktable and temporary contract unknown."
+    },
+    {
+      "base_id": "rouffach",
+      "id": "leboncoin-3274516328",
+      "url": "https://www.leboncoin.fr/ad/locations/3274516328",
+      "locator": "L29–50,118–142",
+      "status": "FIN14_L672_exact_recheck_round03_previous_index",
+      "monthly": 750,
+      "rent": 700,
+      "charges": 50,
+      "deposit": 1500,
+      "notes": "Listing paused, no target availability; two bedrooms, 72 m²."
+    },
+    {
+      "base_id": "rouffach",
+      "id": "abritel-p1715058",
+      "url": "https://www.abritel.fr/location-vacances/p1715058",
+      "locator": "L74–78; FIN14 L315/L496",
+      "status": "historical_exact_recheck_not_new_price",
+      "notes": "Dining table visible in photo caption; Wi-Fi supported by Booking indexed result, washing machine not established; avoid amenities from similar property cards. Abritel selected 32828980 EUR1428/28 nights 2027-03-15–04-12, two adults, fees included, exactly FIN14 historical amount."
+    },
+    {
+      "base_id": "barr",
+      "id": "abritel-p2664814",
+      "url": "https://www.abritel.fr/location-vacances/p2664814",
+      "locator": "L61–109,1017–1050; FIN14 L1001/L1346",
+      "status": "existing_identity_new_other_window_card_display",
+      "notes": "Internet unspecified, kitchen table photo caption, station 16 min. Historical Mar15–Apr12 card 2512 reported unavailable on selection. New March22–Apr19 card not live validated on selected property."
+    },
+    {
+      "base_id": "chatenois",
+      "id": "dormira-67H1704",
+      "url": "https://www.dormira.fr/location-vacances-Bas-rhin-Gite-a-Chatenois-67H1704.html",
+      "locator": "L105–109,120–131,177–186",
+      "status": "FIN14_L900_recheck_calendar_reports_overlap",
+      "notes": "La Grange d'Alphonse EUR660/week from; calendar dated 25 Aug 2026 labels overlapping Sep/Oct 2027 periods booked. Calendar consistency/actual availability not certified; not permanent exclusion. Electricity extra."
+    }
+  ],
+  "other_window_displays": [
+    {
+      "base_id": "rouffach",
+      "name": "Joli gîte F2",
+      "id": "32828980",
+      "url": "https://www.abritel.fr/tgp/lodging/theme/longstay/6644/colmar?equalTargetTab=tab-1",
+      "locator": "L68,403–432; selected link 32",
+      "check_in": "2027-03-15",
+      "check_out": "2027-04-12",
+      "nights": 28,
+      "adults": 2,
+      "amount_eur": 1428,
+      "taxes_fees_display": "included",
+      "classification": "exact_historical_FIN14_duplicate_not_new_observation"
+    },
+    {
+      "base_id": "barr",
+      "name": "Petit cocon des vignes",
+      "id": "128213892",
+      "url": "https://www.abritel.fr/tgp/lodging/theme/longstay/6022988/barr",
+      "locator": "L69,651–680; link 49",
+      "check_in": "2027-03-22",
+      "check_out": "2027-04-19",
+      "nights": 28,
+      "adults": 2,
+      "amount_eur": 2562,
+      "taxes_fees_display": "included",
+      "classification": "other_window_listing_card_not_verified_checkout"
+    },
+    {
+      "base_id": "chatenois",
+      "name": "Le Gîtele",
+      "id": "abritel-p1697635",
+      "url": "https://www.abritel.fr/tgp/lodging/theme/longstay/6022988/barr",
+      "locator": "L69,467–496",
+      "check_in": "2027-03-22",
+      "check_out": "2027-04-19",
+      "nights": 28,
+      "adults": null,
+      "amount_eur": 3561,
+      "taxes_fees_display": "included",
+      "classification": "other_window_listing_card_not_verified_checkout",
+      "individual_url": "https://www.abritel.fr/location-vacances/p1697635"
+    },
+    {
+      "base_id": "chatenois",
+      "name": "Gîte Au Sauna de l'Aubach",
+      "id": "78342935",
+      "url": "https://www.abritel.fr/tgp/lodging/theme/longstay/6022988/barr",
+      "locator": "L69,773–803; link57",
+      "check_in": "2027-03-22",
+      "check_out": "2027-04-19",
+      "nights": 28,
+      "adults": 2,
+      "amount_eur": 2740,
+      "taxes_fees_display": "included",
+      "classification": "other_window_card_municipality_conflict_not_admitted",
+      "notes": "Abritel individual similar-listing card also labels Scherwiller; identity municipality requires confirmation."
+    }
+  ],
+  "access_attempts": [
+    {
+      "url": "https://www.abritel.fr/search?destination=Barr%2C%20Bas-Rhin%2C%20France&adults=2&startDate=2027-09-23&endDate=2027-11-11",
+      "status": "inaccessible"
+    },
+    {
+      "url": "https://www.abritel.fr/search?destination=Benfeld%2C%20Bas-Rhin%2C%20France&adults=2&startDate=2027-09-23&endDate=2027-11-11",
+      "status": "inaccessible"
+    },
+    {
+      "url": "https://www.abritel.fr/search?destination=Rouffach%2C%20Haut-Rhin%2C%20France&adults=2&startDate=2027-09-23&endDate=2027-11-11",
+      "status": "inaccessible"
+    },
+    {
+      "url": "https://www.abritel.fr/search?destination=Ch%C3%A2tenois%2C%20Bas-Rhin%2C%20France&adults=2&startDate=2027-09-23&endDate=2027-11-11",
+      "status": "inaccessible"
+    },
+    {
+      "url": "https://www.abritel.fr/search?destination=Brumath%2C%20Bas-Rhin%2C%20France&adults=2&startDate=2027-09-23&endDate=2027-11-11",
+      "status": "inaccessible"
+    },
+    {
+      "url": "https://www.abritel.fr/search?adults=2&discounts_group=monthly_discount&endDate=2027-11-11&selected=32828980&startDate=2027-09-23",
+      "status": "inaccessible"
+    }
+  ],
+  "excluded_context": [
+    {
+      "name": "Soultzbach-les-Bains",
+      "url": "https://www.abritel.fr/tgp/lodging/theme/longstay/553248634539685337/rimbachzell",
+      "locator": "L354–374",
+      "amount_eur": 806,
+      "nights": 28,
+      "reason": "Different municipality and other window; not within FIN16 scope; no logistics or workplace validation."
+    },
+    {
+      "name": "Kriegsheim",
+      "url": "https://www.abritel.fr/tgp/lodging/theme/longstay/6151269/brumath",
+      "locator": "L71–102",
+      "amount_eur": 1438,
+      "nights": 28,
+      "reason": "Different municipality."
+    }
+  ],
+  "counts": {
+    "additional_record_ids": 1,
+    "previous_rechecks": 5,
+    "other_window_card_observations": 4,
+    "other_window_new_contextual_cards": 3,
+    "target_window_new_totals": 0,
+    "qualified_quotes": 0
+  },
+  "decision": "Previous FIN14 records matched exact IDs before counting. Generic public search saturated; neither off-season cards nor cheaper neighbouring municipalities establish 49-night autumn price. No contact, login, payment or paid API."
+}

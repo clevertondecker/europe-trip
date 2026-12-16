@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "scope": "fin16_contextual_research_only",
+  "checked_at": "2026-12-16",
+  "target_window": {
+    "check_in": "2027-09-23",
+    "check_out": "2027-11-11",
+    "nights": 49,
+    "adults": 2
+  },
+  "records": [
+    {
+      "base_id": "rouffach",
+      "record_id": "bannwarth-riesling",
+      "name": "Gîte Riesling — Bannwarth",
+      "source_url": "https://www.gites-bannwarth.com/gites/gite-riesling.html",
+      "checked_at": "2026-12-16",
+      "status": "opened_contextual_not_qualified",
+      "physical_identity_status": "cross_channel_unresolved",
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null,
+      "source_locator": "L73–121,172–188",
+      "area_m2": 55,
+      "bedrooms": 2,
+      "wifi": "free_advertised",
+      "workspace": "dining_table_four_chairs_advertised_adequacy_unknown",
+      "washing_machine": "unknown",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "night_from",
+        "amount": 65,
+        "cleaning_option_from": 50
+      },
+      "operator_group": "bannwarth",
+      "notes": "Separate unit in operator's old house; combined 10-person product is not a third unit. Confirmation deferred up to seven days. No autumn total."
+    },
+    {
+      "base_id": "rouffach",
+      "record_id": "bannwarth-muscat",
+      "name": "Gîte Muscat — Bannwarth",
+      "source_url": "https://www.gites-bannwarth.com/gites/gite-muscat.html",
+      "checked_at": "2026-12-16",
+      "status": "opened_contextual_not_qualified",
+      "physical_identity_status": "cross_channel_unresolved",
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null,
+      "source_locator": "L79–149; operator homepage L69–75,156–158",
+      "area_m2": 70,
+      "bedrooms": 3,
+      "wifi": "free_advertised",
+      "workspace": "dining_table_six_chairs_advertised_adequacy_unknown",
+      "washing_machine": "unknown",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "night_from",
+        "amount": 93,
+        "cleaning_option_from": 50
+      },
+      "operator_group": "bannwarth",
+      "notes": "Distinct named unit from Riesling; high initial nightly rate; no autumn total."
+    }
+  ],
+  "rechecks": [
+    {
+      "base_id": "rouffach",
+      "id": "vivaweek-221872",
+      "url": "https://www.routedesvins.alsace/sit/253001960-gite-duplex-du-vignoble/",
+      "source_locator": "L66–119",
+      "status": "probable_same_operator_Homedemeure_existing_round07_unit_do_not_count",
+      "notes": "Tourism fiche confirms 5A rue Walch, Homedemeure, restored winegrower house, 2 bedrooms, 120m² vs 110m² on Vivaweek, free Wi-Fi, laundry, kitchen, dining room, 1km station, min four nights. Area difference requires physical reconciliation; no price."
+    },
+    {
+      "base_id": "benfeld",
+      "id": "leboncoin-3321857757",
+      "url": "https://www.leboncoin.fr/ad/locations/3321857757",
+      "source_locator": "L46–64,128–194",
+      "status": "FIN14_BASE04C_historical_exact_recheck",
+      "notes": "46m² furnished, EUR720 monthly inclusive, January 2027 initial availability, deposit EUR1280; price split appears reversed (EUR80 rent / EUR640 charges), preserve conflict and do not infer components. Wi-Fi, washer and short contract unknown. 3329977662 indexed similar listing with dining table, 4 chairs; direct page inaccessible, probable alias only."
+    }
+  ],
+  "external_context": [
+    {
+      "base_id": "haguenau",
+      "id": "paruvendu-1281954195",
+      "url": "https://www.paruvendu.fr/location-vacances/ville/haguenau-67500/1281954195A1KHOFVI000",
+      "source_locator": "L154–191",
+      "status": "FIN14_historical_alias_Chez_Xavier_outside_scope",
+      "price": {
+        "currency": "EUR",
+        "monthly": 820,
+        "cleaning": 40,
+        "tourist_tax": "extra",
+        "minimum_nights": 3,
+        "maximum_months": 3
+      },
+      "notes": "76m², 2 bedrooms, kitchen, laundry, Wi-Fi/heating/water advertised included, 400m station; last updated 13 July 2026, no target availability or workspace verification. FIN14 L234 already records alias; not new property or candidate, no promotion."
+    },
+    {
+      "base_id": "geudertheim",
+      "url": "https://www.leboncoin.fr/ad/locations/3328596305",
+      "status": "indexed_only_wrong_municipality",
+      "notes": "Advertised EUR530 + 60 flat charges including fibre/laundry access, electricity separate. Not Brumath; no new base."
+    }
+  ],
+  "access_attempts": [
+    {
+      "url": "https://www.gites-bannwarth.com/reservation-en-ligne.html",
+      "status": "opened_form_only_no_date_total",
+      "source_locator": "L20–52"
+    },
+    {
+      "url": "https://www.gites-bannwarth.com/reservation/?culture=fr-FR&idPublication=25c0fddc-9b5d-42da-a6b3-005c923d05dc&idoi=330d019a-bf22-4575-b7ed-bc4729c9f2e3",
+      "status": "opened_booking_interface_no_selected_dates_no_total"
+    },
+    {
+      "url": "https://www.leboncoin.fr/ad/locations/3330110908",
+      "status": "indexed_only_open_failed_probable_alias_3325362142"
+    },
+    {
+      "url": "https://www.leboncoin.fr/ad/locations/3292820364",
+      "status": "indexed_only_open_failed"
+    },
+    {
+      "url": "https://www.leboncoin.fr/ad/locations/3282523464",
+      "status": "indexed_only_open_failed"
+    },
+    {
+      "url": "https://www.leboncoin.fr/ad/locations/3329977662",
+      "status": "indexed_only_open_failed"
+    },
+    {
+      "url": "https://locamoi.fr/listings/location-studio-meuble-brumath-tmg-terres-et-maisons-gestion-p842244",
+      "status": "redirect_inactive_property_to_city_list"
+    }
+  ],
+  "excluded_groups": [
+    {
+      "url": "https://www.gites-bannwarth.com/gites/gite-10-personnes.html",
+      "reason": "Combined Riesling and Muscat, not third unit."
+    }
+  ],
+  "counts": {
+    "additional_record_ids": 2,
+    "rechecks": 2,
+    "external_context": 2,
+    "target_window_new_totals": 0,
+    "qualified_quotes": 0
+  },
+  "decision": "No material improvement to target-window price evidence. Stop generic collection after this round; consolidate identity and source inventory without treating contextual records as quotes."
+}

@@ -68,11 +68,46 @@ def render_candidate_housing_references(catalog, picked, names):
     st.markdown("**Moradia nas candidatas · referências de pesquisa**")
     st.caption("Preços mensais anunciados ou tarifas documentais, não cotação integral. "
                "Sem adoção no orçamento, promoção de cidade ou garantia de disponibilidade.")
+    from fin16_housing_context_model import load_fin16_context, shortlisted_references
+    try:
+        context = load_fin16_context()
+    except (OSError, ValueError, KeyError, TypeError):
+        _LOG.exception("FIN16 documentary summary unavailable")
+        context = {}
+        st.caption("Resumo FIN16 indisponível; referências anteriores preservadas.")
+    if context:
+        st.caption("FIN16 · pesquisa de 16/12/2026 · 23/09–11/11/2027, 49 noites, casal. "
+                   "Meta: menos de €1.000 por 30 noites; teto de interesse €1.400. "
+                   "Registros incluem aliases, exclusões e fontes históricas; não são imóveis distintos. "
+                   "Nenhuma nova cotação integral qualificada; economia não comprovada.")
+    show_fin16 = bool(context) and st.checkbox("Ver imóveis e tarifas anunciadas (FIN16)", key="fin16_show_housing_leads")
     for base in picked:
         if base not in CANDIDATES:
             continue
         st.markdown("**" + names[base] + "**")
+        if base in context:
+            summary = context[base]
+            st.caption(
+                f'{summary["documentary_records"]} registros documentais · '
+                f'{summary["wifi_and_explicit_workspace"]} com Wi-Fi e espaço de trabalho anunciados · '
+                f'{summary["qualified"]} novas cotações integrais qualificadas.'
+            )
+            if summary["wifi_and_dining_table_needing_adequacy_confirmation"]:
+                st.caption(f'{summary["wifi_and_dining_table_needing_adequacy_confirmation"]} adicionais com Wi-Fi e mesa de refeições; adequação pendente.')
+            st.caption("Lavadora, adequação para duas pessoas, disponibilidade e preço integral exigem confirmação por imóvel.")
         records = evidence.get(base, [])
+        # Explicitly reconciled historical identity; do not deduplicate
+        # other properties by a similar name alone.
+        rechecks = {}
+        if show_fin16 and base in context:
+            for ident, name, url, _, description in shortlisted_references(base):
+                if (base == "rouffach" and ident == "tourism-253001921"
+                        and any(row["name"] == name for row in records)):
+                    rechecks[name] = (url, description)
+                    continue
+                st.markdown(f"[{name}]({url})")
+                st.caption(description)
+            st.caption("Pistas selecionadas para investigação, não classificação de preço ou disponibilidade.")
         if not records:
             st.caption("Sem imóvel individual registrado neste recorte.")
         for row in records:
@@ -84,6 +119,10 @@ def render_candidate_housing_references(catalog, picked, names):
                                "Imposto publicado incluído; total integral desconhecido.")
             st.caption(row["amenities"])
             st.caption(row["advertised_internet"])
+            if row["name"] in rechecks:
+                url, description = rechecks[row["name"]]
+                st.markdown(f"[Rechecagem FIN16 · mesmo imóvel]({url})")
+                st.caption(description)
 
 
 def render_candidate_research(interests,scope,*,discovery,research,selected=(),fixed_selection=False):
