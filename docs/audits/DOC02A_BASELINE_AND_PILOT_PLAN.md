@@ -113,3 +113,27 @@ Tamanho individual: INDEX 13808; UX127 6113; FIN04A 5228; FIN09D 5160; FIN12A 16
 ### Limitações e próxima rodada
 
 Clone local novamente indisponível por DNS (git ls-remote não resolveu github.com). Conector continua disponível. A busca exaustiva de referências e dependências dinâmicas não foi executada; nenhum arquivo tem autorização de exclusão. Expandir leitura por lotes, concluir a análise do gabarito e medir demais tarefas. A branch permanece draft; CI final e sincronização ainda pendentes. Gate A não concluído.
+
+## 8. Incrementos 4 e 5 — triagem financeira inicial completa e baseline documental
+
+O manifesto registra triagem inicial de 110/110 caminhos classificados em finance_housing (110/501 no universo Markdown). Foram adicionados 26 documentos no incremento 4 e 46 no incremento 5. Quatro documentos curtos do incremento 4 receberam leitura integral/substancial; os demais foram avaliados por trechos selecionados (títulos, introduções, conclusões e condições de gate); FIN14_HOUSING_PERIPHERY_RESEARCH, de 335435 bytes, somente nas primeiras 75 linhas. Não afirmar leitura semântica integral nem equivalência. Todos os 110 permanecem retidos.
+
+Separação proposta: preservar integralmente fontes, identidades, recortes de datas, tarifas, resultados de replays, QA, hashes, ADRs e limites de pesquisa; condensar somente regras operacionais verificadas posteriormente no piloto. FIN14/FIN15B registram dados diferentes por município, janela, tipologia e plataforma, não duplicações elimináveis por título. Metas de pesquisa, preferências econômicas e saldo histórico de API não são parâmetros vigentes do motor. O parecer de suficiência comercial FIN15B é histórico; não confundir conclusão técnica com suficiência de mercado. UX127, UX146 e UX150 exigem verificação de precedência em consumidores reais, não apenas por ordem cronológica.
+
+### Baseline manual completa dos cinco conjuntos documentais selecionados
+
+Complemento à seção 7. Blobs recuperados na base fixa 7dc86f52c1e95e75d19a85e1a585d49c6c5081e2 e SHA confrontado com a árvore. Bytes armazenados por arquivo, índice contado uma vez por tarefa; proxy ceil(bytes/4). Não é contexto mínimo nem execução independente da avaliação. Gabarito ainda parcial: F5 precisa de verificação e F4 deve ser completada com consumidores e testes. A equivalência do pós-piloto não foi medida.
+
+| Tarefa | Documentos selecionados (índice em todas) | Arquivos | Bytes | Proxy tokens |
+|---|---|---:|---:|---:|
+| F1 | INDEX; UX127; FIN04A; FIN09D; FIN12A | 5 | 46383 | 11596 |
+| F2 | INDEX; FIN02; FIN13_HOUSING_RANGE_RELIABILITY (prompt); FIN15B; FIN12A | 5 | 56169 | 14043 |
+| F3 | INDEX; FIN09A; FIN09C | 3 | 37254 | 9314 |
+| F4 | INDEX; FIN09D; FIN03A; FIN12A | 4 | 39935 | 9984 |
+| F5 | INDEX; FIN07A; FIN03B; FIN09B; FIN10 | 5 | 65443 | 16361 |
+
+Tamanhos complementares: FIN02 2658, FIN13 9105, FIN15B 14524, FIN03A 4893, FIN07A 17322, FIN03B 4049, FIN09B 13742, FIN10 16522 bytes. Somados por tarefa (com repetição legítima entre tarefas): 22 aberturas, 245184 bytes e 61298 tokens estimados pela soma dos arredondamentos. A soma não representa uma única janela de contexto nem custo de produção. No replay pós-piloto, registrar também consultas, arquivos de código/testes, respostas, omissões e contradições segundo o gabarito completo.
+
+### Dependências e limites do método
+
+Listagem da árvore identificou consumidores candidatos que exigem leitura, entre eles tools/arch10b_documentary_parity.py, tests/test_arch10b_documentary_parity.py, tests/test_arch15b_evidence_validation.py, tests/test_data39_documentary_recovery.py, tools/audit_fin06a_financial_traceability.py, testes FIN11B/C e workflows de auditoria BASE04B/DATA55. A busca GitHub Code Search para docs/prompts, docs/audits, INDEX_VIGENTE_HISTORICO.md e AGENT_2_COSTS.md retornou total_count=0 e incomplete_results=true em todas as quatro consultas. Resultado inconclusivo, não comprova inexistência de referências. Necessária análise direta de consumidores e, quando disponível, varredura local literal/dinâmica do repositório. Nenhuma remoção autorizada. Gate A continua pendente: 391 caminhos fora da triagem inicial financeira, verificação de referências e gabarito completo ainda necessários.
