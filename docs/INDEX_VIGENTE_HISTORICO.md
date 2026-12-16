@@ -26,7 +26,7 @@ Este índice distingue **documentação operacional vigente**, **snapshots de pe
 | Logística — contratos e recuperação seletiva | [Contrato logístico (DOC02C1)](LOGISTICS_CONTRACT.md) | Entrada canônica aprovada no gate DOC02C1; política habitual, código/testes e evidência original prevalecem |
 | Planejamento — contratos e recuperação seletiva | [Contrato de planejamento (DOC02C2)](PLANNING_CONTRACT.md) | Entrada canônica aprovada no gate DOC02C2; capacidades, escopo, TripPlan e grupos distintos; código/testes e contratos FIN/LOG prevalecem |
 | Arquitetura, estado, continuidade e integrações | [Contrato técnico (DOC02D1)](ARCHITECTURE_CONTRACT.md) | Entrada canônica aprovada pelo mantenedor; código/testes integrados prevalecem; privacidade, identidade e persistência são fronteiras distintas |
-| UX, navegação e QA visual | [Contrato UX (DOC02D2)](UX_CONTRACT.md) | Candidato em revisão; comportamento integrado prevalece; QA estrutural não comprova aparência |
+| UX, navegação e QA visual | [Contrato UX (DOC02D2)](UX_CONTRACT.md) | Entrada canônica aprovada pelo mantenedor; comportamento integrado prevalece; QA estrutural não comprova aparência |
 | Segurança de publicação de planos | `public_plan_safety.py` e `private_continuity_store.py` | Separar repositório público de dados privados |
 
 ## Histórico de integração de novembro (não é o estado atual)
