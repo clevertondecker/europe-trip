@@ -58,10 +58,10 @@ def read(path, feed):
     return data
 
 
-def station_ok(feed, ident, raw, uic):
-    if ident not in STATIONS:
+def station_ok(feed, ident, raw, uic, *, stations=STATIONS):
+    if ident not in stations:
         return False
-    code, parent, label, lat, lon = STATIONS[ident]
+    code, parent, label, lat, lon = stations[ident]
     prefix = ("StopPoint:OCETrain TER-","StopPoint:OCETGV INOUI-") if feed=="sncf" else (
         "SNCF:OCETrainTER","SNCF:OCETGVINOUI")
     return (code==uic and raw["stop_id"] in {p+code for p in prefix}
@@ -86,12 +86,12 @@ def normalized_line(value, feed):
     return value[len(prefix):].rstrip(":").lower() if value.startswith(prefix) else None
 
 
-def grouped(sample, feed):
+def grouped(sample, feed, *, stations=STATIONS):
     result = defaultdict(list)
     for k, matches in index_day(sample, "sncf" if feed=="sncf" else "fluo").items():
         for m in matches:
-            if (not station_ok(feed,k[0],m["a"],k[2])
-                or not station_ok(feed,k[1],m["b"],k[3])
+            if (not station_ok(feed,k[0],m["a"],k[2],stations=stations)
+                or not station_ok(feed,k[1],m["b"],k[3],stations=stations)
                 or m["a_time"].get("pickup_type") != "0"
                 or m["b_time"].get("drop_off_type") != "0"
                 or len(m["path"]) != len(set(m["path"]))
@@ -101,8 +101,8 @@ def grouped(sample, feed):
     return result
 
 
-def common_legs(ds, df):
-    left, right = grouped(ds,"sncf"), grouped(df,"fluo_integrated")
+def common_legs(ds, df, *, stations=STATIONS):
+    left, right = grouped(ds,"sncf",stations=stations), grouped(df,"fluo_integrated",stations=stations)
     result, diag = [], Counter()
     for k in sorted(left.keys() & right.keys()):
         if len(left[k])!=1 or len(right[k])!=1:
@@ -150,8 +150,8 @@ def endpoint_key(leg, which):
     return tuple(leg["sources"][f][which+"_stop_id"] for f in PINS)
 
 
-def search(ds, df):
-    legs, diag = common_legs(ds,df)
+def search(ds, df, *, stations=STATIONS, targets=TARGETS, terminals=TERMINALS, hubs=HUBS, max_legs=3, regional_limit=90):
+    legs, diag = common_legs(ds,df,stations=stations)
     stops,rules={},{}
     for feed, sample in (("sncf",ds),("fluo_integrated",df)):
         stops[feed]={s["stop_id"]:s for s in sample["source_rows"]["stops"]}
@@ -172,23 +172,23 @@ def search(ds, df):
         elapsed=last["arrival_seconds"]-first["departure_seconds"]
         if elapsed>MAX_SECONDS:
             return
-        base,target=(first["origin_id"],TERMINALS.get(last["destination_id"])) if role=="outbound" else (
-            last["destination_id"],TERMINALS.get(first["origin_id"]))
-        if base in BASES and target in TARGETS:
+        base,target=(first["origin_id"],terminals.get(last["destination_id"])) if role=="outbound" else (
+            last["destination_id"],terminals.get(first["origin_id"]))
+        if base in BASES and target in targets:
             key=(base,target,role)
             row={"base_id":base,"destination_id":target,"direction":role,"service_date":day,
                 "duration_seconds":elapsed,"legs":path,"connections":connections}
             score=(elapsed,len(path),first["departure_seconds"],tuple(l["service"] for l in path))
             if key not in best or score<best[key][0]:
                 best[key]=(score,row)
-            if elapsed <= (180 if target=="paris" else 90)*60:
+            if elapsed <= (180 if target=="paris" else regional_limit)*60:
                 ek=(*key,endpoint_key(first,"origin"),endpoint_key(last,"destination"))
                 es=(last["arrival_seconds"] if role=="outbound" else -first["departure_seconds"],score)
                 if ek not in extremes or es<extremes[ek][0]:
                     extremes[ek]=(es,row)
             diag["eligible_chains"]+=1
         hub=last["destination_id"]
-        if len(path)==3 or hub not in HUBS or hub not in index:
+        if len(path)==max_legs or hub not in hubs or hub not in index:
             return
         clocks, following=index[hub]
         for nxt in following[bisect_left(clocks,last["arrival_seconds"]+1200):
@@ -202,7 +202,7 @@ def search(ds, df):
             if c is not None:
                 walk(role,[*path,nxt],[*connections,c],extended)
     for role,(lo,hi) in WINDOWS.items():
-        for origin in (BASES if role=="outbound" else TERMINALS):
+        for origin in (BASES if role=="outbound" else terminals):
             for first in by_origin[origin]:
                 if lo<=first["departure_seconds"]<hi:
                     visited=extend_hub_path((),first)
@@ -221,7 +221,7 @@ def search(ds, df):
             pairs[b,d]={"stay_seconds":stay,"outbound":a,"inbound":back}
     rows=[]
     for b in BASES:
-        for d in TARGETS:
+        for d in targets:
             rows.append({"base_id":b,"destination_id":d,"service_date":day,
                 "directions":{r:best.get((b,d,r),(None,None))[1] for r in WINDOWS},
                 "paired_sample":pairs.get((b,d))})
