@@ -1,6 +1,6 @@
-# Contrato logístico — candidato DOC02C1
+# Contrato logístico — DOC02C1
 
-**Estado:** candidato a entrada canônica de navegação, medição dirigida e revisão formal realizadas, aguardando CI e aceite. Base funcional congelada: `3780b695a75a44290296b25e40e47e44938bf7ab`. Código e testes integrados prevalecem; a [política habitual aprovada pelo mantenedor](POLITICA_CONECTIVIDADE_HABITUAL.md) permanece autoridade explícita e leitura obrigatória antes de selecionar/rejeitar evidência de transporte. Não altera dados, parâmetros, cálculo, plano, decisões salvas ou regras de pesquisa. Não certifica todas as fontes históricas. [Auditoria e gabarito](audits/DOC02C1_LOGISTICS_BASELINE.md); [índice documental](INDEX_VIGENTE_HISTORICO.md).
+**Estado:** entrada canônica de navegação aprovada no gate DOC02C1 para consolidação reversível, sem descarte histórico. Revisão formal e CI 49856535667 aprovadas; validação do commit de encerramento e autorização de merge pendentes. Base funcional congelada: `3780b695a75a44290296b25e40e47e44938bf7ab`. Código e testes integrados prevalecem; a [política habitual aprovada pelo mantenedor](POLITICA_CONECTIVIDADE_HABITUAL.md) permanece autoridade explícita e leitura obrigatória antes de selecionar/rejeitar evidência de transporte. Não altera dados, parâmetros, cálculo, plano, decisões salvas ou regras de pesquisa. Não certifica todas as fontes históricas. [Auditoria e gabarito](audits/DOC02C1_LOGISTICS_BASELINE.md); [índice documental](INDEX_VIGENTE_HISTORICO.md).
 
 ## Onde começar
 
