@@ -1,0 +1,91 @@
+name: UX154 paired saved workspace
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ux_planning_journey_ui.py'
+      - 'assets/styles.css'
+      - 'tools/visual_qa/ux154_workspace_fixture.py'
+      - 'tools/visual_qa/global_qa/ux154_workspace_capture.py'
+      - 'tools/visual_qa/global_qa/app_entry.py'
+      - '.github/workflows/ux154-workspace-paired.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ux154-paired-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  paired:
+    if: github.head_ref == 'ux154-destinations-workspace' || github.ref_name == 'ux154-destinations-workspace'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, notebook, mobile, ultrawide, dark]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'baad603810f5dcd275df4f53534f98d91b2bdaa0'
+          path: ux154-base
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install shared dependencies
+        run: |
+          diff -u requirements.txt ux154-base/requirements.txt
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Compare saved workspace with all 18 destinations visible
+        env:
+          PROFILE: ${{ matrix.profile }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: 'baad603810f5dcd275df4f53534f98d91b2bdaa0'
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/ux154-paired"
+          mkdir -p "$out/base" "$out/head"
+          # Only QA harness and fixture are overlaid; production remains frozen.
+          cp tools/visual_qa/ux154_workspace_fixture.py ux154-base/tools/visual_qa/
+          cp tools/visual_qa/global_qa/{app_entry,ux154_workspace_capture}.py ux154-base/tools/visual_qa/global_qa/
+          ns="ux154-paired-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          py="$(command -v python)"
+          for version in base head; do
+            repo="$GITHUB_WORKSPACE"
+            sha="$HEAD_SHA"
+            if [[ "$version" == base ]]; then repo="$repo/ux154-base"; sha="$BASE_SHA"; fi
+            (cd "$repo" && sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PYTHONPATH="$repo" PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$py" -m tools.visual_qa.global_qa.ux154_workspace_capture --repo "$repo" --output "$out/$version" --sha "$sha" --profile "$PROFILE")
+          done
+          "$py" - "$out" <<'PY'
+          import json,sys
+          from pathlib import Path
+          out=Path(sys.argv[1])
+          old,new=[json.loads((out/v/"proof.json").read_text()) for v in ("base","head")]
+          def semantics(proof):
+              return [[tuple(row[k]["text"] for k in ("day","name","dateAction","details","experiences")) for row in stage["rows"]] for stage in proof["complete"]["agendas"]]
+          assert semantics(old)==semantics(new),"Canonical agenda contents/actions changed"
+          assert new["initial_count"]==18 and new["saved"]
+          assert new["surface"]["overflow"]<=2
+          if new["profile"]!="mobile":
+              assert all(stage["agenda"]["w"]/new["surface"]["width"]>=.90 for stage in new["complete"]["agendas"])
+          print("Same 18 destinations; initial visible",old["initial_count"],new["initial_count"])
+          print("First agenda/total height",old["surface"],new["surface"])
+          assert new["surface"]["first"]<old["surface"]["first"]
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux154-paired-${{ matrix.profile }}
+          path: ${{ runner.temp }}/ux154-paired/
+          retention-days: 14
+          if-no-files-found: error
