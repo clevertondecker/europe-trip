@@ -457,3 +457,98 @@ Total diagnóstico: 7/20 (F1 1/3, F2 3/4, F3 2/4, F4 0/5, F5 1/4). Não converte
 Inventário, auditoria de dependências e diagnóstico de risco são suficientes para delimitar um piloto reversível, sem descarte. Prioridade de revisão no piloto: (1) autoridade histórico/ledger/envelope e reconciliação; (2) cobertura de moradia/encargos/caução e escopo de adoções privadas; (3) janela de consumo versus noites; (4) reserva, margem, FX e confirmação transacional; (5) Itália e ocorrências compartilhadas. Não transformar teto, preço, calendário ou hipótese de novembro em regra geral. Seis arquivos protegidos por caminho/bytes/linhas permanecem intocados; demais evidências e 139 retenções DOC01 também permanecem. Não ampliar escopo para alteração funcional ou limpeza antes de equivalência.
 
 A CI anterior está verde e as lacunas específicas de código/testes identificadas na seção 19 foram revisadas. Ainda não há replay com registro integral de consultas e contexto fresco: os 27 acessos são subconjunto, a pontuação acima é diagnóstico retrospectivo. O protocolo permite avaliação manual reproduzível quando avaliação independente indisponível, mas exige contagem completa. Recomendação: fechar uma rodada manual controlada de seleção fixa, com todos os acessos registrados por tarefa, ou obter aceite explícito do mantenedor para reformular o protocolo; não usar o 7/20 como benchmark de ganho de tokens. Gate A permanece aberto até isso, CI do novo HEAD e aceite explícito. Não iniciar DOC02B, alterar fontes canônicas, remover documentos nem mergear neste incremento.
+
+## 21. Incremento 18 — baseline de recuperação controlada (seleção dirigida)
+
+Execução separada de quatro lotes de consultas GitHub por intervalos, sempre sobre 7b93841731848e9858ed09272e17e9cfcea505a0. Cada tarefa começa com o índice, depois referências documentais históricas selecionadas e trechos dos produtores/testes identificados nas revisões anteriores. Todos os 48 acessos deste ensaio retornaram sucesso; nenhuma tentativa malsucedida no ensaio delimitado (o 404 exploratório anterior permanece na seção 20). As respostas foram medidas programaticamente em UTF-8, não enviadas integralmente ao modelo nesta execução de medição. O material relevante de código/testes havia sido inspecionado nas rodadas anteriores. Não é recuperação espontânea, não mede tokens de produção, não permite medir tempo de localização humana ou precisão de um agente em contexto fresco. Seleção informada pelo gabarito, congelada antes de qualquer alteração canônica. Registro integral das consultas desta rodada, não de toda a sessão exploratória. Repetições do índice e dos produtores por tarefa são intencionais.
+
+| Tarefa | Documentação (acessos / bytes) | Código | Testes | Total |
+|---|---:|---:|---:|---:|
+| F1 | 2 / 19034 | 4 / 17312 | 0 / 0 | 6 / 36346 |
+| F2 | 2 / 28330 | 5 / 12717 | 2 / 6210 | 9 / 47257 |
+| F3 | 3 / 37251 | 5 / 8966 | 1 / 5387 | 9 / 51604 |
+| F4 | 3 / 45821 | 6 / 23289 | 2 / 4884 | 11 / 73994 |
+| F5 | 3 / 34376 | 8 / 37094 | 2 / 4882 | 13 / 76352 |
+| Total | 13 / 164812 | 28 / 99378 | 7 / 21363 | 48 / 285553 |
+
+Registro completo (SHA de blob, intervalo solicitado e bytes efetivamente retornados; todos success):
+
+| Tarefa | Tipo | Arquivo | Linhas | SHA | Bytes |
+|---|---|---|---|---|---:|
+| F1 | documentation | `docs/INDEX_VIGENTE_HISTORICO.md` | 1–400 | `3c34a5de5e45ec1faa85696148bccd9bb8ddaaa2` | 13807 |
+| F1 | documentation | `docs/prompts/FIN04A_ROUTE_BUDGET.md` | 1–200 | `018627ed4644bc1d6aa47112b80bbfedc4b194cb` | 5227 |
+| F1 | code | `official_budget_model.py` | 1–220 | `8b3a7def4de4d868e9145e8bb8e7c1ec023b1342` | 6828 |
+| F1 | code | `route_budget_model.py` | 275–310 | `b12c96733b6f72d034f52c27afbd0fb5c2c71b26` | 2374 |
+| F1 | code | `route_budget_model.py` | 400–480 | `b12c96733b6f72d034f52c27afbd0fb5c2c71b26` | 5535 |
+| F1 | code | `financial_dashboard_model.py` | 351–391 | `03290290d0147ded52fded4d0e543399c6e56e8f` | 2575 |
+| F2 | documentation | `docs/INDEX_VIGENTE_HISTORICO.md` | 1–400 | `3c34a5de5e45ec1faa85696148bccd9bb8ddaaa2` | 13807 |
+| F2 | documentation | `docs/prompts/FIN15B_HOUSING_COST_CONSOLIDATION.md` | 1–300 | `38745033ef538c94555e18e24b4eee144ae7962a` | 14523 |
+| F2 | code | `housing_finance_model.py` | 420–455 | `523289d19a0abec53601fcac9744d34c2e9b2e80` | 2015 |
+| F2 | code | `housing_finance_model.py` | 745–805 | `523289d19a0abec53601fcac9744d34c2e9b2e80` | 3142 |
+| F2 | test | `tests/test_fin13_housing_range.py` | 20–75 | `0191c3267207182d04e1283dfb3a2a2352c52aab` | 3482 |
+| F2 | test | `tests/test_fin15b_housing_method.py` | 109–147 | `b8c91eda918cc17e9b841057d5aca6dc857ca326` | 2728 |
+| F2 | code | `financial_adoption_model.py` | 199–250 | `7e80301ad67ebb61cc69357425a0bb7bf12ac3d6` | 3277 |
+| F2 | code | `financial_adoption_model.py` | 390–440 | `7e80301ad67ebb61cc69357425a0bb7bf12ac3d6` | 2543 |
+| F2 | code | `quote_research_model.py` | 333–365 | `5cb8d789db4f55cb672f885d59ceed7774334c0e` | 1740 |
+| F3 | documentation | `docs/INDEX_VIGENTE_HISTORICO.md` | 1–400 | `3c34a5de5e45ec1faa85696148bccd9bb8ddaaa2` | 13807 |
+| F3 | documentation | `docs/prompts/FIN09A_IMPLEMENTATION.md` | 1–350 | `dc57bb37b3f66a0fa8bac4d2cef9558d4617a2ff` | 15003 |
+| F3 | documentation | `docs/prompts/FIN09C_IMPLEMENTATION.md` | 1–300 | `a60dae23bfb60b8c6f15ed8e5abf67a17c573647` | 8441 |
+| F3 | code | `trip_plan_model.py` | 18–52 | `331de8f2f3317b23d273882c9fd72ee9fe25f168` | 2124 |
+| F3 | code | `rec08_economic_comparison_model.py` | 22–36 | `d45a2b50ee974943dafe310604aa0f0e34ff04b1` | 713 |
+| F3 | code | `stay_financial_projection.py` | 20–62 | `075ddf52fc17e6e8b37df890658a52b1dfe24288` | 2225 |
+| F3 | code | `stay_financial_projection.py` | 390–427 | `075ddf52fc17e6e8b37df890658a52b1dfe24288` | 1782 |
+| F3 | code | `planning_workflow_model.py` | 43–78 | `ea16f463eba5f77f127915ccc789938eb9d472af` | 2122 |
+| F3 | test | `tests/test_fin09a_food_periods.py` | 1–125 | `bbd2d995e369bda0acca00db5581c261132da33c` | 5387 |
+| F4 | documentation | `docs/INDEX_VIGENTE_HISTORICO.md` | 1–400 | `3c34a5de5e45ec1faa85696148bccd9bb8ddaaa2` | 13807 |
+| F4 | documentation | `docs/prompts/FIN09D_IMPLEMENTATION.md` | 1–250 | `b70714f8a88dfe0719a390f0da3b6d0205f42f05` | 5159 |
+| F4 | documentation | `docs/prompts/UX153_BUDGET_REAL_COST_DASHBOARD.md` | 1–300 | `f3b44efdaa202b379add90befa4c586808280f40` | 26855 |
+| F4 | code | `financial_dashboard_model.py` | 265–315 | `03290290d0147ded52fded4d0e543399c6e56e8f` | 2213 |
+| F4 | code | `financial_dashboard_model.py` | 351–504 | `03290290d0147ded52fded4d0e543399c6e56e8f` | 10683 |
+| F4 | code | `finance_margin_metrics.py` | 14–45 | `8c7d7551288f4b7eb827fb87e764ac8ea02a2f4a` | 1737 |
+| F4 | code | `financial_comparison_model.py` | 101–177 | `de76b67e8d1f6d725d2ae564a47de442a0cdc8a4` | 4666 |
+| F4 | code | `financial_dashboard_ui.py` | 272–327 | `2ec7a2cba5f74b2c8e5ea42ab5e844f1ebc6f153` | 3744 |
+| F4 | code | `route_budget_ui.py` | 539–543 | `b92d302fe7c6962e4cf76123b5c94a6df4bebdcd` | 246 |
+| F4 | test | `tests/test_fin12b_review_flow.py` | 42–76 | `34a217967a18d9a6bfc6480e81169ca5c6d54dcf` | 2093 |
+| F4 | test | `tests/test_ux153_promoted_reserve.py` | 15–60 | `bb6b8086fdd2564cd52c00dcceca2661642032ef` | 2791 |
+| F5 | documentation | `docs/INDEX_VIGENTE_HISTORICO.md` | 1–400 | `3c34a5de5e45ec1faa85696148bccd9bb8ddaaa2` | 13807 |
+| F5 | documentation | `docs/prompts/FIN03B_ITALY_BUDGET.md` | 1–250 | `f63170b814beeafae9c274d12a534511c5811af8` | 4048 |
+| F5 | documentation | `docs/prompts/FIN10_IMPLEMENTATION.md` | 1–350 | `51455c1061abe79c4de6105b7795e2425e79ad7b` | 16521 |
+| F5 | code | `unified_budget.py` | 203–211 | `16270bba6cf4e2b6ea73faa408373ac7d88e5c0d` | 500 |
+| F5 | code | `unified_budget.py` | 255–429 | `16270bba6cf4e2b6ea73faa408373ac7d88e5c0d` | 11931 |
+| F5 | code | `italy_financial_projection.py` | 331–400 | `4183db59a6428117249e117b0d270ee1a342008e` | 4456 |
+| F5 | code | `italy_financial_projection.py` | 445–480 | `4183db59a6428117249e117b0d270ee1a342008e` | 2484 |
+| F5 | code | `italy_financial_projection.py` | 566–588 | `4183db59a6428117249e117b0d270ee1a342008e` | 1708 |
+| F5 | code | `money_units.py` | 1–80 | `d9ce7d66373f805fb23365439d4592d37f5de80c` | 1773 |
+| F5 | code | `outing_financial_projection.py` | 361–564 | `1eddc0164fa0d9d22f639ec66378f746ef613934` | 11932 |
+| F5 | code | `route_budget_model.py` | 400–433 | `b12c96733b6f72d034f52c27afbd0fb5c2c71b26` | 2310 |
+| F5 | test | `tests/test_fin10b_group_financial.py` | 46–87 | `a51a2b9d17cbaf672b2f8f12316d1bd3ecb695b8` | 2635 |
+| F5 | test | `tests/test_fin03b_italy_budget.py` | 60–92 | `69127b5c2e4996f3643d1caf5585fd9749ea93e3` | 2247 |
+
+### Resposta de referência revisada, separada da pontuação pré
+
+A resposta original permanece em 7/20 pelo critério estrito (seção 20). A lista abaixo é checklist explícito de cobertura para avaliação pós-piloto, baseado no gabarito congelado e na verificação dirigida anterior, não uma nova pontuação independente.
+
+- F1.1: referência oficial mantém duração, provisão histórica, soma somente excesso conhecido; pendências explícitas, país divergente não confirmado.
+- F1.2: subtotal retira rubrica inteira de passeios, reintegra conhecido uma vez, não inventa subtotal se seleção indisponível; meta não altera custo.
+- F1.3: envelope reconciliado retira reserva e margem italiana das despesas, depois recompõe; residual de passeios max(0, provisão herdada − conhecido) se cesta vazia ou pendente.
+- F2.1: meses cobrados explícitos ou noites/30 como hipótese; janela e dois viajantes compatíveis; cotação não extrapolada.
+- F2.2: mês pago condicional para 28–30 noites, saída até três dias antes do fim documentado, não altera roteiro nem confirma contrato curto.
+- F2.3: limites observados e estresse de substituição, não probabilidades; encargos/caução vinculados ao imóvel contribuinte, desconhecido diferente de zero; menor aluguel pode produzir maior despesa total.
+- F2.4: adoção mantém BRL no FX aprovado; escopo e fonte devem permanecer válidos; ausência, revogação ou revisão incompatível não fornece preço.
+- F3.1: inteiros total 45–75, Itália 8–15, férias 20–30, setup 1–5; férias > Itália + setup; defaults não são escolha atual.
+- F3.2: entrada = partida + Itália; saída = partida + total − 1; noites = dias da temporada − 1; checkout conta para consumo; setup em férias; remoto seg–sex e sábado/domingo sem feriados presumidos.
+- F3.3: frequência editorial é consumo, não preço; substituir somente ingredientes principais, preservar recorrentes e higiene; lacunas explícitas.
+- F3.4: encurtamento não remove/reagenda implicitamente; preview bloqueia atribuições incompatíveis, conflitos temporais em alternativas permanecem explícitos.
+- F4.1: stress parcial de despesas automáticas estrangeiras reconciliadas; não reprecificar manual/adotado, BRL, reservas, conciliações e desconhecidos.
+- F4.2: margem global distinta do saldo max(0, provisão − conhecido), excesso max(0, conhecido − provisão); EUR/CHF convertidos explicitamente, saldo não é economia.
+- F4.3: escopo e ledger reconciliados; reserva geral uma vez, margem italiana restante max(0, margem − upside); FIN04A substitui provisão complementar; caução conhecida apenas no caixa, desconhecida deixa caixa indefinido; stress separado.
+- F4.4: revisão transitória com produtor comum e token de contexto (identidade, plano, grupos, adoções, revisões de cotação, FX, outputs); confirmar revalida, rejeita obsoleto e grava uma vez; rerun sem edição não recalcula, cancelar não muta; não equivale a reserva efetiva.
+- F4.5: envelope único UX153 após validação FIN04A; recomendação indicativa sem caução, caixa e caução do mesmo envelope; subtotal distinto, caução divergente do roteiro identificada, None não vira zero, indisponível não inventa valores.
+- F5.1: Itália substitui rubrica única pelo delta, não empilha; cobertura parcial inibe margem, fallback histórico não é evidência; aeroporto explicitamente atribuído uma única vez.
+- F5.2: distribuição dias−1 noites, Roma/costa >=1, Nápoles opcional; calendário e catálogo compatíveis; motivos de indisponibilidade separados; preço indicativo não confirma 2027.
+- F5.3: EUR/CHF separados, FX positivo, valores finitos, BRL half-up; EUR equivalente somente ranking; ajuste pode ser negativo, despesa não.
+- F5.4: estratégia indefinida sem nova composição, demais topologias próprias; datas/ordem/ocupação não demonstradas deixam pendências; trecho direcional e pernoite compartilhado uma vez, ordem editorial independente não altera escopo.
+
+### Recomendação formal para Gate A
+
+O inventário e mapa de risco estão disponíveis, a revisão dirigida fechou lacunas de consumidores, e existe medida pré de recuperação com seleção fixa e registro integral desta execução. Recomendo aceitar o início do piloto financeiro reversível, condicionado a CI do HEAD final e aceite explícito do mantenedor da adaptação metodológica: comparar payload recuperado por tarefa, separando documentação, código e teste, com o mesmo orçamento de consulta e perguntas; manter pontuação diagnóstica original separada e avaliar exatidão pós com o gabarito. Não alegar ganho de tokens efetivos ou melhoria causal de qualidade a partir de seleção informada. Se possível, executar antes/depois com agente fresco e avaliação independente em commits isolados; caso não seja disponível, apresentar limitação. Não utilizar os documentos originais como descartáveis; sem exclusões, alterações funcionais, consolidação ou merge antes do aceite. Gate A apresentado para decisão, não aprovado pelo executor.
