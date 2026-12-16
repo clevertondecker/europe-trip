@@ -1054,7 +1054,7 @@ def open_scenario(page, scenario, *, on_disclosure=None):
         # previous overflow-only gate could not detect. Measure actual
         # composited backgrounds for representative visible text.
         contrast=page.evaluate("""() => {
-            const selectors=['.ux136d-name','.ux138a-highlight-title','.ux138a-direction-label',
+            const selectors=['.ux136d-name','.ux152-matrix thead th','.ux152-matrix tbody th','.ux152-matrix tbody td strong','.ux152-matrix tbody td small','.ux138a-highlight-title','.ux138a-direction-label',
                 '.ux138b-destination-title','.ux138b-base-name','.ux138b-time small','.ux138b-pair-label',
                 '.ux138b-direction-status','.ux138b-not-displayed',
                 '.ux138a-duration strong','.ux137c-routine-card h3','.ux137c-routine-card dd',
