@@ -76,6 +76,22 @@ def _discover_destinations():
     select_public_task(st.session_state, "Explorar", "Descobrir")
 
 
+def wishlist_base_context(state, current, plan, discovery, catalog):
+    """Read-only comparison context; never confirm a scope or alter a plan."""
+    from comparison_destinations_model import (
+        project_comparison_destinations, session_comparison_interests, comparison_items,
+    )
+    from recommendation_scope_model import reconcile_scope
+    from rec03a_session import SCOPE
+    projection=project_comparison_destinations(
+        session_comparison_interests(state,current),plan,discovery,catalog)
+    items=[row for row in comparison_items(projection,discovery) if row["priority"]!="discarded"]
+    wished=sum(row["wishlist_priority"] in ("must_visit","interested","maybe") for row in items)
+    checked=reconcile_scope(projection,state.get(SCOPE),discovery)
+    return {"active":len(items),"wished":wished,
+            "needs_scope":checked["state"]!="ready" or bool(state.get("rec03a_edit_scope"))}
+
+
 def render_wishlist(discovery, *, stage=None) -> bool:
     """Render controls and return True when 'Minha lista' is the selected view."""
     from itinerary_flow_model import FRANCE_STAGE, ITALY_STAGE
@@ -113,7 +129,7 @@ def render_wishlist(discovery, *, stage=None) -> bool:
     if view == "Minha lista":
         st.markdown(page_header(
             "Minha lista", "NOSSA EUROPA 2027 · EXPLORAR",
-            "Classifique os destinos que queremos conhecer e transforme desejos em roteiro.",
+            "Escolha os lugares que queremos conhecer; use a lista para investigar cidades-base e montar o roteiro.",
             tag="Da descoberta ao planejamento", variant="compact",
         ),unsafe_allow_html=True)
     # The discovery route owns its own visible interface. Do not render
@@ -169,10 +185,20 @@ def render_wishlist(discovery, *, stage=None) -> bool:
         st.button("Configurar lua de mel",key="ita05a_wishlist_proposal",type="primary",
                   on_click=open_italian_task,args=(st.session_state,"Configurar lua de mel"))
         st.caption("Use a proposta para distribuir as noites e aproveitar os destinos desejados; incluir visitas manualmente continua opcional.")
+    # Compare the canonical European scope without mutating session approval.
+    context=wishlist_base_context(st.session_state,current,plan,discovery,catalog) if stage!=ITALY_STAGE else {"active":0,"wished":0,"needs_scope":False}
+    compare_available=bool(context["active"])
+    compare_first=compare_available and (
+        (context["wished"] and context["needs_scope"] and (eligible_count or not planned_rows))
+        or (not eligible_count and not planned_rows))
     if active or planned_rows:
-        # This is presentation of the same authoritative action used by the
-        # existing CTA; do not recompute eligibility or introduce another state.
-        if eligible_count:
+        if compare_first:
+            headline="Onde seria melhor morar?"
+            detail=(f'{context["wished"]} destino(s) da lista ajudam a orientar a pesquisa. '
+                    "Revise os destinos da comparação; isso não confirma a cidade-base nem inclui visitas no roteiro."
+                    if context["wished"] else
+                    "Compare os destinos ativos da temporada antes de revisar alternativas de base.")
+        elif eligible_count:
             headline="Destinos compatíveis prontos para o roteiro"
             detail=f'{eligible_count} destino(s) podem ser incluídos sem definir datas.'
         elif planned_rows:
@@ -182,26 +208,29 @@ def render_wishlist(discovery, *, stage=None) -> bool:
             headline="Continue descobrindo destinos"
             detail="Os desejos atuais ainda estão disponíveis somente para pesquisa."
         st.markdown(next_action(headline, detail, variant="compact"), unsafe_allow_html=True)
-        primary, secondary = st.columns([2, 1]) if stage != ITALY_STAGE else (st.container(), None)
-        if eligible_count:
-            primary.button("Montar roteiro com meus destinos",key="flow_journey_from_wishlist",type="secondary" if stage==ITALY_STAGE else "primary",
-                      on_click=request_planning,args=(st.session_state,"build",stage))
-        elif planned_rows:
-            primary.button("Revisar meu roteiro",key="flow_journey_from_wishlist",type="primary",
-                      on_click=request_planning,args=(st.session_state,"review",stage))
+        if compare_available:
+            primary, secondary=st.columns([2,1],gap="small")
+            compare_col, plan_col=(primary,secondary) if compare_first else (secondary,primary)
+            compare_col.button("Encontrar cidades-base para minha lista" if compare_first and context["wished"] else "Comparar cidades-base",
+                               key="rec03a_open_from_wishlist",type="primary" if compare_first else "secondary",
+                               on_click=request_navigation,args=(st.session_state,"suggestions"))
         else:
-            primary.button("Abrir planejamento",key="ux130_open_planning",
-                      on_click=request_planning,args=(st.session_state,"build",stage))
-            # Discovery remains accessible in the existing task tabs.
-        # The canonical comparator is reachable through the public task.
-        if secondary is not None:
-            secondary.button("Comparar cidades-base", key="rec03a_open_from_wishlist", type="primary" if not eligible_count and not planned_rows else "secondary",
-                             on_click=request_navigation,args=(st.session_state,"suggestions"))
+            plan_col=st.container()
+        plan_type="secondary" if stage==ITALY_STAGE or compare_first else "primary"
+        if eligible_count:
+            plan_col.button("Montar roteiro com meus destinos",key="flow_journey_from_wishlist",type=plan_type,
+                            on_click=request_planning,args=(st.session_state,"build",stage))
+        elif planned_rows:
+            plan_col.button("Revisar meu roteiro",key="flow_journey_from_wishlist",type=plan_type,
+                            on_click=request_planning,args=(st.session_state,"review",stage))
+        else:
+            plan_col.button("Abrir planejamento",key="ux130_open_planning",type=plan_type,
+                            on_click=request_planning,args=(st.session_state,"build",stage))
 
     if not active:
         st.info("Nenhum destino desejado por enquanto. Explore as fotos e escolha o que interessa.")
         from ux64_navigation_model import select_public_task
-        st.button("Descobrir destinos",key="ux91_discover_first",type="primary",
+        st.button("Descobrir destinos",key="ux91_discover_first",type="secondary" if stage==ITALY_STAGE or planned_rows else "primary",
                   on_click=select_public_task,args=(st.session_state,"Explorar","Descobrir"))
     # The widget identity is derived from the canonical document snapshot.
     # Import/restore may replace values even if revision numbers coincide.
