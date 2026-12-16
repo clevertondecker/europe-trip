@@ -2457,3 +2457,35 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   :is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history):has([data-testid="stExpander"]){background:#18242d;border-color:#43535f;}
   :is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history) [data-testid="stExpander"]{border-color:#43535f;}
 }
+
+
+/* UX151 E5 — refine the first real candidate: keep visual grouping, reduce
+   padding and avoid introducing redundant whitespace around native controls. */
+.st-key-fin05a_dashboard :is(.st-key-ux153_recommendation,.st-key-ux151_financial_subtotal){padding:6px 10px;}
+.st-key-fin05a_dashboard .st-key-ux153_recommendation [data-testid="stVerticalBlock"]{gap:0;}
+.st-key-fin05a_dashboard .st-key-ux153_cash{padding:.25rem .5rem;}
+.st-key-fin05a_dashboard .st-key-fin06b2_expenses [class*="st-key-fin06b2_row_"]{padding:3px 8px;}
+.st-key-fin05a_dashboard .st-key-fin06b2_expenses .fin06b2-expense{padding:1px 0 2px!important;}
+.st-key-fin05a_dashboard .fin06b2-primary-note,.st-key-fin05a_dashboard .fin06b2-priority{padding:6px 9px!important;}
+.st-key-fin05a_dashboard .ui-section-heading--compact{margin:4px 0;}
+:is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history):has([data-testid="stExpander"]){padding:7px 10px;}
+:is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history) [data-testid="stVerticalBlock"]{gap:.35rem;}
+@media(max-width:640px){
+  .st-key-fin05a_dashboard :is(.st-key-ux153_recommendation,.st-key-ux151_financial_subtotal){padding:4px 7px;}
+  .st-key-fin05a_dashboard .st-key-fin06b2_expenses [class*="st-key-fin06b2_row_"]{padding:3px 6px;}
+  :is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history):has([data-testid="stExpander"]){padding:6px;}
+}
+@media(prefers-color-scheme:dark){
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stMain"] .ui-next-action--compact h2{color:#e6edf3!important;}
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stSidebar"] [data-testid="stExpander"]{background:#202c36!important;border-color:#43535f!important;}
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stSidebar"] [data-testid="stExpander"] :is([data-testid="stCaptionContainer"],p,small,summary,summary span){color:#e6edf3!important;opacity:1!important;}
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stSidebar"] [data-testid="stExpander"] a{color:#9bd5f3!important;opacity:1!important;}
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stSidebar"] [data-testid="stExpander"] [data-testid="stBaseButton-secondary"]{background:#263640!important;border-color:#43535f!important;color:#e6edf3!important;}
+  .st-key-rec03a_scope_widget [data-baseweb="tag"]{background:#354755!important;color:#e6edf3!important;}
+  .st-key-rec03a_scope_widget [data-baseweb="tag"] :is(span,svg){color:#e6edf3!important;fill:currentColor;}
+  [data-testid="stAppViewContainer"]:has(.st-key-ux112_active_view) [data-testid="stMain"] .ui-section-heading :is(span,p){color:#c9d9e2!important;}
+}
+@media(prefers-color-scheme:light){
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stMain"] [data-testid="stCaptionContainer"],
+  [data-testid="stAppViewContainer"]:has(:is(.st-key-ux151_wishlist_header,.st-key-ux151_scope_header)) [data-testid="stMain"] [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
+}
