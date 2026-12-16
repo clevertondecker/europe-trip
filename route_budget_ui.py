@@ -634,12 +634,12 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
     regional_products=(refs or {}).get("regional_alternatives",[])
     if regular_context or regional_products:
         with st.expander("Referências de transporte e alternativas regionais"):
-            for ref in detail.get("financial_selection",{}).get("regular_direction_context",()):
+            for ref in regular_context:
                 label="Ida" if ref["direction"]=="outbound" else "Retorno"
                 state="Incluída no subtotal" if ref["included_in_budget"] else "Referência contextual, não somada"
                 st.markdown(f'[{label}: tarifa normal observada]({ref["source_url"]}) · {ref["currency"]} {ref["couple_amount"]:g} para dois · {state}')
                 st.caption(f'Data observada: {ref["observed_date"]} · {ref["conditions"]} Não é opção do editor histórico em EUR.')
-            for product in refs.get("regional_alternatives",[]):
+            for product in regional_products:
                 unit={"group_day":"dia","person_day":"dia","person_roundtrip":"ida e volta"}[product["price_unit"]]
                 st.markdown(f'Alternativa regional não somada: [{product["name"]}]({product["source_url"]}) · {product["currency"]} {product["couple_amount"]:g} para o casal / {unit}'+
                             (" (desde)" if product["price_kind"]=="from" else ""))
