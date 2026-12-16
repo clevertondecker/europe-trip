@@ -110,3 +110,35 @@ Referência funcional inalterada. Revisados os seguintes trechos e asserções; 
 ### Lacunas restantes antes de fechar Gate A
 
 Confirmar consumidores do cache de fotos, testes específicos de sync_identity e guards da recuperação pública pendente, verificação de receipts e dependências das fontes históricas. A distinção entre identidade e isolamento total deve permanecer no gabarito. Depois executar medição pré por tarefa com intervalos/bytes registrados; não transformar triagem em medição comparativa. Nenhum código, segredo ou dado de plano pessoal acessado ou alterado; somente leitura de código, testes e documentação. CI final não executada/confirmada.
+
+## Incremento 4 — verificações residuais e protocolo PRE
+
+- A3.2: REC03A testes 42–65 preservam TripPlan, wishlist, favoritos e dirty na troca de identidade; 694–720 exigem reconfirmação de escopo. REC03B 105–109 limpa contexto/escopo. Não prometer isolamento integral. Os call sites de _stage_plan_restore (travel_advisor_ui 453, 578, 595) estão no ramo autenticado com aceite público iniciado em 377–409; consumo pendente (60–65) não revalida identidade por si. Limite a registrar, não exploração comprovada; possível revisão funcional separada. Teste trip_plan_restore 37–69 verifica bootstrap e ausência de leitura sem owner, não troca de identidade durante staging. Public_save_diagnostics 19–84 verifica guard, SHA/revisão, conflitos e 422 distinto.
+- A4.3: ux501_destination_discovery_ui 33–67, ux501_destination_photo_service 86–187 e ux100_base_card_photos 17–34 distinguem mídia local/editorial e busca online somente para elegíveis sem cobertura, lotes até 25; cache visível por (ID,nome), sucesso sem expiração no cache de processo, falha TTL 300s. Base cards usam local → curada → catálogo; cache distinto. Licença/URL válidas não garantem disponibilidade ou identidade.
+- A5.3: tools/run_test_shards.py 98–120 exige quatro receipts únicos, discovery idêntico e não vazio, sucesso, started/assigned iguais, cada teste contabilizado uma vez, cobertura global e reporte de skips; skip não implica execução do corpo.
+- A5.1/4: AGENT_3_UX permanece histórico; ARCH-A supersede decisão sobre cache ARCH14. Nenhuma exclusão; varredura global de dependências é tarefa E.
+
+Gabarito congelado: 20 critérios A1–A5 do prompt; A3.2 interpretado estritamente segundo limite de isolamento acima, A4.3 conforme cache por consumidor, A5.3 inclui skips. Rastreabilidade dirigida dos incrementos 2–4, não avaliação independente.
+
+### Baseline PRE — protocolo
+
+Ref funcional `ec261eaa8fd7d4967c9727f0aadb8e8ebb68495d`. Releitura dirigida de fontes reais; contagem UTF-8 da seleção de conteúdo retornado pelo GitHub, intervalos inclusivos 1-based, trechos unidos por LF sem acrescentar LF final; integral preserva conteúdo retornado. Repetições entre tarefas contabilizadas. Arquivos completos foram recuperados e recortes calculados sobre eles; não medir transferência, consumo efetivo de tokens ou performance. AGENTS em todas tarefas; índice/histórico por pertinência; FIN/PLANNING onde usados deverão ser mantidos no pós, assim como todos os registros de código/teste e seus bytes. Medir roteamento e seção canônica por tarefa com o mesmo método. Não incluir logs históricos volumosos artificialmente. Não atribuir nota independente. Medição em lotes menores por limite de chamadas; tabela de cada tarefa é parcial até reunir as cinco.
+
+### PRE A1 — arquitetura e autoridade
+
+Docs 14875; código 13576; testes 6108; total 34559 bytes; 12 seleções.
+
+| Tipo | Caminho | Intervalo | Blob SHA | Bytes |
+|---|---|---|---|---:|
+| doc | AGENTS.md | integral | 13b9e31cc72ce388439a74eef82803de23e2c84f | 3412 |
+| doc | docs/INDEX_VIGENTE_HISTORICO.md | 39–63 | 49e6fbeb5ee0206100aed8b971aa063f1f7355b5 | 4235 |
+| doc | docs/ARCH11_TRIPPLAN_PROJECTIONS.md | integral | 953eafbb03741fe40a89edc32e31636cce215a30 | 956 |
+| doc | docs/ARCH_STABILIZATION_PLAN.md | 5–23 | 5788ac75ae46de256782e05577ba991376ebb4a1 | 2651 |
+| doc | docs/PLANNING_CONTRACT.md | 55–65 | b900b39dddef45e7239fa89744bc8a8e37bfc597 | 3621 |
+| code | app.py | 70–132 | c3ffeae46310841767614a0061ac6aaa8ca16e48 | 3940 |
+| code | planning_session.py | 17–71 | 29cf718e5c3633dc041fb75dbcd7efb903dc7027 | 2771 |
+| code | planning_store.py | 14–76 | 4cdaac7b245ab962b764dee6489e7820b8aaa29e | 3771 |
+| code | plan_read_models.py | integral | 000456806dc0ec4fb8bf7ece32fde2892f310a39 | 2006 |
+| code | planning_session.py | 118–142 | 29cf718e5c3633dc041fb75dbcd7efb903dc7027 | 1088 |
+| test | tests/test_arch11_plan_read_models.py | 15–88 | 29990d89dfaaff45b8bb582cef66260803124885 | 3695 |
+| test | tests/test_planning_store.py | 10–55 | 63227fd4f879d832c80f4d3219567f34ff06a401 | 2413 |
