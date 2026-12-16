@@ -13,10 +13,10 @@ class Base04EWeeklyIntegrationTests(unittest.TestCase):
         old = scoped_overlay()
         global_rows = load_rec06()
         weekly = candidate_research()["by_pair"]
-        self.assertEqual(len(weekly),127)
+        self.assertEqual(len(weekly),177)
         self.assertFalse(set(weekly) & set(old["by_pair"]))
         projected = evaluation_projection_options()["rec06_overlay"]
-        self.assertEqual(len(projected["by_pair"]),len(old["by_pair"])+127)
+        self.assertEqual(len(projected["by_pair"]),len(old["by_pair"])+177)
         self.assertEqual(old["by_pair"],{k:projected["by_pair"][k] for k in old["by_pair"]})
         self.assertEqual(global_rows,load_rec06())
         self.assertEqual(old,scoped_overlay())
