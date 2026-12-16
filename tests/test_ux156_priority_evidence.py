@@ -6,6 +6,7 @@ from unittest.mock import patch
 from ux87_inline_base_comparison_ui import (
     _render_choice_context,
     priority_evidence_groups,
+    documentary_card_facts,
 )
 
 
@@ -78,3 +79,24 @@ class PriorityEvidencePresentationTests(TestCase):
             self.assertEqual(groups[0]["bases"], ["b", "a"])
             self.assertEqual(len(groups[0]["missing"]), count)
             self.assertEqual(groups[0]["documented"], [])
+
+
+    def test_documentary_cards_use_only_eligible_rail_times_and_real_thresholds(self):
+        projection = self.projection(priorities=("interested",) * 6)
+        for dest, minutes in zip(projection["destinations"], (60, 61, 90, 91, 20, 15)):
+            projection["cells"]["a", dest["id"]]["display_min"] = minutes
+        projection["cells"]["a", "4"]["status"] = "crosscheck_pending"
+        projection["cells"]["a", "5"] = {"category": "local", "display_min": None}
+        before = deepcopy(projection)
+        self.assertEqual(documentary_card_facts(projection, "a"),
+                         {"within_60": 1, "within_90": 3, "eligible": 4,
+                          "total": 6, "paris": None})
+        self.assertEqual(projection, before)
+
+    def test_paris_is_not_inferred_outside_selected_scope(self):
+        projection = self.projection()
+        projection["destinations"][0]["id"] = "paris"
+        projection["cells"]["a", "paris"] = {"category": "historical", "display_min": 175}
+        self.assertEqual(documentary_card_facts(projection, "a")["paris"], 175)
+        projection["cells"]["a", "paris"]["status"] = "crosscheck_pending"
+        self.assertIsNone(documentary_card_facts(projection, "a")["paris"])
