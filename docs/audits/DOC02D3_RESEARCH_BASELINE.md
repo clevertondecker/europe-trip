@@ -154,3 +154,27 @@ D = documentação substituível; F = documentação obrigatória/fixa (catálog
 | T | tests/test_data47d_decision_sufficiency.py | df44d19969fde6c41697223b3c1c7e1c6e653a28 | 47–75 | 1775 |
 
 Total Q1: D+F=40542; F=17957; C=9106; T=3986; total=53634; 14 seleções.
+
+## PRE Q2 — admissão e proveniência
+
+| Tipo | Fonte | Blob | Intervalo | Bytes |
+|---|---|---|---|---:|
+| D | AGENTS.md | 0a98260b69e3c14e63319d0ac37299d4d96b3e5c | integral | 4195 |
+| D | docs/INDEX_VIGENTE_HISTORICO.md | 99f9d2194cf97fd26f7bfa3ce177cad3baf246ce | 41–59 | 3390 |
+| D | docs/prompts/BASE04A_CANDIDATE_LOGISTICS.md | 159a983968b722f9b98ffb782cfabb305b73beff | integral | 6772 |
+| D | docs/audits/DATA52_SOURCE_REVIEW_AND_RECONCILIATION.md | 07ac90437514a4cda57a47d02a4aec1426b2e760 | integral | 4585 |
+| D | docs/audits/DATA52_FINAL_REVIEW_FIXES.md | 4276003ae487be9e0b4e5149a2b0eac22e3cdf5f | integral | 1609 |
+| D | docs/audits/DATA61A_EVIDENCE_INTEGRITY.md | 0d39dab7f76cd895b4569580d11073bb7f81f213 | integral | 2539 |
+| D | docs/audits/BASE04E_FINAL_ACCEPTANCE.md | ebf229b622fa90d7501adcffa4083b17e7ab65e4 | 17–27 | 2026 |
+| F | docs/POLITICA_CONECTIVIDADE_HABITUAL.md | 9d4eaf741b03c2b8d03f4cdf79e365d90a5ec389 | integral | 3289 |
+| F | docs/LOGISTICS_CONTRACT.md | 7af5a839b6bd78973522d8cb3406057c75aa8ff8 | 28–39 | 4164 |
+| C | data13_evidence_validation.py | 1ee023fd295e8c277962b1e7febb57884eb11b76 | 53–190 | 6329 |
+| C | tools/base04e_admission_triage.py | 89c5f097e5118d86852d75a1c68199e37c84cf08 | 53–143 | 4895 |
+| C | tools/base04e_week_registry.py | 7642dc199dbd9b7eea15b77c65b78cfef9cd3fdf | 128–235 | 6794 |
+| C | tools/base04e_week_service_review.py | 8afab766e430081d5a263bc97d9996eec9b43019 | 61–148 | 3799 |
+| C | data52_research_manifest.py | 62e3fac47886ac8ec8352180b702b7abb6ac514b | integral | 3552 |
+| T | tests/test_base04e_admission_triage.py | 8225a923ae9480e49c0f5abc8854a9a9a9e29129 | integral | 1278 |
+| T | tests/test_base04e_week_registry.py | 75c09c82f9a38b7965927d34b9f1d4e27a6f9bf6 | integral | 1069 |
+| T | tests/test_data61a_integrity.py | 45e0fe5694c97de2418cd6679ea28ad96bf3c748 | 10–42 | 1772 |
+
+Total Q2: D+F=32569; F=7453; C=25369; T=4119; total=62057; 17 seleções.
