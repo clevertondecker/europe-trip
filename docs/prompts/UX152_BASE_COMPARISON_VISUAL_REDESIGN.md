@@ -16,6 +16,7 @@ Priorizar a **comparação principal de cidades-base** no fluxo Explorar/Compara
 
 ## 2. Diagnóstico obrigatório (A)
 Leia AGENTS.md, política de conectividade habitual e os prompts/auditorias relevantes. Rastreie o renderizador realmente ativo e seus consumidores. Pontos de partida conferidos estaticamente na main:
+- **Prioridade P1 — `ux87_inline_base_comparison_ui.py`**: `render_inline_comparison` é o orquestrador existente de 2–5 bases, e `project_inline_comparison` valida escopo e produz a projeção canônica. Investigar primeiro este fluxo e `ux113_comparison_panorama_ui.py` (`render_comparison_panorama`) e `ux97_comparison_visual_ui.py` (`selected_matrix_html`, `summary_panel_html`). Preservar a navegação por assunto Resumo/Logística/Custos/Rotina, `ux135_area` e shadow, reconciliação DATA47E em todas as áreas, slot de revisão UX114 preenchido exatamente uma vez, fallback documental e fontes quando projeção/renderização prática falha. Não substituir a navegação por uma cadeia de expanders nem montar todos os produtores simultaneamente para preencher o esboço. Reorganizar a área Resumo e os renderizadores existentes antes de propor matriz nova; só criar adaptador/componente mínimo se diagnóstico mostrar lacuna real. Não mover lógica de projeção para HTML/CSS nem duplicar matriz/dados/consultas. Revisar consumidores de UX87/UX113, inclusive UX151.
 - `rec03a_suggestions_ui.py` (_render_quick_comparison, comparison_overview_rows, render_suggestions; delimitar catálogo/sugestões versus comparação);
 - `practical_trip_comparison_ui.py` (render_practical_logistics, practical_matrix_html, distribution/proximity_counts, highlight_cards/highlights_html, fontes e composição);
 - `rec08_economic_comparison_ui.py` (render_from_comparison, project_comparison_economics, render_rent_transport_tradeoff, render_stay_scenarios); identificar dados disponíveis sem executar consultas extras nem reimplementar cálculos;
@@ -72,6 +73,21 @@ Criar apresentação pura/adaptador mínimo quando necessário. Reutilizar proje
 ### Regra de destaque
 Realçar com fundo discreto e texto/ícone "Menor custo" ou "Mais destinos" **somente quando o critério é direcional, a comparação é quantitativamente válida e o universo é equivalente**. Usar a decisão de comparabilidade do modelo existente, não inferir só porque valores são numéricos. Empate explícito e sem desempate artificial; aplicar o mesmo tratamento a empates verdadeiramente comparáveis. Para números arredondados, comparar valores originais e não criar diferença visual enganosa. Dados ausentes, locais, parciais incompatíveis, denominadores distintos, amostras conflitantes e modalidades distintas: neutro, motivo acessível. Não esconder célula nem tratá-la como zero. Se comparação total não é válida, não destacar vencedor global da linha entre todas as cidades. Não alterar ordenação da seleção. Destaque de base atual é identidade, não mérito.
 
+### P2 — Comparabilidade e cobertura: contraexemplos obrigatórios
+A mera quantidade de evidências não mede a qualidade da cidade. A condição de comparação é por critério, em relação ao mesmo universo/escopo, e deve respeitar a semântica e a decisão do produtor existente. Se o produtor não comprovar equivalência, não destacar vantagem nem gerar delta. Não ampliar o modelo para forçar destaques neste PR.
+
+| Caso de teste | Comportamento esperado |
+|---|---|
+| Cobertura documental desigual, inclusive denominadores iguais mas destinos documentados diferentes | Exibir cobertura e pendências com neutralidade; não destacar total bruto de destinos/tempos. Se existir comparação válida em subconjunto comum já produzido, identificar explicitamente subconjunto e denominador, sem estender conclusão ao conjunto completo. |
+| Custos com composição distinta (aluguel versus aluguel + taxas/contas, ou cenários com cobertura desigual) | Preservar valor e composição; sem menor custo ou diferença líquida entre escopos incompatíveis. |
+| Mensal anunciado versus total da estadia, durações/ocupações distintas | Unidade e janela explícitas; não converter/extrapolar no renderizador, não destacar. |
+| Retorno não pesquisado ou semânticas ida/retorno incompatíveis | Manter ida quando válida com rótulo próprio; não inferir retorno, duração integral ou bate-volta; não premiar falta de dados. |
+| Caução desconhecida versus zero documentado ou valor conhecido | Mostrar desconhecido como pendência, zero apenas com evidência; não comparar caixa integral nem realçar menor caução quando incomparável. |
+| Destino imperdível com informação pendente, acesso local ou conflito | Aviso material visível no resumo/critério afetado, sem tratar como zero, rota impossível ou cobertura completa; não sugerir vencedora geral. |
+| Mais anúncios/amostras por esforço de pesquisa, aliases ou categorias do mesmo imóvel | Não atribuir mérito à contagem; mostrar identidades e qualidade conforme dados existentes. |
+
+Testar cada contraexemplo com fixtures determinísticas, incluindo 3+ cidades e pelo menos uma célula incompatível, inversão da ordem de seleção, empates reais e controles positivos equivalentes. Verificar tanto matriz quanto cards, rótulos, realces e textos de trade-off: ausência de cor não basta se o texto ainda proclama vantagem. Testar que valores e ressalvas permanecem visíveis e acessíveis, sem mutação de modelos ou escolhas. Em caso de cobertura parcial, comparações explicitamente válidas podem continuar aparecendo no escopo limitado que as sustenta, sem transformar pendência em desvantagem comercial.
+
 ## 5. Design e responsividade (B3)
 Reutilizar identidade do app: fundo neutro, superfícies com contraste/bordas discretas, cabeçalho azul-petróleo, cor de realce suave (teal/verde para vantagem comprovada), âmbar discreto para pendência; tokens existentes e equivalentes dark mode. Tipografia hierárquica, valores alinhados e rótulos curtos com unidades. Não introduzir gradientes, excesso de badges, imagens novas, grandes cards vazios ou novos estilos globais.
 - Desktop/ultrawide: cabeçalhos e células no mesmo eixo, evitar dispersão; largura útil da área com sidebar real, não apenas viewport. Até o máximo de cidades suportado pelos controles existentes.
@@ -94,8 +110,8 @@ A pesquisa das cidades menores mantém sua seção opt-in e significado document
 
 ## 8. Sequência e entregáveis
 A — Diagnóstico e baseline, mapa de produtores/consumidores, esboço refinado e decisões críticas.
-B1 — Cabeçalho e cards compactos, fundação visual isolada.
-B2 — Matriz por categorias e destaques semanticamente corretos, integração com trade-offs existentes.
+B1 — Cabeçalho e cards compactos, fundação visual isolada, integrados primeiro ao fluxo UX87/UX113; preservar navegação por assunto e slot UX114.
+B2 — Reorganização das matrizes existentes por categoria e destaques semanticamente corretos, integração com trade-offs existentes; executar contraexemplos P2 antes de aceitar.
 B3 — Detalhamento progressivo, responsividade, acessibilidade e, se justificado, alinhamento visual mínimo da pesquisa opt-in.
 B4 — Testes de paridade e interação, QA visual comparável, performance, revisão formal e CI. Commitar incrementalmente e documentar o resultado em docs/qa/implementation/UX152.md ou convenção existente.
 
