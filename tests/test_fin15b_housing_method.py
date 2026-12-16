@@ -57,6 +57,32 @@ class Fin15BHousingMethodTests(unittest.TestCase):
             with self.subTest(field=field),self.assertRaises(ValueError):
                 validate_italy_housing(bad)
 
+    def test_new_operator_tariffs_do_not_replace_editorial_comfort_references(self):
+        from italy_financial_projection import lodging_candidates
+        h=load_italy_housing()
+        new={"vesuvio_weekend_napoli","vesuvio_decumani_charme","vesuvio_design_ata"}
+        records=[p for p in h["properties"] if p["id"] in new]
+        self.assertEqual({p["id"] for p in records},new)
+        self.assertEqual(sum(len(p["offers"]) for p in records),5)
+        self.assertTrue(all(o["evidence_kind"]=="indicative_tariff_table"
+                            and not o["availability_confirmed"] and not o["reserved"]
+                            and "honeymoon_fit" not in o
+                            for p in records for o in p["offers"]))
+        baseline={**h,"properties":[p for p in h["properties"] if p["id"] not in new]}
+        for city,start,nights,expected in (
+            ("rome",date(2027,9,8),5,{"vesuvio_design_ata_fonte","vesuvio_design_ata_angularis"}),
+            ("naples",date(2027,9,21),1,{"vesuvio_weekend_napoli_double",
+                "vesuvio_decumani_charme_comfort","vesuvio_decumani_charme_superior"})):
+            with self.subTest(city=city):
+                options=lodging_candidates(h,city,start,nights)
+                self.assertEqual({o["id"] for p,o,_ in options if p["id"] in new},expected)
+                for variant in ("balanced","experience"):
+                    choice,segments,_=_planning_lodging(h,city,start,nights,variant)
+                    before,old_segments,_=_planning_lodging(baseline,city,start,nights,variant)
+                    self.assertEqual(choice,before)
+                    self.assertEqual(segments,old_segments)
+        self.assertEqual(len([p for p in records if p["city"]=="naples"]),2)
+
     def test_central_fees_and_deposit_follow_rent_contributors(self):
         samples=[{"id":"a","rent_eur":D(1000),"cleaning_eur":100,"deposit_eur":1000},
                  {"id":"b","rent_eur":D(2000),"cleaning_eur":20,"deposit_eur":200},
