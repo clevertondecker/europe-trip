@@ -123,7 +123,11 @@ jobs:
                               radio=main.get_by_role("radio",name=case,exact=True)
                               expect(radio).to_have_count(1,timeout=120000)
                               if not radio.is_checked():
-                                  main.locator("label").filter(has=radio).click()
+                                  # filter(has=...) must use a relative locator, not one
+                                  # anchored again at stMain inside each label.
+                                  target=main.locator("label").filter(has=page.get_by_role("radio",name=case,exact=True))
+                                  expect(target).to_have_count(1)
+                                  target.click()
                                   expect(radio).to_be_checked()
                               expect(panel.get_by_text("Diferença aritmética dos subtotais parciais: "+value,exact=True)).to_be_visible()
                               expect(main.get_by_role("button",name="Consultar cotações",exact=True)).to_be_visible()
