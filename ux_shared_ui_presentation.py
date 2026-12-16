@@ -144,3 +144,42 @@ def status_indicator(
         f'ui-status-indicator--{kind}">{_safe(status)}</span>'
         f'{focus}</div>'
     )
+
+
+# UX155: country codes are display metadata, never a destination registry.
+_COUNTRY_CODES = {
+    "itália": "IT", "italia": "IT", "it": "IT",
+    "frança": "FR", "franca": "FR", "fr": "FR",
+    "suíça": "CH", "suica": "CH", "ch": "CH",
+    "alemanha": "DE", "de": "DE",
+    "luxemburgo": "LU", "lu": "LU",
+    "bélgica": "BE", "belgica": "BE", "be": "BE",
+    "países baixos": "NL", "paises baixos": "NL", "nl": "NL",
+}
+
+
+def country_flag(country):
+    """Return a decorative flag for a supported, explicitly identified country."""
+    code = _COUNTRY_CODES.get(country.strip().casefold()) if isinstance(country, str) else None
+    return "".join(chr(0x1F1E6 + ord(c) - ord("A")) for c in code) if code else ""
+
+
+def destination_flags(rows):
+    """Project country metadata by existing outing identity; conflicts fail closed."""
+    from destination_identity import outing_destination_id
+    by_id = {}
+    for row in rows:
+        try:
+            key = outing_destination_id(row.get("id"))
+        except ValueError:
+            continue
+        by_id.setdefault(key, set()).add(country_flag(row.get("country")))
+    return {key: next(iter(flags)) for key, flags in by_id.items()
+            if len(flags) == 1 and "" not in flags}
+
+
+def flagged_destination_name(name, destination_id, flags):
+    """Only a display label: callers retain canonical IDs and unmodified names."""
+    from destination_identity import outing_destination_id
+    flag = flags.get(outing_destination_id(destination_id), "")
+    return flag + " " + name if flag else name
