@@ -325,10 +325,17 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         st.caption(f'{city} · {report["base_days"]} dias na base · dois adultos. '
                    "Despesas sem preço não são zero; custos compartilhados aparecem na viagem.")
         items=outing_consultation_rows(report)
+        from ux_shared_ui_presentation import destination_flags, flagged_destination_name
+        from attractions_model import load_attractions
+        try:
+            flags=destination_flags(load_attractions()["destinations"]) if items else {}
+        except (OSError,ValueError,KeyError,TypeError):
+            # Decorative metadata must never make the financial report unavailable.
+            flags={}
         selected=None
         selected_group=None
         if items:
-            st.dataframe([{"Viagem ou passeio":v["name"],
+            st.dataframe([{"Viagem ou passeio":flagged_destination_name(v["name"],k[1],flags) if k[0]=="destination" else v["name"],
                 "Valor considerado":(money_brl(v["amount"])+(" · compartilhado" if k[0]=="group" and v["overlap"] else " · agregado" if v["overlap"] else "")) if v["amount"] is not None else "A pesquisar",
                 "Cobertura":"Parcial / a revisar" if v["amount"] is not None else "Não quantificada",
                 "Principal pendência":_outing_pending_label(v)} for k,v in items.items()],
@@ -383,10 +390,10 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         elif selected:
             dest=selected[1]
         if destination_details and st.checkbox("Detalhar componentes por destino",key="fin06c2_components_"+context+"_"+scope):
-            _render_outing_components(report)
+            _render_outing_components(report,flags=flags)
         for dest, detail in ((dest,destination_details[dest]),) if dest in destination_details else ():
             with st.container(key="ux146_selected_outing_detail_"+context,gap="small"):
-                st.markdown("**Detalhe · "+detail["name"]+"**")
+                st.markdown("**Detalhe · "+flagged_destination_name(detail["name"],dest,flags)+"**")
                 st.caption("Custos da viagem compartilhados não são repetidos neste destino." if detail.get("group_id") else "Parcelas conhecidas do destino.")
                 value = detail["known_brl"]
                 st.caption(("Parcelas consideradas: " + money_brl(value)) if value is not None
@@ -770,7 +777,7 @@ def _prepare_complementary_range(report, scope, eur_fx, chf_fx):
         st.caption("Faixa preenchida como hipótese editável; não altera decisões adotadas ou valores persistidos.")
 
 
-def _render_outing_components(report):
+def _render_outing_components(report, *, flags=None):
     """Present the existing ledger, not a second financial projection."""
     def amounts(rows):
         from collections import defaultdict
@@ -779,6 +786,8 @@ def _render_outing_components(report):
         for row in rows:
             totals[row["currency"]]+=Decimal(str(row["known_eur"]))
         return " + ".join(f"{cur} {value:.2f}" for cur,value in sorted(totals.items())) if totals else "Pendente"
+    from ux_shared_ui_presentation import flagged_destination_name
+    flags=flags or {}
     records=[]
     for dest,d in report["destination_details"].items():
         rows=d["breakdown"]
@@ -803,7 +812,7 @@ def _render_outing_components(report):
         hotels=[r for r in rows if r.get("kind")=="extra_hotel"]
         kind=(d.get("directional_references") or {}).get("kind")
         researched=report.get("outing_estimate_coverage") is not None
-        records.append({"Destino":d["name"],("Ida considerada" if researched else "Ida adotada"):legs["outbound"],
+        records.append({"Destino":flagged_destination_name(d["name"],dest,flags),("Ida considerada" if researched else "Ida adotada"):legs["outbound"],
             ("Retorno considerado" if researched else "Retorno adotado"):legs["inbound"],
             "Ida/volta legada (ilustração)":amounts(legacy) if legacy else "—",
             "Atrações consideradas":admission_text,
