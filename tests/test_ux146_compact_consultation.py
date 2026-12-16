@@ -72,7 +72,10 @@ st.session_state["test_report"]=render_route_budget(load_data(),False,st.session
         for dest in ("interlaken","colmar"):
             app.selectbox(key=selector.key).set_value(("destination",dest)).run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
-            self.assertEqual(sum(m.value.startswith("**Detalhe · ") for m in app.markdown),1)
+            headings=[m.value for m in app.markdown if m.value.startswith("### Detalhe · ")]
+            self.assertEqual(len(headings),1)
+            flag={"interlaken":"🇨🇭","colmar":"🇫🇷"}[dest]
+            self.assertEqual(headings[0],"### Detalhe · "+flag+" "+before["destination_details"][dest]["name"])
             self.assertEqual(app.session_state["test_report"],before)
             self.assertEqual(app.session_state["test_plan"],plan)
 
