@@ -304,3 +304,24 @@ Docs −52.04%; contexto total 389430→269938 (−30.68%). 73 ocorrências de l
 | Q5.4 | Encerramento — aceite, limites, confirmação 2027 e DOC02E/F |
 
 20/20 critérios rastreados (avaliação dirigida, não independente). Sem autorização para exclusão ou nova coleta. Gate B favorável; roteamento e CI final ainda pendentes.
+
+## Gate C e review formal dirigido — 16/12/2026
+
+Roteamento AGENTS fc2c2c025f116cb87d5be4f42832f4121121565b (4607 bytes, conforme projeção), índice 59853add67baabcd44bcb3bbb4eafddf7e34c6db, contrato 5aebfe61999805338d8a60b9d93cedb3cc7d41a8 (22650 bytes). POST dirigido confirmado 110143 bytes docs (−52,04%) e 269938 total (−30,68%); 159795 bytes de código/testes e 57395 docs fixos invariantes. Cabeçalho de aceite, se autorizado, requer recontagem.
+
+Árvores completas da baseline 5818ed983dd8d7fb3925cd09322e7cd9ab8f2173 e HEAD 081b2b9fdbbf66b90e2a5358d2994a9e646da742: 2037→2040 blobs; dois Markdown modificados (AGENTS/índice) e três adicionados (prompt, contrato, auditoria); zero remoções, zero mudanças não Markdown, árvores não truncadas. Main alinhada, behind=0; 73 links (5 âncoras) sem ausência literal. Sem sobreposição de caminhos com PRs abertos #495 UX156 (11 arquivos), #493 FIN16 (20), #367 REC12D4 (1), #365 REC12D2 (1), #287 UX134 (5). FIN16 segue pesquisa em andamento, pode alterar amostra/termos e não deve ser antecipada como comportamento integrado. Revalidar semanticamente se integrar antes deste PR.
+
+### Parecer formal
+Revisão dirigida dos 20 critérios e dos contratos de domínio referenciados. Releituras: DATA50A 1–16, BASE04A 1–22, DATA13 129–190, data26a_housing_evidence_model 439–533, housing_finance_model 72–143, DATA64 85–146, UX132 89–136 e REC11 127–192. Os seguintes achados documentais foram corrigidos em 695903192ab52bffb390f722ad875fb3b79be410 e recontados no Gate B. Não se trata de nova revisão de cada registro de mercado/GTFS.
+
+| Severidade / situação | Achado | Correção |
+|---|---|---|
+| Média — corrigido | Restrição à combinação de fontes ampla demais: triagem não pode inferir pares de linhas isoladas, mas composição entre feeds pode ser admitida pelos contratos | Exigir par explícito na mesma data e distinguir composição validada de soma arbitrária |
+| Média — corrigido | Qualificação mensal e aplicabilidade à duração estavam implícitas | Critério _qualified_monthly_offer e gate separado para duração/limites; máximo negociável não basta |
+| Média — corrigido | Recorte de pesquisa BASE04A precisava preservar Paris, universo em pesquisa e exclusão da Itália do escopo francês | Regra localizada nesse lote, piloto e cache/limites, tentativa ≠ consulta ≠ admissão |
+| Média — corrigido | Retorno não avaliado estava confundível com lacuna e inconclusivo | Matriz reversa exata, recuperação esparsa e not_assessed explícitos |
+| Baixa — corrigido | REC11 nível A exigia descrição da igualdade de amostra/serviço e independência exata; D precisava explicitar discrepâncias | Precisão de estação/relógio/serviço/provedores e D sem seleção válida |
+| Baixa — corrigido | Mediana FIN08 poderia ser confundida com central de despesa integral proposta no FIN15B | Identificar mediana de aluguel e componentes associados, manter escopo FIN vigente |
+| Limitação residual — não bloqueante | Não houve nova coleta, verificação contemporânea de preço, reexecução de backup privado ou auditoria independente | Contrato preserva limites, F/C/T invariantes, históricos continuam fontes de números; FIN16 permanece separado |
+
+Sem achado crítico/alto comprovado ou bloqueador documental conhecido. Paridade dirigida 20/20; não afirmar ausência de toda falha possível ou validade atual de todas as fontes. Parecer favorável condicionado à CI completa do HEAD final e ao aceite explícito do mantenedor antes de promoção/merge. Nenhuma exclusão autorizada; DOC02E deverá comprovar equivalência, dependências e recuperação antes de solicitar autorização.
