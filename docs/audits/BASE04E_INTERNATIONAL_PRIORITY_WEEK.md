@@ -57,3 +57,7 @@ Run 49871344372 aprovado, cinco testes, 15/15 pares e nenhuma rejeição. Artefa
 ### Correção do preflight das vilas
 
 Run 49872148887 falhou na asserção da opção integral REC10: faltava registrar o prefixo base04e-village no validador central de composições multimodais. A leitura do registro, a quantidade de 30 direções e a ausência de sobreposição já haviam passado. Commits e30c6ea e 140efee registram o dispatch e a validação exata exclusivamente no escopo de candidatas. Commit 77856fe acrescenta ao preflight a validação REC06 real das 30 direções e a rejeição explícita fora do escopo. Sem alteração da política REC10. O registro permanente e a projeção ainda não foram ativados; aguardar resultado do preflight antes da transferência e do delta.
+
+### Integração das vilas no escopo de avaliação
+
+Run 49873531908 aprovado: 30 registros, zero sobreposição, contrato REC06 no escopo candidato e rejeição no escopo global, opção integral REC10 e adulteração rejeitada. Oito partes do relay ordenadas (22420 caracteres base64); commit 72f2df4 retém ZIP original em data/base04e_village_registry_2027_01.zip.b64, digest validado na carga. Commit a88324a integra ao adaptador candidato; 960f929 atualiza a expectativa de 97 para 127 direções BASE04E; 11dae09 acrescenta regressão isolada de vilas; 4d5319b inclui no replay real REC10. O total esperado é 74/150 pares, não resultado confirmado até aprovação do delta. Nenhuma modificação da política, roteiro, orçamento ou catálogo global. Sem novas consultas externas.
