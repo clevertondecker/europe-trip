@@ -71,8 +71,15 @@ def replay():
                 "envelope":{k:envelope.get(k) for k in ("ledger_total_brl","likely_brl","conservative_brl","recommended_brl","deposit_brl","cash_with_known_deposit_brl","complete")},
                 "composition":{k:composed.get(k) for k in ("total_brl","expense_brl","reserve_brl","deposit_brl","composition_reconciled","unexplained_brl")}}
     # Reuse the established bound private quote fixture. No private store is accessed.
+    # Pin only the synthetic quote IDs/revisions; retain exact status keys
+    # and all monetary fields in the comparison.
+    from itertools import count
+    from unittest.mock import patch
+    from uuid import UUID
+    identifiers=count(1)
     case=Fin12QuoteConsumerTests()
-    case.setUp()
+    with patch("quote_research_model.uuid4",side_effect=lambda: UUID(int=next(identifiers),version=4)):
+        case.setUp()
     records=decisions(case.state,case.plan)
     for name,collection in (("adopted",case.collection),("unavailable",None)):
         report=grounded_itinerary_projection(data,False,case.plan,adoptions=records,
