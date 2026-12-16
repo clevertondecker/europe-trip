@@ -205,3 +205,25 @@ Testes 21894; total A3 82051 bytes; 25 seleções no conjunto A3.
 | test | tests/test_ux75_private_cloud_first.py | 11–105 | 265015235318fd9af39c2bd54d1a48037ce39a64 | 4822 |
 | test | tests/test_trip_plan_restore.py | 37–69 | b0a3c3e056502ab1b5fe81c79864691bfa040f80 | 1855 |
 | test | tests/test_plan_reconciliation.py | 18–89 | ee487372b67e3b937541f0f232213c831b7f91d4 | 3679 |
+
+### PRE A4 — integrações externas, falhas e mídia
+
+Docs 16651; código 20832; testes 6005; total 43488 bytes; 15 seleções.
+
+| Tipo | Caminho | Intervalo | Blob SHA | Bytes |
+|---|---|---|---|---:|
+| doc | AGENTS.md | integral | 13b9e31cc72ce388439a74eef82803de23e2c84f | 3412 |
+| doc | docs/INDEX_VIGENTE_HISTORICO.md | 39–63 | 49e6fbeb5ee0206100aed8b971aa063f1f7355b5 | 4235 |
+| doc | README.md | 24–58 | 70b61c93b13e16e5e13a9c126937927bcf2123cc | 3302 |
+| doc | docs/archive/PROMPT_SINCRONIZACAO_DRIVE.md | 9–29 | 2c4f3de3e5332e6febdd23a7b8cbb4f880976066 | 2062 |
+| doc | docs/FINANCIAL_CONTRACT.md | 17–29 | 25afbb892ddf9cf3f0fe91131ca5e92626c46a79 | 3640 |
+| code | app.py | 133–169 | c3ffeae46310841767614a0061ac6aaa8ca16e48 | 1621 |
+| code | drive_sync.py | 115–162 | b6c575b64c514a3fc1f670c69297dc6bc7e9f747 | 2752 |
+| code | drive_sync.py | 178–229 | b6c575b64c514a3fc1f670c69297dc6bc7e9f747 | 3251 |
+| code | commons_client.py | integral | c071379bbd662901d87448626653925e13322db5 | 3815 |
+| code | destination_photo_assets.py | 13–78 | f482849ab2a23ed8914a7a3cc952b1dba38b8f4e | 2740 |
+| code | ux501_destination_discovery_ui.py | 33–67 | 37864ae08d0cc5d8a9c47aeaaf45de755c6e4d39 | 1619 |
+| code | ux501_destination_photo_service.py | 86–187 | cac96cb6495d3f659e8141f7d697fe1917d8693a | 4275 |
+| code | ux100_base_card_photos.py | 17–34 | 9b2ba091a03cd9ea82450eab8b202a81b6813c06 | 759 |
+| test | tests/test_drive_sync_v03.py | integral | a1d5fe3a1104b4774346cd8084c95bba366d451e | 2312 |
+| test | tests/test_destination_photos_ux501.py | 125–186 | 9615e746cdb08179acb2fef507f18a85fd60bcc1 | 3693 |
