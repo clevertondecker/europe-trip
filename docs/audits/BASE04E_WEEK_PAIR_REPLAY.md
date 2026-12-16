@@ -1,0 +1,7 @@
+# BASE04E — semana normal: primeiro resultado e melhoria de pareamento
+
+Run 49824547463, job SNCF 153515830786: sucesso, 2 testes, 7/7 datas cobertas. Artefato 17013117200, ZIP SHA256 339744386bb64bed12a7f404eba1689279a2b16d5b7c77450504cf5047c374b6, fonte SHA256 50b70ee5805de35e9663cb5e238344431dd38a4710e9001d4c001293cf8b0635. 175 pares regionais base/destino/dia em 315 possíveis, usando somente as amostras mais rápidas em cada janela (não número de destinos distintos). Fluo ainda em execução na observação.
+
+Melhores tempos Paris estação–estação na semana (minutos ida/volta): Brumath 152/154, Benfeld 159/165, Barr 186/187, Rouffach 188/188, Châtenois sem amostra ferroviária. O primeiro pareamento demonstrou 5/7 dias em Brumath e 1/7 em Benfeld; isso é limite inferior das amostras, não prova de ausência nos demais dias.
+
+Foi identificada uma limitação de otimização: o menor tempo de viagem não necessariamente maximiza permanência. O novo replay usa os segmentos congelados, enumera até três pernas nos hubs definidos, reutiliza regras conservadoras de conexão e rejeição de loops. Para cada par de terminais e modalidade, preserva a chegada mais cedo e a saída de retorno mais tarde entre cadeias dentro do limite. Isso maximiza a permanência entre amostras elegíveis de terminais iguais. Não executa novos downloads de transporte. Testes e workflow preparados; execução ainda não confirmada. Sem mudança na admissão ou recomendação.

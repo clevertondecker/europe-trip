@@ -1,0 +1,29 @@
+name: BASE04E focused Fluo Paris evidence
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-paris-fluo-gap.yml'
+      - 'tools/base04e_paris_fluo_gap.py'
+      - 'docs/audits/base04e_paris_fluo_gap_queue_2026_12.json'
+permissions:
+  contents: read
+concurrency:
+  group: base04e-paris-fluo-gap
+  cancel-in-progress: true
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_base04e_paris_fluo_gap.py
+      - run: python -m tools.base04e_paris_fluo_gap --output base04e-paris-fluo-gap.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-paris-fluo-gap
+          path: base04e-paris-fluo-gap.json
+          if-no-files-found: error

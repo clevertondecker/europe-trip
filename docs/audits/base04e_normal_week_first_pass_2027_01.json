@@ -1,0 +1,1003 @@
+{
+  "schema_version": 1,
+  "scope": "weekly_bounded_first_pass_research_only",
+  "source_run_id": 49824547463,
+  "source_head": "d330b57e6b374d38955e8bf3d2e6e4c65bc6a4b1",
+  "denominators": {
+    "regional_base_destination_days_per_feed": 315,
+    "paris_base_days_per_feed": 35
+  },
+  "sources": [
+    {
+      "feed": "sncf",
+      "sha256": "50b70ee5805de35e9663cb5e238344431dd38a4710e9001d4c001293cf8b0635",
+      "covered_dates": [
+        "2027-01-11",
+        "2027-01-12",
+        "2027-01-13",
+        "2027-01-14",
+        "2027-01-15",
+        "2027-01-16",
+        "2027-01-17"
+      ],
+      "paris": [
+        {
+          "base_id": "barr",
+          "service_date": "2027-01-11",
+          "best_outbound_seconds": 11160,
+          "best_inbound_seconds": 11220,
+          "paired_sample": null
+        },
+        {
+          "base_id": "benfeld",
+          "service_date": "2027-01-11",
+          "best_outbound_seconds": 9720,
+          "best_inbound_seconds": 9900,
+          "paired_sample": null
+        },
+        {
+          "base_id": "brumath",
+          "service_date": "2027-01-11",
+          "best_outbound_seconds": 9120,
+          "best_inbound_seconds": 9240,
+          "paired_sample": {
+            "stay_seconds": 23040,
+            "outbound_slot": "morning_late",
+            "inbound_slot": "return_late"
+          }
+        },
+        {
+          "base_id": "chatenois",
+          "service_date": "2027-01-11",
+          "best_outbound_seconds": null,
+          "best_inbound_seconds": null,
+          "paired_sample": null
+        },
+        {
+          "base_id": "rouffach",
+          "service_date": "2027-01-11",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 11280,
+          "paired_sample": null
+        },
+        {
+          "base_id": "barr",
+          "service_date": "2027-01-12",
+          "best_outbound_seconds": 11160,
+          "best_inbound_seconds": 11220,
+          "paired_sample": null
+        },
+        {
+          "base_id": "benfeld",
+          "service_date": "2027-01-12",
+          "best_outbound_seconds": 9720,
+          "best_inbound_seconds": 9900,
+          "paired_sample": null
+        },
+        {
+          "base_id": "brumath",
+          "service_date": "2027-01-12",
+          "best_outbound_seconds": 9120,
+          "best_inbound_seconds": 9240,
+          "paired_sample": {
+            "stay_seconds": 23040,
+            "outbound_slot": "morning_late",
+            "inbound_slot": "return_late"
+          }
+        },
+        {
+          "base_id": "chatenois",
+          "service_date": "2027-01-12",
+          "best_outbound_seconds": null,
+          "best_inbound_seconds": null,
+          "paired_sample": null
+        },
+        {
+          "base_id": "rouffach",
+          "service_date": "2027-01-12",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 11280,
+          "paired_sample": null
+        },
+        {
+          "base_id": "barr",
+          "service_date": "2027-01-13",
+          "best_outbound_seconds": 11160,
+          "best_inbound_seconds": 11220,
+          "paired_sample": null
+        },
+        {
+          "base_id": "benfeld",
+          "service_date": "2027-01-13",
+          "best_outbound_seconds": 9720,
+          "best_inbound_seconds": 9900,
+          "paired_sample": null
+        },
+        {
+          "base_id": "brumath",
+          "service_date": "2027-01-13",
+          "best_outbound_seconds": 9120,
+          "best_inbound_seconds": 9240,
+          "paired_sample": {
+            "stay_seconds": 23040,
+            "outbound_slot": "morning_late",
+            "inbound_slot": "return_late"
+          }
+        },
+        {
+          "base_id": "chatenois",
+          "service_date": "2027-01-13",
+          "best_outbound_seconds": null,
+          "best_inbound_seconds": null,
+          "paired_sample": null
+        },
+        {
+          "base_id": "rouffach",
+          "service_date": "2027-01-13",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 11280,
+          "paired_sample": null
+        },
+        {
+          "base_id": "barr",
+          "service_date": "2027-01-14",
+          "best_outbound_seconds": 11160,
+          "best_inbound_seconds": 11220,
+          "paired_sample": null
+        },
+        {
+          "base_id": "benfeld",
+          "service_date": "2027-01-14",
+          "best_outbound_seconds": 9720,
+          "best_inbound_seconds": 9900,
+          "paired_sample": null
+        },
+        {
+          "base_id": "brumath",
+          "service_date": "2027-01-14",
+          "best_outbound_seconds": 9120,
+          "best_inbound_seconds": 9240,
+          "paired_sample": {
+            "stay_seconds": 23040,
+            "outbound_slot": "morning_late",
+            "inbound_slot": "return_late"
+          }
+        },
+        {
+          "base_id": "chatenois",
+          "service_date": "2027-01-14",
+          "best_outbound_seconds": null,
+          "best_inbound_seconds": null,
+          "paired_sample": null
+        },
+        {
+          "base_id": "rouffach",
+          "service_date": "2027-01-14",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 11280,
+          "paired_sample": null
+        },
+        {
+          "base_id": "barr",
+          "service_date": "2027-01-15",
+          "best_outbound_seconds": 11160,
+          "best_inbound_seconds": 11220,
+          "paired_sample": null
+        },
+        {
+          "base_id": "benfeld",
+          "service_date": "2027-01-15",
+          "best_outbound_seconds": 9720,
+          "best_inbound_seconds": 9900,
+          "paired_sample": null
+        },
+        {
+          "base_id": "brumath",
+          "service_date": "2027-01-15",
+          "best_outbound_seconds": 9120,
+          "best_inbound_seconds": 9240,
+          "paired_sample": {
+            "stay_seconds": 23040,
+            "outbound_slot": "morning_late",
+            "inbound_slot": "return_late"
+          }
+        },
+        {
+          "base_id": "chatenois",
+          "service_date": "2027-01-15",
+          "best_outbound_seconds": null,
+          "best_inbound_seconds": null,
+          "paired_sample": null
+        },
+        {
+          "base_id": "rouffach",
+          "service_date": "2027-01-15",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 11280,
+          "paired_sample": null
+        },
+        {
+          "base_id": "barr",
+          "service_date": "2027-01-16",
+          "best_outbound_seconds": 11700,
+          "best_inbound_seconds": 11700,
+          "paired_sample": null
+        },
+        {
+          "base_id": "benfeld",
+          "service_date": "2027-01-16",
+          "best_outbound_seconds": 9540,
+          "best_inbound_seconds": 10560,
+          "paired_sample": {
+            "stay_seconds": 35340,
+            "outbound_slot": "morning_early",
+            "inbound_slot": "return_late"
+          }
+        },
+        {
+          "base_id": "brumath",
+          "service_date": "2027-01-16",
+          "best_outbound_seconds": 9420,
+          "best_inbound_seconds": 9240,
+          "paired_sample": null
+        },
+        {
+          "base_id": "chatenois",
+          "service_date": "2027-01-16",
+          "best_outbound_seconds": null,
+          "best_inbound_seconds": null,
+          "paired_sample": null
+        },
+        {
+          "base_id": "rouffach",
+          "service_date": "2027-01-16",
+          "best_outbound_seconds": 11280,
+          "best_inbound_seconds": 11400,
+          "paired_sample": null
+        },
+        {
+          "base_id": "barr",
+          "service_date": "2027-01-17",
+          "best_outbound_seconds": 11940,
+          "best_inbound_seconds": 12060,
+          "paired_sample": null
+        },
+        {
+          "base_id": "benfeld",
+          "service_date": "2027-01-17",
+          "best_outbound_seconds": 10020,
+          "best_inbound_seconds": 11700,
+          "paired_sample": null
+        },
+        {
+          "base_id": "brumath",
+          "service_date": "2027-01-17",
+          "best_outbound_seconds": 9480,
+          "best_inbound_seconds": 9360,
+          "paired_sample": null
+        },
+        {
+          "base_id": "chatenois",
+          "service_date": "2027-01-17",
+          "best_outbound_seconds": null,
+          "best_inbound_seconds": null,
+          "paired_sample": null
+        },
+        {
+          "base_id": "rouffach",
+          "service_date": "2027-01-17",
+          "best_outbound_seconds": 11940,
+          "best_inbound_seconds": 11340,
+          "paired_sample": null
+        }
+      ],
+      "regional_pairs": 175,
+      "days": [
+        {
+          "feed": "sncf",
+          "date": "2027-01-11",
+          "calendar_covered": true,
+          "segments": 1923,
+          "samples": 160,
+          "diagnostics": {
+            "morning_early": {
+              "expansions": 8240,
+              "interior_loop_rejected": 1164,
+              "beam_pruned": 1
+            },
+            "morning_late": {
+              "expansions": 5966,
+              "interior_loop_rejected": 584
+            },
+            "return_early": {
+              "expansions": 16543,
+              "interior_loop_rejected": 1724,
+              "beam_pruned": 2
+            },
+            "return_late": {
+              "expansions": 8834,
+              "interior_loop_rejected": 992
+            }
+          }
+        },
+        {
+          "feed": "sncf",
+          "date": "2027-01-12",
+          "calendar_covered": true,
+          "segments": 1924,
+          "samples": 160,
+          "diagnostics": {
+            "morning_early": {
+              "expansions": 8211,
+              "interior_loop_rejected": 1164
+            },
+            "morning_late": {
+              "expansions": 5832,
+              "interior_loop_rejected": 584
+            },
+            "return_early": {
+              "expansions": 16769,
+              "interior_loop_rejected": 1742,
+              "beam_pruned": 2
+            },
+            "return_late": {
+              "expansions": 8834,
+              "interior_loop_rejected": 992
+            }
+          }
+        },
+        {
+          "feed": "sncf",
+          "date": "2027-01-13",
+          "calendar_covered": true,
+          "segments": 1924,
+          "samples": 160,
+          "diagnostics": {
+            "morning_early": {
+              "expansions": 8211,
+              "interior_loop_rejected": 1164
+            },
+            "morning_late": {
+              "expansions": 5832,
+              "interior_loop_rejected": 584
+            },
+            "return_early": {
+              "expansions": 16769,
+              "interior_loop_rejected": 1742,
+              "beam_pruned": 2
+            },
+            "return_late": {
+              "expansions": 8834,
+              "interior_loop_rejected": 992
+            }
+          }
+        },
+        {
+          "feed": "sncf",
+          "date": "2027-01-14",
+          "calendar_covered": true,
+          "segments": 1925,
+          "samples": 160,
+          "diagnostics": {
+            "morning_early": {
+              "expansions": 8211,
+              "interior_loop_rejected": 1164
+            },
+            "morning_late": {
+              "expansions": 5832,
+              "interior_loop_rejected": 584
+            },
+            "return_early": {
+              "expansions": 16929,
+              "interior_loop_rejected": 1742,
+              "beam_pruned": 2
+            },
+            "return_late": {
+              "expansions": 8838,
+              "interior_loop_rejected": 992
+            }
+          }
+        },
+        {
+          "feed": "sncf",
+          "date": "2027-01-15",
+          "calendar_covered": true,
+          "segments": 1928,
+          "samples": 200,
+          "diagnostics": {
+            "morning_early": {
+              "expansions": 8598,
+              "interior_loop_rejected": 1164,
+              "beam_pruned": 2
+            },
+            "morning_late": {
+              "expansions": 6057,
+              "interior_loop_rejected": 594
+            },
+            "return_early": {
+              "expansions": 16500,
+              "interior_loop_rejected": 1724,
+              "beam_pruned": 1
+            },
+            "return_late": {
+              "expansions": 8939,
+              "interior_loop_rejected": 992
+            },
+            "friday_evening": {
+              "expansions": 4098,
+              "interior_loop_rejected": 531
+            }
+          }
+        },
+        {
+          "feed": "sncf",
+          "date": "2027-01-16",
+          "calendar_covered": true,
+          "segments": 1424,
+          "samples": 160,
+          "diagnostics": {
+            "morning_early": {
+              "expansions": 4199,
+              "interior_loop_rejected": 514
+            },
+            "morning_late": {
+              "expansions": 4699,
+              "interior_loop_rejected": 568
+            },
+            "return_early": {
+              "expansions": 10138,
+              "interior_loop_rejected": 1534
+            },
+            "return_late": {
+              "expansions": 5668,
+              "interior_loop_rejected": 835
+            }
+          }
+        },
+        {
+          "feed": "sncf",
+          "date": "2027-01-17",
+          "calendar_covered": true,
+          "segments": 1123,
+          "samples": 160,
+          "diagnostics": {
+            "morning_early": {
+              "expansions": 2083,
+              "interior_loop_rejected": 261
+            },
+            "morning_late": {
+              "expansions": 3944,
+              "interior_loop_rejected": 507
+            },
+            "return_early": {
+              "expansions": 9995,
+              "interior_loop_rejected": 1023
+            },
+            "return_late": {
+              "expansions": 4721,
+              "interior_loop_rejected": 604
+            }
+          }
+        }
+      ],
+      "job_id": 153515830786,
+      "artifact": {
+        "feed": "sncf",
+        "id": 17013117200,
+        "sha256": "339744386bb64bed12a7f404eba1689279a2b16d5b7c77450504cf5047c374b6"
+      }
+    },
+    {
+      "feed": "fluo_integrated",
+      "sha256": "5e645d9f3ffdca7fd68020a1676771c0087d10f35e04a1d6053a4adf53779a42",
+      "covered_dates": [
+        "2027-01-11",
+        "2027-01-12",
+        "2027-01-13",
+        "2027-01-14",
+        "2027-01-15",
+        "2027-01-16",
+        "2027-01-17"
+      ],
+      "paris": [
+        {
+          "base_id": "barr",
+          "service_date": "2027-01-11",
+          "best_outbound_seconds": 11160,
+          "best_inbound_seconds": 11220,
+          "paired_sample": null
+        },
+        {
+          "base_id": "benfeld",
+          "service_date": "2027-01-11",
+          "best_outbound_seconds": 9720,
+          "best_inbound_seconds": 9660,
+          "paired_sample": {
+            "stay_seconds": 22860,
+            "outbound_slot": "morning_early",
+            "inbound_slot": "return_early"
+          }
+        },
+        {
+          "base_id": "brumath",
+          "service_date": "2027-01-11",
+          "best_outbound_seconds": 9120,
+          "best_inbound_seconds": 9300,
+          "paired_sample": {
+            "stay_seconds": 23040,
+            "outbound_slot": "morning_late",
+            "inbound_slot": "return_late"
+          }
+        },
+        {
+          "base_id": "chatenois",
+          "service_date": "2027-01-11",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 12960,
+          "paired_sample": null
+        },
+        {
+          "base_id": "rouffach",
+          "service_date": "2027-01-11",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 11340,
+          "paired_sample": null
+        },
+        {
+          "base_id": "barr",
+          "service_date": "2027-01-12",
+          "best_outbound_seconds": 11160,
+          "best_inbound_seconds": 11220,
+          "paired_sample": null
+        },
+        {
+          "base_id": "benfeld",
+          "service_date": "2027-01-12",
+          "best_outbound_seconds": 9720,
+          "best_inbound_seconds": 9660,
+          "paired_sample": {
+            "stay_seconds": 22860,
+            "outbound_slot": "morning_early",
+            "inbound_slot": "return_early"
+          }
+        },
+        {
+          "base_id": "brumath",
+          "service_date": "2027-01-12",
+          "best_outbound_seconds": 9120,
+          "best_inbound_seconds": 9300,
+          "paired_sample": {
+            "stay_seconds": 23040,
+            "outbound_slot": "morning_late",
+            "inbound_slot": "return_late"
+          }
+        },
+        {
+          "base_id": "chatenois",
+          "service_date": "2027-01-12",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 12960,
+          "paired_sample": null
+        },
+        {
+          "base_id": "rouffach",
+          "service_date": "2027-01-12",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 11340,
+          "paired_sample": null
+        },
+        {
+          "base_id": "barr",
+          "service_date": "2027-01-13",
+          "best_outbound_seconds": 11160,
+          "best_inbound_seconds": 11220,
+          "paired_sample": null
+        },
+        {
+          "base_id": "benfeld",
+          "service_date": "2027-01-13",
+          "best_outbound_seconds": 9720,
+          "best_inbound_seconds": 9660,
+          "paired_sample": {
+            "stay_seconds": 22860,
+            "outbound_slot": "morning_early",
+            "inbound_slot": "return_early"
+          }
+        },
+        {
+          "base_id": "brumath",
+          "service_date": "2027-01-13",
+          "best_outbound_seconds": 9120,
+          "best_inbound_seconds": 9300,
+          "paired_sample": {
+            "stay_seconds": 23040,
+            "outbound_slot": "morning_late",
+            "inbound_slot": "return_late"
+          }
+        },
+        {
+          "base_id": "chatenois",
+          "service_date": "2027-01-13",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 12960,
+          "paired_sample": null
+        },
+        {
+          "base_id": "rouffach",
+          "service_date": "2027-01-13",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 11340,
+          "paired_sample": null
+        },
+        {
+          "base_id": "barr",
+          "service_date": "2027-01-14",
+          "best_outbound_seconds": 11160,
+          "best_inbound_seconds": 11220,
+          "paired_sample": null
+        },
+        {
+          "base_id": "benfeld",
+          "service_date": "2027-01-14",
+          "best_outbound_seconds": 9720,
+          "best_inbound_seconds": 9660,
+          "paired_sample": {
+            "stay_seconds": 22860,
+            "outbound_slot": "morning_early",
+            "inbound_slot": "return_early"
+          }
+        },
+        {
+          "base_id": "brumath",
+          "service_date": "2027-01-14",
+          "best_outbound_seconds": 9120,
+          "best_inbound_seconds": 9300,
+          "paired_sample": {
+            "stay_seconds": 23040,
+            "outbound_slot": "morning_late",
+            "inbound_slot": "return_late"
+          }
+        },
+        {
+          "base_id": "chatenois",
+          "service_date": "2027-01-14",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 12960,
+          "paired_sample": null
+        },
+        {
+          "base_id": "rouffach",
+          "service_date": "2027-01-14",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 11340,
+          "paired_sample": null
+        },
+        {
+          "base_id": "barr",
+          "service_date": "2027-01-15",
+          "best_outbound_seconds": 11160,
+          "best_inbound_seconds": 11220,
+          "paired_sample": null
+        },
+        {
+          "base_id": "benfeld",
+          "service_date": "2027-01-15",
+          "best_outbound_seconds": 9720,
+          "best_inbound_seconds": 9660,
+          "paired_sample": {
+            "stay_seconds": 22860,
+            "outbound_slot": "morning_early",
+            "inbound_slot": "return_early"
+          }
+        },
+        {
+          "base_id": "brumath",
+          "service_date": "2027-01-15",
+          "best_outbound_seconds": 9120,
+          "best_inbound_seconds": 9300,
+          "paired_sample": {
+            "stay_seconds": 23040,
+            "outbound_slot": "morning_late",
+            "inbound_slot": "return_late"
+          }
+        },
+        {
+          "base_id": "chatenois",
+          "service_date": "2027-01-15",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 12960,
+          "paired_sample": null
+        },
+        {
+          "base_id": "rouffach",
+          "service_date": "2027-01-15",
+          "best_outbound_seconds": 11640,
+          "best_inbound_seconds": 11340,
+          "paired_sample": null
+        },
+        {
+          "base_id": "barr",
+          "service_date": "2027-01-16",
+          "best_outbound_seconds": 11700,
+          "best_inbound_seconds": 11760,
+          "paired_sample": null
+        },
+        {
+          "base_id": "benfeld",
+          "service_date": "2027-01-16",
+          "best_outbound_seconds": 9540,
+          "best_inbound_seconds": 9660,
+          "paired_sample": {
+            "stay_seconds": 28440,
+            "outbound_slot": "morning_late",
+            "inbound_slot": "return_late"
+          }
+        },
+        {
+          "base_id": "brumath",
+          "service_date": "2027-01-16",
+          "best_outbound_seconds": 9420,
+          "best_inbound_seconds": 9300,
+          "paired_sample": null
+        },
+        {
+          "base_id": "chatenois",
+          "service_date": "2027-01-16",
+          "best_outbound_seconds": 13020,
+          "best_inbound_seconds": 12960,
+          "paired_sample": null
+        },
+        {
+          "base_id": "rouffach",
+          "service_date": "2027-01-16",
+          "best_outbound_seconds": 11280,
+          "best_inbound_seconds": 11400,
+          "paired_sample": null
+        },
+        {
+          "base_id": "barr",
+          "service_date": "2027-01-17",
+          "best_outbound_seconds": 11940,
+          "best_inbound_seconds": 12300,
+          "paired_sample": null
+        },
+        {
+          "base_id": "benfeld",
+          "service_date": "2027-01-17",
+          "best_outbound_seconds": 10200,
+          "best_inbound_seconds": 9660,
+          "paired_sample": null
+        },
+        {
+          "base_id": "brumath",
+          "service_date": "2027-01-17",
+          "best_outbound_seconds": 9480,
+          "best_inbound_seconds": 9420,
+          "paired_sample": null
+        },
+        {
+          "base_id": "chatenois",
+          "service_date": "2027-01-17",
+          "best_outbound_seconds": 12180,
+          "best_inbound_seconds": 12960,
+          "paired_sample": null
+        },
+        {
+          "base_id": "rouffach",
+          "service_date": "2027-01-17",
+          "best_outbound_seconds": 11940,
+          "best_inbound_seconds": 11340,
+          "paired_sample": null
+        }
+      ],
+      "regional_pairs": 197,
+      "days": [
+        {
+          "feed": "fluo_integrated",
+          "date": "2027-01-11",
+          "calendar_covered": true,
+          "segments": 2007,
+          "samples": 199,
+          "diagnostics": {
+            "morning_early": {
+              "expansions": 11090,
+              "interior_loop_rejected": 1626,
+              "beam_pruned": 20
+            },
+            "morning_late": {
+              "expansions": 7394,
+              "interior_loop_rejected": 748,
+              "beam_pruned": 2
+            },
+            "return_early": {
+              "expansions": 17408,
+              "interior_loop_rejected": 1773,
+              "beam_pruned": 13
+            },
+            "return_late": {
+              "expansions": 9188,
+              "interior_loop_rejected": 1039
+            }
+          }
+        },
+        {
+          "feed": "fluo_integrated",
+          "date": "2027-01-12",
+          "calendar_covered": true,
+          "segments": 2008,
+          "samples": 199,
+          "diagnostics": {
+            "morning_early": {
+              "expansions": 11057,
+              "interior_loop_rejected": 1626,
+              "beam_pruned": 16
+            },
+            "morning_late": {
+              "expansions": 7250,
+              "interior_loop_rejected": 748,
+              "beam_pruned": 2
+            },
+            "return_early": {
+              "expansions": 17646,
+              "interior_loop_rejected": 1795,
+              "beam_pruned": 13
+            },
+            "return_late": {
+              "expansions": 9188,
+              "interior_loop_rejected": 1039
+            }
+          }
+        },
+        {
+          "feed": "fluo_integrated",
+          "date": "2027-01-13",
+          "calendar_covered": true,
+          "segments": 2010,
+          "samples": 199,
+          "diagnostics": {
+            "morning_early": {
+              "expansions": 11057,
+              "interior_loop_rejected": 1626,
+              "beam_pruned": 16
+            },
+            "morning_late": {
+              "expansions": 7250,
+              "interior_loop_rejected": 748,
+              "beam_pruned": 4
+            },
+            "return_early": {
+              "expansions": 17646,
+              "interior_loop_rejected": 1795,
+              "beam_pruned": 13
+            },
+            "return_late": {
+              "expansions": 9188,
+              "interior_loop_rejected": 1039
+            }
+          }
+        },
+        {
+          "feed": "fluo_integrated",
+          "date": "2027-01-14",
+          "calendar_covered": true,
+          "segments": 2009,
+          "samples": 199,
+          "diagnostics": {
+            "morning_early": {
+              "expansions": 11057,
+              "interior_loop_rejected": 1626,
+              "beam_pruned": 16
+            },
+            "morning_late": {
+              "expansions": 7250,
+              "interior_loop_rejected": 748,
+              "beam_pruned": 2
+            },
+            "return_early": {
+              "expansions": 17804,
+              "interior_loop_rejected": 1795,
+              "beam_pruned": 13
+            },
+            "return_late": {
+              "expansions": 9192,
+              "interior_loop_rejected": 1039
+            }
+          }
+        },
+        {
+          "feed": "fluo_integrated",
+          "date": "2027-01-15",
+          "calendar_covered": true,
+          "segments": 2013,
+          "samples": 249,
+          "diagnostics": {
+            "morning_early": {
+              "expansions": 11414,
+              "interior_loop_rejected": 1619,
+              "beam_pruned": 20
+            },
+            "morning_late": {
+              "expansions": 7536,
+              "interior_loop_rejected": 758,
+              "beam_pruned": 3
+            },
+            "return_early": {
+              "expansions": 17475,
+              "interior_loop_rejected": 1787,
+              "beam_pruned": 9
+            },
+            "return_late": {
+              "expansions": 9279,
+              "interior_loop_rejected": 1039
+            },
+            "friday_evening": {
+              "expansions": 4971,
+              "interior_loop_rejected": 687
+            }
+          }
+        },
+        {
+          "feed": "fluo_integrated",
+          "date": "2027-01-16",
+          "calendar_covered": true,
+          "segments": 1492,
+          "samples": 198,
+          "diagnostics": {
+            "morning_early": {
+              "expansions": 5404,
+              "interior_loop_rejected": 699
+            },
+            "morning_late": {
+              "expansions": 5979,
+              "interior_loop_rejected": 751
+            },
+            "return_early": {
+              "expansions": 10859,
+              "interior_loop_rejected": 1566
+            },
+            "return_late": {
+              "expansions": 5720,
+              "interior_loop_rejected": 811
+            }
+          }
+        },
+        {
+          "feed": "fluo_integrated",
+          "date": "2027-01-17",
+          "calendar_covered": true,
+          "segments": 1184,
+          "samples": 198,
+          "diagnostics": {
+            "morning_early": {
+              "expansions": 2838,
+              "interior_loop_rejected": 375
+            },
+            "morning_late": {
+              "expansions": 5194,
+              "interior_loop_rejected": 672,
+              "beam_pruned": 4
+            },
+            "return_early": {
+              "expansions": 10702,
+              "interior_loop_rejected": 1058
+            },
+            "return_late": {
+              "expansions": 4932,
+              "interior_loop_rejected": 617
+            }
+          }
+        }
+      ],
+      "job_id": 153515831352,
+      "artifact": {
+        "feed": "fluo_integrated",
+        "id": 17011854128,
+        "sha256": "0d26c76766e6d22ec50be6d8e537f3690dc98e881c226c79127adac5763f5a02"
+      }
+    }
+  ],
+  "admitted_count": 0,
+  "valid_for_autumn_2027": false,
+  "independent_corroboration": false,
+  "return_verified": false
+}

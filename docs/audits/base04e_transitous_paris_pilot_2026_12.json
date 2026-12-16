@@ -1,0 +1,780 @@
+{
+  "schema_version": 1,
+  "scope": "base04e_transitous_paris_pilot_research_only",
+  "source": "user supplied API responses; SHA256 of original bytes, compact manual transcription of parsed itineraries",
+  "api": "https://api.transitous.org/api/v6/plan",
+  "service_date": "2026-12-19",
+  "timezone": "Europe/Paris",
+  "target_coordinate": "48.8760,2.3592",
+  "query_parameters": {
+    "arriveBy": false,
+    "numItineraries": 5,
+    "timetableView": true,
+    "minTransferTime": 20
+  },
+  "raw_archive_in_repo": false,
+  "queries": 10,
+  "itineraries": 50,
+  "independent_corroboration": false,
+  "admitted_count": 0,
+  "return_verified": false,
+  "valid_for_2027": false,
+  "rows": [
+    {
+      "base_id": "benfeld",
+      "coordinate": "48.374069,7.583866",
+      "directions": {
+        "out": {
+          "filename": "benfeld_paris.json",
+          "sha256": "8df458e7d8e01556ab61912eaab3615154ebd5e1ad317c762e13d347450293bc",
+          "requested_time_utc": "2026-12-19T05:00:00Z",
+          "itineraries": [
+            {
+              "index": 0,
+              "start_local": "06:18",
+              "end_local": "09:08",
+              "elapsed_min": 170,
+              "first_to_last_transit_min": 166,
+              "transfers": 1,
+              "services": [
+                "TER 832006",
+                "TGV INOUI 12100"
+              ]
+            },
+            {
+              "index": 1,
+              "start_local": "07:18",
+              "end_local": "10:06",
+              "elapsed_min": 168,
+              "first_to_last_transit_min": 164,
+              "transfers": 1,
+              "services": [
+                "TER 832010",
+                "TGV INOUI 9532"
+              ]
+            },
+            {
+              "index": 2,
+              "start_local": "09:51",
+              "end_local": "12:34",
+              "elapsed_min": 163,
+              "first_to_last_transit_min": 159,
+              "transfers": 1,
+              "services": [
+                "TER 832314",
+                "TGV INOUI 12106"
+              ]
+            },
+            {
+              "index": 3,
+              "start_local": "11:18",
+              "end_local": "14:17",
+              "elapsed_min": 179,
+              "first_to_last_transit_min": 175,
+              "transfers": 1,
+              "services": [
+                "TER 832044",
+                "TGV INOUI 32996"
+              ]
+            },
+            {
+              "index": 4,
+              "start_local": "12:18",
+              "end_local": "17:03",
+              "elapsed_min": 285,
+              "first_to_last_transit_min": 270,
+              "transfers": 2,
+              "services": [
+                "TER 832018",
+                "TGV INOUI 5454",
+                "RER B"
+              ]
+            }
+          ]
+        },
+        "in": {
+          "filename": "paris_benfeld.json",
+          "sha256": "12be74b93b8e16f7bfcd2ea6ea7739813b948c7c920dba75e10ea1b6524d1baa",
+          "requested_time_utc": "2026-12-19T14:00:00Z",
+          "itineraries": [
+            {
+              "index": 0,
+              "start_local": "16:01",
+              "end_local": "19:19",
+              "elapsed_min": 198,
+              "first_to_last_transit_min": 194,
+              "transfers": 2,
+              "services": [
+                "TGV INOUI 32997",
+                "TER 832315",
+                "TER 832036"
+              ]
+            },
+            {
+              "index": 1,
+              "start_local": "16:04",
+              "end_local": "19:35",
+              "elapsed_min": 211,
+              "first_to_last_transit_min": 207,
+              "transfers": 1,
+              "services": [
+                "OUIGO 7693",
+                "TER 832031"
+              ]
+            },
+            {
+              "index": 2,
+              "start_local": "17:42",
+              "end_local": "20:36",
+              "elapsed_min": 174,
+              "first_to_last_transit_min": 170,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 9533",
+                "TER 832035"
+              ]
+            },
+            {
+              "index": 3,
+              "start_local": "18:51",
+              "end_local": "21:36",
+              "elapsed_min": 165,
+              "first_to_last_transit_min": 161,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 12107",
+                "TER 832039"
+              ]
+            },
+            {
+              "index": 4,
+              "start_local": "20:22",
+              "end_local": "23:06",
+              "elapsed_min": 164,
+              "first_to_last_transit_min": 160,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 2465",
+                "TER 832057"
+              ]
+            }
+          ]
+        }
+      },
+      "best_elapsed_min": {
+        "out": 163,
+        "in": 164
+      },
+      "best_paired_stay": {
+        "out_index": 0,
+        "in_index": 4,
+        "stay_min": 674
+      }
+    },
+    {
+      "base_id": "brumath",
+      "coordinate": "48.733077,7.700421",
+      "directions": {
+        "out": {
+          "filename": "brumath_paris.json",
+          "sha256": "1616d428d48632065d18234069171454bf10a6c848bc09172bf86f67a68d2b86",
+          "requested_time_utc": "2026-12-19T05:00:00Z",
+          "itineraries": [
+            {
+              "index": 0,
+              "start_local": "06:46",
+              "end_local": "10:06",
+              "elapsed_min": 200,
+              "first_to_last_transit_min": 196,
+              "transfers": 1,
+              "services": [
+                "TER 832043",
+                "TGV INOUI 9532"
+              ]
+            },
+            {
+              "index": 1,
+              "start_local": "07:29",
+              "end_local": "11:51",
+              "elapsed_min": 262,
+              "first_to_last_transit_min": 258,
+              "transfers": 1,
+              "services": [
+                "TER 835012",
+                "TGV INOUI 2536"
+              ]
+            },
+            {
+              "index": 2,
+              "start_local": "08:02",
+              "end_local": "12:25",
+              "elapsed_min": 263,
+              "first_to_last_transit_min": 259,
+              "transfers": 1,
+              "services": [
+                "TER 830302",
+                "TGV INOUI 12158"
+              ]
+            },
+            {
+              "index": 3,
+              "start_local": "09:46",
+              "end_local": "12:34",
+              "elapsed_min": 168,
+              "first_to_last_transit_min": 164,
+              "transfers": 1,
+              "services": [
+                "TER 832013",
+                "TGV INOUI 12106"
+              ]
+            },
+            {
+              "index": 4,
+              "start_local": "11:24",
+              "end_local": "14:17",
+              "elapsed_min": 173,
+              "first_to_last_transit_min": 169,
+              "transfers": 1,
+              "services": [
+                "TER 835039",
+                "TGV INOUI 32996"
+              ]
+            }
+          ]
+        },
+        "in": {
+          "filename": "paris_brumath.json",
+          "sha256": "83d3d527d7c447520e27a20ae496ebf728d65e8f47a1ef6fab63c0b6139e619f",
+          "requested_time_utc": "2026-12-19T14:00:00Z",
+          "itineraries": [
+            {
+              "index": 0,
+              "start_local": "16:01",
+              "end_local": "18:30",
+              "elapsed_min": 149,
+              "first_to_last_transit_min": 145,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 32997",
+                "TER 835044"
+              ]
+            },
+            {
+              "index": 1,
+              "start_local": "17:20",
+              "end_local": "20:00",
+              "elapsed_min": 160,
+              "first_to_last_transit_min": 156,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 32989",
+                "TER 835046"
+              ]
+            },
+            {
+              "index": 2,
+              "start_local": "17:37",
+              "end_local": "21:00",
+              "elapsed_min": 203,
+              "first_to_last_transit_min": 199,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 12153",
+                "TER 830317"
+              ]
+            },
+            {
+              "index": 3,
+              "start_local": "17:42",
+              "end_local": "21:10",
+              "elapsed_min": 208,
+              "first_to_last_transit_min": 204,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 9533",
+                "TER 832048"
+              ]
+            },
+            {
+              "index": 4,
+              "start_local": "18:04",
+              "end_local": "21:30",
+              "elapsed_min": 206,
+              "first_to_last_transit_min": 202,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 12143",
+                "TER 835045"
+              ]
+            }
+          ]
+        }
+      },
+      "best_elapsed_min": {
+        "out": 168,
+        "in": 149
+      },
+      "best_paired_stay": {
+        "out_index": 3,
+        "in_index": 1,
+        "stay_min": 286
+      }
+    },
+    {
+      "base_id": "barr",
+      "coordinate": "48.403480,7.456713",
+      "directions": {
+        "out": {
+          "filename": "barr_paris.json",
+          "sha256": "fed2d1d5b25cef4a8e6b3f0d6629d3113c5b76ae4ab02167e96644032aef5a13",
+          "requested_time_utc": "2026-12-19T05:00:00Z",
+          "itineraries": [
+            {
+              "index": 0,
+              "start_local": "06:13",
+              "end_local": "09:08",
+              "elapsed_min": 175,
+              "first_to_last_transit_min": 171,
+              "transfers": 1,
+              "services": [
+                "TER 831743",
+                "TGV INOUI 12100"
+              ]
+            },
+            {
+              "index": 1,
+              "start_local": "09:15",
+              "end_local": "12:34",
+              "elapsed_min": 199,
+              "first_to_last_transit_min": 195,
+              "transfers": 1,
+              "services": [
+                "TER 831749",
+                "TGV INOUI 12106"
+              ]
+            },
+            {
+              "index": 2,
+              "start_local": "11:16",
+              "end_local": "14:17",
+              "elapsed_min": 181,
+              "first_to_last_transit_min": 177,
+              "transfers": 1,
+              "services": [
+                "TER 831751",
+                "TGV INOUI 32996"
+              ]
+            },
+            {
+              "index": 3,
+              "start_local": "12:16",
+              "end_local": "17:03",
+              "elapsed_min": 287,
+              "first_to_last_transit_min": 272,
+              "transfers": 2,
+              "services": [
+                "TER 831647",
+                "TGV INOUI 5454",
+                "RER B"
+              ]
+            },
+            {
+              "index": 4,
+              "start_local": "14:16",
+              "end_local": "17:19",
+              "elapsed_min": 183,
+              "first_to_last_transit_min": 179,
+              "transfers": 1,
+              "services": [
+                "TER 831653",
+                "TGV INOUI 2440"
+              ]
+            }
+          ]
+        },
+        "in": {
+          "filename": "paris_barr.json",
+          "sha256": "199abd48aa8333f9f6f5ff081a16e18b13a229af3b715d59fe642c8a19684f27",
+          "requested_time_utc": "2026-12-19T14:00:00Z",
+          "itineraries": [
+            {
+              "index": 0,
+              "start_local": "16:01",
+              "end_local": "19:12",
+              "elapsed_min": 191,
+              "first_to_last_transit_min": 187,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 32997",
+                "TER 831758"
+              ]
+            },
+            {
+              "index": 1,
+              "start_local": "17:20",
+              "end_local": "20:12",
+              "elapsed_min": 172,
+              "first_to_last_transit_min": 168,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 32989",
+                "TER 831760"
+              ]
+            },
+            {
+              "index": 2,
+              "start_local": "17:42",
+              "end_local": "21:12",
+              "elapsed_min": 210,
+              "first_to_last_transit_min": 206,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 9533",
+                "TER 831762"
+              ]
+            },
+            {
+              "index": 3,
+              "start_local": "18:51",
+              "end_local": "22:10",
+              "elapsed_min": 199,
+              "first_to_last_transit_min": 195,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 12107",
+                "TER 831764"
+              ]
+            },
+            {
+              "index": 4,
+              "start_local": "20:22",
+              "end_local": "23:42",
+              "elapsed_min": 200,
+              "first_to_last_transit_min": 196,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 2465",
+                "BUS TER 44656"
+              ]
+            }
+          ]
+        }
+      },
+      "best_elapsed_min": {
+        "out": 175,
+        "in": 172
+      },
+      "best_paired_stay": {
+        "out_index": 0,
+        "in_index": 1,
+        "stay_min": 492
+      }
+    },
+    {
+      "base_id": "rouffach",
+      "coordinate": "47.960188,7.312529",
+      "directions": {
+        "out": {
+          "filename": "rouffach_paris.json",
+          "sha256": "65da8b2d0823bf0b5f9d8652dc3ac09f1eee1553b01bdf6f7ba5ef7789c7fa13",
+          "requested_time_utc": "2026-12-19T05:00:00Z",
+          "itineraries": [
+            {
+              "index": 0,
+              "start_local": "07:06",
+              "end_local": "11:43",
+              "elapsed_min": 277,
+              "first_to_last_transit_min": 274,
+              "transfers": 3,
+              "services": [
+                "TER 832301",
+                "TGV INOUI 5521",
+                "TGV Lyria 9264",
+                "METRO 5"
+              ]
+            },
+            {
+              "index": 1,
+              "start_local": "08:04",
+              "end_local": "12:12",
+              "elapsed_min": 248,
+              "first_to_last_transit_min": 245,
+              "transfers": 2,
+              "services": [
+                "TER 832345",
+                "TGV Lyria 9206",
+                "METRO 5"
+              ]
+            },
+            {
+              "index": 2,
+              "start_local": "09:22",
+              "end_local": "12:34",
+              "elapsed_min": 192,
+              "first_to_last_transit_min": 188,
+              "transfers": 1,
+              "services": [
+                "TER 832314",
+                "TGV INOUI 12106"
+              ]
+            },
+            {
+              "index": 3,
+              "start_local": "10:05",
+              "end_local": "14:10",
+              "elapsed_min": 245,
+              "first_to_last_transit_min": 242,
+              "transfers": 2,
+              "services": [
+                "TER 832305",
+                "TGV Lyria 9210",
+                "METRO 5"
+              ]
+            },
+            {
+              "index": 4,
+              "start_local": "10:23",
+              "end_local": "14:17",
+              "elapsed_min": 234,
+              "first_to_last_transit_min": 230,
+              "transfers": 1,
+              "services": [
+                "TER 832304",
+                "TGV INOUI 32996"
+              ]
+            }
+          ]
+        },
+        "in": {
+          "filename": "paris_rouffach.json",
+          "sha256": "a2991e5f136a0db8c3c64228e1ae33475eddcfc34cb8007fcc953cd5bc96013c",
+          "requested_time_utc": "2026-12-19T14:00:00Z",
+          "itineraries": [
+            {
+              "index": 0,
+              "start_local": "16:01",
+              "end_local": "19:06",
+              "elapsed_min": 185,
+              "first_to_last_transit_min": 181,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 32997",
+                "TER 832315"
+              ]
+            },
+            {
+              "index": 1,
+              "start_local": "16:04",
+              "end_local": "20:02",
+              "elapsed_min": 238,
+              "first_to_last_transit_min": 234,
+              "transfers": 1,
+              "services": [
+                "OUIGO 7693",
+                "TER 832331"
+              ]
+            },
+            {
+              "index": 2,
+              "start_local": "17:42",
+              "end_local": "21:05",
+              "elapsed_min": 203,
+              "first_to_last_transit_min": 199,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 9533",
+                "TER 832333"
+              ]
+            },
+            {
+              "index": 3,
+              "start_local": "18:51",
+              "end_local": "23:06",
+              "elapsed_min": 255,
+              "first_to_last_transit_min": 251,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 12107",
+                "TER 832351"
+              ]
+            },
+            {
+              "index": 4,
+              "start_local": "18:51",
+              "end_local": "22:54",
+              "elapsed_min": 243,
+              "first_to_last_transit_min": 239,
+              "transfers": 2,
+              "services": [
+                "TGV INOUI 12107",
+                "TER 96241",
+                "TER 832330"
+              ]
+            }
+          ]
+        }
+      },
+      "best_elapsed_min": {
+        "out": 192,
+        "in": 185
+      },
+      "best_paired_stay": null
+    },
+    {
+      "base_id": "chatenois",
+      "coordinate": "48.2761,7.4020",
+      "directions": {
+        "out": {
+          "filename": "chatenois_paris.json",
+          "sha256": "07cd046ebe68871a1c004dbe17b0efff7d7910cdc1e60863800acc541b984145",
+          "requested_time_utc": "2026-12-19T05:00:00Z",
+          "itineraries": [
+            {
+              "index": 0,
+              "start_local": "06:35",
+              "end_local": "11:51",
+              "elapsed_min": 316,
+              "first_to_last_transit_min": 312,
+              "transfers": 2,
+              "services": [
+                "BUS TER 44212",
+                "TER 834114",
+                "TGV INOUI 2536"
+              ]
+            },
+            {
+              "index": 1,
+              "start_local": "06:53",
+              "end_local": "12:12",
+              "elapsed_min": 319,
+              "first_to_last_transit_min": 316,
+              "transfers": 3,
+              "services": [
+                "BUS TER 44215",
+                "TER 832345",
+                "TGV Lyria 9206",
+                "METRO 5"
+              ]
+            },
+            {
+              "index": 2,
+              "start_local": "09:00",
+              "end_local": "12:34",
+              "elapsed_min": 214,
+              "first_to_last_transit_min": 209,
+              "transfers": 2,
+              "services": [
+                "BUS 510",
+                "TER 832314",
+                "TGV INOUI 12106"
+              ]
+            },
+            {
+              "index": 3,
+              "start_local": "09:53",
+              "end_local": "14:17",
+              "elapsed_min": 264,
+              "first_to_last_transit_min": 260,
+              "transfers": 2,
+              "services": [
+                "BUS TER 44229",
+                "TER 832304",
+                "TGV INOUI 32996"
+              ]
+            },
+            {
+              "index": 4,
+              "start_local": "10:53",
+              "end_local": "15:20",
+              "elapsed_min": 267,
+              "first_to_last_transit_min": 263,
+              "transfers": 2,
+              "services": [
+                "BUS TER 44231",
+                "TER 832342",
+                "OUIGO 7692"
+              ]
+            }
+          ]
+        },
+        "in": {
+          "filename": "paris_chatenois.json",
+          "sha256": "3265aa39641bd4a6925e1bacc8bf0cd1720eb564e204a98193a527b04ced9420",
+          "requested_time_utc": "2026-12-19T14:00:00Z",
+          "itineraries": [
+            {
+              "index": 0,
+              "start_local": "16:01",
+              "end_local": "19:37",
+              "elapsed_min": 216,
+              "first_to_last_transit_min": 212,
+              "transfers": 2,
+              "services": [
+                "TGV INOUI 32997",
+                "TER 832315",
+                "BUS TER 44258"
+              ]
+            },
+            {
+              "index": 1,
+              "start_local": "17:20",
+              "end_local": "20:37",
+              "elapsed_min": 197,
+              "first_to_last_transit_min": 193,
+              "transfers": 2,
+              "services": [
+                "TGV INOUI 32989",
+                "TER 96239",
+                "BUS TER 44260"
+              ]
+            },
+            {
+              "index": 2,
+              "start_local": "18:51",
+              "end_local": "07:59+1",
+              "elapsed_min": 788,
+              "first_to_last_transit_min": 783,
+              "transfers": 1,
+              "services": [
+                "TGV INOUI 2377",
+                "ODM 511"
+              ]
+            },
+            {
+              "index": 3,
+              "start_local": "20:22",
+              "end_local": "07:59+1",
+              "elapsed_min": 697,
+              "first_to_last_transit_min": 692,
+              "transfers": 2,
+              "services": [
+                "TGV INOUI 2465",
+                "TER 832057",
+                "ODM 511"
+              ]
+            },
+            {
+              "index": 4,
+              "start_local": "20:43",
+              "end_local": "07:59+1",
+              "elapsed_min": 676,
+              "first_to_last_transit_min": 662,
+              "transfers": 3,
+              "services": [
+                "EST 9389",
+                "BlaBlaCar Bus",
+                "TER 96206",
+                "ODM 511"
+              ]
+            }
+          ]
+        }
+      },
+      "best_elapsed_min": {
+        "out": 214,
+        "in": 197
+      },
+      "best_paired_stay": null
+    }
+  ]
+}

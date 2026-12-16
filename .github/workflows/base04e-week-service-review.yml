@@ -1,0 +1,32 @@
+name: BASE04E weekly service concordance
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-week-service-review.yml'
+      - 'tools/base04e_week_service_review.py'
+      - 'tests/test_base04e_week_service_review.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_base04e_week_service_review.py
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/17013117200/zip > sncf.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/17011854128/zip > fluo.zip
+      - run: python -m tools.base04e_week_service_review --sncf sncf.zip --fluo fluo.zip --output reviewed.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-week-service-review
+          path: reviewed.json
+          if-no-files-found: error

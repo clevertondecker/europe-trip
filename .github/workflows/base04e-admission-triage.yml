@@ -1,0 +1,36 @@
+name: BASE04E priority admission triage
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-admission-triage.yml'
+      - 'tools/base04e_admission_triage.py'
+      - 'tests/test_base04e_admission_triage.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest tests.test_base04e_admission_triage
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p evidence
+          for item in rec10:17027167926 german_week_fluo:17029995016 german_week_sncf:17028119136 german_weekend_fluo:17031757292 german_weekend_sncf:17031227617 swiss_sncf:17030125608 swiss_fluo:17028782340 last_mile:17031065888; do
+            gh api "repos/${{ github.repository }}/actions/artifacts/${item#*:}/zip" > "evidence/${item%%:*}.zip"
+          done
+      - run: python -m tools.base04e_admission_triage --inputs evidence --output triage.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-priority-admission-triage
+          path: triage.json
+          if-no-files-found: error

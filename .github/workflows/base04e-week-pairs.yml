@@ -1,0 +1,41 @@
+name: BASE04E weekly paired outing replay
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-week-pairs.yml'
+      - 'tools/base04e_week_pairs.py'
+      - 'tests/test_base04e_week_pairs.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - feed: sncf
+            artifact: '17013117200'
+            sha256: '339744386bb64bed12a7f404eba1689279a2b16d5b7c77450504cf5047c374b6'
+          - feed: fluo_integrated
+            artifact: '17011854128'
+            sha256: '0d26c76766e6d22ec50be6d8e537f3690dc98e881c226c79127adac5763f5a02'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_base04e_week_pairs.py
+      - name: Reuse frozen weekly artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/${{ github.repository }}/actions/artifacts/${{ matrix.artifact }}/zip > source.zip
+      - run: python -m tools.base04e_week_pairs --archive source.zip --sha256 ${{ matrix.sha256 }} --output pairs.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-week-pairs-${{ matrix.feed }}
+          path: pairs.json
+          if-no-files-found: error

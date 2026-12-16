@@ -115,11 +115,16 @@ class RecommendationAppTests(unittest.TestCase):
         self.click(a,"rec03a_confirm_subset")
         before=deepcopy(a.session_state["advisor_plan"])
         wishes=deepcopy(a.session_state["ux502_interests"])
-        # The insufficient group is visible and uses the same gallery/selector.
-        self.assertTrue(any("Benfeld" in c.value and "candidatas:" in c.value
+        # The unresolved candidate remains visible. Benfeld now has
+        # dated Paris and Basel evidence, so its potential group may change.
+        # The actual selector and no-adoption assertions below still apply.
+        self.assertTrue(any("Châtenois" in c.value and "candidatas:" in c.value
                             for c in a.caption))
+        # Automatic suggestions are grouped and paginated. Verify catalog
+        # membership and render the selected card instead of assuming page 1.
         a.segmented_control(key="rec03a_catalog_mode").set_value("Todas as cidades")
         self.run_ok(a)
+        self.assertIn("Benfeld",a.selectbox(key="rec03a_city").options)
         for base in ("benfeld","colmar"):
             a.selectbox(key="rec03a_city").set_value(base)
             self.run_ok(a)

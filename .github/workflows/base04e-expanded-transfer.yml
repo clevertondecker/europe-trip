@@ -1,0 +1,49 @@
+name: BASE04E expanded registry transfer and UI regression
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-expanded-transfer.yml'
+      - 'tests/test_rec03a_suggestions.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/${{ github.repository }}/actions/artifacts/17025592304/zip > registry.zip
+      - name: Verify and relay reviewed archive
+        run: |
+          python - <<'PY'
+          import base64, hashlib, json, zipfile
+          from pathlib import Path
+          from tools.base04e_expanded_registry import validate_registry
+          raw = Path("registry.zip").read_bytes()
+          assert hashlib.sha256(raw).hexdigest() == "fa4912a35b625046b09c23f1da1304bc60ac1ef37762728ffa35e44d7433a686"
+          with zipfile.ZipFile("registry.zip") as z:
+              data=json.loads(z.read("registry.json"))
+          validate_registry(data)
+          assert len(data["records"]) == 30
+          assert data["payload_sha256"] == "06d8930f657f30dea702a02be6f50b49bcf51859915eac4c358fd9cb49fdcbee"
+          encoded=base64.b64encode(raw).decode("ascii")
+          for i in range(0,len(encoded),3000):
+              print(f"BASE04E_EXPANDED_RELAY {i//3000:04d} {encoded[i:i+3000]}",flush=True)
+          PY
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest tests.test_rec03a_suggestions.RecommendationAppTests.test_base04d_candidates_in_main_comparison_without_adoption

@@ -1,0 +1,486 @@
+{
+  "schema_version": 1,
+  "scope": "base04e_preliminary_rail_chain_screen_not_admitted",
+  "source_run_id": 49427759024,
+  "source_artifacts": [
+    {
+      "feed": "sncf",
+      "artifact_id": 16826833965,
+      "zip_sha256": "6f2a6664464e643828bf9018ed26d09041c3dca37695a61d709d1e76a8b8c05f"
+    },
+    {
+      "feed": "fluo_integrated",
+      "artifact_id": 16827935799,
+      "zip_sha256": "7f88111ed241a31c16c825cbf43e9cd620696cea8299e07873f63fdf3e77538e"
+    }
+  ],
+  "service_dates": [
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-22"
+  ],
+  "new_external_queries": 0,
+  "screened_directions_with_lead": 74,
+  "new_outbound_leads": 35,
+  "admitted_count": 0,
+  "valid_for_2027": false,
+  "independent_corroboration": false,
+  "return_verified": false,
+  "rows": [
+    {
+      "base_id": "benfeld",
+      "destination_id": "paris",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 147,
+      "commercial_numbers": [
+        "832340",
+        "9530"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "colmar",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 79,
+      "commercial_numbers": [
+        "832015",
+        "832339"
+      ],
+      "interchange": "selestat",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "basel",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 121,
+      "commercial_numbers": [
+        "832340",
+        "96209"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "haguenau",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 74,
+      "commercial_numbers": [
+        "832340",
+        "830512"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "nancy",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 154,
+      "commercial_numbers": [
+        "832302",
+        "835018"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "metz",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 134,
+      "commercial_numbers": [
+        "832340",
+        "830302"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "luxembourg",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "screened_elapsed_minutes": 206,
+      "commercial_numbers": [
+        "832110",
+        "9898"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "belfort",
+      "direction": "outbound",
+      "service_date": "2026-12-20",
+      "screened_elapsed_minutes": 112,
+      "commercial_numbers": [
+        "832335",
+        "830440"
+      ],
+      "interchange": "mulhouse",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "offenburg",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 75,
+      "commercial_numbers": [
+        "832340",
+        "87411"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "paris",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 152,
+      "commercial_numbers": [
+        "830303",
+        "12106"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "colmar",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "screened_elapsed_minutes": 74,
+      "commercial_numbers": [
+        "835035",
+        "2363"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "mulhouse",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "screened_elapsed_minutes": 100,
+      "commercial_numbers": [
+        "830321",
+        "20101"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "basel",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 129,
+      "commercial_numbers": [
+        "830303",
+        "96217"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "haguenau",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 57,
+      "commercial_numbers": [
+        "830111",
+        "830510"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "metz",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 124,
+      "commercial_numbers": [
+        "832010",
+        "830304"
+      ],
+      "interchange": "saverne",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "luxembourg",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 140,
+      "commercial_numbers": [
+        "830305",
+        "9898"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "offenburg",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 83,
+      "commercial_numbers": [
+        "830301",
+        "87415"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "paris",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 179,
+      "commercial_numbers": [
+        "832340",
+        "9530"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "saverne",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 124,
+      "commercial_numbers": [
+        "832340",
+        "832010"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "haguenau",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 106,
+      "commercial_numbers": [
+        "832340",
+        "830512"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "belfort",
+      "direction": "outbound",
+      "service_date": "2026-12-20",
+      "screened_elapsed_minutes": 83,
+      "commercial_numbers": [
+        "832335",
+        "830440"
+      ],
+      "interchange": "mulhouse",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "nancy",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 183,
+      "commercial_numbers": [
+        "832302",
+        "835018"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "metz",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 166,
+      "commercial_numbers": [
+        "832340",
+        "830302"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "luxembourg",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "screened_elapsed_minutes": 171,
+      "commercial_numbers": [
+        "832342",
+        "9898"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "offenburg",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 107,
+      "commercial_numbers": [
+        "832340",
+        "87411"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "paris",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "screened_elapsed_minutes": 171,
+      "commercial_numbers": [
+        "831743",
+        "12100"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "colmar",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 79,
+      "commercial_numbers": [
+        "831708",
+        "832339"
+      ],
+      "interchange": "selestat",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "mulhouse",
+      "direction": "outbound",
+      "service_date": "2026-12-20",
+      "screened_elapsed_minutes": 100,
+      "commercial_numbers": [
+        "831774",
+        "832307"
+      ],
+      "interchange": "selestat",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "basel",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "screened_elapsed_minutes": 138,
+      "commercial_numbers": [
+        "831645",
+        "96277"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "saverne",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "screened_elapsed_minutes": 108,
+      "commercial_numbers": [
+        "831645",
+        "832018"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "haguenau",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 95,
+      "commercial_numbers": [
+        "831703",
+        "830510"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "nancy",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "screened_elapsed_minutes": 153,
+      "commercial_numbers": [
+        "831743",
+        "835012"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "metz",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 166,
+      "commercial_numbers": [
+        "831603",
+        "830302"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "luxembourg",
+      "direction": "outbound",
+      "service_date": "2026-12-19",
+      "screened_elapsed_minutes": 178,
+      "commercial_numbers": [
+        "831751",
+        "9898"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "offenburg",
+      "direction": "outbound",
+      "service_date": "2026-12-22",
+      "screened_elapsed_minutes": 107,
+      "commercial_numbers": [
+        "831603",
+        "87411"
+      ],
+      "interchange": "strasbourg",
+      "status": "preliminary_requires_registry_and_chain_review"
+    }
+  ]
+}
