@@ -178,3 +178,29 @@ Total Q1: D+F=40542; F=17957; C=9106; T=3986; total=53634; 14 seleções.
 | T | tests/test_data61a_integrity.py | 45e0fe5694c97de2418cd6679ea28ad96bf3c748 | 10–42 | 1772 |
 
 Total Q2: D+F=32569; F=7453; C=25369; T=4119; total=62057; 17 seleções.
+
+## PRE Q3 — qualidade comercial e vida cotidiana
+
+| Tipo | Fonte | Blob | Intervalo | Bytes |
+|---|---|---|---|---:|
+| D | AGENTS.md | 0a98260b69e3c14e63319d0ac37299d4d96b3e5c | integral | 4195 |
+| D | docs/INDEX_VIGENTE_HISTORICO.md | 99f9d2194cf97fd26f7bfa3ce177cad3baf246ce | 41–59 | 3390 |
+| D | docs/prompts/FIN15B_HOUSING_COST_CONSOLIDATION.md | 38745033ef538c94555e18e24b4eee144ae7962a | integral | 14524 |
+| D | docs/audits/FIN15B_METHOD_REVIEW.md | 5a81ffdb1e0c4c4442dcb69c656a05d4b6efad67 | 14–65 | 15088 |
+| D | docs/audits/FIN15B_B4_CONSOLIDATED_WINDOW_SENSITIVITY.md | 6c0b645a131d5c0e03cb7c3f4865d01ee040e9b8 | integral | 10984 |
+| D | docs/audits/FIN15B_TECHNICAL_REVIEW_AND_SUFFICIENCY.md | e7b55a34a50ed86c8ec2b9a1cdd6da02258fe0c3 | 26–39 | 6263 |
+| D | docs/audits/FIN11A_TOURISM_EVIDENCE.md | 61fb9ffc92f0e365b180948cf67e0b44517fe525 | 39–57 | 3956 |
+| D | docs/audits/FIN11B_MAJOR_EXPENSE_EVIDENCE.md | d920730262cf3977fc761f8259ed18a7babc7078 | 71–93 | 9438 |
+| F | docs/FINANCIAL_CONTRACT.md | 25afbb892ddf9cf3f0fe91131ca5e92626c46a79 | 31–58 | 10657 |
+| F | docs/FINANCIAL_CONTRACT.md | 25afbb892ddf9cf3f0fe91131ca5e92626c46a79 | 73–82 | 4340 |
+| C | housing_finance_model.py | 523289d19a0abec53601fcac9744d34c2e9b2e80 | 662–765 | 5805 |
+| C | data26a_housing_evidence_model.py | b8da95abc05f7603aaedaac6e2054decddb08add | 335–460 | 8090 |
+| C | housing_short_stay_research_model.py | a17c5f7e5db22c10dc1e3cbc3c7794d179253dd4 | 43–163 | 6357 |
+| C | data8_attraction_evidence_model.py | 6186cf02e0a5cf846036f42a7b677309bf3a02de | 64–147 | 4050 |
+| C | tourism_visit_evidence_model.py | d7168c942d10d96d7c3d156dbc1f93b661ba24be | 81–148 | 3107 |
+| C | ux132c2_living_coverage_model.py | 23edb69ab18a285abb351bdce0dde84a392d0325 | 24–90 | 3492 |
+| T | tests/test_fin15b_housing_method.py | b8c91eda918cc17e9b841057d5aca6dc857ca326 | 16–84 | 4683 |
+| T | tests/test_fin06c1_cost_of_living.py | 836c4978a0ffc7103818377a807edef044e80914 | 9–86 | 4674 |
+| T | tests/test_data8_attraction_evidence_model.py | cc987a503a3ab707bdb36180f8a74fb591ff197e | 25–97 | 4039 |
+
+Total Q3: D+F=82835; F=14997; C=30901; T=13396; total=127132; 19 seleções.
