@@ -370,7 +370,7 @@ def render_planning_reserve(report,plan, *, summary_slot=None, cash_slot=None):
             st.caption(issue)
 
 
-def render_financial_dashboard(report, plan, view, *, reference_view=None, durability=None, show_reserve=True, show_kpis=True):
+def render_financial_dashboard(report, plan, view, *, reference_view=None, durability=None, show_reserve=True, show_kpis=True, stage_details=None):
     """Presentation only; caller owns the subtotal, range and widgets."""
     cards = kpi_cards([
         {"name": "Despesas sem reserva", "value": money_brl(view["expenses_brl"]),
@@ -399,7 +399,7 @@ def render_financial_dashboard(report, plan, view, *, reference_view=None, durab
         render_planning_reserve(report,plan)
     _render_decision_cards(report,plan,view,reference_view)
     _render_compact_priorities(report,view)
-    with st.expander("As duas etapas da viagem"):
+    with (stage_details if stage_details is not None else st).expander("As duas etapas da viagem"):
         city = hypothetical_city_name(plan["base_city"], base_options(include_candidates=True))
         st.markdown(f'**Lua de mel na Itália · {report["italy_days"]} dias** · {_amount(view["by_key"].get("italy"))}')
         st.markdown(f'**Temporada em {city} · {report["base_days"]} dias / {housing_window(plan)["nights"]} noites**')

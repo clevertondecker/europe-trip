@@ -75,8 +75,15 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                         composition=None, manual_outing_delta=0, catalog_excess=0,
                         eur_fx=6.3, chf_fx=7.1, target=None, details_container=None,
                         summary_in_comparison=False, use_adopted_fares=True, use_researched_outings=False,
-                        grounded=False, open_simulation_outings=False, private_quote_collection=_UNREAD_QUOTES):
+                        grounded=False, open_simulation_outings=False, private_quote_collection=_UNREAD_QUOTES,
+                        detail_groups=None):
     dashboard = context == "dashboard"
+    # Optional presentation slots owned by the official view. Other callers
+    # retain their original render order, controls and semantics.
+    groups = detail_groups if dashboard and detail_groups is not None else {}
+    cost_details = groups.get("costs")
+    evidence_details = groups.get("evidence")
+    history_details = groups.get("history")
     use_researched_outings=use_researched_outings or grounded
     if not summary_in_comparison and not dashboard:
         st.markdown("#### Quanto custará nossa viagem?")
@@ -147,7 +154,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     def render_orphans():
         from financial_adoption_model import remove_fare
         if orphaned:
-            with st.expander("Referências de passeios fora do roteiro atual"):
+            with (history_details if history_details is not None else st).expander("Referências de passeios fora do roteiro atual"):
                 st.caption("Decisões preservadas para revisão, não incluídas no cálculo.")
                 for dest in sorted(orphaned):
                     st.button("Remover referência de "+dest,key="fin06b1_orphan_"+context+"_"+dest,
@@ -252,9 +259,10 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             durability=resolve_private_status(plan,load_attractions(),store_available=_private_store() is not None)
         render_financial_dashboard(report, plan, view, reference_view=reference_view, durability=durability,
                                    show_reserve=reserve_slot is None,
-                                    show_kpis=recommendation_slot is None)
+                                    show_kpis=recommendation_slot is None,
+                                    stage_details=cost_details)
         if grounded and reference_view is not None:
-            with st.expander("Consultar referência histórica do roteiro, sem adoções"):
+            with (history_details if history_details is not None else st).expander("Consultar referência histórica do roteiro, sem adoções"):
                 st.caption("Subtotal anterior das parcelas consideradas: "+money_brl(reference_view["total_brl"])+
                            ". Inclui as antigas provisões e referências ilustrativas; escopos diferentes, não calcular economia.")
     elif not summary_in_comparison:
@@ -312,7 +320,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         st.warning("O ajuste manual anterior de passeios (" +
                    money_brl(report["removed_manual_outing_delta_brl"]) +
                    ") não foi transferido automaticamente. " + guidance)
-    with st.expander("Custos dos passeios",expanded=open_outings):
+    with (cost_details if cost_details is not None else st).expander("Custos dos passeios",expanded=open_outings):
         city=hypothetical_city_name(plan["base_city"],base_options(include_candidates=True))
         st.caption(f'{city} · {report["base_days"]} dias na base · dois adultos. '
                    "Despesas sem preço não são zero; custos compartilhados aparecem na viagem.")
@@ -410,7 +418,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 _render_directional_choice(plan, dest, detail, context, adopted,
                                            editable=result is None and not detail["grouping_unresolved"] and not detail.get("financial_selection",{}).get("dates_incompatible"))
     if can_add_range:
-        with st.expander("Faixa com hipóteses adicionais dos passeios"):
+        with (cost_details if cost_details is not None else st).expander("Faixa com hipóteses adicionais dos passeios"):
             st.caption("Informe uma faixa para despesas ainda não incluídas acima, sem repetir "
                        "bilhetes conhecidos, alimentação diária ou moradia principal. "
                        "Esta faixa é uma hipótese sua, não uma cotação pesquisada.")
@@ -441,7 +449,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             render_orphans()
         if report.get("private_quote_status"):
             from financial_adoption_model import remove_private_quote_adoption
-            with st.expander("Cotações vinculadas ao roteiro"):
+            with (cost_details if cost_details is not None else st).expander("Cotações vinculadas ao roteiro"):
                 for pointer in adopted.get("private_quotes",[]):
                     quote_id=pointer["quote_id"]
                     _,dest,service=pointer["scope"][3]
@@ -452,7 +460,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                         st.button(f"Remover adoção de {dest} · {service}",key="fin12_quote_remove_"+context+"_"+quote_id,
                                   on_click=remove_private_quote_adoption,args=(st.session_state,plan,quote_id))
         if dashboard and core_adopted:
-            with st.expander("Hipóteses adotadas no orçamento atual"):
+            with (cost_details if cost_details is not None else st).expander("Hipóteses adotadas no orçamento atual"):
                 st.caption("Decisões independentes das simulações. Não são reservas. Use o salvamento privado para recuperá-las.")
                 for kind in core_adopted:
                     item=report.get("adoption_status",{}).get(kind,{})
@@ -466,7 +474,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                     for field in ("contract_terms","cancellation_terms"):
                         if (item.get("conditions") or {}).get(field):
                             st.caption(item["conditions"][field])
-        with st.expander("Composição detalhada das despesas", expanded=context == "details"):
+        with (evidence_details if evidence_details is not None else st).expander("Composição detalhada das despesas", expanded=context == "details"):
             st.caption("Premissas de consumo: " + str(report["reference_label"]) + " · " + report["reference_source"] +
                        " · valores considerados conforme origem e cobertura de cada parcela.")
             rows = report["rows"]
@@ -494,7 +502,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 st.caption("Caução desconhecida e fora do subtotal.")
             else:
                 st.caption("Caução conhecida, fora do subtotal: " + money_brl(report["deposit_brl"]) + ".")
-        with st.expander("Conciliação e referências consideradas"):
+        with (history_details if history_details is not None else st).expander("Conciliação e referências consideradas"):
             st.caption("Rubrica de passeios retirada integralmente: " + money_brl(report["removed_outing_amount_brl"]) +
                        " · provisão proporcional de partida: " + money_brl(report["inherited_outing_provision_brl"]) +
                        " · ajuste manual anterior: " + money_brl(report["removed_manual_outing_delta_brl"]) +
@@ -509,11 +517,11 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 st.dataframe([{"Item": r["item"], "Moeda": r["currency"],
                                "Valor de referência": r["known_eur"], "Condição": r["condition"]}
                               for r in report["breakdown"]], hide_index=True, width="stretch")
-        with st.expander("Memória das demais despesas"):
+        with (evidence_details if evidence_details is not None else st).expander("Memória das demais despesas"):
             for row in report["rows"]:
                 if row["key"] != "excursions":
                     st.text(row["label"] + " — " + row["detail"])
-        with st.expander("Custos pendentes e condições"):
+        with (evidence_details if evidence_details is not None else st).expander("Custos pendentes e condições"):
             if not report["destination_ids"]:
                 st.caption("Nenhum passeio europeu selecionado; o subtotal não inclui visitas futuras.")
             else:

@@ -955,6 +955,18 @@ def open_scenario(page, scenario, *, on_disclosure=None):
     if scenario.id=="simulations-custom":
         verify_italy_simulation_edit(page,on_disclosure=on_disclosure)
     if scenario.id=="finance":
+        # The details grouping is presentation only: each native disclosure
+        # remains mounted once, with its original label and controls.
+        detail_labels={
+            "costs":("As duas etapas da viagem","Custos dos passeios"),
+            "evidence":("Composição detalhada das despesas","Memória das demais despesas","Custos pendentes e condições"),
+            "history":("Conciliação e referências consideradas","Consultar histórico e conciliação"),
+        }
+        for group,labels in detail_labels.items():
+            panel=main.locator(".st-key-ux151_fin_details_"+group)
+            expect(panel).to_have_count(1)
+            for label in labels:
+                expect(panel.get_by_test_id("stExpander").locator("summary").filter(has_text=label)).to_have_count(1)
         summary=main.locator(".st-key-fin06b2_total").filter(visible=True)
         expect(summary).to_have_count(1)
         expect(summary.get_by_test_id("stMetricValue")).to_have_count(2)

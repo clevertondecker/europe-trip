@@ -2441,3 +2441,19 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   .st-key-fin05a_dashboard .ux151-expense-bar span[style*="background:#397c88"]{background:#65aeb5!important;}
   .st-key-fin05a_dashboard .ux151-expense-bar span[style*="background:#b77937"]{background:#e0a66c!important;}
 }
+
+
+/* UX151 E4: native disclosures remain individually accessible. Group their
+   surfaces without nesting new expanders or conditionally mounting widgets. */
+:is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history):has([data-testid="stExpander"]){
+  border:1px solid #d1dce0;border-radius:12px;padding:12px 14px;background:#fff;min-width:0;
+}
+:is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history) h4{margin:0;padding-top:0;}
+:is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history) [data-testid="stExpander"]{border-color:#d1dce0;}
+@media(max-width:640px){
+  :is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history):has([data-testid="stExpander"]){padding:8px;}
+}
+@media(prefers-color-scheme:dark){
+  :is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history):has([data-testid="stExpander"]){background:#18242d;border-color:#43535f;}
+  :is(.st-key-ux151_fin_details_costs,.st-key-ux151_fin_details_evidence,.st-key-ux151_fin_details_history) [data-testid="stExpander"]{border-color:#43535f;}
+}

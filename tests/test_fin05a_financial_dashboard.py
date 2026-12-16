@@ -170,6 +170,13 @@ render_budget_summary(load_data(), st.session_state["test_plan"], False)
             for key in ("flight","italy","food","housing","outings"):
                 self.assertEqual(sum(b.key=="fin06b1_card_"+key for b in app.button),1)
             self.assertTrue(any(x.label=="Todas as prioridades e orientações" for x in app.expander))
+            for title in ("Custos e hipóteses","Evidências e condições","Histórico e conciliação"):
+                self.assertEqual(sum(m.value=="#### "+title for m in app.markdown),1)
+            for label in ("As duas etapas da viagem","Custos dos passeios",
+                          "Faixa com hipóteses adicionais dos passeios","Composição detalhada das despesas",
+                          "Memória das demais despesas","Custos pendentes e condições",
+                          "Conciliação e referências consideradas","Consultar histórico e conciliação"):
+                self.assertEqual(sum(e.label==label for e in app.expander),1,label)
             self.assertIn("Cálculo italiano bloqueado",markup)
             self.assertTrue(any("Ainda não há proposta italiana adotada" in w.value
                                 and "A margem de segurança de 20% ainda não foi aplicada" in w.value
