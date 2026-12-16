@@ -2771,6 +2771,12 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 .st-key-ux156_documentary_cards .ux100-photo-fallback{box-sizing:border-box;height:150px;min-height:150px;margin-bottom:5px;}
 .st-key-ux156_documentary_cards .ux100-photo-credit{position:relative;margin-top:5px;padding-top:4px;}
 [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) :is(.ux97-panel,.ux97-scroll){box-sizing:border-box;min-width:0;max-width:100%;width:100%;}
+/* UX137C already uses local containing blocks for visually hidden notes.
+   Mixed BASE04B selections render UX97 outside that wrapper: apply the
+   same constraint so absolute caveat spans cannot escape the scroller. */
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) .ux97-scroll{position:relative;overflow-x:auto;}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) .ux97-cell{position:relative;min-width:0;}
+[data-testid="stAppViewContainer"]:has(.st-key-ux135_area) .ux97-scroll:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px;}
 [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stMarkdown"]:has(.ux97-panel),
 [data-testid="stAppViewContainer"]:has(.st-key-ux135_area) [data-testid="stMarkdownContainer"]:has(.ux97-panel){min-width:0;max-width:100%;}
 @media(max-width:760px){
