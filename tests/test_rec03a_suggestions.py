@@ -120,11 +120,11 @@ class RecommendationAppTests(unittest.TestCase):
         # The actual selector and no-adoption assertions below still apply.
         self.assertTrue(any("Châtenois" in c.value and "candidatas:" in c.value
                             for c in a.caption))
-        self.assertTrue(any("Benfeld" in m.value for m in a.markdown)
-                        or any("Benfeld" in c.value for c in a.caption),
-                        "Benfeld must remain visible in the evaluated gallery")
+        # Automatic suggestions are grouped and paginated. Verify catalog
+        # membership and render the selected card instead of assuming page 1.
         a.segmented_control(key="rec03a_catalog_mode").set_value("Todas as cidades")
         self.run_ok(a)
+        self.assertIn("Benfeld",a.selectbox(key="rec03a_city").options)
         for base in ("benfeld","colmar"):
             a.selectbox(key="rec03a_city").set_value(base)
             self.run_ok(a)
