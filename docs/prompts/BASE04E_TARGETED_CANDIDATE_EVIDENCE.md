@@ -1,0 +1,31 @@
+# BASE04E — Enriquecimento direcionado das cidades-base candidatas
+
+## Objetivo e escopo aprovado
+Aumentar a evidência logística utilizável pelo REC10 de Barr, Benfeld, Brumath, Rouffach e Châtenois, aproveitando as pesquisas já realizadas. Preservar a comparação unificada da BASE04D (#486), critérios REC10/REC11/REC13A, limites de adoção e orçamento. Não promover nem excluir cidades por lacunas. Pesquisa curta, em lotes eficientes, com prioridade logística; não repetir BASE04A/B/C nem FIN15B indiscriminadamente.
+
+Dependência: BASE04D ainda em draft quando este prompt foi criado. Branch independente baseada na main 7dc86f52. Antes da integração produtiva, atualizar com a BASE04D após merge autorizado e CI verde; não duplicar seus módulos nem modificar #486. Pesquisa/auditoria pode começar de forma independente. Coordenar DOC02 para evitar documentação redundante.
+
+## 1. Baseline e priorização
+Ler BASE04B_PUBLIC_COMPARISON_HANDOFF, BASE04C_DECISION_MATRIX_ROUND10, FIN15B_B4_SMALL_BASE_CONTEXT, inventário BASE04A, registry REC06 candidato e o catálogo vigente. Reproduzir o escopo público 39 × 68, registrando a classificação e cobertura real. Baseline REC10: Benfeld 4/68, Brumath 4/68, Rouffach 3/68, Barr 2/68, Châtenois 0/68. Não confundir 680 relações direcionais pesquisadas, 221 serviços em 21 direções, amostras preliminares ou localidades com pares utilizáveis REC10.
+
+Construir uma fila por cidade e destino: evidência atual, fonte, idade, terminal, direção, modalidade, lacuna específica, esforço e potencial de resolver. Começar pelos 20–30 destinos de maior relevância no catálogo público (Paris e destinos regionais pertinentes, itinerários de bate-volta e imperdíveis conhecidos em fixtures públicas; não acessar wishlist privada). Aplicar o mesmo núcleo comparável às cinco cidades, complementado por conexões específicas. Paris até 180 min por trecho é requisito de interesse, não veto automático de pesquisa; preservar retorno e última milha, não confundir estação–estação com porta a porta. Prioridade inicial Benfeld e Brumath, seguida por Rouffach, Barr e Châtenois; nenhuma fica de fora.
+
+## 2. Lotes e fontes
+- Lote A: reprocessar evidência versionada existente e identificar quais pares são recuperáveis sem novas consultas. Não rebaixar exigências nem transformar hipótese em tempo.
+- Lote B: consultar SNCF/TER Fluo, Transitous e GTFS públicos, priorizando trajetos comuns e hubs comprovados (Benfeld e Brumath via Strasbourg/Sélestat conforme evidência; Rouffach via Colmar/Mulhouse; Barr conforme rede real; Châtenois via feeder para Sélestat). Não assumir conexões por proximidade geográfica. Pesquisar ida e volta, sábado/domingo/dia útil, datas e horários de referência coerentes com calendário publicado; reconhecer mudança de serviço em 2027.
+- Lote C: resolver pontos de maior impacto, incluindo Paris, última milha, transferências, frequência e duração de permanência útil. Quando possível cruzar fonte independente; mesma alimentação do operador não é independência. Usar dados oficiais, não snippets como prova, respeitar termos de acesso e limites. Sem TinyFish, APIs pagas, compras ou contatos sem autorização. Priorizar reuso de extratos/artefatos disponíveis; não inventar tarifas ou horários.
+- Lote D: somente após logística, investigar lacunas de hospedagem/infraestrutura/tarifa com impacto material. Apartamento inteiro para casal, mobiliado, cozinha, internet, datas e duração; objetivo €1.000/mês, sinalizar acima de €1.400/mês; distinguir tarifa exibida, encargos, caução, custo total e disponibilidade. Não duplicar identidades nem extrapolar diárias. Supermercado, internet, acesso à gare e tarifas são evidências separadas, não pesos de REC10.
+
+## 3. Metas e qualidade
+Objetivo exploratório: alcançar 20–30 pares destino/base utilizáveis por cidade no catálogo de 68 quando fontes sustentarem; não é garantia nem quota a preencher com dados fracos. Registrar, por candidata, quantos pares foram investigados, corroborados, integrados, mantidos preliminares, indisponíveis e por quê. Reportar escopo integral e recorte prioritário comum, com denominadores explícitos. Comparar antes/depois da cobertura ponderada e simples, classificação REC10, limites de tempo e exemplos úteis; não prometer categoria favorável. Parar a coleta incremental quando rendimento decair e lacunas remanescentes estiverem fundamentadas, não por ausência de um destino.
+
+## 4. Integração e segurança
+Persistir apenas evidências admissíveis no registro candidato existente, com fonte, data de coleta, serviço/terminais, direções, modalidade, duração e tipo de corroboração, identificadores/deduplicação e rastreabilidade. Manter bruto/preliminar isolado; não sobrescrever evidência existente sem justificar conflito. Evitar ampliar catálogo financeiro, introduzir novo ranking, alterar fórmula/limiares REC10, plano, destinos, orçamento, cotações privadas ou permitir adoção. Reutilizar projeção de avaliação BASE04D, não criar motor paralelo. Dados de custo e vida cotidiana não entram automaticamente na qualificação logística.
+
+## 5. Gates de aceite
+1. Inventário de lacunas e fila para as cinco cidades; relatório de cobertura antes/depois e fontes rastreáveis. Mostrar explicitamente o que não atingiu a meta e por quê.
+2. Replays no escopo integral 39×68 e no recorte comum prioritário, além de pesos/prioridades diferentes e lacunas; paridade exata das 34 bases no mesmo subconjunto e qualificação preservada, mudanças relativas explicadas. Testar ida/volta, aliases, duplicatas, fonte conflitante, transferência incompleta e ausência de evidência.
+3. Teste negativo de adoção, orçamento e cenários; nenhuma alteração de plano, wishlist ou ledger. QA visual focalizada se a apresentação mudar, benchmark e CI verde.
+4. Review formal das fontes e código, correção/re-review, publicar resumo durável no padrão documental vigente e informar limitações. Não mergear sem autorização explícita. Não declarar 2027 confirmado a partir de amostras 2026.
+
+A implementação começa pelo inventário e lote A; avançar em lotes grandes e registrar resultados reais em vez de porcentagens arbitrárias. Questionar a estratégia caso os contratos ou dados indiquem uma alternativa mais eficaz.
