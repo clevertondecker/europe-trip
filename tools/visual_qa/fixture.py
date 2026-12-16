@@ -57,7 +57,7 @@ if "advisor_plan" not in s:
     elif case == "ux156":
         for dest in ("paris", "colmar", "basel", "strasbourg", "obernai", "vianden",
                      "belfort", "freiburg", "interlaken", "riquewihr",
-                     "haut_koenigsbourg", "brussels", "bruges_be", "luxembourg"):
+                     "haut_koenigsbourg", "wengen", "eguisheim", "kaysersberg"):
             wishes = set_interest(wishes, dest, "must_visit" if dest in ("paris", "colmar")
                                   else "interested", discovery)
     elif case == "regional":
