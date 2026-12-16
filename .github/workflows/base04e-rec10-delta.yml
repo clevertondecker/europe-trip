@@ -10,6 +10,10 @@ on:
       - 'data/base04e_expanded_registry_2027_01.zip.b64'
       - 'data/base04e_chatenois_registry_2027_01.zip.b64'
       - 'rec06_base04e_chatenois.py'
+      - 'rec06_base04e_villages.py'
+      - 'data/base04e_village_registry_2027_01.zip.b64'
+      - 'tests/test_base04e_village_integration.py'
+      - 'tests/test_base04e_weekly_integration.py'
       - 'base04d_evaluation_model.py'
 permissions:
   contents: read
@@ -23,7 +27,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest tests.test_base04e_weekly_integration tests.test_base04e_chatenois_integration tests.test_base04e_gap_inventory tests.test_base04d_evaluation
+      - run: python -m unittest tests.test_base04e_weekly_integration tests.test_base04e_chatenois_integration tests.test_base04e_village_integration tests.test_base04e_gap_inventory tests.test_base04d_evaluation
       - run: python -m tools.base04e_rec10_delta --output rec10-delta.json
       - uses: actions/upload-artifact@v4
         with:
