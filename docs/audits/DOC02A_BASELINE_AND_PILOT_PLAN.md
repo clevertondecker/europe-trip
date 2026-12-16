@@ -410,3 +410,50 @@ Abaixo, subconjunto auditável das consultas bem-sucedidas, com intervalos solic
 ### Parecer provisório
 
 As cinco tarefas têm verificação qualitativa dirigida, não um replay pré com contexto fresco: o mesmo avaliador teve acesso ao gabarito e às seleções anteriores. Não atribuir escore de exatidão independente. Para concluir Gate A, executar ou formalizar avaliação manual controlada com registro completo de acessos, pontuação e omissões, fechar lacunas assinaladas acima, revisar concorrência e CI do HEAD final. Manter proteção integral dos seis arquivos de conteúdo exato e dos demais documentos originais. Não iniciar consolidação antes do aceite do mantenedor. Nenhuma exclusão, alteração funcional ou merge neste incremento.
+
+## 20. Incremento 17 — revisão de lacunas e parecer técnico condicionado do Gate A
+
+Base funcional 7b93841731848e9858ed09272e17e9cfcea505a0. O HEAD anterior 0ce475940ffc4852953f8bfa4fdd6fe2a9559451 passou na [CI 49816449728](https://github.com/clevertondecker/europe-trip/actions/runs/49816449728): validate, checks e quatro shards, todos success. Compare main...branch: behind=0, oito adições documentais, zero exclusões e zero alterações de arquivos originais. O novo commit requer sua própria CI. PRs concorrentes #487, #481, #367, #365 e #287 continuam abertos; não editar suas especificações. A última comparação individual de paths registrada na seção 18 não é prova de ausência de alterações nesses PRs depois daquele snapshot.
+
+### Lacunas da seção 19
+
+- F1.2 / F5.4: route_budget_model.py L384–480 confirma alocação cumulativa por centavo, subtotal do grupo = parcelas próprias + compartilhadas, reconciliação global e seleção indisponível sem subtotal; meta somente após cálculo. Teste tests/test_fin10b_group_financial.py L46–87 demonstra nas asserções pernoite único com group_id sem destination_id, UI do compartilhado, total do grupo e rejeição de divergência de um centavo. Não replicar custo por membro. Leitura estática; CI anterior executou a suíte, mas não foi recuperado o log individual de cada teste.
+- F4.4: tests/test_fin12b_review_flow.py L42–76 confirma asserções de preparo sem mutação, três reruns sem recomputação, cancelar sem alterar plano, confirmação com recálculo e _commit uma vez, reuso do token rejeitado. Consumidor correto itinerary_financial_review_ui.py (L236,242,278–305); consulta ao nome presumido financial_review_ui.py retornou 404. Revisão é distinta de compromisso/reserva efetiva.
+- F4.5: tests/test_ux153_promoted_reserve.py L15–60 verifica asserções de um cálculo por render, caução 5000/2000/0/None, diferença para caução do roteiro e indisponibilidade sem métrica/caixa fictício. financial_dashboard_ui.py L272–327 preserva o subtotal e alerta que pode incluir margem italiana.
+- F5.1: italy_financial_projection.py L445–480,566–588 deixa aeroporto sem atribuição automática; estação de Nápoles é hipótese terrestre distinta, conexão à França e última milha pendentes. tests/test_fin03b_italy_budget.py L60–92 exige alocação explícita de aeroporto no FIN03B, exclui parcela atribuída ao aéreo e rejeita item não aeroportuário.
+- F2.4: quote_research_model.py L333–365 exige leitura privada autoritativa pelo chamador, ID e binding_revision atuais e ocorrência compatível; normalização de hospedagem exige cidade, datas, dois viajantes e unidade adequada. Não confundir adoção de hipótese de aluguel com ponteiro de cotação privada vinculada a uma ocorrência de passeio.
+
+### Pontuação diagnóstica conservadora da resposta original
+
+Aplicar o critério binário congelado à resposta qualitativa da seção 19 (não ao gabarito, nem à resposta corrigida após consultar as lacunas). Pontos exigem todos os elementos explícitos. Regra implícita, resposta parcial ou evidência insuficiente recebe zero. Avaliador já conhecia o gabarito; não é teste cego, não é avaliação independente e não mede a capacidade geral de um agente. Esta pontuação registra omissões do resumo existente, não erros comprovados do produto.
+
+| Item | Pontos | Motivo |
+|---|---:|---|
+| F1.1 | 1 | Duração, provisão e excesso conhecido; pendências. |
+| F1.2 | 0 | Não explicita meta independente nem indisponibilidade sem subtotal. |
+| F1.3 | 0 | Não explicita fórmula residual e retirada da margem italiana antes de recompor. |
+| F2.1 | 1 | Unidade mensal, janela e casal. |
+| F2.2 | 1 | Limites do mês pago e não alteração do plano. |
+| F2.3 | 0 | Não explicita que menor aluguel pode resultar em maior despesa total, nem ausência de probabilidade. |
+| F2.4 | 1 | BRL revisado, escopo/fonte, cotação ausente/revogada. |
+| F3.1 | 1 | Limites, inteiros e férias estritamente maiores. |
+| F3.2 | 0 | Não enuncia explicitamente noites = dias de temporada menos um. |
+| F3.3 | 1 | Frequência, substituição parcial, recorrentes e cobertura. |
+| F3.4 | 1 | Bloqueio de atribuições fora da etapa, preservação até confirmação. |
+| F4.1 | 0 | Não enumera exclusões de stress (manual/adotado, BRL, reservas, conciliação, desconhecido). |
+| F4.2 | 0 | Fórmulas do saldo e excesso e ressalva de economia não explicitadas. |
+| F4.3 | 0 | Fórmula da margem italiana remanescente e validação de escopo incompletas. |
+| F4.4 | 0 | Cancelamento, rerun e confirmação única ainda pendentes na resposta original. |
+| F4.5 | 0 | Não distingue explicitamente caução do roteiro divergente da caução do envelope. |
+| F5.1 | 0 | Escopo aeroportuário não confirmado na resposta original. |
+| F5.2 | 1 | Distribuição, calendário, motivos de lacuna e validade. |
+| F5.3 | 0 | Não explicita EUR equivalente somente para ranking. |
+| F5.4 | 0 | Não explicita alocação compartilhada única e invariância à ordem editorial. |
+
+Total diagnóstico: 7/20 (F1 1/3, F2 3/4, F3 2/4, F4 0/5, F5 1/4). Não converter em indicador de precisão do aplicativo. Nenhuma contradição material identificada na resposta resumida; 13 itens incompletos pelo critério estrito. O complemento acima esclarece lacunas específicas, mas não pontuar novamente a resposta pré usando conhecimento adquirido posteriormente.
+
+### Parecer técnico — recomendação limitada, não aprovação
+
+Inventário, auditoria de dependências e diagnóstico de risco são suficientes para delimitar um piloto reversível, sem descarte. Prioridade de revisão no piloto: (1) autoridade histórico/ledger/envelope e reconciliação; (2) cobertura de moradia/encargos/caução e escopo de adoções privadas; (3) janela de consumo versus noites; (4) reserva, margem, FX e confirmação transacional; (5) Itália e ocorrências compartilhadas. Não transformar teto, preço, calendário ou hipótese de novembro em regra geral. Seis arquivos protegidos por caminho/bytes/linhas permanecem intocados; demais evidências e 139 retenções DOC01 também permanecem. Não ampliar escopo para alteração funcional ou limpeza antes de equivalência.
+
+A CI anterior está verde e as lacunas específicas de código/testes identificadas na seção 19 foram revisadas. Ainda não há replay com registro integral de consultas e contexto fresco: os 27 acessos são subconjunto, a pontuação acima é diagnóstico retrospectivo. O protocolo permite avaliação manual reproduzível quando avaliação independente indisponível, mas exige contagem completa. Recomendação: fechar uma rodada manual controlada de seleção fixa, com todos os acessos registrados por tarefa, ou obter aceite explícito do mantenedor para reformular o protocolo; não usar o 7/20 como benchmark de ganho de tokens. Gate A permanece aberto até isso, CI do novo HEAD e aceite explícito. Não iniciar DOC02B, alterar fontes canônicas, remover documentos nem mergear neste incremento.
