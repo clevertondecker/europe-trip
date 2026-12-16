@@ -213,3 +213,26 @@ Total U3: D+F=59246; C=37801; T=17923; F=17897; total=114970; 18 seleções.
 | T | tests/test_ux155_outing_presentation.py | 0bffaeb23aaff852a3dc95836bb55be15dcd5fa4 | 7–58 | 3282 |
 
 Total U4: D+F=49259; C=35378; T=10180; F=12728; total=94817; 18 seleções.
+
+### PRE U5 — QA visual
+
+| Tipo | Fonte | Blob | Intervalo | Bytes |
+|---|---|---|---|---:|
+| D | AGENTS.md | c2396221eafe6c43a5fb11f64882df35ce55a365 | integral | 3776 |
+| D | docs/INDEX_VIGENTE_HISTORICO.md | ce86dfecc1b9bc36d2b0f45b663c67da9ba095a4 | 40–64 | 4235 |
+| D | docs/audits/UX149_PLANNING_VISUAL_VALIDATION.md | 0b5dccbe7a594339dabc752fb4ad2cf115eabe69 | integral | 8040 |
+| D | docs/audits/UX152_GATE_A_BASELINE.md | 1e05f16b815bc67de3f359a23fede81391b47db5 | 26–53 | 5169 |
+| D | docs/audits/UX153_GATE_A_BASELINE.md | 04337e022eaf64538a2fd04b4eef5671915a7307 | integral | 5695 |
+| D | docs/prompts/UX152_BASE_COMPARISON_VISUAL_REDESIGN.md | a80180364e18a02135b92d209c758351b7f54d84 | 102–109 | 2623 |
+| D | docs/prompts/UX154_DESTINATIONS_WORKSPACE.md | d1ab48f64aaf4b7f085f10346bff977cc773b357 | 32–37 | 2294 |
+| F | docs/ARCHITECTURE_CONTRACT.md | 51ad5140080ab26e524e01666efcad50399a818f | 57–64 | 2408 |
+| C | tools/visual_qa/global_qa/scenarios.py | d6aacb9b9bec4eb4784780165cb5ad3e8317656a | 82–135 | 3101 |
+| C | tools/visual_qa/global_qa/isolation.py | 25c12aeb4047488808babb93ef5926600840642b | integral | 1069 |
+| C | tools/visual_qa/global_qa/report.py | 0be7af63d98153ee30328957eba2f4af5c5244bb | 10–128 | 7625 |
+| C | tools/visual_qa/global_qa/capture.py | 20b140843885d74f844fc8b258f9b5c216d60cc6 | 375–414 | 2290 |
+| C | tools/visual_qa/global_qa/capture.py | 20b140843885d74f844fc8b258f9b5c216d60cc6 | 583–665 | 4995 |
+| C | .github/workflows/visual-global-qa.yml | 692e8fbadcfc369f9a3f3b07f627a42ae1f30ea1 | 3–134 | 7569 |
+| C | .github/workflows/ux155-comparable-renderer.yml | ca1b3cb6c4862c1f9e74d75e8274dd1b7081e80a | 37–154 | 7896 |
+| T | tests/test_qa02a_global.py | b543d9f537fb4957357f6130fb70190e20e82237 | 10–64 | 3378 |
+
+Total U5: D+F=34240; C=34545; T=3378; F=2408; total=72163; 16 seleções.
