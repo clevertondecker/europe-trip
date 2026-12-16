@@ -225,6 +225,92 @@ def run_regional(repo, out):
             browser.close()
 
 
+def run_fin16(repo, out):
+    """Capture the actual housing component, collapsed and expanded, at two widths."""
+    out.mkdir(parents=True, exist_ok=True)
+    records = []
+    with sync_playwright() as pw, server(repo, out, "light") as url:
+        browser = pw.chromium.launch()
+        try:
+            for width, height in ((1440, 900), (390, 844)):
+                page = browser.new_page(viewport={"width": width, "height": height},
+                                        locale="pt-BR", reduced_motion="reduce")
+                errors = []
+                page.on("pageerror", lambda err: errors.append(str(err)))
+                page.route("**/*", lambda route: route.continue_()
+                           if route.request.url.startswith(url + "/") else route.abort())
+                page.set_default_timeout(120000)
+                result = {"viewport": [width, height], "images": [], "status": "failed"}
+                records.append(result)
+                try:
+                    page.goto(url + "/?case=fin16&sidebar=collapsed", wait_until="domcontentloaded")
+                    control = page.locator(".st-key-fin16_show_housing_leads")
+                    checkbox = control.get_by_role("checkbox")
+                    def settled():
+                        expect(page.get_by_test_id("stApp")).to_have_attribute(
+                            "data-test-script-state", "notRunning")
+                        expect(page.get_by_test_id("stException")).to_have_count(0)
+                        if errors:
+                            raise RuntimeError(str(errors))
+                    expect(control).to_be_visible()
+                    settled()
+                    expect(checkbox).not_to_be_checked()
+                    for count in (12, 14, 22, 17, 16):
+                        expect(page.get_by_text(re.compile(f"^{count} registros documentais"))).to_have_count(1)
+                    expect(page.get_by_role("link", name="Maison de Rosita", exact=True)).to_have_count(0)
+                    main = page.get_by_test_id("stMain")
+                    def capture_state(state):
+                        geom = main.evaluate("""el => ({
+                            width: el.clientWidth, scrollWidth: el.scrollWidth,
+                            height: el.clientHeight, scrollHeight: el.scrollHeight
+                        })""")
+                        if geom["scrollWidth"] > geom["width"] + 2:
+                            raise RuntimeError("FIN16 horizontal overflow")
+                        result[state] = geom
+                        start = 0
+                        for tile in range(40):
+                            main.evaluate("(el, y) => {el.scrollTop = y;}", start)
+                            page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                            actual = main.evaluate("(el) => el.scrollTop")
+                            name = f"fin16-{width}-{state}-{tile+1:02d}.png"
+                            page.screenshot(path=out/name, animations="disabled", caret="hide")
+                            result["images"].append(name)
+                            if actual + geom["height"] >= geom["scrollHeight"] - 2:
+                                break
+                            next_start = actual + geom["height"] - 120
+                            if next_start <= start:
+                                raise RuntimeError("FIN16 screenshot scroll stalled")
+                            start = next_start
+                        else:
+                            raise RuntimeError("FIN16 screenshot coverage exceeded tile limit")
+                    capture_state("compact")
+                    control.scroll_into_view_if_needed()
+                    control.locator("label").click()
+                    expect(page.get_by_role("link", name="Maison de Rosita", exact=True)).to_be_visible()
+                    settled()
+                    expect(checkbox).to_be_checked()
+                    for name in ("Maison de Rosita", "Charmant Refuge", "NeoAppart",
+                                 "Magnifique appartement 90m²", "Studio meublé entrée indépendante"):
+                        expect(page.get_by_role("link", name=name, exact=True)).to_have_count(1)
+                    expect(page.get_by_role("link", name="Au Pied des Cigognes", exact=True)).to_have_count(1)
+                    expect(page.get_by_role("link", name="Rechecagem FIN16 · mesmo imóvel", exact=True)).to_have_count(1)
+                    expect(page.get_by_text(re.compile("€425/mês anunciado"))).to_have_count(1)
+                    expect(page.get_by_text(re.compile("€830/mês anunciado"))).to_have_count(1)
+                    expect(page.get_by_role("button", name=re.compile("Adotar|Aplicar ao orçamento"))).to_have_count(0)
+                    capture_state("expanded")
+                    settled()
+                    result["status"] = "passed"
+                except Exception as exc:
+                    result["error"] = str(exc)
+                    page.screenshot(path=out/f"fin16-failure-{width}.png", timeout=5000)
+                    raise
+                finally:
+                    (out/"report.json").write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+                    page.close()
+        finally:
+            browser.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True, type=Path)
@@ -232,3 +318,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     run(args.repo.resolve(), args.output.resolve())
     run_regional(args.repo.resolve(), args.output.resolve() / "regional")
+    run_fin16(args.repo.resolve(), args.output.resolve() / "fin16")

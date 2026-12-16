@@ -1,0 +1,475 @@
+{
+  "schema_version": 1,
+  "scope": "fin16_contextual_research_only",
+  "checked_at": "2026-12-16",
+  "target_window": {
+    "check_in": "2027-09-23",
+    "check_out": "2027-11-11",
+    "nights": 49,
+    "adults": 2
+  },
+  "records": [
+    {
+      "base_id": "brumath",
+      "record_id": "paruvendu-1294596763",
+      "name": "T2 meublé rue des Roses",
+      "source_url": "https://www.paruvendu.fr/immobilier/location/appartement/1294596763A1KILHAP000",
+      "source_locator": "L240–247",
+      "checked_at": "2026-12-16",
+      "status": "contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "unknown",
+      "workspace": "unknown",
+      "washing_machine": "unknown",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "month",
+        "rent": 750,
+        "charges": 80,
+        "advertised_total": 830,
+        "agency_fee": 475.53,
+        "optional_insurance_monthly": 21
+      },
+      "unit_type": "residential_furnished",
+      "area_m2": 43.23,
+      "bedrooms": 1,
+      "heating": "collective_gas_underfloor_advertised",
+      "notes": "Internet section describes municipal eligibility, not installed Wi-Fi. No worktable or washer explicitly demonstrated. Unknown short-stay contract; 49/30 proration plus fee would be EUR1831.20 before unknown charges, not quote.",
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null
+    },
+    {
+      "base_id": "barr",
+      "record_id": "tourism-213009451",
+      "name": "Chez Christian & Michèle — CHARGE",
+      "source_url": "https://www.routedesvins.alsace/sit/213009451-meuble-chez-christian-michele-charge/",
+      "source_locator": "L93–123",
+      "checked_at": "2026-12-16",
+      "status": "contextual_not_qualified",
+      "physical_identity_status": "historical_FIN14_previously_inaccessible_now_opened",
+      "wifi": "free_advertised",
+      "workspace": "round_table_130cm_advertised_adequacy_unknown",
+      "washing_machine": "conflicting_shared_and_private_advertised",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "week",
+        "low_min": 750,
+        "low_max": 900,
+        "high_min": 1230,
+        "high_max": 1800
+      },
+      "unit_type": "duplex_advertised",
+      "area_m2": 110,
+      "bedrooms": 3,
+      "station_distance_km": 0.6,
+      "additional_sources": [
+        {
+          "url": "https://www.massif-des-vosges.fr/sit/213009451-meuble-chez-christian-michele-charge/",
+          "locator": "L79–105"
+        }
+      ],
+      "notes": "Do not count duplicate tourism ID; high tariff; washer fields ambiguous.",
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null
+    },
+    {
+      "base_id": "rouffach",
+      "record_id": "tourism-253001915",
+      "name": "Gîte des Grands Crus Riesling",
+      "source_url": "https://www.massif-des-vosges.fr/sit/253001915-gite-des-grands-crus-riesling-zink-sabine/",
+      "source_locator": "L79–99",
+      "checked_at": "2026-12-16",
+      "status": "contextual_not_qualified",
+      "physical_identity_status": "historical_FIN14_previously_inaccessible_now_opened",
+      "wifi": "unknown",
+      "workspace": "dining_area_adequacy_unknown",
+      "washing_machine": "private_advertised",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "week",
+        "low_min": 850,
+        "high_max": 1100,
+        "cleaning": "included",
+        "linen": "included"
+      },
+      "unit_type": "entire_house_advertised",
+      "bedrooms": 3,
+      "station_distance_km": 2,
+      "notes": "No Wi-Fi explicitly shown. High tariff; no long stay confirmation.",
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null
+    },
+    {
+      "base_id": "rouffach",
+      "record_id": "tourism-253003872",
+      "name": "Le p'tit nid d'Alycia",
+      "source_url": "https://www.ot-rouffach.com/Fr/Loger/Gites-Meubles/Meuble-p-tit-nid-Alycia-M-Nicolas-Klur-f253003872.html",
+      "source_locator": "L171–213",
+      "checked_at": "2026-12-16",
+      "status": "contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "unknown",
+      "workspace": "unknown",
+      "washing_machine": "unknown",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "week",
+        "low_min": 560,
+        "low_max": 700,
+        "high_min": 840,
+        "high_max": 1050
+      },
+      "heating": "electric_advertised",
+      "notes": "No washer, Wi-Fi or suitable table demonstrated in cited excerpt; no material price advantage.",
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null
+    },
+    {
+      "base_id": "rouffach",
+      "record_id": "tourism-253000744",
+      "name": "Côté Terroir",
+      "source_url": "https://www.ot-rouffach.com/Fr/Loger/Gites-Meubles/Meuble-Cote-Terroir-Suzanne-BUTTERLIN-f253000744.html",
+      "source_locator": "L202–243",
+      "checked_at": "2026-12-16",
+      "status": "contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "unknown",
+      "workspace": "unknown",
+      "washing_machine": "private_advertised",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "week",
+        "low_min": 475,
+        "high_max": 585
+      },
+      "heating": "heat_pump_advertised",
+      "notes": "Wi-Fi and workspace not demonstrated in cited excerpt; high contextual tariff.",
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null
+    },
+    {
+      "base_id": "brumath",
+      "record_id": "alsacevacances-stoskopf",
+      "name": "Maison alsacienne avec jardin",
+      "source_url": "https://alsacevacances.fr/informations-pratiques/",
+      "source_locator": "L9–16",
+      "checked_at": "2026-12-16",
+      "status": "contextual_not_qualified",
+      "physical_identity_status": "historical_FIN14_operator_reopened",
+      "wifi": "advertised",
+      "workspace": "unknown",
+      "washing_machine": "in_unit_advertised",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "week",
+        "amount": 770,
+        "tourist_tax_per_adult_night": 1.1,
+        "refundable_deposit": 700,
+        "advance_payment": 250,
+        "arrival_rule": "Saturday 16:00",
+        "departure_rule": "Saturday 11:00"
+      },
+      "unit_type": "entire_house_advertised",
+      "bedrooms": 4,
+      "station_walk_minutes_advertised": 10,
+      "additional_sources": [
+        {
+          "url": "https://alsacevacances.fr/description/",
+          "locator": "L16–49"
+        }
+      ],
+      "notes": "Published Saturday-to-Saturday conditions conflict with both Thursday 23 Sep entry and Thursday 11 Nov exit; exception not established. Not target quote.",
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null
+    },
+    {
+      "base_id": "chatenois",
+      "record_id": "idavia-charme",
+      "name": "La Chataigneraie — Charme",
+      "source_url": "https://lachataigneraie.idavia.com/default.asp?lg=&page=32132",
+      "source_locator": "L43–87",
+      "checked_at": "2026-12-16",
+      "status": "contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "unknown",
+      "workspace": "dining_table_6_to_10_advertised_adequacy_unknown",
+      "washing_machine": "private_washer_and_dryer_advertised",
+      "kitchen": "equipped_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "rent": null,
+        "water": "included",
+        "electricity": "included",
+        "heating": "included",
+        "linen": "included"
+      },
+      "unit_type": "apartment_advertised",
+      "area_m2": 90,
+      "bedrooms": 2,
+      "heating": "underfloor_advertised",
+      "notes": "Named unit distinct from Noyer on operator site; cross-channel identity unresolved. Wi-Fi not established from cited page. Direct quote by inquiry only.",
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null
+    },
+    {
+      "base_id": "rouffach",
+      "record_id": "kaatz-gite-1",
+      "name": "Gîte Alsace n°1",
+      "source_url": "https://otrouffach.jimdofree.com/gite-n-1/",
+      "source_locator": "L19–27,36",
+      "checked_at": "2026-12-16",
+      "status": "contextual_not_qualified",
+      "physical_identity_status": "historical_operator_kaatz_possible_alias_unresolved",
+      "wifi": "unknown",
+      "workspace": "unknown",
+      "washing_machine": "unknown",
+      "kitchen": "unknown",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "week",
+        "low": 250,
+        "high": 300,
+        "low_months": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          9,
+          10,
+          11
+        ],
+        "tax_inclusion": "all_taxes_advertised",
+        "year": null,
+        "arrival_rule": "Saturday 10:00",
+        "departure_rule": "Saturday 14:00"
+      },
+      "unit_type": "studio_advertised",
+      "additional_sources": [
+        {
+          "url": "https://otrouffach.jimdofree.com/tarifs/",
+          "locator": "L19–49"
+        },
+        {
+          "url": "https://mobile.chezvotrehote.fr/mobile/region/fiche/annonce-location-gite-haut-rhin-rouffach,3817.html",
+          "locator": "L25–58,142–149"
+        }
+      ],
+      "notes": "Same operator as gîte n°2 and Notre-Dame; old undated tariff, ambiguous unit layout between sources, no confirmed Wi-Fi/workplace/washer. Cannot assume exact physical independence from existing records; do not admit EUR250 as current 2027 quote.",
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null
+    }
+  ],
+  "rechecks": [
+    {
+      "id": "la-vignette-operator",
+      "base_id": "benfeld",
+      "source_url": "https://www.france-voyage.com/locations-vacances/location-benfeld-130682.htm",
+      "source_locator": "L104–159,161–212,226–239",
+      "status": "FIN14_L730_L1148_historical_recheck_group_not_unit",
+      "tariff": {
+        "currency": "EUR",
+        "weekly_long_low": 385,
+        "weekly_long_high": 441,
+        "minimum_nights_long": 10,
+        "additional_discount_advertised_low_pct": 18,
+        "additional_discount_advertised_high_pct": 10,
+        "discount_threshold_nights": 15,
+        "tourist_tax_adult_night": 0.8
+      },
+      "additional_sources": [
+        {
+          "url": "https://www.lavignette.net/-propos3",
+          "locator": "L43–64",
+          "notes": "five apartments, fibre and dining area; fitted kitchen optional"
+        }
+      ],
+      "notes": "Historical tariff snapshot over two years old. No cumulation of discounts assumed, no per-unit price or all-in total. Direct booking engine link inaccessible."
+    },
+    {
+      "id": "leboncoin-3307557226",
+      "base_id": "brumath",
+      "source_url": "https://www.leboncoin.fr/ad/locations/3307557226",
+      "source_locator": "L35–53,59–95,124–130,167–191",
+      "status": "FIN14_L816_historical_recheck",
+      "tariff": {
+        "currency": "EUR",
+        "rent_monthly": 650,
+        "provisional_charges_monthly": 90,
+        "advertised_monthly": 740,
+        "refundable_deposit": 1000
+      },
+      "notes": "55.5 m², dining space for six, kitchen, individual electric heat/hot water. Sofa advertised separately. Internet installed and washing machine unknown; short stay not demonstrated. Do not count as new unit."
+    },
+    {
+      "id": "gite-du-rempart",
+      "base_id": "rouffach",
+      "source_url": "https://legitedurempart.fr/",
+      "source_locator": "L14–18",
+      "status": "FIN14_L950_historical_recheck",
+      "tariff": {
+        "currency": "EUR",
+        "weekly_low": 750,
+        "weekly_high": 850,
+        "cleaning": 80
+      },
+      "additional_sources": [
+        {
+          "url": "https://www.chambresdirect.fr/hebergements/view/gite-du-rempart",
+          "locator": "L99–136,175–201,225–227",
+          "notes": "unclaimed migrated listing, EUR500–750/week; conflicts with operator and labels min stay 1 vs 3 nights"
+        }
+      ],
+      "notes": "Prefer direct operator tariff as contextual, no current stay quote."
+    },
+    {
+      "id": "gites-h8582987",
+      "base_id": "chatenois",
+      "source_url": "https://www.gites.fr/gites_villa-parking--terrasse-pres-colmar-riquewihr-et-obernai_chatenois_h8582987.htm",
+      "source_locator": "L57–83,138–164,235–260",
+      "status": "FIN14_L963_historical_alias_group",
+      "notes": "All title variants Le Marronnier/Féerie de Noël etc same stable ID; 45m², 3 rooms, Wi-Fi, equipped kitchen and dining area, linen fee possible. No price."
+    },
+    {
+      "id": "airbnb-8792610",
+      "base_id": "chatenois",
+      "source_url": "https://www.abritel.fr/location-vacances/p1394606",
+      "source_locator": "L200–215",
+      "status": "probable_alias_Noyer_same_90m2_3_bedroom_wallbox_and_equipment",
+      "additional_sources": [
+        {
+          "url": "https://lachataigneraie.idavia.com/default.asp?lg=&page=32133",
+          "locator": "L47–91",
+          "notes": "Noyer: unlimited internet, desk in third bedroom, oak dining table, private laundry; water/electricity/heating included, direct quote offered"
+        }
+      ],
+      "notes": "Cross-channel likely same existing Airbnb round02 unit; no extra count. Abritel states cleaning included and EUR0.40 tourist tax per adult/night, applicability 2027 unknown. Direct operator no fixed tariff; Le 21 is Mittelwihr not Châtenois."
+    },
+    {
+      "id": "chez-sylvie-josephine",
+      "base_id": "chatenois",
+      "source_url": "https://www.gites.fr/gites_chez-sylvie-et-josephine_chatenois_h4966435.htm",
+      "source_locator": "L65–89,137–161,189–251,286–304",
+      "status": "FIN14_L962_group_of_existing_probable_airbnb_aliases",
+      "notes": "Two independent 36/38m² units both list desk, Wi-Fi, dining area, kitchen. Cannot map Standard/Deluxe to named Airbnb IDs with confidence. No total or washer confirmation; do not count again."
+    },
+    {
+      "id": "gite-alsace-2",
+      "base_id": "rouffach",
+      "source_url": "https://otrouffach.jimdofree.com/tarifs/",
+      "source_locator": "L37–49",
+      "status": "BASE04C_historical_recheck",
+      "additional_sources": [
+        {
+          "url": "https://otrouffach.jimdofree.com/gite-n-2/",
+          "locator": "L18–30"
+        },
+        {
+          "url": "https://www.massif-des-vosges.fr/sit/253001935-gite-notre-dame-regine-et-alfred-kaatz/",
+          "locator": "L73–104"
+        }
+      ],
+      "notes": "EUR380 low/420 high plus EUR20 cleaning, no year; Notre-Dame same operator EUR400–500/week and cleaning included, physical binding unresolved; no price promotion."
+    },
+    {
+      "id": "gites-pro-liberte",
+      "base_id": "rouffach",
+      "source_url": "https://www.gitesdefrancealsace.net/fr/location/location-gite-rouffach-gite-de-la-liberte-h68g022285",
+      "source_locator": "L37–50,76–98",
+      "status": "round04_same_named_unit_recheck",
+      "notes": "Heating, electricity, cleaning, linen and charges included per older Gîtes de France listing; do not combine with another channel rate without verifying compatibility."
+    }
+  ],
+  "access_attempts": [
+    {
+      "channel": "airbnb",
+      "url": "https://www.airbnb.fr/rooms/1168756831103256778?check_in=2027-09-23&check_out=2027-11-11&adults=2&currency=EUR",
+      "status": "inaccessible"
+    },
+    {
+      "channel": "airbnb",
+      "url": "https://www.airbnb.fr/rooms/50663897?check_in=2027-09-23&check_out=2027-11-11&adults=2&currency=EUR",
+      "status": "inaccessible"
+    },
+    {
+      "channel": "abritel",
+      "url": "https://www.abritel.fr/location-vacances/p1394606?arrival=2027-09-23&departure=2027-11-11&adults=2",
+      "status": "inaccessible"
+    },
+    {
+      "channel": "booking",
+      "url": "https://www.booking.com/hotel/fr/la-vignette-benfeld.fr.html?checkin=2027-09-23&checkout=2027-11-11&group_adults=2&no_rooms=1&group_children=0",
+      "status": "JavaScript verification"
+    },
+    {
+      "channel": "gites.fr",
+      "url": "https://www.gites.fr/gites_chez-sylvie-et-josephine_chatenois_h4966435.htm?checkin=2027-09-23&checkout=2027-11-11&adults=2",
+      "status": "inaccessible"
+    },
+    {
+      "channel": "la-vignette",
+      "url": "https://www.lavignette.net/-propos3",
+      "status": "linked direct booking engine inaccessible"
+    },
+    {
+      "channel": "leboncoin",
+      "url": "https://www.leboncoin.fr/ad/locations/3329977662",
+      "status": "indexed only; individual open failed"
+    },
+    {
+      "channel": "leboncoin",
+      "url": "https://www.leboncoin.fr/ad/locations/3320391059",
+      "status": "indexed only; individual open failed"
+    },
+    {
+      "channel": "leboncoin",
+      "url": "https://www.leboncoin.fr/ad/locations/3292820364",
+      "status": "indexed only; individual open failed"
+    },
+    {
+      "channel": "leboncoin",
+      "url": "https://www.leboncoin.fr/ad/locations/3295418052",
+      "status": "indexed only; individual open failed"
+    }
+  ],
+  "excluded": [
+    {
+      "url": "https://lachataigneraie.idavia.com/default.asp?lg=&page=32134",
+      "reason": "Le 21 actual municipality Mittelwihr, not Châtenois (L30–31)."
+    },
+    {
+      "url": "https://mobile.chezvotrehote.fr/mobile/region/annonce-location-vacances-a-brumath_bas_rhin.html",
+      "reason": "Humulus/Bilwisheim and Olwisheim outside Brumath."
+    }
+  ],
+  "counts": {
+    "additional_record_ids": 8,
+    "previous_or_grouped_rechecks": 8,
+    "qualified_quotes": 0,
+    "new_dated_totals": 0
+  },
+  "note": "Sources opened in this round; four additional records explicitly historical or historical operator, others unresolved. New ID is not proof of new physical identity. No confirmed long-stay price or data eligible for financial producers."
+}

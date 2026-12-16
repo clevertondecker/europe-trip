@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "scope": "audit_only_not_financial_input",
+  "checked_at": "2026-12-16",
+  "source_blobs": [
+    {
+      "path": "docs/audits/fin16_round01_opened_housing_2026_12.json",
+      "sha": "cf783be50eca89e9d9f2fd93c854d1d2f4ecb308"
+    },
+    {
+      "path": "docs/audits/fin16_round02_workspace_housing_2026_12.json",
+      "sha": "ef2125cd6b79f39f7b71fc5541890917010f0e1b"
+    },
+    {
+      "path": "docs/audits/fin16_round03_large_batch_2026_12.json",
+      "sha": "5ccf333b4913a96b220af01c53689e272dbd0a1e"
+    },
+    {
+      "path": "docs/audits/fin16_round04_commercial_channels_2026_12.json",
+      "sha": "a9ce96c4b0776e75cf332e6e78fcbece3543ecb6"
+    },
+    {
+      "path": "docs/audits/fin16_round05_direct_operator_rechecks_2026_12.json",
+      "sha": "1c48fe7c49339be75e89a593da17334c3afb6dcd"
+    },
+    {
+      "path": "docs/audits/fin16_round06_contract_and_booking_engines_2026_12.json",
+      "sha": "c756a941e0fa2068afe4f9e677633ba002fc1605"
+    },
+    {
+      "path": "docs/audits/fin16_round07_abritel_window_reconciliation_2026_12.json",
+      "sha": "4e01383d0b864254293538eaed632f8bc9ac7701"
+    },
+    {
+      "path": "docs/audits/fin16_round08_direct_sources_saturation_2026_12.json",
+      "sha": "81043e04e28e323646924134bf4e1077be7ed79a"
+    }
+  ],
+  "historical_source": {
+    "path": "docs/audits/base04c_fin14_housing_triage_2026_12.json",
+    "sha": "b3c1c420fdbb3130ded82609f0ada7121e279e51"
+  },
+  "method": "One ID per versioned record; exact URL match with FIN14 triage; known aliases documented separately, physical identity certification not claimed. Advertised Wi-Fi/desk only; dining table adequacy pending. No price promotion.",
+  "bases": {
+    "benfeld": {
+      "documentary_ids": [
+        "tourism-261007261",
+        "airbnb-49867747",
+        "airbnb-1033134889700791797",
+        "tourism-261007333",
+        "airbnb-1236163065364897078",
+        "airbnb-1026562570571897128",
+        "airbnb-896015276947091188",
+        "airbnb-1121052492848803118",
+        "airbnb-50242531",
+        "dormira-67H1661",
+        "imkiz-xd01f809",
+        "laforet-52756580"
+      ],
+      "exact_fin14_matches": [
+        "airbnb-49867747",
+        "airbnb-1026562570571897128"
+      ],
+      "wifi_and_explicit_workspace": [
+        "airbnb-1236163065364897078",
+        "airbnb-896015276947091188",
+        "airbnb-1121052492848803118"
+      ],
+      "wifi_and_dining_table_needing_adequacy_confirmation": [
+        "airbnb-1026562570571897128"
+      ],
+      "excluded_or_grouped": [
+        "dormira-67H1661",
+        "imkiz-xd01f809"
+      ],
+      "qualified": 0
+    },
+    "brumath": {
+      "documentary_ids": [
+        "gdf-H67G013551",
+        "airbnb-45406558",
+        "airbnb-1041154687272081904",
+        "nexvisit-bulle",
+        "nexvisit-blue-wave",
+        "escalier-anis",
+        "escalier-capucine",
+        "idealista-954601",
+        "airbnb-1196968531588827870",
+        "seloger-262QZHAKCUPW",
+        "idealista-1156669",
+        "paruvendu-1294596763",
+        "alsacevacances-stoskopf",
+        "leboncoin-3325362142"
+      ],
+      "exact_fin14_matches": [
+        "airbnb-45406558",
+        "airbnb-1041154687272081904"
+      ],
+      "wifi_and_explicit_workspace": [
+        "airbnb-1041154687272081904",
+        "airbnb-1196968531588827870"
+      ],
+      "wifi_and_dining_table_needing_adequacy_confirmation": [
+        "escalier-anis",
+        "escalier-capucine"
+      ],
+      "excluded_or_grouped": [
+        "leboncoin-3325362142"
+      ],
+      "qualified": 0
+    },
+    "rouffach": {
+      "documentary_ids": [
+        "tourism-253001921",
+        "tourism-253004089",
+        "airbnb-1530956885512211058",
+        "stayflex-charmant-refuge",
+        "stayflex-authentique",
+        "stayflex-cocon",
+        "tourism-253004103",
+        "airbnb-35419238",
+        "locservice-167964",
+        "tourism-253001935",
+        "gites-pro-liberte",
+        "tourism-253003727",
+        "gites-pro-abricots",
+        "tourism-253001915",
+        "tourism-253003872",
+        "tourism-253000744",
+        "kaatz-gite-1",
+        "locservice-192632",
+        "gdf-H68G022200",
+        "vivaweek-221872",
+        "bannwarth-riesling",
+        "bannwarth-muscat"
+      ],
+      "exact_fin14_matches": [],
+      "wifi_and_explicit_workspace": [
+        "stayflex-charmant-refuge",
+        "stayflex-authentique",
+        "stayflex-cocon",
+        "gites-pro-liberte"
+      ],
+      "wifi_and_dining_table_needing_adequacy_confirmation": [
+        "tourism-253004103",
+        "bannwarth-riesling",
+        "bannwarth-muscat"
+      ],
+      "excluded_or_grouped": [
+        "airbnb-1530956885512211058"
+      ],
+      "qualified": 0
+    },
+    "barr": {
+      "documentary_ids": [
+        "airbnb-53629406",
+        "airbnb-53685378",
+        "airbnb-1737594",
+        "zimmerberg-loft",
+        "zimmerberg-terrasses",
+        "tourism-213012339",
+        "tourism-213012338",
+        "airbnb-1292624443539155145",
+        "airbnb-1021757682386270607",
+        "airbnb-1555865521129878104",
+        "airbnb-1146341278162410218",
+        "airbnb-918628942911932043",
+        "gite-vallee",
+        "hering-bacchus",
+        "tourism-213010909",
+        "tourism-213009451",
+        "domaine-vaulx-maison-alsacienne"
+      ],
+      "exact_fin14_matches": [
+        "airbnb-1555865521129878104"
+      ],
+      "wifi_and_explicit_workspace": [
+        "airbnb-53629406",
+        "airbnb-53685378",
+        "airbnb-1737594",
+        "airbnb-1021757682386270607",
+        "airbnb-1555865521129878104",
+        "airbnb-1146341278162410218"
+      ],
+      "wifi_and_dining_table_needing_adequacy_confirmation": [
+        "airbnb-1292624443539155145",
+        "gite-vallee",
+        "tourism-213009451",
+        "domaine-vaulx-maison-alsacienne"
+      ],
+      "excluded_or_grouped": [],
+      "qualified": 0
+    },
+    "chatenois": {
+      "documentary_ids": [
+        "tourism-222006271",
+        "airbnb-21381347",
+        "airbnb-20463412",
+        "airbnb-8792610",
+        "airbnb-19673414",
+        "airbnb-50968714",
+        "airbnb-50654044",
+        "airbnb-1777520109489977605",
+        "airbnb-45479251",
+        "airbnb-50663897",
+        "airbnb-918034480153905464",
+        "airbnb-760153302785049994",
+        "airbnb-1412022054497301123",
+        "shared-house-62615",
+        "justacote-2489712",
+        "idavia-charme"
+      ],
+      "exact_fin14_matches": [
+        "airbnb-50968714",
+        "airbnb-50663897",
+        "airbnb-1412022054497301123"
+      ],
+      "wifi_and_explicit_workspace": [
+        "airbnb-8792610",
+        "airbnb-19673414",
+        "airbnb-50968714",
+        "airbnb-50654044",
+        "airbnb-1777520109489977605",
+        "airbnb-50663897",
+        "airbnb-918034480153905464",
+        "airbnb-760153302785049994",
+        "airbnb-1412022054497301123"
+      ],
+      "wifi_and_dining_table_needing_adequacy_confirmation": [],
+      "excluded_or_grouped": [],
+      "qualified": 0
+    }
+  },
+  "alias_relationships": [
+    [
+      "tourism-261007261",
+      "airbnb-649721428950564223",
+      "confirmed tourism direct cross-link"
+    ],
+    [
+      "nexvisit-blue-wave",
+      "airbnb-1380347163748611240",
+      "probable same named unit"
+    ],
+    [
+      "stayflex-charmant-refuge",
+      "airbnb-1569072364989942532",
+      "probable same named unit"
+    ],
+    [
+      "seloger-262QZHAKCUPW",
+      "leboncoin-3320391059",
+      "strong probable same layout/equipment/price"
+    ],
+    [
+      "airbnb-8792610",
+      "abritel-p1394606 / idavia Noyer",
+      "probable same layout and equipment"
+    ],
+    [
+      "airbnb-50654044 / airbnb-50663897",
+      "gites-h4966435",
+      "group of two, exact unit mapping unresolved"
+    ],
+    [
+      "vivaweek-221872",
+      "tourism-253001960",
+      "probable same operator and layout, area conflict"
+    ],
+    [
+      "bannwarth-riesling / bannwarth-muscat",
+      "gite-10-personnes",
+      "combined product, not a third unit"
+    ],
+    [
+      "innoveo-00080",
+      "leboncoin-3321199413 / Bienici 418",
+      "strong probable same reference"
+    ],
+    [
+      "leboncoin-3321857757",
+      "leboncoin-3329977662",
+      "probable alias, open failed"
+    ],
+    [
+      "kaatz-gite-1 / tourism-253001935",
+      "gite-alsace-2",
+      "same operator, physical mapping unresolved"
+    ],
+    [
+      "tourism-253004089",
+      "gites-professionnels le-nid-2 / airbnb-949944251748374408",
+      "probable or unresolved"
+    ]
+  ],
+  "checks": {
+    "unique_ids": 81,
+    "qualified_count": 0,
+    "target_total_count": 0,
+    "physical_identity_count_certified": false
+  }
+}

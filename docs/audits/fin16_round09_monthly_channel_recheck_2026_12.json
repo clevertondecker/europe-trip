@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "scope": "fin16_contextual_research_only",
+  "checked_at": "2026-12-16",
+  "target_window": {
+    "check_in": "2027-09-23",
+    "check_out": "2027-11-11",
+    "nights": 49,
+    "adults": 2
+  },
+  "records": [],
+  "rechecks": [
+    {
+      "base_id": "barr",
+      "id": "pap-810268587",
+      "url": "https://www.papvacances.fr/annonce/location-appartement-studio-cosy-avec-jardin-prive-a-500m-du-centre-r810268587",
+      "source_locator": "L9–44,48–80,103–106",
+      "status": "probable_existing_airbnb_1021757682386270607_alias_not_counted",
+      "price": {
+        "currency": "EUR",
+        "week_from": 314,
+        "earlier_snapshot_week_from": 316,
+        "cleaning": 26
+      },
+      "notes": "MaisonChinama, private studio 500m from station, Wi-Fi and washer advertised, bed not in separate room per review. Cross-channel title and location match existing FIN16 round03. No 2027 dates, workspace or total confirmed."
+    }
+  ],
+  "additional_context": [
+    {
+      "base_id": "barr",
+      "id": "pap-810268586",
+      "url": "https://www.papvacances.fr/annonce/location-appartement-magnifique-t2-avec-jardin-privee-a-500m-de-barr-r810268586",
+      "source_locator": "L9,45–78",
+      "status": "opened_contextual_identity_unresolved_not_counted",
+      "price": {
+        "currency": "EUR",
+        "week_from": 357,
+        "cleaning": 45
+      },
+      "notes": "MaisonChinama, named T2, Wi-Fi, washer, kitchen, double bed. Exact unit identity and workspace unconfirmed. Different PAP ID, not necessarily distinct from prior Airbnb records; retain as lead, not qualify."
+    },
+    {
+      "base_id": "rouffach",
+      "id": "locservice-376643",
+      "url": "https://www.locservice.fr/haut-rhin-68/location-appartement-rouffach/376643",
+      "source_locator": "L9–52,156–194",
+      "status": "opened_residential_not_qualified",
+      "price": {
+        "currency": "EUR",
+        "monthly_including_charges": 525,
+        "charges": 25,
+        "deposit": 500,
+        "agency_fee_advertised": 0
+      },
+      "notes": "52m² T2, kitchen, washer connection only, station 15 min; furnishings, installed Wi-Fi, worktable and temporary contract unconfirmed. Listing snapshot 4 months old, reverse matching platform. No application."
+    }
+  ],
+  "external_context": [
+    {
+      "base_id": "mundolsheim",
+      "id": "pap-206600145",
+      "url": "https://www.papvacances.fr/annonce/location-appartement-mundolsheim-r206600145",
+      "source_locator": "L17–40,47–69,128–144",
+      "status": "outside_fin16_scope_do_not_promote",
+      "price": {
+        "currency": "EUR",
+        "monthly_advertised": 800,
+        "weekly_description": 350,
+        "weekly_calendar": 400,
+        "cleaning_description": 45,
+        "cleaning_structured": 40,
+        "tourist_tax": "extra",
+        "deposit": 250
+      },
+      "notes": "35m² private apartment, bedroom, kitchen, Wi-Fi and washer, two people. Calendar rate 27 Oct 2026 to 1 Dec 2027 not proof monthly tariff or availability; conflicts in rates and cleaning. Workspace unknown. No new base."
+    }
+  ],
+  "access_attempts": [
+    {
+      "url": "https://www.leboncoin.fr/ad/locations/3329433021",
+      "status": "index_only_direct_open_failed"
+    },
+    {
+      "url": "https://www.leboncoin.fr/ad/locations/3292820364",
+      "status": "index_only_direct_open_failed_historical"
+    },
+    {
+      "url": "https://www.seloger.com/annonce/location/grand-est/haut-rhin-68/rouffach-68250/26I9CVJI21JE",
+      "status": "index_only_direct_open_failed"
+    },
+    {
+      "url": "https://www.papvacances.fr/annonces/location-vacances-benfeld-67230-g34578",
+      "status": "aggregate_mixes_municipalities"
+    },
+    {
+      "url": "https://www.seloger.com/recherche/location/appartement/grand-est/benfeld-67230/ad08fr27796",
+      "status": "aggregate_mixes_municipalities",
+      "notes": "Annual lease in Gerstheim, not Benfeld."
+    }
+  ],
+  "decision": "No new record admitted: 81 indexed documentary IDs unchanged. Two additional contextual leads, one probable alias recheck and one external reference, no target-window totals. End generic collection; no contact, reservation, paid API or login."
+}

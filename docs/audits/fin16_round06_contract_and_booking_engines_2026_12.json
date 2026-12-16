@@ -1,0 +1,321 @@
+{
+  "schema_version": 1,
+  "scope": "fin16_contextual_research_only",
+  "checked_at": "2026-12-16",
+  "target_window": {
+    "check_in": "2027-09-23",
+    "check_out": "2027-11-11",
+    "nights": 49,
+    "adults": 2
+  },
+  "records": [
+    {
+      "base_id": "rouffach",
+      "record_id": "locservice-192632",
+      "name": "Studio meublé entrée indépendante",
+      "source_url": "https://www.locservice.fr/haut-rhin-68/location-studio-rouffach/192632",
+      "source_locator": "L10–49,57–59",
+      "checked_at": "2026-12-16",
+      "status": "contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "included_advertised",
+      "workspace": "unknown",
+      "washing_machine": "advertised_location_unknown",
+      "kitchen": "unknown",
+      "unit_type": "residential_furnished_studio",
+      "area_m2_description": 30,
+      "area_m2_index": 25,
+      "heating": "gas_included_advertised",
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "month",
+        "advertised_total": 425,
+        "charges_included": 95,
+        "refundable_deposit": 660,
+        "agency_fee": 0,
+        "water": "included_advertised",
+        "electricity": "included_advertised",
+        "taxes": "included_advertised"
+      },
+      "notes": "Separate listing ID from 167964, physical identity unresolved. Current stock not demonstrated; LocService is a reverse-matching platform for annual rentals, not direct tourist booking. No short-duration contract, couple occupancy, private kitchen, desk or actual availability confirmed. Area differs from search heading. No sign-up or payment.",
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null
+    },
+    {
+      "base_id": "rouffach",
+      "record_id": "gdf-H68G022200",
+      "name": "O2 Gîte",
+      "source_url": "https://www.gites-de-france.com/fr/grand-est/haut-rhin/o2-gite-h68g022200",
+      "source_locator": "L106–139,148–183,202–204,334–361",
+      "checked_at": "2026-12-16",
+      "status": "contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "included_advertised",
+      "workspace": "outdoor_table_advertised_indoor_adequacy_unknown",
+      "washing_machine": "explicitly_absent",
+      "kitchen": "equipped_advertised",
+      "unit_type": "entire_advertised",
+      "area_m2": 90,
+      "bedrooms": 2,
+      "heating": "included_advertised",
+      "station_walk_minutes_advertised": 15,
+      "tariff_context": {
+        "currency": "EUR",
+        "rent": null,
+        "refundable_deposit": 400,
+        "cleaning_option": 80,
+        "utilities": "included_advertised"
+      },
+      "notes": "Service of availability temporarily unavailable in opened page. Source explicitly says no washer, nearby laundromat 3 minutes by car. No target quote.",
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null
+    },
+    {
+      "base_id": "barr",
+      "record_id": "domaine-vaulx-maison-alsacienne",
+      "name": "La Maison Alsacienne",
+      "source_url": "https://www.domainedesvaulx.fr/la-maison-alsacienne-evasion-authentique-barr.php",
+      "source_locator": "L53–111,121–159",
+      "checked_at": "2026-12-16",
+      "status": "contextual_not_qualified",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "advertised",
+      "workspace": "dining_room_advertised_adequacy_unknown",
+      "washing_machine": "advertised_in_booking_engine",
+      "kitchen": "equipped_advertised",
+      "unit_type": "house_advertised",
+      "area_m2": 95,
+      "bedrooms": 3,
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "week_from",
+        "amount": 750,
+        "monthly": "inquiry_only",
+        "water": "metered",
+        "electricity": "extra_above_10kWh_day",
+        "heating": "winter_extra",
+        "cleaning_option": 150,
+        "linen_option_per_person": 14,
+        "advance_payment_pct": 50,
+        "refundable_deposit_pct_source_page": 100,
+        "refundable_deposit_pct_generic_terms": 50
+      },
+      "additional_sources": [
+        {
+          "url": "https://reservation.v2.ke-booking.com/acc/unit/show?krc=98defd6ee70dfb1dea416cecdf391f58&lang=fr&uid=U423022416",
+          "locator": "L12–55,80–112,145–204",
+          "notes": "Actual linked booking engine opened (session token omitted from stored URL); no dates selected, empty cart zero is NOT price; page has two bedrooms/100m²/5 capacity vs operator 3/95/7. Washer and dryer listed; unit/configuration and deposit conflict require confirmation."
+        }
+      ],
+      "notes": "Monthly rental explicitly requires inquiry. No exact quote; low relevance unless substantial discount.",
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null
+    },
+    {
+      "base_id": "brumath",
+      "record_id": "leboncoin-3325362142",
+      "name": "Appartement 100 m² — bail mobilité",
+      "source_url": "https://www.leboncoin.fr/ad/locations/3325362142",
+      "source_locator": "L31–49,55–115,151–173",
+      "checked_at": "2026-12-16",
+      "status": "excluded_target_window",
+      "physical_identity_status": "unresolved_against_previous_catalog",
+      "wifi": "unknown",
+      "workspace": "unknown",
+      "washing_machine": "unknown",
+      "kitchen": "equipped_advertised",
+      "unit_type": "residential_furnished",
+      "area_m2": 100,
+      "bedrooms": 2,
+      "tariff_context": {
+        "currency": "EUR",
+        "unit": "month",
+        "rent": 950,
+        "provisional_charges": 100,
+        "advertised_total": 1050,
+        "refundable_deposit": 2100
+      },
+      "published_contract_window": {
+        "start": "2027-01-02",
+        "end": "2027-06-30"
+      },
+      "notes": "Explicitly incompatible with September–November. Bail mobilité eligibility not demonstrated, deposit listing raises separate verification issue. No Wi-Fi, workspace or washer confirmed. Do not interpret as autumn availability.",
+      "qualified": false,
+      "target_total_eur": null,
+      "monthly_effective_eur": null,
+      "available_for_target_dates": null
+    }
+  ],
+  "rechecks": [
+    {
+      "id": "innoveo-00080",
+      "base_id": "benfeld",
+      "url": "https://www.bienici.com/annonce/location/benfeld/appartement/2pieces/hektor-innoveo67-418",
+      "locator": "L48–90,151–161",
+      "status": "historical_identity_enriched",
+      "price": {
+        "rent": 640,
+        "provisional_charges": 60,
+        "monthly": 700,
+        "agency_fee": 439.35,
+        "refundable_deposit": 1280
+      },
+      "amenities": {
+        "washer": "in_unit_advertised",
+        "wifi": "fiber_address_only",
+        "workspace": "unknown"
+      },
+      "notes": "Individual cold/hot water and electricity not proven included. Same listing reference 00080 and rue Pont Neuf as Leboncoin 3321199413 (index/full search result); count once. 49/30 hypothetical rent plus agency fee EUR1582.68, equivalent EUR968.99 per 30 nights, only EUR50.65 room to target before unknown costs. Not actual billing or quote."
+    },
+    {
+      "id": "leboncoin-3306342458",
+      "base_id": "benfeld",
+      "url": "https://www.leboncoin.fr/ad/locations/3306342458",
+      "locator": "search result full extract, FIN14 L716",
+      "status": "historical_identity_recheck",
+      "price": {
+        "rent": 680,
+        "provisional_charges": 40,
+        "monthly": 720,
+        "refundable_deposit": 680
+      },
+      "notes": "54m² furnished duplex, upper-level space could fit desk; actual furniture, Wi-Fi, washer, contract period and full charges unknown. Recheck index not new quote."
+    },
+    {
+      "id": "seloger-262QZHAKCUPW",
+      "base_id": "brumath",
+      "url": "https://www.leboncoin.fr/ad/locations/3320391059",
+      "locator": "search result full extract; same 46m², floor, terraces, washer, 720+50 and deposit720",
+      "status": "strong_probable_cross_channel_alias_not_new_unit",
+      "notes": "Reconciles with FIN16 round03/04 SeLoger. Wi-Fi and suitable worktable unconfirmed. No short contract."
+    },
+    {
+      "id": "tourism-253001921",
+      "base_id": "rouffach",
+      "url": "https://www.massif-des-vosges.fr/sit/253001921-meuble-au-pied-des-cigognes-nathalie-caffier/",
+      "locator": "L79–112",
+      "status": "historical_tariff_rechecked",
+      "price": {
+        "low_week_min": 250,
+        "low_week_max": 340,
+        "high_week_min": 290,
+        "high_week_max": 380,
+        "cleaning": "extra",
+        "linen": "included_advertised"
+      },
+      "notes": "Primary tourism source confirms washer and kitchen, 1 km station. Wi-Fi not explicit in this extraction; prior alternate source remains contextual. gites.fr/44605 now redirects generic city list. No dates or quote."
+    },
+    {
+      "id": "logis-du-printemps-operator",
+      "base_id": "barr",
+      "url": "https://www.logisduprintemps.fr/en/homepage/",
+      "locator": "L52–167",
+      "status": "operator_recheck_two_named_units_possible_round03_round04_aliases",
+      "units": [
+        "Chez l'Alsacien",
+        "Au p'tit Bonheur de Laura"
+      ],
+      "terms": {
+        "discount_from_5_nights_pct": 10,
+        "discount_from_7_nights_pct": 15,
+        "early_booking_90_days_pct": 5,
+        "combination_advertised": true
+      },
+      "notes": "Explicit promotions, not applied automatically: exact stacking, base rate, duration limit, taxes, workplace and washer not confirmed. Direct eviivo engine linked, exact-window attempt inaccessible. No additional physical count."
+    },
+    {
+      "id": "tourism-261008508",
+      "base_id": "benfeld",
+      "url": "https://www.grandried.alsace/detail/86/1857/261008508/location-de-vacances-suite-/?-spa-1566-benfeld/=",
+      "locator": "L59–132",
+      "status": "FIN14_L732_historical_recheck",
+      "price": {
+        "night_min": 130,
+        "night_max": 250,
+        "cleaning": "included",
+        "tourist_tax": "included"
+      },
+      "notes": "Two-person apartment, Wi-Fi, kitchen. Published opening interval until 31/12/2027 not availability. High price; no long duration quote."
+    },
+    {
+      "id": "airbnb-1168756831103256778",
+      "base_id": "benfeld",
+      "url": "https://www.airbnb.fr/rooms/1168756831103256778",
+      "status": "FIN15B_historical_display_static_page_reopened",
+      "notes": "Le Rohan static individual page opened; exact-window parameterized page inaccessible; no new price or availability."
+    },
+    {
+      "id": "airbnb-50663897",
+      "base_id": "chatenois",
+      "url": "https://www.airbnb.fr/rooms/50663897",
+      "status": "FIN15B_historical_display_static_page_reopened",
+      "notes": "Chez Joséphine static individual page opened; exact-window parameterized page inaccessible; no new price or availability."
+    },
+    {
+      "id": "airbnb-31109467",
+      "base_id": "barr",
+      "url": "https://www.airbnb.fr/rooms/31109467",
+      "status": "FIN15B_historical_display_static_page_reopened",
+      "notes": "Vignes & Ville static individual page opened; exact-window parameterized page inaccessible; no new price or availability."
+    }
+  ],
+  "access_attempts": [
+    {
+      "url": "https://www.airbnb.fr/rooms/1168756831103256778?check_in=2027-09-23&check_out=2027-11-11&adults=2&currency=EUR",
+      "status": "inaccessible"
+    },
+    {
+      "url": "https://www.airbnb.fr/rooms/50663897?check_in=2027-09-23&check_out=2027-11-11&adults=2&currency=EUR",
+      "status": "inaccessible"
+    },
+    {
+      "url": "https://www.airbnb.fr/rooms/31109467?check_in=2027-09-23&check_out=2027-11-11&adults=2&currency=EUR",
+      "status": "inaccessible"
+    },
+    {
+      "url": "https://via.eviivo.com/LesLogisduPrintempsC67140?startdate=2027-09-23&enddate=2027-11-11&adults1=2",
+      "status": "date_parameterized_engine_inaccessible"
+    },
+    {
+      "url": "https://www.gites-de-france.com/fr/grand-est/haut-rhin/o2-gite-h68g022200?adults=2&arrival=2027-09-23&departure=2027-11-11",
+      "status": "inaccessible"
+    },
+    {
+      "url": "https://lachataigneraie.idavia.com/default.asp?lg=&page=32133",
+      "status": "inaccessible_this_round"
+    },
+    {
+      "url": "https://www.leboncoin.fr/ad/locations/3329977662",
+      "status": "index_only_direct_open_failed_probable_alias_3321857757"
+    },
+    {
+      "url": "https://www.leboncoin.fr/ad/locations/3282523464",
+      "status": "index_only_direct_open_failed"
+    },
+    {
+      "url": "https://www.locservice.fr/location-studio.html",
+      "status": "opened_search_result_reverse_matching",
+      "notes": "Annual rental platform; no actual application or paid request made."
+    },
+    {
+      "url": "https://www.gites.fr/44605",
+      "status": "redirect_generic_rouffach_list"
+    }
+  ],
+  "excluded_aggregate": {
+    "notes": "SeLoger regional result pages mix Sélestat and neighbouring towns with Châtenois, wrong municipalities (including Châtenois-les-Forges). Cozycozy aggregate daily/monthly statistics and Airbnb city monthly showcase are not unit-specific dated quotes."
+  },
+  "counts": {
+    "additional_record_ids": 4,
+    "previous_or_grouped_rechecks": 9,
+    "qualified_quotes": 0,
+    "new_dated_totals": 0
+  },
+  "decision": "Public search channels saturated; do not continue bulk enumeration merely to hit count. Material missing input is dated final price/contract and required amenities. No contact, payment, login or API paid."
+}
