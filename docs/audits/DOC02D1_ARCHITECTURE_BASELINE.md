@@ -306,3 +306,9 @@ Mesmo código e testes da PRE; por tarefa, AGENTS projetado com um único parág
 | Total | | 12338 | 87108 | 55520 |
 
 Redução documental projetada 36,26%; total controlado 255056 → 223468 bytes (12,38%), mantendo 114684 código + 53264 testes. Não medir transferência, tokens ou latência. O roteamento real precisa ser versionado e medido novamente; candidato ainda não aprovado.
+
+### POST com roteamento candidato versionado
+
+AGENTS blob `c2396221eafe6c43a5fb11f64882df35ce55a365`, 3776 bytes, confirma exatamente o tamanho projetado; contrato blob `6592f8a2fa2e97e2979172dfa4a95f0d79f24167`, 17451 bytes integrais; seções e fontes FIN/PLANNING inalteradas em relação à medição acima. Índice candidato blob `c91e9bfc43ca5d6214b799c8143a1e753ca91237`, aponta para o documento com estado em revisão; nenhum acesso adicional ao índice necessário neste replay dirigido. Total documental confirmado 55520 bytes, redução de 31588 (36,26%); total controlado 223468, redução de 31588 (12,38%). Todos os registros code/test congelados preservados byte a byte pela identidade dos blobs. Se a tarefa exigir contexto histórico, complementar explicitamente; não afirmar substituição integral de todos os documentos.
+
+Verificação de árvore no commit 011fcf02b7dd3fde2ce899857a332469adeacc9e: 1902 → 1905 blobs, nenhuma remoção, AGENTS/índice modificados, três adições Markdown (prompt, auditoria, contrato), zero mudança não Markdown; ambas árvores não truncadas. 54 links do contrato, 5 âncoras, zero ausências. Main alinhada (behind=0) na consulta. Nenhum teste executado localmente ou acesso a dados privados. Próximo gate: review formal por severidade, revisar nuances e concorrência, revalidar métrica/links/árvore após eventuais correções e CI do HEAD final. Não promover candidato nem mergear sem aceite.
