@@ -140,6 +140,36 @@ jobs:
               checkpoint(page,prefix+"-fully-expanded",details)
               summary.click()
               expect(details).not_to_have_attribute("open","")
+          def overview(browser):
+              # Verify both genuinely hidden and explicitly opened nested details.
+              if profile!="dark":
+                  return
+              with server(repo,out,theme,"filled") as url:
+                  ctx,page=start(browser,url)
+                  try:
+                      open_scenario(page,Scenario("overview","Planejar","Visão geral","Nossa viagem"))
+                      main=page.get_by_test_id("stMain")
+                      outer=disclosure(page,main,"Pendências e continuidade")
+                      expect(outer).to_have_count(1)
+                      expect(outer.locator("..")).not_to_have_attribute("open","")
+                      closed=evaluate_contrast(page,global_scope=True)
+                      assert not closed["issues"],closed
+                      details=open_disclosure(page,main,"Pendências e continuidade")
+                      cards=details.locator('[class*="st-key-ux155_next_action_"]')
+                      expect(cards).to_have_count(4)
+                      for index in range(cards.count()):
+                          card=cards.nth(index)
+                          inner=open_disclosure(page,card,"Por que isso importa?")
+                          expect(inner).to_have_attribute("open","")
+                      expect(cards.locator("details:not([open])")).to_have_count(0)
+                      page.evaluate("async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}")
+                      opened=evaluate_contrast(page,root_selector='[class*="st-key-ux155_next_action_"]')
+                      assert opened["measured"]>8,opened
+                      assert not opened["issues"],opened
+                      proof["overview_nested_disclosures"]={"closed":closed,"opened":opened,"count":cards.count()}
+                      checkpoint(page,"overview-next-actions-expanded",details)
+                  finally:
+                      ctx.close()
           def finance(browser):
               with server(repo,out,theme,"financial") as url:
                   ctx,page=start(browser,url)
@@ -208,7 +238,7 @@ jobs:
                       ctx.close()
           with sync_playwright() as pw:
               browser=pw.chromium.launch()
-              for name,case in (("promoted",finance),("simulations",simulations),("outings",outings)):
+              for name,case in (("promoted",finance),("simulations",simulations),("outings",outings),("overview",overview)):
                   try:
                       case(browser)
                   except Exception:
