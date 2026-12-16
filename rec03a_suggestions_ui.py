@@ -426,6 +426,9 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
             official_supported=base in BASES,
             compact=candidate.get("logistics") is not None,
         ),unsafe_allow_html=True)
+        candidate_only = meta.get("base04b_research_only", False)
+        if candidate_only:
+            st.caption("Candidata em pesquisa · avaliação logística, sem adoção no roteiro ou orçamento oficial.")
         if time_limit is not None:
             st.caption(_time_limit_label(time_limit))
         from ux98_base_insights_presentation import project_base_insights, logistics_card_facts
@@ -521,7 +524,7 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
                     if minimum is not None and minimum > 0:
                         st.caption(f"Para atingir REC10: pelo menos {minimum} lacuna(s) em cenário ideal; não é previsão.")
         from ux105_base_city_context import render_base_context_summary
-        if facts is None:
+        if facts is None and not candidate_only:
             render_base_context_summary(base)
         from rec06_base_research_model import complete_nonrail_reference
         missing=candidate["must_visit"]["missing"]
@@ -533,13 +536,19 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
             render_card_choice(base,options,show_selection_hint=False)
             # UX112: primary investigation handoffs must not be hidden behind research details.
             from rec03b_handoff_ui import render_card_actions
-            render_card_actions(base,"card",compact=True)
+            if not candidate_only:
+                render_card_actions(base,"card",compact=True)
         if st.checkbox("Detalhes da pesquisa e fontes",
                        key="rec03a_details_"+base):
             from ux105_base_city_context import render_base_context_details
-            render_base_context_details(base)
-            from ux105_base_city_context import render_rec06_living_details
-            render_rec06_living_details(base)
+            if candidate_only:
+                from base04b_research_comparison_ui import render_candidate_housing_references
+                from base04d_evaluation_model import evaluation_catalog
+                render_candidate_housing_references(evaluation_catalog(), [base], {base: meta["name"]})
+            else:
+                render_base_context_details(base)
+                from ux105_base_city_context import render_rec06_living_details
+                render_rec06_living_details(base)
             reasons=candidate["reasons"]
             q=candidate.get("qualification")
             if q:
@@ -929,9 +938,14 @@ def render_suggestions(*,plan,discovery=None,research=None):
             _invalidate_discovery_widgets()
             _render_scope(interests,discovery,active,names,checked)
             return
-        research=research if research is not None else load_research(include_candidates=True)
+        from base04d_evaluation_model import evaluation_catalog, evaluation_projection_options
         from rec06_base_research_model import current_projection_options
-        projection_options=current_projection_options()
+        # Explicit fixtures and historical views keep their injected universe.
+        unified_evaluation = research is None
+        base_research = load_research(include_candidates=True) if research is None else research
+        research = evaluation_catalog(base_research) if unified_evaluation else base_research
+        projection_options = (evaluation_projection_options(current_projection_options())
+                              if unified_evaluation else current_projection_options())
         result=recommend_bases(interests,checked["scope"],
                                discovery=discovery,research=research,
                                projection_options=projection_options)
@@ -997,8 +1011,9 @@ def render_suggestions(*,plan,discovery=None,research=None):
             variant="compact",
         ),unsafe_allow_html=True)
         render_selection_toolbar(options,cities,navigation="explore")
-        st.button("Comparar novas candidatas da Alsácia",key="base04b_open_research",
-                  on_click=_open_candidate_research,help="Consulta logística de pesquisa, sem seleção oficial ou custos.")
+        if not unified_evaluation:
+            st.button("Comparar novas candidatas da Alsácia",key="base04b_open_research",
+                      on_click=_open_candidate_research,help="Consulta logística de pesquisa, sem seleção oficial ou custos.")
         from rec12c_grouped_outings_ui import render_grouped_outing_preview
         render_grouped_outing_preview(result, names, selected)
         from rec13a_discovery_model import project_discovery, research_summary, GAP_LABELS, GROUPS, VISIBLE_GROUPS
@@ -1089,11 +1104,37 @@ def render_suggestions(*,plan,discovery=None,research=None):
                                     _card(by_id[base],result,names,cities,plan["base_city"],options,
                                           potential["by_base"][base],
                                           time_limit=(time_limits or {}).get(base))
+            # Preserve REC13A's usual group ordering and thresholds. The five
+            # newly evaluated profiles must also be visible when evidence is
+            # insufficient; never label them promising solely to show a card.
+            if unified_evaluation and group_filter == "all":
+                pending_candidates = [
+                    base for group in ("insufficient", "low") for base in sections[group]
+                    if cities[base].get("base04b_research_only")
+                    and (matching is None or base in matching)
+                    and (time_limits is None or time_limits[base]["status"] != "not_met")
+                ]
+                for group in ("insufficient", "low"):
+                    group_ids = [base for base in pending_candidates if base in sections[group]]
+                    if not group_ids:
+                        continue
+                    st.markdown("##### " + GROUPS[group] + " · novas candidatas")
+                    st.caption("Exibidas para investigação; a classificação do motor não foi alterada.")
+                    with st.container(key="base04d_pending_" + group):
+                        for offset in range(0, len(group_ids), 2):
+                            for column, base in zip(st.columns(2, gap="medium"), group_ids[offset:offset+2]):
+                                with column:
+                                    _card(by_id[base], result, names, cities, plan["base_city"], options,
+                                          potential["by_base"][base],
+                                          time_limit=(time_limits or {}).get(base))
             if remaining:
                 st.caption("Potencial indeterminado ou baixa compatibilidade observada: consulte Todas as cidades. A seleção manual permanece disponível.")
     else:
         _invalidate_discovery_widgets()
-        if st.session_state.get("base04b_research_requested") is True:
+        if unified_evaluation and st.session_state.get("base04b_research_requested") is True:
+            # A previous session's opt-in view must not hide the main comparison.
+            _close_candidate_research()
+        if not unified_evaluation and st.session_state.get("base04b_research_requested") is True:
             from base04b_research_comparison_ui import render_candidate_research
             selected=selected_card_bases(st.session_state,options)
             render_candidate_research(interests,checked["scope"],discovery=discovery,research=research,selected=selected)

@@ -254,6 +254,11 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
     try:
         from rec06_base_research_model import load_rec06
         rec06_overlay = load_rec06()
+        from base04b_research_comparison_model import CANDIDATES
+        candidate_selection = bool(set(selected) & set(CANDIDATES))
+        if candidate_selection:
+            from base04d_evaluation_model import evaluation_projection_options
+            rec06_overlay = evaluation_projection_options({"rec06_overlay": rec06_overlay})["rec06_overlay"]
         projection = project_inline_comparison(
             interests, scope, selected, discovery=discovery, research=research, rec06_overlay=rec06_overlay)
     except (ValueError, KeyError, TypeError, ImportError, OSError):
@@ -277,6 +282,31 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
         reconcile_scenario_context({"basket":basket,"base_ids":projection["base_ids"]},plan,st.session_state)
     except (KeyError,ValueError,TypeError,AttributeError,ImportError,OSError):
         _LOG.exception("UX135 scenario context unavailable")
+    if candidate_selection:
+        # The comparison itself is shared. Financial scenario producers are
+        # deliberately not called for a mixed research selection.
+        from base04b_research_comparison_ui import render_candidate_research, render_candidate_housing_references
+        from ux97_comparison_visual_ui import selected_matrix_html
+        st.caption("Seleção inclui candidatas em pesquisa; custos integrais, rotina e adoção não estão qualificados.")
+        if area == "Custos":
+            render_candidate_housing_references(research, selected, projection["names"])
+            st.info("Custo total comparável ainda não demonstrado para as candidatas. "
+                    "Nenhuma cotação ou cenário financeiro é gerado nesta seleção.")
+        elif area == "Rotina":
+            st.info("Acesso cotidiano, internet, condições de moradia e rotina de trabalho ainda precisam ser confirmados.")
+            render_candidate_housing_references(research, selected, projection["names"])
+        else:
+            _render_choice_context(projection)
+            st.markdown(selected_matrix_html(projection), unsafe_allow_html=True)
+            if area == "Logística":
+                baseline = {**research, "cities": [
+                    row for row in research["cities"] if row["id"] not in CANDIDATES]}
+                render_candidate_research(interests, scope, discovery=discovery,
+                                          research=baseline, selected=selected,
+                                          fixed_selection=True)
+            else:
+                render_candidate_housing_references(research, selected, projection["names"])
+        return st.container() if area == "Resumo" else st.expander("Revisar cidade-base no roteiro", expanded=False)
     # The owner of UX114 fills this outlet exactly once. In detail areas
     # it stays near navigation, not after a potentially long report.
     if area=="Resumo":

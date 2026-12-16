@@ -86,8 +86,10 @@ def render_candidate_housing_references(catalog, picked, names):
             st.caption(row["advertised_internet"])
 
 
-def render_candidate_research(interests,scope,*,discovery,research,selected=()):
-    with st.expander("Novas candidatas da Alsácia · pesquisa logística",expanded=True):
+def render_candidate_research(interests,scope,*,discovery,research,selected=(),fixed_selection=False):
+    title = ("Amostras e fontes das candidatas selecionadas" if fixed_selection
+             else "Novas candidatas da Alsácia · pesquisa logística")
+    with st.expander(title,expanded=not fixed_selection):
         st.caption("Compare as cinco candidatas com as cidades atuais usando os mesmos destinos. "
                    "Consulta de pesquisa: não altera a seleção do roteiro, os custos nem as sugestões automáticas.")
         try:
@@ -96,13 +98,18 @@ def render_candidate_research(interests,scope,*,discovery,research,selected=()):
             from rec04_candidate_capabilities import candidate_capabilities
             caps=candidate_capabilities(research=research,include_base04b_research=True)
             options=[b for b in names if caps.get(b,{}).get("comparable")]
-            picked=st.session_state.get("base04b_research_bases")
-            if picked is not None and (not isinstance(picked,list) or len(picked)>5 or any(not isinstance(x,str) or x not in options for x in picked) or len(set(picked))!=len(picked)):
-                st.session_state.pop("base04b_research_bases",None)
-            picked=st.multiselect("Cidades da consulta logística (2–5)",options,
-                default=[b for b in selected if b in options][:4],
-                format_func=lambda b:names[b]+(" · candidata" if b in CANDIDATES else ""),
-                max_selections=5,placeholder="Selecione as cidades",key="base04b_research_bases")
+            if fixed_selection:
+                picked = list(selected)
+                if any(base not in options for base in picked):
+                    raise ValueError("Seleção de pesquisa inválida")
+            else:
+                picked=st.session_state.get("base04b_research_bases")
+                if picked is not None and (not isinstance(picked,list) or len(picked)>5 or any(not isinstance(x,str) or x not in options for x in picked) or len(set(picked))!=len(picked)):
+                    st.session_state.pop("base04b_research_bases",None)
+                picked=st.multiselect("Cidades da consulta logística (2–5)",options,
+                    default=[b for b in selected if b in options][:4],
+                    format_func=lambda b:names[b]+(" · candidata" if b in CANDIDATES else ""),
+                    max_selections=5,placeholder="Selecione as cidades",key="base04b_research_bases")
             if len(picked)<2 or not set(picked)&set(CANDIDATES):
                 st.info("Selecione duas a cinco cidades, incluindo ao menos uma candidata.")
                 return
