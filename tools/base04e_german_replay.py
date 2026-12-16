@@ -107,12 +107,12 @@ def pair_record(a,z,limit):
     return {"stay_seconds":p[0],"outbound":p[1],"inbound":p[2]}
 
 
-def replay(french,long,regional):
+def replay(french,long,regional, *, dates=DATES):
     require(french["feed"] in ("sncf","fluo_integrated"))
     reports={r["feed"]:r for r in (french,long,regional)}
     require(set(reports)=={french["feed"],*PINS})
     result=[]
-    for day in DATES:
+    for day in dates:
         validity={f:covered(r,day) for f,r in reports.items()}
         all_covered=all(validity.values())
         pool=[]
@@ -159,7 +159,7 @@ def replay(french,long,regional):
                     "paired_180":paired(10800),"paired_240":paired(14400)})
         print("BASE04E_GERMAN_DAY",json.dumps({"french":french["feed"],"day":day,
             "calendar":validity,"candidates":len(pool),"paired_extrema":{str(k):len(v) for k,v in extrema.items()}}),flush=True)
-    require(len(result)==len(BASES)*len(GERMAN)*len(DAYS))
+    require(len(result)==len(BASES)*len(GERMAN)*len(dates))
     return {"french_feed":french["feed"],"rows":result,"admitted_count":0,
             "return_verified":False,"valid_for_2027":False,"independent_corroboration":False}
 
