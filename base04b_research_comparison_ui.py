@@ -68,7 +68,7 @@ def render_candidate_housing_references(catalog, picked, names):
     st.markdown("**Moradia nas candidatas · referências de pesquisa**")
     st.caption("Preços mensais anunciados ou tarifas documentais, não cotação integral. "
                "Sem adoção no orçamento, promoção de cidade ou garantia de disponibilidade.")
-    from fin16_housing_context_model import load_fin16_context
+    from fin16_housing_context_model import load_fin16_context, shortlisted_references
     try:
         context = load_fin16_context()
     except (OSError, ValueError, KeyError, TypeError):
@@ -80,6 +80,7 @@ def render_candidate_housing_references(catalog, picked, names):
                    "Meta: menos de €1.000 por 30 noites; teto de interesse €1.400. "
                    "Registros incluem aliases, exclusões e fontes históricas; não são imóveis distintos. "
                    "Nenhuma nova cotação integral qualificada; economia não comprovada.")
+    show_fin16 = bool(context) and st.checkbox("Ver imóveis e tarifas anunciadas (FIN16)", key="fin16_show_housing_leads")
     for base in picked:
         if base not in CANDIDATES:
             continue
@@ -94,6 +95,11 @@ def render_candidate_housing_references(catalog, picked, names):
             if summary["wifi_and_dining_table_needing_adequacy_confirmation"]:
                 st.caption(f'{summary["wifi_and_dining_table_needing_adequacy_confirmation"]} adicionais com Wi-Fi e mesa de refeições; adequação pendente.')
             st.caption("Lavadora, adequação para duas pessoas, disponibilidade e preço integral exigem confirmação por imóvel.")
+        if show_fin16 and base in context:
+            for _, name, url, _, description in shortlisted_references(base):
+                st.markdown(f"[{name}]({url})")
+                st.caption(description)
+            st.caption("Pistas selecionadas para investigação, não classificação de preço ou disponibilidade.")
         records = evidence.get(base, [])
         if not records:
             st.caption("Sem imóvel individual registrado neste recorte.")
