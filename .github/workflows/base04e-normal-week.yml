@@ -1,0 +1,33 @@
+name: BASE04E normal-week official timetable pilot
+on:
+  push:
+    branches: [base04e-targeted-candidate-evidence]
+    paths:
+      - '.github/workflows/base04e-normal-week.yml'
+      - 'tools/base04e_normal_week.py'
+      - 'tests/test_base04e_normal_week.py'
+permissions:
+  contents: read
+concurrency:
+  group: base04e-normal-week
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, fluo_integrated]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_base04e_normal_week.py
+      - run: python -m tools.base04e_normal_week --feed ${{ matrix.feed }} --output-dir normal-week
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base04e-normal-week-${{ matrix.feed }}
+          path: normal-week/
+          if-no-files-found: error
