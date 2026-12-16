@@ -1,0 +1,44 @@
+name: FIN15B housing visual QA
+on:
+  push:
+    branches: [fin15b-housing-cost-consolidation]
+    paths:
+      - '.github/workflows/fin15b-housing-visual.yml'
+      - 'tools/visual_qa/fin15b_housing_*.py'
+      - 'housing_finance_ui.py'
+      - 'financial_quotes_ui.py'
+      - 'base04b_research_comparison_ui.py'
+      - 'italy_housing_ui.py'
+      - 'italy_housing_model.py'
+      - 'data/italy_housing_references_2027.json'
+      - 'data/housing_quote_observations_2027.json'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Before and after on identical public fixture
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/fin15b-before" ca220dd16525d07554304614bdebc1b421676a7e
+          mkdir -p fin15b-housing-visual
+          python tools/visual_qa/fin15b_housing_capture.py --repo "$RUNNER_TEMP/fin15b-before" --output fin15b-housing-visual/before --phase before
+          python tools/visual_qa/fin15b_housing_capture.py --repo . --output fin15b-housing-visual/after --phase after
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fin15b-housing-visual
+          path: fin15b-housing-visual/
+          if-no-files-found: error

@@ -1,0 +1,78 @@
+name: FIN15B housing baseline
+on:
+  push:
+    branches: [fin15b-housing-cost-consolidation]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Frozen baseline and candidate diagnostic
+        run: |
+          set -euo pipefail
+          base=1a67840826fc122a5678e36849bee135f3861101
+          candidate="$PWD"
+          baseline="$RUNNER_TEMP/fin15b-base"
+          out="$RUNNER_TEMP/fin15b-baseline"
+          mkdir -p "$out"
+          git worktree add --detach "$baseline" "$base"
+          cp tools/fin15b_housing_diagnostic.py "$baseline/tools/fin15b_housing_diagnostic.py"
+          printf 'base=%s\nhead=%s\n' "$base" "$(git rev-parse HEAD)" > "$out/provenance.txt"
+          (cd "$baseline"; python -m tools.fin15b_housing_diagnostic --characterize --output "$out/baseline-inventory.json")
+          python -m tools.fin15b_housing_diagnostic --output "$out/current-inventory.json"
+          for phase in before after; do
+            checkout="$candidate"
+            if [[ "$phase" == before ]]; then checkout="$baseline"; fi
+            (cd "$checkout"; python -u -m unittest tests.test_fin08_reserve_replay tests.test_fin13_housing_range -v) > "$out/$phase.log" 2>&1 || { cat "$out/$phase.log"; exit 1; }
+            cat "$out/$phase.log"
+          done
+          python - "$out" <<'PY'
+          import ast
+          import json
+          import sys
+          from pathlib import Path
+          out=Path(sys.argv[1])
+          summary={}
+          for name,marker,parse,keys,count in (
+              ("FIN08","FIN08_FINAL_REPLAY ",ast.literal_eval,("base",),5),
+              ("FIN13","FIN13_RANGE_REPLAY ",json.loads,("base","days"),25)):
+              def read(phase):
+                  rows=[parse(line.split(marker,1)[1]) for line in (out/(phase+".log")).read_text().splitlines() if marker in line]
+                  indexed={tuple(r[k] for k in keys):r for r in rows}
+                  assert len(rows)==len(indexed)==count,(phase,name,len(rows))
+                  (out/(name+"-"+phase+".json")).write_text(json.dumps(rows,indent=2,ensure_ascii=False))
+                  return indexed
+              before,after=read("before"),read("after")
+              assert before.keys()==after.keys()
+              changed=[key for key in before if before[key]!=after[key]]
+              summary[name]={"count":count,"changed":changed,"identical":not changed}
+          first=json.loads((out/"baseline-inventory.json").read_text())
+          second=json.loads((out/"current-inventory.json").read_text())
+          first.pop("characterization")
+          summary["inventory_identical"]=first==second
+          (out/"comparison.json").write_text(json.dumps(summary,indent=2))
+          print("FIN15B_REPLAY",json.dumps(summary))
+          PY
+          # B1 has no functional diff. Enforce parity when only its audit files changed.
+          if git diff --quiet "$base" HEAD -- . ':!docs/**' ':!.github/**' ':!tools/fin15b_housing_diagnostic.py'; then
+            python -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["FIN08"]["identical"] and x["FIN13"]["identical"] and x["inventory_identical"],x' "$out/comparison.json"
+          fi
+      - name: B2 targeted regression tests
+        run: python -m unittest tests.test_fin15b_housing_method tests.test_fin11c_integrated_audit tests.test_fin08_base_tradeoff tests.test_fin09c_duration tests.test_fin09a_baseline tests.test_data27_housing_candidates tests.test_base04b_research_comparison tests.test_ita03_housing tests.test_data47a_housing_market tests.test_fin06c3_trip_expenses tests.test_ux145_housing_consultation tests.test_base04c_finance_inventory -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fin15b-housing-baseline
+          path: ${{ runner.temp }}/fin15b-baseline
+          if-no-files-found: error

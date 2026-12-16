@@ -17,6 +17,14 @@ CONFIRMED={"selestat":"98146.89","colmar":"99670.64","metz":"94090.92",
 FIN09A_CONFIRMED={25:{"selestat":"102189.84","colmar":"103685.24","metz":"98223.64","strasbourg":"103465.56","mulhouse":"108108.18"},
                   30:{"selestat":"103457.34","colmar":"104960.30","metz":"99467.20","strasbourg":"104733.06","mulhouse":"109449.39"}}
 
+# FIN15B: verified housing-fee corrections shared by both food profiles.
+# Keep the archived food baselines immutable; test the housing line itself
+# and reconcile the documented change instead of overwriting old totals.
+HOUSING_FEE_DELTA={"metz":Decimal("86.63"),"strasbourg":Decimal("-141.75")}
+FIN15B_FEES_65_DAYS={"selestat":"1544.76","colmar":"7149.24","metz":"5991.62",
+                     "strasbourg":"6849.99","mulhouse":"7653.24"}
+
+
 def _fin08_food(plan,scope,eur_fx):
     routine=routine_cost_examples()
     days=scope["days"]
@@ -72,10 +80,11 @@ class Fin09ABaselineTests(unittest.TestCase):
                 after=grounded_itinerary_projection(data,False,plan,eur_fx=6.3,chf_fx=7.1)
                 rows={r["key"]:r["amount_brl"] for r in report["rows"]}
                 self.assertTrue(report["available"])
+                self.assertEqual(rows["housing_fees"],Decimal(FIN15B_FEES_65_DAYS[base]))
                 if vacation==25:
-                    self.assertEqual(report["partial_total_brl"],Decimal(CONFIRMED[base]))
+                    self.assertEqual(report["partial_total_brl"],Decimal(CONFIRMED[base])+HOUSING_FEE_DELTA.get(base,Decimal(0)))
                 self.assertTrue({"groceries","dining","italy_food"}<=set(rows))
-                self.assertEqual(after["partial_total_brl"],Decimal(FIN09A_CONFIRMED[vacation][base]))
+                self.assertEqual(after["partial_total_brl"],Decimal(FIN09A_CONFIRMED[vacation][base])+HOUSING_FEE_DELTA.get(base,Decimal(0)))
                 revised={r["key"]:r["amount_brl"] for r in after["rows"]}
                 self.assertEqual(set(rows),set(revised))
                 allowed={"groceries","dining","italy_food","italy_contingency"}
