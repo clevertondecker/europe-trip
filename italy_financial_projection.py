@@ -556,7 +556,20 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
             activity_pending.append(name+": confirmar preço, variante, condições ou sobreposição com alimentação.")
     # Beach equipment is optional, not implicit in a selected beach visit;
     # the 2025 municipal rate remains contextual until quantity/choice is known.
-    other_notes=["Bagagens, serviços de praia e demais despesas a validar."]
+    # These are scope decisions, not another set of expenses. Show the
+    # compatible published samples without allocating them to the subtotal.
+    # FIN03B requires explicit assignment to Italy or airfare.
+    airport_samples=[item for item in sample["items"] if item["id"] in AIRPORT_TICKET_IDS]
+    airport_notes=["Atribua cada traslado de aeroporto à Itália ou a Passagens em Traslados e demais custos (FIN03B)."]
+    for item in airport_samples:
+        p=prices[item["id"]]
+        if _ticket_period_matches(p,start,end) and p["unit"]=="person_oneway":
+            airport_notes.append(f"{item['name']}: €{item['couple_sample_eur']:g} para o casal, referência publicada a revalidar; valor ainda não somado.")
+    if not counts[2]:
+        airport_notes.append("Saída da costa: aeroporto ou conexão terrestre com a França ainda a definir; não pressupor Nápoles.")
+    airport_notes.append("Acesso entre estação/porto e hospedagem deve ser contabilizado uma única vez no transporte.")
+    other_notes=["Bagagem aérea pertence à revisão de Passagens; eventual bagagem em trem/ferry e serviços locais não incluídos exigem revisão de cobertura, sem duplicar transporte ou taxas.",
+                 "Informe somente gastos necessários ainda ausentes na provisão restante de FIN03B; opcionais não escolhidos não são despesas obrigatórias."]
     if any(activity_index.get(a,{}).get("details",{}).get("category")=="Praia" for a in selected):
         other_notes.append("Equipamento de praia: referência municipal de Maiori 2025 é contextual; não inferir quantidade nem contratar serviço.")
     if not selected and not visits:
@@ -577,11 +590,54 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
         "local_transport":_component(rows["local_transport"],"; ".join(local_notes)+" Última milha e retornos a validar. "+notes),
         "attractions":attraction_component,
         "taxes":_component(rows["taxes"],"; ".join(taxes_notes+taxes_ticket_pending) or "Taxas e encargos de 2027 a validar."),
-        "airport_transfer":_component([],"Traslados sem atribuição explícita entre Itália e aéreo; não duplicar."),
+        "airport_transfer":_component([]," ".join(airport_notes)),
         "other":_component([], " ".join(other_notes)),
     }
     return normalize_italy_estimate({"italy_days":days,"scope":italy_financial_scope(plan),"components":components,
                                      "contingency_pct":20})
+
+
+def fin03b_reference_inputs(plan,eur_fx,*,housing=None,honeymoon=None):
+    """Copy only defensible lodging/food references into the existing manual editor.
+
+    No adoption, airport assignment, fees, extra transport or admissions assumed.
+    Read original EUR provenance; never reverse rounded BRL or copy the automatic
+    total into FIN03B, whose ticket basket and remaining allowance differ.
+    """
+    if not plan.get("italy_proposal"):
+        return {}
+    try:
+        housing=load_italy_housing() if housing is None else housing
+        estimate=researched_italy_estimate(plan,eur_fx,housing=housing,honeymoon=honeymoon)
+    except (OSError,ValueError,KeyError,TypeError):
+        return {}
+    if estimate.get("blocker"):
+        return {}
+    components=estimate["components"]
+    snapshot=plan["italy_proposal"]
+    offers={o["id"]:p["city"] for p in housing["properties"] for o in p["offers"]}
+    values={}
+    for slot,city in (("rome","rome"),("coast",snapshot["coast_base_proposed"]),("naples","naples")):
+        nights=snapshot[slot+"_nights"]
+        if not nights:
+            continue
+        rows=[r for r in components["lodging"]["provenance"]
+              if offers.get(r["reference_id"])==city and r["unit"]=="couple_night"]
+        if sum(r["quantity"] for r in rows)!=nights:
+            continue
+        total=sum((amount(r["unit_amount"])*r["quantity"] for r in rows),Decimal(0))
+        values[slot+"_hotel_night"]=float((total/nights).quantize(CENT,rounding=ROUND_HALF_UP))
+    # A manual hotel may be different from the automatic reference. Do not
+    # transfer its breakfast discount into an independently edited daily rate.
+    # Copy the full researched meal profile; the user may then deduct confirmed
+    # breakfasts through the existing hotel/meal editor.
+    profile_id={"economy":"economy","balanced":"balanced","experience":"comfortable"}[snapshot["variant"]]
+    profile=next(p for p in housing["food_profiles"] if p["id"]==profile_id)
+    meals=food_profile_components(profile,plan["italy_days"],0)
+    if all(v is not None for v in meals.values()):
+        total=sum((amount(v) for v in meals.values()),Decimal(0))
+        values["food_couple_per_day"]=float((total/plan["italy_days"]).quantize(CENT,rounding=ROUND_HALF_UP))
+    return values
 
 
 def _option_documented_total(option,start,nights):
