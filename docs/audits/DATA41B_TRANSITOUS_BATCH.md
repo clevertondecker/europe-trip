@@ -1,6 +1,6 @@
 # DATA41B — execução experimental offline
 
-Prompt: [DATA41B](../prompts/DATA41B_TRANSITOUS_BATCH.md). A ferramenta não dispara HTTP, não altera dados de produção e não qualifica evidência REC06. Usa a cesta DATA39A e os loaders atuais. Coordenadas são referências geográficas existentes (não domicílio real), com precedência attractions > supplemental > DATA23 > exploration > itinerary. Atrações específicas preservam a precisão disponível; coordenadas ausentes continuam no denominador. Antes da coleta, revisar pontos de referência e completar lacunas com fontes geográficas verificadas, sem inventar estações ou coordenadas.
+Prompt: [DATA41B](https://github.com/clevertondecker/europe-trip/blob/8c2a4d00c5128eb1a5fde120fed7c8c96f6b1c2f/docs/prompts/DATA41B_TRANSITOUS_BATCH.md). A ferramenta não dispara HTTP, não altera dados de produção e não qualifica evidência REC06. Usa a cesta DATA39A e os loaders atuais. Coordenadas são referências geográficas existentes (não domicílio real), com precedência attractions > supplemental > DATA23 > exploration > itinerary. Atrações específicas preservam a precisão disponível; coordenadas ausentes continuam no denominador. Antes da coleta, revisar pontos de referência e completar lacunas com fontes geográficas verificadas, sem inventar estações ou coordenadas.
 
 ```bash
 python -m tools.transitous_batch prepare --query-time 2026-12-05T08:00:00+01:00 --output plan.json
