@@ -999,3 +999,27 @@ Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. 13 testes Python lidos dir
 | [tests/test_base04e_weekly_integration.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_weekly_integration.py) | `b873ce2df9f0940fe290f0378f9277261378cc70` | 0 | 0 |
 
 Cobertura literal combinada: 1936/2032 não-WebP (1795 históricos inalterados + 141 delta), 96 delta restantes. Testes alterados: 26/41. Nenhuma aprovação final de candidato; Gate E bloqueado.
+
+## Lote 41 — Dependências D12: testes alterados (fechamento do delta Python se completo)
+
+Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. Primeira tentativa de 13 leituras retornou erro transitório em test_ux155_reserve_presentation.py e não foi contabilizada; nova tentativa em grupos de cinco, incluindo os dois últimos testes. 15/15 respostas com SHA declarado igual à árvore, método D8. Falhas remanescentes: nenhuma. Nenhum teste executado.
+
+| Arquivo | Blob | Ocorrências de candidatos | Padrões para revisão |
+|---|---|---|---|
+| [tests/test_fin05a_financial_dashboard.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_fin05a_financial_dashboard.py) | `1f588e2c3491390112328101986a9142a67f85ab` | 0 | 0 |
+| [tests/test_fin16_housing_context.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_fin16_housing_context.py) | `208fd700127e5d7286b59912bec417a0d873a9db` | 0 | 0 |
+| [tests/test_rec03a_suggestions.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_rec03a_suggestions.py) | `a635d8652bc5b4ffdbf94324b773c22121479d35` | 0 | 0 |
+| [tests/test_ux100_base_card_photos.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_ux100_base_card_photos.py) | `e261610b23de7b3d3b413e03b1478b83006d241c` | 0 | 0 |
+| [tests/test_ux121_overview.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_ux121_overview.py) | `6122be9a81b1bc4b2e233974388b99d65bc264c8` | 0 | 0 |
+| [tests/test_ux146_compact_consultation.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_ux146_compact_consultation.py) | `7b0de132dce8226a0b4a76bb72d6c726e29a7bd5` | 0 | 0 |
+| [tests/test_ux154_workspace.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_ux154_workspace.py) | `ea86214d0e7c388866f646cb8b49a28c459a9692` | 0 | 0 |
+| [tests/test_ux155_comparison_presentation.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_ux155_comparison_presentation.py) | `45b38a879fb92875daa5589577c93b8944262dd2` | 0 | 0 |
+| [tests/test_ux155_country_flags.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_ux155_country_flags.py) | `eb3b1a7827a770fd65d45922c4ebbd9f9b45beff` | 0 | 0 |
+| [tests/test_ux155_outing_presentation.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_ux155_outing_presentation.py) | `0bffaeb23aaff852a3dc95836bb55be15dcd5fa4` | 0 | 0 |
+| [tests/test_ux155_reserve_presentation.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_ux155_reserve_presentation.py) | `38a02d175505f1d81e2d2d5fe9f6f2ec43b4d386` | 0 | 0 |
+| [tests/test_ux156_priority_evidence.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_ux156_priority_evidence.py) | `3b18bfc0d7e7f03d986ec60ff3523c4971413aaa` | 0 | 0 |
+| [tests/test_ux64_public_navigation.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_ux64_public_navigation.py) | `3f56c0e47b928ecc69aac61d4d52baefe7880edf` | 0 | 0 |
+| [tests/test_ux91_public_wishlist_journey.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_ux91_public_wishlist_journey.py) | `338f66457984b1901937edf74a587e1f1f76944b` | 0 | 0 |
+| [tests/test_ux_planning_journey.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_ux_planning_journey.py) | `30e43b902aa1b152a36885986d1b131739ec7965` | 0 | 0 |
+
+Cobertura literal combinada: 1951/2032 não-WebP (1795 históricos inalterados + 156 delta), 81 delta restantes. Testes alterados: 41/41. Delta restante por extensão: {"css":1,"b64":5,"md":50,"json":19,"tsv":6}. Nenhuma aprovação final de candidato, nenhuma exclusão; Gate E bloqueado. A varredura é lexical, não execução de testes ou prova de equivalência.
