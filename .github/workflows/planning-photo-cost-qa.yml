@@ -84,8 +84,9 @@ jobs:
           from tools.visual_qa.global_qa.capture import server,capture
           from tools.visual_qa.global_qa.scenarios import SCENARIOS,Scenario,PROFILES
           cases=[
-              Scenario("planning-photo-rome","Planejar","Meus destinos","Explorar e escolher um passeio",
-                       steps=(("button","ux131_open_catalog",""),("segment","flow_stage","Itália"),("fill","flow_search","Roma"))),
+              Scenario("planning-photo-rome","Planejar","Meus destinos","Roma · Itália",
+                       steps=(("button","ux131_open_catalog",""),("fill","flow_search","Roma")),
+                       marker_css=".st-key-flow_add_destination"),
               replace(next(s for s in SCENARIOS if s.id=="comparison-costs"),base_count=3),
               next(s for s in SCENARIOS if s.id=="italy-review"),
           ]
