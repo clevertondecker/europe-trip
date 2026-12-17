@@ -894,3 +894,23 @@ Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. 13 scripts adicionais lido
 | [tools/base04e_week_pairs.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_week_pairs.py) | `57d5ebfdef6b58ed502ae717b2b4397e83512dae` | 0 | 147:if hashlib.sha256(a.archive.read_bytes()).hexdigest()!=a.sha256:; 152:a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8") |
 
 Cobertura literal combinada: 1876/2032 não-WebP (1795 textuais históricos inalterados + 81 delta), 156 delta restantes. Nenhuma aprovação final de candidato; padrões de acesso indireto ainda devem ser classificados. Gate E bloqueado.
+
+## Lote 36 — Dependências D7: scripts de pesquisa e QA visual
+
+Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. 11 scripts adicionais lidos diretamente com hash igual à árvore, método de D5. Padrões de I/O e chamadas markdown de Streamlit são candidatos lexicais, não necessariamente leitura de arquivos Markdown. Nenhuma execução de scripts, testes ou QA.
+
+| Arquivo | Blob | Ocorrências de candidatos | Padrões para revisão |
+|---|---|---|---|
+| [tools/base04e_week_registry.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_week_registry.py) | `7642dc199dbd9b7eea15b77c65b78cfef9cd3fdf` | 0 | 0 |
+| [tools/base04e_week_service_review.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_week_service_review.py) | `8afab766e430081d5a263bc97d9996eec9b43019` | 0 | 0 |
+| [tools/visual_qa/contrast.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/visual_qa/contrast.py) | `8e38673c6860adbe34c00b87959583ddea0fa5a6` | 0 | 0 |
+| [tools/visual_qa/discovery_capture.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/visual_qa/discovery_capture.py) | `4796c3966f17562dafe5093203498c647da04d37` | 0 | 0 |
+| [tools/visual_qa/fixture.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/visual_qa/fixture.py) | `4817d69695619d35e3d7c5a831b67875fe2a338e` | 0 | 16:st.markdown("<style>" + (root / "assets/styles.css").read_text(encoding="utf-8"); 20:st.markdown('<div class="sidebar-brand"><strong>Nossa Europa 2027</strong>'; 22:st.markdown("**Explorar**") |
+| [tools/visual_qa/global_qa/app_entry.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/visual_qa/global_qa/app_entry.py) | `122470632f075837beb99f87ddf65fde40c2f97e` | 0 | 0 |
+| [tools/visual_qa/global_qa/capture.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/visual_qa/global_qa/capture.py) | `20b140843885d74f844fc8b258f9b5c216d60cc6` | 0 | 0 |
+| [tools/visual_qa/global_qa/navigation.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/visual_qa/global_qa/navigation.py) | `b177e09577a67b118c5d56bda998c56b5ac14cf6` | 0 | 0 |
+| [tools/visual_qa/global_qa/ux154_workspace_capture.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/visual_qa/global_qa/ux154_workspace_capture.py) | `f9d2b7c685a37d866caf5996e8f6edc64ce1db9a` | 0 | 0 |
+| [tools/visual_qa/ux154_workspace_fixture.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/visual_qa/ux154_workspace_fixture.py) | `9e27958019a92e24df04599618ee430569769c50` | 0 | 0 |
+| [tools/visual_qa/ux156_capture.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/visual_qa/ux156_capture.py) | `d4e18ecd2d0c1d374cf7fd5f0712ab69cab5fab6` | 0 | 0 |
+
+Cobertura literal combinada: 1887/2032 não-WebP (1795 históricos inalterados + 92 delta), 145 delta restantes. Delta pendente por extensão: {"css":1,"py":64,"b64":5,"md":50,"json":19,"tsv":6}. Scripts tools/ restantes: 0. Cobertura por resposta com SHA declarado, não rehash local dos blobs novos. A classificação dos padrões dinâmicos e revisão semântica continuam pendentes; nenhuma aprovação de exclusão, Gate E bloqueado.
