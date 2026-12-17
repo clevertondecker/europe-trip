@@ -1069,3 +1069,25 @@ Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. Comparação com 7b9384173
 | [docs/audits/BASE04E_WEEK_PAIR_COVERAGE.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_WEEK_PAIR_COVERAGE.md) | `6859cf786156dfd6ebc84673c6b3af95985a2477` | 1066 | 0 |
 
 Cobertura literal acumulada por leitura: 1977/2032 não-WebP; 55 delta restantes (24 Markdown). Verificação independente dos hashes D13/D14 e adjudicação de eventuais referências pendentes. Nenhuma aprovação final, execução de testes, alteração funcional ou exclusão. Gate E bloqueado.
+
+
+## Lote 44 — Dependências D15: Markdown alterado (3)
+
+Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. Comparação com 7b93841731848e9858ed09272e17e9cfcea505a0, excluindo caminhos registrados em D1–D14. Fila V1–V8 de 54 candidatos; busca case-insensitive por basename sem extensão. Leitura direta, SHA declarado pelo conector, sem rehash independente. Ocorrências são sinais lexicais, não links confirmados.
+
+| Arquivo | Blob declarado | Caracteres | Ocorrências (linha:nome) |
+|---|---|---:|---|
+| [docs/audits/BASE04E_WEEK_PAIR_REPLAY.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_WEEK_PAIR_REPLAY.md) | `b38c4253a5a6f902cdeafc7ec795d0cd6e3a8c89` | 1447 | 0 |
+| [docs/audits/BASE04E_WEEK_REGISTRY_PRE_ADMISSION.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_WEEK_REGISTRY_PRE_ADMISSION.md) | `b1fe89c699d02cb75f984d4e58242cfd8793f4df` | 1195 | 0 |
+| [docs/audits/BASE04E_WEEK_SERVICE_REVIEW.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_WEEK_SERVICE_REVIEW.md) | `cd5454d799ab59d9b72f8985b1ff2c08764e183e` | 1467 | 0 |
+| [docs/audits/DOC02A_BASELINE_AND_PILOT_PLAN.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/DOC02A_BASELINE_AND_PILOT_PLAN.md) | `8b52dfd126a0c5576c949d88faecc116002e78f4` | 116970 | 495:FIN09C_IMPLEMENTATION; 503:FIN09D_IMPLEMENTATION |
+| [docs/audits/DOC02C1_LOGISTICS_BASELINE.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/DOC02C1_LOGISTICS_BASELINE.md) | `d6d947361e9440bf11c638d787b495af3b68aa43` | 29591 | 56:LOG01D_FARE_EVIDENCE_PLANNING |
+| [docs/audits/DOC02C2_PLANNING_BASELINE.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/DOC02C2_PLANNING_BASELINE.md) | `2cee0998fead89681838fc1a3572145ce44ca268` | 43119 | 133:REC13A_DISCOVERY_POTENTIAL |
+| [docs/audits/DOC02D1_ARCHITECTURE_BASELINE.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/DOC02D1_ARCHITECTURE_BASELINE.md) | `f64bf9442cf372d7cb30f59e785144384ae881e8` | 41599 | 52:ARCH11_TRIPPLAN_PROJECTIONS; 54:UX36_AUTOSAVE_HARDENING; 135:ARCH11_TRIPPLAN_PROJECTIONS; 156:UX36_AUTOSAVE_HARDENING |
+| [docs/audits/DOC02D2_UX_BASELINE.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/DOC02D2_UX_BASELINE.md) | `a13be5e25faae0808d2482505ab8db15e7e5c070` | 36281 | 198:UX140_STAGE_FINANCIAL_SIMULATIONS |
+| [docs/audits/DOC02D3_RESEARCH_BASELINE.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/DOC02D3_RESEARCH_BASELINE.md) | `48788c0e5e7b4671ea127212ee7635bc534e917d` | 46226 | 144:DATA41B_TRANSITOUS_BATCH; 214:DATA24_UNIFIED_RESEARCH_COVERAGE |
+| [docs/audits/FIN16_COMMERCIAL_SUFFICIENCY_CHECKPOINT.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/FIN16_COMMERCIAL_SUFFICIENCY_CHECKPOINT.md) | `d7fa710ace7fea93d13cb69e3d4411f1047555a4` | 5960 | 0 |
+| [docs/audits/FIN16_INTEGRATION_SCOPE_DECISION.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/FIN16_INTEGRATION_SCOPE_DECISION.md) | `96627924701f1483beabd2299809e4062e784d18` | 2579 | 0 |
+| [docs/audits/FIN16_PUBLIC_RESEARCH_SUFFICIENCY_AND_SHORTLIST.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/FIN16_PUBLIC_RESEARCH_SUFFICIENCY_AND_SHORTLIST.md) | `55eb3713752f381e48bdeff8c104da107e430dcb` | 5889 | 0 |
+
+Cobertura literal acumulada por leitura: 1989/2032 não-WebP; 43 delta restantes (12 Markdown). Verificação independente dos hashes D13–D15 e adjudicação de eventuais referências pendentes. Nenhuma aprovação final, execução de testes, alteração funcional ou exclusão. Gate E bloqueado.
