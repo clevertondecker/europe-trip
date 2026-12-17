@@ -65,3 +65,72 @@ class ItalyAdoptionDateResolutionTests(unittest.TestCase):
                         {"italy_amalfi":"2027-09-14"}):
             with self.subTest(choices=choices),self.assertRaises(ValueError):
                 self.preview(visit_date_resolutions=choices)
+
+    def test_real_streamlit_editor_resolves_two_conflicts_and_adopts_11_days(self):
+        from streamlit.testing.v1 import AppTest
+        from italy_honeymoon_model import load_honeymoon, flexible_proposal_snapshot
+        from rec08_economic_comparison_model import housing_window
+
+        plan=deepcopy(self.plan)
+        plan["italy_proposal"]=flexible_proposal_snapshot(
+            load_honeymoon(),"experience",rome_nights=4,coast_nights=10,
+            naples_nights=0,coast_base="minori",reset_editorial=True)
+        app=AppTest.from_string("""
+from italy_honeymoon_ui import render_italy_honeymoon
+render_italy_honeymoon()
+""",default_timeout=120)
+        app.session_state["advisor_plan"]=deepcopy(plan)
+        app.run()
+
+        def clean():
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+
+        def duration():
+            return next(w for w in app.slider if w.label=="Duração da lua de mel")
+
+        clean()
+        self.assertEqual(duration().value,15)
+        duration().set_value(11).run()
+        clean()
+        resets=[w for w in app.checkbox if w.key and "_reset_" in w.key]
+        if resets:
+            resets[0].check().run()
+        clean()
+        if app.button(key="ita05c_apply_program").disabled:
+            next(w for w in app.checkbox if w.key and "_personalize_" in w.key).check().run()
+        app.button(key="ita05c_apply_program").click().run()
+        clean()
+        self.assertTrue(app.button(key="italy_starter_open").disabled)
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+
+        def conflict(dest):
+            return next(w for w in app.selectbox if w.key and "date_conflict_" in w.key
+                        and w.key.endswith("_"+dest))
+
+        conflict("italy_amalfi").set_value("2027-09-16").run()
+        clean()
+        self.assertTrue(app.button(key="italy_starter_open").disabled)
+        conflict("italy_capri").set_value("pending").run()
+        clean()
+        self.assertFalse(app.button(key="italy_starter_open").disabled)
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        app.button(key="italy_starter_open").click().run()
+        clean()
+        self.assertFalse(app.button(key="italy_starter_confirm").disabled)
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        app.button(key="italy_starter_cancel").click().run()
+        clean()
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        app.button(key="italy_starter_open").click().run()
+        app.button(key="italy_starter_confirm").click().run()
+        clean()
+        adopted=deepcopy(app.session_state["advisor_plan"])
+        self.assertEqual((adopted["italy_days"],adopted["total_days"]),(11,65))
+        self.assertEqual(housing_window(adopted)["nights"],53)
+        visits={v["destination_id"]:v for v in adopted["flexible_visits"]}
+        self.assertEqual(visits["italy_amalfi"]["exact_date"],"2027-09-16")
+        self.assertNotIn("exact_date",visits["italy_capri"])
+        self.assertEqual(visits["italy_rome"]["exact_date"],"2027-09-12")
+        app.run()
+        clean()
+        self.assertEqual(app.session_state["advisor_plan"],adopted)
