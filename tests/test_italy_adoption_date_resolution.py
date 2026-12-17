@@ -67,6 +67,24 @@ class ItalyAdoptionDateResolutionTests(unittest.TestCase):
         self.assertEqual(adopted["assignments"],before["assignments"])
         self.assertEqual(self.plan,before)
 
+    def test_suggested_resolutions_for_12_days_keep_total_and_visits(self):
+        self.config["coast_nights"]=7
+        before=deepcopy(self.plan)
+        preview=self.preview()
+        suggested={r["destination_id"]:r["suggested_date"] for r in preview["date_conflicts"]}
+        self.assertEqual(set(suggested),{"italy_amalfi","italy_capri"})
+        self.assertNotIn(None,suggested.values())
+        self.assertEqual(len(set(suggested.values())),2)
+        resolved=self.preview(visit_date_resolutions=suggested)
+        self.assertIsNone(resolved["conflict"])
+        self.assertEqual(self.plan,before)
+        self.assertEqual(self.adopt(confirmed=False,visit_date_resolutions=suggested),before)
+        adopted=self.adopt(confirmed=True,visit_date_resolutions=suggested)
+        self.assertEqual((adopted["italy_days"],adopted["total_days"]),(12,65))
+        self.assertEqual(adopted["vacation_days"],before["vacation_days"])
+        self.assertEqual(adopted["flexible_visits"],resolved["candidate_visits"])
+        self.assertEqual(self.plan,before)
+
     def test_new_transfer_day_requires_explicit_resolution_even_within_italy(self):
         self.plan=schedule_italy_day(self.plan,self.catalog,"italy_rome","2027-09-14")
         before=deepcopy(self.plan)
