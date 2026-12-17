@@ -1474,3 +1474,25 @@ Seis caminhos protegidos confrontados com a árvore completa de 2f1986c, nenhum 
 Auditor de reachability (tools/audit_root_module_reachability.py) relido integralmente. evidence() faz git grep de símbolos e aceita retornos 0 e 1; falha apenas em outros códigos. O gate de módulos inalcançáveis é separado, baseado em AST dos .py de raiz e entradas app/scripts/tools. Retirar Markdown pode alterar a saída textual de evidência, mas não muda diretamente o grafo AST ou o critério de falha. Validar isso em CI após eventual alteração autorizada; preservar relatório histórico.
 
 Busca indexada de três nomes de TSV no GitHub realizada como triagem, sem usar resultado negativo como prova de ausência; necessária avaliação dos consumidores por snapshot. Nenhuma exclusão, alteração funcional ou teste executado. Gate E bloqueado.
+
+
+## Lote 59 — Equivalência semântica E1: UX129A e UX129B
+
+Snapshot de leitura `2f1986cbc68fd1ece23c0d0ad94beba923c5ed91`. Releitura integral dos dois prompts, módulo ux129_visit_focus.py, testes test_ux129_visit_focus.py e test_ux120_organizer.py; confronto de trechos de consumidores atuais, UX U1/U3/U5 e PLANNING P4. Origens #267 e #264 confirmadas fechadas e mergeadas. Decisão individual conservadora, não autorização de exclusão. Não executar testes ou alegar QA atual.
+
+### UX129A — recomendar retirada condicionada ao Gate E
+
+- Caminho: docs/prompts/UX129A_ORGANIZE_VISIT_HOTFIX.md; blob b211a9ba1a8dccd3295a50959f2f62b5cf25d5c3. O texto integral coincide com o corpo do [PR #267](https://github.com/clevertondecker/europe-trip/pull/267) após trim de whitespace externo; merge ed476753a860829ab5afcc70dbf30d93e28a4e35. Recuperação imutável: [original](https://github.com/clevertondecker/europe-trip/blob/8c2a4d00c5128eb1a5fde120fed7c8c96f6b1c2f/docs/prompts/UX129A_ORGANIZE_VISIT_HOTFIX.md).
+- Causa histórica (focus_visit deixava flow_add_open true) e fronteira hotfix/redesign preservadas integralmente no PR e também no prompt UX129B. Não reintroduzir callback antigo: implementação atual usa request_focus → _apply → _show_organize, com fechamento de flow_add_open (itinerary_flow_ui.py:103–105), chamada do timeline em ux_planning_journey_ui.py:729–750.
+- Regressão de abertura com adição ativa e sem adição: tests/test_ux120_organizer.py:41–85 contém AppTest de app.py, Colmar→Basel, adição fechada, editor montado, destino correto e igualdade de plano/wishlist. Não afirmar execução desses testes ou CI histórica verde nesta rodada.
+- Escopo de não mutação: mesmos asserts, UX U1/U3 e PLANNING P4 preservam separação navegação/mutação. A exigência histórica de CI e review permanece no PR original; Gate E deve validar CI do eventual diff de limpeza.
+- Classificação E1: recommend_remove_after_global_gate (1). Não há remoção agora; recuperar origem, causa e texto integral pelo permalink/PR. Se surgir dependência direta ou indireta, reclassificar para retenção.
+
+### UX129B — reter nesta rodada
+
+- Caminho: docs/prompts/UX129_VISIT_FOCUS.md; blob 68e668f3a7cc8f35daf78453a9604590e4d15f55; [PR #264](https://github.com/clevertondecker/europe-trip/pull/264), merge 13f967d3ee35adb35a47479d1f130258aaf030c2.
+- Mapa: ux129_visit_focus.py:14–154 conserva paginação, ordem, estado transitório, confirmação de rascunho, cancelamento e editor proprietário. ux_planning_journey_ui.py:714–750 invalida foco por etapa/visita, filtra drafts válidos e monta card/retorno. test_ux129_visit_focus.py:8–34 cobre paginação, sujeira real e ordem; test_ux120_organizer.py:87–155 cobre descarte, cancelamento, confirmação financeira antes de período/data e remoção, ordem e feedback. UX U1/U3 e PLANNING P4 preservam autoridade e navegação.
+- Pendência material: requisitos específicos de QA visual desktop/mobile, posição real do editor, identidade/plano, restauração de sessão, créditos/fallback e ausência de duplicação de widgets em todos os percursos não estão integralmente demonstrados pelas evidências lidas. Não substituir AppTest por prova visual. A decisão é hold_pending_specific_qa_evidence (1), preservando o prompt e evitando retirar simultaneamente os dois registros.
+- Para reconsiderar, localizar evidência visual histórica e validações integrais de callbacks/identidade e percursos, ou manter como documento histórico.
+
+Fila E1: 2/54 decisões de recomendação registradas (1 retirada condicionada, 1 retenção conservadora), 52 ainda sem decisão E. A classificação V1–V8 permanece registrada historicamente. Zero aprovações de exclusão executável, nenhuma alteração funcional, nenhum teste executado. Dependências globais e Gate E ainda pendentes.
