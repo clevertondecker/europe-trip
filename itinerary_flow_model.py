@@ -295,6 +295,29 @@ def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dic
             continue
         date_conflicts.append({"destination_id":visit["destination_id"],"exact_date":exact,
                                "reason":reason,"available_dates":available_dates})
+    # Suggestions are optional calendar slots, not feasibility or reservation claims.
+    # Prefer a date in the matching lodging phase and avoid already dated visits.
+    occupied={v["exact_date"] for v in visits if v.get("exact_date")
+              and v["stage"]==ITALY_STAGE}
+    coast_start=departure+timedelta(days=snapshot["rome_nights"])
+    naples_start=coast_start+timedelta(days=snapshot["coast_nights"])
+    for row in date_conflicts:
+        free=[day for day in available_dates if day not in occupied]
+        original=date.fromisoformat(row["exact_date"])
+        def score(day):
+            dt=date.fromisoformat(day)
+            dest=row["destination_id"]
+            if dest=="italy_rome":
+                matching=dt<coast_start
+            elif dest=="italy_naples" and snapshot["naples_nights"]:
+                matching=dt>=naples_start
+            else:
+                matching=coast_start<=dt<naples_start
+            return (not matching,abs((original-dt).days),day)
+        suggested=min(free,key=score) if free else None
+        row["suggested_date"]=suggested
+        if suggested:
+            occupied.add(suggested)
     resolutions={} if visit_date_resolutions is None else visit_date_resolutions
     conflict_ids={row["destination_id"] for row in date_conflicts}
     if not isinstance(resolutions,dict) or not set(resolutions)<=conflict_ids:
@@ -318,7 +341,7 @@ def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dic
             "candidate_visits":visits,"date_conflicts":date_conflicts,
             "unresolved_date_conflicts":[row for row in date_conflicts if row["destination_id"] not in resolutions],
             "requires_confirmation":True,
-            "does_not_set_dates":True,"hotel_base_approved":False,
+            "does_not_set_dates":not bool(resolutions),"hotel_base_approved":False,
             "reservations":False,"conflict":error,
             "italy_days_delta":snapshot["days"]-plan["italy_days"]}
 
