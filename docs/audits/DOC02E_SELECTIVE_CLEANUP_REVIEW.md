@@ -1174,3 +1174,53 @@ Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. Cinco caminhos Base64 do d
 | [data/base04e_week_registry_2027_01.zip.b64](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/data/base04e_week_registry_2027_01.zip.b64) | `ae840131b09672752448c572c0c1535b7233ecac` | 34960 | registry.json / 600712 / cec6e5f8 | 0 / 0 / 0 |
 
 Cobertura literal acumulada por leitura: 2032/2032 não-WebP no snapshot fixo; 0 delta restantes. Isso não prova ausência de dependências indiretas. Permanecem verificação independente dos hashes D13–D19, avaliação dos 36 WebP, revisão de referências, equivalência semântica e atualização de main/PRs concorrentes. Nenhuma aprovação final, execução de testes da aplicação, alteração funcional ou exclusão. Gate E bloqueado.
+
+
+## Lote 49 — Dependências D20: reconciliação independente com árvores Git e escopo WebP
+
+Árvores REST Git recursivas recuperadas diretamente para main fixa `6693d2c7fecd79dc06171a3f48902294b025966b` e snapshot histórico `7b93841731848e9858ed09272e17e9cfcea505a0`, ambas com truncated=false. Main contém 2068 blobs. Confrontados os 81 registros D13–D19 por caminho e SHA declarado com a árvore Git independente da resposta de conteúdo: 81/81 coincidências, zero divergências, 81 caminhos distintos. Isso confirma identidade declarada e cobertura por árvore; não é recálculo local de SHA-1 dos bytes, que continua distinto.
+
+### WebP: inventário e decisão de escopo
+
+36/36 caminhos e SHA iguais no histórico e na main fixa. São arquivos de imagem fora do denominador textual; não foram descomprimidos, examinados visualmente, submetidos a OCR ou inspecionados quanto a metadados RIFF nesta rodada. Preservar todos, sem deduzir ausência de texto embutido. A estabilidade por hash permite reaproveitar a exclusão explícita do scanner histórico, não prova ausência de referências em imagens. Conferência dos consumidores e dos caminhos de imagem continua no escopo indireto; não remover imagens nem reescrever suas referências.
+
+| Caminho | Blob na main e histórico | Bytes |
+|---|---|---:|
+| `assets/destinations/aachen.webp` | `cf38fcf4551416747fe708114d68a290ffd46ede` | 139370 |
+| `assets/destinations/amsterdam.webp` | `f6dcab866015ca3068457fa4fb7a900334bd6fba` | 91744 |
+| `assets/destinations/arlon.webp` | `f8f025dd2135747526273c1dac9c0151da3e1744` | 40794 |
+| `assets/destinations/arras.webp` | `03ad03dc907818610a06ed608296638921c8974a` | 80912 |
+| `assets/destinations/baden_baden.webp` | `3666a56f3533ddb852953af3ed47e9d408361f1f` | 123600 |
+| `assets/destinations/beaune.webp` | `8bb712bc25075f284839e3fa1f45df820d51f327` | 102400 |
+| `assets/destinations/belfort.webp` | `c12c3d728dfcf94df4ba704cb52a7e132b121a71` | 127522 |
+| `assets/destinations/besancon.webp` | `997ec4f64439ab34545db09fdda07d9bff196dba` | 84944 |
+| `assets/destinations/bruges_be.webp` | `dc554a06ed44e6bd38e0421a31ac3e9552c7624e` | 79688 |
+| `assets/destinations/brussels.webp` | `e53fd4096201104c8f62d94b88b030c373fabe62` | 67502 |
+| `assets/destinations/cologne.webp` | `afd0a6b0943a57f39cb5a7089c417b6f4e07a878` | 68972 |
+| `assets/destinations/dijon.webp` | `2bb8e0bfd094a95367900e96c38abe870e5426e7` | 110576 |
+| `assets/destinations/epernay.webp` | `8a84c5d34b5e9f457ebf5888aaeed2727b8effff` | 48566 |
+| `assets/destinations/esch.webp` | `99356d2962799d9ab719d5c8bff7c92cd1d492d2` | 95020 |
+| `assets/destinations/ghent.webp` | `b1a5a3357a2209843c5eb2093d91deeb3028073a` | 73760 |
+| `assets/destinations/haguenau.webp` | `7884af03964c454fde753c46d21bd971f3738f62` | 79662 |
+| `assets/destinations/karlsruhe.webp` | `554fea1493f10215709fe0db5856e1f3313226ce` | 78582 |
+| `assets/destinations/kehl.webp` | `00a95861e76f9a7d83113715705c2d82c9c49b33` | 46372 |
+| `assets/destinations/lausanne.webp` | `d359ce18f273d5e48069ecaa9ddc7837b968b0bd` | 98040 |
+| `assets/destinations/lauterbrunnen.webp` | `7307cca3c566dd5227f2e7dc4421e10cd9aa109a` | 88070 |
+| `assets/destinations/liege.webp` | `af0ff64679e726b00e3b673b7c36b68f9ee63caa` | 60824 |
+| `assets/destinations/lille.webp` | `e2b9a0be6502b2df3aaacb0ff320fca932909dda` | 75348 |
+| `assets/destinations/lorrach.webp` | `1f5482480ad262f1d2015cc4307caa4874433eec` | 77268 |
+| `assets/destinations/lyon.webp` | `ddbf609672fa55d7caa4846ef19f9fa8fc9b626f` | 85822 |
+| `assets/destinations/namur.webp` | `213e0c998941385c061900fcd894f9aa70fa65a8` | 135400 |
+| `assets/destinations/offenburg.webp` | `4a1b4d8e98f4cf9ad3a0767a3637253ff5ab3b8d` | 42700 |
+| `assets/destinations/paris.webp` | `979ad366022a27e6f6c2067c36c4658d2ab8fc8b` | 78250 |
+| `assets/destinations/reims.webp` | `576ec46980d0fa8a68b9773a1589d7e8eb3c003a` | 75012 |
+| `assets/destinations/rotterdam.webp` | `f67b300bc1c73112cbdba5b1b6df521bbf10d958` | 58652 |
+| `assets/destinations/saarbrucken.webp` | `5eae7d467c897a7043e7bed7b0f19f48f58bbef6` | 60782 |
+| `assets/destinations/saint_louis.webp` | `a381c4e8b74e0c926f59fe7ea17203cb5d64860e` | 47102 |
+| `assets/destinations/saverne.webp` | `af85d3238111433ab3b0420ead1ac1bc6db971b2` | 55282 |
+| `assets/destinations/selestat.webp` | `cb5d1bdb9688c6671b22bf1d39e9e0d1d02d9c50` | 62416 |
+| `assets/destinations/stuttgart.webp` | `1465a34070dca26a4d7760f82ba30b6e852cc9a8` | 56588 |
+| `assets/destinations/thionville.webp` | `0e38e3c31a514299de4e79ccd1cc256724a45a90` | 40300 |
+| `assets/destinations/trier.webp` | `da588600b660dee3881d6f5dd6d184e35686cc6a` | 94860 |
+
+Cobertura textual do snapshot: 2032/2032 não-WebP; WebP inventariados e protegidos 36/36, não analisados internamente. Nenhuma exclusão, alteração funcional ou execução de testes. Gate E permanece bloqueado; revisão semântica, dependências indiretas e concorrência pendentes.
