@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "scope": "audit_only_not_financial_input",
+  "collected_on": "2026-12-16",
+  "window": {
+    "check_in": "2027-09-23",
+    "check_out": "2027-11-11",
+    "nights": 49,
+    "adults": 2,
+    "currency": "EUR"
+  },
+  "method": "Read-only public pages, no interactive submission. Five national property pages expose availability-service error and undated starting rates; exact-window search could not be completed through accessible text interface. Crawl ages vary.",
+  "operator": {
+    "source": "https://www.gitesdefrancealsace.net/fr/thematiques/sejours-professionnels",
+    "source_lines": "37–51",
+    "observation": "Professional channel advertises stays of one night to three months and tailored enquiries; eligibility of private remote-working couple unconfirmed."
+  },
+  "records": [
+    {
+      "base": "benfeld",
+      "id": "H67G013604",
+      "name": "L'alcôve des p'tits coeurs",
+      "source": "https://www.gites-de-france.com/fr/grand-est/bas-rhin/lalcove-des-ptits-coeurs-h67g013604",
+      "starting_nightly_eur": 81.29,
+      "observation": "L119–129, 144–165, 329–364: Wi-Fi and washer listed; heating supplement, 10 kWh/day included; cleaning included, refundable deposit EUR300. Workspace suitability unverified.",
+      "status": "availability_widget_unavailable_no_dated_quote",
+      "target_total_eur": null,
+      "qualified": false,
+      "physical_independence_certified": false
+    },
+    {
+      "base": "brumath",
+      "id": "H67G013551",
+      "name": "Bohn'appart",
+      "source": "https://www.gites-de-france.com/fr/grand-est/bas-rhin/bohnappart-h67g013551",
+      "starting_nightly_eur": 85.04,
+      "observation": "L100–126, 136, 171–173, 317–352: two bedrooms, Wi-Fi and heating included, shared washer, cleaning EUR40 option; workplace unverified.",
+      "status": "availability_widget_unavailable_no_dated_quote",
+      "target_total_eur": null,
+      "qualified": false,
+      "physical_independence_certified": false
+    },
+    {
+      "base": "rouffach",
+      "id": "H68G022285",
+      "name": "Gîte de la Liberté",
+      "source": "https://www.gites-de-france.com/fr/grand-est/haut-rhin/gite-de-la-liberte-h68g022285",
+      "starting_nightly_eur": 55.32,
+      "observation": "L118–147, 328–364: private house with dining area, kitchen, bathroom, Wi-Fi, washer; charges, heating, electricity, linen and cleaning included per 2026 description; refundable deposit EUR300. Table suitability and tourist tax unverified. Regional page displays EUR59.57 without extras; do not reconcile differing undated starting prices as quotes.",
+      "status": "availability_widget_unavailable_no_dated_quote",
+      "target_total_eur": null,
+      "qualified": false,
+      "physical_independence_certified": false
+    },
+    {
+      "base": "barr",
+      "id": "H67G031695",
+      "name": "Chez l'Alsacien",
+      "source": "https://www.gites-de-france.com/fr/grand-est/bas-rhin/chez-lalsacien-h67g031695",
+      "starting_nightly_eur": 101.36,
+      "observation": "L118–126, 270–303: two bedrooms, kitchen and dining areas, mandatory final cleaning included in advertised rates. Same property name/operator as FIN17 round02 Logis du Printemps; no independent sample addition.",
+      "status": "availability_widget_unavailable_no_dated_quote",
+      "target_total_eur": null,
+      "qualified": false,
+      "physical_independence_certified": false
+    },
+    {
+      "base": "chatenois",
+      "id": "H67G015812",
+      "name": "Gîte au pied des vignes",
+      "source": "https://www.gites-de-france.com/fr/grand-est/bas-rhin/gite-au-pied-des-vignes-h67g015812?page=1",
+      "starting_nightly_eur": 59.72,
+      "observation": "L100–132, 151–172, 189–191, 317–350: two-person unit, Wi-Fi header, washer, equipped kitchen, bathroom; heating/electricity included, tourist tax extra, cleaning option EUR40, refundable deposit EUR300. Work surface and Wi-Fi inclusion/performance unverified.",
+      "status": "availability_widget_unavailable_no_dated_quote",
+      "target_total_eur": null,
+      "qualified": false,
+      "physical_independence_certified": false
+    }
+  ],
+  "additional_check": {
+    "source": "https://reservation.gites-de-france-alsace.com/fr/reservation?adults=1&nature=pa&roomReference=H68G022285",
+    "observation": "Linked regional reservation page retrieved, default one adult, not a target-window quote; no form submitted."
+  },
+  "summary": {
+    "property_pages_checked": 5,
+    "municipalities_covered": 5,
+    "target_total_count": 0,
+    "qualified_count": 0,
+    "contacts_sent": 0,
+    "paid_requests": 0
+  },
+  "next_action": "Stop generic search for this channel. Request a tailored multi-property quote only with explicit consent or revisit a working dated search; never infer availability or promote contextual rates."
+}
