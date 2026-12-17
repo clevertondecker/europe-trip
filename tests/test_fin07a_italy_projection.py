@@ -58,6 +58,21 @@ class ItalyProjectionTests(unittest.TestCase):
         c=researched_italy_estimate(plan_for(15,"minori",5),6.3)["components"]
         self.assertGreater(c["food"]["amount_brl"],b["food"]["amount_brl"])
 
+    def test_unallocated_airport_reference_remains_actionable_and_unpriced(self):
+        rows=researched_italy_estimate(plan_for(12,"minori"),6.3)["components"]
+        airport=rows["airport_transfer"]
+        self.assertIsNone(airport["amount_brl"])
+        self.assertEqual(airport["coverage"],"unknown")
+        self.assertIn("€28 para o casal",airport["reason"])
+        self.assertIn("FIN03B",airport["reason"])
+        self.assertIn("não pressupor Nápoles",airport["reason"])
+        self.assertIsNone(rows["other"]["amount_brl"])
+        self.assertIn("opcionais não escolhidos",rows["other"]["reason"])
+        counted={item["reference_id"] for row in rows.values()
+                 for item in row.get("provenance",[])}
+        self.assertNotIn("fco_termini",counted)
+        self.assertNotIn("naples_alibus",counted)
+
     def test_selected_admissions_and_no_airport_double_count(self):
         p=plan_for(coast="minori")
         p["flexible_visits"]=[{"destination_id":"italy_rome","stage":"Itália",
