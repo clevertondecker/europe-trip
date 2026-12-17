@@ -872,3 +872,25 @@ Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. 13 scripts Python novos/mo
 | [tools/base04e_international_review.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_international_review.py) | `2987bc6818b367b52e7d3a5a786395e15ff97c99` | 0 | 0 |
 
 Cobertura literal combinada: 1863/2032 não-WebP (1795 textuais históricos inalterados + 68 delta), 169 delta restantes. Scripts do lote sem ocorrência de nome completo dos 54 candidatos; revisar padrões e consumidores antes do Gate E. Nenhuma alteração funcional ou exclusão. Gate E bloqueado.
+
+## Lote 35 — Dependências D6: scripts de pesquisa BASE04 (2/3)
+
+Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. 13 scripts adicionais lidos diretamente e SHA declarado igual à árvore; mesmo método literal e heurístico de D5. Nenhum script executado.
+
+| Arquivo | Blob | Ocorrências de candidatos | Padrões para revisão |
+|---|---|---|---|
+| [tools/base04e_international_week.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_international_week.py) | `44819e6388b35e05eb04d36072be72a26ec88e1d` | 0 | 0 |
+| [tools/base04e_last_mile_replay.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_last_mile_replay.py) | `ee18ad54c19e6815107de895f46ac6f09b4e9714` | 0 | 0 |
+| [tools/base04e_last_mile_week.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_last_mile_week.py) | `5ebe06476279066d13b16782a2536a05792263c5` | 0 | 0 |
+| [tools/base04e_normal_week.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_normal_week.py) | `0fb107630bdc13a9f52b5d531e11e4960d79438b` | 0 | 0 |
+| [tools/base04e_paris_clock_reconciliation.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_paris_clock_reconciliation.py) | `567340423664f75b865d90e1d3471bc25d44c478` | 0 | 0 |
+| [tools/base04e_paris_crosscheck.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_paris_crosscheck.py) | `95c4f2b4c9c196d3dcbe4f037625ad213c8dbd37` | 0 | 46:pin = hashlib.sha256(path.read_bytes()).hexdigest(); 136:directory = Path(sys.argv[1]); 141:(directory / "base04e_paris_crosscheck.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n") |
+| [tools/base04e_paris_fluo_gap.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_paris_fluo_gap.py) | `36ef3ef3da82250ee1a9a61dd8e51612c083cb53` | 0 | 22:ROOT = Path(__file__).resolve().parents[1]; 164:args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8") |
+| [tools/base04e_rail_chain_replay.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_rail_chain_replay.py) | `9a9d148ef07631f708c176e706f6bbe1ce7ec76a` | 0 | 39:if hashlib.sha256(path.read_bytes()).hexdigest() != pin:; 174:args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n", encoding="utf-8") |
+| [tools/base04e_rec10_delta.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_rec10_delta.py) | `807ca4d73f61c49488fbbe6ad2dec36be0794749` | 0 | 0 |
+| [tools/base04e_swiss_replay.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_swiss_replay.py) | `4ec542bc656aea2d61fb579df8554a11d39e03be` | 0 | 26:require(hashlib.sha256(path.read_bytes()).hexdigest() == ZIP_SHA) |
+| [tools/base04e_village_review.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_village_review.py) | `23bc9496d9297d21208fcf37412d5dcf08503ec5` | 0 | 36:require(hashlib.sha256(path.read_bytes()).hexdigest()==ZIP_SHA,"archive digest") |
+| [tools/base04e_week_coverage.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_week_coverage.py) | `64eacc76365fa4cc6beb44dc4edf45386adf3552` | 0 | 0 |
+| [tools/base04e_week_pairs.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_week_pairs.py) | `57d5ebfdef6b58ed502ae717b2b4397e83512dae` | 0 | 147:if hashlib.sha256(a.archive.read_bytes()).hexdigest()!=a.sha256:; 152:a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8") |
+
+Cobertura literal combinada: 1876/2032 não-WebP (1795 textuais históricos inalterados + 81 delta), 156 delta restantes. Nenhuma aprovação final de candidato; padrões de acesso indireto ainda devem ser classificados. Gate E bloqueado.
