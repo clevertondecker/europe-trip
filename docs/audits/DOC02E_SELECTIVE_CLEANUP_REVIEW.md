@@ -850,3 +850,25 @@ Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. 12 YAML restantes lidos di
 | [.github/workflows/ux156-mixed-visual.yml](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/.github/workflows/ux156-mixed-visual.yml) | `947a9fe77e7ac47c7b43fbca778b4f395b86e226` | 0 | 0 |
 
 Cobertura literal combinada: 1850/2032 não-WebP (1795 textuais históricos inalterados + 55 do delta), 182 delta restantes. Workflows modificados: 40/40; padrões indiretos de execução e arquivos gerados ainda requerem revisão. Nenhuma aprovação de exclusão. Gate E bloqueado.
+
+## Lote 34 — Dependências D5: scripts de pesquisa BASE04 (1/3)
+
+Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. 13 scripts Python novos/modificados selecionados pelo delta, lidos diretamente e SHA declarado igual à árvore. Busca case-insensitive por nome completo sem extensão de cada candidato; busca auxiliar por extensão Markdown, nomes de diretórios e chamadas de I/O próximas de termos documentais (janela de três linhas). Não executar scripts, importar app ou chamar fontes externas. Padrões sinalizados não são automaticamente dependências.
+
+| Arquivo | Blob | Ocorrências de candidatos | Padrões para revisão |
+|---|---|---|---|
+| [tools/base04a_corridor_compose.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04a_corridor_compose.py) | `c3fb0c23a65d460d7d50641f9f6874e05f1e27ab` | 0 | 0 |
+| [tools/base04e_admission_triage.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_admission_triage.py) | `89c5f097e5118d86852d75a1c68199e37c84cf08` | 0 | 39:require(hashlib.sha256(path.read_bytes()).hexdigest()==digest, "Unreviewed archive: "+key) |
+| [tools/base04e_chatenois_feeder.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_chatenois_feeder.py) | `ecce7ea01872030674f4516d64a9469839e1b4be` | 0 | 0 |
+| [tools/base04e_chatenois_registry.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_chatenois_registry.py) | `42855c037e0dc7003ce7633fd36885e7687d9f51` | 0 | 0 |
+| [tools/base04e_expanded_registry.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_expanded_registry.py) | `3efa0d7dde76b48daca148d75f26146d53db9338` | 0 | 0 |
+| [tools/base04e_expanded_service_review.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_expanded_service_review.py) | `cefb8dd190412699598c4b5b5f4e6f0ec1c5d306` | 0 | 0 |
+| [tools/base04e_expanded_week.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_expanded_week.py) | `d95ac2b248f4705b29e434d305d2be98c0970cbd` | 0 | 0 |
+| [tools/base04e_gap_inventory.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_gap_inventory.py) | `724cdc330f391933ac6f4d43cef31d6d86672ea7` | 0 | 0 |
+| [tools/base04e_german_replay.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_german_replay.py) | `d117b43bebdfba05e51ed5843e07fa9362a6f506` | 0 | 57:require(hashlib.sha256(path.read_bytes()).hexdigest()==archive) |
+| [tools/base04e_german_weekend.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_german_weekend.py) | `a0c78143f93311b651cf85e7aec00ac1f7d6bec2` | 0 | 0 |
+| [tools/base04e_german_weekend_replay.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_german_weekend_replay.py) | `05a232ada252531a790a20b20cd3af542a8bcfaa` | 0 | 26:require(hashlib.sha256(path.read_bytes()).hexdigest() == archive_sha) |
+| [tools/base04e_international_registry.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_international_registry.py) | `43f949b971d58b663897bce092307f44d5bc31e2` | 0 | 0 |
+| [tools/base04e_international_review.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/base04e_international_review.py) | `2987bc6818b367b52e7d3a5a786395e15ff97c99` | 0 | 0 |
+
+Cobertura literal combinada: 1863/2032 não-WebP (1795 textuais históricos inalterados + 68 delta), 169 delta restantes. Scripts do lote sem ocorrência de nome completo dos 54 candidatos; revisar padrões e consumidores antes do Gate E. Nenhuma alteração funcional ou exclusão. Gate E bloqueado.
