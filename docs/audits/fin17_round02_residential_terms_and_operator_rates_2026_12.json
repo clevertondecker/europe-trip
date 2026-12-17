@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "scope": "audit_only_not_financial_input",
+  "collected_on": "2026-12-16",
+  "window": {
+    "check_in": "2027-09-23",
+    "check_out": "2027-11-11",
+    "nights": 49,
+    "adults": 2,
+    "currency": "EUR"
+  },
+  "legal_context": [
+    {
+      "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34759",
+      "observation": "Mobility lease requires documented qualifying situation; remote work alone not demonstrated as eligible."
+    },
+    {
+      "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2045",
+      "observation": "Tourist furnished rental may cover monthly stays, same client up to 90 consecutive days under stated rules; no proof any residential listing accepts it."
+    }
+  ],
+  "records": [
+    {
+      "id": "innoveo67-418",
+      "base": "benfeld",
+      "source": "https://www.bienici.com/annonce/hektor-innoveo67-418",
+      "alias_source": "https://www.leboncoin.fr/ad/locations/3321199413",
+      "source_lines": "41–83, 145–152",
+      "advertised_monthly_eur": 700,
+      "monthly_provision_included_eur": 60,
+      "agency_fee_eur": 439.35,
+      "refundable_deposit_eur": 1280,
+      "observation": "Furnished 43.5 m², kitchen/private bathroom and washing machine announced; individual water and hot water, common heating provision with annual reconciliation. Fibre deployment is not installed internet. Guarantor only accepted for students per listing. No 49-night lease or workspace confirmed.",
+      "status": "residential_contract_unconfirmed",
+      "target_total_eur": null,
+      "qualified": false
+    },
+    {
+      "id": "leboncoin-3307557226",
+      "base": "brumath",
+      "source": "https://www.leboncoin.fr/ad/locations/3307557226",
+      "source_lines": "35–95",
+      "advertised_monthly_eur": 740,
+      "observation": "55 m² furnished, dining seats six, kitchen/bathroom, electric individual heating. Advertised monthly charges included. Historical breakdown not independently reverified this round; no installed Wi-Fi, washer or short contract established. December availability statement is not September 2027 availability.",
+      "status": "residential_contract_unconfirmed",
+      "target_total_eur": null,
+      "qualified": false
+    },
+    {
+      "id": "paruvendu-1294596763",
+      "base": "brumath",
+      "source": "https://www.citya.com/annonces/location/appartement/brumath-67170/GES89620018-42",
+      "alias_source": "https://www.paruvendu.fr/immobilier/location/appartement/1294596763A1KILHAP000",
+      "source_lines": "229–287, 436–451 (Citya)",
+      "advertised_monthly_eur": 830,
+      "monthly_provision_included_eur": 80,
+      "agency_fee_eur": 475.53,
+      "refundable_deposit_eur": 1500,
+      "observation": "Same agency reference GES89620018-42 and matching terms; furnished 43.23 m², equipped kitchen, private bathroom, collective heating/hot water. Annual charges reconciliation, ordinary residential agency schedule. Optional insurance differs between channel snapshots; not included as mandatory expense. No proof of temporary contract, installed Wi-Fi, table or washer.",
+      "status": "residential_contract_unconfirmed",
+      "target_total_eur": null,
+      "qualified": false
+    },
+    {
+      "id": "airbnb-1236163065364897078",
+      "base": "benfeld",
+      "source": "https://www.airbnb.fr/rooms/1236163065364897078?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+      "observation": "Exact-date public fetch inaccessible. No inference of availability. Last ID is probable alias of Noyer, not independent property count.",
+      "status": "dated_retrieval_blocked",
+      "target_total_eur": null,
+      "qualified": false
+    },
+    {
+      "id": "airbnb-1196968531588827870",
+      "base": "brumath",
+      "source": "https://www.airbnb.fr/rooms/1196968531588827870?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+      "observation": "Exact-date public fetch inaccessible. No inference of availability. Last ID is probable alias of Noyer, not independent property count.",
+      "status": "dated_retrieval_blocked",
+      "target_total_eur": null,
+      "qualified": false
+    },
+    {
+      "id": "airbnb-53685378",
+      "base": "barr",
+      "source": "https://www.airbnb.fr/rooms/53685378?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+      "observation": "Exact-date public fetch inaccessible. No inference of availability. Last ID is probable alias of Noyer, not independent property count.",
+      "status": "dated_retrieval_blocked",
+      "target_total_eur": null,
+      "qualified": false
+    },
+    {
+      "id": "airbnb-8792610",
+      "base": "chatenois",
+      "source": "https://www.airbnb.fr/rooms/8792610?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+      "observation": "Exact-date public fetch inaccessible. No inference of availability. Last ID is probable alias of Noyer, not independent property count.",
+      "status": "dated_retrieval_blocked",
+      "target_total_eur": null,
+      "qualified": false
+    },
+    {
+      "id": "logis-du-printemps-chez-alsacien",
+      "base": "barr",
+      "source": "https://www.logisduprintemps.fr/en/our-accommodation-chez-lalsacien/",
+      "secondary_source": "https://www.logisduprintemps.fr/foire-aux-questions/",
+      "source_lines": "304–348; FAQ 62–103",
+      "observation": "Direct published low-season range EUR90–110 weekdays, EUR100–120 weekend; 15% discount >=7 nights and extra 5% advance >=90 days on rental only; tourist tax EUR1.50/adult/night, cleaning EUR70 property page versus EUR60 FAQ. Utilities included. No exact dates or bespoke rate. Even lowest published nightly amount with advertised discounts is well above ceiling, but no exclusion of negotiated offer; lower priority.",
+      "status": "published_tariff_context_not_dated_quote",
+      "target_total_eur": null,
+      "qualified": false
+    }
+  ],
+  "summary": {
+    "attempted_property_ids": 8,
+    "target_total_count": 0,
+    "qualified_count": 0,
+    "contacts_sent": 0,
+    "paid_requests": 0
+  }
+}
