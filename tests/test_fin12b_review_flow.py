@@ -81,7 +81,8 @@ class Fin12BReviewTests(TestCase):
         p=add_undated_choices(self.plan,self.catalog,["italy_amalfi"],ITALY_STAGE)
         p=schedule_italy_day(p,self.catalog,"italy_amalfi","2027-09-21")
         self.state["advisor_plan"]=deepcopy(p)
-        config={"rome_nights":4,"coast_nights":6,"naples_nights":0,"coast_base":"minori"}
+        config={"rome_nights":4,"coast_nights":6,"naples_nights":0,"coast_base":"minori",
+                "reset_editorial":True}
         def prepare():
             candidate=adopt_italy_starter(self.state["advisor_plan"],self.catalog,"balanced",
                 confirmed=True,configuration=config,new_visit_destinations=[],
