@@ -1159,3 +1159,18 @@ Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. Comparação com 7b9384173
 | [docs/audits/fin16_round09_monthly_channel_recheck_2026_12.json](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/fin16_round09_monthly_channel_recheck_2026_12.json) | `e40db89c4d8cca1e6fb70eb5aa75812d09a6bdf9` | 4206 | 0 | 0 |
 
 Cobertura literal acumulada por leitura: 2027/2032 não-WebP; 5 delta restantes. Verificação independente dos hashes D13–D18, adjudicação das referências e inspeção dos arquivos Base64 pendentes. Nenhuma aprovação final, execução de testes da aplicação, alteração funcional ou exclusão. Gate E bloqueado.
+
+
+## Lote 48 — Dependências D19: registros Base64/ZIP
+
+Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. Cinco caminhos Base64 do delta; fila V1–V8 de 54 candidatos. Leitura direta, remoção de whitespace do Base64, decodificação estrita de alfabeto/comprimento, inspeção da central directory ZIP, descompressão DEFLATE em memória (sem executar código dos arquivos), conferência do tamanho descomprimido e CRC32 por membro, parse JSON e busca case-insensitive por basename sem extensão tanto no JSON textual quanto em chaves/valores decodificados. SHA do blob declarado pelo conector; ainda sem rehash independente. Não valida esquema nem autenticidade criptográfica do ZIP; CRC é verificação de integridade, não de origem.
+
+| Arquivo | Blob declarado | ZIP bytes | Membro / bytes / CRC32 | Ocorrências no Base64 / JSON textual / JSON decodificado |
+|---|---|---:|---|---|
+| [data/base04e_chatenois_registry_2027_01.zip.b64](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/data/base04e_chatenois_registry_2027_01.zip.b64) | `1cddedef86c19b1ce70e398eb3a5a521efa937bb` | 3658 | registry.json / 51538 / c3197e2d | 0 / 0 / 0 |
+| [data/base04e_expanded_registry_2027_01.zip.b64](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/data/base04e_expanded_registry_2027_01.zip.b64) | `cdf07c817285e676860e189aaa2fe052e53b66ca` | 21891 | registry.json / 355447 / ad48d0c7 | 0 / 0 / 0 |
+| [data/base04e_international_registry_2027_01.zip.b64](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/data/base04e_international_registry_2027_01.zip.b64) | `eddd91816851aa2541cc096b650dd885f0022ad9` | 39138 | registry.json / 584109 / 2ce6a5af | 0 / 0 / 0 |
+| [data/base04e_village_registry_2027_01.zip.b64](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/data/base04e_village_registry_2027_01.zip.b64) | `06dc3cb14601b1c612ca483a7769bca2475f40f1` | 16813 | registry.json / 306547 / 7b3b2f60 | 0 / 0 / 0 |
+| [data/base04e_week_registry_2027_01.zip.b64](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/data/base04e_week_registry_2027_01.zip.b64) | `ae840131b09672752448c572c0c1535b7233ecac` | 34960 | registry.json / 600712 / cec6e5f8 | 0 / 0 / 0 |
+
+Cobertura literal acumulada por leitura: 2032/2032 não-WebP no snapshot fixo; 0 delta restantes. Isso não prova ausência de dependências indiretas. Permanecem verificação independente dos hashes D13–D19, avaliação dos 36 WebP, revisão de referências, equivalência semântica e atualização de main/PRs concorrentes. Nenhuma aprovação final, execução de testes da aplicação, alteração funcional ou exclusão. Gate E bloqueado.
