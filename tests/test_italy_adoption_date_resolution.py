@@ -67,6 +67,21 @@ class ItalyAdoptionDateResolutionTests(unittest.TestCase):
         self.assertEqual(adopted["assignments"],before["assignments"])
         self.assertEqual(self.plan,before)
 
+    def test_new_transfer_day_requires_explicit_resolution_even_within_italy(self):
+        self.plan=schedule_italy_day(self.plan,self.catalog,"italy_rome","2027-09-14")
+        before=deepcopy(self.plan)
+        choices={"italy_amalfi":"2027-09-16","italy_capri":None}
+        preview=self.preview(visit_date_resolutions=choices)
+        self.assertEqual([row["destination_id"] for row in preview["unresolved_date_conflicts"]],
+                         ["italy_rome"])
+        self.assertIn("deslocamento",preview["conflict"])
+        with self.assertRaises(ValueError):
+            self.adopt(confirmed=True,visit_date_resolutions=choices)
+        choices["italy_rome"]="2027-09-12"
+        adopted=self.adopt(confirmed=True,visit_date_resolutions=choices)
+        self.assertEqual((adopted["italy_days"],adopted["total_days"]),(11,65))
+        self.assertEqual(self.plan,before)
+
     def test_invalid_or_unrelated_resolution_is_rejected(self):
         for choices in ({"italy_rome":None},{"italy_amalfi":"2027-09-21"},
                         {"italy_amalfi":"2027-09-14"}):
