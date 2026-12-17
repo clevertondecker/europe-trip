@@ -619,15 +619,24 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     nights=preview_nights(snapshot)
     review=st.container(border=True,key="ux137e_review")
     review.markdown("#### 3. Revisar e adotar")
-    review.caption("A proposta só modifica o roteiro oficial após sua confirmação.")
+    review.caption("O roteiro oficial só muda após sua confirmação.")
+    delta=preview["italy_days_delta"]
+    if delta:
+        total=plan["total_days"]
+        cols=review.columns(2,gap="small")
+        cols[0].metric("Itália",f"{snapshot['days']} dias",f"{delta:+d} dias",delta_color="off")
+        cols[1].metric("Temporada europeia",f"{total-snapshot['days']} dias",f"{-delta:+d} dias",delta_color="off")
     stays=[("Roma",rome),(lookup["italy_"+base],coast)]
     if naples:
         stays.append(("Nápoles",naples))
-    review.markdown("**Hospedagens sugeridas**")
-    review.caption(" → ".join(f"{name} · {count} noites" for name,count in stays))
-    review.write("**Destinos da proposta:** "+", ".join(lookup[x] for x in snapshot["itinerary_place_ids"]))
-    review.caption(f"{len(preview['to_add'])} novas visitas · {len(preview['unchanged'])} mantidas na proposta · "
-                   f"{len(preview['retained_outside'])} mantidas fora · {len(preview['removed'])} remoções escolhidas.")
+    review.markdown("**Hospedagens:** "+" → ".join(f"{name} · {count} noites" for name,count in stays))
+    review.caption("Destinos da proposta: "+", ".join(lookup[x] for x in snapshot["itinerary_place_ids"]))
+    counts=[f"{len(preview['unchanged'])} visitas mantidas"]
+    for n,label in ((len(preview["to_add"]),"novas"),(len(preview["retained_outside"]),"mantidas fora da proposta"),
+                    (len(preview["removed"]),"remoções escolhidas"),(len(date_resolutions),"datas a ajustar")):
+        if n:
+            counts.append(f"{n} {label}")
+    review.caption(" · ".join(counts))
     discarded=[places[row["destination_id"]] for row in wishes
                if row["priority"]=="discarded" and row["destination_id"] in snapshot["itinerary_place_ids"]]
     if discarded:
@@ -646,20 +655,23 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     if preferences["priorities_missing"]:
         st.info("Preferências do planejamento: prioridades ainda fora da proposta e das visitas: "
                 +", ".join(preference_names[key] for key in preferences["priorities_missing"])+".")
-    st.caption("Adotar atualiza a distribuição e o programa do roteiro oficial nesta sessão, incluindo as mudanças de datas de visitas escolhidas acima. Não confirma voos, hotéis, ingressos ou reservas. Salve o planejamento para preservar a alteração.")
+    st.caption("Após adotar, salve o planejamento para preservar as mudanças. Nenhuma reserva é confirmada.")
     review_visits=[v for v in preview["candidate_visits"] if v["stage"]=="Itália"]
     review_sample=ticket_sample(d,chosen,snapshot=snapshot,visits=review_visits)
     st.caption("Bilhetes das novas visitas escolhidas e das visitas oficiais mantidas, mais traslados de referência: "+_eur(review_sample["known_sample_subtotal_eur"])+
                " · subtotal parcial; veja Custos.")
-    delta=preview["italy_days_delta"]
     if delta:
         impact=_duration_impact(plan,snapshot["days"])
-        st.info(f"A etapa italiana muda em {delta:+d} dias; a temporada europeia muda em {-delta:+d} dias. "
-                f"Transição de {impact['transition_before']:%d/%m/%Y} para {impact['transition_after']:%d/%m/%Y}; instalação até {impact['setup_end']:%d/%m/%Y} (fim exclusivo). "
-                f"Férias disponíveis após instalação: {impact['remaining_vacation']} dias. "
-                "A duração total e as férias permanecem iguais.")
+        review.caption(f"Transição: {impact['transition_before']:%d/%m/%Y} → {impact['transition_after']:%d/%m/%Y}. "
+                       f"Instalação até {impact['setup_end']:%d/%m/%Y} (fim exclusivo); "
+                       f"{impact['remaining_vacation']} dias de férias após instalação. "
+                       "Total e férias inalterados.")
     if preview["conflict"]:
-        st.error(preview["conflict"])
+        message=preview["conflict"]
+        for dest,name in lookup.items():
+            if dest.startswith("italy_"):
+                message=message.replace(dest,name)
+        st.error(message)
     review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot,removals,new_visits,new_activities,date_resolutions],
                                   sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     from itinerary_financial_review_ui import start_review,render_existing_review,commit_pending,discard_review
