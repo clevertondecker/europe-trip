@@ -829,3 +829,24 @@ Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`, comparação com snapshot 
 | [.github/workflows/base04e-week-pairs.yml](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/.github/workflows/base04e-week-pairs.yml) | `f8eb2cc518220bf2f75103e7de5d2eb4d0aae8a6` | 0 | 0 |
 
 Cobertura combinada de busca literal: 1838/2032 não-WebP (1795 textuais históricos inalterados + 43 do delta); 194 delta restantes. Workflows modificados: 28/40. Nenhuma ocorrência de nome dos candidatos neste lote; padrões registry.zip são artefatos de registro, não leitura de Markdown. Não prova ausência de dependências dinâmicas, inclusive scripts chamados pelos workflows. 54 candidatos condicionais, zero aprovações finais, Gate E bloqueado.
+
+## Lote 33 — Dependências D4: encerramento do delta YAML
+
+Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. 12 YAML restantes lidos diretamente, hashes declarados confrontados com árvore, mesmo método literal de D3. Nenhuma execução ou edição de workflow. O delta YAML inteiro (40/40) foi inspecionado nesse escopo.
+
+| Arquivo | Blob | Ocorrências de candidatos | Padrões para revisão |
+|---|---|---|---|
+| [.github/workflows/base04e-week-registry.yml](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/.github/workflows/base04e-week-registry.yml) | `2ec35cc55a8c71bd5fd1c88ec8dc09405044cbc3` | 0 | 0 |
+| [.github/workflows/base04e-week-service-review.yml](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/.github/workflows/base04e-week-service-review.yml) | `e8d562ec8c12883f23b16f82c8c814ad8030b0d6` | 0 | 0 |
+| [.github/workflows/ux151-journey-baseline.yml](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/.github/workflows/ux151-journey-baseline.yml) | `0353c46ea6c65044177bb949dcbc6115e0d22963` | 0 | 0 |
+| [.github/workflows/ux151-journey-candidate.yml](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/.github/workflows/ux151-journey-candidate.yml) | `a23aaca3f0526a7ffe3f07efc35c41ffa3152f58` | 0 | 72:manifest = json.loads((Path(os.environ["RUNNER_TEMP"]) / "ux151-candidate" / "manifest.json").read_text()) |
+| [.github/workflows/ux154-destinations-baseline.yml](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/.github/workflows/ux154-destinations-baseline.yml) | `8c2ec622c661785a469db2472599b82d012d8331` | 0 | 0 |
+| [.github/workflows/ux154-destinations-candidate.yml](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/.github/workflows/ux154-destinations-candidate.yml) | `8eb23433b22b9eb7267a6a7e6f468406b06f87b4` | 0 | 0 |
+| [.github/workflows/ux154-workspace-paired.yml](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/.github/workflows/ux154-workspace-paired.yml) | `7d5871898aa829cac0cb178a4f39de95d88d059f` | 0 | 73:old,new=[json.loads((out/v/"proof.json").read_text()) for v in ("base","head")] |
+| [.github/workflows/ux155-comparable-renderer.yml](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/.github/workflows/ux155-comparable-renderer.yml) | `ca1b3cb6c4862c1f9e74d75e8274dd1b7081e80a` | 0 | 82:st.markdown("<style>"+(repo/"assets/styles.css").read_text(encoding="utf-8")+"</style>",unsafe_allow_html=True) |
+| [.github/workflows/ux155-directed-baseline.yml](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/.github/workflows/ux155-directed-baseline.yml) | `75c732396a36e7e3a15363d2b4842c705031bd1b` | 0 | 0 |
+| [.github/workflows/ux155-directed-candidate.yml](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/.github/workflows/ux155-directed-candidate.yml) | `c1c37e5295220ce7b896bbd17a638525588b2d62` | 0 | 0 |
+| [.github/workflows/ux155-financial-baseline.yml](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/.github/workflows/ux155-financial-baseline.yml) | `9f57d57cae91ef4bc99614c77a011c90ecfed231` | 0 | 0 |
+| [.github/workflows/ux156-mixed-visual.yml](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/.github/workflows/ux156-mixed-visual.yml) | `947a9fe77e7ac47c7b43fbca778b4f395b86e226` | 0 | 0 |
+
+Cobertura literal combinada: 1850/2032 não-WebP (1795 textuais históricos inalterados + 55 do delta), 182 delta restantes. Workflows modificados: 40/40; padrões indiretos de execução e arquivos gerados ainda requerem revisão. Nenhuma aprovação de exclusão. Gate E bloqueado.
