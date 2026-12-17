@@ -1260,3 +1260,29 @@ Consulta REST de PRs abertos (per_page=100) retornou #497 e #367, #365, #287. #4
 | #287 / `5166b7a08c47f1699f84ec4ad5e748f58ffca3cb` | [docs/prompts/UX134_MULTIPLE_PRIVATE_ITINERARIES.md](https://github.com/clevertondecker/europe-trip/blob/5166b7a08c47f1699f84ec4ad5e748f58ffca3cb/docs/prompts/UX134_MULTIPLE_PRIVATE_ITINERARIES.md) | `516c94f58f7cba2ca311465441079b58c3efa7f6` | não | 0 |
 
 7 caminhos lidos, 0 interseções exatas, 0 ocorrências. Os PRs REC12D2/D4 mantêm dependência de domínio logística/comparação; UX134 mantém dependência de planejamento/persistência. Não remover documentação de escopo em aberto só por ausência lexical; manter bloqueios anteriores e revalidar HEADs antes de Gate E. A revisão semântica dessas relações continua pendente. Nenhum teste executado ou alteração funcional.
+
+
+## Lote 52 — Dependências D23: adjudicação dirigida de I/O no delta Python
+
+Main fixa 6693d2c7fecd79dc06171a3f48902294b025966b. Releitura integral dos 12 módulos abaixo; conferência de expressões de entrada/saída, nomes de arquivos e extensões. Não executar código, não acessar arquivos privados ou fontes externas. A classificação é sobre os padrões sinalizados em D5–D9, não prova de ausência de dependência transitiva.
+
+| Módulo | Linhas de evidência | Classificação |
+|---|---|---|
+| tools/base04e_admission_triage.py | 17–24,38–40,147–150 | ZIP de artefatos com digest fixo, membros JSON e saída JSON; preservar evidência, não prompt Markdown. |
+| tools/base04e_german_replay.py | 57–60,197 | ZIP verificado, membro raw.json, saída JSON. |
+| tools/base04e_german_weekend_replay.py | 26–29,51 | ZIP verificado, membro raw.json, saída JSON. |
+| tools/base04e_paris_crosscheck.py | 45–49,103–104,141 | ZIP de corredor e entradas construídas com extensão .json; saída JSON. |
+| tools/base04e_paris_fluo_gap.py | 23,147–153,164 | Fila JSON exata sob docs/audits, ZIP em memória, saída JSON. |
+| tools/base04e_rail_chain_replay.py | 39–41,171–174 | Verificação de ZIP e saída JSON; não interpretar digest como validação Markdown. |
+| tools/base04e_swiss_replay.py | 26–29,120 | ZIP verificado, raw.json, saída JSON. |
+| tools/base04e_village_review.py | 36–38,165–168 | ZIP verificado, fluo.json e replay.json, saída JSON. |
+| tools/base04e_week_pairs.py | 143–152 | Argumento de arquivo ZIP validado por digest, raw.json, saída JSON. |
+| fin16_housing_context_model.py | 5,41–42 | Consumidor funcional de docs/audits/fin16_consolidated_research_index_2026_12.json; preservar índice e referências. |
+| rec06_data52_multimodal.py | 4 | Menção documental explícita à auditoria DATA52_MULTIMODAL_ADMISSION_REVIEW.md, fora da fila de 54; preservar auditoria. |
+| tools/visual_qa/fixture.py | 16,106–108,190–195 | Leitura de CSS para apresentação e gravação de oráculos JSON; st.markdown não lê por si um arquivo Markdown. |
+
+Resultado: nenhum dos 12 padrões adjudicados requer diretamente um dos 54 Markdown candidatos. Os insumos JSON/ZIP/CSS e relatórios de evidência permanecem protegidos. A origem de argumentos de CLI e a cadeia de chamadas dos workflows ainda exigem confirmação; ausência de basename não basta.
+
+O TSV doc02a_global_dynamic_review_2026_12.tsv foi relido: 215 padrões históricos classificados em 6 grupos (6 contratos Markdown existentes, 7 relatórios temporários/gerados, 175 outros dados/I/O, 25 estado/memória não Markdown, 1 manifesto JSON e 1 hash de captura). Essa classificação prévia não é uma nova leitura das 215 ocorrências individuais; preservar os bloqueios históricos e recuperar o artifact original para verificar os casos relevantes e os consumidores dos TSV. Não declarar D23 como encerramento global das dependências indiretas.
+
+Gate E bloqueado. Nenhuma alteração funcional, execução de testes ou exclusão.
