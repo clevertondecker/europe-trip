@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "scope": "audit_only_not_financial_input",
+  "collected_on": "2026-12-16",
+  "baseline": "f98ec613bd3e536e530a2ab1f36b8565084cf8f4",
+  "window": {
+    "check_in": "2027-09-23",
+    "check_out": "2027-11-11",
+    "nights": 49,
+    "adults": 2,
+    "currency": "EUR"
+  },
+  "method": "public read-only targeted channel checks; no submission, login or payment; crawl dates may differ from collection date",
+  "records": [
+    {
+      "id": "locservice-192632",
+      "base": "rouffach",
+      "source": "https://www.locservice.fr/haut-rhin-68/location-studio-rouffach/192632",
+      "policy_source": "https://www.locservice.fr/charente-maritime-17/location-la-rochelle.html",
+      "observation": "Listing snapshot EUR425/month charges included, deposit EUR660; platform states primary-residence rentals only, excludes seasonal/tourist stays. Profile is distributed to landlords, not a dated quote. Do not apply through this channel for a tourist stay.",
+      "status": "channel_scope_incompatible",
+      "target_total_eur": null,
+      "qualified": false
+    },
+    {
+      "id": "stayflex-charmant-refuge",
+      "base": "rouffach",
+      "source": "https://www.stayflex.fr/logements/charmant-refuge-rouffach",
+      "policy_source": "https://www.stayflex.fr/professionnels",
+      "observation": "Property calendar explicitly unavailable; operator advertises long stays but online booking maximum 30 nights, declining rates, tax added to final total. No 49-night total; written exception/quote required; no assumption of eligibility for company rate.",
+      "status": "online_duration_limit_and_calendar_unavailable",
+      "target_total_eur": null,
+      "qualified": false
+    },
+    {
+      "id": "tourism-253001921",
+      "base": "rouffach",
+      "source": "https://tourisme-eguisheim-rouffach.fr/Fr/Loger/Gites-Meubles/Meuble-pied-cigognes-Nathalie-CAFFIER-f253001921.html",
+      "secondary_source": "https://www.gites.fr/44605",
+      "observation": "Tourism office confirms direct owner channel, linen included and cleaning extra; historical short link now redirected to Rouffach aggregate (not property quote). No individual total. Same historical FIN16 property.",
+      "status": "direct_quote_required",
+      "target_total_eur": null,
+      "qualified": false
+    },
+    {
+      "id": "noyer-la-chataigneraie",
+      "base": "chatenois",
+      "source": "https://lachataigneraie.idavia.com/",
+      "calendar_source": "https://lachataigneraie.idavia.com/default.asp?lg=&page=32145&sm=32133",
+      "observation": "Operator homepage opens and directs reservation enquiries to contact channel. Noyer details and calendar unavailable in current retrieval; no inference of availability. Airbnb 8792610 remains probable alias only.",
+      "status": "calendar_access_blocked_direct_quote_required",
+      "target_total_eur": null,
+      "qualified": false
+    },
+    {
+      "id": "airbnb-1168756831103256778",
+      "base": "benfeld",
+      "source": "https://www.airbnb.fr/rooms/1168756831103256778?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+      "observation": "Exact-window public retrieval failed; no conclusion about availability or price. Historical FIN15B monthly display not a total.",
+      "status": "dated_retrieval_blocked",
+      "target_total_eur": null,
+      "qualified": false
+    },
+    {
+      "id": "airbnb-50663897",
+      "base": "chatenois",
+      "source": "https://www.airbnb.fr/rooms/50663897?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+      "observation": "Exact-window public retrieval failed; no conclusion about availability or price. Historical FIN15B monthly display not a total.",
+      "status": "dated_retrieval_blocked",
+      "target_total_eur": null,
+      "qualified": false
+    },
+    {
+      "id": "airbnb-31109467",
+      "base": "barr",
+      "source": "https://www.airbnb.fr/rooms/31109467?check_in=2027-09-23&check_out=2027-11-11&adults=2",
+      "observation": "Exact-window public retrieval failed; no conclusion about availability or price. Historical FIN15B monthly display not a total.",
+      "status": "dated_retrieval_blocked",
+      "target_total_eur": null,
+      "qualified": false
+    }
+  ],
+  "summary": {
+    "attempted_property_ids": 7,
+    "target_total_count": 0,
+    "qualified_count": 0,
+    "contacts_sent": 0,
+    "paid_requests": 0
+  }
+}
