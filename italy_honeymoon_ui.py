@@ -568,8 +568,18 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                                           remove_destinations=removals,new_visit_destinations=new_visits,new_visit_attractions=new_activities)
     date_resolutions={}
     if preview["date_conflicts"]:
-        st.warning("Revise as datas das visitas que não cabem na nova etapa italiana. "
-                   "Nenhuma data oficial muda antes da confirmação.")
+        suggested_resolutions={row["destination_id"]:row["suggested_date"]
+                               for row in preview["date_conflicts"] if row.get("suggested_date")}
+        if len(suggested_resolutions)==len(preview["date_conflicts"]):
+            suggested_preview=italy_starter_preview(plan,catalog,chosen,configuration=config,
+                remove_destinations=removals,new_visit_destinations=new_visits,
+                new_visit_attractions=new_activities,visit_date_resolutions=suggested_resolutions)
+            if suggested_preview["conflict"]:
+                suggested_resolutions={}
+        else:
+            suggested_resolutions={}
+        st.info(f"{len(preview['date_conflicts'])} visitas precisam de ajuste. "
+                "Revise as datas propostas; o roteiro oficial só muda após confirmação.")
         conflict_scope=sha256(json.dumps([plan["plan_id"],plan["revision"],preview["snapshot"],removals],
                                            sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
         for conflict in preview["date_conflicts"]:
@@ -581,14 +591,15 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                 if value=="pending":return "Deixar visita sem data"
                 return value[8:10]+"/"+value[5:7]+"/"+value[:4]
             st.caption(f"{lookup.get(dest,dest)} · {date_label(conflict['exact_date'])} · {conflict['reason']}")
-            if suggested:
-                st.caption("Sugestão de data livre: "+date_label(suggested)+
-                           " · compatibilidade de calendário, não de logística ou reserva.")
-            chosen_date=st.selectbox("Resolver data de "+lookup.get(dest,dest),options,
-                                     format_func=date_label,
+            default=suggested_resolutions.get(dest,"keep")
+            chosen_date=st.selectbox("Nova data de "+lookup.get(dest,dest),options,
+                                     index=options.index(default),
+                                     format_func=lambda value, suggestion=suggested:
+                                         date_label(value)+(" · sugerida" if value==suggestion else ""),
                                      key=key+"date_conflict_"+conflict_scope+"_"+dest)
             if chosen_date!="keep":
                 date_resolutions[dest]=None if chosen_date=="pending" else chosen_date
+        st.caption("Sugestões de calendário, sem confirmação de logística ou reserva.")
         if date_resolutions:
             preview=italy_starter_preview(plan,catalog,chosen,configuration=config,
                 remove_destinations=removals,new_visit_destinations=new_visits,
