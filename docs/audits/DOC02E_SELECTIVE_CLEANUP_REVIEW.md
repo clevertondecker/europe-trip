@@ -1243,3 +1243,20 @@ Total D18: 67 ocorrências, todas classificadas pelo papel documental, não prov
 D15: as dez referências exatas dos relatórios DOC02A/C2/D1/D2/D3 são registros de insumos da avaliação (path, blob e/ou linhas); preservam os snapshots e devem continuar recuperáveis. A referência LOG01D no DOC02C1:56 é à auditoria retida, não ao prompt. Não converter esses registros em links para versões mutáveis. As nove arestas relativas ativas identificadas em D1/D2 são uma categoria separada: precisam de reparação verificada se o alvo for efetivamente aprovado para retirada.
 
 Próximo: revisar consumidores dos relatórios e padrões dinâmicos, em especial automação que reabra caminhos históricos, e concorrência. Nenhuma exclusão, alteração funcional, execução de testes ou aprovação Gate E.
+
+
+## Lote 51 — Dependências D22: revalidação dos PRs concorrentes
+
+Consulta REST de PRs abertos (per_page=100) retornou #497 e #367, #365, #287. #499: estado closed, merged=true; não consta mais da lista aberta. Conferidos os caminhos paginados modificados e conteúdo de cada arquivo no HEAD fixo dos concorrentes (sem editar branches). Comparação com os 54 caminhos exatos e busca case-insensitive de basename sem extensão. Nenhuma garantia sobre futuras alterações ou dependência de domínio sem referência literal.
+
+| PR / HEAD | Caminho | Blob | Interseção exata | Ocorrências |
+|---|---|---|---|---|
+| #367 / `39436692e614a8db780983a93badd4eabf3c0261` | [docs/prompts/REC12D4_IMPLEMENTATION.md](https://github.com/clevertondecker/europe-trip/blob/39436692e614a8db780983a93badd4eabf3c0261/docs/prompts/REC12D4_IMPLEMENTATION.md) | `1623db23454c2561f603d37009977b96bbb7cb3a` | não | 0 |
+| #365 / `c393439b69d1902f4ae6021e76ec06264fbc25f6` | [docs/prompts/REC12D2_IMPLEMENTATION.md](https://github.com/clevertondecker/europe-trip/blob/c393439b69d1902f4ae6021e76ec06264fbc25f6/docs/prompts/REC12D2_IMPLEMENTATION.md) | `e7bed1c8bece84f9ad3ad354017061555492bcc0` | não | 0 |
+| #287 / `5166b7a08c47f1699f84ec4ad5e748f58ffca3cb` | [docs/prompts/UX134A_ITINERARY_ARCHITECTURE.md](https://github.com/clevertondecker/europe-trip/blob/5166b7a08c47f1699f84ec4ad5e748f58ffca3cb/docs/prompts/UX134A_ITINERARY_ARCHITECTURE.md) | `a95dd02100b7fc0edd25452b78a1b1fd3ec71c33` | não | 0 |
+| #287 / `5166b7a08c47f1699f84ec4ad5e748f58ffca3cb` | [docs/prompts/UX134B_ITINERARY_STORAGE.md](https://github.com/clevertondecker/europe-trip/blob/5166b7a08c47f1699f84ec4ad5e748f58ffca3cb/docs/prompts/UX134B_ITINERARY_STORAGE.md) | `0ec3db622883168f35b561c54d4deaa524e26a8f` | não | 0 |
+| #287 / `5166b7a08c47f1699f84ec4ad5e748f58ffca3cb` | [docs/prompts/UX134C_ITINERARY_SESSION.md](https://github.com/clevertondecker/europe-trip/blob/5166b7a08c47f1699f84ec4ad5e748f58ffca3cb/docs/prompts/UX134C_ITINERARY_SESSION.md) | `8645b4ba9407da6e67ab7397db4fb20df67fb564` | não | 0 |
+| #287 / `5166b7a08c47f1699f84ec4ad5e748f58ffca3cb` | [docs/prompts/UX134D_ITINERARY_UI.md](https://github.com/clevertondecker/europe-trip/blob/5166b7a08c47f1699f84ec4ad5e748f58ffca3cb/docs/prompts/UX134D_ITINERARY_UI.md) | `ca147793edae567546ff16196a74fca7f579fa76` | não | 0 |
+| #287 / `5166b7a08c47f1699f84ec4ad5e748f58ffca3cb` | [docs/prompts/UX134_MULTIPLE_PRIVATE_ITINERARIES.md](https://github.com/clevertondecker/europe-trip/blob/5166b7a08c47f1699f84ec4ad5e748f58ffca3cb/docs/prompts/UX134_MULTIPLE_PRIVATE_ITINERARIES.md) | `516c94f58f7cba2ca311465441079b58c3efa7f6` | não | 0 |
+
+7 caminhos lidos, 0 interseções exatas, 0 ocorrências. Os PRs REC12D2/D4 mantêm dependência de domínio logística/comparação; UX134 mantém dependência de planejamento/persistência. Não remover documentação de escopo em aberto só por ausência lexical; manter bloqueios anteriores e revalidar HEADs antes de Gate E. A revisão semântica dessas relações continua pendente. Nenhum teste executado ou alteração funcional.
