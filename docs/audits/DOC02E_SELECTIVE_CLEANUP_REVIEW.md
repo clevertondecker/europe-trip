@@ -1286,3 +1286,25 @@ Resultado: nenhum dos 12 padrões adjudicados requer diretamente um dos 54 Markd
 O TSV doc02a_global_dynamic_review_2026_12.tsv foi relido: 215 padrões históricos classificados em 6 grupos (6 contratos Markdown existentes, 7 relatórios temporários/gerados, 175 outros dados/I/O, 25 estado/memória não Markdown, 1 manifesto JSON e 1 hash de captura). Essa classificação prévia não é uma nova leitura das 215 ocorrências individuais; preservar os bloqueios históricos e recuperar o artifact original para verificar os casos relevantes e os consumidores dos TSV. Não declarar D23 como encerramento global das dependências indiretas.
 
 Gate E bloqueado. Nenhuma alteração funcional, execução de testes ou exclusão.
+
+
+## Lote 53 — Dependências D24: origem dos argumentos de CLI e transferências de registros
+
+Main fixa 6693d2c7fecd79dc06171a3f48902294b025966b. Releitura direta dos 12 workflows abaixo, examinando chamadas, argumentos, nomes de entradas/saídas e transferências. Não executar workflow, baixar novos artefatos ou alterar automação. A avaliação é estática e limitada aos caminhos/expressões inspecionados.
+
+| Workflow (.github/workflows/) | Linhas | Evidência |
+|---|---|---|
+| base04e-admission-triage.yml | 29–35 | ZIP por artifact ID em evidence/; --inputs evidence --output triage.json. |
+| base04e-german-replay.yml | 22–24,34–41 | french.zip, long.zip, regional.zip; replay.json. |
+| base04e-german-weekend-replay.yml | 22–24,34–41 | Mesmos tipos ZIP/JSON, outros IDs fixos. |
+| base04e-swiss-replay.yml | 22–24,34–40 | french.zip, swiss.zip, replay.json. |
+| base04e-village-review.yml | 25–30 | source.zip por ID fixo; registry.json. |
+| base04e-week-pairs.yml | 21–24,35–40 | source.zip por matriz de IDs e SHA256; pairs.json. |
+| base04e-paris-fluo-gap.yml | 8,23–28 | Fila JSON exata sob docs/audits; saída base04e-paris-fluo-gap.json. |
+| base04e-chatenois-transfer.yml | 21–33 | registry.zip por ID fixo, registry.json interno, Base64. |
+| base04e-expanded-transfer.yml | 22–36,44–49 | ZIP/JSON/Base64 e teste de integração separado. |
+| base04e-international-transfer.yml | 24–35 | ZIP por ID fixo e transferência Base64. |
+| base04e-registry-transfer.yml | 18–32 | ZIP por ID fixo, registry.json interno, Base64. |
+| base04e-village-transfer.yml | 22–33 | ZIP por ID fixo e transferência Base64. |
+
+Sete workflows confirmam a origem dos argumentos de sete scripts D23; cinco confirmam a natureza dos padrões de transferência identificados em D2–D4. Nenhum requer diretamente os 54 Markdown candidatos nas expressões revisadas. Preservar os ZIP/JSON, hashes, workflows e testes; chamadas de testes e imports não foram integralmente seguidos nesta rodada. Ainda faltam os chamadores de paris_crosscheck/rail_chain_replay, os workflows de QA visual e consumidores históricos DOC02A. Gate E bloqueado; nenhuma exclusão, mudança funcional ou execução de testes.
