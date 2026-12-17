@@ -1,0 +1,128 @@
+name: DOC02E isolated read-only dependency audit
+on:
+  push:
+    branches: [doc02e-gate-e-independent-audit]
+    paths: ['.github/workflows/doc02e-gate-e-audit.yml']
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan immutable tracked tree (no project imports or execution)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import collections, csv, hashlib, json, pathlib, posixpath, re, subprocess
+          from urllib.parse import unquote, urlsplit
+          out = pathlib.Path("doc02e-audit-output")
+          out.mkdir()
+          refs = ["51b7793cc7325cc6bf16612a871085a121fea19c"]
+          text_ext = {".md",".py",".yml",".yaml",".json",".tsv",".csv",".toml",".txt",".ini",".cfg",".css",".html",".sh",".js",".sql",".rst"}
+          dynamic = re.compile(r"\b(?:glob|rglob|walk|iterdir|listdir|scandir|read_text|read_bytes|write_text|write_bytes|open|Path|joinpath|load|loads)\s*\(|\bgit\s+(?:grep|show|ls-files)\b")
+          doc_hint = re.compile(r"(?:markdown|\.md\b|docs\b|audits\b|prompts\b|archive\b|document(?:_path|_blob_sha|_name)?\b|source_path\b|evidence_line\b)",re.I)
+          link = re.compile(r"\]\(\s*<?([^)\s>]+)|^\s*\[[^\]]+\]:\s*<?([^>\s]+)",re.M)
+          basename = re.compile(r"(?<![\w.-])[\w.-]+\.md\b",re.I)
+          targets = ["docs/ARCH11_TRIPPLAN_PROJECTIONS.md","docs/UX36_AUTOSAVE_HARDENING.md","docs/prompts/DATA10_ALL_BASES_CONNECTIVITY.md","docs/prompts/DATA24_UNIFIED_RESEARCH_COVERAGE.md","docs/prompts/DATA41B_TRANSITOUS_BATCH.md","docs/prompts/DATA43A_ROUTING_QUALITY.md","docs/prompts/DATA47E_COMPARABLE_STAY_SCENARIOS.md","docs/prompts/DATA8_1_CONTRACT.md","docs/prompts/DATA8_2_PRIORITY_RESEARCH.md","docs/prompts/DATA8_4_COSTS.md","docs/prompts/FIN02_HOUSING_FINANCIAL_INTEGRATION.md","docs/prompts/FIN09B_IMPLEMENTATION.md","docs/prompts/FIN09C_IMPLEMENTATION.md","docs/prompts/LOG01C2_PROVISIONAL_PLANNING.md","docs/prompts/LOG01D_FARE_EVIDENCE_PLANNING.md","docs/prompts/REC13A_DISCOVERY_POTENTIAL.md","docs/prompts/UX121_PLANNING_OVERVIEW.md","docs/prompts/UX124_UNIFIED_CITY_PROFILE.md","docs/prompts/UX129A_ORGANIZE_VISIT_HOTFIX.md","docs/prompts/UX130_WISHLIST_FIRST.md","docs/prompts/UX133_COMPARISON_FILTERS.md","docs/prompts/UX136A_VISUAL_LOGISTICS_HIGHLIGHTS.md","docs/prompts/UX139_INTEGRAL_COVERAGE.md","docs/prompts/UX140_STAGE_FINANCIAL_SIMULATIONS.md","docs/prompts/UX141_ITALY_EXPENSE_DISTRIBUTION.md","docs/prompts/UX142_STAY_SHARED_EXPENSE_DISTRIBUTION.md","docs/prompts/UX144_COMPACT_FINANCIAL_DISCLOSURES.md","docs/prompts/UX83_PLANNING_DESIGN_STANDARDIZATION.md","docs/prompts/UX84_BUDGET_DESIGN_STANDARDIZATION.md","docs/prompts/UX85_GUIDED_BASE_COMPARISON_ENTRY.md","docs/prompts/UX87_COMPARABLE_EVIDENCE_MATRIX.md","docs/prompts/UX92_SINGLE_PLANNING_FLOW.md","docs/prompts/UX94_BUDGET_PROGRESSIVE_SIMULATIONS.md","docs/prompts/UX96_VISUAL_CITY_COMPARISON_SHELL.md","docs/prompts/UX_SIDEBAR_NAV_SYNC_2026_11.md"]
+          stems = {p: re.compile(r"(?<![\\w.-])"+re.escape(posixpath.basename(p)[:-3])+r"(?![\\w-])",re.I) for p in targets}
+          for ref in refs:
+              raw = subprocess.check_output(["git","ls-tree","-rz","-l",ref])
+              entries = {}
+              for record in raw.split(b"\0"):
+                  if not record: continue
+                  meta, name = record.split(b"\t",1)
+                  mode, kind, sha, size = meta.decode().split()
+                  if kind == "blob":
+                      entries[name.decode("utf-8")] = (mode,sha,int(size))
+              md = {p for p in entries if p.lower().endswith(".md")}
+              assert all(p in md for p in targets)
+              names = collections.defaultdict(list)
+              for p in sorted(md): names[posixpath.basename(p).casefold()].append(p)
+              edges, patterns, links, coverage, context_rows, url_rows = [], [], [], [], [], []
+              target_counts = collections.Counter()
+              proc = subprocess.Popen(["git","cat-file","--batch"],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+              for p,(mode,sha,size) in sorted(entries.items()):
+                  if pathlib.PurePosixPath(p).suffix.lower() not in text_ext and posixpath.basename(p) not in {"Dockerfile","Makefile",".gitignore"}:
+                      coverage.append((p,sha,size,"excluded_nontext_extension"))
+                      continue
+                  proc.stdin.write((sha+"\n").encode()); proc.stdin.flush()
+                  actual,kind,n = proc.stdout.readline().decode().split()
+                  data = proc.stdout.read(int(n))
+                  assert proc.stdout.read(1)==b"\n"
+                  assert actual==sha and kind=="blob" and len(data)==size and hashlib.sha1(b"blob "+str(size).encode()+b"\0"+data).hexdigest()==sha, p
+                  try: text=data.decode("utf-8")
+                  except UnicodeDecodeError:
+                      coverage.append((p,sha,size,"non_utf8")); continue
+                  coverage.append((p,sha,size,"scanned"))
+                  lines=text.splitlines()
+                  for i,line in enumerate(lines,1):
+                      for target, pattern in stems.items():
+                          if target != p and pattern.search(line):
+                              edges.append((p,i,target,"candidate_stem"))
+                      for m in basename.finditer(line):
+                          candidates=names.get(m.group().casefold(),[])
+                          for target in candidates:
+                              if target==p: continue
+                              match = "literal_path" if target in line else ("unique_basename" if len(candidates)==1 else "ambiguous_basename")
+                              edges.append((p,i,target,match))
+                              if p not in md: target_counts[target]+=1
+                      if p not in md and dynamic.search(line):
+                          nearby="\n".join(lines[max(0,i-4):min(len(lines),i+3)])
+                          if True:
+                              patterns.append((p,i,"path_or_io_near_doc_hint"))
+                              context_rows.append((p,i,line.strip(),nearby.replace("\n"," | ")))
+                  if p in md:
+                      for m in link.finditer(text):
+                          dest=unquote(m.group(1) or m.group(2))
+                          parts=urlsplit(dest)
+                          lineno=text.count("\n",0,m.start())+1
+                          if parts.scheme or parts.netloc:
+                              if parts.netloc.lower() in {"github.com","www.github.com"} and "/clevertondecker/europe-trip/blob/" in parts.path:
+                                  links.append((p,lineno,"repository_url_requires_ref_review",""))
+                                  suffix=parts.path.split("/blob/",1)[1]
+                                  revision,sep,target=suffix.partition("/")
+                                  status="unresolved_ref_or_path"
+                                  resolved_ref=""
+                                  if sep and re.fullmatch(r"[A-Za-z0-9_.-]+",revision) and not revision.startswith("-"):
+                                      resolved_ref=subprocess.run(["git","rev-parse","--verify",revision+"^{commit}"],capture_output=True,text=True).stdout.strip()
+                                      if resolved_ref and subprocess.run(["git","cat-file","-e",resolved_ref+":"+target],capture_output=True).returncode==0:
+                                          status="verified_existing_at_ref"
+                                  url_rows.append((p,lineno,revision,target,parts.fragment,resolved_ref,status))
+                              continue
+                          if not parts.path or not parts.path.lower().endswith(".md"): continue
+                          resolved=posixpath.normpath(posixpath.join(posixpath.dirname(p),parts.path))
+                          links.append((p,lineno,"relative_existing" if resolved in md else "relative_unresolved",resolved))
+              proc.stdin.close()
+              assert proc.wait()==0
+              assert len(coverage)==len(entries)
+              key=ref[:8]
+              for name,header,rows in [
+                  ("coverage",["path","sha","bytes","status"],coverage),
+                  ("references",["source","line","target","kind"],sorted(set(edges))),
+                  ("dynamic",["source","line","kind"],patterns),
+                  ("links",["source","line","status","target"],links),
+                  ("dynamic-context",["source","line","expression","nearby"],context_rows),
+                  ("repository-urls",["source","line","ref","target","fragment","resolved_commit","status"],url_rows),
+              ]:
+                  with (out/f"{key}-{name}.tsv").open("w",encoding="utf-8",newline="") as f:
+                      writer=csv.writer(f,delimiter="\t",lineterminator="\n"); writer.writerow(header); writer.writerows(rows)
+              summary={"ref":ref,"tracked_blobs":len(entries),"markdown":len(md),"coverage":dict(collections.Counter(r[3] for r in coverage)),"scanned_bytes":sum(r[2] for r in coverage if r[3]=="scanned"),"reference_candidates":len(set(edges)),"non_markdown_reference_candidates":len(set(e for e in edges if e[0] not in md)),"dynamic_candidates":len(patterns),"links":dict(collections.Counter(x[2] for x in links)),"non_markdown_target_count":len(target_counts)}
+              (out/f"{key}-summary.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8")
+              print("DOC02_SUMMARY "+json.dumps(summary,sort_keys=True),flush=True)
+              for source,line,target,kind in sorted(set(edges)):
+                  if source not in md: print("DOC02_NON_MD "+json.dumps([key,source,line,target,kind]),flush=True)
+              for source,line,status,target in links:
+                  if status=="relative_unresolved": print("DOC02_UNRESOLVED "+json.dumps([key,source,line,target]),flush=True)
+          PY
+      - name: Preserve scan evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: doc02e-gate-e-audit
+          path: doc02e-audit-output/
+          if-no-files-found: error
+          retention-days: 30
