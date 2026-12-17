@@ -108,6 +108,23 @@ class Fin12BReviewTests(TestCase):
         self.assertEqual(replay["partial_total_brl"],pending["review"]["after"]["partial_total_brl"])
         self.assertEqual(replay["rows"],pending["review"]["after"]["rows"])
 
+        # Exercise the canonical persisted backup, not merely a widget rerun.
+        from continuity_archive_model import (make_archive,export_archive,import_archive,
+            preview_restore,confirm_restore)
+        raw=export_archive(make_archive(official,self.catalog),self.catalog)
+        archive=import_archive(raw,self.catalog)
+        self.assertEqual(archive["plan"],official)
+        fresh=deepcopy(p)
+        restore=preview_restore(fresh,archive,self.catalog)
+        self.assertEqual(confirm_restore(fresh,archive,restore,self.catalog,confirmed=False),fresh)
+        restored=confirm_restore(fresh,archive,restore,self.catalog,confirmed=True)
+        self.assertEqual((restored["italy_days"],restored["total_days"]),(11,65))
+        self.assertEqual(restored["flexible_visits"],official["flexible_visits"])
+        self.assertEqual(housing_window(restored)["nights"],53)
+        reopened=budget.grounded_itinerary_projection(self.data,False,restored)
+        self.assertEqual(reopened["partial_total_brl"],replay["partial_total_brl"])
+        self.assertEqual(reopened["rows"],replay["rows"])
+
     def test_candidate_switch_discards_old_confirmation_and_preserves_plan(self):
         with patch.object(budget,"grounded_itinerary_projection",wraps=budget.grounded_itinerary_projection) as project:
             ui.start_review(key="remove",prepare=self.prepare,signature=("basel",))
