@@ -44,13 +44,18 @@ class VerifiedBasePhotosTests(unittest.TestCase):
         self.assertEqual(destination["photo"],original)
 
     def test_metz_card_renders_local_image_and_correct_credit(self):
-        app=AppTest.from_string("""
+        import streamlit as st
+        record=base_card_photo_record("metz")
+        # AppTest does not guarantee a public accessor for native image protos.
+        # Spy on the real renderer rather than guessing the element type.
+        with patch("ux100_base_card_photos.st.image", wraps=st.image) as image:
+            app=AppTest.from_string("""
 from ux100_base_card_photos import render_base_card_photo
 render_base_card_photo("metz", "Metz")
 """,default_timeout=30).run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
+        image.assert_called_once_with(record["local_path"], width="stretch", alt=record["alt"])
         html=" ".join(x.value for x in app.markdown)
-        self.assertTrue(app.get("imgs") or app.get("image"))
         self.assertIn("Metz_centre_ville_crop.jpg",html)
         self.assertIn("Philippe Gisselbrecht",html)
         self.assertIn("Ville de Metz",html)
