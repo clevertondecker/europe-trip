@@ -216,7 +216,8 @@ def schedule_italy_day(plan:dict,catalog:dict,dest_id:str,
 def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dict|None=None,
                           remove_destinations:list[str]|None=None,
                           new_visit_destinations:list[str]|None=None,
-                          new_visit_attractions:dict[str,list[str]]|None=None)->dict:
+                          new_visit_attractions:dict[str,list[str]]|None=None,
+                          visit_date_resolutions:dict[str,str|None]|None=None)->dict:
     """Preview the exact candidate and its calendar impacts without mutation."""
     from italy_honeymoon_model import flexible_proposal_snapshot
     data=load_honeymoon()
@@ -270,6 +271,42 @@ def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dic
             if not (v["stage"]==ITALY_STAGE and v["destination_id"] in remove)]
     for dest_id,ids,period in added:
         visits.append(_validated_choice(catalog,dest_id,ids,period))
+    # Existing exact dates are user choices, not editorial suggestion dates.
+    # Resolve only explicitly identified conflicts, on a copy of the plan.
+    from calendar_model import italy_transfer_days
+    departure=date.fromisoformat(plan["departure_date"])
+    end=departure+timedelta(days=snapshot["days"])
+    candidate={**plan,"italy_proposal":snapshot,"italy_days":snapshot["days"]}
+    transfers=italy_transfer_days(candidate)
+    new_transfers=transfers-italy_transfer_days(plan)
+    available_dates=[(departure+timedelta(days=i)).isoformat()
+                     for i in range(snapshot["days"])
+                     if (departure+timedelta(days=i)).isoformat() not in transfers]
+    date_conflicts=[]
+    for visit in visits:
+        exact=visit.get("exact_date")
+        if visit["stage"]!=ITALY_STAGE or not exact:
+            continue
+        if not departure<=date.fromisoformat(exact)<end:
+            reason="Data fora da etapa italiana"
+        elif exact in new_transfers:
+            reason="Data coincide com novo deslocamento na Itália"
+        else:
+            continue
+        date_conflicts.append({"destination_id":visit["destination_id"],"exact_date":exact,
+                               "reason":reason,"available_dates":available_dates})
+    resolutions={} if visit_date_resolutions is None else visit_date_resolutions
+    conflict_ids={row["destination_id"] for row in date_conflicts}
+    if not isinstance(resolutions,dict) or not set(resolutions)<=conflict_ids:
+        raise ValueError("Resolva somente os conflitos de datas identificados nesta proposta")
+    for dest_id,chosen_date in resolutions.items():
+        if chosen_date is not None and chosen_date not in available_dates:
+            raise ValueError("Escolha uma data disponível na nova etapa italiana ou deixe sem data")
+        visit=next(v for v in visits if v["destination_id"]==dest_id)
+        if chosen_date is None:
+            visit.pop("exact_date",None)
+        else:
+            visit["exact_date"]=chosen_date
     changes={"flexible_visits":visits,"italy_proposal":snapshot,"italy_days":snapshot["days"]}
     error=None
     try:
@@ -278,7 +315,9 @@ def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dic
         error=str(exc)
     return {"variant":variant,"snapshot":snapshot,"to_add":added,
             "unchanged":unchanged,"retained_outside":retained,"removed":removed,
-            "candidate_visits":visits,"requires_confirmation":True,
+            "candidate_visits":visits,"date_conflicts":date_conflicts,
+            "unresolved_date_conflicts":[row for row in date_conflicts if row["destination_id"] not in resolutions],
+            "requires_confirmation":True,
             "does_not_set_dates":True,"hotel_base_approved":False,
             "reservations":False,"conflict":error,
             "italy_days_delta":snapshot["days"]-plan["italy_days"]}
@@ -288,11 +327,12 @@ def adopt_italy_starter(plan:dict,catalog:dict,variant:str,
                         *,confirmed:bool=False,configuration:dict|None=None,
                         remove_destinations:list[str]|None=None,
                         new_visit_destinations:list[str]|None=None,
-                        new_visit_attractions:dict[str,list[str]]|None=None)->dict:
+                        new_visit_attractions:dict[str,list[str]]|None=None,
+                          visit_date_resolutions:dict[str,str|None]|None=None)->dict:
     if not confirmed:return deepcopy(plan)
     preview=italy_starter_preview(plan,catalog,variant,configuration=configuration,
                                   remove_destinations=remove_destinations,new_visit_destinations=new_visit_destinations,
-                                  new_visit_attractions=new_visit_attractions)
+                                  new_visit_attractions=new_visit_attractions,visit_date_resolutions=visit_date_resolutions)
     if preview["conflict"]:
         raise ValueError(preview["conflict"])
     return change_plan(plan,{"flexible_visits":preview["candidate_visits"],
