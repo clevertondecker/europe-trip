@@ -556,7 +556,20 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
             activity_pending.append(name+": confirmar preço, variante, condições ou sobreposição com alimentação.")
     # Beach equipment is optional, not implicit in a selected beach visit;
     # the 2025 municipal rate remains contextual until quantity/choice is known.
-    other_notes=["Bagagens, serviços de praia e demais despesas a validar."]
+    # These are scope decisions, not another set of expenses. Show the
+    # compatible published samples without allocating them to the subtotal.
+    # FIN03B requires explicit assignment to Italy or airfare.
+    airport_samples=[item for item in sample["items"] if item["id"] in AIRPORT_TICKET_IDS]
+    airport_notes=["Atribua cada traslado de aeroporto à Itália ou a Passagens em Traslados e demais custos (FIN03B)."]
+    for item in airport_samples:
+        p=prices[item["id"]]
+        if _ticket_period_matches(p,start,end) and p["unit"]=="person_oneway":
+            airport_notes.append(f"{item['name']}: €{item['couple_sample_eur']:g} para o casal, referência publicada a revalidar; valor ainda não somado.")
+    if not counts[2]:
+        airport_notes.append("Saída da costa: aeroporto ou conexão terrestre com a França ainda a definir; não pressupor Nápoles.")
+    airport_notes.append("Acesso entre estação/porto e hospedagem deve ser contabilizado uma única vez no transporte.")
+    other_notes=["Bagagem aérea pertence à revisão de Passagens; eventual bagagem em trem/ferry e serviços locais não incluídos exigem revisão de cobertura, sem duplicar transporte ou taxas.",
+                 "Informe somente gastos necessários ainda ausentes na provisão restante de FIN03B; opcionais não escolhidos não são despesas obrigatórias."]
     if any(activity_index.get(a,{}).get("details",{}).get("category")=="Praia" for a in selected):
         other_notes.append("Equipamento de praia: referência municipal de Maiori 2025 é contextual; não inferir quantidade nem contratar serviço.")
     if not selected and not visits:
@@ -577,7 +590,7 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
         "local_transport":_component(rows["local_transport"],"; ".join(local_notes)+" Última milha e retornos a validar. "+notes),
         "attractions":attraction_component,
         "taxes":_component(rows["taxes"],"; ".join(taxes_notes+taxes_ticket_pending) or "Taxas e encargos de 2027 a validar."),
-        "airport_transfer":_component([],"Traslados sem atribuição explícita entre Itália e aéreo; não duplicar."),
+        "airport_transfer":_component([]," ".join(airport_notes)),
         "other":_component([], " ".join(other_notes)),
     }
     return normalize_italy_estimate({"italy_days":days,"scope":italy_financial_scope(plan),"components":components,
