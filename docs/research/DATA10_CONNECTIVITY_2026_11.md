@@ -57,4 +57,4 @@ cidade-base é melhor. A comparação precisa manter **a mesma cesta de
 destinos e prioridades** para cada base e diferenciar pesquisa incompleta
 de viagens inviáveis.
 
-**Prompt executado:** [DATA10_ALL_BASES_CONNECTIVITY.md](../prompts/DATA10_ALL_BASES_CONNECTIVITY.md).
+**Prompt executado:** [DATA10_ALL_BASES_CONNECTIVITY.md](https://github.com/clevertondecker/europe-trip/blob/8c2a4d00c5128eb1a5fde120fed7c8c96f6b1c2f/docs/prompts/DATA10_ALL_BASES_CONNECTIVITY.md).
