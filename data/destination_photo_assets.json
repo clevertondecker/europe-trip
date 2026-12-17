@@ -325,6 +325,105 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
       "source_page": "https://commons.wikimedia.org/wiki/File:Trier-Blick-vom_Weishaus.JPG",
       "alt": "Fotografia ilustrativa de Trier, Alemanha"
+    },
+    "italy_amalfi": {
+      "filename": "Amalfi_Italia.jpg",
+      "file": "assets/destinations/italy_amalfi.webp",
+      "author": "Beatriz Posada Alonso",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Amalfi_Italia.jpg",
+      "alt": "Fotografia ilustrativa de Amalfi"
+    },
+    "italy_capri": {
+      "filename": "Capri_a_beautiful_view_on_faraglioni.jpg",
+      "file": "assets/destinations/italy_capri.webp",
+      "author": "Vanna06",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Capri_a_beautiful_view_on_faraglioni.jpg",
+      "alt": "Fotografia ilustrativa de Capri"
+    },
+    "italy_maiori": {
+      "filename": "La_sua_MaioriI.jpg",
+      "file": "assets/destinations/italy_maiori.webp",
+      "author": "Pietro Di Fontana",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:La_sua_MaioriI.jpg",
+      "alt": "Fotografia ilustrativa de Maiori"
+    },
+    "italy_minori": {
+      "filename": "Minori.jpg",
+      "file": "assets/destinations/italy_minori.webp",
+      "author": "Apicellaoslo",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Minori.jpg",
+      "alt": "Fotografia ilustrativa de Minori"
+    },
+    "italy_naples": {
+      "filename": "Naples,_Italy,_A_view_over_Bay_of_Naples,_Port_of_Naples_and_Mt._Vesuvius.jpg",
+      "file": "assets/destinations/italy_naples.webp",
+      "author": "Vyacheslav Argenberg / www.vascoplanet.com",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Naples%2C_Italy%2C_A_view_over_Bay_of_Naples%2C_Port_of_Naples_and_Mt._Vesuvius.jpg",
+      "alt": "Fotografia ilustrativa de Nápoles"
+    },
+    "italy_pompeii": {
+      "filename": "Forum_(Pompeii)_and_the_Vesuvio.jpg",
+      "file": "assets/destinations/italy_pompeii.webp",
+      "author": "Commonists",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Forum_(Pompeii)_and_the_Vesuvio.jpg",
+      "alt": "Fotografia ilustrativa de Pompeia"
+    },
+    "italy_positano": {
+      "filename": "Positano_panorama.jpg",
+      "file": "assets/destinations/italy_positano.webp",
+      "author": "Nicola Cerroni",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Positano_panorama.jpg",
+      "alt": "Fotografia ilustrativa de Positano"
+    },
+    "italy_ravello": {
+      "filename": "Ravello_Veduta_da_villa_rufolo.jpg",
+      "file": "assets/destinations/italy_ravello.webp",
+      "author": "Luca Aless",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ravello_Veduta_da_villa_rufolo.jpg",
+      "alt": "Fotografia ilustrativa de Ravello"
+    },
+    "italy_rome": {
+      "filename": "Exterior_of_Roman_Colosseum.jpg",
+      "file": "assets/destinations/italy_rome.webp",
+      "author": "Formermanas",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Exterior_of_Roman_Colosseum.jpg",
+      "alt": "Fotografia ilustrativa de Roma"
+    },
+    "italy_salerno": {
+      "filename": "Panorama_of_salerno_from_arechi.jpg",
+      "file": "assets/destinations/italy_salerno.webp",
+      "author": "Cabalist12",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Panorama_of_salerno_from_arechi.jpg",
+      "alt": "Fotografia ilustrativa de Salerno"
+    },
+    "wengen": {
+      "filename": "Wengen_village_zoom.jpg",
+      "file": "assets/destinations/wengen.webp",
+      "author": "Superpoor",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Wengen_village_zoom.jpg",
+      "alt": "Fotografia ilustrativa de Wengen"
     }
   }
 }

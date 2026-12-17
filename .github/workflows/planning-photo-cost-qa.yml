@@ -9,6 +9,11 @@ on:
       - 'rec08_economic_comparison_ui.py'
       - 'italy_honeymoon_ui.py'
       - 'tools/audit_planning_photos.py'
+      - 'data/destination_photo_assets.json'
+      - 'assets/destinations/**'
+      - 'itinerary_flow_model.py'
+      - 'tests/test_italy_adoption_date_resolution.py'
+      - 'tests/test_outing_preview_photo_resolution.py'
       - '.github/workflows/planning-photo-cost-qa.yml'
   workflow_dispatch:
 permissions:
@@ -90,6 +95,32 @@ jobs:
               replace(next(s for s in SCENARIOS if s.id=="comparison-costs"),base_count=3),
               next(s for s in SCENARIOS if s.id=="italy-review"),
           ]
+          # Require the actual local image to decode in the isolated browser.
+          import tools.visual_qa.global_qa.capture as capture_module
+          from playwright.sync_api import expect
+          original_open=capture_module.open_scenario
+          rome_proof={}
+          def open_with_media_check(page,scenario,**kwargs):
+              original_open(page,scenario,**kwargs)
+              if scenario.id!="planning-photo-rome" or out.name!="head":
+                  return
+              assert (repo/"assets/destinations/italy_rome.webp").is_file()
+              heading=page.get_by_text("Roma · Itália",exact=True).filter(visible=True).first
+              card=heading.locator("xpath=ancestor::div[@data-testid='stVerticalBlock'][.//img][1]")
+              photo=card.locator("img").filter(visible=True)
+              expect(photo).to_have_count(1)
+              photo.scroll_into_view_if_needed()
+              proof=photo.evaluate("""async img => {
+                  await img.decode();
+                  return {width:img.naturalWidth,height:img.naturalHeight,
+                          same_origin:new URL(img.currentSrc||img.src,document.baseURI).origin===location.origin,
+                          loaded:img.complete};
+              }""")
+              assert proof["loaded"] and proof["same_origin"] and proof["width"]>0 and proof["height"]>0, proof
+              assert abs(proof["width"]/proof["height"]-16/9)<0.02,proof
+              rome_proof.update(proof)
+              print("ROME_BROWSER_LOCAL_IMAGE",json.dumps(proof),flush=True)
+          capture_module.open_scenario=open_with_media_check
           rows=[]
           with sync_playwright() as pw:
               browser=pw.chromium.launch()
@@ -97,6 +128,8 @@ jobs:
                   for scenario in cases:
                       with server(repo,out,PROFILES[profile][2],scenario.fixture) as url:
                           row=capture(browser,url,out,scenario,profile)
+                      if scenario.id=="planning-photo-rome" and rome_proof:
+                          row["rome_local_image"]=dict(rome_proof)
                       rows.append(row)
                       print(scenario.id,"screens",len(row["images"]),"errors",row["errors"],flush=True)
                       (out/"manifest.json").write_text(json.dumps({"sha":subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip(),"profile":profile,"cases":rows,"limitations":["External browser assets intentionally blocked; see separate image decode audit."]},ensure_ascii=False,indent=2),encoding="utf-8")

@@ -67,3 +67,23 @@ class OutingPreviewPhotoTests(unittest.TestCase):
         self.assertIn("Vyacheslav Argenberg",naples["author"])
         self.assertEqual(naples["license"],"CC BY 4.0")
         self.assertIn("creativecommons.org/licenses/by/4.0/",naples["license_url"])
+
+    def test_all_italian_photos_and_wengen_are_bundled_decodable_and_attributed(self):
+        from PIL import Image
+        from destination_photo_assets import local_destination_photo
+        from ux501_destination_photo_service import CURATED_COMMONS_FILES,curated_destination_photo
+        ids={k for k in CURATED_COMMONS_FILES if k.startswith("italy_")}|{"wengen"}
+        self.assertEqual(len(ids),11)
+        with patch("ux501_destination_discovery_ui._cached_visible_photos",
+                   side_effect=AssertionError("Unexpected live lookup")):
+            resolved=resolve_destination_photos([{"id":k,"name":k} for k in sorted(ids)])
+        for key in ids:
+            with self.subTest(key=key):
+                photo=local_destination_photo(key)
+                self.assertEqual(resolved[key],photo)
+                self.assertEqual(photo["author"],curated_destination_photo(key)["author"])
+                self.assertEqual(photo["license"],curated_destination_photo(key)["license"])
+                self.assertTrue(photo["edited"])
+                with Image.open(photo["local_path"]) as image:
+                    self.assertEqual((image.format,image.size),("WEBP",(800,450)))
+                    image.load()
