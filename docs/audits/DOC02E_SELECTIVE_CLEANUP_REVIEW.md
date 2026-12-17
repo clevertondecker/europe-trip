@@ -1393,3 +1393,31 @@ Primeiros 12/20 arquivos textuais do delta lidos integralmente no novo SHA; iden
 | [tests/test_metz_direct_photo.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/tests/test_metz_direct_photo.py) | `2a244b4982d79c0eeeebde072828b2b28c7c7788` | 2325 | 0 |
 
 Cobertura por identidade textual no novo snapshot: 2029/2037 (2017 textuais inalterados + 12 lidos); 8 novos/modificados pendentes. Os números antigos 2032/2032 referem-se apenas ao snapshot anterior. WebP protegidos por inventário: 71/71. Gate E bloqueado; nenhuma alteração funcional, exclusão ou execução de testes.
+
+
+## Lote 56 — Dependências D27: reconciliação do merge #499 (2/2)
+
+Oito textuais restantes do delta da main `2f1986cbc68fd1ece23c0d0ad94beba923c5ed91` lidos integralmente; SHA declarado conferido com árvore Git recursiva completa. Busca literal case-insensitive por basename sem extensão dos 54 candidatos.
+
+| Caminho | Blob | Caracteres | Ocorrências (linha:candidato) |
+|---|---|---:|---|
+| [tests/test_outing_preview_photo_resolution.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/tests/test_outing_preview_photo_resolution.py) | `b74117fa985d26053464a5704143f0b0a5463292` | 6218 | 0 |
+| [tests/test_ux100_base_card_photos.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/tests/test_ux100_base_card_photos.py) | `3d7e1f362ffaca8122280b39f2a22fffb2aff225` | 8694 | 0 |
+| [tests/test_ux110_profile_content_curation.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/tests/test_ux110_profile_content_curation.py) | `8377d999ab0049f8a15cbb6f12649eabfed856af` | 3644 | 0 |
+| [tests/test_ux55_visual_outing_ui.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/tests/test_ux55_visual_outing_ui.py) | `98636f594fca2a2aeb7a5b7dbadb2ead100c71ed` | 4733 | 0 |
+| [tools/audit_planning_photos.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/tools/audit_planning_photos.py) | `afc73d7581a174b4aabf73a4603a72c065f949eb` | 3074 | 0 |
+| [tools/benchmark_ux135_comparison.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/tools/benchmark_ux135_comparison.py) | `69f07ffec6ba5e3443daa85e9a43548941b338fc` | 58217 | 0 |
+| [ux501_destination_photo_service.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/ux501_destination_photo_service.py) | `da8ad9f5228958cd2ec70938703750b76f5bfda1` | 9124 | 0 |
+| [ux55_visual_outing_ui.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/ux55_visual_outing_ui.py) | `c3bc51762809d13d2c3e6e3dd31243167d14d7e5` | 5983 | 0 |
+
+Expressões de I/O no lote (triagem estática, não validação de execução):
+- tests/test_outing_preview_photo_resolution.py: 23:photo={"local_path":"/fixture/rome.webp"}
+- tests/test_ux100_base_card_photos.py: 39:self.assertTrue(actual["local_path"].endswith("/metz.webp")); 72:self.assertTrue(actual["local_path"].endswith("/mulhouse.webp")); 76:photo={"local_path":"test.webp", "alt":"Centro histórico de Lille",; 85:image.assert_called_once_with("test.webp",width="stretch",; 146:return_value={"local_path":"a.webp"}) as local:; 148:self.assertEqual(base_card_photo_record("lille"),{"local_path":"a.webp"})
+- tests/test_ux110_profile_content_curation.py: 36:self.assertTrue(photo["local_path"].endswith("/colmar.webp"))
+- tests/test_ux55_visual_outing_ui.py: 76:photo={"local_path":"/fixture/colmar.webp"}
+- tools/audit_planning_photos.py: nenhuma expressão dos padrões selecionados
+- tools/benchmark_ux135_comparison.py: 1021:parser.add_argument("--output", type=Path, default=Path("ux135c-benchmark.json")); 1025:before,after=(json.loads(path.read_text(encoding="utf-8")) for path in args.compare)
+- ux501_destination_photo_service.py: nenhuma expressão dos padrões selecionados
+- ux55_visual_outing_ui.py: nenhuma expressão dos padrões selecionados
+
+Reconciliação D26/D27: 20/20 textuais do delta revisados; cobertura literal atualizada 2037/2037 no snapshot `2f1986cbc68fd1ece23c0d0ad94beba923c5ed91` (2017 inalterados + 20 lidos). Imagens 71/71 inventariadas e protegidas, sem inspeção visual/metadados. Os 54 candidatos mantêm identidade por caminho/blob. Preservar manifesto de imagens, relatório histórico JSON, fotos e ferramentas de QA. Nenhuma exclusão, alteração funcional ou teste executado. Gate E bloqueado por equivalência semântica, dependências indiretas e review final. Revalidar main/concorrência antes de aprovação.
