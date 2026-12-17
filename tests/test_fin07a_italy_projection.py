@@ -66,7 +66,7 @@ class ItalyProjectionTests(unittest.TestCase):
         self.assertEqual(p,before)
         self.assertEqual(values["rome_hotel_night"],255)
         self.assertEqual(values["coast_hotel_night"],180)
-        self.assertAlmostEqual(values["food_couple_per_day"],124.05,places=2)
+        self.assertAlmostEqual(values["food_couple_per_day"],142.05,places=2) # no unconfirmed breakfast discount
         self.assertEqual(values,fin03b_reference_inputs(p,7.01))
         self.assertNotIn("naples_hotel_night",values)
         self.assertNotIn("extra_local_transport",values)
