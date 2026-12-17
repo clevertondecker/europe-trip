@@ -2777,16 +2777,16 @@
       "base_id": "rouffach",
       "name": "Au Pied des Cigognes",
       "source_url": "https://www.gites.fr/gites_gite-au-pied-des-cigognes_rouffach_44605.htm",
-      "checked_at": "2026-12-15",
+      "checked_at": "2026-12-17",
       "status": "preliminary",
-      "amenities": "Apartamento 33 m², quarto separado, cozinha, banheiro e lavadora. Tarifa publicada EUR250/semana para casal, limpeza EUR40 e couchage EUR50 como suplementos; outras durações mediante consulta. Ficha turística indica EUR250–340/semana baixa e enxoval incluído (versões diferentes). Sem vigência 2027, total datado ou confirmação da regra de cobrança. Não extrapolar. Gare a 1 km segundo ficha turística.",
+      "amenities": "Apartamento 33 m², quarto separado, cozinha, banheiro e lavadora. Tarifa publicada EUR250/semana para casal, limpeza EUR40 e couchage EUR50 como suplementos; outras durações mediante consulta. Ficha turística indica EUR250–340/semana baixa e enxoval incluído (versões diferentes). Sem vigência 2027, total datado ou confirmação da regra de cobrança. Não extrapolar. Gare a 1 km segundo ficha turística. Reconferência 17/12: https://www.gites.fr/44605 informa mínimo 2 noites, caução EUR310, adiantamento 30%, limpeza facultativa EUR40, outras durações sob consulta. https://www.ot-rouffach.com/Fr/Loger/Gites-Meubles/Meuble-pied-cigognes-Nathalie-CAFFIER-f253001921.html confirma identidade e faixa semanal; não constitui amostra independente.",
       "advertised_internet": "Wi-Fi anunciado; velocidade, upload e trabalho simultâneo pendentes.",
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null
+      "deposit": 310
     },
     {
       "id": "mulhouse:booking-13772345",
@@ -4481,6 +4481,22 @@
           "workspace": "unknown"
         }
       ]
+    },
+    {
+      "id": "benfeld:grandried-261007261",
+      "base_id": "benfeld",
+      "name": "Entre Strasbourg et Colmar ravissante suite",
+      "source_url": "https://www.grandried.alsace/detail/86/1857/261007261/location-de-vacances-de-vincent-kalt-entre-strasbourg-et-colmar-ravissante-suite-benfeld/",
+      "checked_at": "2026-12-17",
+      "status": "preliminary",
+      "amenities": "Apartamento 60 m², dois quartos, capacidade quatro, cozinha, banheiro privativo e lavadora. Tarifa semanal baixa EUR300–350, alta EUR350–420, limpeza EUR30 e taxa turística adicional. Calendário publicado termina 31/12/2026; vigência 2027, permanência contínua e encargos integrais não demonstrados.",
+      "advertised_internet": "Wi-Fi gratuito anunciado; dois postos e velocidade não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [
