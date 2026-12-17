@@ -936,3 +936,22 @@ Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. 13 módulos Python de raiz
 | [rec06_composed_rail.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/rec06_composed_rail.py) | `9f0d18786bc1a6e99c9c76518e0f49e50321e5a2` | 0 | 0 |
 
 Cobertura literal combinada: 1900/2032 não-WebP (1795 históricos inalterados + 105 delta), 132 delta restantes. Ocorrências não significam automaticamente dependências; padrões dinâmicos permanecem sujeitos a revisão. Nenhuma aprovação final de candidato; Gate E bloqueado.
+
+## Lote 38 — Dependências D9: módulos de aplicação (2/2)
+
+Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. 10 módulos Python de raiz restantes lidos diretamente e SHA declarado igual à árvore; método D8. Nenhuma execução ou edição funcional.
+
+| Arquivo | Blob | Ocorrências de candidatos | Padrões para revisão |
+|---|---|---|---|
+| [rec06_data52_multimodal.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/rec06_data52_multimodal.py) | `205696f4e341303d39f7c1f5b36db31f691b82c4` | 0 | 4:sample (docs/audits/DATA52_MULTIMODAL_ADMISSION_REVIEW.md). A physical binding |
+| [route_budget_ui.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/route_budget_ui.py) | `7981fe3f63cd545418cc2ac86eeb339b558c607e` | 0 | 0 |
+| [ux121_overview_ui.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/ux121_overview_ui.py) | `2c3c76741d3415f51d208c4b2b313c62d5ae4d42` | 0 | 0 |
+| [ux37_next_actions_ui.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/ux37_next_actions_ui.py) | `7c576595c9029a9b80dc794a7ac389646f3d6ed3` | 0 | 0 |
+| [ux501_destination_photo_service.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/ux501_destination_photo_service.py) | `a83b12fe90b85f8fa578ebfa7150ff9b5b21d7e8` | 0 | 0 |
+| [ux502_destination_interests_ui.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/ux502_destination_interests_ui.py) | `82ba9527f33269ab9614ea37132cdd6f2e325302` | 0 | 0 |
+| [ux87_inline_base_comparison_ui.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/ux87_inline_base_comparison_ui.py) | `71d5443b76159171f5740cdbea6f31261a2be92a` | 0 | 0 |
+| [ux96_comparison_visual_ui.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/ux96_comparison_visual_ui.py) | `444b6f45364e19051d0accb02a317620c3e4e339` | 0 | 0 |
+| [ux_planning_journey_ui.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/ux_planning_journey_ui.py) | `97a641369f2c0ded01d7e841305e4d6e353585b2` | 90:UX129_VISIT_FOCUS; 272:UX129_VISIT_FOCUS; 276:UX129_VISIT_FOCUS; 556:UX129_VISIT_FOCUS; 712:UX129_VISIT_FOCUS | 0 |
+| [ux_shared_ui_presentation.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/ux_shared_ui_presentation.py) | `ff8c3e3f823d4aa2a8142b91d4a9c514268c84cb` | 0 | 0 |
+
+Cobertura literal combinada: 1910/2032 não-WebP (1795 históricos inalterados + 115 delta), 122 delta restantes. Módulos Python de raiz alterados: 23/23. Padrões dinâmicos e revisão semântica ainda pendentes; nenhuma aprovação final de candidato. Gate E bloqueado.
