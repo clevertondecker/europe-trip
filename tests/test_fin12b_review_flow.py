@@ -74,6 +74,57 @@ class Fin12BReviewTests(TestCase):
                 "projections_prepare":2,"projections_confirm":2,"projections_unchanged_reruns":0,
                 "private_reads_no_pointers":0})
 
+    def test_italy_shrink_with_dated_visit_reprices_only_on_confirmation(self):
+        from itinerary_flow_model import (ITALY_STAGE,add_undated_choices,
+            schedule_italy_day,adopt_italy_starter)
+        from rec08_economic_comparison_model import housing_window
+        p=add_undated_choices(self.plan,self.catalog,["italy_amalfi"],ITALY_STAGE)
+        p=schedule_italy_day(p,self.catalog,"italy_amalfi","2027-09-21")
+        self.state["advisor_plan"]=deepcopy(p)
+        config={"rome_nights":4,"coast_nights":6,"naples_nights":0,"coast_base":"minori",
+                "reset_editorial":True}
+        def prepare():
+            candidate=adopt_italy_starter(self.state["advisor_plan"],self.catalog,"balanced",
+                confirmed=True,configuration=config,new_visit_destinations=[],
+                visit_date_resolutions={"italy_amalfi":"2027-09-15"})
+            return candidate,None,None
+        pending=ui.start_review(key="italy",prepare=prepare,signature=("11-days",))
+        self.assertEqual(self.state["advisor_plan"],p)
+        self.assertEqual(housing_window(p)["nights"],49)
+        self.assertEqual(housing_window(pending["candidate"])["nights"],53)
+        before=pending["review"]["before"]
+        after=pending["review"]["after"]
+        self.assertTrue(before["available"])
+        self.assertTrue(after["available"])
+        self.assertNotEqual(before["partial_total_brl"],after["partial_total_brl"])
+        ui.discard_review("italy")
+        self.assertEqual(self.state["advisor_plan"],p)
+        pending=ui.start_review(key="italy",prepare=prepare,signature=("11-days",))
+        ui.commit_pending("italy",("11-days",))
+        official=self.state["advisor_plan"]
+        self.assertEqual((official["italy_days"],official["total_days"]),(11,65))
+        self.assertEqual(housing_window(official)["nights"],53)
+        replay=budget.grounded_itinerary_projection(self.data,False,official)
+        self.assertEqual(replay["partial_total_brl"],pending["review"]["after"]["partial_total_brl"])
+        self.assertEqual(replay["rows"],pending["review"]["after"]["rows"])
+
+        # Exercise the canonical persisted backup, not merely a widget rerun.
+        from continuity_archive_model import (make_archive,export_archive,import_archive,
+            preview_restore,confirm_restore)
+        raw=export_archive(make_archive(official,self.catalog),self.catalog)
+        archive=import_archive(raw,self.catalog)
+        self.assertEqual(archive["plan"],official)
+        fresh=deepcopy(p)
+        restore=preview_restore(fresh,archive,self.catalog)
+        self.assertEqual(confirm_restore(fresh,archive,restore,self.catalog,confirmed=False),fresh)
+        restored=confirm_restore(fresh,archive,restore,self.catalog,confirmed=True)
+        self.assertEqual((restored["italy_days"],restored["total_days"]),(11,65))
+        self.assertEqual(restored["flexible_visits"],official["flexible_visits"])
+        self.assertEqual(housing_window(restored)["nights"],53)
+        reopened=budget.grounded_itinerary_projection(self.data,False,restored)
+        self.assertEqual(reopened["partial_total_brl"],replay["partial_total_brl"])
+        self.assertEqual(reopened["rows"],replay["rows"])
+
     def test_candidate_switch_discards_old_confirmation_and_preserves_plan(self):
         with patch.object(budget,"grounded_itinerary_projection",wraps=budget.grounded_itinerary_projection) as project:
             ui.start_review(key="remove",prepare=self.prepare,signature=("basel",))

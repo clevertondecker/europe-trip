@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "scope": "audit_only_not_financial_input",
+  "collected_on": "2026-12-16",
+  "window": {
+    "check_in": "2027-09-23",
+    "check_out": "2027-11-11",
+    "nights": 49,
+    "adults": 2,
+    "currency": "EUR"
+  },
+  "channel_checks": [
+    {
+      "id": "gites-de-france-alsace-professionnels",
+      "source": "https://www.gitesdefrancealsace.net/fr/thematiques/sejours-professionnels",
+      "source_lines": "37–51",
+      "scope": "regional_operator",
+      "observation": "Explicit one night to three months; equipped kitchens, Wi-Fi and tailored search. Professional-displacement channel; private couple on remote work eligibility and specific five-town stock unconfirmed. Public form retrieved without dated query results; direct enquiry possible.",
+      "status": "duration_compatible_channel_private_eligibility_unconfirmed"
+    },
+    {
+      "id": "conciergerie-rhenane",
+      "source": "https://www.conciergerierhenane.com/logement-salaries-deplacement-alsace/",
+      "secondary_source": "https://www.conciergerierhenane.com/nos-logements/",
+      "source_lines": "27–84, 109–141",
+      "scope": "regional_operator",
+      "observation": "Operator advertises several-month stays, equipped apartments, direct booking and declining rates from 28 nights; 15% additional company-code discount restricted to companies. Public inventory describes Strasbourg, Colmar, Obernai, Selestat and Riquewihr; no individual property in target five towns evidenced. No company discount assumed.",
+      "status": "regional_channel_no_target_property_verified"
+    },
+    {
+      "id": "nexvisit-brumath",
+      "source": "https://www.nexvisit.com/location-logement-brumath/",
+      "scope": "brumath_operator",
+      "observation": "Two Brumath properties marketed to tourists and professional guests, fibre, workspace and equipped kitchen mentioned; operator advertises tailored discounts from two weeks. Starting short-stay rates EUR171 and EUR180 per night, not a 49-night quote. Third property in Schwindratzheim outside scope. Large reduction required versus public starting rate; low priority unless bespoke offer.",
+      "status": "direct_quote_possible_high_contextual_rate",
+      "properties": [
+        {
+          "name": "Le Blue Wave",
+          "short_stay_starting_nightly_eur": 171
+        },
+        {
+          "name": "La Bulle de Lumière",
+          "short_stay_starting_nightly_eur": 180
+        }
+      ]
+    }
+  ],
+  "excluded_context": [
+    {
+      "source": "https://www.leboncoin.fr/ad/locations/3329977662",
+      "reason": "Ordinary residential listing EUR720/month; no temporary contract. Not added to property queue."
+    },
+    {
+      "source": "https://www.acropole-immo.net/biens_det/?bie_id=7960050&menu=O",
+      "reason": "Explicit annual letting, outside temporary scope."
+    },
+    {
+      "source": "https://www.selestat-haut-koenigsbourg.com/fiche-sit/location-de-vacances-m-adolf-bindernheim-261006865/",
+      "reason": "Bindernheim outside approved five towns; no new base promotion."
+    },
+    {
+      "source": "https://www.grandried.alsace/detail/86/1857/261007261/location-de-vacances-de-vincent-kalt-entre-strasbourg-et-colmar-ravissante-suite-benfeld/",
+      "reason": "Historical Benfeld operator/group, published 2025–2026 rates only; no 2027 total or independent identity addition."
+    }
+  ],
+  "summary": {
+    "channel_checks": 3,
+    "individual_target_properties_newly_qualified": 0,
+    "target_total_count": 0,
+    "qualified_count": 0,
+    "contacts_sent": 0,
+    "paid_requests": 0
+  }
+}

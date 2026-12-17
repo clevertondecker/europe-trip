@@ -10,7 +10,6 @@ from math import isfinite
 
 import streamlit as st
 from itinerary_flow_model import FRANCE_STAGE
-from ux47_photo_ui import photo_markup, photo_credit
 
 TICKET_UNITS = {
     "adult": "por adulto (entrada)",
@@ -80,13 +79,17 @@ def render_destination_preview(dest: dict, catalog: dict,
     """Render facts before existing multiselect/confirmation widgets."""
     view = destination_preview(dest, catalog)
     picked_ids = set(picked or [])
+    # Use the same destination ID and licensed media resolver as Descobrir.
+    # The Italian catalogue intentionally stores no embedded photo metadata.
+    from ux501_destination_discovery_ui import resolve_destination_photos, _render_destination_media
+    photo = resolve_destination_photos([{**dest, "photo": view["photo"]}]).get(dest["id"])
     with st.container(border=True):
-        visual, facts = st.columns([1, 2], gap="medium", vertical_alignment="top")
-        with visual:
-            st.html(photo_markup(view["photo"], view["name"]))
-            credit = photo_credit(view["photo"])
-            if credit:
-                st.caption(credit)
+        if photo:
+            visual, facts = st.columns([1, 2], gap="medium", vertical_alignment="top")
+            with visual:
+                _render_destination_media(dest, photo)
+        else:
+            facts = st.container()
         with facts:
             st.markdown("##### " + escape(view["name"]) + " · " + escape(view["country"]))
             st.caption(str(len(view["details"])) + " atrações no catálogo atual")
@@ -94,7 +97,8 @@ def render_destination_preview(dest: dict, catalog: dict,
                      "Dados que ainda não foram pesquisados ficam sinalizados.")
             if view["source"]:
                 st.link_button("Fonte turística do destino", view["source"])
-            st.caption("Foto da cidade, não necessariamente de cada atração.")
+            st.caption("Foto da cidade, não necessariamente de cada atração." if photo else
+                       "Imagem indisponível para este destino.")
     st.markdown("##### Conheça as atrações")
     if not view["details"]:
         st.info("Ainda não há atrações cadastradas para este destino.")
