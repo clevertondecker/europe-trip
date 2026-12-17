@@ -233,11 +233,25 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             render_italy_projection_status(report,key="fin07c_"+context,show_amount=not dashboard,
                                           show_action=not dashboard,compact=context=="simulation")
         if grounded and not summary_in_comparison:
-            unknown=[r["label"] for r in report["rows"] if r.get("coverage")=="unknown" and r["amount_brl"] is None
+            unknown=[r for r in report["rows"] if r.get("coverage")=="unknown" and r["amount_brl"] is None
                      and not (report.get("italy_estimate_blocker") and r.get("category")=="italy")]
             if unknown:
-                st.warning(f"{len(unknown)} parcelas sem valor considerado: "+", ".join(unknown)+
-                           ". Não estão incluídas no subtotal; consulte a memória de cálculo antes de avaliar o orçamento.")
+                italy_pending=[r for r in unknown if r["key"] in ("italy_airport_transfer","italy_other")]
+                rest=[r["label"] for r in unknown if r not in italy_pending]
+                if italy_pending:
+                    labels={"italy_airport_transfer":"atribuição dos traslados de aeroporto",
+                            "italy_other":"gastos locais ainda não cobertos"}
+                    st.warning("Itália: falta revisar "+ " e ".join(labels[r["key"]] for r in italy_pending)
+                               +". Esses valores não estão no subtotal.")
+                    if dashboard:
+                        from financial_review_handoff import request_review
+                        st.button("Revisar custos pendentes da Itália",key="fin_italy_pending_"+context,
+                                  on_click=request_review,args=(st.session_state,plan,"italy"))
+                    else:
+                        st.caption("Revise Traslados e demais custos na hipótese italiana.")
+                if rest:
+                    st.warning(f"{len(rest)} parcelas sem valor considerado: "+", ".join(rest)+
+                               ". Não estão incluídas no subtotal; consulte a memória de cálculo antes de avaliar o orçamento.")
     # Populate only after validating the optional inputs in the details section.
     # On every rerun this slot starts empty, preventing stale or invalid ranges.
     range_summary_slot = None if summary_in_comparison else st.container(key="fin04b_range_summary")

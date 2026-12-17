@@ -55,7 +55,8 @@ class HoneymoonJourneyTests(unittest.TestCase):
             after = app.multiselect(key=selection_key).value
             self.assertEqual(set(after), set(before) | {"italy_capri", "italy_salerno"})
             self.assertFalse({"italy_pompeii", "italy_naples", "strasbourg"} & set(after))
-            self.assertTrue(any("Hospedagens sugeridas" in m.value for m in app.markdown))
+            self.assertTrue(any("**Hospedagens:**" in m.value and "Roma" in m.value
+                                and "noites" in m.value for m in app.markdown))
             self.assertTrue(app.button(key="ita05a_import_wishes").disabled)
             app.button(key="ita04_italy_wishlist").click().run()
             self.assertFalse(app.exception, [e.message for e in app.exception])

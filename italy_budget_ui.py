@@ -254,12 +254,32 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         housing_draft_changed=render_housing_inputs(plan,distribution,key,fields,simulation_only=exploratory) if render_housing_inputs else False
         if st.session_state.pop("fin03b_revoke_core_approval",False) or housing_draft_changed:
             saved={k:v for k,v in saved.items() if not k.startswith("fin03b_apply_")}
+        if snapshot is not None and not exploratory:
+            from italy_financial_projection import fin03b_reference_inputs
+            if st.button("Preencher campos vazios com referências do roteiro",key=key+"fill_researched"):
+                suggested=fin03b_reference_inputs(plan,fx,honeymoon=data)
+                copied=0
+                for field,value in suggested.items():
+                    if field in fields and st.session_state.get(key+field) is None:
+                        st.session_state[key+field]=value
+                        copied+=1
+                if copied:
+                    from financial_quote_handoff import revoke_italy_approval
+                    revoke_italy_approval(st.session_state)
+                    saved={k:v for k,v in saved.items() if not k.startswith("fin03b_apply_")}
+                    housing_draft_changed=True
+                    st.success(f"{copied} campos preenchidos para revisão, sem alterar o orçamento.")
+                else:
+                    st.info("Nenhum campo vazio com referência compatível.")
+            st.caption("Diárias médias sem taxas e alimentação do casal com todos os cafés, a partir da pesquisa atual. "
+                       "Desconte apenas cafés confirmados no hotel escolhido. Traslados, taxas e gastos complementares ainda precisam de revisão.")
         allocations={}
         st.markdown("**Traslados e demais custos**")
         st.caption("Informe em qual rubrica cada traslado está incluído. Atribuir a Passagens é sua declaração de cobertura, não uma validação automática da verba aérea. Não conte a mesma despesa duas vezes.")
         for row in sample["items"]:
             if row["id"] not in AIRPORT_TICKET_IDS:
                 continue
+            st.caption(row["name"]+" · "+eur(row["couple_sample_eur"],missing=REQUIRED)+" para o casal (referência, não cotação).")
             allocations[row["id"]]=tracked(st.radio,row["name"]+" · onde contabilizar?",
                 ("italy","airfare"),index=None,key=key+"airport_"+row["id"],
                 format_func=lambda v:{"italy":"Na Itália (não está nas passagens)",
