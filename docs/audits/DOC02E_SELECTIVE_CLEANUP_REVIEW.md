@@ -1331,3 +1331,65 @@ Releitura de 11 workflows na main fixa 6693d2c7fecd79dc06171a3f48902294b025966b;
 Os acessos explícitos sinalizados não apontam para os 54 documentos. CI central chama ferramentas genéricas: não concluir ausência de dependência até verificar seus consumidores e testes. A cadeia visual também tem imports e fixtures ainda não revisados integralmente. Preservar todos os insumos e resultados.
 
 Atualização de concorrência: consulta direta a branches/main retornou `2f1986cbc68fd1ece23c0d0ad94beba923c5ed91`, diferente da main fixa. Comparação por SHAs explícitos: status ahead, ahead 1, behind 0, 55 caminhos. Reconciliar esse delta por árvore e conteúdo antes do Gate E; não utilizar a resposta anterior com head simbólico como prova de atualidade. A cobertura 2032/2032 continua sendo apenas do snapshot fixo. Nenhuma alteração funcional, teste executado ou exclusão.
+
+
+## Lote 55 — Dependências D26: reconciliação do merge #499 (1/2)
+
+Árvores recursivas completas (truncated=false) da main fixa anterior `6693d2c7fecd79dc06171a3f48902294b025966b` e nova `2f1986cbc68fd1ece23c0d0ad94beba923c5ed91`: 2068 → 2108 blobs; 55 caminhos novos/modificados, zero removidos. Os 54 candidatos têm caminho e SHA inalterados. 35 novos WebP, 20 textuais (15 modificados e 5 novos no conjunto textual). Os WebP são ativos de destinos, protegidos por escopo, não inspecionados visualmente ou internamente. Os 36 WebP anteriores mantêm seus hashes. Inventário dos novos ativos:
+
+| Caminho | Blob | Bytes |
+|---|---|---:|
+| `assets/destinations/basel.webp` | `6d9eb3dd3f592cb809411c4a85e0ca8860dd27e4` | 77100 |
+| `assets/destinations/colmar.webp` | `7d1bff043f11eb04b53a54cfd7207f2defe891b1` | 45240 |
+| `assets/destinations/eguisheim.webp` | `f4c129f72a33f429c149150a075f1056b87f30ee` | 97512 |
+| `assets/destinations/freiburg.webp` | `ecedb7bb72db4d5426f2373017fea0ef71a4deeb` | 123650 |
+| `assets/destinations/gengenbach.webp` | `0dc066b5831efdc6414531f9bc139a73ad588358` | 100448 |
+| `assets/destinations/grindelwald.webp` | `13d32459412833bddec5185e2c23d868d93ff7c0` | 92592 |
+| `assets/destinations/haut_koenigsbourg.webp` | `f799e8f70274b9aa3d48afa10291c39c70630a44` | 38472 |
+| `assets/destinations/heidelberg.webp` | `6e32ba649a3f01e5061b541836540ef3b85e4d7a` | 88920 |
+| `assets/destinations/interlaken.webp` | `333fc53da640fc72ba954cf3c32e75c83a9813cf` | 45066 |
+| `assets/destinations/italy_amalfi.webp` | `2919becdc36e78a67f5f2c1f91e7b803d5c92218` | 62786 |
+| `assets/destinations/italy_capri.webp` | `2ced9d12c89eb7772d9e1c2d95a973040dc94a06` | 113562 |
+| `assets/destinations/italy_maiori.webp` | `1d8b84829e17510139f378a53113733d49baea04` | 100112 |
+| `assets/destinations/italy_minori.webp` | `12980c957fd9ea250ec6641e86d5b1d8d20b2bb9` | 92686 |
+| `assets/destinations/italy_naples.webp` | `44460a7d5c8bda39fa18976ee6e43a9e888adff0` | 80070 |
+| `assets/destinations/italy_pompeii.webp` | `ace18755558210b954fb4f95a552f6a43d66120d` | 76764 |
+| `assets/destinations/italy_positano.webp` | `780b76bad2c7a8143c496a09409814437211eae7` | 113198 |
+| `assets/destinations/italy_ravello.webp` | `dfea1dacd3d07ab4d5d06cb03433401f92896c0e` | 84100 |
+| `assets/destinations/italy_rome.webp` | `4cc1b1a2c4f0d094dbf16d87fedf4bca7b7ddd0f` | 76508 |
+| `assets/destinations/italy_salerno.webp` | `cfa100f0442c4eba1e957488e6f3507644827f13` | 74934 |
+| `assets/destinations/kaysersberg.webp` | `7a5e39ea0d706c08bd3b82a171948144a98be97e` | 129058 |
+| `assets/destinations/lucerne.webp` | `365a83713b044583f16d919de1b9c41079014ed8` | 83576 |
+| `assets/destinations/luxembourg.webp` | `b3c9d73984ddc02b1b30543b7c51f81fb1ff4069` | 65544 |
+| `assets/destinations/metz.webp` | `d2dd00b1bea60e14db8b753f048610efa8a13dba` | 137048 |
+| `assets/destinations/mulhouse.webp` | `2143859b5e810bf6e2bb20d047473b0cc991601e` | 74636 |
+| `assets/destinations/nancy.webp` | `3dc3b2cb539fc39921f624d193dff7f09287f183` | 57756 |
+| `assets/destinations/obernai.webp` | `3c49facb08e9afcf44cf5daf880f2faef018286a` | 86288 |
+| `assets/destinations/oeschinen.webp` | `f90204f6a67800e67e493e5652aa2cade64608ea` | 77878 |
+| `assets/destinations/rhine_falls.webp` | `9edc99dc52967c3508c0aea2380de8dab8133f73` | 81838 |
+| `assets/destinations/riquewihr.webp` | `8546028f5b54e5a92be32144711d6620548aaa58` | 123356 |
+| `assets/destinations/strasbourg.webp` | `ec323c808073daece29c5977d802fa268e67d5b1` | 85630 |
+| `assets/destinations/thun.webp` | `68278ea44eb97e134766f50de192dce9a78a53bf` | 95808 |
+| `assets/destinations/titisee.webp` | `6b4b8bcdc830efef7bb52ca82f37c7e599093b77` | 9490 |
+| `assets/destinations/triberg.webp` | `0d1c65cd617e77741fa0ea3d38a1d8faaf6ad9bb` | 120438 |
+| `assets/destinations/vianden.webp` | `2d338a51b95f2fc2d6127b272810e5d7d9cbf638` | 96854 |
+| `assets/destinations/wengen.webp` | `14da17750f4d33139fd42e303ae5e84894af78a6` | 65512 |
+
+Primeiros 12/20 arquivos textuais do delta lidos integralmente no novo SHA; identidade declarada confrontada com árvore, busca case-insensitive por basename sem extensão dos 54 candidatos, registro de expressões de I/O para adjudicação. Não executados scripts/testes.
+
+| Caminho | Blob | Caracteres | Ocorrências (linha:candidato) |
+|---|---|---:|---|
+| [.github/workflows/planning-photo-cost-qa.yml](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/.github/workflows/planning-photo-cost-qa.yml) | `a3160b3736da4ed7824ab9357f769072cb9c0197` | 7204 | 0 |
+| [data/destination_photo_assets.json](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/data/destination_photo_assets.json) | `2113620ef30f7874ba7f545c47752d355380fd75` | 30276 | 0 |
+| [destination_photo_assets.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/destination_photo_assets.py) | `ebf94fb660e458f5b3328ce8679a43bd4cd556b3` | 4071 | 0 |
+| [docs/prompts/FIX_EXPLORE_DESTINATION_IMAGES.md](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/docs/prompts/FIX_EXPLORE_DESTINATION_IMAGES.md) | `f47151ca6f04e249c15d17a0297081c71d30f37d` | 13013 | 0 |
+| [italy_honeymoon_ui.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/italy_honeymoon_ui.py) | `06d5186a282ee8387a1d3e8782d5c6a3bffadb27` | 59217 | 0 |
+| [itinerary_flow_model.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/itinerary_flow_model.py) | `ade499143f050940b8960e71f3aa33c3f299c8e4` | 21542 | 0 |
+| [rec08_economic_comparison_ui.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/rec08_economic_comparison_ui.py) | `d4527839fbe9214ef2d323ce0b0b0e679a33a4e7` | 78088 | 0 |
+| [tests/test_destination_photo_coverage.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/tests/test_destination_photo_coverage.py) | `7e1fa363f7980435257ae7de8cf9d85f61e10e74` | 5326 | 0 |
+| [tests/test_fin12b_review_flow.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/tests/test_fin12b_review_flow.py) | `9a01cecee15979bcc2e63f9121feba1960971f9e` | 19756 | 0 |
+| [tests/test_italy_adoption_date_resolution.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/tests/test_italy_adoption_date_resolution.py) | `c51b785f242e6fd4765992247f19bc08a176fe65` | 8243 | 0 |
+| [tests/test_local_destination_photos.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/tests/test_local_destination_photos.py) | `83c9bb06c4872603907dda3aec9ecb9bd4625764` | 8563 | 0 |
+| [tests/test_metz_direct_photo.py](https://github.com/clevertondecker/europe-trip/blob/2f1986cbc68fd1ece23c0d0ad94beba923c5ed91/tests/test_metz_direct_photo.py) | `2a244b4982d79c0eeeebde072828b2b28c7c7788` | 2325 | 0 |
+
+Cobertura por identidade textual no novo snapshot: 2029/2037 (2017 textuais inalterados + 12 lidos); 8 novos/modificados pendentes. Os números antigos 2032/2032 referem-se apenas ao snapshot anterior. WebP protegidos por inventário: 71/71. Gate E bloqueado; nenhuma alteração funcional, exclusão ou execução de testes.
