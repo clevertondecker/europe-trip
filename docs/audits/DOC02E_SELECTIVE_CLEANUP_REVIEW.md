@@ -977,3 +977,25 @@ Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. 13 testes Python lidos dir
 | [tests/test_base04e_international_week.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_international_week.py) | `96e60837f4d7621805031e7e0eb2a7e73e64e551` | 0 | 0 |
 
 Cobertura literal combinada: 1923/2032 não-WebP (1795 históricos inalterados + 128 delta), 109 delta restantes. Testes alterados: 13/41. Nenhuma aprovação final de candidato; Gate E bloqueado.
+
+## Lote 40 — Dependências D11: testes alterados (2/4)
+
+Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. 13 testes Python lidos diretamente com SHA declarado igual à árvore; método D8. Nenhum teste executado.
+
+| Arquivo | Blob | Ocorrências de candidatos | Padrões para revisão |
+|---|---|---|---|
+| [tests/test_base04e_last_mile_replay.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_last_mile_replay.py) | `3c05910f24f1cde2e73e3775a95ae1ea61e6aa38` | 0 | 0 |
+| [tests/test_base04e_last_mile_week.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_last_mile_week.py) | `98d12681b1a3b379c264397c16693fb63e29a104` | 0 | 0 |
+| [tests/test_base04e_normal_week.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_normal_week.py) | `f90e45d9221d2ef8d76b5a19a5e061aecbbd6772` | 0 | 0 |
+| [tests/test_base04e_paris_clock_reconciliation.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_paris_clock_reconciliation.py) | `722b52d473a0dbf5eb8943b96584c23d55645da3` | 0 | 0 |
+| [tests/test_base04e_paris_fluo_gap.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_paris_fluo_gap.py) | `9232ba7275d37103036c10a5e0ffc02d2578587e` | 0 | 0 |
+| [tests/test_base04e_rail_chain_replay.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_rail_chain_replay.py) | `7c32d7cab9a988743a71aa4471476f197864fd5d` | 0 | 0 |
+| [tests/test_base04e_swiss_replay.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_swiss_replay.py) | `9a7a3033cd7ea99d5a271ed2034b1bf812a529be` | 0 | 0 |
+| [tests/test_base04e_village_integration.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_village_integration.py) | `b0b68d80532ad2f939620907a159fa1858bc4131` | 0 | 0 |
+| [tests/test_base04e_village_review.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_village_review.py) | `a9ea1563e5ed7fab566bfe9b0655542ecf0ab4c0` | 0 | 0 |
+| [tests/test_base04e_week_pairs.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_week_pairs.py) | `70b50a873c15579262d062f88ba4b70f6c0cbebe` | 0 | 0 |
+| [tests/test_base04e_week_registry.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_week_registry.py) | `75c09c82f9a38b7965927d34b9f1d4e27a6f9bf6` | 0 | 0 |
+| [tests/test_base04e_week_service_review.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_week_service_review.py) | `aeb623777e1d6347f2adb396c88a775fb9d91a87` | 0 | 0 |
+| [tests/test_base04e_weekly_integration.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_base04e_weekly_integration.py) | `b873ce2df9f0940fe290f0378f9277261378cc70` | 0 | 0 |
+
+Cobertura literal combinada: 1936/2032 não-WebP (1795 históricos inalterados + 141 delta), 96 delta restantes. Testes alterados: 26/41. Nenhuma aprovação final de candidato; Gate E bloqueado.
