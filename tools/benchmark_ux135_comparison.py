@@ -417,6 +417,40 @@ def assert_ux136bc_render_contract(app,outputs):
                 raise RuntimeError("Legacy summary amounts differ from DATA47E")
     else:
         if new:
+            # Validate the intentional new card copy against the actual model
+            # output before normalizing it for legacy presentation parity.
+            import re
+            from formatting import brl
+            from official_budget_model import REFERENCE_EUR_BRL
+            from comparison_cost_presentation import scope_label
+            all_captions=[x.value for x in app.caption]
+            note=("Equivalentes proporcionais ao subtotal do período; não são novas cotações "
+                  "nem incluem rubricas ausentes. Valores em reais usam câmbio de planejamento.")
+            revised=note in all_captions or any(
+                v.startswith(("Equiv. 30 noites: ","Média por noite do grupo: "))
+                for v in all_captions)
+            if revised:
+                headers=[re.fullmatch(r"(\d+) noites · (\d+) adultos · \d{4}-\d{2}-\d{2} a \d{4}-\d{2}-\d{2}\. Prévia de planejamento, não cotação de 2027 nem alteração do orçamento\.",v)
+                         for v in all_captions]
+                headers=[m for m in headers if m]
+                if len(headers)!=1 or all_captions.count(note)!=1:
+                    raise RuntimeError("Cost period or proportional caveat missing/duplicated")
+                nights,travelers=map(int,headers[0].groups())
+                if nights<=0 or travelers<=0:
+                    raise RuntimeError("Invalid stay cost period")
+                for base,row in rows.items():
+                    _,_,visible=cards[base]
+                    label=scope_label(summary,list(rows))+f" · {nights} noites · {travelers} adultos"
+                    amount=row["shared_eur"]
+                    expected=[label]
+                    if amount is not None:
+                        daily=amount/nights
+                        expected.extend([brl(amount*REFERENCE_EUR_BRL,missing="Pendente")+" · total do período",
+                                         "Equiv. 30 noites: "+eur(daily*30,missing="Pendente"),
+                                         "Média por noite do grupo: "+eur(daily,missing="Pendente")])
+                    actual=[v for v in visible if v==label or v.startswith(("Equiv. 30 noites: ","Média por noite do grupo: ")) or v.endswith(" · total do período")]
+                    if actual!=expected:
+                        raise RuntimeError("Stay cost derived fields differ for "+base)
             from formatting import html_safe
             from comparison_cost_presentation import housing_range_text
             charts=[v for v in md if 'class="ux136bc-housing-ranges"' in v]
@@ -522,7 +556,11 @@ def normalize_ux136bc(markdown,captions,tables,infos,app):
                 or (" nas rubricas equivalentes do par. Inclui: " in v))
     def cost_caption(v):
         return (scope_caption(v) or v.startswith(cost_prefixes)
-                or re.match(r"^R\$ [\d.,]+ · câmbio de planejamento$",v)
+                or re.fullmatch(r"(?:Subtotal equivalente parcial|Cesta hipotética equivalente|Sem subtotal equivalente) · \d+ noites · \d+ adultos",v)
+                or re.fullmatch(r"R\$ [\d.,]+ · (?:câmbio de planejamento|total do período)",v)
+                or re.fullmatch(r"(?:Equiv\. 30 noites|Média por noite do grupo): "+money,v)
+                or v==("Equivalentes proporcionais ao subtotal do período; não são novas cotações "
+                       "nem incluem rubricas ausentes. Valores em reais usam câmbio de planejamento.")
                 or re.match(r"^\d+ jantares do casal no período\. Não é custo total",v)
                 or re.match(r"^\d+ noites · amostras de aluguel anunciado",v)
                 or (" jantares do casal no período; " in v and "Moradia permanece" in v)

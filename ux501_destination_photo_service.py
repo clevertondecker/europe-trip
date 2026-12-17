@@ -52,13 +52,16 @@ CURATED_COMMONS_FILES = {
     # 2026-12-06. No dependence on the Wikipedia lead-image selection.
     "italy_amalfi": ("Amalfi Italia.jpg", "Beatriz Posada Alonso", "CC BY-SA 3.0"),
     "italy_ravello": ("Ravello Veduta da villa rufolo.jpg", "Luca Aless", "CC BY-SA 4.0"),
-    "italy_maiori": ("Maiori - panoramio.jpg", "Daria", "CC BY 3.0"),
+    "italy_maiori": ("La sua MaioriI.jpg", "Pietro Di Fontana", "CC BY-SA 4.0"),
     "italy_minori": ("Minori.jpg", "Apicellaoslo", "CC BY-SA 3.0"),
     "italy_rome": ("Exterior of Roman Colosseum.jpg", "Formermanas", "CC BY-SA 4.0"),
     "italy_capri": ("Capri a beautiful view on faraglioni.jpg", "Vanna06", "CC BY-SA 4.0"),
     "italy_pompeii": ("Forum (Pompeii) and the Vesuvio.jpg", "Commonists", "CC BY-SA 4.0"),
     "italy_salerno": ("Panorama of salerno from arechi.jpg", "Cabalist12", "CC BY-SA 4.0"),
-    "italy_naples": ("Napoli 2.jpg", "Damirux", "CC BY-SA 3.0"),
+    # PR499: replacement after imageinfo rejected the previous file (2026-12-17).
+    "italy_naples": ("Naples, Italy, A view over Bay of Naples, Port of Naples and Mt. Vesuvius.jpg",
+                     "Vyacheslav Argenberg / www.vascoplanet.com", "CC BY 4.0"),
+    "wengen": ("Wengen village zoom.jpg", "Superpoor", "CC BY-SA 4.0"),
     "italy_positano": ("Positano panorama.jpg", "Nicola Cerroni", "CC BY-SA 4.0"),
     # UX110 display-only override: the historical source dataset stays frozen.
     "colmar": ("Colmar Petite Venise 01.jpg", "Zairon", "CC BY-SA 4.0"),

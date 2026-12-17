@@ -73,11 +73,12 @@ class VisualOutingPreviewTests(unittest.TestCase):
         original_catalog, original_dest = deepcopy(self.catalog), deepcopy(dest)
         fake = MagicMock()
         fake.columns.return_value = (MagicMock(), MagicMock())
+        photo={"local_path":"/fixture/colmar.webp"}
         with patch("ux55_visual_outing_ui.st", fake), patch(
-            "ux55_visual_outing_ui.photo_markup", return_value="<div>visual</div>"
-        ), patch("ux55_visual_outing_ui.photo_credit", return_value=None):
+            "ux501_destination_discovery_ui.resolve_destination_photos", return_value={"colmar":photo}
+        ), patch("ux501_destination_discovery_ui._render_destination_media") as media:
             render_destination_preview(dest, self.catalog, [])
-        self.assertTrue(fake.html.called)
+        media.assert_called_once_with(dest,photo)
         self.assertEqual(fake.expander.call_count, len(dest["attractions"]))
         self.assertFalse(fake.button.called)
         self.assertEqual(self.catalog, original_catalog)

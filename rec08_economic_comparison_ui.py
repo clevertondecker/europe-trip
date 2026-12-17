@@ -1046,18 +1046,23 @@ def render_stay_scenarios(projection,plan=None):
     with result_slot:
         st.markdown("**Resultado comparável · "+current["label"]+"**")
         with st.container(key="ux136bc_cost_cards"):
-            for offset in range(0,len(bases),2):
-                group=bases[offset:offset+2]
+            for offset in range(0,len(bases),3):
+                group=bases[offset:offset+3]
                 for col,base in zip(st.columns(len(group)),group):
                     with col,st.container(border=True):
                         st.markdown("**"+names[base]+"**")
-                        st.caption(scope_label(summary,bases))
+                        st.caption(scope_label(summary,bases)+f' · {b["nights"]} noites · {b["travelers"]} adultos')
                         st.markdown("### "+eur(amounts.get(base),missing="Pendente"))
                         if base in amounts:
-                            st.caption(brl(amounts[base]*REFERENCE_EUR_BRL,missing="Pendente")+" · câmbio de planejamento")
+                            st.caption(brl(amounts[base]*REFERENCE_EUR_BRL,missing="Pendente")+" · total do período")
+                            if b["nights"]>0:
+                                daily=amounts[base]/b["nights"]
+                                st.caption("Equiv. 30 noites: "+eur(daily*30,missing="Pendente"))
+                                st.caption("Média por noite do grupo: "+eur(daily,missing="Pendente"))
                         row=summary["rows"][base]
                         st.caption("Caução separada: "+eur(row["deposit_eur"],missing="Pendente")
                                    +f' · {len(row["missing_categories"])} rubricas pendentes')
+            st.caption("Equivalentes proporcionais ao subtotal do período; não são novas cotações nem incluem rubricas ausentes. Valores em reais usam câmbio de planejamento.")
             # Presentation grouping only: keep the original scope messages and
             # their order, with the partial-cost caveat continuously visible.
             with st.container(key="ux138a_cost_scope"):

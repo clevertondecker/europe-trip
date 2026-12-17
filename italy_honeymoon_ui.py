@@ -566,6 +566,33 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         if removals:
             preview=italy_starter_preview(plan,catalog,chosen,configuration=config,
                                           remove_destinations=removals,new_visit_destinations=new_visits,new_visit_attractions=new_activities)
+    date_resolutions={}
+    if preview["date_conflicts"]:
+        st.warning("Revise as datas das visitas que não cabem na nova etapa italiana. "
+                   "Nenhuma data oficial muda antes da confirmação.")
+        conflict_scope=sha256(json.dumps([plan["plan_id"],plan["revision"],preview["snapshot"],removals],
+                                           sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
+        for conflict in preview["date_conflicts"]:
+            dest=conflict["destination_id"]
+            suggested=conflict.get("suggested_date")
+            options=["keep","pending",*conflict["available_dates"]]
+            def date_label(value):
+                if value=="keep":return "Manter data (conflito não resolvido)"
+                if value=="pending":return "Deixar visita sem data"
+                return value[8:10]+"/"+value[5:7]+"/"+value[:4]
+            st.caption(f"{lookup.get(dest,dest)} · {date_label(conflict['exact_date'])} · {conflict['reason']}")
+            if suggested:
+                st.caption("Sugestão de data livre: "+date_label(suggested)+
+                           " · compatibilidade de calendário, não de logística ou reserva.")
+            chosen_date=st.selectbox("Resolver data de "+lookup.get(dest,dest),options,
+                                     format_func=date_label,
+                                     key=key+"date_conflict_"+conflict_scope+"_"+dest)
+            if chosen_date!="keep":
+                date_resolutions[dest]=None if chosen_date=="pending" else chosen_date
+        if date_resolutions:
+            preview=italy_starter_preview(plan,catalog,chosen,configuration=config,
+                remove_destinations=removals,new_visit_destinations=new_visits,
+                new_visit_attractions=new_activities,visit_date_resolutions=date_resolutions)
     snapshot=preview["snapshot"]
     groups=st.session_state.get("ux48_weekend_groups")
     if not preview["conflict"] and groups is not None and preview["italy_days_delta"]:
@@ -573,7 +600,8 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         from ux48_weekend_groups_model import validate_groups
         try:
             candidate=adopt_italy_starter(plan,catalog,chosen,confirmed=True,configuration=config,
-                                          remove_destinations=removals,new_visit_destinations=new_visits,new_visit_attractions=new_activities)
+                                          remove_destinations=removals,new_visit_destinations=new_visits,new_visit_attractions=new_activities,
+                                          visit_date_resolutions=date_resolutions)
             validate_groups(groups,candidate,catalog)
         except ValueError as exc:
             preview["conflict"]="Agrupamentos ou descansos já planejados: "+str(exc)
@@ -607,7 +635,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     if preferences["priorities_missing"]:
         st.info("Preferências do planejamento: prioridades ainda fora da proposta e das visitas: "
                 +", ".join(preference_names[key] for key in preferences["priorities_missing"])+".")
-    st.caption("Adotar salva a distribuição e o programa exibidos; não confirma hotel, datas ou reservas.")
+    st.caption("Adotar atualiza a distribuição e o programa do roteiro oficial nesta sessão, incluindo as mudanças de datas de visitas escolhidas acima. Não confirma voos, hotéis, ingressos ou reservas. Salve o planejamento para preservar a alteração.")
     review_visits=[v for v in preview["candidate_visits"] if v["stage"]=="Itália"]
     review_sample=ticket_sample(d,chosen,snapshot=snapshot,visits=review_visits)
     st.caption("Bilhetes das novas visitas escolhidas e das visitas oficiais mantidas, mais traslados de referência: "+_eur(review_sample["known_sample_subtotal_eur"])+
@@ -621,9 +649,14 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                 "A duração total e as férias permanecem iguais.")
     if preview["conflict"]:
         st.error(preview["conflict"])
-    review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot,removals,new_visits,new_activities],
+    review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot,removals,new_visits,new_activities,date_resolutions],
                                   sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     from itinerary_financial_review_ui import start_review,render_existing_review,commit_pending,discard_review
+    if not preview["conflict"]:
+        st.caption("Revise roteiro e impacto financeiro antes de confirmar. "
+                   "A cotação oficial continua vinculada ao plano atual até a adoção.")
+    else:
+        st.caption("Resolva os conflitos acima para calcular a prévia financeira da proposta.")
     if st.button("Revisar roteiro",
                  key="italy_starter_open",type="primary",width="stretch",disabled=bool(preview["conflict"])):
         try:
@@ -631,7 +664,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
             start_review(key="italy_starter_confirm",signature=review_token,
                 prepare=lambda: (adopt_italy_starter(active_plan(),catalog,chosen,confirmed=True,
                     configuration=config,remove_destinations=removals,new_visit_destinations=new_visits,
-                    new_visit_attractions=new_activities),None,None))
+                    new_visit_attractions=new_activities,visit_date_resolutions=date_resolutions),None,None))
             st.session_state["italy_starter_pending"]=review_token
         except (ValueError,KeyError,TypeError,OSError) as exc:
             st.session_state.pop("italy_starter_pending",None)
@@ -640,7 +673,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         with st.container(border=True):
             st.markdown("**Revisar a proposta antes de incluir**")
             st.caption(f"{snapshot['days']} dias · Roma {rome} · Costa {coast} ({base.title()}) · Nápoles {naples} noites.")
-            st.caption("O programa editorial completo está na timeline acima; datas oficiais permanecem separadas.")
+            st.caption("O programa editorial está na timeline acima. Somente as alterações de datas de visitas explicitamente escolhidas serão aplicadas ao confirmar.")
             st.markdown("**Lugares que serão acrescentados**")
             from itinerary_flow_model import get_choice
             for dest_id,ids,period in preview["to_add"]:
@@ -654,6 +687,10 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                 excluded=[x for x in partition["pending"]+partition["discarded"] if x not in new_visits]
                 if excluded:
                     st.caption("Apenas na proposta, sem nova visita nem bilhete de passeio: "+", ".join(lookup[x] for x in excluded))
+            if date_resolutions:
+                st.markdown("**Datas de visitas a alterar na confirmação**")
+                for dest,chosen_date in date_resolutions.items():
+                    st.caption(lookup.get(dest,dest)+": "+(date_label(chosen_date) if chosen_date else "sem data"))
             if preview["unchanged"]:
                 st.caption("Já escolhidos e mantidos: "+", ".join(lookup[x] for x in preview["unchanged"]))
             if preview["retained_outside"]:
@@ -673,6 +710,13 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                 st.caption("Referências de bilhetes conhecidas: "+_eur(before_sample["known_sample_subtotal_eur"])+
                            " → "+_eur(after_sample["known_sample_subtotal_eur"])+
                            ". Outros custos permanecem a revisar.")
+            st.markdown("**Impacto financeiro · plano atual × proposta**")
+            a,b=st.columns(2)
+            a.caption(f"Itália: {plan['italy_days']} → {snapshot['days']} dias")
+            b.caption(f"Temporada europeia: {plan['total_days']-plan['italy_days']} → "
+                      f"{plan['total_days']-snapshot['days']} dias")
+            st.caption("Prévia do roteiro completo, sem alterar o orçamento oficial. "
+                       "Cotações incompatíveis com as novas datas devem ser revalidadas.")
             ready=render_existing_review("italy_starter_confirm",review_token,
                                          disabled=bool(preview["conflict"]))
             a,b=st.columns(2)
