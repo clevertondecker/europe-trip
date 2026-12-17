@@ -566,6 +566,29 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         if removals:
             preview=italy_starter_preview(plan,catalog,chosen,configuration=config,
                                           remove_destinations=removals,new_visit_destinations=new_visits,new_visit_attractions=new_activities)
+    date_resolutions={}
+    if preview["date_conflicts"]:
+        st.warning("Revise as datas das visitas que não cabem na nova etapa italiana. "
+                   "Nenhuma data oficial muda antes da confirmação.")
+        conflict_scope=sha256(json.dumps([plan["plan_id"],plan["revision"],preview["snapshot"],removals],
+                                           sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
+        for conflict in preview["date_conflicts"]:
+            dest=conflict["destination_id"]
+            options=["keep","pending",*conflict["available_dates"]]
+            def date_label(value):
+                if value=="keep":return "Manter data (conflito não resolvido)"
+                if value=="pending":return "Deixar visita sem data"
+                return value[8:10]+"/"+value[5:7]+"/"+value[:4]
+            st.caption(f"{lookup.get(dest,dest)} · {date_label(conflict['exact_date'])} · {conflict['reason']}")
+            chosen_date=st.selectbox("Resolver data de "+lookup.get(dest,dest),options,
+                                     format_func=date_label,
+                                     key=key+"date_conflict_"+conflict_scope+"_"+dest)
+            if chosen_date!="keep":
+                date_resolutions[dest]=None if chosen_date=="pending" else chosen_date
+        if date_resolutions:
+            preview=italy_starter_preview(plan,catalog,chosen,configuration=config,
+                remove_destinations=removals,new_visit_destinations=new_visits,
+                new_visit_attractions=new_activities,visit_date_resolutions=date_resolutions)
     snapshot=preview["snapshot"]
     groups=st.session_state.get("ux48_weekend_groups")
     if not preview["conflict"] and groups is not None and preview["italy_days_delta"]:
@@ -573,7 +596,8 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         from ux48_weekend_groups_model import validate_groups
         try:
             candidate=adopt_italy_starter(plan,catalog,chosen,confirmed=True,configuration=config,
-                                          remove_destinations=removals,new_visit_destinations=new_visits,new_visit_attractions=new_activities)
+                                          remove_destinations=removals,new_visit_destinations=new_visits,new_visit_attractions=new_activities,
+                                          visit_date_resolutions=date_resolutions)
             validate_groups(groups,candidate,catalog)
         except ValueError as exc:
             preview["conflict"]="Agrupamentos ou descansos já planejados: "+str(exc)
@@ -621,7 +645,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                 "A duração total e as férias permanecem iguais.")
     if preview["conflict"]:
         st.error(preview["conflict"])
-    review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot,removals,new_visits,new_activities],
+    review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot,removals,new_visits,new_activities,date_resolutions],
                                   sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     from itinerary_financial_review_ui import start_review,render_existing_review,commit_pending,discard_review
     if st.button("Revisar roteiro",
@@ -631,7 +655,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
             start_review(key="italy_starter_confirm",signature=review_token,
                 prepare=lambda: (adopt_italy_starter(active_plan(),catalog,chosen,confirmed=True,
                     configuration=config,remove_destinations=removals,new_visit_destinations=new_visits,
-                    new_visit_attractions=new_activities),None,None))
+                    new_visit_attractions=new_activities,visit_date_resolutions=date_resolutions),None,None))
             st.session_state["italy_starter_pending"]=review_token
         except (ValueError,KeyError,TypeError,OSError) as exc:
             st.session_state.pop("italy_starter_pending",None)
@@ -654,6 +678,10 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                 excluded=[x for x in partition["pending"]+partition["discarded"] if x not in new_visits]
                 if excluded:
                     st.caption("Apenas na proposta, sem nova visita nem bilhete de passeio: "+", ".join(lookup[x] for x in excluded))
+            if date_resolutions:
+                st.markdown("**Datas de visitas a alterar na confirmação**")
+                for dest,chosen_date in date_resolutions.items():
+                    st.caption(lookup.get(dest,dest)+": "+(date_label(chosen_date) if chosen_date else "sem data"))
             if preview["unchanged"]:
                 st.caption("Já escolhidos e mantidos: "+", ".join(lookup[x] for x in preview["unchanged"]))
             if preview["retained_outside"]:
