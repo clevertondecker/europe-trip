@@ -1308,3 +1308,26 @@ Main fixa 6693d2c7fecd79dc06171a3f48902294b025966b. Releitura direta dos 12 work
 | base04e-village-transfer.yml | 22–33 | ZIP por ID fixo e transferência Base64. |
 
 Sete workflows confirmam a origem dos argumentos de sete scripts D23; cinco confirmam a natureza dos padrões de transferência identificados em D2–D4. Nenhum requer diretamente os 54 Markdown candidatos nas expressões revisadas. Preservar os ZIP/JSON, hashes, workflows e testes; chamadas de testes e imports não foram integralmente seguidos nesta rodada. Ainda faltam os chamadores de paris_crosscheck/rail_chain_replay, os workflows de QA visual e consumidores históricos DOC02A. Gate E bloqueado; nenhuma exclusão, mudança funcional ou execução de testes.
+
+
+## Lote 54 — Dependências D25: QA visual e CI central
+
+Releitura de 11 workflows na main fixa 6693d2c7fecd79dc06171a3f48902294b025966b; análise estática de chamadas e acessos explícitos, sem executar QA ou CI.
+
+| Workflow (.github/workflows/) | Linhas | Evidência |
+|---|---|---|
+| ux151-journey-baseline.yml | 52 | global_qa.capture, repo/output/perfil/cenários. |
+| ux151-journey-candidate.yml | 12,59,72 | CSS, capture e manifest.json temporário. |
+| ux154-destinations-baseline.yml | 52 | global_qa.capture, cenários Planejar. |
+| ux154-destinations-candidate.yml | 8,55 | CSS, capture. |
+| ux154-workspace-paired.yml | 7,67,73 | CSS, ux154_workspace_capture, proof.json. |
+| ux155-comparable-renderer.yml | 55,82,152 | CSS para st.markdown e proof.json gerado. |
+| ux155-directed-baseline.yml | 48,175,183 | Playwright e proof.json gerado. |
+| ux155-directed-candidate.yml | 55,247,287–300 | Playwright, replay de ledger before/after JSON, diff, hashes e unittest. |
+| ux155-financial-baseline.yml | 45–46,69–94 | Hashes de código/CSS, dependências, Playwright e manifest.json. |
+| ux156-mixed-visual.yml | 7,35 | CSS e ux156_capture.py. |
+| validate.yml | 25–33,50–60,85 | Dependências, compilação, validador de pesquisa, auditoria de reachability e shards com recibos JSON. |
+
+Os acessos explícitos sinalizados não apontam para os 54 documentos. CI central chama ferramentas genéricas: não concluir ausência de dependência até verificar seus consumidores e testes. A cadeia visual também tem imports e fixtures ainda não revisados integralmente. Preservar todos os insumos e resultados.
+
+Atualização de concorrência: consulta direta a branches/main retornou `2f1986cbc68fd1ece23c0d0ad94beba923c5ed91`, diferente da main fixa. Comparação por SHAs explícitos: status ahead, ahead 1, behind 0, 55 caminhos. Reconciliar esse delta por árvore e conteúdo antes do Gate E; não utilizar a resposta anterior com head simbólico como prova de atualidade. A cobertura 2032/2032 continua sendo apenas do snapshot fixo. Nenhuma alteração funcional, teste executado ou exclusão.
