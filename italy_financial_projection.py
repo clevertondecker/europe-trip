@@ -597,6 +597,43 @@ def researched_italy_estimate(plan,eur_fx,*,housing=None,honeymoon=None):
                                      "contingency_pct":20})
 
 
+def fin03b_reference_inputs(plan,eur_fx,*,housing=None,honeymoon=None):
+    """Copy only defensible lodging/food references into the existing manual editor.
+
+    No adoption, airport assignment, fees, extra transport or admissions assumed.
+    Read original EUR provenance; never reverse rounded BRL or copy the automatic
+    total into FIN03B, whose ticket basket and remaining allowance differ.
+    """
+    if not plan.get("italy_proposal"):
+        return {}
+    try:
+        housing=load_italy_housing() if housing is None else housing
+        estimate=researched_italy_estimate(plan,eur_fx,housing=housing,honeymoon=honeymoon)
+    except (OSError,ValueError,KeyError,TypeError):
+        return {}
+    if estimate.get("blocker"):
+        return {}
+    components=estimate["components"]
+    snapshot=plan["italy_proposal"]
+    offers={o["id"]:p["city"] for p in housing["properties"] for o in p["offers"]}
+    values={}
+    for slot,city in (("rome","rome"),("coast",snapshot["coast_base_proposed"]),("naples","naples")):
+        nights=snapshot[slot+"_nights"]
+        if not nights:
+            continue
+        rows=[r for r in components["lodging"]["provenance"]
+              if offers.get(r["reference_id"])==city and r["unit"]=="couple_night"]
+        if sum(r["quantity"] for r in rows)!=nights:
+            continue
+        total=sum((amount(r["unit_amount"])*r["quantity"] for r in rows),Decimal(0))
+        values[slot+"_hotel_night"]=float((total/nights).quantize(CENT,rounding=ROUND_HALF_UP))
+    food=components["food"]
+    if food["amount_brl"] is not None and food["provenance"]:
+        total=sum((amount(r["unit_amount"])*r["quantity"] for r in food["provenance"]),Decimal(0))
+        values["food_couple_per_day"]=float((total/plan["italy_days"]).quantize(CENT,rounding=ROUND_HALF_UP))
+    return values
+
+
 def _option_documented_total(option,start,nights):
     """Whole-stay reference and documented charges; unknown is not zero."""
     choice,segments=option
