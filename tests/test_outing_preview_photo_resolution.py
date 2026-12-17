@@ -55,3 +55,15 @@ class OutingPreviewPhotoTests(unittest.TestCase):
             if not photo:
                 missing.append(dest["id"])
         self.assertEqual(missing,[])
+
+    def test_replacement_photos_preserve_attribution_and_override_stale_wengen(self):
+        from destination_photo_assets import preferred_destination_photo
+        from ux501_destination_photo_service import curated_destination_photo
+        wengen=preferred_destination_photo({"id":"wengen","photo":{"url":"https://commons.wikimedia.org/wiki/Special:FilePath/Wengen.jpg"}})
+        self.assertIn("Wengen_village_zoom.jpg",wengen["source_page"])
+        self.assertEqual(wengen["author"],"Superpoor")
+        self.assertEqual(wengen["license"],"CC BY-SA 4.0")
+        naples=curated_destination_photo("italy_naples")
+        self.assertIn("Vyacheslav Argenberg",naples["author"])
+        self.assertEqual(naples["license"],"CC BY 4.0")
+        self.assertIn("creativecommons.org/licenses/by/4.0/",naples["license_url"])
