@@ -44,6 +44,10 @@
 - Testes de sentido, moeda/unidade, classe, vigência, passe compartilhado, tarifa sem elegibilidade, exclusão de local, deduplicação, candidatos e paridade 34 bases fora do novo escopo onde não houve evidência nova. Validar comparação de cesta comum e limites sem dupla contagem.
 - Relatório final: cobertura por base, por destino e sentido, preços de referência/condições, passagens onde passe muda a decisão e fila de lacunas; listar observações que de fato alimentam o consumidor.
 - Não implementar planejamento de janelas ou viabilidade (LOG04), hospedagem (FIN19), nem composição total de passeios (FIN20). FIN18 pode iniciar agora e entregar referências para FIN20; LOG04 executa em paralelo com coordenação de corredores.
+## Complemento da revisão integrada
+
+- No handoff para LOG04/FIN20, preservar referência original, sentido, estações, operador, serviço ou conjunto de serviços cobertos, classe, validade e elegibilidade. Distinguir tarifa documental bilateral de tarifa compatível com a opção logística selecionada; incompatibilidade ou elegibilidade não demonstrada permanece pendente. Reusar `directed_fare_references`, `regular_direction_references` e `common_fare_scope`; este último não certifica compatibilidade de serviço. Testar tarifa bilateral de operador/estação incompatível e tarifa condicional sem elegibilidade.
+
 ## Regras de execução e entrega
 
 - Ler `AGENTS.md`, [contrato de pesquisa](../RESEARCH_CONTRACT.md), [planejamento](../PLANNING_CONTRACT.md), [logística](../LOGISTICS_CONTRACT.md) e [política habitual](../POLITICA_CONECTIVIDADE_HABITUAL.md); para valores, [contrato financeiro](../FINANCIAL_CONTRACT.md). Código e testes vigentes prevalecem. Reusar produtores/validadores/consumidores; não criar motor, armazenamento ou painel paralelo.
