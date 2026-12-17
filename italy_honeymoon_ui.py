@@ -574,12 +574,16 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                                            sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
         for conflict in preview["date_conflicts"]:
             dest=conflict["destination_id"]
+            suggested=conflict.get("suggested_date")
             options=["keep","pending",*conflict["available_dates"]]
             def date_label(value):
                 if value=="keep":return "Manter data (conflito não resolvido)"
                 if value=="pending":return "Deixar visita sem data"
                 return value[8:10]+"/"+value[5:7]+"/"+value[:4]
             st.caption(f"{lookup.get(dest,dest)} · {date_label(conflict['exact_date'])} · {conflict['reason']}")
+            if suggested:
+                st.caption("Sugestão de data livre: "+date_label(suggested)+
+                           " · compatibilidade de calendário, não de logística ou reserva.")
             chosen_date=st.selectbox("Resolver data de "+lookup.get(dest,dest),options,
                                      format_func=date_label,
                                      key=key+"date_conflict_"+conflict_scope+"_"+dest)
@@ -631,7 +635,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     if preferences["priorities_missing"]:
         st.info("Preferências do planejamento: prioridades ainda fora da proposta e das visitas: "
                 +", ".join(preference_names[key] for key in preferences["priorities_missing"])+".")
-    st.caption("Adotar salva a distribuição e o programa exibidos; não confirma hotel, datas ou reservas.")
+    st.caption("Adotar atualiza a distribuição e o programa do roteiro oficial nesta sessão, incluindo as mudanças de datas de visitas escolhidas acima. Não confirma voos, hotéis, ingressos ou reservas. Salve o planejamento para preservar a alteração.")
     review_visits=[v for v in preview["candidate_visits"] if v["stage"]=="Itália"]
     review_sample=ticket_sample(d,chosen,snapshot=snapshot,visits=review_visits)
     st.caption("Bilhetes das novas visitas escolhidas e das visitas oficiais mantidas, mais traslados de referência: "+_eur(review_sample["known_sample_subtotal_eur"])+
@@ -669,7 +673,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         with st.container(border=True):
             st.markdown("**Revisar a proposta antes de incluir**")
             st.caption(f"{snapshot['days']} dias · Roma {rome} · Costa {coast} ({base.title()}) · Nápoles {naples} noites.")
-            st.caption("O programa editorial completo está na timeline acima; datas oficiais permanecem separadas.")
+            st.caption("O programa editorial está na timeline acima. Somente as alterações de datas de visitas explicitamente escolhidas serão aplicadas ao confirmar.")
             st.markdown("**Lugares que serão acrescentados**")
             from itinerary_flow_model import get_choice
             for dest_id,ids,period in preview["to_add"]:
