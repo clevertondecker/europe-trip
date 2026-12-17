@@ -1421,3 +1421,31 @@ Expressões de I/O no lote (triagem estática, não validação de execução):
 - ux55_visual_outing_ui.py: nenhuma expressão dos padrões selecionados
 
 Reconciliação D26/D27: 20/20 textuais do delta revisados; cobertura literal atualizada 2037/2037 no snapshot `2f1986cbc68fd1ece23c0d0ad94beba923c5ed91` (2017 inalterados + 20 lidos). Imagens 71/71 inventariadas e protegidas, sem inspeção visual/metadados. Os 54 candidatos mantêm identidade por caminho/blob. Preservar manifesto de imagens, relatório histórico JSON, fotos e ferramentas de QA. Nenhuma exclusão, alteração funcional ou teste executado. Gate E bloqueado por equivalência semântica, dependências indiretas e review final. Revalidar main/concorrência antes de aprovação.
+
+
+## Lote 57 — Dependências D28: consumidores genéricos da CI e QA
+
+Snapshot 2f1986cbc68fd1ece23c0d0ad94beba923c5ed91. Leitura integral de 18 módulos e classificação estática de I/O, imports e argumentos. Não executados testes nem scripts. Não confundir leitura de módulo com análise completa de todas as chamadas transitivas.
+
+| Módulo | Linhas de evidência | Classificação |
+|---|---|---|
+| tools/validate_research_data.py | 88–114 | JSON de pesquisa e baseline, chama loaders DATA10–13 e REC06. |
+| tools/audit_root_module_reachability.py | 31,47–49,65–69 | AST de Python, glob de módulos, git log e git grep genérico em toda a árvore. A busca pode produzir menções documentais; preservar a auditoria e conferir semântica do resultado antes de exclusão. |
+| tools/run_test_shards.py | 19,80,134–135 | Pesos JSON e recibos JSON; descoberta de unittest, não prova sobre cada teste chamado. |
+| tools/visual_qa/global_qa/capture.py | 18–24,43–63,637–675 | Servidor/fixtures, logs, manifesto JSON, estado Git. |
+| tools/visual_qa/global_qa/report.py | 109–128 | Imagens de captura e manifesto/summary JSON. |
+| tools/visual_qa/global_qa/fixtures.py | 11–16,65–85 | Modelos de plano e descoberta; sem acesso documental explícito nos padrões revisados. |
+| tools/visual_qa/global_qa/ux154_workspace_capture.py | 5–9,20,84 | Servidor, navegação, SHA Git e proof.json. |
+| tools/visual_qa/ux156_capture.py | 8,144 | Servidor de capture e ux156-report.json. |
+| tools/visual_qa/ux150_ledger_replay.py | 21–33,76–78 | Modelos financeiros e fixtures de testes; imports transitivos permanecem relevantes. |
+| data10_connectivity_model.py | 17,36–39,99 | Dataset JSON e modelos de pesquisa. |
+| data11_priority_connectivity_model.py | 13–15,37 | Dataset JSON, validador DATA10. |
+| data12_lille_connectivity_model.py | 11–13,33 | Dataset JSON, validador DATA10. |
+| data13_directed_connectivity_model.py | 11–14,48 | Dataset JSON, validador DATA10. |
+| rec06_base_research_model.py | 14,320–325,523–529,654 | Datasets JSON e escopo BASE04B; preservar insumos. |
+| tools/visual_qa/global_qa/scenarios.py | leitura integral | Configuração de cenários; sem expressão de leitura documental identificada. |
+| tools/visual_qa/global_qa/navigation.py | 1007–1009 | Modelos de dados e orçamento, navegação; sem I/O documental explícito nos padrões revisados. |
+| tools/visual_qa/global_qa/app_entry.py | 34–37,69–81 | Modelos e fixture de cotação qa-only/ux38_quotes.json. |
+| tools/visual_qa/capture.py | 49–58,125,195,366 | Servidor/log, oráculos e relatório JSON. |
+
+Resultado: nenhum acesso explícito aos 54 candidatos nos consumidores revisados. Um consumidor genérico de Git (audit_root_module_reachability) pode observar a retirada de menções em Markdown; não equiparar ausência de dependência funcional a saída idêntica desse relatório. Próximo: ler o controle de fluxo desse auditor, verificar consumidores dos TSV históricos e as evidências do artifact DOC02A. Manter Gate E bloqueado. Nenhuma alteração funcional, exclusão ou execução de testes.
