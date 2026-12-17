@@ -8,7 +8,7 @@ Na tela de exploração, Roma apresenta "Imagem indisponível" em um card alto e
 2. Auditar todos os destinos disponíveis nessa tela nas etapas Itália e Temporada europeia. Registrar cobertura, arquivos/URLs inválidos, associações incorretas e ausências. Reutilizar assets e infraestrutura existentes; corrigir a origem do problema, não apenas o sintoma.
 3. Priorizar imagens locais otimizadas, quando compatível com a arquitetura, com origem, licença e atribuição verificáveis. Não usar imagens de locais errados, inventadas ou sem autorização. Evitar hotlinks frágeis; se não houver foto legítima, sinalizar ausência de forma explícita.
 4. Melhorar o card: proporção consistente, altura compacta, boa hierarquia, alinhamento, responsividade, paleta existente e fallback compacto sem grande espaço vazio. Evitar CSS global que afete outras telas. Preservar seleção de etapas, pesquisa, edição de atrações e estado do roteiro.
-5. Verificar consumidores compartilhados do resolvedor de imagens para evitar regressões. Não alterar orçamento, regras de recomendação, logística nem dados de preços/duração de atrações. Pesquisa das atrações fica para PR separado.
+5. Verificar consumidores compartilhados do resolvedor de imagens para evitar regressões. Preservar regras de recomendação, logística e dados de preços/duração de atrações; alterações financeiras limitadas à integração e prévia descritas abaixo. Pesquisa das atrações fica para PR separado.
 
 ## Critérios de aceite
 - Roma carrega fotografia correta na aplicação, inclusive no ambiente publicado ou equivalente, sem depender de um estado de cache prévio.
@@ -17,3 +17,21 @@ Na tela de exploração, Roma apresenta "Imagem indisponível" em um card alto e
 - Testes de regressão para Roma, resolução de imagem, fallback e ambas as etapas; validar fluxo de seleção e edição.
 - Capturas reais antes/depois em desktop e viewport estreito, incluindo imagem válida e fallback. Inspecionar visualmente, não apenas verificar existência do elemento.
 - Executar testes pertinentes, CI e review formal; corrigir falhas antes de declarar pronto. Registrar limitações de validação e evidências no PR. Questionar a proposta caso a arquitetura indique alternativa mais simples e robusta.
+
+## Frente adicional — Cards de custos, sincronização roteiro/orçamento e prévia financeira
+
+### Reprodução e diagnóstico
+O roteiro oficial mostra Itália 15 dias + temporada europeia 50 dias = 65 dias. A proposta gerada após ajustar a Itália para 11 dias mostra 11 + 54 = 65 dias, mas a cotação continua em 15 dias. A captura informa que a proposta ainda não foi adotada; isso pode ser comportamento correto, não um bug confirmado. Reproduzir antes e depois de adotar, navegar entre páginas e recarregar a aplicação.
+
+### Implementação
+1. Mapear fontes canônicas de datas, dias/noites, instalação, férias, trabalho remoto, rascunho, plano oficial, persistência e motor financeiro. Se houver inconsistência após adoção, corrigir a causa (estado, cache, persistência ou derivação), sem introduzir uma segunda fonte de verdade.
+2. Exibir prévia financeira próxima do impacto da proposta, distinguindo claramente plano atual e proposta: dias/noites e custos por etapa, total comparável e diferença. Usar o mesmo motor e premissas financeiras, câmbio e ledger canônicos, sem mutar o plano oficial. Respeitar custos fixos, variáveis, escalonados, hospedagem por período, alimentação por tipo de dia, transporte, instalação e datas. Não multiplicar indiscriminadamente o total por dias nem inventar dados. Exibir cobertura, faixas, pendências e distinguir caução de despesa; não comparar totais incompatíveis.
+3. Tornar a adoção explícita e acessível, com indicação do que será atualizado e validação de conflitos. Após confirmação, recalcular orçamento/cotação e demais visões dependentes das datas; preservar dados manuais e distinguir cotações antigas que precisem de revalidação. Cancelar ou editar rascunho não pode alterar valores oficiais.
+4. Revisar os cards da comparação de custos: indicar explicitamente período total, noites e número de viajantes; mostrar equivalente de 30 noites e média por noite do casal como referências derivadas, identificando que não são novas cotações. Destacar escopo parcial e rubricas ausentes. Exibir três cards lado a lado quando houver largura suficiente, com responsividade e sem espaço excessivo. Manter identidade visual e evitar duplicação de informações.
+5. Dividir a implementação em commits/coortes independentes (imagens/UX; cards de custos; integração financeira), sem ampliar para pesquisa de atrações ou nova coleta de preços.
+
+### Aceite adicional
+- Cenário 15+50 -> 11+54: antes de adotar, orçamento oficial permanece original e prévia usa datas propostas; após adoção, todas as telas exibem datas coerentes e custos derivados recalculados, inclusive após recarga.
+- Testar também aumento de dias, duração sem alteração, cancelamento, conflitos, dados incompletos, custos fixos, limites de noites e invalidação de cache; preservar total de 65 dias no cenário de redistribuição.
+- Cards deixam inequívoco o período de 49 noites / 2 adultos no exemplo original; equivalentes são calculados sem alterar o subtotal canônico. Não apresentar parcial como total completo.
+- Testes unitários e de integração, capturas reais antes/depois de cada frente, review formal e CI. Registrar se a causa de cotação desatualizada foi confirmada ou se era apenas falta de adoção.
