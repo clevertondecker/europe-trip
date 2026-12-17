@@ -1449,3 +1449,28 @@ Snapshot 2f1986cbc68fd1ece23c0d0ad94beba923c5ed91. Leitura integral de 18 módul
 | tools/visual_qa/capture.py | 49–58,125,195,366 | Servidor/log, oráculos e relatório JSON. |
 
 Resultado: nenhum acesso explícito aos 54 candidatos nos consumidores revisados. Um consumidor genérico de Git (audit_root_module_reachability) pode observar a retirada de menções em Markdown; não equiparar ausência de dependência funcional a saída idêntica desse relatório. Próximo: ler o controle de fluxo desse auditor, verificar consumidores dos TSV históricos e as evidências do artifact DOC02A. Manter Gate E bloqueado. Nenhuma alteração funcional, exclusão ou execução de testes.
+
+
+## Lote 58 — Dependências D29: recuperação do scanner histórico e contratos de evidência
+
+Artifact GitHub Actions 17007508874 recuperado por download autorizado. SHA256 recalculado localmente: 2ecd4a1b2abbbc2275b36bc52b4d256f787ddee0640f84e151a8b6a92888f713, igual ao registro DOC02A. ZIP de 97806 bytes, sete membros, CRC integral verificado (testzip sem erros). Leitura local de summary.json e dos TSV: 1868 blobs, 1832 escaneados, 36 excluídos por extensão não textual, 215 linhas de contexto dinâmico, 268 referências candidatas, 69 links relativos existentes e 35 URLs de repositório. Evidência do snapshot 7b93841731848e9858ed09272e17e9cfcea505a0, não nova varredura da main.
+
+Adjudicação dos ordinais históricos:
+- 15–16: scripts/audit_rail_and_attraction_gaps.py grava README.md em docs/audits/2026-11-17-rail-attraction-gaps.
+- 25–26: tests/test_data24_audit_report.py:97–99 compara relatório versionado docs/audits/data24_research_coverage.md com render_report.
+- 186,188: tools/base04c_finance_inventory.py verifica hash Git e proveniência documental. Na main 2f1986c, linhas 53–63,330–342 confirmam source_path fixo FIN14_HOUSING_PERIPHERY_RESEARCH.md e allowlist de três documentos BASE04C.
+- 11,14,21,24,27–28,144: coverage.md, summary.md, report.md e current.md são saídas geradas ou fixtures temporárias de testes. Não são os candidatos versionados.
+- 82: hash SHA256 de captura indicada por registro DATA43B; preservar captura e manifesto.
+- Busca literal por doc02a_ ou expressão .tsv nas 215 linhas de contexto não retornou ocorrências; esse recorte não substitui busca completa dos consumidores atuais.
+
+Seis caminhos protegidos confrontados com a árvore completa de 2f1986c, nenhum na fila de 54:
+- `docs/audits/FIN14_HOUSING_PERIPHERY_RESEARCH.md` — `57a0136244e47152b39e0f01c727c1447a368999`
+- `docs/audits/BASE04C_HOUSING_CONTRACT_ROUND5.md` — `90338c99ad895ed91d555dd2b156824e47c98537`
+- `docs/audits/BASE04C_HOUSING_RECHECK_ROUND9.md` — `3a755094873b1c423b24f4b0cec732cb76803217`
+- `docs/audits/BASE04C_DECISION_MATRIX_ROUND10.md` — `3d428007264dabe60581627625dc565b2091d303`
+- `docs/audits/data24_research_coverage.md` — `7c74a1f588ec235a151c057528e2c56867f3158e`
+- `docs/audits/2026-11-17-rail-attraction-gaps/README.md` — `5cd439461cadf4f918f68cff031f757371acd525`
+
+Auditor de reachability (tools/audit_root_module_reachability.py) relido integralmente. evidence() faz git grep de símbolos e aceita retornos 0 e 1; falha apenas em outros códigos. O gate de módulos inalcançáveis é separado, baseado em AST dos .py de raiz e entradas app/scripts/tools. Retirar Markdown pode alterar a saída textual de evidência, mas não muda diretamente o grafo AST ou o critério de falha. Validar isso em CI após eventual alteração autorizada; preservar relatório histórico.
+
+Busca indexada de três nomes de TSV no GitHub realizada como triagem, sem usar resultado negativo como prova de ausência; necessária avaliação dos consumidores por snapshot. Nenhuma exclusão, alteração funcional ou teste executado. Gate E bloqueado.
