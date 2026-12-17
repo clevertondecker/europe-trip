@@ -648,6 +648,11 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot,removals,new_visits,new_activities,date_resolutions],
                                   sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     from itinerary_financial_review_ui import start_review,render_existing_review,commit_pending,discard_review
+    if not preview["conflict"]:
+        st.caption("Revise roteiro e impacto financeiro antes de confirmar. "
+                   "A cotação oficial continua vinculada ao plano atual até a adoção.")
+    else:
+        st.caption("Resolva os conflitos acima para calcular a prévia financeira da proposta.")
     if st.button("Revisar roteiro",
                  key="italy_starter_open",type="primary",width="stretch",disabled=bool(preview["conflict"])):
         try:
@@ -701,6 +706,13 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                 st.caption("Referências de bilhetes conhecidas: "+_eur(before_sample["known_sample_subtotal_eur"])+
                            " → "+_eur(after_sample["known_sample_subtotal_eur"])+
                            ". Outros custos permanecem a revisar.")
+            st.markdown("**Impacto financeiro · plano atual × proposta**")
+            a,b=st.columns(2)
+            a.caption(f"Itália: {plan['italy_days']} → {snapshot['days']} dias")
+            b.caption(f"Temporada europeia: {plan['total_days']-plan['italy_days']} → "
+                      f"{plan['total_days']-snapshot['days']} dias")
+            st.caption("Prévia do roteiro completo, sem alterar o orçamento oficial. "
+                       "Cotações incompatíveis com as novas datas devem ser revalidadas.")
             ready=render_existing_review("italy_starter_confirm",review_token,
                                          disabled=bool(preview["conflict"]))
             a,b=st.columns(2)
