@@ -1091,3 +1091,25 @@ Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. Comparação com 7b9384173
 | [docs/audits/FIN16_PUBLIC_RESEARCH_SUFFICIENCY_AND_SHORTLIST.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/FIN16_PUBLIC_RESEARCH_SUFFICIENCY_AND_SHORTLIST.md) | `55eb3713752f381e48bdeff8c104da107e430dcb` | 5889 | 0 |
 
 Cobertura literal acumulada por leitura: 1989/2032 não-WebP; 43 delta restantes (12 Markdown). Verificação independente dos hashes D13–D15 e adjudicação de eventuais referências pendentes. Nenhuma aprovação final, execução de testes, alteração funcional ou exclusão. Gate E bloqueado.
+
+
+## Lote 45 — Dependências D16: Markdown alterado (4)
+
+Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. Comparação com 7b93841731848e9858ed09272e17e9cfcea505a0, excluindo caminhos registrados em D1–D15. Fila V1–V8 de 54 candidatos; busca case-insensitive por basename sem extensão. Leitura direta, SHA declarado pelo conector, sem rehash independente. Ocorrências são sinais lexicais, não links confirmados.
+
+| Arquivo | Blob declarado | Caracteres | Ocorrências (linha:nome) |
+|---|---|---:|---|
+| [docs/prompts/BASE04E_TARGETED_CANDIDATE_EVIDENCE.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/prompts/BASE04E_TARGETED_CANDIDATE_EVIDENCE.md) | `554691add3bc66906c639def430c14b6d9d6c61e` | 7169 | 0 |
+| [docs/prompts/DOC02C1_LOGISTICS_KNOWLEDGE.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/prompts/DOC02C1_LOGISTICS_KNOWLEDGE.md) | `79cf8bbc317809a8bca8bd18ef8882f8aef0571f` | 8356 | 0 |
+| [docs/prompts/DOC02C2_PLANNING_KNOWLEDGE.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/prompts/DOC02C2_PLANNING_KNOWLEDGE.md) | `06c55d7bc92a704402d183f0196f8613842a147d` | 12323 | 0 |
+| [docs/prompts/DOC02D1_ARCHITECTURE_PERSISTENCE_KNOWLEDGE.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/prompts/DOC02D1_ARCHITECTURE_PERSISTENCE_KNOWLEDGE.md) | `b949dbd055a57a04f1c0cffc70cc41d69b85d69e` | 8309 | 0 |
+| [docs/prompts/DOC02D2_UX_NAVIGATION_VISUAL_KNOWLEDGE.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/prompts/DOC02D2_UX_NAVIGATION_VISUAL_KNOWLEDGE.md) | `ab6c339c660db1c9153b56fa11d2aa2f0f5326bf` | 7901 | 0 |
+| [docs/prompts/DOC02D3_RESEARCH_EVIDENCE_QUALITY_KNOWLEDGE.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/prompts/DOC02D3_RESEARCH_EVIDENCE_QUALITY_KNOWLEDGE.md) | `cae30c7f96693ed17356d91d878b19fdaa02b2b9` | 8820 | 0 |
+| [docs/prompts/DOC02_CANONICAL_KNOWLEDGE_CONSOLIDATION.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/prompts/DOC02_CANONICAL_KNOWLEDGE_CONSOLIDATION.md) | `14d89f0f1d8e9e866c8b292bad3361302c05d152` | 9504 | 0 |
+| [docs/prompts/FIN16_AFFORDABLE_LONG_STAY_CANDIDATE_HOUSING.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/prompts/FIN16_AFFORDABLE_LONG_STAY_CANDIDATE_HOUSING.md) | `ecbebba56641738c549da0fcb5c86b57c85e9dc2` | 7470 | 0 |
+| [docs/prompts/UX151_INTEGRATED_PLANNING_JOURNEY.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/prompts/UX151_INTEGRATED_PLANNING_JOURNEY.md) | `bc31f55fd4bacfe9a0b65735ad929b713b1f7a32` | 22210 | 0 |
+| [docs/prompts/UX154_DESTINATIONS_WORKSPACE.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/prompts/UX154_DESTINATIONS_WORKSPACE.md) | `d1ab48f64aaf4b7f085f10346bff977cc773b357` | 9672 | 0 |
+| [docs/prompts/UX155_FINANCIAL_READABILITY.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/prompts/UX155_FINANCIAL_READABILITY.md) | `3e1ec4cde9dd7f3176a51f019ee24c2dc05922c7` | 14472 | 0 |
+| [docs/prompts/UX156_BASE_COMPARISON_POLISH.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/prompts/UX156_BASE_COMPARISON_POLISH.md) | `12b36959276aea90f66237d776267c2749178245` | 11289 | 0 |
+
+Cobertura literal acumulada por leitura: 2001/2032 não-WebP; 31 delta restantes (0 Markdown). Verificação independente dos hashes D13–D16 e adjudicação das referências pendentes. Nenhuma aprovação final, execução de testes, alteração funcional ou exclusão. Gate E bloqueado.
