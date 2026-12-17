@@ -38,3 +38,20 @@ class OutingPreviewPhotoTests(unittest.TestCase):
             ui.columns.assert_not_called()
             render.assert_not_called()
             ui.caption.assert_any_call("Imagem indisponível para este destino.")
+
+    def test_all_planning_destinations_have_registered_photo_authority(self):
+        from attractions_model import load_attractions
+        from itinerary_flow_model import destinations
+        from ux55_visual_outing_ui import destination_preview
+        from destination_photo_assets import preferred_destination_photo
+        from ux501_destination_photo_service import curated_destination_photo
+        catalog=load_attractions()
+        choices=destinations(catalog)
+        missing=[]
+        for dest in choices:
+            view=destination_preview(dest,catalog)
+            photo=preferred_destination_photo(
+                {**dest,"photo":view["photo"]},curated_destination_photo(dest["id"]))
+            if not photo:
+                missing.append(dest["id"])
+        self.assertEqual(missing,[])
