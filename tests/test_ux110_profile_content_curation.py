@@ -31,8 +31,9 @@ class UX110CurationTests(unittest.TestCase):
 
     def test_colmar_photo_is_verified_city_specific_source(self):
         photo=base_card_photo_record("colmar")
-        self.assertIn("Colmar_Petite_Venise_01.jpg",photo.get("source_page",""))
-        self.assertEqual(photo["author"],"Zairon")
+        self.assertIn("Petite_Venise_Colmar.jpg",photo.get("source_page",""))
+        self.assertEqual(photo["author"],"JJ Georges")
+        self.assertTrue(photo["local_path"].endswith("/colmar.webp"))
         self.assertEqual(photo["license"],"CC BY-SA 4.0")
 
     def test_zero_counts_are_explicitly_unknown_not_unavailable(self):
