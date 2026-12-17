@@ -44,6 +44,10 @@
 - Relatório por cidade/destino com números em cada faixa de duração, Paris em ida/retorno, dados faltantes, janelas nominais de domingo/sábado separadas, retorno compatível e tempo útil, inclusive para destinos de vila e transfronteiriços. Não atribuir viagem viável ao grupo com sentidos em datas incompatíveis.
 - Evidência original e amostras/conflitos/rejeições preservados; testar identidade e alias de estação, dia/calendário, permissão, direção, margem de troca, referência mínima vs opção integral, local, lacunas sem inferência, paridade das referências não alteradas, nenhuma alteração em plano privado. Reexecutar diagnóstico e validar consumidor existente.
 - Se alvo não atingível com fontes legítimas, entregar explicação por corredor, benefício marginal de nova coleta, e decisão de continuidade; não inventar serviço nem rebaixar o requisito de evidência.
+## Complemento da revisão integrada
+
+- No handoff para FIN18/FIN20, referenciar a opção efetivamente selecionada em cada sentido, identidade de estação/terminal, operador/serviço quando documentado, data/calendário, conexões e fonte original. Reusar `return_reference` e `direction_counts`; cobertura bilateral não certifica retorno no mesmo dia nem compatibilidade tarifária. Identidade de serviço ausente permanece limitação, sem fabricar identificador ou novo catálogo.
+
 ## Regras de execução e entrega
 
 - Ler `AGENTS.md`, [contrato de pesquisa](../RESEARCH_CONTRACT.md), [planejamento](../PLANNING_CONTRACT.md), [logística](../LOGISTICS_CONTRACT.md) e [política habitual](../POLITICA_CONECTIVIDADE_HABITUAL.md); para valores, [contrato financeiro](../FINANCIAL_CONTRACT.md). Código e testes vigentes prevalecem. Reusar produtores/validadores/consumidores; não criar motor, armazenamento ou painel paralelo.
