@@ -1113,3 +1113,25 @@ Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. Comparação com 7b9384173
 | [docs/prompts/UX156_BASE_COMPARISON_POLISH.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/prompts/UX156_BASE_COMPARISON_POLISH.md) | `12b36959276aea90f66237d776267c2749178245` | 11289 | 0 |
 
 Cobertura literal acumulada por leitura: 2001/2032 não-WebP; 31 delta restantes (0 Markdown). Verificação independente dos hashes D13–D16 e adjudicação das referências pendentes. Nenhuma aprovação final, execução de testes, alteração funcional ou exclusão. Gate E bloqueado.
+
+
+## Lote 46 — Dependências D17: JSON alterado (1)
+
+Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. Comparação com 7b93841731848e9858ed09272e17e9cfcea505a0, excluindo caminhos registrados em D1–D16. Fila V1–V8 de 54 candidatos; busca case-insensitive por basename sem extensão no texto serializado. Todos os arquivos contabilizados passaram por JSON.parse, sem validação de esquema. Leitura direta, SHA declarado pelo conector, sem rehash independente. Ocorrências são sinais lexicais, não links confirmados. Referências construídas e escapes sem equivalência literal requerem análise adicional.
+
+| Arquivo | Blob declarado | Caracteres | Ocorrências (linha:nome) |
+|---|---|---:|---|
+| [docs/audits/base04e_normal_week_first_pass_2027_01.json](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/base04e_normal_week_first_pass_2027_01.json) | `3b7a5be6151526271055b056baef13831a3ec374` | 29242 | 0 |
+| [docs/audits/base04e_paris_crosscheck_2026_12.json](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/base04e_paris_crosscheck_2026_12.json) | `c2ee55edf8c00fb98d8a73b2040e707055989241` | 1377 | 0 |
+| [docs/audits/base04e_paris_fluo_gap_queue_2026_12.json](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/base04e_paris_fluo_gap_queue_2026_12.json) | `1a79b0193c4d987529a1d4aeb3d6cb7cb0437908` | 6609 | 0 |
+| [docs/audits/base04e_rail_chain_replay_round3_2026_12.json](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/base04e_rail_chain_replay_round3_2026_12.json) | `0260451452a483b8d00efc8a8ba340153d30c972` | 11529 | 0 |
+| [docs/audits/base04e_rail_chain_screen_round2_2026_12.json](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/base04e_rail_chain_screen_round2_2026_12.json) | `1767df164f603dcbdee3d37fdd89cd2d2e708b4b` | 13164 | 0 |
+| [docs/audits/base04e_transitous_paris_pilot_2026_12.json](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/base04e_transitous_paris_pilot_2026_12.json) | `55fd724fab3d90d48aac8593516388e6b373be76` | 22522 | 0 |
+| [docs/audits/base04e_transitous_paris_three_days_2026_12.json](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/base04e_transitous_paris_three_days_2026_12.json) | `9fa803d7343f389358aefc1f0d9798e36fbe8ec2` | 9707 | 0 |
+| [docs/audits/base04e_week_pair_coverage_2027_01.json](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/base04e_week_pair_coverage_2027_01.json) | `85f9cb8b364c42a015cf644ec6adb522af361d8f` | 4940 | 0 |
+| [docs/audits/fin16_consolidated_research_index_2026_12.json](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/fin16_consolidated_research_index_2026_12.json) | `ce344ecdb5321ee782c2185b149654206b63e7ba` | 8661 | 0 |
+| [docs/audits/fin16_initial_housing_leads_2026_12.json](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/fin16_initial_housing_leads_2026_12.json) | `e8ecc58182c1a06773e4e51fd45391fc2eb78cb0` | 7646 | 0 |
+| [docs/audits/fin16_round01_opened_housing_2026_12.json](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/fin16_round01_opened_housing_2026_12.json) | `cf783be50eca89e9d9f2fd93c854d1d2f4ecb308` | 22240 | 0 |
+| [docs/audits/fin16_round02_workspace_housing_2026_12.json](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/fin16_round02_workspace_housing_2026_12.json) | `ef2125cd6b79f39f7b71fc5541890917010f0e1b` | 15320 | 0 |
+
+Cobertura literal acumulada por leitura: 2013/2032 não-WebP; 19 delta restantes (7 JSON, 6 TSV, 5 Base64, 1 CSS). Verificação independente dos hashes D13–D17 e adjudicação das referências pendentes. Nenhuma aprovação final, execução de testes da aplicação, alteração funcional ou exclusão. Gate E bloqueado.
