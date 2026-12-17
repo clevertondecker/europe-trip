@@ -53,6 +53,10 @@ def preferred_destination_photo(destination: dict, online_photo: dict | None = N
     if local:
         return local
     photo = destination.get("photo")
+    if destination["id"] == "wengen":
+        # Display-only replacement of the older catalogue reference, preserving evidence.
+        from ux501_destination_photo_service import curated_destination_photo
+        return curated_destination_photo("wengen") or photo or online_photo
     if destination["id"] == "metz" and photo:
         # Verified Wikimedia Commons source (not a guessed CDN hash).
         # Keep this as an editorial fallback until a licensed local WEBP
