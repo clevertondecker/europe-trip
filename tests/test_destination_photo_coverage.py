@@ -26,14 +26,15 @@ class FullDestinationImageCoverageTests(unittest.TestCase):
         self.assertEqual(report["with_editorial_photo"], 14)
         self.assertEqual(report["with_local_photo"], 36)
         self.assertEqual(report["still_missing"], 0)
-        self.assertEqual(len(assets), 36)
+        # The report is a historical coverage snapshot, not a cap on new assets.
+        self.assertTrue({d["destination_id"] for d in report["destinations"]
+                         if d["status"]=="local"} <= set(assets))
         self.assertEqual({d["destination_id"] for d in report["destinations"]},
                          {d["id"] for d in catalog["destinations"]})
 
         for destination in catalog["destinations"]:
             with self.subTest(destination=destination["id"]):
-                if destination.get("photo"):
-                    self.assertNotIn(destination["id"], assets)
+                if destination.get("photo") and destination["id"] not in assets:
                     self.assertTrue(destination["photo"]["author"])
                     self.assertTrue(destination["photo"]["license"])
                     continue

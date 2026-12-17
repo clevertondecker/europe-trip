@@ -36,29 +36,35 @@ class VerifiedBasePhotosTests(unittest.TestCase):
             expected=preferred_destination_photo(destination)
             actual=base_card_photo_record("metz")
         self.assertEqual(actual,expected)
-        self.assertEqual(actual["url"],
-                         "https://upload.wikimedia.org/wikipedia/commons/3/36/Metz_centre_ville_crop.jpg")
-        self.assertEqual(actual["author"],"Philippe Gisselbrecht / Ville de Metz")
+        self.assertTrue(actual["local_path"].endswith("/metz.webp"))
+        self.assertTrue(actual["source_page"].endswith("/File:Metz_centre_ville_crop.jpg"))
+        self.assertIn("Philippe Gisselbrecht",actual["author"])
+        self.assertIn("Ville de Metz",actual["author"])
         self.assertEqual(actual["license"],"CC BY-SA 4.0")
         self.assertEqual(destination["photo"],original)
 
-    def test_metz_card_renders_correct_url_and_credit_with_fallback(self):
+    def test_metz_card_renders_local_image_and_correct_credit(self):
         app=AppTest.from_string("""
 from ux100_base_card_photos import render_base_card_photo
 render_base_card_photo("metz", "Metz")
 """,default_timeout=30).run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
         html=" ".join(x.value for x in app.markdown)
-        self.assertIn("https://upload.wikimedia.org/wikipedia/commons/3/36/Metz_centre_ville_crop.jpg",html)
-        self.assertIn("Foto indisponível no momento",html)
-        self.assertIn("Philippe Gisselbrecht / Ville de Metz",html)
-        self.assertIn("https://creativecommons.org/licenses/by-sa/4.0/",html)
+        self.assertTrue(app.get("imgs"))
+        self.assertIn("Metz_centre_ville_crop.jpg",html)
+        self.assertIn("Philippe Gisselbrecht",html)
+        self.assertIn("Ville de Metz",html)
+        self.assertIn("https://creativecommons.org/licenses/by-sa/4.0",html)
         self.assertNotIn("LuxFoto09",html)
 
     def test_other_catalog_base_keeps_existing_photo(self):
         from attractions_model import load_attractions
         destination=next(d for d in load_attractions()["destinations"] if d["id"]=="mulhouse")
-        self.assertEqual(base_card_photo_record("mulhouse"),destination["photo"])
+        from destination_photo_assets import preferred_destination_photo
+        actual=base_card_photo_record("mulhouse")
+        self.assertEqual(actual,preferred_destination_photo(destination))
+        self.assertEqual(actual["source_page"],destination["photo"]["source_page"])
+        self.assertTrue(actual["local_path"].endswith("/mulhouse.webp"))
 
     def test_local_image_passes_verified_alt_to_native_image(self):
         from ux100_base_card_photos import render_base_card_photo

@@ -87,3 +87,25 @@ class OutingPreviewPhotoTests(unittest.TestCase):
                 with Image.open(photo["local_path"]) as image:
                     self.assertEqual((image.format,image.size),("WEBP",(800,450)))
                     image.load()
+
+    def test_every_planning_destination_resolves_to_bundled_photo_without_network(self):
+        from attractions_model import load_attractions
+        from itinerary_flow_model import destinations
+        from destination_photo_assets import local_destination_photo
+        from ux55_visual_outing_ui import destination_preview
+        from PIL import Image
+        catalog=load_attractions()
+        choices=destinations(catalog)
+        rows=[{**d,"photo":destination_preview(d,catalog)["photo"]} for d in choices]
+        self.assertEqual(len(rows),39)
+        with patch("ux501_destination_discovery_ui._cached_visible_photos",
+                   side_effect=AssertionError("Unexpected network lookup")):
+            resolved=resolve_destination_photos(rows)
+        self.assertEqual(set(resolved),{d["id"] for d in rows})
+        for key,photo in resolved.items():
+            with self.subTest(key=key):
+                self.assertEqual(photo,local_destination_photo(key))
+                self.assertTrue(photo["author"] and photo["license"])
+                with Image.open(photo["local_path"]) as image:
+                    self.assertEqual((image.format,image.size),("WEBP",(800,450)))
+                    image.load()

@@ -23,7 +23,10 @@ class LocalDestinationPhotosTests(unittest.TestCase):
     def test_real_binary_assets_are_complete_and_independent(self):
         records=_manifest()
         self.assertTrue(FIVE.issubset(set(records)))
-        self.assertEqual(len(records),36)
+        import json
+        historical=json.loads((ROOT/"docs"/"UX_ALL_DESTINATION_PHOTOS_COVERAGE.json").read_text(encoding="utf-8"))
+        self.assertTrue({d["destination_id"] for d in historical["destinations"]
+                         if d["status"]=="local"} <= set(records))
         hashes=[]
         for destination_id,record in records.items():
             with self.subTest(city=destination_id):
