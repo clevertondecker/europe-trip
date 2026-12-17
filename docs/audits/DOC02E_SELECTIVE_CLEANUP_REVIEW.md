@@ -1023,3 +1023,25 @@ Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. Primeira tentativa de 13 l
 | [tests/test_ux_planning_journey.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tests/test_ux_planning_journey.py) | `30e43b902aa1b152a36885986d1b131739ec7965` | 0 | 0 |
 
 Cobertura literal combinada: 1951/2032 não-WebP (1795 históricos inalterados + 156 delta), 81 delta restantes. Testes alterados: 41/41. Delta restante por extensão: {"css":1,"b64":5,"md":50,"json":19,"tsv":6}. Nenhuma aprovação final de candidato, nenhuma exclusão; Gate E bloqueado. A varredura é lexical, não execução de testes ou prova de equivalência.
+
+
+## Lote 42 — Dependências D13: Markdown alterado (1)
+
+Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. Delta recuperado por compare com snapshot histórico 7b93841731848e9858ed09272e17e9cfcea505a0: 237 caminhos, dos quais 50 Markdown ainda não registrados em D1–D12. Fila extraída das tabelas V1–V8 pelos três estados pendentes (54 nomes). Busca case-insensitive por basename sem extensão; leitura direta, SHA declarado pelo conector (sem rehash ou comparação independente com árvore nesta rodada). Ocorrências são sinais lexicais, não links confirmados.
+
+| Arquivo | Blob declarado | Caracteres | Ocorrências (linha:nome) |
+|---|---|---:|---|
+| [docs/audits/BASE04E_CHATENOIS_FEEDER.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_CHATENOIS_FEEDER.md) | `f9e0206e5c15faa819d1c759c42194b78314649f` | 1666 | 0 |
+| [docs/audits/BASE04E_CHATENOIS_INTEGRATION.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_CHATENOIS_INTEGRATION.md) | `8552981f7fb7717c32ffe29b629e7e05ee46a51a` | 1069 | 0 |
+| [docs/audits/BASE04E_CHATENOIS_REGISTRY.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_CHATENOIS_REGISTRY.md) | `15e29235a11c334794f94515e6c5087dc26c4204` | 1199 | 0 |
+| [docs/audits/BASE04E_EXPANDED_INTEGRATION.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_EXPANDED_INTEGRATION.md) | `d8a0bdc382e5c9040476165608d4894ddd95907c` | 1168 | 0 |
+| [docs/audits/BASE04E_EXPANDED_PRIORITY_RESULT.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_EXPANDED_PRIORITY_RESULT.md) | `4d121170db039eea92c3f69d4012e5aa157408bd` | 1467 | 0 |
+| [docs/audits/BASE04E_EXPANDED_PRIORITY_WEEK.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_EXPANDED_PRIORITY_WEEK.md) | `42be9755cea4f1a9f3d033e92a313d79c1601e66` | 1654 | 0 |
+| [docs/audits/BASE04E_EXPANDED_REGISTRY_PRE_ADMISSION.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_EXPANDED_REGISTRY_PRE_ADMISSION.md) | `97afe36d7461e4b3fe9fee80f517844ac19a0009` | 1730 | 0 |
+| [docs/audits/BASE04E_EXPANDED_REGISTRY_RESULT.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_EXPANDED_REGISTRY_RESULT.md) | `bce348ece4f197e028c3c733456d3ffa7df4f747` | 912 | 0 |
+| [docs/audits/BASE04E_FINAL_ACCEPTANCE.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_FINAL_ACCEPTANCE.md) | `ebf229b622fa90d7501adcffa4083b17e7ab65e4` | 3977 | 0 |
+| [docs/audits/BASE04E_GAP_INVENTORY_ROUND1.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_GAP_INVENTORY_ROUND1.md) | `00d3b3d63a2f4dc85a6846ab69bad55f3ebf7255` | 2158 | 0 |
+| [docs/audits/BASE04E_GERMAN_CAPTURE_REPLAY.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_GERMAN_CAPTURE_REPLAY.md) | `48ae8f2081296aad5c1a30b756c7d7bb8f3f2fd3` | 1511 | 0 |
+| [docs/audits/BASE04E_GERMAN_EDITION_BINDINGS.md](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/docs/audits/BASE04E_GERMAN_EDITION_BINDINGS.md) | `8be856f3c243cfa67ec7c9476c90c9b673671257` | 1242 | 0 |
+
+Cobertura literal acumulada por leitura: 1963/2032 não-WebP; 69 delta restantes (38 Markdown). Verificação independente dos hashes deste lote e adjudicação de referências pendentes. Nenhuma aprovação final, execução de testes, alteração funcional ou exclusão. Gate E bloqueado.
