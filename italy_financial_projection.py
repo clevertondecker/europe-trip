@@ -627,9 +627,15 @@ def fin03b_reference_inputs(plan,eur_fx,*,housing=None,honeymoon=None):
             continue
         total=sum((amount(r["unit_amount"])*r["quantity"] for r in rows),Decimal(0))
         values[slot+"_hotel_night"]=float((total/nights).quantize(CENT,rounding=ROUND_HALF_UP))
-    food=components["food"]
-    if food["amount_brl"] is not None and food["provenance"]:
-        total=sum((amount(r["unit_amount"])*r["quantity"] for r in food["provenance"]),Decimal(0))
+    # A manual hotel may be different from the automatic reference. Do not
+    # transfer its breakfast discount into an independently edited daily rate.
+    # Copy the full researched meal profile; the user may then deduct confirmed
+    # breakfasts through the existing hotel/meal editor.
+    profile_id={"economy":"economy","balanced":"balanced","experience":"comfortable"}[snapshot["variant"]]
+    profile=next(p for p in housing["food_profiles"] if p["id"]==profile_id)
+    meals=food_profile_components(profile,plan["italy_days"],0)
+    if all(v is not None for v in meals.values()):
+        total=sum((amount(v) for v in meals.values()),Decimal(0))
         values["food_couple_per_day"]=float((total/plan["italy_days"]).quantize(CENT,rounding=ROUND_HALF_UP))
     return values
 
