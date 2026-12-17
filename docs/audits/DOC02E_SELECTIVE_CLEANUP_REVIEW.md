@@ -1224,3 +1224,22 @@ Cobertura literal acumulada por leitura: 2032/2032 não-WebP no snapshot fixo; 0
 | `assets/destinations/trier.webp` | `da588600b660dee3881d6f5dd6d184e35686cc6a` | 94860 |
 
 Cobertura textual do snapshot: 2032/2032 não-WebP; WebP inventariados e protegidos 36/36, não analisados internamente. Nenhuma exclusão, alteração funcional ou execução de testes. Gate E permanece bloqueado; revisão semântica, dependências indiretas e concorrência pendentes.
+
+
+## Lote 50 — Dependências D21: adjudicação dos registros históricos D15/D18
+
+Leitura direta dos três TSV com ocorrências na main fixa 6693d2c7fecd79dc06171a3f48902294b025966b, confronto de coluna/caminho com a fila exata de 54 candidatos. Preservar os TSV originais, inclusive caminhos históricos e métricas; não atualizar retroativamente seus snapshots.
+
+| Fonte | Ocorrências (linha × candidato distinto) | Classificação |
+|---|---:|---|
+| doc02a_dependency_scan_2026_12.tsv | 3 | Linha 11, duplicação de evidência das seis citações ARCH15E:106–111 (UX85/87/89); relatório histórico, não três novas arestas. |
+| doc02a_finance_context_baseline_2026_12.tsv | 5 | Linhas 5,14,26,33,50: caminhos de entradas de medição histórica F1–F5 (FIN09D duas vezes, FIN02, FIN09C, FIN09B); cada entrada possui ref e blob fixos; manter medidas, não reapontar para conteúdo atual. Reexecução deve recuperar a ref histórica, não presumir que o arquivo esteja em main. |
+| doc02a_inventory_preliminary_2026_12.tsv | 54 | O caminho da primeira coluna coincide exatamente com cada um dos 54 candidatos; inventário histórico com permalink de recuperação. Não são dependências de runtime por si. |
+| doc02a_inventory_preliminary_2026_12.tsv | 4 | Linhas 150,152,162,276: basename homônimo em docs/audits, não o candidato em docs/prompts; auditorias preservadas. |
+| doc02a_inventory_preliminary_2026_12.tsv | 1 | Linha 31: ARCH11 é âncora de evidência em candidate_contract_or_evidence_anchor para ARCH_STABILIZATION_PLAN.md; não confundir com link ativo no Markdown. Preservar registro histórico e confrontar a cadeia semântica de ARCH11 antes de decisão. |
+
+Total D18: 67 ocorrências, todas classificadas pelo papel documental, não prova de ausência de consumidores automatizados dos TSV. A última âncora ARCH11 continua condicionada à origem/equivalência do documento.
+
+D15: as dez referências exatas dos relatórios DOC02A/C2/D1/D2/D3 são registros de insumos da avaliação (path, blob e/ou linhas); preservam os snapshots e devem continuar recuperáveis. A referência LOG01D no DOC02C1:56 é à auditoria retida, não ao prompt. Não converter esses registros em links para versões mutáveis. As nove arestas relativas ativas identificadas em D1/D2 são uma categoria separada: precisam de reparação verificada se o alvo for efetivamente aprovado para retirada.
+
+Próximo: revisar consumidores dos relatórios e padrões dinâmicos, em especial automação que reabra caminhos históricos, e concorrência. Nenhuma exclusão, alteração funcional, execução de testes ou aprovação Gate E.
