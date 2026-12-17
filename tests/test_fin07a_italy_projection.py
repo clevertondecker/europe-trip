@@ -58,6 +58,23 @@ class ItalyProjectionTests(unittest.TestCase):
         c=researched_italy_estimate(plan_for(15,"minori",5),6.3)["components"]
         self.assertGreater(c["food"]["amount_brl"],b["food"]["amount_brl"])
 
+    def test_manual_reference_prefill_uses_original_eur_and_leaves_gaps(self):
+        from italy_financial_projection import fin03b_reference_inputs
+        p=plan_for()
+        before=deepcopy(p)
+        values=fin03b_reference_inputs(p,6.3)
+        self.assertEqual(p,before)
+        self.assertEqual(values["rome_hotel_night"],255)
+        self.assertEqual(values["coast_hotel_night"],180)
+        self.assertAlmostEqual(values["food_couple_per_day"],124.05,places=2)
+        self.assertEqual(values,fin03b_reference_inputs(p,7.01))
+        self.assertNotIn("naples_hotel_night",values)
+        self.assertNotIn("extra_local_transport",values)
+        self.assertNotIn("additional_admissions",values)
+        self.assertNotIn("remaining_allowance",values)
+        p["italy_days"]=12
+        self.assertEqual(fin03b_reference_inputs(p,6.3),{})
+
     def test_unallocated_airport_reference_remains_actionable_and_unpriced(self):
         rows=researched_italy_estimate(plan_for(12,"minori"),6.3)["components"]
         airport=rows["airport_transfer"]
