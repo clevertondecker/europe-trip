@@ -914,3 +914,25 @@ Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. 11 scripts adicionais lido
 | [tools/visual_qa/ux156_capture.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/tools/visual_qa/ux156_capture.py) | `d4e18ecd2d0c1d374cf7fd5f0712ab69cab5fab6` | 0 | 0 |
 
 Cobertura literal combinada: 1887/2032 não-WebP (1795 históricos inalterados + 92 delta), 145 delta restantes. Delta pendente por extensão: {"css":1,"py":64,"b64":5,"md":50,"json":19,"tsv":6}. Scripts tools/ restantes: 0. Cobertura por resposta com SHA declarado, não rehash local dos blobs novos. A classificação dos padrões dinâmicos e revisão semântica continuam pendentes; nenhuma aprovação de exclusão, Gate E bloqueado.
+
+## Lote 37 — Dependências D8: módulos de aplicação (1/2)
+
+Main fixa `6693d2c7fecd79dc06171a3f48902294b025966b`. 13 módulos Python de raiz alterados lidos diretamente, SHA declarado igual à árvore. Busca case-insensitive por nome completo sem extensão dos 54 candidatos e padrões documentais/I/O próximos a termos de documentação, excluindo chamadas markdown de apresentação sem referência a arquivos. Nenhuma execução ou edição de módulo.
+
+| Arquivo | Blob | Ocorrências de candidatos | Padrões para revisão |
+|---|---|---|---|
+| [base04b_research_comparison_ui.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/base04b_research_comparison_ui.py) | `fd6687f73a365bc42dac67330b6657dca5fa7fdf` | 0 | 0 |
+| [base04d_evaluation_model.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/base04d_evaluation_model.py) | `9bf75892e7f6fbaf990eff38a9745313fe75eabf` | 0 | 0 |
+| [budget_sections_ui.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/budget_sections_ui.py) | `5718ab0f85c53b7c9da4fb11389365c97315d8af` | 0 | 0 |
+| [fin16_housing_context_model.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/fin16_housing_context_model.py) | `e44c04ad50f11333f4c957f31f01b8b51da1a3f8` | 0 | 5:INDEX = Path(__file__).resolve().parent / "docs/audits/fin16_consolidated_research_index_2026_12.json" |
+| [financial_comparison_ui.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/financial_comparison_ui.py) | `60a3762cb8a3a4c0862fe2859a0cf4d9df2a219c` | 0 | 0 |
+| [financial_dashboard_ui.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/financial_dashboard_ui.py) | `2f9b48e0330566bc8b8ca6c8ebd38c5c26d9f888` | 0 | 0 |
+| [rec03a_suggestions_ui.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/rec03a_suggestions_ui.py) | `b4cbd3d0937f3b92ca19483cf244ef7ef4844e78` | 0 | 0 |
+| [rec06_base04e_chatenois.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/rec06_base04e_chatenois.py) | `f06f11812f4ed6aedea6fbc10a0c362987329be9` | 0 | 0 |
+| [rec06_base04e_international.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/rec06_base04e_international.py) | `b72df88d1f71e0cbc8b3d08f0294de9a23260b96` | 0 | 0 |
+| [rec06_base04e_villages.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/rec06_base04e_villages.py) | `ce0e14187e7ba71a10ddd03da76ce2c7ceb410f7` | 0 | 0 |
+| [rec06_base04e_weekly.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/rec06_base04e_weekly.py) | `f7b39a45f4a5d634843958be0463d833feec7be3` | 0 | 0 |
+| [rec06_base_research_model.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/rec06_base_research_model.py) | `82e5847619bdafbf505997f9740a6bf6ab3ba871` | 0 | 0 |
+| [rec06_composed_rail.py](https://github.com/clevertondecker/europe-trip/blob/6693d2c7fecd79dc06171a3f48902294b025966b/rec06_composed_rail.py) | `9f0d18786bc1a6e99c9c76518e0f49e50321e5a2` | 0 | 0 |
+
+Cobertura literal combinada: 1900/2032 não-WebP (1795 históricos inalterados + 105 delta), 132 delta restantes. Ocorrências não significam automaticamente dependências; padrões dinâmicos permanecem sujeitos a revisão. Nenhuma aprovação final de candidato; Gate E bloqueado.
