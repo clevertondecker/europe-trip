@@ -37,6 +37,13 @@ class ItalyAdoptionDateResolutionTests(unittest.TestCase):
         self.assertIn("Data fora da etapa italiana",preview["conflict"])
         conflicts={row["destination_id"]:row for row in preview["date_conflicts"]}
         self.assertEqual(set(conflicts),{"italy_amalfi","italy_capri"})
+        suggestions=[row["suggested_date"] for row in conflicts.values()]
+        self.assertEqual(len(set(suggestions)),2)
+        for row in conflicts.values():
+            self.assertIn(row["suggested_date"],row["available_dates"])
+            self.assertGreaterEqual(row["suggested_date"],"2027-09-15")
+            self.assertNotEqual(row["suggested_date"],"2027-09-12")
+        self.assertEqual(self.plan,before)
         self.assertNotIn("2027-09-21",conflicts["italy_amalfi"]["available_dates"])
         self.assertNotIn("2027-09-20",conflicts["italy_amalfi"]["available_dates"])
         self.assertNotIn("2027-09-14",conflicts["italy_amalfi"]["available_dates"])
@@ -107,6 +114,8 @@ render_italy_honeymoon()
             return next(w for w in app.selectbox if w.key and "date_conflict_" in w.key
                         and w.key.endswith("_"+dest))
 
+        self.assertTrue(any("Sugestão de data livre:" in w.value for w in app.caption))
+        self.assertEqual(conflict("italy_amalfi").value,"keep")
         conflict("italy_amalfi").set_value("2027-09-16").run()
         clean()
         self.assertTrue(app.button(key="italy_starter_open").disabled)
