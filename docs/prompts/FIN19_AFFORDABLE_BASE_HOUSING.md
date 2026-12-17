@@ -45,6 +45,10 @@
 - Medir cobertura por cidade de referências, tarifas compatíveis, cotação integral, condições de trabalho, custo total e amostras por faixa; não usar mera contagem de leads como aceite comercial. Sem respostas/checkout quando exigidos, registrar gate bloqueado, parecer técnico parcial e solicitar decisão sem promover preços contextuais.
 - Testar duração, data exata, moeda, taxas já incluídas, depósito, unidade/ocupação, aliases, condições conflitantes, ambiguidades, preservação do ledger e plano privado. Se houver nova referência válida, demonstrar consumo pelo comparador existente e ausência de adoção automática.
 - Entregar tabela de alternativas por cidade, shortlist documentada e condicionantes, estratégia de próximos contatos não enviados e limitações residuais. Sem duplicar FIN17; se pesquisa pública saturada, mudar de canal ou suspender explicitamente até evidência comercial nova.
+## Complemento da revisão integrada
+
+- Antes de nova coleta, reconciliar FIN15B/FIN16/FIN17 por identidade física e janela; registrar motivos de descarte ou bloqueio (duração, ocupação, encargos, aptidão, canal, disponibilidade não demonstrada), distinguindo inadequação comprovada de informação ausente. Reusar `planning_housing_groups` e `housing_sample_sensitivity` quando aplicáveis; reportar sensibilidade por identidade e escopo, sem transformar leads ou amostras pequenas em estimativa representativa.
+
 ## Regras de execução e entrega
 
 - Ler `AGENTS.md`, [contrato de pesquisa](../RESEARCH_CONTRACT.md), [planejamento](../PLANNING_CONTRACT.md), [logística](../LOGISTICS_CONTRACT.md) e [política habitual](../POLITICA_CONECTIVIDADE_HABITUAL.md); para valores, [contrato financeiro](../FINANCIAL_CONTRACT.md). Código e testes vigentes prevalecem. Reusar produtores/validadores/consumidores; não criar motor, armazenamento ou painel paralelo.
