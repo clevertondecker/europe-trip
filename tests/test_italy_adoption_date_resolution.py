@@ -122,15 +122,21 @@ render_italy_honeymoon()
             next(w for w in app.checkbox if w.key and "_personalize_" in w.key).check().run()
         app.button(key="ita05c_apply_program").click().run()
         clean()
-        self.assertTrue(app.button(key="italy_starter_open").disabled)
+        self.assertFalse(app.button(key="italy_starter_open").disabled)
         self.assertEqual(app.session_state["advisor_plan"],plan)
 
         def conflict(dest):
             return next(w for w in app.selectbox if w.key and "date_conflict_" in w.key
                         and w.key.endswith("_"+dest))
 
-        self.assertTrue(any("Sugestão de data livre:" in w.value for w in app.caption))
-        self.assertEqual(conflict("italy_amalfi").value,"keep")
+        self.assertTrue(any("Sugestões de calendário" in w.value for w in app.caption))
+        defaults={dest:conflict(dest).value for dest in ("italy_amalfi","italy_capri")}
+        self.assertNotIn("keep",defaults.values())
+        self.assertNotIn("pending",defaults.values())
+        self.assertEqual(len(set(defaults.values())),2)
+        conflict("italy_capri").set_value("keep").run()
+        clean()
+        self.assertTrue(app.button(key="italy_starter_open").disabled)
         conflict("italy_amalfi").set_value("2027-09-16").run()
         clean()
         self.assertTrue(app.button(key="italy_starter_open").disabled)
