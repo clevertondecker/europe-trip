@@ -271,8 +271,8 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                     st.success(f"{copied} campos preenchidos para revisão, sem alterar o orçamento.")
                 else:
                     st.info("Nenhum campo vazio com referência compatível.")
-            st.caption("Diárias médias de hospedagem sem taxas e alimentação média do casal, a partir da pesquisa atual. "
-                       "Revise as inclusões e os cafés; traslados, taxas, demais gastos e ingressos complementares continuam sujeitos à confirmação.")
+            st.caption("Diárias médias sem taxas e alimentação do casal com todos os cafés, a partir da pesquisa atual. "
+                       "Desconte apenas cafés confirmados no hotel escolhido. Traslados, taxas e gastos complementares ainda precisam de revisão.")
         allocations={}
         st.markdown("**Traslados e demais custos**")
         st.caption("Informe em qual rubrica cada traslado está incluído. Atribuir a Passagens é sua declaração de cobertura, não uma validação automática da verba aérea. Não conte a mesma despesa duas vezes.")
