@@ -10,7 +10,10 @@ from tools.visual_qa.global_qa.scenarios import Scenario
 
 def run(repo,out,width,height,phase):
     out.mkdir(parents=True,exist_ok=True)
-    scenario=Scenario("review-agenda","Planejar","Meus destinos","Revisar e salvar meu rascunho",fixture="review")
+    # UX154 intentionally removed the old review heading from the full workspace.
+    # Wait for the actual editable synthetic visit, not a retired copy string.
+    scenario=Scenario("review-agenda","Planejar","Meus destinos","",fixture="review",
+        marker_css=".st-key-flow_review_line_italy_amalfi")
     with server(repo,out,"light") as url, sync_playwright() as pw:
         browser=pw.chromium.launch()
         context=browser.new_context(viewport={"width":width,"height":height},
@@ -32,38 +35,32 @@ def run(repo,out,width,height,phase):
         settled(page)
         entry=page.locator(".st-key-flow_remove_confirm_italy_amalfi").get_by_role("button")
         expect(entry).to_be_visible()
-        if phase=="before":
-            entry.scroll_into_view_if_needed()
-            page.screenshot(path=out/"review.png",animations="disabled")
-            page.locator(".st-key-flow_remove_cancel_italy_amalfi").get_by_role("button").click()
-            settled(page)
-            expect(row).to_be_visible()
-            result={"phase":phase,"viewport":[width,height],"cancel_preserved":True}
-        else:
-            entry.click()
-            settled(page)
-            panel=page.locator(".st-key-fin12b_review_flow_remove_confirm_italy_amalfi")
-            expect(panel).to_be_visible()
-            expect(row).to_be_visible()
-            expect(panel.get_by_text("Antes",exact=True)).to_be_visible()
-            expect(panel.get_by_text("Depois",exact=True)).to_be_visible()
-            panel.scroll_into_view_if_needed()
-            page.screenshot(path=out/"review.png",animations="disabled")
-            assert panel.evaluate("el=>el.scrollWidth<=el.clientWidth+2"),"Financial review overflows"
-            result={"phase":phase,"viewport":[width,height],"panel":panel.bounding_box(),"preview_preserved":True}
-            page.locator(".st-key-fin12b_cancel_flow_remove_confirm_italy_amalfi").get_by_role("button").click()
-            settled(page)
-            expect(row).to_be_visible()
-            expect(panel).to_have_count(0)
-            result["cancel_preserved"]=True
-            entry.click()
-            settled(page)
-            expect(panel).to_be_visible()
-            page.locator(".st-key-fin12b_confirm_flow_remove_confirm_italy_amalfi").get_by_role("button").click()
-            settled(page)
-            expect(row).to_have_count(0)
-            result["confirmed_removed"]=True
-            page.screenshot(path=out/"confirmed.png",animations="disabled")
+        # Both checkouts already contain FIN12B. Compare the same review state
+        # and exercise the same cancel/confirm contract on both.
+        entry.click()
+        settled(page)
+        panel=page.locator(".st-key-fin12b_review_flow_remove_confirm_italy_amalfi")
+        expect(panel).to_be_visible()
+        expect(row).to_be_visible()
+        expect(panel.get_by_text("Antes",exact=True)).to_be_visible()
+        expect(panel.get_by_text("Depois",exact=True)).to_be_visible()
+        panel.scroll_into_view_if_needed()
+        page.screenshot(path=out/"review.png",animations="disabled")
+        assert panel.evaluate("el=>el.scrollWidth<=el.clientWidth+2"),"Financial review overflows"
+        result={"phase":phase,"viewport":[width,height],"panel":panel.bounding_box(),"preview_preserved":True}
+        page.locator(".st-key-fin12b_cancel_flow_remove_confirm_italy_amalfi").get_by_role("button").click()
+        settled(page)
+        expect(row).to_be_visible()
+        expect(panel).to_have_count(0)
+        result["cancel_preserved"]=True
+        entry.click()
+        settled(page)
+        expect(panel).to_be_visible()
+        page.locator(".st-key-fin12b_confirm_flow_remove_confirm_italy_amalfi").get_by_role("button").click()
+        settled(page)
+        expect(row).to_have_count(0)
+        result["confirmed_removed"]=True
+        page.screenshot(path=out/"confirmed.png",animations="disabled")
         expect(page.get_by_test_id("stException")).to_have_count(0)
         (out/"result.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
         browser.close()
