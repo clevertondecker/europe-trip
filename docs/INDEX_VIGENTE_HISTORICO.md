@@ -114,3 +114,18 @@ python -m unittest discover -s tests -v
 ```
 
 **Importante:** este índice não introduz motor logístico, consolidação de dados de 2027, mudança de persistência ou ranking automático.
+
+## Encerramento DOC02F
+
+Auditoria dirigida da main `523f95c3c941846f6cff2fb3ffefd450ee69de24`: 358 links locais sem destinos ausentes, 29 âncoras internas dos contratos válidas e cinco referências históricas canônicas recuperáveis. DOC02E (#497) removeu 35 documentos históricos e um inventário preliminar, preservando 19 candidatos. Reconciliação dirigida dos PRs #499 e #500 nos contratos financeiro, planejamento, UX e arquitetura; sem novas exclusões ou mudanças funcionais.
+
+| Domínio | Redução documental histórica | Redução do contexto total histórico |
+|---|---:|---:|
+| Financeiro | 36,95% | 21,33% |
+| Logística | 66,02% | 35,36% |
+| Planejamento | 46,74% | 23,45% |
+| Arquitetura | 34,82% | 11,89% |
+| UX | 56,05% | 27,69% |
+| Pesquisa | 52,04% | 30,68% |
+
+Métricas das rodadas históricas A–D, não nova medição de tokens nem certificação integral de equivalência semântica. Encerramento condicionado à revisão e CI deste PR; manter governança do AGENTS.md.
