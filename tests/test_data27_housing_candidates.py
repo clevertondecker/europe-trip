@@ -111,6 +111,9 @@ FIN15B_RESEARCH_IDS = {"benfeld:airbnb-1168756831103256778", "barr:airbnb-311094
                        "chatenois:airbnb-50663897", "rouffach:gites-fr-44605"}
 
 
+FIN19_RESEARCH_IDS = {"benfeld:grandried-261007261"}
+
+
 class HousingCandidateTests(unittest.TestCase):
     def test_fin15b_research_only_housing_stays_out_of_official_scope(self):
         from base04b_research_comparison_model import research_catalog, CANDIDATES
@@ -131,7 +134,15 @@ class HousingCandidateTests(unittest.TestCase):
         expanded = research_catalog(official)
         scoped = project_housing_evidence(research=expanded)
         self.assertEqual({r["id"] for b in CANDIDATES for r in scoped["candidates"]["by_base"][b]},
-                         FIN15B_RESEARCH_IDS)
+                         FIN15B_RESEARCH_IDS | FIN19_RESEARCH_IDS)
+        fin19 = [r for r in scoped["candidates"]["by_base"]["benfeld"]
+                 if r["id"] in FIN19_RESEARCH_IDS]
+        self.assertEqual({r["id"] for r in fin19}, FIN19_RESEARCH_IDS)
+        for row in fin19:
+            self.assertEqual(row["status"], "preliminary")
+            for field in ("quote_total", "availability", "verified_internet", "deposit"):
+                self.assertIsNone(row[field])
+            self.assertFalse(row.get("planning_observations"))
         window = {"checkin":"2027-09-23","checkout":"2027-11-11","nights":49,"travelers":2}
         refs = housing_finance_options(window,official,evidence,load_rec06())
         self.assertFalse(set(r["base_id"] for r in refs) & set(CANDIDATES))
@@ -392,7 +403,7 @@ _render_housing(load_data(),new_plan(base="mulhouse"),False,None,current_report=
                             and c["availability"] is None and c["verified_internet"] is None
                             and c["deposit"] is None and not c.get("planning_observations")
                             for c in fin15b))
-        historical = [c for c in data["candidates"] if c["id"] not in DATA55_IDS | FIN07B_IDS | FIN08_IDS | FIN11B_IDS | FIN13_IDS | FIN14_IDS | FIN15B_IDS | FIN15B_SERPAPI_IDS | FIN15B_BOOKING_IDS | FIN15B_RESEARCH_IDS]
+        historical = [c for c in data["candidates"] if c["id"] not in DATA55_IDS | FIN07B_IDS | FIN08_IDS | FIN11B_IDS | FIN13_IDS | FIN14_IDS | FIN15B_IDS | FIN15B_SERPAPI_IDS | FIN15B_BOOKING_IDS | FIN15B_RESEARCH_IDS | FIN19_RESEARCH_IDS]
         self.assertEqual({c["id"] for c in added}, FIN07B_IDS)
         self.assertTrue(all(c["status"] == "preliminary" and c["quote_total"] is None
                             and c["availability"] is None for c in added))
@@ -401,7 +412,7 @@ _render_housing(load_data(),new_plan(base="mulhouse"),False,None,current_report=
         baseline = project_housing_candidates({**data, "candidates": historical})
         self.assertEqual(len(baseline["by_base"]), 5)
         self.assertTrue(all(len(rows) == 3 for rows in baseline["by_base"].values()))
-        self.assertEqual(result["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS) + len(FIN14_IDS) + len(FIN15B_IDS) + len(FIN15B_SERPAPI_IDS) + len(FIN15B_BOOKING_IDS) + len(FIN15B_RESEARCH_IDS))
+        self.assertEqual(result["documentary_candidates"], 26 + len(FIN08_IDS) + len(FIN11B_IDS) + len(FIN13_IDS) + len(FIN14_IDS) + len(FIN15B_IDS) + len(FIN15B_SERPAPI_IDS) + len(FIN15B_BOOKING_IDS) + len(FIN15B_RESEARCH_IDS) + len(FIN19_RESEARCH_IDS))
         self.assertEqual(len(result["by_base"]["selestat"]), 4 + sum(
             c["base_id"] == "selestat" for c in fin08 + fin11b + fin13 + fin14 + fin15b + [r for r in data["candidates"] if r["id"] in FIN15B_BOOKING_IDS]))
         self.assertEqual(len(result["by_base"]["saverne"]), 5 + sum(
