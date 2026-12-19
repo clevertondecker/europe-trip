@@ -74,6 +74,21 @@ def render_sensitivity(destination_ids, research, plan, *, recommendation=None, 
                    "Valores indicativos; deslocamentos intermunicipais e pernoites não incluídos. Não altera o roteiro.")
         st.dataframe(table, hide_index=True, width="stretch")
 
+        with st.expander("Fontes e limites da moradia"):
+            for base, row in report["cities"].items():
+                h = row["housing"]
+                st.markdown("**" + names.get(base, base) + "**")
+                if h is None:
+                    st.caption("Sem projeção financeira compatível com a janela.")
+                    continue
+                st.caption(h["basis"] + " · " + str(h["count"]) + " referência(s).")
+                if h.get("band_brl"):
+                    band = h["band_brl"]
+                    st.caption("Faixa de planejamento: " + money(band["economy"]) +
+                               " a " + money(band["conservative"]))
+                st.caption(h["limitations"])
+                for url in h["sources"]:
+                    st.write(url)
         if tradeoff is not None:
             active = plan["base_city"]
             st.markdown("**Moradia versus deslocamentos · referência histórica**")
