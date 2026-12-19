@@ -72,7 +72,13 @@ class MonthlyFinanceIntegrationTests(unittest.TestCase):
         # independent of the disputed Thionville listings.
         rows=housing_finance_options(self.window,self.research,self.evidence,self.rec06)
         row=next(r for r in rows if r["id"]=="monthly_data47b:morningcroissant:36362")
-        self.assertEqual(row["unit"],"30_nights")
+        # MC 36362 is a calendar-month reference, not a 30-day tariff.
+        self.assertEqual(row["unit"],"month")
+        # Synthetic fixture: exercise the 30-day pricing gate without
+        # promoting disputed commercial evidence or changing the catalog.
+        row=deepcopy(row)
+        row["unit"]="30_nights"
+        row["monthly_reference"]["price_basis"]="advertised_average_per_30_days"
         with self.assertRaises(ValueError):
             housing_finance_hypothesis(row,self.window,eur_fx=1,chf_fx=1,charged_months=2)
         bad=deepcopy(row["monthly_reference"])
