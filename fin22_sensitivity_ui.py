@@ -18,7 +18,7 @@ def render_sensitivity(destination_ids, research, plan, *, recommendation=None, 
         nights = b.selectbox("Noites", (30, 40, 50), key="fin22_nights")
         vacation = c.number_input("Dias de férias na França", min_value=0,
                                   max_value=nights+1, value=min(nights+1,max(0,plan["vacation_days"]-plan["italy_days"])),
-                                  key="fin22_vacation")
+                                  key=f"fin22_vacation_{nights}")
         try:
             evidence = project_housing_evidence(research=research)
             report = housing_sensitivity(destination_ids, month=month, nights=nights,
@@ -68,11 +68,25 @@ def render_sensitivity(destination_ids, research, plan, *, recommendation=None, 
             if coverage is not None:
                 cov = coverage[base]
                 table[-1]["Destinos até 3h/trecho"] = cov["within"]
+                table[-1]["Destinos acima de 3h"] = cov["above"]
                 table[-1]["Destinos locais"] = cov["local"]
                 table[-1]["Tempo indeterminado"] = cov["unknown"]
         st.caption(f'{report["basket"]["checkin"]} a {report["basket"]["checkout"]} · casal · câmbio de referência. '
                    "Valores indicativos; deslocamentos intermunicipais e pernoites não incluídos. Não altera o roteiro.")
-        st.dataframe(table, hide_index=True, width="stretch")
+        order = st.selectbox("Ordenar por", ("Ordem da pesquisa", "Moradia indicativa", "Conectividade documentada"),
+                             key="fin22_order")
+        ids = list(report["cities"])
+        if order == "Moradia indicativa":
+            def rent_key(base):
+                value = (report["cities"][base]["housing"] or {}).get("expense_brl")
+                return (value is None, float(value) if value is not None else 0)
+            ids.sort(key=rent_key)
+        elif order == "Conectividade documentada" and coverage is not None:
+            ids.sort(key=lambda base: (-coverage[base]["within"]-coverage[base]["local"],
+                                       coverage[base]["unknown"]))
+        indexed = dict(zip(report["cities"], table))
+        st.dataframe([indexed[base] for base in ids], hide_index=True, width="stretch")
+        st.caption("Ordenação exploratória, não ranking de custo total ou recomendação oficial.")
 
         st.caption("G2P: cobertura de planejamento indicada na tabela. G2C (confirmação comercial) "
                    "e G3 (adequação ao trabalho remoto) não são inferidos de preços publicados.")
