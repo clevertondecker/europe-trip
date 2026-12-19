@@ -1,10 +1,10 @@
 """Compact read-only FIN22 panel in the existing comparison page."""
 import streamlit as st
 
-from fin22_sensitivity_model import housing_sensitivity, routine_sensitivity, fare_sensitivity
+from fin22_sensitivity_model import housing_sensitivity, routine_sensitivity, fare_sensitivity, connectivity_sensitivity
 
 
-def render_sensitivity(destination_ids, research, plan):
+def render_sensitivity(destination_ids, research, plan, *, recommendation=None, projection_options=None):
     with st.expander("Sensibilidade de custos · 15 cidades", expanded=False):
         if not st.checkbox("Calcular comparação documental", key="fin22_enabled"):
             return
@@ -41,6 +41,12 @@ def render_sensitivity(destination_ids, research, plan):
         names = {row["id"]: row["name"] for row in research["cities"]}
         def money(value):
             return "A pesquisar" if value is None else f"R$ {float(value):,.0f}"
+        paris = None
+        if recommendation is not None:
+            try:
+                paris = connectivity_sensitivity(recommendation, projection_options=projection_options)
+            except (OSError, ValueError, KeyError, TypeError):
+                st.caption("Referências de Paris indisponíveis para este escopo.")
         table = []
         for base, row in report["cities"].items():
             h = row["housing"] or {}
@@ -50,6 +56,9 @@ def render_sensitivity(destination_ids, research, plan):
                 "Restaurantes": money(row["dining"].get("amount_brl")),
                 "Transporte urbano": money(row["urban_transport"].get("amount_brl")),
                 "Cobertura moradia": h.get("comparison_scope", "A pesquisar")})
+            if paris is not None:
+                table[-1]["Paris ≤ 3h por trecho"] = {"met": "Dentro do limite",
+                    "not_met": "Acima do limite", "indeterminate": "Evidência insuficiente"}[paris[base]["status"]]
         st.caption(f'{report["basket"]["checkin"]} a {report["basket"]["checkout"]} · casal · câmbio de referência. '
                    "Valores indicativos; deslocamentos intermunicipais e pernoites não incluídos. Não altera o roteiro.")
         st.dataframe(table, hide_index=True, width="stretch")
