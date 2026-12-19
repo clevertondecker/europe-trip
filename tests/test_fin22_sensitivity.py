@@ -54,3 +54,32 @@ class HousingSensitivityTests(unittest.TestCase):
         projection = compare.call_args.args[0]
         self.assertEqual(projection["basket"], report["basket"])
         self.assertEqual(projection["base_ids"], ["colmar", "barr"])
+
+
+    def test_real_documentary_replay(self):
+        from base_research_expanded_model import load_research
+        from data26a_housing_evidence_model import project_housing_evidence
+        from rec06_base_research_model import load_rec06
+        from official_budget_model import REFERENCE_EUR_BRL, REFERENCE_CHF_BRL
+        from fin22_sensitivity_model import routine_sensitivity, fare_sensitivity
+        from housing_finance_model import housing_finance_options
+        from rec08_economic_comparison_model import load_economic_sources
+        research = load_research(include_candidates=True)
+        evidence = project_housing_evidence(research=research)
+        rec06 = load_rec06()
+        fx = REFERENCE_EUR_BRL
+        chf = REFERENCE_CHF_BRL
+        sources = load_economic_sources(research)
+        for month, nights in ((10, 30), (11, 40), (12, 50)):
+            report = housing_sensitivity(["paris", "basel"], month=month, nights=nights,
+                research=research, evidence=evidence, rec06=rec06, eur_fx=fx, chf_fx=chf)
+            self.assertEqual(set(report["cities"]), set(BASE_IDS))
+            self.assertTrue(any(row is not None for row in report["cities"].values()))
+            routine = routine_sensitivity(report, vacation_days=15, eur_fx=fx)
+            self.assertTrue(all(row["complete_cost_brl"] is None for row in routine["cities"].values()))
+            rows = housing_finance_options(report["basket"], research, evidence, rec06)
+            tradeoff = fare_sensitivity(report, rows=rows, evidence=evidence, sources=sources,
+                                        eur_fx=fx, chf_fx=chf)
+            self.assertEqual(len(tradeoff["pairs"]), 105)
+            self.assertFalse(tradeoff["valid_for_2027"])
+            self.assertTrue(all(p["winner"] is None for p in tradeoff["pairs"]))
