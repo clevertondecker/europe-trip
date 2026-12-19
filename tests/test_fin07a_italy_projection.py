@@ -58,6 +58,77 @@ class ItalyProjectionTests(unittest.TestCase):
         c=researched_italy_estimate(plan_for(15,"minori",5),6.3)["components"]
         self.assertGreater(c["food"]["amount_brl"],b["food"]["amount_brl"])
 
+    def test_manual_reference_prefill_uses_original_eur_and_leaves_gaps(self):
+        from italy_financial_projection import fin03b_reference_inputs
+        p=plan_for()
+        before=deepcopy(p)
+        values=fin03b_reference_inputs(p,6.3)
+        self.assertEqual(p,before)
+        self.assertEqual(values["rome_hotel_night"],255)
+        self.assertEqual(values["coast_hotel_night"],180)
+        self.assertAlmostEqual(values["food_couple_per_day"],142.05,places=2) # no unconfirmed breakfast discount
+        self.assertEqual(values,fin03b_reference_inputs(p,7.01))
+        self.assertNotIn("naples_hotel_night",values)
+        self.assertNotIn("extra_local_transport",values)
+        self.assertNotIn("additional_admissions",values)
+        self.assertNotIn("remaining_allowance",values)
+        p["italy_days"]=12
+        self.assertEqual(fin03b_reference_inputs(p,6.3),{})
+
+    def test_prefill_widget_preserves_manual_amounts_and_does_not_adopt(self):
+        from streamlit.testing.v1 import AppTest
+        from financial_adoption_model import KEY
+        plan=plan_for()
+        app=AppTest.from_string("""
+import streamlit as st
+from data_model import load_data, get_scenario
+from italy_budget_ui import render_italy_budget_hypothesis
+plan=st.session_state["test_plan"]
+render_italy_budget_hypothesis(get_scenario(load_data(),plan["budget_scenario"]),
+                              plan,6.3,allow_current_adoption=True)
+""",default_timeout=120)
+        app.session_state["test_plan"]=deepcopy(plan)
+        with patch("italy_housing_ui.render_housing_inputs",return_value=False), \
+             patch("italy_housing_ui.render_base_comparison"), \
+             patch("italy_housing_ui.render_duration_comparison"), \
+             patch("italy_housing_ui.render_exit_comparison"), \
+             patch("italy_housing_ui.render_comparison_airports",return_value={}):
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            def field(suffix):
+                return next(w for w in app.number_input if w.key and w.key.endswith("_"+suffix))
+            field("coast_hotel_night").set_value(123.0).run()
+            field("extra_local_transport").set_value(0.0).run()
+            next(w for w in app.button if w.key and w.key.endswith("_fill_researched")).click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(field("rome_hotel_night").value,255)
+            self.assertEqual(field("coast_hotel_night").value,123)
+            self.assertEqual(field("extra_local_transport").value,0)
+            self.assertEqual(field("food_couple_per_day").value,142.05)
+            self.assertIsNone(field("remaining_allowance").value)
+            self.assertNotIn(KEY,app.session_state)
+            self.assertEqual(app.session_state["test_plan"],plan)
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(field("coast_hotel_night").value,123)
+            self.assertEqual(field("rome_hotel_night").value,255)
+            self.assertNotIn(KEY,app.session_state)
+
+    def test_unallocated_airport_reference_remains_actionable_and_unpriced(self):
+        rows=researched_italy_estimate(plan_for(12,"minori"),6.3)["components"]
+        airport=rows["airport_transfer"]
+        self.assertIsNone(airport["amount_brl"])
+        self.assertEqual(airport["coverage"],"unknown")
+        self.assertIn("€28 para o casal",airport["reason"])
+        self.assertIn("FIN03B",airport["reason"])
+        self.assertIn("não pressupor Nápoles",airport["reason"])
+        self.assertIsNone(rows["other"]["amount_brl"])
+        self.assertIn("opcionais não escolhidos",rows["other"]["reason"])
+        counted={item["reference_id"] for row in rows.values()
+                 for item in row.get("provenance",[])}
+        self.assertNotIn("fco_termini",counted)
+        self.assertNotIn("naples_alibus",counted)
+
     def test_selected_admissions_and_no_airport_double_count(self):
         p=plan_for(coast="minori")
         p["flexible_visits"]=[{"destination_id":"italy_rome","stage":"Itália",

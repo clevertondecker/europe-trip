@@ -140,7 +140,8 @@ class HousingCandidateTests(unittest.TestCase):
         self.assertEqual({r["id"] for r in fin19}, FIN19_RESEARCH_IDS)
         for row in fin19:
             self.assertEqual(row["status"], "preliminary")
-            for field in ("quote_total", "availability", "verified_internet", "deposit"):
+            for field in ("quote_total", "availability", "verified_internet", "deposit",
+                          "contract_terms", "cancellation_terms"):
                 self.assertIsNone(row[field])
             self.assertFalse(row.get("planning_observations"))
         window = {"checkin":"2027-09-23","checkout":"2027-11-11","nights":49,"travelers":2}
@@ -159,6 +160,52 @@ class HousingCandidateTests(unittest.TestCase):
         invalid["monthly_offers"][0]["base_id"] = "benfeld"
         with self.assertRaises(ValueError):
             validate_housing_observations(invalid, research=expanded)
+
+    def test_fin19_rechecks_do_not_promote_alias_or_incomplete_terms(self):
+        from base04b_research_comparison_model import research_catalog
+        from base_research_expanded_model import load_research
+        from housing_finance_model import housing_finance_options
+        from rec06_base_research_model import load_rec06
+        data = load_housing_observations()
+        by_id = {row["id"]: row for row in data["candidates"]}
+        benfeld = by_id["benfeld:grandried-261007261"]
+        self.assertIn("649721428950564223", benfeld["amenities"])
+        self.assertFalse(any("649721428950564223" in row["source_url"]
+                             for row in data["candidates"]))
+        old_rouffach = by_id["rouffach:gites-fr-44605"]
+        self.assertNotIn("gites.fr", old_rouffach["source_url"])
+        self.assertIn("https://www.gites.fr/44605", old_rouffach["amenities"])
+        for row in (benfeld, old_rouffach):
+            self.assertEqual(row["status"], "preliminary")
+            self.assertFalse(row.get("planning_observations"))
+            for field in ("quote_total", "availability", "verified_internet", "deposit",
+                          "contract_terms", "cancellation_terms"):
+                self.assertIsNone(row[field])
+        monthly = {row["listing_id"]: row for row in data["monthly_offers"]}
+        for ident in ("chez-xavier-moder", "3315725818"):
+            row = monthly[ident]
+            self.assertFalse(housing._qualified_monthly_offer(row))
+            self.assertIsNone(row["available_on_dates"])
+            self.assertIsNone(row["mandatory_fees_complete"])
+            self.assertIsNone(row["internet_verified"])
+            self.assertIsNone(row["workspace_verified"])
+        self.assertEqual(monthly["3315725818"]["bedrooms"], 0)
+        self.assertIs(monthly["3315725818"]["utilities"]["internet"], False)
+        official = load_research(include_candidates=True)
+        expanded = research_catalog(official)
+        window = {"checkin":"2027-09-23","checkout":"2027-11-11","nights":49,"travelers":2}
+        refs = housing_finance_options(window, expanded,
+            project_housing_evidence(research=expanded), load_rec06())
+        for row in (benfeld, old_rouffach):
+            matches = [ref for ref in refs if ref["id"] == "candidate:" + row["id"]]
+            ref, = matches
+            self.assertFalse(ref["applicable"])
+            self.assertFalse(ref["complete_expense"])
+            self.assertIsNone(ref["amount"])
+            self.assertIsNone(ref["deposit"])
+        self.assertFalse(any(ref["source_url"] in {monthly[i]["source_url"]
+                         for i in ("chez-xavier-moder", "3315725818")}
+                         and ref["applicable"] for ref in refs))
 
     def test_fin15b_booking_totals_are_dated_nonadoptable_context(self):
         from decimal import Decimal

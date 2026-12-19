@@ -46,6 +46,8 @@ Ler somente a seção pertinente e os produtores/testes indicados. Para semânti
 
 ## A4 Integrações, cache e falhas
 
+**Fotografias (#499).** Prévia de passeios reutiliza resolvedor e renderer compartilhados; manifesto local preserva autoria e licença. Ausência de imagem usa fallback compacto. A validação histórica do PR verificou 39 fotografias locais decodificáveis, não disponibilidade futura.
+
 **Drive.** [drive_sync.py](../drive_sync.py) usa conta de serviço/Drive v3 read-only, GET metadata, export de Docs e get_media de XLSM; nenhum writeback. app.fetch_live cache 300s; começa com snapshot local, substitui decisões, tarefas ou finanças somente quando a respectiva fonte declara live. Status geral live/partial/snapshot deriva das três fontes; horário de sincronização não é modified_at da fonte. Falha isolada mantém snapshot, registra classe de erro/razão, não credencial ou URL sensível. Sem fonte configurada, local continua utilizável. Não confundir Drive com GCS ou identidade OIDC.
 
 **Planilha e proveniência.** parse_workbook/model_budget validam layout e premissas, reproduzem fórmulas de orçamento a partir das entradas, sinalizam cache ausente ou divergência > R$0,10; resultado é estimativa, não cotação. Premissas críticas incompatíveis falham, não converter valores históricos de cenários/datas em contrato geral. D-004 explicitamente aprovada pode alterar descrição/status do mapa (update_map_places cópia defensiva), não altera automaticamente TripPlan. FIN rege precedência e cálculo. Catálogos e pesquisas versionados permanecem referências com escopo/proveniência próprios; dados locais de fallback não viram live ou confirmação comercial.

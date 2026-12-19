@@ -1,6 +1,6 @@
 # DATA43A — auditoria de qualidade offline
 
-Implementação sobre main 63c616f. Ver [plano](../prompts/DATA43A_ROUTING_QUALITY.md). Nenhuma mudança de dados de produção, recomendação ou níveis REC11. A matriz oficial de referência permanece 836/2006 e 245/374, sem novas admissões.
+Implementação sobre main 63c616f. Ver [plano](https://github.com/clevertondecker/europe-trip/blob/8c2a4d00c5128eb1a5fde120fed7c8c96f6b1c2f/docs/prompts/DATA43A_ROUTING_QUALITY.md). Nenhuma mudança de dados de produção, recomendação ou níveis REC11. A matriz oficial de referência permanece 836/2006 e 245/374, sem novas admissões.
 
 ## Contrato
 

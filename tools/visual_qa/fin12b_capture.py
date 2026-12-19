@@ -35,6 +35,14 @@ def run(repo,out,width,height,phase):
         settled(page)
         entry=page.locator(".st-key-flow_remove_confirm_italy_amalfi").get_by_role("button")
         expect(entry).to_be_visible()
+        # Preserve the original first-stage cancellation gate as well.
+        page.locator(".st-key-flow_remove_cancel_italy_amalfi").get_by_role("button").click()
+        settled(page)
+        expect(row).to_be_visible()
+        expect(entry).to_have_count(0)
+        page.locator(".st-key-flow_remove_open_italy_amalfi").get_by_role("button").click()
+        settled(page)
+        expect(entry).to_be_visible()
         # Both checkouts already contain FIN12B. Compare the same review state
         # and exercise the same cancel/confirm contract on both.
         entry.click()
@@ -47,7 +55,7 @@ def run(repo,out,width,height,phase):
         panel.scroll_into_view_if_needed()
         page.screenshot(path=out/"review.png",animations="disabled")
         assert panel.evaluate("el=>el.scrollWidth<=el.clientWidth+2"),"Financial review overflows"
-        result={"phase":phase,"viewport":[width,height],"panel":panel.bounding_box(),"preview_preserved":True}
+        result={"phase":phase,"viewport":[width,height],"panel":panel.bounding_box(),"preview_preserved":True,"initial_cancel_preserved":True}
         page.locator(".st-key-fin12b_cancel_flow_remove_confirm_italy_amalfi").get_by_role("button").click()
         settled(page)
         expect(row).to_be_visible()
