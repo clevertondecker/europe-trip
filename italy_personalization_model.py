@@ -11,6 +11,38 @@ RANK={"must_visit":0,"interested":1,"maybe":2,"discarded":4}
 ITALY="Itália"
 
 
+
+# Editorial identities follow the existing stay layout, not calendar dates.
+def editorial_day_keys(snapshot):
+    """Return stable keys in timeline order, including structural transitions."""
+    stays = [("rome", snapshot["rome_nights"]),
+             (snapshot["coast_base_proposed"], snapshot["coast_nights"])]
+    if snapshot["naples_nights"]:
+        stays.append(("naples", snapshot["naples_nights"]))
+    keys = []
+    previous = None
+    for base, nights in stays:
+        for offset in range(nights):
+            if offset == 0:
+                keys.append("arrival:" + base if previous is None else
+                            "transfer:" + previous + ":" + base)
+            else:
+                keys.append("stay:" + base + ":" + str(offset))
+        previous = base
+    keys.append("departure:" + previous)
+    return keys
+
+
+def carry_day_overrides(previous, snapshot):
+    """Preserve compatible edits; reject ambiguous or removed identities."""
+    overrides = previous.get("day_overrides", {})
+    old_keys = set(editorial_day_keys(previous))
+    new_keys = set(editorial_day_keys(snapshot))
+    if not set(overrides) <= old_keys & new_keys:
+        raise ValueError("Revise as personalizações dos dias antes de alterar a distribuição")
+    return deepcopy(overrides)
+
+
 def suggestion_layout(snapshot):
     """Identity of the layout and composition, independent of editorial edits."""
     return [snapshot[k] for k in ("variant","rome_nights","coast_nights",
