@@ -74,6 +74,8 @@ def render_sensitivity(destination_ids, research, plan, *, recommendation=None, 
                    "Valores indicativos; deslocamentos intermunicipais e pernoites não incluídos. Não altera o roteiro.")
         st.dataframe(table, hide_index=True, width="stretch")
 
+        st.caption("G2P: cobertura de planejamento indicada na tabela. G2C (confirmação comercial) "
+                   "e G3 (adequação ao trabalho remoto) não são inferidos de preços publicados.")
         with st.expander("Fontes e limites da moradia"):
             for base, row in report["cities"].items():
                 h = row["housing"]
@@ -87,6 +89,7 @@ def render_sensitivity(destination_ids, research, plan, *, recommendation=None, 
                     st.caption("Faixa de planejamento: " + money(band["economy"]) +
                                " a " + money(band["conservative"]))
                 st.caption(h["limitations"])
+                st.caption("G2C e G3: não avaliados por esta projeção documental.")
                 for url in h["sources"]:
                     st.write(url)
         if tradeoff is not None:
