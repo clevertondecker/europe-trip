@@ -43,6 +43,27 @@ def carry_day_overrides(previous, snapshot):
     return deepcopy(overrides)
 
 
+
+def validate_day_overrides(snapshot):
+    """Validate optional editorial metadata without interpreting it as visits."""
+    overrides = snapshot.get("day_overrides", {})
+    if not isinstance(overrides, dict) or not set(overrides) <= set(editorial_day_keys(snapshot)):
+        raise ValueError("Identidade de personalização italiana inválida")
+    kinds = {"arrival", "transfer", "visit", "free", "rest", "departure"}
+    modes = {"air", "rail", "bus", "car", "ferry", "multimodal", "other", "a definir"}
+    for fields in overrides.values():
+        if not isinstance(fields, dict) or not fields or not set(fields) <= {
+            "kind", "origin", "destination", "mode", "title"
+        }:
+            raise ValueError("Campos de personalização italiana inválidos")
+        if any(not isinstance(value, str) or not value.strip() or len(value) > 550
+               for value in fields.values()):
+            raise ValueError("Valor de personalização italiana inválido")
+        if ("kind" in fields and fields["kind"] not in kinds or
+                "mode" in fields and fields["mode"] not in modes):
+            raise ValueError("Tipo ou transporte editorial inválido")
+
+
 def suggestion_layout(snapshot):
     """Identity of the layout and composition, independent of editorial edits."""
     return [snapshot[k] for k in ("variant","rome_nights","coast_nights",
