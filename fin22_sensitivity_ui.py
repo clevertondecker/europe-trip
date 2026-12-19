@@ -1,7 +1,7 @@
 """Compact read-only FIN22 panel in the existing comparison page."""
 import streamlit as st
 
-from fin22_sensitivity_model import housing_sensitivity, routine_sensitivity, fare_sensitivity, connectivity_sensitivity, destination_coverage
+from fin22_sensitivity_model import housing_sensitivity, routine_sensitivity, fare_sensitivity, connectivity_sensitivity, destination_coverage, documentary_frontier
 
 
 def render_sensitivity(destination_ids, research, plan, *, recommendation=None, projection_options=None):
@@ -87,6 +87,14 @@ def render_sensitivity(destination_ids, research, plan, *, recommendation=None, 
         indexed = dict(zip(report["cities"], table))
         st.dataframe([indexed[base] for base in ids], hide_index=True, width="stretch")
         st.caption("Ordenação exploratória, não ranking de custo total ou recomendação oficial.")
+        if coverage is not None:
+            frontier = documentary_frontier(report, coverage)
+            if frontier["insufficient"]:
+                st.caption("Equilíbrio moradia/conectividade: evidência comparável insuficiente.")
+            else:
+                st.caption("Alternativas não dominadas em moradia documentada e destinos até 3h: " +
+                           ", ".join(names.get(base, base) for base in frontier["frontier"]) +
+                           f" · {len(frontier['eligible'])}/15 bases comparáveis. Não inclui custo dos passeios.")
 
         st.caption("G2P: cobertura de planejamento indicada na tabela. G2C (confirmação comercial) "
                    "e G3 (adequação ao trabalho remoto) não são inferidos de preços publicados.")
