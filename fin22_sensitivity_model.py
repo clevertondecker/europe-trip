@@ -85,3 +85,22 @@ def connectivity_sensitivity(recommendation, *, projection_options=None):
     return {base: rows.get(base, {"status": "indeterminate", "local": False,
                                   "outbound": None, "inbound": None})
             for base in BASE_IDS}
+
+
+def destination_coverage(recommendation, *, projection_options=None, limit=180):
+    """Count documentary bilateral time screens, never operational feasibility."""
+    from practical_trip_comparison_model import project_destination_time_limit
+    available = {row["base_id"] for row in recommendation["candidates"]}
+    eligible = [base for base in BASE_IDS if base in available]
+    destinations = recommendation["scope"]["destination_ids"]
+    result = {base: {"within": 0, "above": 0, "unknown": 0, "local": 0}
+              for base in BASE_IDS}
+    for dest in destinations:
+        rows = project_destination_time_limit(recommendation, eligible, dest, limit,
+                    include_return=True, projection_options=projection_options) if eligible else {}
+        for base in BASE_IDS:
+            row = rows.get(base, {})
+            key = "local" if row.get("local") else {
+                "met": "within", "not_met": "above"}.get(row.get("status"), "unknown")
+            result[base][key] += 1
+    return result
