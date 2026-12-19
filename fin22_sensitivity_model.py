@@ -77,6 +77,11 @@ def connectivity_sensitivity(recommendation, *, projection_options=None):
     from practical_trip_comparison_model import project_destination_time_limit
     if "paris" not in recommendation["scope"]["destination_ids"]:
         return None
-    return project_destination_time_limit(
-        recommendation, list(BASE_IDS), "paris", 180,
-        include_return=True, projection_options=projection_options)
+    available = {row["base_id"] for row in recommendation["candidates"]}
+    eligible = [base for base in BASE_IDS if base in available]
+    rows = project_destination_time_limit(
+        recommendation, eligible, "paris", 180,
+        include_return=True, projection_options=projection_options) if eligible else {}
+    return {base: rows.get(base, {"status": "indeterminate", "local": False,
+                                  "outbound": None, "inbound": None})
+            for base in BASE_IDS}
