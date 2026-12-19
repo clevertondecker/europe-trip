@@ -323,7 +323,8 @@ def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
                                coast_nights:int,naples_nights:int,coast_base:str,
                                itinerary_place_ids:list[str]|None=None,
                                days_detail:list[list[str]]|None=None,reset_editorial:bool=False,
-                               previous_snapshot:dict|None=None,simulation_only:bool=False)->dict:
+                               previous_snapshot:dict|None=None,simulation_only:bool=False,
+                               day_overrides:dict|None=None)->dict:
     """Build an editable hypothesis in the existing snapshot format.
 
     The original research remains immutable. No dates, bookings, ticket prices
@@ -440,10 +441,16 @@ def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
                 any(not isinstance(value,str) or len(value)>550 for value in row)
                 for row in program)):
         raise ValueError("O programa deve conter uma linha editorial para cada dia")
-    return {**original,"days":nights+1,"nights":nights,
+    result = {**original,"days":nights+1,"nights":nights,
             "rome_nights":rome_nights,"coast_nights":coast_nights,
             "naples_nights":naples_nights,"coast_base_proposed":coast_base,
             "itinerary_place_ids":deepcopy(ids),"days_detail":deepcopy(program)}
+    from italy_personalization_model import resolve_day_overrides
+    overrides = resolve_day_overrides(original, result, day_overrides)
+    result.pop("day_overrides", None)
+    if overrides:
+        result["day_overrides"] = overrides
+    return result
 
 
 def italy_budget_preview(payload,variant,values,eurfx,*,italy_days,remaining_allowance_eur=None,
