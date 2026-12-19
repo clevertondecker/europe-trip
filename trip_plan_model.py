@@ -126,7 +126,7 @@ def validate_plan(plan:dict,known_attractions:set[str]|None=None)->None:
               "rome_nights","coast_nights","naples_nights",
               "coast_base_proposed","itinerary_place_ids","days_detail",
               "reserved","hotel_confirmed"}
-        if not isinstance(proposal,dict) or set(proposal)!=keys:
+        if not isinstance(proposal,dict) or set(proposal)-{"day_overrides"}!=keys:
             raise ValueError("Formato da proposta italiana inválido")
         if (proposal["variant"] not in PROFILES or
             proposal["status"]!="proposta exploratória" or
@@ -161,6 +161,8 @@ def validate_plan(plan:dict,known_attractions:set[str]|None=None)->None:
                 any(not isinstance(v,str) or len(v)>550 for v in day)
                 for day in days)):
             raise ValueError("Dias da proposta italiana inválidos")
+        from italy_personalization_model import validate_day_overrides
+        validate_day_overrides(proposal)
 
 def with_revision(plan:dict,updates:dict)->dict:
     result=deepcopy(plan)
