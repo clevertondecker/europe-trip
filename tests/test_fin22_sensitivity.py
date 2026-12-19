@@ -83,3 +83,19 @@ class HousingSensitivityTests(unittest.TestCase):
             self.assertEqual(len(tradeoff["pairs"]), 105)
             self.assertFalse(tradeoff["valid_for_2027"])
             self.assertTrue(all(p["winner"] is None for p in tradeoff["pairs"]))
+
+
+    def test_frontier_preserves_ties_and_excludes_unknown(self):
+        from fin22_sensitivity_model import documentary_frontier
+        def row(cost):
+            return {"housing": {"comparison_scope": "documented", "expense_brl": cost}}
+        report = {"cities": {"a": row(100), "b": row(100), "c": row(200),
+                             "d": row(300), "e": row(1)}}
+        coverage = {base: {"within": access, "local": 0, "unknown": unknown}
+                    for base, access, unknown in (("a", 2, 0), ("b", 2, 0),
+                    ("c", 3, 0), ("d", 2, 0), ("e", 4, 1))}
+        result = documentary_frontier(report, coverage)
+        self.assertEqual(result["frontier"], ["a", "b", "c"])
+        self.assertNotIn("e", result["eligible"])
+        self.assertTrue(documentary_frontier(report, {"a": coverage["a"]})["insufficient"])
+        self.assertEqual(len(report["cities"]), 5)
