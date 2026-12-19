@@ -48,3 +48,25 @@ def routine_sensitivity(report, *, vacation_days, eur_fx):
                         "complete_cost_brl": None}
     return {**report, "cities": cities, "food_periods": food_period_counts(plan),
             "vacation_days": vacation_days}
+
+
+def fare_sensitivity(report, *, rows, evidence, sources, eur_fx, chf_fx,
+                     local_by_base=None):
+    """FIN08 pairwise tradeoffs over the same hypothetical visits.
+
+    Historical fare references are not confirmed trips or complete costs.
+    """
+    from rec08_economic_comparison_model import _rail
+    from destination_identity import outing_destination_id
+    from fin08_base_tradeoff_model import compare_rent_transport
+    basket = report["basket"]
+    local_by_base = local_by_base or {}
+    cities = {}
+    for base in report["cities"]:
+        local = {outing_destination_id(base)}
+        local.update(outing_destination_id(d) for d in local_by_base.get(base, ()))
+        cities[base] = {"intercity": _rail(base, basket, local, sources)}
+    projection = {"basket": basket, "base_ids": list(cities), "cities": cities,
+                  "regional_products": sources["fares"].get("regional_products", [])}
+    return compare_rent_transport(projection, rows, evidence,
+                                  eur_fx=eur_fx, chf_fx=chf_fx)
