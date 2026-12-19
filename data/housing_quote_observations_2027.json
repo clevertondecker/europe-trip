@@ -4705,6 +4705,22 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "rouffach:pap-208900829",
+      "base_id": "rouffach",
+      "name": "Maison à Rouffach – PAP 208900829",
+      "source_url": "https://www.papvacances.fr/annonce/location-maison-rouffach-68250-r208900829",
+      "checked_at": "2026-12-19",
+      "status": "preliminary",
+      "amenities": "Casa anunciada para casal (até quatro com sofá-cama), um quarto, cozinha e banheiro privativos, lavadora, estação a 20 min a pé segundo anunciante. Fonte individual do tarifário já catalogado no lote 05: 25/09–20/11/2027 EUR525/semana ou EUR75/noite, mínimo 3 noites; 20/11/2027–02/01/2028 EUR590/semana ou EUR90/noite, mínimo não publicado. Tributo e limpeza incluídos segundo operador. Sem regra de fracionamento, disponibilidade, total, dois postos ou confirmação de permanência contínua. Não contar como novo tarifário ou imóvel independente de eventual alias.",
+      "advertised_internet": "Wi-Fi anunciado, velocidade e dois postos simultâneos não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [
@@ -6932,7 +6948,7 @@
       "name": "101 Beffroi",
       "source_url": "https://www.flatio.com/rent/apartment/101448-thionville",
       "checked_at": "2026-12-03",
-      "source_locator": "L9–55, L58–93, L180–223: capacity, studio with double bed, kitchen/bathroom, 30-day average rent, minimum and maximum, deposit caveat.",
+      "source_locator": "L9–53, L58–93, L193–225: estúdio/cama na sala, caução/seguro divergentes, internet sem medições e mensalidade média.",
       "snapshot_age": "5 days",
       "price_basis": "advertised_average_per_30_days",
       "currency": "EUR",
@@ -6957,7 +6973,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Estúdio com cama de casal na sala (ficha classifica como um dormitório); dois hóspedes. Internet rápida e espaço de trabalho anunciados, sem medições e sem dois postos confirmados. O quadro Flatio anuncia caução zero, mas descrição exige bloqueio de EUR 500 no cartão ou seguro contra danos; manter caução e taxas desconhecidas até reconciliar. Utilidades e internet incluídas no aluguel anunciado; taxa de serviço depende de datas. Avaliação datada de janeiro/2025 relata estadia de dois meses. Preço médio de 30 dias, não cotação.",
+      "notes": "Estúdio com cama de casal na sala (ficha classifica como um dormitório); dois hóspedes. Internet rápida e espaço de trabalho anunciados, sem medições e sem dois postos confirmados. O quadro Flatio anuncia caução zero, mas descrição exige bloqueio de EUR 500 no cartão ou seguro contra danos; manter caução e taxas desconhecidas até reconciliar. Utilidades e internet incluídas no aluguel anunciado; taxa de serviço depende de datas. Avaliação datada de janeiro/2025 relata estadia de dois meses. Preço médio de 30 dias, não cotação. Rechecagem da página individual em 19/12: média EUR1160/30 dias, caução zero no quadro e exigência de bloqueio EUR500 ou seguro na descrição continuam simultaneamente publicados. Manter conflito e todos os campos comerciais desconhecidos; não é cotação.",
       "location": {
         "municipality": "Thionville",
         "country": "França",
@@ -6969,9 +6985,11 @@
         "heating": true,
         "internet": true
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
-      "evidence_issues": [],
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-19",
+      "evidence_issues": [
+        "conflicting_versions"
+      ],
       "seasonal_surcharges": [],
       "price_source_caveat": "Quadro anuncia caução zero; descrição exige bloqueio EUR 500 ou seguro. Caução e taxas efetivas desconhecidas."
     },
@@ -6982,7 +7000,7 @@
       "name": "Le Clemenceau",
       "source_url": "https://www.flatio.com/rent/apartment/101417-thionville",
       "checked_at": "2026-12-03",
-      "source_locator": "L8–50, L56–85, L136–175: capacidade, unidade privada, cozinha, banheiro, caução/seguro, preço médio, duração.",
+      "source_locator": "L8–50, L56–66, L143–175: configuração, caução/seguro divergentes, internet sem medições, mensalidade média e duração.",
       "snapshot_age": "5 days",
       "price_basis": "advertised_average_per_30_days",
       "currency": "EUR",
@@ -7007,7 +7025,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Unidade mobiliada privativa, ficha com um dormitório e capacidade dois. Fibra anunciada, velocidades desconhecidas. Flatio anuncia caução zero, mas descrição exige bloqueio de EUR 500 no cartão ou seguro contra danos; não tratar como zero. Preço médio por 30 dias com utilidades e internet; taxa de serviço depende das datas. Início indicado em 30/01/2027 não confirma a janela da viagem.",
+      "notes": "Unidade mobiliada privativa, ficha com um dormitório e capacidade dois. Fibra anunciada, velocidades desconhecidas. Flatio anuncia caução zero, mas descrição exige bloqueio de EUR 500 no cartão ou seguro contra danos; não tratar como zero. Preço médio por 30 dias com utilidades e internet; taxa de serviço depende das datas. Início indicado em 30/01/2027 não confirma a janela da viagem. Rechecagem da página individual em 19/12: média EUR1160/30 dias, caução zero no quadro e exigência de bloqueio EUR500 ou seguro na descrição continuam simultaneamente publicados. Manter conflito e todos os campos comerciais desconhecidos; não é cotação.",
       "location": {
         "municipality": "Thionville",
         "country": "França",
@@ -7019,9 +7037,11 @@
         "heating": true,
         "internet": true
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
-      "evidence_issues": [],
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-19",
+      "evidence_issues": [
+        "conflicting_versions"
+      ],
       "seasonal_surcharges": [],
       "price_source_caveat": "Quadro anuncia caução zero; descrição exige bloqueio EUR 500 ou seguro. Caução e taxas efetivas desconhecidas."
     },
