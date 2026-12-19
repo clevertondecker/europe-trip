@@ -104,3 +104,25 @@ def destination_coverage(recommendation, *, projection_options=None, limit=180):
                 "met": "within", "not_met": "above"}.get(row.get("status"), "unknown")
             result[base][key] += 1
     return result
+
+
+def documentary_frontier(report, coverage):
+    """Two-objective frontier, only complete time coverage and documented housing.
+
+    Excludes unknowns from the calculation, not from the displayed inventory.
+    No total-cost or operational recommendation is implied.
+    """
+    eligible = {}
+    for base, row in report["cities"].items():
+        h = row["housing"] or {}
+        cov = coverage.get(base)
+        if (h.get("comparison_scope") != "documented" or
+                h.get("expense_brl") is None or not cov or cov["unknown"]):
+            continue
+        eligible[base] = (h["expense_brl"], cov["within"] + cov["local"])
+    frontier = [base for base, (cost, access) in eligible.items()
+                if not any(other != base and c <= cost and a >= access and
+                           (c < cost or a > access)
+                           for other, (c, a) in eligible.items())]
+    return {"eligible": list(eligible), "frontier": frontier if len(eligible) >= 2 else [],
+            "insufficient": len(eligible) < 2}
