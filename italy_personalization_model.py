@@ -64,6 +64,19 @@ def validate_day_overrides(snapshot):
             raise ValueError("Tipo ou transporte editorial inválido")
 
 
+def resolve_day_overrides(previous, snapshot, requested=None):
+    """Inherit compatible edits or validate an explicit replacement.
+
+    None means inherit; an empty map means an intentional reset.
+    Consent for destructive changes belongs to the caller.
+    """
+    validate_day_overrides(previous)
+    overrides = (carry_day_overrides(previous, snapshot) if requested is None
+                 else deepcopy(requested))
+    validate_day_overrides({**snapshot, "day_overrides": overrides})
+    return overrides
+
+
 def suggestion_layout(snapshot):
     """Identity of the layout and composition, independent of editorial edits."""
     return [snapshot[k] for k in ("variant","rome_nights","coast_nights",
