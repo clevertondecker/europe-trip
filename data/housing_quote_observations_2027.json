@@ -4641,6 +4641,70 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "mulhouse:airbnb-33043943",
+      "base_id": "mulhouse",
+      "name": "Appartement F4 refait proche université",
+      "source_url": "https://www.airbnb.fr/rooms/33043943",
+      "checked_at": "2026-12-19",
+      "status": "preliminary",
+      "amenities": "L78–100, L112–179, L188–211: cabeçalho de apartamento inteiro para quatro, três quartos, 75 m² no texto, cozinha, lavadora/secadora privativas. Descrição anuncia EUR250/semana e EUR700/mês, mínimo quatro noites, água, energia, aquecimento, internet, seguro e tributo incluídos; mas também descreve um estúdio no primeiro andar e imóvel no térreo. Não atribuir a tarifa ao F4 sem resolver o conflito (nem assumir ausência de serviço/limpeza); vigência 2027, caução/contrato, duração de 30–50 noites e dois postos pendentes. Avaliação na plataforma 4,6/5 (10), sinal relativo de baixa satisfação dentre anúncios elegíveis. Apenas pista de consulta, sem faixa ou cotação.",
+      "advertised_internet": "Wi-Fi anunciado na ficha; velocidade e dois postos não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "belfort:locservice-2140664",
+      "base_id": "belfort",
+      "name": "T2 meublé centre — LocService 2140664",
+      "source_url": "https://www.locservice.fr/territoire-de-belfort-90/location-appartement-belfort/2140664",
+      "checked_at": "2026-12-19",
+      "status": "preliminary",
+      "amenities": "L9–44 e L50–72: 38 m², quarto com cama 160 e canto de escritório, sala, cozinha, banheiro e lavadora, descrito como adequado a casal. EUR480/mês incluindo EUR50 encargos (água e Wi-Fi); eletricidade e aquecimento elétrico individual por contrato do locatário. Caução EUR600, zero honorários de agência na ficha; custo de serviço da plataforma, roupa de cama/toalhas e condições de entrada não incluídos/comprovados. Anúncio residencial, dossiê requerido, duração 30–50 noites, contrato e vigência 2027 não demonstrados. LocService não é plataforma admitida no modelo mensal; candidato textual apenas.",
+      "advertised_internet": "Wi-Fi de alta velocidade anunciado e incluído; sem teste de velocidade ou dois postos.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "thionville:innov-home-249",
+      "base_id": "thionville",
+      "name": "INNOV-HOME 249 — T2 34 CATTENOM",
+      "source_url": "https://www.innov-home.fr/location--meuble--249",
+      "checked_at": "2026-12-19",
+      "status": "preliminary",
+      "amenities": "L35–71, L94–103, L114–130: quarto com cama de casal, sala com mesa, banheiro privativo, equipamentos de cozinha e lavanderia compartilhada; roupa de cama não fornecida. Gare 15–20 min a pé segundo título. Snapshot indexado do mesmo URL exibe EUR220/semana uma pessoa e EUR230 duas; página aberta não renderiza preço. Semana comercial domingo–sexta, fim de semana oferecido para semanas consecutivas; não equivale automaticamente a sete noites ou estadia contínua. Público profissional, elegibilidade do casal, vigência, encargos e dois postos pendentes. Identidade do lote 04, nova ficha documental, não novo imóvel.",
+      "advertised_internet": "Wi-Fi anunciado; dois postos e velocidade não confirmados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
+    },
+    {
+      "id": "thionville:tourisme-3332295",
+      "base_id": "thionville",
+      "name": "Meublé Saint-François",
+      "source_url": "https://www.thionvilletourisme.fr/offres/meuble-saint-francois-thionville-fr-3332295/",
+      "checked_at": "2026-12-19",
+      "status": "preliminary",
+      "amenities": "L118–143, L152–186: apartamento 45 m² térreo, quarto de casal, sofá-cama, capacidade quatro, cozinha equipada, banheiro/WC privados, lavadora. EUR390/semana (mínimo e máximo tarifários), encargos anunciados incluídos, tributo turístico adicional. Abertura publicada durante 2026 e 2027; vigência exata da tarifa e permanência contínua não declaradas. Endereço publicado 5 rue du Souvenir Français; verificar eventual alias com outros operadores do quartier St François, não usar como amostra independente até reconciliação. Preço mensal, limpeza, caução, dois postos e ocupação a confirmar.",
+      "advertised_internet": "Wi-Fi anunciado; velocidade e estrutura de trabalho simultâneo não demonstradas.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [
@@ -7342,7 +7406,7 @@
       "utility_scope": "unknown",
       "snapshot_age": "regional tourism page 2 months; local tourism page today; older listing last year",
       "source_locator": "L34–50, L65–88, L123–150: unit, 2–3 guests, private kitchen/bath, EUR 820/month, EUR 205/additional week, EUR 40 cleaning, address. Official tourist office https://visithaguenau.alsace/fr/gites-et-meubles-de-tourisme/gite-chez-xavier/216003666 L60–104, L115–120: 60 m², 1 bedroom plus optional bedroom, same address. Older https://www.vivaweek.com/fr/appartement-haguenau-bas-rhin/283813 L41–88: 2 people, minimum 3 nights, maximum 3 months and EUR 650/month; conflicting historical price. Paruvendu listing https://www.paruvendu.fr/location-vacances/ville/haguenau-67500/1281954195A1KHOFVI000 L154–173 describes 76 m² / two bedrooms; do not assume identical terms.; rechecagem regional L34–57,70–102,130–136. PAP https://www.papvacances.fr/annonce/location-appartement-haguenau-67500-r209403708 L17–40,42–77 tem mesma escala regressiva, provável alias não verificado.",
-      "notes": "Portal regional publica EUR 820 por mês para a unidade de dois cômodos e EUR 205 por semana adicional; taxa de limpeza EUR 40, terceira pessoa EUR 160/mês. Turismo municipal confirma um dormitório principal e quarto adicional opcional, 60 m². O anúncio antigo publica EUR 650/mês e máximo 3 meses; outro anúncio na mesma propriedade descreve 76 m² e dois dormitórios. Não transferir limite máximo, utilidades, caução ou tarifas entre versões. Três noites é a menor faixa de preço regional e mínimo do anúncio antigo, a reconfirmar. Wi-Fi anunciado sem velocidade ou escopo de inclusão; seguro de responsabilidade solicitado. Disponibilidade e preço integral para 2027 não confirmados. Reconferência 12/12/2026: portal regional confirma vigência até 30/12/2027, 820/4 semanas e 205/semana extra. PAP publica preço idêntico, 3 noites–3 meses, caução e adicionais; manter fichas separadas como contexto de tarifa, sem contar como amostras independentes nem transferir condições entre versões. Reconferência documental 17/12/2026: https://www.paruvendu.fr/location-vacances/ville/haguenau-67500/1281954195A1KHOFVI000 publica EUR820/mês, mínimo 3 noites e máximo 3 meses, água/Wi-Fi/aquecimento/TV incluídos, limpeza EUR40 e tributo extra, sem disponibilidade. https://www.vivaweek.com/fr/appartement-haguenau-bas-rhin/283813 publica EUR650/mês para descrição semelhante, com condições divergentes; possível mesma unidade, não contar separadamente nem transferir condições. Manter bloqueios da fonte canônica até identidade e versão reconciliadas.",
+      "notes": "Portal regional publica EUR 820 por mês para a unidade de dois cômodos e EUR 205 por semana adicional; taxa de limpeza EUR 40, terceira pessoa EUR 160/mês. Turismo municipal confirma um dormitório principal e quarto adicional opcional, 60 m². O anúncio antigo publica EUR 650/mês e máximo 3 meses; outro anúncio na mesma propriedade descreve 76 m² e dois dormitórios. Não transferir limite máximo, utilidades, caução ou tarifas entre versões. Três noites é a menor faixa de preço regional e mínimo do anúncio antigo, a reconfirmar. Wi-Fi anunciado sem velocidade ou escopo de inclusão; seguro de responsabilidade solicitado. Disponibilidade e preço integral para 2027 não confirmados. Reconferência 12/12/2026: portal regional confirma vigência até 30/12/2027, 820/4 semanas e 205/semana extra. PAP publica preço idêntico, 3 noites–3 meses, caução e adicionais; manter fichas separadas como contexto de tarifa, sem contar como amostras independentes nem transferir condições entre versões. Reconferência documental 17/12/2026: https://www.paruvendu.fr/location-vacances/ville/haguenau-67500/1281954195A1KHOFVI000 publica EUR820/mês, mínimo 3 noites e máximo 3 meses, água/Wi-Fi/aquecimento/TV incluídos, limpeza EUR40 e tributo extra, sem disponibilidade. https://www.vivaweek.com/fr/appartement-haguenau-bas-rhin/283813 publica EUR650/mês para descrição semelhante, com condições divergentes; possível mesma unidade, não contar separadamente nem transferir condições. Manter bloqueios da fonte canônica até identidade e versão reconciliadas. Rechecagem 19/12/2026: Explore Grand Est L34–68, L130–161 confirma validade da oferta publicada até 30/12/2027 e link Abritel p1739220, mesmo operador/identidade regional. EUR820/mês e semana extra EUR205, EUR40 limpeza, EUR160/mês terceira pessoa. Não combinar encargos de canais; PAP mantém 820/4 semanas, adicional aquecimento e tributo documentados separadamente. Sem resolver conflito entre versões de área, tarifa, prazo ou utilidades.",
       "checked_at": "2026-12-03",
       "price_basis": "advertised_monthly_total_undecomposed",
       "currency": "EUR",
@@ -7374,7 +7438,7 @@
         "internet": null
       },
       "source_status": "individual_rechecked",
-      "source_rechecked_at": "2026-12-12",
+      "source_rechecked_at": "2026-12-19",
       "evidence_issues": [
         "maximum_stay_unknown",
         "conflicting_versions"
@@ -7393,8 +7457,8 @@
       "advertised_monthly": 1008,
       "utility_scope": "partial",
       "snapshot_age": "last week",
-      "source_locator": "L6–21, L110–190, L214–234, L448–456: Belfort, independent apartment, 31 m², one bedroom, up to 4, private kitchen/bath, EUR 1008 for one month, EUR 170 deposit, EUR 50 final cleaning for stays over 10 days, free Wi-Fi.",
-      "notes": "Tarifa publicada para um mês, não há limite máximo contratual nem confirmação de que a tarifa se repete durante 59 noites. Fim de semana EUR 180 e noite adicional EUR 48; não extrapolar. Limpeza obrigatória EUR 50 para mais de 10 dias. Wi-Fi gratuito anunciado, velocidade e dois postos não verificados. Demais contas e taxa de turismo não confirmadas.",
+      "source_locator": "L6–21, L110–190, L214–234, L448–456: Belfort, independent apartment, 31 m², one bedroom, up to 4, private kitchen/bath, EUR 1008 for one month, EUR 170 deposit, EUR 50 final cleaning for stays over 10 days, free Wi-Fi. Rechecagem L137–190, L214–234, L448–456 e L538–546; https://www.belfort-tourisme.com/hebergements/les-ecureuils-hlobfc090309004603/ corrobora identidade e comodidades.",
+      "notes": "Tarifa publicada para um mês, não há limite máximo contratual nem confirmação de que a tarifa se repete durante 59 noites. Fim de semana EUR 180 e noite adicional EUR 48; não extrapolar. Limpeza obrigatória EUR 50 para mais de 10 dias. Wi-Fi gratuito anunciado, velocidade e dois postos não verificados. Demais contas e taxa de turismo não confirmadas. Rechecagem 19/12/2026: EUR1008/mês, EUR50 limpeza >10 dias, caução EUR170 e Wi-Fi gratuito corroborados. Quadro de suplementos também anuncia EUR20 fim de semana e EUR48 noite suplementar com escopo/periodicidade não esclarecidos; não presumir inclusão/aplicação cumulativa no mês nem prorrata. Aluguel + limpeza EUR1058 por um mês cobrado (não total integral); caução separada. Gare 2 km segundo página. Vigência, aquecimento/energia/água, tributo, 30–50 noites e dois postos ainda pendentes.",
       "checked_at": "2026-12-03",
       "price_basis": "advertised_monthly_total_undecomposed",
       "currency": "EUR",
@@ -7425,8 +7489,8 @@
         "heating": null,
         "internet": true
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-19",
       "evidence_issues": [
         "minimum_stay_unknown",
         "maximum_stay_unknown"
