@@ -70,3 +70,13 @@ def fare_sensitivity(report, *, rows, evidence, sources, eur_fx, chf_fx,
                   "regional_products": sources["fares"].get("regional_products", [])}
     return compare_rent_transport(projection, rows, evidence,
                                   eur_fx=eur_fx, chf_fx=chf_fx)
+
+
+def connectivity_sensitivity(recommendation, *, projection_options=None):
+    """Paris documentary screen; not a new eligibility or ranking rule."""
+    from practical_trip_comparison_model import project_destination_time_limit
+    if "paris" not in recommendation["scope"]["destination_ids"]:
+        return None
+    return project_destination_time_limit(
+        recommendation, list(BASE_IDS), "paris", 180,
+        include_return=True, projection_options=projection_options)
