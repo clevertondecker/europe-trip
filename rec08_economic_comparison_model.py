@@ -36,11 +36,20 @@ def housing_window(plan=None):
             "window_basis":basis,"travelers":2}
 
 
-def comparison_basket(destination_ids, plan=None):
+def comparison_basket(destination_ids, plan=None, *, sensitivity_window=None):
     ids = sorted(set(outing_destination_id(d) for d in destination_ids))
     if not ids:
         raise ValueError("Escopo econômico vazio")
-    stay=housing_window(plan)
+    if sensitivity_window is not None:
+        if plan is not None:
+            raise ValueError("Janela de sensibilidade não pode usar roteiro oficial")
+        start, nights = sensitivity_window
+        if type(start) is not date or type(nights) is not int or nights not in (30, 40, 50) or start.year != 2027 or start.month not in (10, 11, 12):
+            raise ValueError("Janela FIN22 inválida")
+        stay = {"checkin": start.isoformat(), "checkout": (start + timedelta(days=nights)).isoformat(),
+                "nights": nights, "window_basis": "fin22_sensitivity", "travelers": 2}
+    else:
+        stay=housing_window(plan)
     start,end=map(date.fromisoformat,(stay["checkin"],stay["checkout"]))
     nights,basis=stay["nights"],stay["window_basis"]
     visits = []
