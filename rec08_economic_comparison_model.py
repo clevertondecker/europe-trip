@@ -315,10 +315,10 @@ def _full_window_evidence(base,basket,sources):
     return result
 
 
-def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_base=None,sources=None,market_observations=None,market_window=None):
+def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_base=None,sources=None,market_observations=None,market_window=None,sensitivity_window=None):
     if not 1<=len(base_ids)<=5 or len(set(base_ids))!=len(base_ids):
         raise ValueError("Selecione uma a cinco bases distintas")
-    basket=comparison_basket(destination_ids,plan)
+    basket=comparison_basket(destination_ids,plan,sensitivity_window=sensitivity_window)
     cities={x["id"]:x for x in research["cities"]}
     sources=load_economic_sources(research) if sources is None else sources
     from housing_assisted_model import market_projection
