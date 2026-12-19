@@ -4497,6 +4497,22 @@
       "contract_terms": null,
       "cancellation_terms": null,
       "deposit": null
+    },
+    {
+      "id": "belfort:roomlala-263996",
+      "base_id": "belfort",
+      "name": "Jolie T2 proche du centre de Belfort",
+      "source_url": "https://www.roomlala.fr/listing/jolie-t2-proche-du-centre-de-belfort-263996",
+      "checked_at": "2026-12-19",
+      "status": "preliminary",
+      "amenities": "Ficha individual L30–59, L93–157: unidade inteira, título T2, ficha de cômodos indica dois quartos com cama de solteiro e sofá-cama; não demonstra quarto de casal separado. Cozinha equipada, banheiro, gare a 400 m segundo descrição. Tarifa-base EUR898/mês, adicional EUR15 por locatário extra sem frequência publicada, limpeza EUR15, caução anunciada EUR250; mínimo 1 noite, máximo não publicado. Não é referência mensal comparável para dois hóspedes; preço, dormitório, permanência e encargos a confirmar.",
+      "advertised_internet": "Wi-Fi anunciado, sem verificação de velocidade, dois postos ou inclusão nas contas.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [
@@ -9120,6 +9136,60 @@
         "monthly_by_duration": []
       },
       "price_source_caveat": "Preço anunciado da unidade, não cotação para casal/datas; taxa da plataforma e eventuais adicionais não quantificados."
+    },
+    {
+      "platform": "morningcroissant",
+      "checked_at": "2026-12-19",
+      "source_locator": "L27–51, L52–121, L136–179: descrição, configuração, preços, duração e equipamentos.",
+      "price_basis": "advertised_calendar_month_with_listed_charges",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 4,
+      "bedrooms": 1,
+      "min_stay_months": 1,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-19",
+      "evidence_issues": [],
+      "seasonal_surcharges": [],
+      "base_id": "strasbourg",
+      "listing_id": "38051",
+      "name": "Les couleurs de Poteries",
+      "source_url": "https://www.morningcroissant.fr/appartement/les-couleurs-de-poteries-38051",
+      "snapshot_age": "1 day (indexed individual page)",
+      "size_m2": 46,
+      "max_stay_months": 3,
+      "rent_monthly": 1100,
+      "charges_monthly": 150,
+      "advertised_monthly": 1250,
+      "refundable_deposit": 1100,
+      "cleaning_fee": 80,
+      "location": {
+        "municipality": "Strasbourg",
+        "country": "França",
+        "basis": "Município e bairro Poteries declarados na ficha individual."
+      },
+      "notes": "Apartamento inteiro mobiliado com quarto separado, cama de casal, cozinha e banheiro privativos. Água, eletricidade, aquecimento e internet anunciados incluídos. Lavadora e internet de alta velocidade anunciadas; dois postos não demonstrados. Prazo publicado de 1 a 3 meses, aviso de um mês. Preço para casal, taxa de serviço individual, demais encargos, vigência e disponibilidade outubro–dezembro de 2027 não confirmados.",
+      "remote_work_signal": {
+        "download_mbps": null,
+        "upload_mbps": null,
+        "workspace_advertised": null
+      },
+      "price_source_caveat": "Mensalidade anunciada da unidade, não cotação para duas pessoas/datas; limpeza EUR 80 separada. Não converter mês em 30 dias ou presumir cobrança proporcional."
     }
   ]
 }
