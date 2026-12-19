@@ -79,14 +79,16 @@ def render_sensitivity(destination_ids, research, plan, *, recommendation=None, 
         if order == "Moradia indicativa":
             def rent_key(base):
                 value = (report["cities"][base]["housing"] or {}).get("expense_brl")
-                return (value is None, float(value) if value is not None else 0)
+                scope = (report["cities"][base]["housing"] or {}).get("comparison_scope")
+                return (value is None, scope not in ("documented", "provisioned"),
+                        float(value) if value is not None else 0)
             ids.sort(key=rent_key)
         elif order == "Conectividade documentada" and coverage is not None:
             ids.sort(key=lambda base: (-coverage[base]["within"]-coverage[base]["local"],
                                        coverage[base]["unknown"]))
         indexed = dict(zip(report["cities"], table))
         st.dataframe([indexed[base] for base in ids], hide_index=True, width="stretch")
-        st.caption("Ordenação exploratória, não ranking de custo total ou recomendação oficial.")
+        st.caption("Ordenação exploratória: moradia documentada/provisionada antes de valores parciais; não é ranking de custo total.")
         if coverage is not None:
             frontier = documentary_frontier(report, coverage)
             if frontier["insufficient"]:
