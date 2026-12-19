@@ -24,6 +24,19 @@ HOUSING_FEE_DELTA={"metz":Decimal("86.63"),"strasbourg":Decimal("-141.75")}
 FIN15B_FEES_65_DAYS={"selestat":"1544.76","colmar":"7149.24","metz":"5991.62",
                      "strasbourg":"6849.99","mulhouse":"7653.24"}
 
+# FIN21 adds MC 38051 to the comparable Strasbourg monthly group.
+# Two billed months: (1192.50 - 1190) * 2 * 6.30 = BRL 31.50.
+# The CI replay also observes BRL 7.88 in additional housing fees.
+# Preserve the archived FIN08/FIN09A food totals and FIN15B fee baseline.
+FIN21_RENT_DELTA={"strasbourg":Decimal("31.50")}
+FIN21_FEE_DELTA={"strasbourg":Decimal("7.88")}
+
+def housing_delta(base):
+    return (HOUSING_FEE_DELTA.get(base,Decimal(0))
+            + FIN21_RENT_DELTA.get(base,Decimal(0))
+            + FIN21_FEE_DELTA.get(base,Decimal(0)))
+
+
 
 def _fin08_food(plan,scope,eur_fx):
     routine=routine_cost_examples()
@@ -80,11 +93,11 @@ class Fin09ABaselineTests(unittest.TestCase):
                 after=grounded_itinerary_projection(data,False,plan,eur_fx=6.3,chf_fx=7.1)
                 rows={r["key"]:r["amount_brl"] for r in report["rows"]}
                 self.assertTrue(report["available"])
-                self.assertEqual(rows["housing_fees"],Decimal(FIN15B_FEES_65_DAYS[base]))
+                self.assertEqual(rows["housing_fees"],Decimal(FIN15B_FEES_65_DAYS[base])+FIN21_FEE_DELTA.get(base,Decimal(0)))
                 if vacation==25:
-                    self.assertEqual(report["partial_total_brl"],Decimal(CONFIRMED[base])+HOUSING_FEE_DELTA.get(base,Decimal(0)))
+                    self.assertEqual(report["partial_total_brl"],Decimal(CONFIRMED[base])+housing_delta(base))
                 self.assertTrue({"groceries","dining","italy_food"}<=set(rows))
-                self.assertEqual(after["partial_total_brl"],Decimal(FIN09A_CONFIRMED[vacation][base])+HOUSING_FEE_DELTA.get(base,Decimal(0)))
+                self.assertEqual(after["partial_total_brl"],Decimal(FIN09A_CONFIRMED[vacation][base])+housing_delta(base))
                 revised={r["key"]:r["amount_brl"] for r in after["rows"]}
                 self.assertEqual(set(rows),set(revised))
                 allowed={"groceries","dining","italy_food","italy_contingency"}

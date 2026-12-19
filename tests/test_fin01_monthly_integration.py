@@ -63,9 +63,22 @@ class MonthlyFinanceIntegrationTests(unittest.TestCase):
             housing_finance_hypothesis(row,self.window,eur_fx=1,chf_fx=1,supplements={"cleaning_fee":50})
 
     def test_price_basis_and_duration_gate(self):
+        # FIN21: conflicting commercial terms must not become finance rows.
         records=self.evidence["monthly_offers"]["records_by_base"]["thionville"]
-        rows=monthly_finance_rows(records,self.window,set())
-        row=next(r for r in rows if r["unit"]=="30_nights")
+        flatio=[r for r in records if r["platform"]=="flatio" and r["listing_id"] in ("101417","101448")]
+        self.assertEqual({r["listing_id"] for r in flatio},{"101417","101448"})
+        self.assertEqual(monthly_finance_rows(flatio,self.window,set()),[])
+        # Exercise the pricing and duration gates with a qualified reference
+        # independent of the disputed Thionville listings.
+        rows=housing_finance_options(self.window,self.research,self.evidence,self.rec06)
+        row=next(r for r in rows if r["id"]=="monthly_data47b:morningcroissant:36362")
+        # MC 36362 is a calendar-month reference, not a 30-day tariff.
+        self.assertEqual(row["unit"],"month")
+        # Synthetic fixture: exercise the 30-day pricing gate without
+        # promoting disputed commercial evidence or changing the catalog.
+        row=deepcopy(row)
+        row["unit"]="30_nights"
+        row["monthly_reference"]["price_basis"]="advertised_average_per_30_days"
         with self.assertRaises(ValueError):
             housing_finance_hypothesis(row,self.window,eur_fx=1,chf_fx=1,charged_months=2)
         bad=deepcopy(row["monthly_reference"])

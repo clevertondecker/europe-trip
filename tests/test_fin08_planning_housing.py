@@ -41,7 +41,9 @@ class Fin08PlanningTests(unittest.TestCase):
 
     def test_five_finalists_use_qualified_planning_references(self):
         expected={"selestat":19404,"colmar":14868,"metz":11907,
-                  "strasbourg":14994,"mulhouse":18900}
+                  "strasbourg":15025.50,"mulhouse":18900}
+        # FIN21: four comparable monthly rents (999, 1190, 1195, 1250).
+        # Median 1192.50 EUR x two billed months x 6.30 BRL/EUR.
         for base,rent in expected.items():
             with self.subTest(base=base):
                 estimate=researched_stay_estimate(self.plan(base),6.3,7.1)
