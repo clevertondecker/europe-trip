@@ -1152,6 +1152,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
             st.button("Fechar consulta de novas candidatas",key="base04b_close_research",on_click=_close_candidate_research)
             return
         st.markdown("#### Comparar minhas cidades")
+        from fin22_sensitivity_ui import render_sensitivity
+        render_sensitivity(checked["scope"]["destination_ids"], base_research, plan)
         render_selection_toolbar(options,cities,navigation="compare")
         selected=selected_card_bases(st.session_state,options)
         time_limits = _active_time_limit(result,names,selected,projection_options)
