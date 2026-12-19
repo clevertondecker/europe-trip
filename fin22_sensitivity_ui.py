@@ -1,7 +1,7 @@
 """Compact read-only FIN22 panel in the existing comparison page."""
 import streamlit as st
 
-from fin22_sensitivity_model import housing_sensitivity, routine_sensitivity, fare_sensitivity, connectivity_sensitivity
+from fin22_sensitivity_model import housing_sensitivity, routine_sensitivity, fare_sensitivity, connectivity_sensitivity, destination_coverage
 
 
 def render_sensitivity(destination_ids, research, plan, *, recommendation=None, projection_options=None):
@@ -47,6 +47,12 @@ def render_sensitivity(destination_ids, research, plan, *, recommendation=None, 
                 paris = connectivity_sensitivity(recommendation, projection_options=projection_options)
             except (OSError, ValueError, KeyError, TypeError):
                 st.caption("Referências de Paris indisponíveis para este escopo.")
+        coverage = None
+        if recommendation is not None:
+            try:
+                coverage = destination_coverage(recommendation, projection_options=projection_options)
+            except (OSError, ValueError, KeyError, TypeError):
+                st.caption("Cobertura de tempos indisponível.")
         table = []
         for base, row in report["cities"].items():
             h = row["housing"] or {}
@@ -59,6 +65,11 @@ def render_sensitivity(destination_ids, research, plan, *, recommendation=None, 
             if paris is not None:
                 table[-1]["Paris ≤ 3h por trecho"] = {"met": "Dentro do limite",
                     "not_met": "Acima do limite", "indeterminate": "Evidência insuficiente"}[paris[base]["status"]]
+            if coverage is not None:
+                cov = coverage[base]
+                table[-1]["Destinos até 3h/trecho"] = cov["within"]
+                table[-1]["Destinos locais"] = cov["local"]
+                table[-1]["Tempo indeterminado"] = cov["unknown"]
         st.caption(f'{report["basket"]["checkin"]} a {report["basket"]["checkout"]} · casal · câmbio de referência. '
                    "Valores indicativos; deslocamentos intermunicipais e pernoites não incluídos. Não altera o roteiro.")
         st.dataframe(table, hide_index=True, width="stretch")
