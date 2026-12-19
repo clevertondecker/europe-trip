@@ -22,3 +22,29 @@ def housing_sensitivity(destination_ids, *, month, nights, research, evidence,
                                                 eur_fx, chf_fx)
     return {"basket": basket, "cities": cities,
             "official_plan_modified": False, "applied_to_official_budget": False}
+
+
+def routine_sensitivity(report, *, vacation_days, eur_fx):
+    """Reuse FIN09A consumption and urban producers on an isolated calendar.
+
+    Checkout is a consumption day, consistent with the existing stay model.
+    No dated outings are inferred; intercity and extra hotels remain pending.
+    """
+    from stay_financial_projection import _food, _transport, food_period_counts
+    basket = report["basket"]
+    days = basket["nights"] + 1
+    if type(vacation_days) is not int or not 0 <= vacation_days <= days:
+        raise ValueError("Dias de férias inválidos")
+    cities = {}
+    for base, housing in report["cities"].items():
+        plan = {"base_city": base, "departure_date": basket["checkin"],
+                "italy_days": 0, "total_days": days, "vacation_days": vacation_days}
+        scope = {"window": basket, "days": days}
+        groceries, dining = _food(plan, scope, eur_fx)
+        urban = _transport(plan, scope, eur_fx)
+        cities[base] = {"housing": housing, "groceries": groceries,
+                        "dining": dining, "urban_transport": urban,
+                        "intercity": None, "extra_hotel": None,
+                        "complete_cost_brl": None}
+    return {**report, "cities": cities, "food_periods": food_period_counts(plan),
+            "vacation_days": vacation_days}
