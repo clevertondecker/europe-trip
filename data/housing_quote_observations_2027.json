@@ -2776,10 +2776,10 @@
       "id": "rouffach:gites-fr-44605",
       "base_id": "rouffach",
       "name": "Au Pied des Cigognes",
-      "source_url": "https://www.gites.fr/gites_gite-au-pied-des-cigognes_rouffach_44605.htm",
-      "checked_at": "2026-12-15",
+      "source_url": "https://www.ot-rouffach.com/Fr/Loger/Gites-Meubles/Meuble-pied-cigognes-Nathalie-CAFFIER-f253001921.html",
+      "checked_at": "2026-12-19",
       "status": "preliminary",
-      "amenities": "Apartamento 33 m², quarto separado, cozinha, banheiro e lavadora. Tarifa publicada EUR250/semana para casal, limpeza EUR40 e couchage EUR50 como suplementos; outras durações mediante consulta. Ficha turística indica EUR250–340/semana baixa e enxoval incluído (versões diferentes). Sem vigência 2027, total datado ou confirmação da regra de cobrança. Não extrapolar. Gare a 1 km segundo ficha turística.",
+      "amenities": "Apartamento 33 m², quarto separado, cozinha, banheiro e lavadora. Tarifa publicada EUR250/semana para casal, limpeza EUR40 e couchage EUR50 como suplementos; outras durações mediante consulta. Ficha turística indica EUR250–340/semana baixa e enxoval incluído (versões diferentes). Sem vigência 2027, total datado ou confirmação da regra de cobrança. Não extrapolar. Gare a 1 km segundo ficha turística. Reconferência 17/12: https://www.gites.fr/44605 informa mínimo 2 noites, caução EUR310, adiantamento 30%, limpeza facultativa EUR40, outras durações sob consulta. https://www.ot-rouffach.com/Fr/Loger/Gites-Meubles/Meuble-pied-cigognes-Nathalie-CAFFIER-f253001921.html confirma identidade e faixa semanal; não constitui amostra independente. Review 19/12: os dois URLs Gîtes.fr (https://www.gites.fr/44605 e https://www.gites.fr/gites_gite-au-pied-des-cigognes_rouffach_44605.htm) redirecionam para catálogo de Rouffach; os valores Gîtes.fr acima ficam como observações históricas de 15–17/12, não revalidados. Fonte institucional individual L117–207, L217–226 reconfirma entrada independente, 32 m² (diverge de 33 m² antigos), um quarto, cozinha, banheiro e lavadora privativos, gare a 1 km, enxoval incluído e limpeza extra; faixa semanal baixa EUR250–340 e alta EUR290–380, sem vigência 2027 ou total. Nenhuma cotação, caução ou disponibilidade promovida.",
       "advertised_internet": "Wi-Fi anunciado; velocidade, upload e trabalho simultâneo pendentes.",
       "availability": null,
       "verified_internet": null,
@@ -4481,6 +4481,22 @@
           "workspace": "unknown"
         }
       ]
+    },
+    {
+      "id": "benfeld:grandried-261007261",
+      "base_id": "benfeld",
+      "name": "Entre Strasbourg et Colmar ravissante suite",
+      "source_url": "https://www.grandried.alsace/detail/86/1857/261007261/location-de-vacances-de-vincent-kalt-entre-strasbourg-et-colmar-ravissante-suite-benfeld/",
+      "checked_at": "2026-12-19",
+      "status": "preliminary",
+      "amenities": "Portal turístico (L55–164): apartamento no andar superior da residência do proprietário, 60 m² na ficha, dois quartos, capacidade quatro, cozinha, banheiro privativo e lavadora. Tarifa semanal baixa EUR300–350, alta EUR350–420, limpeza EUR30 e taxa turística adicional. Calendário publicado termina 31/12/2026; vigência 2027, permanência contínua e encargos integrais não demonstrados. Referência já pesquisada em FIN15B/FIN16 (tourism-261007261) e FIN17; nova no catálogo documental, não novo imóvel. Link de reserva na própria ficha (L51) identifica https://www.airbnb.fr/rooms/649721428950564223 como a mesma unidade; Airbnb anuncia unidade inteira, dois quartos, 90 m² divergentes e gare a cerca de 5 min a pé (L78–130). Área efetiva, preço para o casal, privacidade e dois postos simultâneos a confirmar. Não contar o alias separadamente.",
+      "advertised_internet": "Wi-Fi gratuito anunciado; dois postos e velocidade não verificados.",
+      "availability": null,
+      "verified_internet": null,
+      "quote_total": null,
+      "contract_terms": null,
+      "cancellation_terms": null,
+      "deposit": null
     }
   ],
   "market_indicators": [
@@ -7182,7 +7198,7 @@
       "utility_scope": "unknown",
       "snapshot_age": "regional tourism page 2 months; local tourism page today; older listing last year",
       "source_locator": "L34–50, L65–88, L123–150: unit, 2–3 guests, private kitchen/bath, EUR 820/month, EUR 205/additional week, EUR 40 cleaning, address. Official tourist office https://visithaguenau.alsace/fr/gites-et-meubles-de-tourisme/gite-chez-xavier/216003666 L60–104, L115–120: 60 m², 1 bedroom plus optional bedroom, same address. Older https://www.vivaweek.com/fr/appartement-haguenau-bas-rhin/283813 L41–88: 2 people, minimum 3 nights, maximum 3 months and EUR 650/month; conflicting historical price. Paruvendu listing https://www.paruvendu.fr/location-vacances/ville/haguenau-67500/1281954195A1KHOFVI000 L154–173 describes 76 m² / two bedrooms; do not assume identical terms.; rechecagem regional L34–57,70–102,130–136. PAP https://www.papvacances.fr/annonce/location-appartement-haguenau-67500-r209403708 L17–40,42–77 tem mesma escala regressiva, provável alias não verificado.",
-      "notes": "Portal regional publica EUR 820 por mês para a unidade de dois cômodos e EUR 205 por semana adicional; taxa de limpeza EUR 40, terceira pessoa EUR 160/mês. Turismo municipal confirma um dormitório principal e quarto adicional opcional, 60 m². O anúncio antigo publica EUR 650/mês e máximo 3 meses; outro anúncio na mesma propriedade descreve 76 m² e dois dormitórios. Não transferir limite máximo, utilidades, caução ou tarifas entre versões. Três noites é a menor faixa de preço regional e mínimo do anúncio antigo, a reconfirmar. Wi-Fi anunciado sem velocidade ou escopo de inclusão; seguro de responsabilidade solicitado. Disponibilidade e preço integral para 2027 não confirmados. Reconferência 12/12/2026: portal regional confirma vigência até 30/12/2027, 820/4 semanas e 205/semana extra. PAP publica preço idêntico, 3 noites–3 meses, caução e adicionais; manter fichas separadas como contexto de tarifa, sem contar como amostras independentes nem transferir condições entre versões.",
+      "notes": "Portal regional publica EUR 820 por mês para a unidade de dois cômodos e EUR 205 por semana adicional; taxa de limpeza EUR 40, terceira pessoa EUR 160/mês. Turismo municipal confirma um dormitório principal e quarto adicional opcional, 60 m². O anúncio antigo publica EUR 650/mês e máximo 3 meses; outro anúncio na mesma propriedade descreve 76 m² e dois dormitórios. Não transferir limite máximo, utilidades, caução ou tarifas entre versões. Três noites é a menor faixa de preço regional e mínimo do anúncio antigo, a reconfirmar. Wi-Fi anunciado sem velocidade ou escopo de inclusão; seguro de responsabilidade solicitado. Disponibilidade e preço integral para 2027 não confirmados. Reconferência 12/12/2026: portal regional confirma vigência até 30/12/2027, 820/4 semanas e 205/semana extra. PAP publica preço idêntico, 3 noites–3 meses, caução e adicionais; manter fichas separadas como contexto de tarifa, sem contar como amostras independentes nem transferir condições entre versões. Reconferência documental 17/12/2026: https://www.paruvendu.fr/location-vacances/ville/haguenau-67500/1281954195A1KHOFVI000 publica EUR820/mês, mínimo 3 noites e máximo 3 meses, água/Wi-Fi/aquecimento/TV incluídos, limpeza EUR40 e tributo extra, sem disponibilidade. https://www.vivaweek.com/fr/appartement-haguenau-bas-rhin/283813 publica EUR650/mês para descrição semelhante, com condições divergentes; possível mesma unidade, não contar separadamente nem transferir condições. Manter bloqueios da fonte canônica até identidade e versão reconciliadas.",
       "checked_at": "2026-12-03",
       "price_basis": "advertised_monthly_total_undecomposed",
       "currency": "EUR",
@@ -8172,7 +8188,7 @@
         "country": "França",
         "basis": "L43: Saverne 67700, Centre-ville - Zornhoff."
       },
-      "notes": "EUR 500 aluguel + EUR 30 encargos (manutenção e eletricidade comuns). Água, aquecimento elétrico e internet por conta do inquilino; eletricidade privada não individualizada. Ficha indica um quarto, mas descrição identifica estúdio de uma peça, sem dormitório separado. Sem prazo mínimo/máximo ou capacidade contratual para casal. Referência preliminar apenas. Reconferência individual 11/12/2026: €530 e caução €1.000 corroborados, dezembro de 2026 apenas; permanência e capacidade continuam pendentes."
+      "notes": "EUR 500 aluguel + EUR 30 encargos (manutenção e eletricidade comuns). Água, aquecimento elétrico e internet por conta do inquilino; eletricidade privada não individualizada. Ficha indica um quarto, mas descrição identifica estúdio de uma peça, sem dormitório separado. Sem prazo mínimo/máximo ou capacidade contratual para casal. Referência preliminar apenas. Reconferência individual 11/12/2026: €530 e caução €1.000 corroborados, dezembro de 2026 apenas; permanência e capacidade continuam pendentes. Reconferência 17/12/2026: https://www.leboncoin.fr/ad/locations/3329750313 reproduz área, preço, encargos, caução e descrição; provável republicação, não contar como nova unidade. Estúdio sem quarto separado."
     },
     {
       "platform": "morningcroissant",
