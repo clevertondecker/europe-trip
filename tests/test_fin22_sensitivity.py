@@ -23,3 +23,34 @@ class HousingSensitivityTests(unittest.TestCase):
         self.assertEqual(summary.call_count, 15)
         for call in summary.call_args_list:
             self.assertEqual(call.args[1], result["basket"])
+
+
+    def test_routine_uses_same_consumption_calendar(self):
+        from fin22_sensitivity_model import routine_sensitivity
+        report = {"basket": {"checkin": "2027-12-01", "checkout": "2028-01-20", "nights": 50},
+                  "cities": {"colmar": None, "barr": None}}
+        with patch("stay_financial_projection._food", return_value=({}, {})) as food:
+            with patch("stay_financial_projection._transport", return_value={}):
+                result = routine_sensitivity(report, vacation_days=15, eur_fx=6)
+        self.assertEqual(sum(result["food_periods"].values()), 51)
+        self.assertEqual(result["food_periods"]["vacation"], 15)
+        self.assertEqual(food.call_count, 2)
+        for call in food.call_args_list:
+            self.assertEqual(call.args[1]["days"], 51)
+        for row in result["cities"].values():
+            self.assertIsNone(row["complete_cost_brl"])
+            self.assertIsNone(row["extra_hotel"])
+        self.assertIsNone(report["cities"]["colmar"])
+        with self.assertRaises(ValueError):
+            routine_sensitivity(report, vacation_days=52, eur_fx=6)
+
+    def test_fares_keep_same_basket_without_adoption(self):
+        from fin22_sensitivity_model import fare_sensitivity
+        report = {"basket": {"destination_ids": ["paris"]}, "cities": {"colmar": None, "barr": None}}
+        with patch("rec08_economic_comparison_model._rail", return_value={"visits": []}) as rail:
+            with patch("fin08_base_tradeoff_model.compare_rent_transport", return_value={}) as compare:
+                fare_sensitivity(report, rows=[], evidence={}, sources={"fares": {}}, eur_fx=6, chf_fx=7)
+        self.assertEqual(rail.call_count, 2)
+        projection = compare.call_args.args[0]
+        self.assertEqual(projection["basket"], report["basket"])
+        self.assertEqual(projection["base_ids"], ["colmar", "barr"])
