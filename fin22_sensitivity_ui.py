@@ -1,7 +1,7 @@
 """Compact read-only FIN22 panel in the existing comparison page."""
 import streamlit as st
 
-from fin22_sensitivity_model import housing_sensitivity, routine_sensitivity
+from fin22_sensitivity_model import housing_sensitivity, routine_sensitivity, fare_sensitivity
 
 
 def render_sensitivity(destination_ids, research, plan):
@@ -28,6 +28,16 @@ def render_sensitivity(destination_ids, research, plan):
         except (OSError, ValueError, KeyError, TypeError):
             st.warning("Projeção indisponível; custos não devem ser considerados zero.")
             return
+        from housing_finance_model import housing_finance_options
+        from rec08_economic_comparison_model import load_economic_sources
+        try:
+            rows = housing_finance_options(report["basket"], research, evidence, load_rec06())
+            tradeoff = fare_sensitivity(report, rows=rows, evidence=evidence,
+                sources=load_economic_sources(research), eur_fx=REFERENCE_EUR_BRL,
+                chf_fx=REFERENCE_CHF_BRL)
+        except (OSError, ValueError, KeyError, TypeError):
+            tradeoff = None
+            st.warning("Tarifas intermunicipais indisponíveis; moradia e rotina preservadas.")
         names = {row["id"]: row["name"] for row in research["cities"]}
         def money(value):
             return "A pesquisar" if value is None else f"R$ {float(value):,.0f}"
@@ -43,3 +53,23 @@ def render_sensitivity(destination_ids, research, plan):
         st.caption(f'{report["basket"]["checkin"]} a {report["basket"]["checkout"]} · casal · câmbio de referência. '
                    "Valores indicativos; deslocamentos intermunicipais e pernoites não incluídos. Não altera o roteiro.")
         st.dataframe(table, hide_index=True, width="stretch")
+
+        if tradeoff is not None:
+            active = plan["base_city"]
+            st.markdown("**Moradia versus deslocamentos · referência histórica**")
+            pairs = []
+            for pair in tradeoff["pairs"]:
+                if active not in pair["base_ids"]:
+                    continue
+                other = next(b for b in pair["base_ids"] if b != active)
+                lower = pair["lower_rent_base"]
+                pairs.append({"Alternativa": names.get(other, other),
+                    "Moradia indicativa menor": names.get(lower, lower) if lower else "Indeterminado",
+                    "Limite de gasto extra": money(pair["break_even_extra_transport_brl"]),
+                    "Destinos comuns": len(pair["shared_destination_ids"]),
+                    "Destinos pendentes": len(pair["omitted_destination_ids"])})
+            if pairs:
+                st.dataframe(pairs, hide_index=True, width="stretch")
+            else:
+                st.caption("Base ativa fora do conjunto FIN21; comparação direta indisponível.")
+            st.caption("Limite teórico, não economia líquida. Tarifas históricas não confirmadas para 2027; pernoites e última milha pendentes.")
