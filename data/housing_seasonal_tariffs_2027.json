@@ -6,7 +6,7 @@
       "base_id": "selestat",
       "name": "PAP 208002658",
       "source_url": "https://www.papvacances.fr/annonce/location-gite-selestat-67600-r208002658",
-      "checked_at": "2026-12-12",
+      "checked_at": "2026-12-19",
       "bands": [
         {
           "start": "2027-08-28",
@@ -14,19 +14,26 @@
           "weekly_eur": 440,
           "nightly_eur": 125,
           "min_nights": 3
+        },
+        {
+          "start": "2027-11-28",
+          "end": "2027-12-31",
+          "weekly_eur": 490,
+          "nightly_eur": 150,
+          "min_nights": 2
         }
       ],
       "cleaning_eur": 45,
       "tax_per_person_night_eur": 1.1,
       "deposit_eur": 100,
-      "limitations": "A página também contém condições de 2023: aquecimento em estação fria EUR 6/noite ou 35/semana, sem vigência 2027 comprovada; não somado. Serviço, vigência do tributo por categoria e permanência contínua a confirmar. Adiantamento anunciado de EUR 100 não reembolsável no texto antigo não é caução adicional."
+      "limitations": "A página também contém condições de 2023: aquecimento em estação fria EUR 6/noite ou 35/semana, sem vigência 2027 comprovada; não somado. Serviço, vigência do tributo por categoria e permanência contínua a confirmar. Adiantamento anunciado de EUR 100 não reembolsável no texto antigo não é caução adicional. Banda festiva publicada até 02/01/2028, truncada em 31/12/2027 (saída exclusiva) por contrato do catálogo; não extrapolar."
     },
     {
       "id": "colmar:pap-208701124",
       "base_id": "colmar",
       "name": "PAP 208701124",
       "source_url": "https://www.papvacances.fr/annonce/location-gite-colmar-68000-r208701124",
-      "checked_at": "2026-12-12",
+      "checked_at": "2026-12-19",
       "bands": [
         {
           "start": "2027-07-03",
@@ -41,12 +48,19 @@
           "weekly_eur": 490,
           "nightly_eur": 80,
           "min_nights": 3
+        },
+        {
+          "start": "2027-11-20",
+          "end": "2027-12-31",
+          "weekly_eur": 1100,
+          "nightly_eur": 200,
+          "min_nights": 3
         }
       ],
       "cleaning_eur": 0,
       "tax_per_person_night_eur": 1.85,
       "deposit_eur": null,
-      "limitations": "Limpeza e enxoval anunciados incluídos; caução, aquecimento, serviço, vigência do tributo por categoria e permanência a confirmar."
+      "limitations": "Limpeza e enxoval anunciados incluídos; caução, aquecimento, serviço, vigência do tributo por categoria e permanência a confirmar. Unidade de 2 quartos. Banda festiva publicada até 02/01/2028, truncada em 31/12/2027 (saída exclusiva) por contrato do catálogo; não extrapolar. 209010808 é outra unidade do mesmo operador; não contar como amostra independente de operador."
     },
     {
       "id": "haguenau:pap-209403708",
@@ -77,6 +91,26 @@
       "tax_per_person_night_eur": 3,
       "deposit_eur": 400,
       "limitations": "Anúncio publicado 10/05/2025–02/01/2028; projeção restrita a 2027. Contas e Wi-Fi anunciados incluídos; adicional de aquecimento EUR 40/mês novembro–março, cobrança fracionada não informada. Quarto/cama adicional EUR 40/semana se utilizado; jardim/terraço compartilhados, privacidade interna, dois postos e disponibilidade a confirmar. Provável mesma unidade Chez Xavier; não contar como segunda amostra nem adotar automaticamente."
+    },
+    {
+      "id": "rouffach:pap-208900829",
+      "base_id": "rouffach",
+      "name": "PAP 208900829",
+      "source_url": "https://www.papvacances.fr/annonce/location-maison-rouffach-68250-r208900829",
+      "checked_at": "2026-12-19",
+      "bands": [
+        {
+          "start": "2027-09-25",
+          "end": "2027-11-20",
+          "weekly_eur": 525,
+          "nightly_eur": 75,
+          "min_nights": 3
+        }
+      ],
+      "cleaning_eur": 0,
+      "tax_per_person_night_eur": 0,
+      "deposit_eur": null,
+      "limitations": "Casa de 65 m² com um quarto, cozinha, sala de banho, lavadora e Wi-Fi anunciados; casal explicitamente aceito. Limpeza, enxoval e tributo anunciados incluídos (zero encargo incremental, não isenção). Consumo, serviço, caução, permanência, disponibilidade e dois postos a confirmar. Banda publicada de 20/11/2027 a 02/01/2028 EUR590/semana e EUR90/noite não informa mínimo; preservada no lote 05 sem integração dessa banda ao schema que exige mínimo positivo. Identidade distinta pelos dados publicados, reconciliar eventual alias antes de contar amostras."
     }
   ],
   "planning_alternatives": [
