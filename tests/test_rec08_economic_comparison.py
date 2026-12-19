@@ -1,5 +1,6 @@
 import unittest
 from copy import deepcopy
+from datetime import date, timedelta
 from rec08_economic_comparison_model import comparison_basket,project_economics,load_economic_sources
 from base_research_expanded_model import load_research
 from trip_plan_model import new_plan
@@ -25,6 +26,32 @@ class EconomicTests(unittest.TestCase):
         self.assertEqual(b["travelers"],2)
         self.assertEqual(p,before)
         self.assertEqual(comparison_basket(IDS)["checkin"],"2027-09-29")
+    def test_fin22_sensitivity_windows(self):
+        for month in (10, 11, 12):
+            for nights in (30, 40, 50):
+                start = date(2027, month, 1)
+                b = comparison_basket(IDS, sensitivity_window=(start, nights))
+                self.assertEqual(b["checkin"], start.isoformat())
+                self.assertEqual(b["checkout"], (start + timedelta(days=nights)).isoformat())
+                self.assertEqual(b["nights"], nights)
+                self.assertEqual(b["destination_ids"], comparison_basket(IDS)["destination_ids"])
+                self.assertTrue(all(v["kind"] == "hypothetical_one_visit" for v in b["visits"]))
+                self.assertFalse(b["official_plan_modified"])
+        with self.assertRaises(ValueError):
+            comparison_basket(IDS, new_plan(), sensitivity_window=(date(2027, 10, 1), 30))
+        with self.assertRaises(ValueError):
+            comparison_basket(IDS, sensitivity_window=(date(2027, 9, 1), 30))
+        with self.assertRaises(ValueError):
+            comparison_basket(IDS, sensitivity_window=(date(2027, 10, 1), 31))
+
+    def test_fin22_projection_uses_explicit_window(self):
+        result = project_economics(["colmar"], IDS, research=self.research,
+                                   sources=self.sources, sensitivity_window=(date(2027, 12, 1), 50))
+        self.assertEqual(result["basket"]["checkout"], "2028-01-20")
+        self.assertEqual(result["basket"]["nights"], 50)
+        self.assertFalse(result["official_plan_modified"])
+        self.assertFalse(result["applied_to_official_budget"])
+
     def test_real_evidence_never_becomes_quote(self):
         result=self.project(["mulhouse","strasbourg","colmar","freiburg","belfort"])
         c=result["cities"]
