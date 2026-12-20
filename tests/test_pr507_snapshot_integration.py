@@ -85,6 +85,24 @@ class EditorialSnapshotTests(unittest.TestCase):
         reset = self.build(first, days_detail=None, reset_editorial=True)
         self.assertEqual(reset["day_overrides"], first["day_overrides"])
 
+    def test_explicit_reset_removes_only_selected_override(self):
+        overrides = {
+            "stay:rome:1": {"kind": "transfer", "mode": "rail",
+                            "origin": "Roma", "destination": "Florença"},
+            "stay:rome:2": {"kind": "rest", "title": "Descanso"},
+        }
+        edited = self.build(self.snapshot, day_overrides=overrides)
+        remaining = {"stay:rome:2": overrides["stay:rome:2"]}
+        reset = self.build(edited, day_overrides=remaining)
+        self.assertEqual(reset["day_overrides"], remaining)
+        self.assertEqual(edited["day_overrides"], overrides)
+        self.assertEqual(reset["days_detail"], edited["days_detail"])
+        self.assertEqual(reset["itinerary_place_ids"], edited["itinerary_place_ids"])
+        self.assertEqual(reset["rome_nights"], edited["rome_nights"])
+        self.assertEqual(reset["coast_nights"], edited["coast_nights"])
+        self.assertEqual(reset["naples_nights"], edited["naples_nights"])
+        self.assertEqual(self.build(reset), reset)
+
     def test_rejects_malformed_stored_map(self):
         for bad in (None, [], {"stay:rome:99": {"kind": "rest"}},
                     {"stay:rome:1": {"mode": "teleport"}},
