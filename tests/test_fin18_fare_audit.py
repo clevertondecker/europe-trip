@@ -142,3 +142,29 @@ class Fin18FareAuditTest(unittest.TestCase):
         visit = result["cities"]["colmar"]["intercity"]["visits"][0]
         self.assertEqual(visit["outbound_references"], [historical])
         self.assertEqual(visit["inbound_references"], [])
+
+    def test_annual_card_is_fixed_and_individual(self):
+        from datetime import date
+        from data26b1_fare_reference_model import _validate_regional_products
+        row = dict(id="synthetic_annual_card", name="Synthetic card",
+                   operator="SNCF", source_url="https://www.ter.sncf.com/grand-est/tarifs-cartes/cartes-reduction/carte-fluo",
+                   additional_source_urls=[], checked_at="2026-12-20",
+                   amount_minor=3000, currency="EUR", price_kind="fixed",
+                   price_unit="person_year", group_min=1, group_max=1,
+                   couple_use="individual_ticket", fare_class="both",
+                   validity="One year", geography="Synthetic scope",
+                   modes=["rail"], reservations=None,
+                   conditions="Synthetic discount card fixture",
+                   valid_for_2027=False)
+        checked = date(2026, 12, 20)
+        _validate_regional_products([row], checked)
+        for changes in (
+            dict(price_kind="from"),
+            dict(couple_use="group_allowed", group_min=2, group_max=2),
+            dict(couple_use="unknown", group_min=None, group_max=None),
+            dict(amount_minor=0),
+            dict(valid_for_2027=True),
+        ):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                _validate_regional_products([dict(row, **changes)], checked)
+
