@@ -135,6 +135,26 @@ render_italy_honeymoon()
         self.assertEqual(view["program"],snap["days_detail"])
         self.assertEqual(snap,before)
 
+    def test_undefined_transport_and_known_lodging_divergence(self):
+        from streamlit.testing.v1 import AppTest
+        source = """
+from attractions_model import load_attractions
+from italy_honeymoon_model import load_honeymoon, flexible_proposal_snapshot
+from italy_timeline_ui import render_italy_timeline
+from trip_plan_model import new_plan
+snapshot=flexible_proposal_snapshot(load_honeymoon(),"balanced",rome_nights=5,
+    coast_nights=8,naples_nights=1,coast_base="maiori",reset_editorial=True,
+    day_overrides={"transfer:rome:maiori":{"destination":"Nápoles","mode":"rail"}})
+render_italy_timeline(snapshot,new_plan(),load_attractions())
+"""
+        app=AppTest.from_string(source,default_timeout=120).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        for number in (1,15):
+            card=next(w.value for w in app.markdown if w.value.startswith(f"**Dia {number:02d} ·"))
+            self.assertNotIn("✈",card)
+        self.assertTrue(any("destino editorial é diferente" in w.value for w in app.warning))
+        self.assertTrue(any("Pernoite previsto: Maiori" in w.value for w in app.caption))
+
     def test_editor_transport_cancel_save_regenerate_and_reset(self):
         from streamlit.testing.v1 import AppTest
         app=AppTest.from_string("""
