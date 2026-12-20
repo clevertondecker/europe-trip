@@ -138,14 +138,15 @@ jobs:
                   select_value("Tipo de dia","Deslocamento")
                   # Conditional fields prove the new editor delta has arrived.
                   # notRunning alone can still describe the preceding rerun.
-                  expect(main.get_by_test_id("stTextInput").filter(
+                  expect(main.get_by_test_id("stSelectbox").filter(
                       has=page.get_by_text("Origem",exact=True))).to_be_visible()
-                  expect(main.get_by_test_id("stTextInput").filter(
+                  expect(main.get_by_test_id("stSelectbox").filter(
                       has=page.get_by_text("Destino",exact=True))).to_be_visible()
                   settled(page)
                   select_value("Meio de transporte","Trem")
-                  fill_value("Origem","Roma")
-                  fill_value("Destino","Florença")
+                  select_value("Origem","Roma")
+                  select_value("Destino","Outro")
+                  fill_value("Destino personalizado","Florença")
                   if scenario.id in ("italy-day-editor","italy-day-rail"):
                       main.get_by_role("button",name="Concluir edição",exact=True).click()
                       card=main.locator(".st-key-ux137e_day_transfer_2")
