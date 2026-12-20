@@ -68,8 +68,9 @@ class ItalianPilotTests(TestCase):
             self.assertTrue(any("Dia livre sugerido" in x for x in days))
             app.button(key="ita05c_edit_day_5").click().run()
             free_day=next(w for w in app.text_area if w.key and
-                          w.key.startswith("ita01_editor_") and w.key.endswith("_5_activities"))
+                          w.key.startswith("ita01_editor_") and w.key.endswith("_5_note"))
             free_day.set_value("Descanso, gastronomia e tempo a dois").run()
+            next(w for w in app.button if w.key and w.key.endswith("_5_save")).click().run()
             clean()
             self.assertEqual(app.session_state["advisor_plan"],original)
             app.button(key="italy_starter_open").click().run()
@@ -81,7 +82,7 @@ class ItalianPilotTests(TestCase):
             clean()
             adopted=deepcopy(app.session_state["advisor_plan"])
             self.assertEqual(adopted["italy_days"],15)
-            self.assertEqual(adopted["italy_proposal"]["days_detail"][4][2],"Descanso, gastronomia e tempo a dois")
+            self.assertIn("Descanso, gastronomia e tempo a dois",adopted["italy_proposal"]["days_detail"][4][2])
             self.assertEqual(adopted["revision"],original["revision"]+1)
             self.assertEqual(adopted["total_days"],original["total_days"])
             self.assertEqual(selected_rows_for_stage(adopted,catalog,FRANCE_STAGE),

@@ -24,7 +24,12 @@ def project_italy_timeline(snapshot, plan, catalog, *, suggestion=None, discarde
     if total + 1 != snapshot["days"] or len(snapshot["days_detail"]) != total + 1:
         raise ValueError("Distribuição e programa italiano incompatíveis")
     adopted = snapshot == plan.get("italy_proposal") and snapshot["days"] == plan["italy_days"]
-    from italy_personalization_model import project_structured_program
+    from italy_personalization_model import editorial_day_keys, project_structured_program
+    day_keys = editorial_day_keys(snapshot)
+    overrides = snapshot.get("day_overrides", {})
+    official_snapshot = plan.get("italy_proposal")
+    same_calendar = bool(official_snapshot and snapshot["days"] == plan["italy_days"] and
+                         day_keys == editorial_day_keys(official_snapshot))
     program,assignments=project_structured_program(snapshot,suggestion,catalog,plan.get("flexible_visits",[]),
                                                   plan["departure_date"],discarded_ids=discarded_ids)
     by_day={a["day"]:a for a in assignments}
@@ -34,7 +39,7 @@ def project_italy_timeline(snapshot, plan, catalog, *, suggestion=None, discarde
     for visit in selected_rows_for_stage(plan, catalog, ITALY_STAGE):
         names_by_id = {a["id"]: a["name"] for a in get_choice(catalog, visit["id"])["attractions"]}
         row = {**visit, "attraction_names": [names_by_id[a] for a in visit["attractions"] if a in names_by_id]}
-        if adopted and visit["exact_dates"]:
+        if same_calendar and visit["exact_dates"]:
             day = (date.fromisoformat(visit["exact_dates"][0]) - departure).days + 1
             if 1 <= day <= snapshot["days"]:
                 visits_by_day.setdefault(day, []).append(row)
@@ -43,10 +48,19 @@ def project_italy_timeline(snapshot, plan, catalog, *, suggestion=None, discarde
 
     def day_row(number, kind, overnight):
         title, place, activities, intensity, mode, attention = program[number-1]
-        return {"number": number, "kind": kind, "overnight": overnight,
-                "title": title, "editorial_place": place, "activities": activities,
-                "intensity": intensity, "mode": mode, "attention": attention,
-                "official_visits": visits_by_day.get(number, []), "suggestion":by_day.get(number)}
+        key = day_keys[number-1]
+        manual = overrides.get(key, {})
+        effective = manual.get("kind", kind)
+        route_changed = (effective != kind or "origin" in manual or "destination" in manual
+                         or "mode" in manual)
+        return {"number": number, "key": key, "kind": effective, "structural_kind": kind,
+                "overnight": overnight, "manual": manual, "route_changed": route_changed,
+                "title": manual.get("title", title if effective == kind else ""),
+                "origin": manual.get("origin"), "destination": manual.get("destination"),
+                "editorial_place": place, "activities": activities,
+                "intensity": intensity, "mode": manual.get("mode", mode),
+                "attention": attention, "official_visits": visits_by_day.get(number, []),
+                "suggestion": by_day.get(number)}
 
     groups = []
     number = 1
@@ -77,7 +91,14 @@ MODES = {"leonardo": "Trem aeroportuário (referência)", "walk": "A pé",
          "ferry_or_bus": "Ferry ou ônibus", "bus_or_ferry": "Ônibus ou ferry",
          "optional_ferry": "Ferry opcional", "walk_or_optional_ferry": "A pé ou ferry opcional",
          "train_or_ferry": "Trem ou ferry", "road_or_bus": "Transporte terrestre",
-         "alibus": "Ônibus aeroportuário (referência)", "a definir": "A definir"}
+         "alibus": "Ônibus aeroportuário (referência)", "a definir": "A definir",
+         "air": "Avião", "bus": "Ônibus", "car": "Carro", "ferry": "Barco / ferry",
+         "multimodal": "Multimodal", "other": "Outro"}
+MANUAL_MODES = ("air", "rail", "bus", "car", "ferry", "multimodal", "other", "a definir")
+MODE_ICONS = {"air": "✈", "rail": "🚆", "bus": "🚌", "car": "🚗", "ferry": "⛴",
+              "multimodal": "↔", "other": "↔", "a definir": "?"}
+DAY_KINDS = {"arrival": "Chegada", "transfer": "Deslocamento", "visit": "Passeio",
+             "free": "Dia livre", "rest": "Descanso", "departure": "Saída"}
 ATTENTION = {"flex": "Flexível", "reservation": "Verificar ingressos e horários",
              "weather": "Condições e retorno a confirmar", "logistics": "Logística a verificar",
              "flight": "Conexão de saída a confirmar"}
@@ -120,7 +141,10 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
     """
     from italy_personalization_model import edit_suggested_day,_assignment_activities,personal_note,with_personal_note,matching_assignments
     number=row["number"]
-    current=row["suggestion"]
+    # The underlying choice remains available even while an override masks it.
+    current=next((item for item in matching_assignments(snapshot,suggestion,plan.get("flexible_visits",[]),
+                 plan["departure_date"],discarded_ids=discarded_ids,ignore_day_overrides=True)
+                 if item["day"]==number),None)
     official={v["destination_id"] for v in plan.get("flexible_visits",[]) if v["stage"]==ITALY_STAGE}
     start=date.fromisoformat(plan["departure_date"])
     occupied=any(v["stage"]==ITALY_STAGE and v.get("exact_date") and
@@ -149,7 +173,7 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
     scope=sha256(json.dumps([allowed,ids,activity_map],sort_keys=True).encode()).hexdigest()[:10]
     prefix=f"ita01_editor_{editor_key}_{number}_{scope}_structure_"
     # Key scopes to the structural choice, not the text of personal notes.
-    kind=st.radio("Tipo de dia",["Passeio","Dia livre"],index=0 if ids else 1,
+    kind=st.radio("Sugestão de experiências",["Passeio","Dia livre"],index=0 if ids else 1,
                   horizontal=True,key=prefix+"kind")
     selected=[]
     chosen={}
@@ -167,8 +191,9 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
                                 format_func=lambda x:attractions[x],max_selections=5,key=prefix+key,
                                 placeholder="Escolha as experiências")
             chosen[key]=selected_activities
-    if not st.button("Concluir edição do passeio",key=prefix+"save",
-                     disabled=kind=="Passeio" and not selected):
+    if kind=="Passeio" and not selected:
+        return False
+    if selected==ids and chosen=={key:activity_map.get(key,[]) for key in ids}:
         return None
     original=deepcopy(snapshot["days_detail"][number-1])
     if kind=="Dia livre":
@@ -190,27 +215,22 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
     candidate=deepcopy(snapshot)
     candidate["days_detail"][number-1]=updated
     valid=matching_assignments(candidate,proposed,plan.get("flexible_visits",[]),plan["departure_date"],
-                               discarded_ids=discarded_ids)
+                               discarded_ids=discarded_ids,ignore_day_overrides=True)
     for key in selected:
         combined={a for item in valid for a in _assignment_activities(item).get(key,[])}
         if len(combined)>5:
             st.warning("Cada destino admite até cinco atrações. Revise as experiências nos outros dias.")
-            return None
-    suggestion.clear()
-    suggestion.update(proposed)
-    st.session_state["ita05c_day_structure_changed"]=True
-    # These two widgets have not been instantiated on this run.
-    for suffix in ("title","activities"):
-        st.session_state.pop(f"ita01_editor_{editor_key}_{number}_{suffix}",None)
-    return updated
+            return False
+    return updated, proposed
 
 
 def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
-                          suggestion=None, discarded_ids=frozenset(), show_distribution=True):
+                          suggestion=None, discarded_ids=frozenset(), show_distribution=True,
+                          day_overrides=None):
     """Render and optionally edit the same existing editorial rows in place.
 
-    Returns only the editorial rows. No write to TripPlan or calendar here.
-    The owner retains preview, validation, confirmation and draft persistence.
+    Returns editorial rows and, when supplied, updates the caller's draft
+    day_overrides map on explicit save only. No TripPlan or calendar write.
     """
     from ux_planning_journey_ui import request_planning
     from destination_photo_assets import preferred_destination_photo
@@ -218,12 +238,6 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
     from ux501_destination_discovery_ui import _render_destination_media
 
     working = deepcopy(snapshot)
-    if editor_key is not None and suggestion is None:
-        for number, row in enumerate(working["days_detail"], 1):
-            for index, suffix in ((0, "title"), (2, "activities")):
-                key = f"ita01_editor_{editor_key}_{number}_{suffix}"
-                if key in st.session_state:
-                    row[index] = st.session_state[key]
     view = project_italy_timeline(working, plan, catalog,suggestion=suggestion,discarded_ids=discarded_ids)
     working["days_detail"]=view["program"]
     from italy_personalization_model import suggestion_layout
@@ -241,30 +255,43 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
     focus_key=f"ita01_editor_{editor_key}_focus"
     focus=st.session_state.get(focus_key) if editor_key is not None else None
     labels = {"arrival":"Chegada","transfer":"Troca de hospedagem",
-              "free":"Dia livre sugerido","visit":"Programa sugerido","departure":"Saída"}
+              "free":"Dia livre sugerido","visit":"Programa sugerido","rest":"Descanso","departure":"Saída"}
 
     def toggle_day(number):
-        st.session_state[focus_key]=None if st.session_state.get(focus_key)==number else number
+        old=st.session_state.get(focus_key)
+        if old is not None:
+            for widget in list(st.session_state):
+                if isinstance(widget,str) and widget.startswith(f"ita01_editor_{editor_key}_{old}_"):
+                    st.session_state.pop(widget,None)
+        st.session_state[focus_key]=None if old==number else number
 
     def render_day(row):
         number,kind=row["number"],row["kind"]
         title=row["title"] or labels[kind]
-        if kind=="transfer":
+        manual=row["manual"]
+        if kind=="transfer" and row["structural_kind"]=="transfer" and not manual:
             title=labels[kind]+" · "+row["from"]+" → "+row["overnight"]
             if row["title"] not in ("Troca de hospedagem","Troca de base","Chegada à costa","Transfer para "+row["overnight"]):
                 title+=" · "+row["title"]
-        elif kind=="free":
+        elif kind=="free" and "title" not in manual:
             title=labels[kind]
-        elif kind=="departure":
+        elif manual and "title" not in manual and (row["origin"] or row["destination"]):
+            title=" → ".join(x for x in (row["origin"],row["destination"]) if x)
+        else:
+            title=title or DAY_KINDS[kind]
+        if kind=="departure":
             title="Saída da Itália" if title in ("Saída","Saída da Itália") else title
         day=st.container(key=f"ux137e_day_{kind}_{number}")
         left,right=day.columns([8,2],gap="small")
         with left:
-            symbol={"arrival":"✈","transfer":"↔","free":"☀","visit":"•","departure":"✈"}[kind]
-            if kind=="visit" and row["attention"]=="weather":
+            symbol={"arrival":"✈","transfer":"↔","free":"☀","rest":"☕","visit":"•","departure":"✈"}[kind]
+            label=DAY_KINDS[kind] if manual else labels[kind]
+            if "mode" in manual:
+                symbol=MODE_ICONS[row["mode"]]
+            elif kind=="visit" and row["attention"]=="weather":
                 symbol="≈"
             st.markdown(f'**Dia {number:02d} · {symbol} {escape(title)}** '
-                        f'<span class="ux137e-day-type ux137e-type-{kind}">{escape(labels[kind])}</span>',
+                        f'<span class="ux137e-day-type ux137e-type-{kind}">{escape(label)}</span>',
                         unsafe_allow_html=True)
             from italy_personalization_model import NOTE_LABEL
             program,_,note=row["activities"].partition(NOTE_LABEL)
@@ -274,51 +301,101 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
                 names=[a["name"] for dest in item["destination_ids"]
                        for a in get_choice(catalog,dest)["attractions"] if a["id"] in mapping.get(dest,[])]
                 program="Experiências: "+(" · ".join(names) or "A escolher")
-            parts=[program] if program else []
-            if kind=="transfer" or row["attention"] in ("weather","flight"):
-                parts.extend([MODES.get(row["mode"],"Transporte a verificar"),
-                              ATTENTION.get(row["attention"],"Condições a verificar")])
+            if row["route_changed"]:
+                parts=[]
+                if program and not item:
+                    st.caption("Programa anterior preservado para revisão: "+program)
+                if item:
+                    parts.append(program)
+                if row["origin"] or row["destination"]:
+                    parts.append(" → ".join(x or "A definir" for x in (row["origin"],row["destination"])))
+                if kind in ("arrival","transfer","departure") or "mode" in manual:
+                    parts.append(MODES.get(row["mode"],"A definir") if "mode" in manual else "Transporte a definir")
+                parts.append("Personalização editorial; tarifa e viabilidade a confirmar")
+                if row["attention"] in ("flight","weather","reservation"):
+                    parts.append(ATTENTION[row["attention"]])
+            else:
+                parts=[program] if program else []
+                if kind=="transfer" or row["attention"] in ("weather","flight"):
+                    parts.extend([MODES.get(row["mode"],"Transporte a verificar"),
+                                   ATTENTION.get(row["attention"],"Condições a verificar")])
             if parts:
                 st.caption(" · ".join(parts))
+            if manual:
+                st.caption("Pernoite previsto: "+(row["overnight"] or "Sem pernoite na Itália"))
+                if kind!=row["structural_kind"] and (kind in ("arrival","transfer","departure") or row["structural_kind"] in ("arrival","transfer","departure")):
+                    st.warning("O tipo editorial não altera a chegada, a troca de hospedagem ou a saída estrutural.")
+                if row["official_visits"] and row["route_changed"]:
+                    st.warning("Visitas oficiais mantidas; revise eventuais conflitos em Organizar.")
             if note:
                 st.caption("Observações pessoais: "+note)
             for visit in row["official_visits"]:
                 _official_visit(visit)
         with right:
             if editor_key is not None:
-                st.button("Fechar" if focus==number else "Editar",
+                st.button("Cancelar" if focus==number else "Editar",
                           key=f"ita05c_edit_day_{number}",on_click=toggle_day,args=(number,),
                           icon=":material/edit:" if focus!=number else None)
         if focus==number:
             with day.container(border=True):
                 original=working["days_detail"][number-1]
-                if compatible and kind in ("visit","free"):
-                    updated=_edit_day_structure(row,working,plan,catalog,suggestion,editor_key,discarded_ids)
-                    if updated is not None:
-                        working["days_detail"][number-1]=updated
-                        original=updated
-                elif kind in ("visit","free"):
-                    st.caption("Gere uma sugestão para escolher experiências por dia. Visitas salvas são editadas no organizador.")
-                if suggestion is not None:
-                    from italy_personalization_model import NOTE_LABEL,personal_note,with_personal_note
-                    baseline=suggestion["days_detail"][number-1] if compatible else original
-                    note=personal_note(original,baseline)
-                    note_key=f"ita01_editor_{editor_key}_{number}_note"
-                    note=st.text_area("Observações pessoais",value=note,max_chars=550-len(NOTE_LABEL),key=note_key)
-                    program=original[2].split(NOTE_LABEL,1)[0]
-                    working["days_detail"][number-1][2]=with_personal_note(program,note)
-                    st.caption("Título e experiências são definidos pelas escolhas do passeio.")
-                else:
-                    title=st.text_input("Título do dia",value=original[0],max_chars=550,
-                                        key=f"ita01_editor_{editor_key}_{number}_title")
-                    activities=st.text_area("Observações e programa do dia",value=original[2],max_chars=550,
-                                            key=f"ita01_editor_{editor_key}_{number}_activities")
-                    working["days_detail"][number-1][0]=title
-                    working["days_detail"][number-1][2]=activities
-                st.caption("Esforço "+INTENSITY.get(row["intensity"],"a verificar")
-                           +" · "+MODES.get(row["mode"],"Transporte a verificar")
-                           +" · "+ATTENTION.get(row["attention"],"Condições a verificar"))
-                st.caption("Seu roteiro salvo e as datas oficiais não mudam aqui.")
+                prefix=f"ita01_editor_{editor_key}_{number}_"
+                from italy_personalization_model import NOTE_LABEL,personal_note,with_personal_note,validate_day_overrides
+                kinds=["automatic",*DAY_KINDS]
+                manual_kind=st.selectbox("Tipo de dia",kinds,index=kinds.index(manual.get("kind","automatic")),
+                                         format_func=lambda value: DAY_KINDS.get(value,"Automático"),key=prefix+"kind")
+                effective=row["structural_kind"] if manual_kind=="automatic" else manual_kind
+                fields={}
+                if manual_kind!="automatic":
+                    fields["kind"]=manual_kind
+                if effective in ("arrival","transfer","departure","visit"):
+                    for field,label in (("origin","Origem"),("destination","Destino")):
+                        value=st.text_input(label,value=manual.get(field,""),max_chars=550,
+                                            placeholder="Automático / texto personalizado",key=prefix+field).strip()
+                        if value:
+                            fields[field]=value
+                    modes=["automatic",*MANUAL_MODES]
+                    mode=st.selectbox("Meio de transporte",modes,index=modes.index(manual.get("mode","automatic")),
+                                      format_func=lambda value: MODES.get(value,"Automático"),key=prefix+"mode")
+                    if mode!="automatic":
+                        fields["mode"]=mode
+                custom_title=st.text_input("Título personalizado (opcional)",value=manual.get("title",""),
+                                           max_chars=550,key=prefix+"title").strip()
+                if custom_title:
+                    fields["title"]=custom_title
+                proposed_structure=None
+                if compatible and row["structural_kind"] in ("visit","free") and effective in ("visit","free") and not any(k in fields for k in ("origin","destination")):
+                    with st.expander("Experiências do passeio"):
+                        proposed_structure=_edit_day_structure(row,working,plan,catalog,suggestion,editor_key,discarded_ids)
+                baseline=suggestion["days_detail"][number-1] if compatible else original
+                note=personal_note(original,baseline)
+                note=st.text_area("Observações pessoais",value=note,max_chars=550-len(NOTE_LABEL),
+                                  key=prefix+"note")
+                st.caption("Pernoite previsto: "+(row["overnight"] or "Sem pernoite na Itália")+
+                           ". Alterar este dia não modifica o roteiro salvo nem os bilhetes.")
+                buttons=st.columns(2)
+                save=buttons[0].button("Concluir edição",key=prefix+"save",type="primary",
+                                      disabled=proposed_structure is False or day_overrides is None)
+                reset=buttons[1].button("Restaurar automático",key=prefix+"reset",
+                                        disabled=not manual or day_overrides is None)
+                if save or reset:
+                    updated=deepcopy(day_overrides)
+                    if reset or not fields:
+                        updated.pop(row["key"],None)
+                    else:
+                        updated[row["key"]]=fields
+                    validate_day_overrides({**working,"day_overrides":updated})
+                    if save:
+                        if proposed_structure:
+                            original,proposed=proposed_structure
+                            suggestion.clear()
+                            suggestion.update(proposed)
+                        working["days_detail"][number-1]=deepcopy(original)
+                        working["days_detail"][number-1][2]=with_personal_note(original[2].split(NOTE_LABEL,1)[0],note)
+                    day_overrides.clear()
+                    day_overrides.update(updated)
+                    st.session_state[focus_key]=None
+                    st.session_state["ita05c_day_structure_changed"]=True
 
     for stay in view["groups"]:
         with st.container(border=True,key="ux137e_stay_"+stay["id"]):
@@ -347,7 +424,7 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
     with st.expander("Esforço, transporte e condições dos dias"):
         for row in [d for g in view["groups"] for d in g["days"]]+[view["departure"]]:
             st.caption(f"Dia {row['number']:02d} · "+INTENSITY.get(row["intensity"],"a verificar")
-                       +" · "+MODES.get(row["mode"],"Transporte a verificar")
+                       +" · "+(MODES.get(row["mode"],"Transporte a verificar") if not row["route_changed"] or "mode" in row["manual"] else "Transporte a definir")
                        +" · "+ATTENTION.get(row["attention"],"Condições a verificar"))
             item=row["suggestion"]
             if item:

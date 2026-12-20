@@ -107,12 +107,82 @@ render_italy_honeymoon()
         before = deepcopy(app.session_state["advisor_plan"])
         app.button(key="ita05c_edit_day_7").click().run()
         day = next(w for w in app.text_area if w.key and
-                   w.key.startswith("ita01_editor_") and w.key.endswith("_7_activities"))
+                   w.key.startswith("ita01_editor_") and w.key.endswith("_7_note"))
         day.set_value("Passeio e jantar sem pressa").run()
+        next(w for w in app.button if w.key and w.key.endswith("_7_save")).click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertTrue(any("Passeio e jantar sem pressa" in x.value for x in app.caption))
         self.assertEqual(app.session_state["advisor_plan"],before)
         app.button(key="italy_starter_open").click().run()
         app.button(key="italy_starter_cancel").click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["advisor_plan"],before)
+
+    def test_manual_transport_projection_retains_structural_identity(self):
+        snap=flexible_proposal_snapshot(self.data,"balanced",rome_nights=5,
+                    coast_nights=8,naples_nights=1,coast_base="maiori",reset_editorial=True,
+                    day_overrides={"stay:rome:1":{"kind":"transfer","mode":"rail",
+                        "origin":"Roma","destination":"Florença"},
+                        "arrival:rome":{"mode":"air"},
+                        "departure:naples":{"kind":"rest","title":"Descanso"}})
+        before=deepcopy(snap)
+        view=project_italy_timeline(snap,new_plan(),self.catalog)
+        row=view["groups"][0]["days"][1]
+        self.assertEqual((row["kind"],row["mode"],row["destination"]),("transfer","rail","Florença"))
+        self.assertEqual((row["structural_kind"],row["overnight"]),("free","Roma"))
+        self.assertEqual(view["departure"]["structural_kind"],"departure")
+        self.assertIsNone(view["departure"]["overnight"])
+        self.assertEqual(view["program"],snap["days_detail"])
+        self.assertEqual(snap,before)
+
+    def test_editor_transport_cancel_save_regenerate_and_reset(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+from italy_honeymoon_ui import render_italy_honeymoon
+render_italy_honeymoon()
+""",default_timeout=120).run()
+        before=deepcopy(app.session_state["advisor_plan"])
+        def draft():
+            return app.session_state["ita01_drafts"]["balanced"]
+        def field(widgets,suffix):
+            return next(w for w in widgets if w.key and w.key.endswith("_2_"+suffix))
+        def edit():
+            app.button(key="ita05c_edit_day_2").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+        edit()
+        field(app.selectbox,"kind").set_value("transfer").run()
+        field(app.selectbox,"mode").set_value("rail").run()
+        field(app.text_input,"origin").set_value("Roma").run()
+        field(app.text_input,"destination").set_value("Florença").run()
+        field(app.text_area,"note").set_value("Jantar em Roma").run()
+        self.assertNotIn("day_overrides",draft())
+        app.button(key="ita05c_edit_day_2").click().run()
+        self.assertNotIn("day_overrides",draft())
+        edit()
+        self.assertEqual(field(app.selectbox,"kind").value,"automatic")
+        field(app.selectbox,"kind").set_value("transfer").run()
+        field(app.selectbox,"mode").set_value("rail").run()
+        field(app.text_input,"destination").set_value("Florença").run()
+        field(app.text_area,"note").set_value("Jantar em Roma").run()
+        field(app.button,"save").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(draft()["day_overrides"]["stay:rome:1"],
+                         {"kind":"transfer","mode":"rail","destination":"Florença"})
+        self.assertTrue(any("Dia 02" in w.value and "🚆" in w.value for w in app.markdown))
+        saved=deepcopy(draft()["day_overrides"])
+        consent=next(w for w in app.checkbox if w.key and "_personalize_" in w.key)
+        consent.check().run()
+        app.button(key="ita05c_apply_program").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(draft()["day_overrides"],saved)
+        self.assertIn("Jantar em Roma",draft()["days_detail"][1][2])
+        edit()
+        field(app.selectbox,"mode").set_value("air").run()
+        field(app.button,"save").click().run()
+        self.assertTrue(any("Dia 02" in w.value and "✈" in w.value for w in app.markdown))
+        edit()
+        field(app.button,"reset").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertNotIn("day_overrides",draft())
+        self.assertIn("Jantar em Roma",draft()["days_detail"][1][2])
         self.assertEqual(app.session_state["advisor_plan"],before)

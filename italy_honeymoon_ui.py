@@ -331,6 +331,26 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     if not 9<=rome+coast+naples<=14:
         st.warning("Ajuste a distribuição para totalizar 9 a 14 noites (10 a 15 dias).")
         return
+    from italy_personalization_model import editorial_day_keys, carry_personal_notes
+    if source and source.get("day_overrides"):
+        target={**source,"rome_nights":rome,"coast_nights":coast,"naples_nights":naples,
+                "coast_base_proposed":base}
+        compatible_keys=set(editorial_day_keys(target))
+        previous_overrides=source["day_overrides"]
+        removed={k:v for k,v in previous_overrides.items() if k not in compatible_keys}
+        if removed:
+            controls.warning("A nova distribuição não possui todos os dias personalizados. "
+                             "As personalizações compatíveis serão mantidas.")
+            with controls.expander("Personalizações que perderão o dia"):
+                old_keys=editorial_day_keys(source)
+                for day,fields in removed.items():
+                    st.caption(f"Dia {old_keys.index(day)+1} · "+
+                                     " · ".join(fields.get(k,"") for k in ("title","origin","destination") if fields.get(k)))
+            loss_scope=sha256(json.dumps([source,config],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
+            if not controls.checkbox("Confirmo descartar apenas as personalizações sem dia correspondente",
+                                     key=key+"discard_overrides_"+loss_scope):
+                return
+            editorial_config["day_overrides"]={k:v for k,v in previous_overrides.items() if k in compatible_keys}
     try:
         seed=flexible_proposal_snapshot(d,chosen,**editorial_config)
     except ValueError as exc:
@@ -390,6 +410,8 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
             return
         editorial_config["reset_editorial"]=True
         editorial=flexible_proposal_snapshot(d,chosen,**editorial_config)
+    if editorial_config.get("reset_editorial"):
+        editorial["days_detail"]=carry_personal_notes(source,editorial)
     # Layout changes rehydrate from the working draft; typing does not change
     # widget identity. Scope includes identity, plan and adopted snapshot.
     editor_key=sha256(json.dumps([token,rome,coast,naples,base,ordered],
@@ -399,31 +421,14 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     applied_key="ita01_personalized_"+sha256(json.dumps(
         [identity,plan["plan_id"],chosen],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
     applied=st.session_state.get(applied_key)
+    if editorial_config.get("reset_editorial"):
+        applied=None
+        st.session_state.pop(applied_key,None)
     if applied and source and not editorial_config.get("reset_editorial"):
         applied=carry_suggestion(applied,source,editorial)
         st.session_state[applied_key]=applied
     dirty_key=key+"manual_edits"
     suggestion=suggest_program(d,load_italy_transfers(),editorial,wishes,plan)
-    # Widget values may be newer than the persisted in-session draft on
-    # this rerun. Review the exact editorial text that will be replaced.
-    editorial=deepcopy(editorial)
-    for number,row in enumerate(editorial["days_detail"],1):
-        if applied:
-            from italy_personalization_model import NOTE_LABEL,with_personal_note
-            note_widget=f"ita01_editor_{editor_key}_{number}_note"
-            if note_widget in st.session_state:
-                note=st.session_state[note_widget]
-                value=with_personal_note(row[2].split(NOTE_LABEL,1)[0],note)
-                if value!=row[2]:
-                    st.session_state[dirty_key]=True
-                    row[2]=value
-            continue
-        for index,suffix in ((0,"title"),(2,"activities")):
-            widget=f"ita01_editor_{editor_key}_{number}_{suffix}"
-            if widget in st.session_state:
-                if row[index]!=st.session_state[widget]:
-                    st.session_state[dirty_key]=True
-                row[index]=st.session_state[widget]
     missing=[places[w["destination_id"]] for w in wishes
              if w["priority"] in ("must_visit","interested") and w["destination_id"] not in selected_set]
     if missing:
@@ -444,7 +449,9 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         for widget in list(st.session_state):
             if isinstance(widget,str) and widget.startswith("ita01_editor_"+editor_key+"_"):
                 st.session_state.pop(widget,None)
+        before_generation=editorial
         editorial={**editorial,"days_detail":deepcopy(suggestion["days_detail"])}
+        editorial["days_detail"]=carry_personal_notes(before_generation,editorial)
         applied=deepcopy(suggestion)
         applied["applied"]=True
         st.session_state[applied_key]=applied
@@ -488,6 +495,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     catalog=load_attractions()
     from italy_timeline_ui import render_italy_timeline
     structured=applied
+    overrides=deepcopy(editorial.get("day_overrides",{}))
     edited=render_italy_timeline(editorial,plan,catalog,editor_key=editor_key,suggestion=structured,
                                 discarded_ids={w["destination_id"] for w in wishes if w["priority"]=="discarded"},
                                 show_distribution=False)
@@ -497,7 +505,12 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         st.session_state[applied_key]=structured
         applied=structured
     config["days_detail"]=edited
+    # Explicit empty map is a reset; None would inherit the adopted override.
+    config["day_overrides"]=deepcopy(overrides)
     drafts[chosen]={**editorial,"days_detail":deepcopy(edited)}
+    drafts[chosen].pop("day_overrides",None)
+    if overrides:
+        drafts[chosen]["day_overrides"]=deepcopy(overrides)
     st.session_state["ita01_drafts"]=drafts
     if st.session_state.pop("ita05c_day_structure_changed",False):
         st.rerun()
