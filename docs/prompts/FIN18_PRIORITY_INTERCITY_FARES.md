@@ -64,3 +64,23 @@
 - Basel é exceção transfronteiriça nas condições do operador; Alemanha e Luxemburgo excluídos. O distribuidor https://www.sncf-connect.com/catalogue/description/grand-est-carte-fluo apresenta restrição genérica à Suíça; manter Basel pendente de confirmação do serviço específico antes de calcular economia.
 - Paris somente serviços Fluo elegíveis, não TGV; verificar reserva e disponibilidade. Exemplo publicado Colmar–Mulhouse EUR 10,80 tarifa normal individual, não inferir retorno ou validade em 2027.
 - Evidência documental, não adotada. Não inserir como passe diário nem somar desconto ao Pass Groupe Week-End. A representação estruturada deve distinguir custo anual, tarifa base, elegibilidade e validade; nenhuma economia automática no orçamento.
+
+### Amostra direcional de preços com Carte Fluo — consulta em 20/12/2026
+
+22 direções documentadas em 11 corredores da cesta FIN18 (pares físicos únicos, não células base × destino). Páginas oficiais por sentido consultadas separadamente; preços anunciados por pessoa e trecho, em EUR, dependentes de elegibilidade e do serviço TER Fluo. Não são observações de checkout, nem tarifas normais, nem confirmação para 2027. Classe, data de viagem, condições de oferta específica e disponibilidade não demonstradas pela página de corredor; não inserir nas referências regulares/calendar nem incrementar cobertura utilizável REC08/LOG01D.
+
+| Corredor | EUR/pessoa por sentido com cartão | Fonte ida | Fonte volta |
+|---|---:|---|---|
+| selestat – strasbourg | 5,60 | [TER](https://www.ter.sncf.com/grand-est/trajet-selestat-strasbourg) | [TER](https://www.ter.sncf.com/grand-est/trajet-strasbourg-selestat) |
+| colmar – strasbourg | 7,90 | [TER](https://www.ter.sncf.com/grand-est/trajet-colmar-strasbourg) | [TER](https://www.ter.sncf.com/grand-est/trajet-strasbourg-colmar) |
+| mulhouse – colmar | 5,40 | [TER](https://www.ter.sncf.com/grand-est/trajet-mulhouse-colmar) | [TER](https://www.ter.sncf.com/grand-est/trajet-colmar-mulhouse) |
+| mulhouse – strasbourg | 11,70 | [TER](https://www.ter.sncf.com/grand-est/trajet-mulhouse-strasbourg) | [TER](https://www.ter.sncf.com/grand-est/trajet-strasbourg-mulhouse) |
+| saint-louis – strasbourg | 14,40 | [TER](https://www.ter.sncf.com/grand-est/trajet-saint-louis-strasbourg) | [TER](https://www.ter.sncf.com/grand-est/trajet-strasbourg-saint-louis) |
+| saverne – strasbourg | 5,80 | [TER](https://www.ter.sncf.com/grand-est/trajet-saverne-strasbourg) | [TER](https://www.ter.sncf.com/grand-est/trajet-strasbourg-saverne) |
+| benfeld – strasbourg | 3,80 | [TER](https://www.ter.sncf.com/grand-est/trajet-benfeld-strasbourg) | [TER](https://www.ter.sncf.com/grand-est/trajet-strasbourg-benfeld) |
+| haguenau – strasbourg | 4,70 | [TER](https://www.ter.sncf.com/grand-est/trajet-haguenau-strasbourg) | [TER](https://www.ter.sncf.com/grand-est/trajet-strasbourg-haguenau) |
+| brumath – strasbourg | 2,60 | [TER](https://www.ter.sncf.com/grand-est/trajet-brumath-strasbourg) | [TER](https://www.ter.sncf.com/grand-est/trajet-strasbourg-brumath) |
+| strasbourg – obernai | 4,00 | [TER](https://www.ter.sncf.com/grand-est/trajet-strasbourg-obernai) | [TER](https://www.ter.sncf.com/grand-est/trajet-obernai-strasbourg) |
+| metz – strasbourg | 16,90 | [TER](https://www.ter.sncf.com/grand-est/trajet-metz-strasbourg) | [TER](https://www.ter.sncf.com/grand-est/trajet-strasbourg-metz) |
+
+O valor de aquisição (EUR 30/titular/ano) continua separado; não multiplicar a tarifa condicional para o casal sem demonstrar elegibilidade de ambos no dia e serviço. Para tarifas normais, buscar tarifa publicada aplicável ou oferta regular observada, sem inferir por inversão do desconto. As amostras acima ficam exclusivamente documentais, sem efeito em plano, ranking ou orçamento. A meta de cobertura bilateral utilizável permanece pendente.
