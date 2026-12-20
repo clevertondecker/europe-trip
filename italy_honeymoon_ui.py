@@ -15,7 +15,7 @@ from planning_session import active_plan,accept_italy_starter
 from attractions_model import load_attractions
 from italy_honeymoon_model import (
     load_honeymoon,manual_italy_cost,optional_comparison,preview_nights,
-    flexible_proposal_snapshot,
+    flexible_proposal_snapshot, proposal_snapshot,
     ticket_sample, load_italy_transfers, related_italy_experiences, capri_base_reference, ITALY_COST_INPUTS as INPUTS,
 )
 
