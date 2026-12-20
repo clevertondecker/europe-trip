@@ -332,6 +332,16 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
                 st.caption("Pernoite previsto: "+(row["overnight"] or "Sem pernoite na Itália"))
                 if kind!=row["structural_kind"] and (kind in ("arrival","transfer","departure") or row["structural_kind"] in ("arrival","transfer","departure")):
                     st.warning("O tipo editorial não altera a chegada, a troca de hospedagem ou a saída estrutural.")
+                # Only exact, unique catalog labels establish a known identity.
+                # Free text and aliases are not evidence of a logistical conflict.
+                destination=row["destination"]
+                known_names=[get_choice(catalog,key)["name"] for key in working["itinerary_place_ids"]]
+                if (kind=="transfer" and row["overnight"] and destination
+                        and known_names.count(destination)==1
+                        and known_names.count(row["overnight"])==1
+                        and destination!=row["overnight"]):
+                    st.warning("O destino editorial é diferente da hospedagem prevista. "
+                               "Verifique se esse deslocamento corresponde ao seu planejamento.")
                 if row["official_visits"] and row["route_changed"]:
                     st.warning("Visitas oficiais mantidas; revise eventuais conflitos em Organizar.")
             if note:
@@ -362,7 +372,7 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
                         saved=manual.get(field,"")
                         options=["automatic",*names,"custom"]
                         initial=saved if saved in names else "custom" if saved else "automatic"
-                        reference=(row.get("from") if field=="origin" else row["overnight"])
+                        reference=(row.get("from") if field=="origin" else row["overnight"]) if row["structural_kind"]=="transfer" else None
                         selected=st.selectbox(label,options,index=options.index(initial),
                             format_func=lambda name: ("Automático"+(" · "+reference if reference else "")
                                 if name=="automatic" else "Outro" if name=="custom" else name),
