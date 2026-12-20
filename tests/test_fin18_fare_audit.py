@@ -118,3 +118,27 @@ class Fin18FareAuditTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 _validate_additional_directions([dict(row, source_url=url)],
                                                 checked, fin18=True)
+
+    def test_fin18_research_index_does_not_change_itinerary_projection(self):
+        from rec08_economic_comparison_model import (
+            directional_reference_indexes, project_itinerary_intercity)
+        historical = {"origin_id": "colmar", "destination_id": "paris",
+                      "status": "observed_calendar", "amount_minor": 9000}
+        research = dict(historical, amount_minor=1000)
+        sources = {"fares": {"references": [historical],
+                             "fin18_calendar_references": [research]},
+                   "rail_quotes": {"records": []}}
+        refs, _ = directional_reference_indexes(sources)
+        self.assertEqual(refs[("colmar", "paris")], [historical, research])
+        refs, _ = directional_reference_indexes(sources, include_fin18=False)
+        self.assertEqual(refs[("colmar", "paris")], [historical])
+        basket = {"visits": [{"destination_id": "paris", "kind": "unresolved"}],
+                  "destination_ids": ["paris"]}
+        with patch("rec08_economic_comparison_model._itinerary_rail_sources",
+                   return_value=sources), patch(
+                   "rec08_economic_comparison_model.comparison_basket",
+                   return_value=basket):
+            result = project_itinerary_intercity({"base_city": "colmar"}, ["paris"])
+        visit = result["cities"]["colmar"]["intercity"]["visits"][0]
+        self.assertEqual(visit["outbound_references"], [historical])
+        self.assertEqual(visit["inbound_references"], [])
