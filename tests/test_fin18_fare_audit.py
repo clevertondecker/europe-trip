@@ -60,7 +60,9 @@ class Fin18FareAuditTest(unittest.TestCase):
         from rec08_economic_comparison_model import directional_reference_indexes
         self.assertTrue(_fin18_calendar_pair("selestat", "paris"))
         self.assertTrue(_fin18_calendar_pair("paris", "selestat"))
-        self.assertFalse(_fin18_calendar_pair("selestat", "basel"))
+        self.assertTrue(_fin18_calendar_pair("selestat", "basel"))
+        self.assertTrue(_fin18_calendar_pair("amsterdam", "selestat"))
+        self.assertFalse(_fin18_calendar_pair("selestat", "freiburg"))
         self.assertFalse(_fin18_calendar_pair("selestat", "selestat"))
         self.assertFalse(_fin18_calendar_pair("paris", "lyon"))
         row = {"origin_id": "selestat", "destination_id": "paris",
