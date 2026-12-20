@@ -202,8 +202,11 @@ def _validate_regional_products(rows, checked):
         elif (type(r["amount_minor"]) is not int or r["amount_minor"] <= 0
               or r["currency"] not in ("EUR", "CHF", "GBP")
               or r["price_kind"] not in ("fixed", "from")
-              or r["price_unit"] not in ("person_day", "group_day", "person_roundtrip")):
+              or r["price_unit"] not in ("person_day", "group_day", "person_roundtrip", "person_year")):
             raise ValueError("Unidade ou preço de produto regional inválido")
+        if r["price_unit"] == "person_year" and (r["couple_use"] != "individual_ticket"
+                or size != (1, 1) or r["price_kind"] != "fixed"):
+            raise ValueError("Cartão anual deve ter preço fixo por titular")
         if r["price_unit"] == "group_day" and r["couple_use"] == "individual_ticket":
             raise ValueError("Unidade de produto incompatível")
         seen.add(r["id"])
