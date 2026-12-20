@@ -2359,6 +2359,30 @@
   ],
   "regional_products": [
     {
+      "id": "fluo_annual_adult",
+      "name": "Carte Fluo adulte",
+      "operator": "TER Fluo",
+      "source_url": "https://www.ter.sncf.com/grand-est/tarifs-cartes/cartes-reduction/carte-fluo",
+      "additional_source_urls": [],
+      "checked_at": "2026-12-20",
+      "amount_minor": 3000,
+      "currency": "EUR",
+      "price_kind": "fixed",
+      "price_unit": "person_year",
+      "group_min": 1,
+      "group_max": 1,
+      "couple_use": "individual_ticket",
+      "fare_class": "both",
+      "validity": "Um ano; titular adulto a partir de 26 anos.",
+      "geography": "Serviços Fluo elegíveis no Grand Est e para Paris; Basel exige confirmação do serviço; não TGV, Alemanha ou Luxemburgo.",
+      "modes": [
+        "rail"
+      ],
+      "reservations": "Verificar reserva e elegibilidade do serviço.",
+      "conditions": "Desconto de 50% na tarifa normal elegível; um acompanhante aos sábados, domingos e feriados elegíveis com titular presente. Não cumulativo com promoções. Compra a bordo e feriados regionais sujeitos a condições específicas. Não é passagem nem passe ilimitado.",
+      "valid_for_2027": false
+    },
+    {
       "id": "fluo_group_weekend",
       "name": "Pass Groupe Week-End",
       "operator": "TER Fluo",
