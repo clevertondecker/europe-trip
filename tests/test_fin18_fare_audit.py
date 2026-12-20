@@ -1,40 +1,44 @@
 """FIN18 audit must count qualified references, not empty producer entries."""
+import unittest
+from unittest.mock import patch
+
 from tools import fin18_fare_audit as audit
 
 
-def test_summary_distinguishes_empty_and_rejected_directions():
-    priced = {"references": [{"couple_amount": 20}], "rejected": []}
-    empty = {"references": [], "rejected": ["missing_fare_provenance"]}
-    rows = [
-        {"outbound": priced, "inbound": priced},
-        {"outbound": priced, "inbound": empty},
-        {"outbound": empty, "inbound": None},
-        {"outbound": None, "inbound": priced},
-    ]
-    assert audit.summarize(rows) == {
-        "bilateral": 1, "unilateral": 2, "missing": 1,
-        "priced_slots": 4, "relationships": 4,
-    }
+class Fin18FareAuditTest(unittest.TestCase):
+    def test_summary_distinguishes_empty_and_rejected_directions(self):
+        priced = {"references": [{"couple_amount": 20}], "rejected": []}
+        empty = {"references": [], "rejected": ["missing_fare_provenance"]}
+        rows = [
+            {"outbound": priced, "inbound": priced},
+            {"outbound": priced, "inbound": empty},
+            {"outbound": empty, "inbound": None},
+            {"outbound": None, "inbound": priced},
+        ]
+        assert audit.summarize(rows) == {
+            "bilateral": 1, "unilateral": 2, "missing": 1,
+            "priced_slots": 4, "relationships": 4,
+        }
 
 
-def test_fixed_scope_and_no_inferred_return(monkeypatch):
-    calls = []
-    def fake(pairs):
-        calls.append(set(pairs))
-        return {("colmar", "paris"): {"references": [{"couple_amount": 20}],
-                                      "rejected": []}}
-    monkeypatch.setattr(audit, "directed_fare_references", fake)
-    result = audit.measure()
-    assert result["nonlocal_relationships"] == 192
-    assert result["directional_slots"] == 384
-    assert len(result["by_base"]) == 15
-    assert len(result["by_destination"]) == 13
-    assert result["coverage"]["bilateral"] == 0
-    assert result["coverage"]["unilateral"] == 1
-    assert result["coverage"]["missing"] == 191
-    assert result["coverage"]["priced_slots"] == 1
-    assert len(calls) == 1
-    assert ("paris", "colmar") in calls[0]
-    assert all(a != b for a, b in calls[0])
-    assert sum(x["relationships"] for x in result["by_base"].values()) == 192
-    assert sum(x["relationships"] for x in result["by_destination"].values()) == 192
+    def test_fixed_scope_and_no_inferred_return(self):
+        calls = []
+        def fake(pairs):
+            calls.append(set(pairs))
+            return {("colmar", "paris"): {"references": [{"couple_amount": 20}],
+                                          "rejected": []}}
+        with patch.object(audit, "directed_fare_references", fake):
+            result = audit.measure()
+        assert result["nonlocal_relationships"] == 192
+        assert result["directional_slots"] == 384
+        assert len(result["by_base"]) == 15
+        assert len(result["by_destination"]) == 13
+        assert result["coverage"]["bilateral"] == 0
+        assert result["coverage"]["unilateral"] == 1
+        assert result["coverage"]["missing"] == 191
+        assert result["coverage"]["priced_slots"] == 1
+        assert len(calls) == 1
+        assert ("paris", "colmar") in calls[0]
+        assert all(a != b for a, b in calls[0])
+        assert sum(x["relationships"] for x in result["by_base"].values()) == 192
+        assert sum(x["relationships"] for x in result["by_destination"].values()) == 192
