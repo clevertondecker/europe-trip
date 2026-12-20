@@ -289,7 +289,12 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
             symbol={"arrival":"✈","transfer":"↔","free":"☀","rest":"☕","visit":"•","departure":"✈"}[kind]
             label=DAY_KINDS[kind] if manual else labels[kind]
             if "mode" in manual:
-                symbol=MODE_ICONS[row["mode"]]
+                symbol=MODE_ICONS.get(row["mode"],"↔")
+            elif kind in ("arrival","transfer","departure"):
+                # Use the known projected modal where unambiguous; retain
+                # the generic event icon for mixed or unspecified transport.
+                symbol=MODE_ICONS.get(row["mode"],symbol) if row["mode"]!="a definir" else symbol
+                symbol={"leonardo":"🚆","alibus":"🚌"}.get(row["mode"],symbol)
             elif kind=="visit" and row["attention"]=="weather":
                 symbol="≈"
             st.markdown(f'**Dia {number:02d} · {symbol} {escape(title)}** '
