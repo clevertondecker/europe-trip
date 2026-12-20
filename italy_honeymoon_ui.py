@@ -498,8 +498,8 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     overrides=deepcopy(editorial.get("day_overrides",{}))
     edited=render_italy_timeline(editorial,plan,catalog,editor_key=editor_key,suggestion=structured,
                                 discarded_ids={w["destination_id"] for w in wishes if w["priority"]=="discarded"},
-                                show_distribution=False)
-    if edited!=editorial["days_detail"]:
+                                show_distribution=False,day_overrides=overrides)
+    if edited!=editorial["days_detail"] or overrides!=editorial.get("day_overrides",{}):
         st.session_state[dirty_key]=True
     if structured is not None:
         st.session_state[applied_key]=structured

@@ -186,3 +186,52 @@ render_italy_honeymoon()
         self.assertNotIn("day_overrides",draft())
         self.assertIn("Jantar em Roma",draft()["days_detail"][1][2])
         self.assertEqual(app.session_state["advisor_plan"],before)
+
+    def test_editorial_only_adoption_and_explicit_reset_reach_official_plan(self):
+        from streamlit.testing.v1 import AppTest
+        from italy_personalization_model import editorial_day_keys
+        plan=adopt_italy_starter(new_plan(),self.catalog,"balanced",confirmed=True,
+                                 new_visit_destinations=["italy_rome"])
+        chosen=(date.fromisoformat(plan["departure_date"])+timedelta(days=1)).isoformat()
+        plan=schedule_italy_day(plan,self.catalog,"italy_rome",chosen)
+        app=AppTest.from_string("""
+from italy_honeymoon_ui import render_italy_honeymoon
+render_italy_honeymoon()
+""",default_timeout=120)
+        app.session_state["advisor_plan"]=deepcopy(plan)
+        app.run()
+        def clean():
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+        def field(widgets,suffix):
+            return next(w for w in widgets if w.key and w.key.endswith("_2_"+suffix))
+        clean()
+        app.button(key="ita05c_edit_day_2").click().run()
+        field(app.selectbox,"kind").set_value("transfer").run()
+        field(app.selectbox,"mode").set_value("multimodal").run()
+        field(app.text_input,"origin").set_value("Roma").run()
+        field(app.text_input,"destination").set_value("Orvieto").run()
+        field(app.button,"save").click().run()
+        clean()
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        app.button(key="italy_starter_open").click().run()
+        clean()
+        app.button(key="italy_starter_confirm").click().run()
+        clean()
+        updated=deepcopy(app.session_state["advisor_plan"])
+        key=editorial_day_keys(plan["italy_proposal"])[1]
+        self.assertEqual(updated["italy_proposal"]["day_overrides"][key],
+                         {"kind":"transfer","mode":"multimodal","origin":"Roma","destination":"Orvieto"})
+        self.assertEqual(updated["flexible_visits"],plan["flexible_visits"])
+        self.assertEqual(updated["italy_days"],plan["italy_days"])
+        app.run()
+        clean()
+        app.button(key="ita05c_edit_day_2").click().run()
+        self.assertEqual(field(app.selectbox,"mode").value,"multimodal")
+        field(app.button,"reset").click().run()
+        clean()
+        self.assertEqual(app.session_state["advisor_plan"],updated)
+        app.button(key="italy_starter_open").click().run()
+        app.button(key="italy_starter_confirm").click().run()
+        clean()
+        self.assertNotIn("day_overrides",app.session_state["advisor_plan"]["italy_proposal"])
+        self.assertEqual(app.session_state["advisor_plan"]["flexible_visits"],plan["flexible_visits"])

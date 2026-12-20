@@ -11,9 +11,9 @@ from itinerary_flow_model import ITALY_STAGE, UNASSIGNED, get_choice, selected_r
 def project_italy_timeline(snapshot, plan, catalog, *, suggestion=None, discarded_ids=()):
     """Group relative days by nights; never derive visit IDs from editorial text.
 
-    Exact dates belong to selected_rows_for_stage. Only associate them with
-    relative days when the displayed snapshot is the adopted one; a different
-    draft cannot reinterpret the official dates or silently move visits.
+    Exact dates belong to selected_rows_for_stage. Associate them with relative
+    days only when the structural identities match the adopted layout; a draft
+    with different dates or lodging boundaries cannot reinterpret visits.
     """
     stays = [("italy_rome", snapshot["rome_nights"]),
              ("italy_" + snapshot["coast_base_proposed"], snapshot["coast_nights"])]
@@ -58,7 +58,7 @@ def project_italy_timeline(snapshot, plan, catalog, *, suggestion=None, discarde
                 "title": manual.get("title", title if effective == kind else ""),
                 "origin": manual.get("origin"), "destination": manual.get("destination"),
                 "editorial_place": place, "activities": activities,
-                "intensity": intensity, "mode": manual.get("mode", mode),
+                "intensity": intensity, "mode": manual.get("mode", "a definir" if route_changed else mode),
                 "attention": attention, "official_visits": visits_by_day.get(number, []),
                 "suggestion": by_day.get(number)}
 
@@ -276,7 +276,7 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
         elif kind=="free" and "title" not in manual:
             title=labels[kind]
         elif manual and "title" not in manual and (row["origin"] or row["destination"]):
-            title=" → ".join(x for x in (row["origin"],row["destination"]) if x)
+            title=" → ".join(x or "A definir" for x in (row["origin"],row["destination"]))
         else:
             title=title or DAY_KINDS[kind]
         if kind=="departure":
@@ -307,7 +307,7 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
                     st.caption("Programa anterior preservado para revisão: "+program)
                 if item:
                     parts.append(program)
-                if row["origin"] or row["destination"]:
+                if (row["origin"] or row["destination"]) and "title" in manual:
                     parts.append(" → ".join(x or "A definir" for x in (row["origin"],row["destination"])))
                 if kind in ("arrival","transfer","departure") or "mode" in manual:
                     parts.append(MODES.get(row["mode"],"A definir") if "mode" in manual else "Transporte a definir")

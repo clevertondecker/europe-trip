@@ -7,6 +7,10 @@ import unittest
 
 from italy_personalization_model import (
     carry_day_overrides,
+    carry_personal_notes,
+    matching_assignments,
+    suggestion_layout,
+    with_personal_note,
     editorial_day_keys,
     resolve_day_overrides,
     validate_day_overrides,
@@ -139,3 +143,51 @@ class EditorialDayOverridesTests(unittest.TestCase):
                     resolve_day_overrides(snapshot(day_overrides=bad), snapshot())
                 with self.assertRaises(ValueError):
                     resolve_day_overrides(snapshot(day_overrides=bad), snapshot(), {})
+
+
+class EditorialSuggestionInteractionTests(unittest.TestCase):
+    def setUp(self):
+        self.snapshot=snapshot(variant="balanced",itinerary_place_ids=["italy_rome","italy_maiori"])
+        self.snapshot["days_detail"]=[["Programa","Roma","Experiência","medium","rail","logistics"]
+                                     for _ in editorial_day_keys(self.snapshot)]
+        self.suggestion={"layout":suggestion_layout(self.snapshot),"applied":True,
+                         "days_detail":deepcopy(self.snapshot["days_detail"]),
+                         "assignments":[{"day":2,"destination_ids":["italy_rome"],
+                            "activities_by_destination":{"italy_rome":["italy_rome__colosseum"]},
+                            "legs":[{"label":"Antiga ligação"}],"mode":"rail","attention":"logistics",
+                            "group_note":"Antiga hipótese","visit_minutes_range":[20,40]}]}
+        self.key=editorial_day_keys(self.snapshot)[1]
+
+    def test_manual_route_masks_suggestion_without_destroying_underlying_choice(self):
+        before=deepcopy(self.suggestion)
+        for fields in ({"kind":"free"}, {"kind":"transfer","mode":"rail"}, {"destination":"Florença"}):
+            with self.subTest(fields=fields):
+                self.snapshot["day_overrides"]={self.key:fields}
+                self.assertEqual(matching_assignments(self.snapshot,self.suggestion),[])
+                self.assertEqual(len(matching_assignments(self.snapshot,self.suggestion,
+                                                         ignore_day_overrides=True)),1)
+                self.assertEqual(self.suggestion,before)
+        self.snapshot["day_overrides"]={}
+        self.assertEqual(len(matching_assignments(self.snapshot,self.suggestion)),1)
+
+    def test_manual_mode_keeps_experiences_but_invalidates_old_transport_evidence(self):
+        self.snapshot["day_overrides"]={self.key:{"mode":"air"}}
+        assignment=matching_assignments(self.snapshot,self.suggestion)[0]
+        self.assertEqual(assignment["destination_ids"],["italy_rome"])
+        self.assertEqual(assignment["legs"],[])
+        self.assertIsNone(assignment["group_note"])
+        self.assertIsNone(assignment["visit_minutes_range"])
+        self.assertEqual(assignment["mode"],"air")
+        self.assertEqual(self.suggestion["assignments"][0]["mode"],"rail")
+
+    def test_notes_carry_by_identity_across_regeneration(self):
+        old=deepcopy(self.snapshot)
+        old["days_detail"][5][2]=with_personal_note("Programa antigo","Jantar")
+        old["days_detail"][4][2]=with_personal_note("Roma","Dia removido")
+        new={**old,"rome_nights":4,"coast_nights":9,
+             "days_detail":[["Novo","Roma","Programa novo","low","a definir","flex"]
+                            for _ in editorial_day_keys(old)]}
+        result=carry_personal_notes(old,new)
+        self.assertIn("Jantar",result[4][2])
+        self.assertFalse(any("Dia removido" in row[2] for row in result))
+        self.assertTrue(all(row[2]=="Programa novo" for row in new["days_detail"]))
