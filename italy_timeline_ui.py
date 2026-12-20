@@ -286,14 +286,14 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
         day=st.container(key=f"ux137e_day_{kind}_{number}")
         left,right=day.columns([8,2],gap="small")
         with left:
-            symbol={"arrival":"✈","transfer":"↔","free":"☀","rest":"☕","visit":"•","departure":"✈"}[kind]
+            symbol={"arrival":"↔","transfer":"↔","free":"☀","rest":"☕","visit":"•","departure":"↔"}[kind]
             label=DAY_KINDS[kind] if manual else labels[kind]
             if "mode" in manual:
                 symbol=MODE_ICONS.get(row["mode"],"↔")
             elif kind in ("arrival","transfer","departure"):
                 # Use the known projected modal where unambiguous; retain
                 # the generic event icon for mixed or unspecified transport.
-                symbol=MODE_ICONS.get(row["mode"],symbol) if row["mode"]!="a definir" else symbol
+                symbol=MODE_ICONS.get(row["mode"],symbol)
                 symbol={"leonardo":"🚆","alibus":"🚌"}.get(row["mode"],symbol)
             elif kind=="visit" and row["attention"]=="weather":
                 symbol="≈"
@@ -357,19 +357,19 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
                     fields["kind"]=manual_kind
                 if effective in ("arrival","transfer","departure","visit"):
                     for field,label in (("origin","Origem"),("destination","Destino")):
-                        value=st.text_input(label,value=manual.get(field,""),max_chars=550,
-                                            placeholder="Automático / texto personalizado",key=prefix+field).strip()
-                        # Catalog suggestions are optional; the persisted value remains
-                        # editorial text, never an official destination identifier.
                         names=list(dict.fromkeys(get_choice(catalog,key)["name"]
                                                 for key in working["itinerary_place_ids"]))
-                        options=["",*names]
-                        selected_name=st.selectbox(label+" · sugestões do roteiro",options,
-                                                   format_func=lambda name:name or "Usar texto acima",
-                                                   key=prefix+field+"_catalog")
-                        if selected_name:
-                            value=selected_name
-                        if value:
+                        saved=manual.get(field,"")
+                        options=["automatic",*names,"custom"]
+                        initial=saved if saved in names else "custom" if saved else "automatic"
+                        reference=(row.get("from") if field=="origin" else row["overnight"])
+                        selected=st.selectbox(label,options,index=options.index(initial),
+                            format_func=lambda name: ("Automático"+(" · "+reference if reference else "")
+                                if name=="automatic" else "Outro" if name=="custom" else name),
+                            key=prefix+field+"_catalog")
+                        value=st.text_input(label+" personalizado",value=saved if saved not in names else "",
+                            max_chars=550,key=prefix+field).strip() if selected=="custom" else selected
+                        if selected!="automatic" and value:
                             fields[field]=value
                     modes=["automatic",*MANUAL_MODES]
                     mode=st.selectbox("Meio de transporte",modes,index=modes.index(manual.get("mode","automatic")),
