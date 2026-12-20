@@ -472,7 +472,10 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         applied=deepcopy(suggestion)
         applied["applied"]=True
         st.session_state[applied_key]=applied
-        st.session_state[dirty_key]=False
+        # Regeneration replaces suggestions, not explicit editorial decisions.
+        # Keep the draft marked as manually edited while overrides or notes survive.
+        st.session_state[dirty_key]=bool(editorial.get("day_overrides") or
+                                          any(NOTE_LABEL in row[2] for row in editorial["days_detail"]))
         st.session_state.pop("italy_starter_pending",None)
         generation.caption("Sugestão pronta. Personalize os dias abaixo; seu roteiro salvo não mudou.")
     if applied and applied.get("layout")==suggestion_layout(editorial):
