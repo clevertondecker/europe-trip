@@ -168,3 +168,12 @@ class Fin18FareAuditTest(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 _validate_regional_products([dict(row, **changes)], checked)
 
+    def test_annual_card_is_not_a_trip_price_option(self):
+        from log01d_fare_planning_model import regional_price_options
+        card = dict(id="synthetic_card", amount_minor=3000, currency="EUR",
+                    price_kind="fixed", price_unit="person_year",
+                    couple_use="individual_ticket", group_min=1, group_max=1,
+                    source_url="https://www.ter.sncf.com/grand-est/tarifs-cartes/cartes-reduction/carte-fluo",
+                    valid_for_2027=False)
+        self.assertEqual(regional_price_options([card]), [])
+
