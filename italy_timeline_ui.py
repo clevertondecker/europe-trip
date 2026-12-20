@@ -259,9 +259,11 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
 
     def toggle_day(number):
         old=st.session_state.get(focus_key)
-        if old is not None:
+        # Clear both the closing editor and the newly opened editor. Saved
+        # values are rehydrated from the draft, not stale widget state.
+        for day_number in {old, number} - {None}:
             for widget in list(st.session_state):
-                if isinstance(widget,str) and widget.startswith(f"ita01_editor_{editor_key}_{old}_"):
+                if isinstance(widget,str) and widget.startswith(f"ita01_editor_{editor_key}_{day_number}_"):
                     st.session_state.pop(widget,None)
         st.session_state[focus_key]=None if old==number else number
 
