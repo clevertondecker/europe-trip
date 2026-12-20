@@ -53,3 +53,20 @@ class Fin18FareAuditTest(unittest.TestCase):
                          2 * coverage["bilateral"] + coverage["unilateral"])
         self.assertEqual(len(result["rows"]), 192)
         print("FIN18 documentary baseline:", coverage)
+
+
+    def test_calendar_scope_and_directional_index(self):
+        from data26b1_fare_reference_model import _fin18_calendar_pair
+        from rec08_economic_comparison_model import directional_reference_indexes
+        self.assertTrue(_fin18_calendar_pair("selestat", "paris"))
+        self.assertTrue(_fin18_calendar_pair("paris", "selestat"))
+        self.assertFalse(_fin18_calendar_pair("selestat", "basel"))
+        self.assertFalse(_fin18_calendar_pair("selestat", "selestat"))
+        self.assertFalse(_fin18_calendar_pair("paris", "lyon"))
+        row = {"origin_id": "selestat", "destination_id": "paris",
+               "status": "observed_calendar"}
+        refs, _ = directional_reference_indexes(
+            {"fares": {"fin18_calendar_references": [row]}})
+        self.assertEqual(refs[("selestat", "paris")], [row])
+        self.assertNotIn(("paris", "selestat"), refs)
+        self.assertIsNot(refs[("selestat", "paris")][0], row)
