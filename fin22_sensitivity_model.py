@@ -1,5 +1,6 @@
 """FIN22 documentary sensitivity; never a scenario adoption or ranking."""
 from datetime import date
+from decimal import Decimal
 
 from rec08_economic_comparison_model import comparison_basket
 from stay_financial_projection import housing_planning_summary
@@ -22,6 +23,32 @@ def housing_sensitivity(destination_ids, *, month, nights, research, evidence,
                                                 eur_fx, chf_fx)
     return {"basket": basket, "cities": cities,
             "official_plan_modified": False, "applied_to_official_budget": False}
+
+
+def documentary_inventory(evidence, basket):
+    """Keep candidate evidence visible without making it a priced stay."""
+    inventory = {}
+    for base in BASE_IDS:
+        candidates = evidence["candidates"]["by_base"].get(base, [])
+        matched = [c for c in candidates if any(
+            o["checkin"] == basket["checkin"] and o["checkout"] == basket["checkout"]
+            for o in c.get("planning_observations", []))]
+        inventory[base] = {"candidate_count": len(candidates),
+                           "exact_window_candidate_count": len(matched),
+                           "candidates": candidates}
+    return inventory
+
+
+def partial_expense(row):
+    """Subtotal of known components, excluding refundable deposit and outings."""
+    components = {"moradia": (row["housing"] or {}).get("expense_brl"),
+                  "supermercado": row["groceries"].get("amount_brl"),
+                  "restaurantes": row["dining"].get("amount_brl"),
+                  "transporte urbano": row["urban_transport"].get("amount_brl")}
+    known = [Decimal(str(value)) for value in components.values() if value is not None]
+    missing = [name for name, value in components.items() if value is None]
+    return {"amount_brl": sum(known, Decimal(0)) if known else None,
+            "missing": missing + ["passeios intermunicipais", "pernoites e última milha"]}
 
 
 def routine_sensitivity(report, *, vacation_days, eur_fx):
@@ -95,9 +122,13 @@ def destination_coverage(recommendation, *, projection_options=None, limit=180):
     destinations = recommendation["scope"]["destination_ids"]
     result = {base: {"within": 0, "above": 0, "unknown": 0, "local": 0}
               for base in BASE_IDS}
+    from practical_trip_comparison_model import read_internal_evidence
+    from rec06_base_research_model import current_projection_options
+    options = current_projection_options() if projection_options is None else projection_options
+    evidence = read_internal_evidence(options.get("rec06_overlay")) if eligible else None
     for dest in destinations:
         rows = project_destination_time_limit(recommendation, eligible, dest, limit,
-                    include_return=True, projection_options=projection_options) if eligible else {}
+                    include_return=True, projection_options=options, evidence=evidence) if eligible else {}
         for base in BASE_IDS:
             row = rows.get(base, {})
             key = "local" if row.get("local") else {

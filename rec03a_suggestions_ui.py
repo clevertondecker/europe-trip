@@ -1153,7 +1153,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
             return
         st.markdown("#### Comparar minhas cidades")
         from fin22_sensitivity_ui import render_sensitivity
-        render_sensitivity(checked["scope"]["destination_ids"], base_research, plan,
+        render_sensitivity(checked["scope"]["destination_ids"], research, plan,
                            recommendation=result, projection_options=projection_options)
         render_selection_toolbar(options,cities,navigation="compare")
         selected=selected_card_bases(st.session_state,options)

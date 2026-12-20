@@ -61,19 +61,25 @@ class HousingSensitivityTests(unittest.TestCase):
         from data26a_housing_evidence_model import project_housing_evidence
         from rec06_base_research_model import load_rec06
         from official_budget_model import REFERENCE_EUR_BRL, REFERENCE_CHF_BRL
-        from fin22_sensitivity_model import routine_sensitivity, fare_sensitivity
+        from fin22_sensitivity_model import routine_sensitivity, fare_sensitivity, documentary_inventory
+        from base04d_evaluation_model import evaluation_catalog
         from housing_finance_model import housing_finance_options
         from rec08_economic_comparison_model import load_economic_sources
-        research = load_research(include_candidates=True)
+        research = evaluation_catalog(load_research(include_candidates=True))
         evidence = project_housing_evidence(research=research)
         rec06 = load_rec06()
         fx = REFERENCE_EUR_BRL
         chf = REFERENCE_CHF_BRL
         sources = load_economic_sources(research)
-        for month, nights in ((10, 30), (11, 40), (12, 50)):
+        for month, nights in ((m, n) for m in (10, 11, 12) for n in (30, 40, 50)):
             report = housing_sensitivity(["paris", "basel"], month=month, nights=nights,
                 research=research, evidence=evidence, rec06=rec06, eur_fx=fx, chf_fx=chf)
             self.assertEqual(set(report["cities"]), set(BASE_IDS))
+            inventory = documentary_inventory(evidence, report["basket"])
+            for base in ("benfeld", "brumath", "rouffach", "barr", "chatenois"):
+                self.assertGreater(inventory[base]["candidate_count"], 0)
+                self.assertLessEqual(inventory[base]["exact_window_candidate_count"],
+                                     inventory[base]["candidate_count"])
             self.assertTrue(any(row is not None for row in report["cities"].values()))
             routine = routine_sensitivity(report, vacation_days=15, eur_fx=fx)
             self.assertTrue(all(row["complete_cost_brl"] is None for row in routine["cities"].values()))
@@ -84,6 +90,44 @@ class HousingSensitivityTests(unittest.TestCase):
             self.assertFalse(tradeoff["valid_for_2027"])
             self.assertTrue(all(p["winner"] is None for p in tradeoff["pairs"]))
 
+
+    def test_partial_expense_excludes_deposit_and_missing(self):
+        from decimal import Decimal
+        from fin22_sensitivity_model import partial_expense
+        row = {"housing": {"expense_brl": Decimal("100.10"), "deposit_brl": 900},
+               "groceries": {"amount_brl": 10.15}, "dining": {"amount_brl": None},
+               "urban_transport": {"amount_brl": 0}}
+        result = partial_expense(row)
+        self.assertEqual(result["amount_brl"], Decimal("110.25"))
+        self.assertEqual(result["missing"], ["restaurantes", "passeios intermunicipais",
+                                             "pernoites e última milha"])
+        row.update(housing=None, groceries={}, dining={}, urban_transport={})
+        self.assertIsNone(partial_expense(row)["amount_brl"])
+
+    def test_panel_opt_in_replays_candidate_without_adoption(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_string("""
+from copy import deepcopy
+import streamlit as st
+from base04d_evaluation_model import evaluation_catalog
+from fin22_sensitivity_ui import render_sensitivity
+plan = {"base_city": "colmar", "vacation_days": 30, "italy_days": 15}
+before = deepcopy(plan)
+render_sensitivity(["paris", "basel"], evaluation_catalog(), plan)
+assert plan == before
+""", default_timeout=30).run()
+        self.assertFalse(app.exception)
+        self.assertEqual(len(app.dataframe), 0)
+        app.checkbox(key="fin22_enabled").check().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(len(app.dataframe[0].value), 15)
+        app.selectbox(key="fin22_detail_base").select("benfeld").run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any("3 candidato(s)" in c.value for c in app.caption))
+        app.selectbox(key="fin22_month").select(12)
+        app.selectbox(key="fin22_nights").select(50).run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any("2028-01-20" in c.value for c in app.caption))
 
     def test_frontier_preserves_ties_and_excludes_unknown(self):
         from fin22_sensitivity_model import documentary_frontier
