@@ -198,7 +198,10 @@ class FareReferencesTest(unittest.TestCase):
         returns = stripped.pop("return_references")
         products = stripped.pop("regional_products")
         self.assertEqual(len(returns), 5)
-        self.assertEqual(len(products), 14)
+        self.assertEqual(len(products), 15)
+        card = next(p for p in products if p["id"] == "fluo_annual_adult")
+        self.assertEqual(card["price_unit"], "person_year")
+        self.assertEqual(card["amount_minor"], 3000)
         self.assertEqual(result["scope"]["total"], 60)
         self.assertEqual(result, fare_reference_coverage(data=stripped))
         for r in returns:
@@ -245,7 +248,10 @@ class FareReferencesTest(unittest.TestCase):
         self.assertEqual(len(returns), 1)
         self.assertEqual(len(returns[0]), 5)
         self.assertEqual(len(products), 1)
-        self.assertEqual(len(products[0]), 14)
+        self.assertEqual(len(products[0]), 15)
+        card = products[0].loc[products[0]["Produto"] == "Carte Fluo adulte"].iloc[0]
+        self.assertEqual(card["Preço publicado"], "EUR 30,00 · titular/ano")
+        self.assertEqual(card["Uso"], "Cartão individual de desconto")
         app.selectbox(key="ux132_regional_product").select("dual_2_family").run()
         self.assertFalse(app.exception)
         self.assertTrue(any("exige crianças" in str(x.value) for x in app.markdown))
