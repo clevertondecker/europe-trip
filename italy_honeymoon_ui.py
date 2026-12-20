@@ -331,25 +331,42 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     if not 9<=rome+coast+naples<=14:
         st.warning("Ajuste a distribuição para totalizar 9 a 14 noites (10 a 15 dias).")
         return
-    from italy_personalization_model import editorial_day_keys, carry_personal_notes
-    if source and source.get("day_overrides"):
-        target={**source,"rome_nights":rome,"coast_nights":coast,"naples_nights":naples,
+    from italy_personalization_model import editorial_day_keys, carry_personal_notes, NOTE_LABEL
+    # Each style retains its own draft. When opening a new style, inherit
+    # compatible manual decisions from the preceding draft (or adopted plan).
+    # Remember the source across reruns while a destructive loss is reviewed.
+    seed_source_key=key+"editorial_seed_variant"
+    if source is None and seed_source_key not in st.session_state:
+        preceding=labels[active_style]
+        st.session_state[seed_source_key]=preceding if preceding!=chosen and preceding in drafts else None
+    editorial_source=source or drafts.get(st.session_state.get(seed_source_key)) or adopted
+    if editorial_source:
+        target={**editorial_source,"rome_nights":rome,"coast_nights":coast,"naples_nights":naples,
                 "coast_base_proposed":base}
         compatible_keys=set(editorial_day_keys(target))
-        previous_overrides=source["day_overrides"]
+        old_keys=editorial_day_keys(editorial_source)
+        previous_overrides=editorial_source.get("day_overrides",{})
         removed={k:v for k,v in previous_overrides.items() if k not in compatible_keys}
-        if removed:
+        removed_notes={k:row[2].split(NOTE_LABEL,1)[1]
+                       for k,row in zip(old_keys,editorial_source["days_detail"])
+                       if k not in compatible_keys and NOTE_LABEL in row[2]}
+        if removed or removed_notes:
             controls.warning("A nova distribuição não possui todos os dias personalizados. "
-                             "As personalizações compatíveis serão mantidas.")
+                             "As personalizações e observações compatíveis serão mantidas.")
             with controls.expander("Personalizações que perderão o dia"):
-                old_keys=editorial_day_keys(source)
-                for day,fields in removed.items():
-                    st.caption(f"Dia {old_keys.index(day)+1} · "+
-                                     " · ".join(fields.get(k,"") for k in ("title","origin","destination") if fields.get(k)))
-            loss_scope=sha256(json.dumps([source,config],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
-            if not controls.checkbox("Confirmo descartar apenas as personalizações sem dia correspondente",
+                for day in old_keys:
+                    if day not in removed and day not in removed_notes:
+                        continue
+                    fields=removed.get(day,{})
+                    description=" · ".join(fields[k] for k in ("kind","mode","title","origin","destination") if k in fields)
+                    if day in removed_notes:
+                        description+=" · Observação: "+removed_notes[day]
+                    st.caption(f"Dia {old_keys.index(day)+1} · "+description)
+            loss_scope=sha256(json.dumps([editorial_source,config,chosen],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
+            if not controls.checkbox("Confirmo descartar apenas as personalizações e observações sem dia correspondente",
                                      key=key+"discard_overrides_"+loss_scope):
                 return
+        if source is None or removed:
             editorial_config["day_overrides"]={k:v for k,v in previous_overrides.items() if k in compatible_keys}
     try:
         seed=flexible_proposal_snapshot(d,chosen,**editorial_config)
@@ -410,8 +427,8 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
             return
         editorial_config["reset_editorial"]=True
         editorial=flexible_proposal_snapshot(d,chosen,**editorial_config)
-    if editorial_config.get("reset_editorial"):
-        editorial["days_detail"]=carry_personal_notes(source,editorial)
+    if editorial_source and (source is None or editorial_config.get("reset_editorial")):
+        editorial["days_detail"]=carry_personal_notes(editorial_source,editorial)
     # Layout changes rehydrate from the working draft; typing does not change
     # widget identity. Scope includes identity, plan and adopted snapshot.
     editor_key=sha256(json.dumps([token,rome,coast,naples,base,ordered],
@@ -512,6 +529,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     if overrides:
         drafts[chosen]["day_overrides"]=deepcopy(overrides)
     st.session_state["ita01_drafts"]=drafts
+    st.session_state.pop(seed_source_key,None)
     if st.session_state.pop("ita05c_day_structure_changed",False):
         st.rerun()
     # Scope consent to the actual working copy, the current official

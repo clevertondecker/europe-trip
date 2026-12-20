@@ -6,6 +6,11 @@ from datetime import date, timedelta
 
 from attractions_model import load_attractions
 from calendar_model import italy_transfer_days
+from continuity_archive_model import (make_archive, export_archive, import_archive,
+                                      preview_restore, confirm_restore)
+from data_model import load_data
+from financial_adoption_archive import archive_records, restore_financial_records
+from financial_comparison_model import review_itinerary_change, require_current_review
 from financial_adoption_model import adopt_italy, decisions, italy_financial_scope, resolve_adoptions
 from itinerary_flow_model import (adopt_italy_starter, get_choice, italy_starter_preview,
                                   schedule_italy_day, upsert_choice, validate_flow_backup)
@@ -164,3 +169,55 @@ class EditorialSnapshotTests(unittest.TestCase):
         self.assertNotEqual(fingerprint(old_preview, sample), fingerprint(new_preview, after_sample))
         self.assertEqual(decisions(state, updated), saved)
         validate_flow_backup(json.loads(json.dumps(updated)), catalog)
+
+        # Review the canonical ledger, not just the manual hypothesis.
+        data = load_data()
+        review = review_itinerary_change(data, False, plan, updated, identity="pr507-fixture",
+                                         adoptions=saved)
+        self.assertTrue(review["before"]["available"])
+        self.assertTrue(review["after"]["available"])
+        self.assertEqual(review["before"]["partial_total_brl"], review["after"]["partial_total_brl"])
+        self.assertEqual([(row["key"], row["amount_brl"]) for row in review["before"]["rows"]],
+                         [(row["key"], row["amount_brl"]) for row in review["after"]["rows"]])
+        self.assertEqual(review["after"]["adoption_status"]["italy"]["state"], "adopted")
+        changed_mode = self.build(plan["italy_proposal"], day_overrides={
+            "stay:rome:1": {**overrides["stay:rome:1"], "mode": "air"}})
+        other = change_plan(plan, {"italy_proposal": changed_mode})
+        refreshed = review_itinerary_change(data, False, plan, other, identity="pr507-fixture",
+                                            adoptions=saved)
+        self.assertEqual(refreshed["after"]["partial_total_brl"], review["after"]["partial_total_brl"])
+        with self.assertRaises(ValueError):
+            require_current_review(review, refreshed)
+
+        # Persist inputs only, then rehydrate against the edited plan.
+        section = archive_records(saved, updated)
+        exported = export_archive(make_archive(updated, catalog, financial_adoptions=section), catalog)
+        imported = import_archive(exported, catalog)
+        restored = confirm_restore(plan, imported, preview_restore(plan, imported, catalog),
+                                   catalog, confirmed=True)
+        self.assertEqual(restored["italy_proposal"], updated["italy_proposal"])
+        self.assertEqual(restored["flexible_visits"], plan["flexible_visits"])
+        records = restore_financial_records(imported["financial_adoptions"], restored, local_backup=True)
+        resolved, status = resolve_adoptions(restored, records, 0)
+        self.assertEqual(status["italy"]["state"], "adopted")
+        self.assertEqual(resolved["italy"]["value"]["components_eur"], old_preview["components_eur"])
+        self.assertEqual(resolved["italy"]["value"]["replacement_brl"], old_preview["replacement_brl"])
+
+    def test_continuity_archive_roundtrip_legacy_and_explicit_restore(self):
+        catalog = load_attractions()
+        legacy = make_archive(self.plan, catalog)
+        legacy["schema_version"] = 1
+        legacy.pop("financial_adoptions")
+        imported_legacy = import_archive(json.dumps(legacy).encode("utf-8"), catalog)
+        self.assertNotIn("day_overrides", imported_legacy["plan"]["italy_proposal"])
+        edited = self.build(self.snapshot, day_overrides={"stay:rome:1": {"kind": "rest"}})
+        updated = change_plan(self.plan, {"italy_proposal": edited})
+        archive = import_archive(export_archive(make_archive(updated,catalog),catalog),catalog)
+        review = preview_restore(self.plan,archive,catalog)
+        self.assertEqual(confirm_restore(self.plan,archive,review,catalog), self.plan)
+        restored = confirm_restore(self.plan,archive,review,catalog,confirmed=True)
+        self.assertEqual(restored["italy_proposal"], edited)
+        reset_review = preview_restore(restored,imported_legacy,catalog)
+        reset = confirm_restore(restored,imported_legacy,reset_review,catalog,confirmed=True)
+        self.assertNotIn("day_overrides", reset["italy_proposal"])
+        self.assertGreater(reset["revision"],restored["revision"])
