@@ -70,3 +70,23 @@ class Fin18FareAuditTest(unittest.TestCase):
         self.assertEqual(refs[("selestat", "paris")], [row])
         self.assertNotIn(("paris", "selestat"), refs)
         self.assertIsNot(refs[("selestat", "paris")][0], row)
+
+
+    def test_log01d_consumes_fin18_without_inferred_return(self):
+        from log01d_fare_planning_model import directed_fare_references
+        row = {"origin_id": "selestat", "destination_id": "paris",
+               "status": "observed_calendar", "currency": "EUR",
+               "passengers": 1, "direction": "oneway", "kind": "advertised_from",
+               "transport_mode": "rail_label", "fare_class": "second",
+               "amount_minor": 2500, "travel_date": "2026-12-20",
+               "researched_at": "2026-12-19",
+               "source_url": "https://www.sncf-connect.com/train/trajet/selestat/paris"}
+        result = directed_fare_references(
+            [("selestat", "paris"), ("paris", "selestat")],
+            sources={"fares": {"fin18_calendar_references": [row]}})
+        refs = result[("selestat", "paris")]["references"]
+        self.assertEqual(len(refs), 1)
+        self.assertEqual(refs[0]["couple_amount"], 50)
+        self.assertEqual(refs[0]["basis"], "calendar_from")
+        self.assertFalse(refs[0]["eligibility_verified"])
+        self.assertEqual(result[("paris", "selestat")]["references"], [])
