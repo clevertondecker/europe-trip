@@ -67,6 +67,20 @@ class EditorialSnapshotTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.build(legacy, rome_nights=3, coast_nights=10, days_detail=None)
 
+    def test_legacy_coastal_change_requires_explicit_reset(self):
+        legacy = deepcopy(self.snapshot)
+        legacy["days_detail"][5][0] = "Transferência personalizada"
+        legacy["days_detail"][5][2] = "Motorista reservado diretamente"
+        before = deepcopy(legacy)
+        other = next(b["id"] for b in self.payload["coast_bases"] if b["id"] != "maiori")
+        with self.assertRaises(ValueError):
+            self.build(legacy, coast_base=other, days_detail=None)
+        self.assertEqual(legacy, before)
+        reset = self.build(legacy, coast_base=other, days_detail=None, reset_editorial=True)
+        self.assertEqual(reset["coast_base_proposed"], other)
+        self.assertEqual(legacy, before)
+        self.assertNotIn("Motorista reservado diretamente", str(reset["days_detail"]))
+
     def test_snapshot_roundtrip_and_parity(self):
         original = deepcopy(self.plan)
         overrides = {"stay:rome:1": {"kind": "transfer", "mode": "rail",
