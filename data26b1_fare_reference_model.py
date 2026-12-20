@@ -143,7 +143,7 @@ def _validate_additional_directions(rows, checked, *, fin18=False):
         origin,dest=pair(r)
         travel,research=_day(r["travel_date"]),_day(r["researched_at"])
         countries=lambda ident: {"basel":"CH","amsterdam":"NL"}.get(ident,"FR")
-        slug=lambda ident: "bale" if ident=="basel" else ident
+        slug=lambda ident: {"basel": "bale", "saint_louis": "saint-louis"}.get(ident, ident)
         parsed=urlsplit(r["source_url"])
         expected=f"/train/trajet/{slug(origin)}/{slug(dest)}"
         if (origin==dest or (not _fin18_calendar_pair(origin, dest) if fin18 else (not {origin,dest}<=endpoints or not {origin,dest}&priority))
