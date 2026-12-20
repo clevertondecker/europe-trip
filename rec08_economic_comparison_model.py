@@ -130,10 +130,10 @@ def _housing(base,city,basket,sources):
                 if all(x["amenities"].get(k) is True for k in ("internet_verified","work_space_verified","kitchen_verified"))]),
             "status":"documented_observations" if matched else "unknown","booking_confirmed":False}
 
-def directional_reference_indexes(sources):
+def directional_reference_indexes(sources, *, include_fin18=True):
     """Same exact-pair index for REC08 and sparse itinerary lookups."""
     refs=defaultdict(list)
-    for row in sources["fares"].get("references",[])+sources["fares"].get("return_references",[])+sources["fares"].get("additional_directional_references",[])+sources["fares"].get("fin18_calendar_references",[]):
+    for row in sources["fares"].get("references",[])+sources["fares"].get("return_references",[])+sources["fares"].get("additional_directional_references",[])+(sources["fares"].get("fin18_calendar_references",[]) if include_fin18 else []):
         # Do not double-count corroborated historical claims and calendar rows.
         if row["status"]!="observed_calendar":
             continue
@@ -149,8 +149,8 @@ def directional_reference_indexes(sources):
     return refs,legacy
 
 
-def _rail(base,basket,local_ids,sources):
-    refs,legacy=directional_reference_indexes(sources)
+def _rail(base,basket,local_ids,sources, *, include_fin18=True):
+    refs,legacy=directional_reference_indexes(sources, include_fin18=include_fin18)
     quotes=defaultdict(list)
     for record in sources["rail_quotes"]["records"]:
         q=record["quote"]; out=record["outbound"]; back=record["inbound"]
@@ -248,7 +248,8 @@ def project_itinerary_intercity(plan, destination_ids):
     base = outing_destination_id(plan["base_city"])
     basket = comparison_basket(destination_ids, plan)
     sources = _itinerary_rail_sources()
-    rail = _rail(base, basket, {base}, sources)
+    # FIN18 is research evidence, not an adopted itinerary budget input.
+    rail = _rail(base, basket, {base}, sources, include_fin18=False)
     return {"base_ids": [base], "cities": {base: {"intercity": rail}},
             "regional_products": relevant_products(sources["fares"].get("regional_products", []),
                                                    [base], basket["destination_ids"])}
