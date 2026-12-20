@@ -124,9 +124,11 @@ jobs:
                       option=page.get_by_role("option",name=value,exact=True)
                       expect(option).to_be_visible()
                       option.click()
-                      expect(select).to_contain_text(value)
                       expect(combo).to_have_attribute("aria-expanded","false")
                       settled(page)
+                      # BaseWeb's selected value is not reliably exposed by
+                      # the outer Streamlit widget's rendered innerText.
+                      expect(select.get_by_text(value,exact=True)).to_be_visible(timeout=30_000)
                   def fill_value(label,value):
                       field=main.get_by_test_id("stTextInput").filter(
                           has=page.get_by_text(label,exact=True)).get_by_role("textbox")
