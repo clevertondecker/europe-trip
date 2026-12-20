@@ -92,3 +92,29 @@ class Fin18FareAuditTest(unittest.TestCase):
         self.assertEqual(refs[0]["basis"], "calendar_from")
         self.assertFalse(refs[0]["eligibility_verified"])
         self.assertEqual(result[("paris", "selestat")]["references"], [])
+
+    def test_saint_louis_official_slug_in_both_directions(self):
+        from datetime import date
+        from data26b1_fare_reference_model import _validate_additional_directions
+        row = dict(origin_id="saint_louis", destination_id="paris",
+                   origin_country="FR", destination_country="FR",
+                   travel_date="2026-12-21", researched_at="2026-12-20",
+                   source_capture_date=None, amount_minor=4300, currency="EUR",
+                   passengers=1, direction="oneway", fare_class="second",
+                   kind="advertised_from", transport_mode="rail_label",
+                   status="observed_calendar", valid_for_2027=False,
+                   discount_eligibility=None, mandatory_fees_included=None,
+                   availability=None, service_id=None, review=None,
+                   passenger_profile=None, actual_operator=None,
+                   commercial_brand="TGV", evidence_note="Synthetic test fixture",
+                   distributor="SNCF Connect",
+                   source_url="https://www.sncf-connect.com/train/trajet/saint-louis/paris")
+        reverse = dict(row, origin_id="paris", destination_id="saint_louis",
+                       source_url="https://www.sncf-connect.com/train/trajet/paris/saint-louis")
+        checked = date(2026, 12, 20)
+        _validate_additional_directions([row, reverse], checked, fin18=True)
+        for url in ("https://www.sncf-connect.com/train/trajet/saint_louis/paris",
+                    "https://www.sncf-connect.com/train/trajet/paris/saint-louis"):
+            with self.assertRaises(ValueError):
+                _validate_additional_directions([dict(row, source_url=url)],
+                                                checked, fin18=True)
