@@ -124,12 +124,12 @@ def _validate_return_references(rows, checked):
 
 
 def _fin18_calendar_pair(origin, dest):
-    # Initial SNCF calendar admission is restricted to French endpoints.
+    # SNCF calendar admission includes international endpoints with established URL slugs.
     bases = {"colmar", "selestat", "strasbourg", "mulhouse", "metz", "saverne",
              "saint_louis", "benfeld", "brumath", "rouffach", "barr", "chatenois",
              "haguenau", "thionville", "belfort"}
     destinations = {"belfort", "colmar", "haut_koenigsbourg", "obernai",
-                    "paris", "riquewihr", "strasbourg"}
+                    "paris", "riquewihr", "strasbourg", "amsterdam", "basel"}
     return origin != dest and ((origin in bases and dest in destinations)
                                or (dest in bases and origin in destinations))
 
@@ -159,7 +159,7 @@ def _validate_additional_directions(rows, checked, *, fin18=False):
                 or any(r[k] is not None for k in ("discount_eligibility","mandatory_fees_included",
                     "availability","service_id","review","passenger_profile","actual_operator"))
                 or not r["commercial_brand"] or not r["evidence_note"] or not r["distributor"]):
-            raise ValueError("Referência FIN06C2 direcional inválida")
+            raise ValueError("Referência FIN18 direcional inválida" if fin18 else "Referência FIN06C2 direcional inválida")
         key=(origin,dest,travel,research,r["commercial_brand"])
         if key in seen:
             raise ValueError("Referência FIN06C2 duplicada ou conflitante")
