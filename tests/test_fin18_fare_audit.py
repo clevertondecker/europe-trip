@@ -42,3 +42,14 @@ class Fin18FareAuditTest(unittest.TestCase):
         assert all(a != b for a, b in calls[0])
         assert sum(x["relationships"] for x in result["by_base"].values()) == 192
         assert sum(x["relationships"] for x in result["by_destination"].values()) == 192
+
+    def test_real_catalog_documentary_baseline(self):
+        result = audit.measure()
+        coverage = result["coverage"]
+        self.assertEqual(coverage["relationships"], 192)
+        self.assertEqual(sum(coverage[k] for k in
+                             ("bilateral", "unilateral", "missing")), 192)
+        self.assertEqual(coverage["priced_slots"],
+                         2 * coverage["bilateral"] + coverage["unilateral"])
+        self.assertEqual(len(result["rows"]), 192)
+        print("FIN18 documentary baseline:", coverage)
