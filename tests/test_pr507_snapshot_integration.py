@@ -2,12 +2,16 @@
 from copy import deepcopy
 import json
 import unittest
+from datetime import date, timedelta
 
 from attractions_model import load_attractions
 from calendar_model import italy_transfer_days
-from financial_adoption_model import italy_financial_scope
-from itinerary_flow_model import validate_flow_backup
-from italy_honeymoon_model import flexible_proposal_snapshot, load_honeymoon, ticket_sample
+from financial_adoption_model import adopt_italy, decisions, italy_financial_scope, resolve_adoptions
+from itinerary_flow_model import (adopt_italy_starter, get_choice, italy_starter_preview,
+                                  schedule_italy_day, upsert_choice, validate_flow_backup)
+from italy_honeymoon_model import (AIRPORT_TICKET_IDS, ITALY_COST_INPUTS,
+                                   flexible_proposal_snapshot, italy_budget_preview,
+                                   italy_confirmation_fingerprint, load_honeymoon, ticket_sample)
 from planning_store import change_plan
 from trip_plan_model import new_plan, validate_plan
 
@@ -92,3 +96,71 @@ class EditorialSnapshotTests(unittest.TestCase):
         self.plan["italy_proposal"]["new_unknown_field"] = True
         with self.assertRaises(ValueError):
             validate_plan(self.plan)
+
+    def test_editorial_adoption_preserves_dated_visits_and_financial_decision(self):
+        catalog = load_attractions()
+        attraction = get_choice(catalog, "italy_rome")["attractions"][0]["id"]
+        plan = upsert_choice(self.plan, catalog, "italy_rome", [attraction], "Durante Roma")
+        day = (date.fromisoformat(plan["departure_date"]) + timedelta(days=1)).isoformat()
+        plan = schedule_italy_day(plan, catalog, "italy_rome", day)
+        original = deepcopy(plan)
+        overrides = {"stay:rome:1": {"kind": "transfer", "mode": "rail",
+                                     "origin": "Roma", "destination": "Florença"}}
+        config = dict(rome_nights=5, coast_nights=8, naples_nights=1, coast_base="maiori",
+                      itinerary_place_ids=self.snapshot["itinerary_place_ids"],
+                      days_detail=self.snapshot["days_detail"], day_overrides=overrides)
+        adoption = dict(configuration=config, new_visit_destinations=[], new_visit_attractions={})
+        preview = italy_starter_preview(plan, catalog, "balanced", **adoption)
+        self.assertEqual(preview["snapshot"]["day_overrides"], overrides)
+        self.assertEqual(preview["candidate_visits"], plan["flexible_visits"])
+        self.assertFalse(preview["date_conflicts"])
+        self.assertFalse(preview["to_add"])
+        self.assertIsNone(preview["conflict"])
+        self.assertEqual(adopt_italy_starter(plan, catalog, "balanced", **adoption), original)
+        updated = adopt_italy_starter(plan, catalog, "balanced", confirmed=True, **adoption)
+        self.assertEqual(plan, original)
+        self.assertEqual(updated["flexible_visits"], plan["flexible_visits"])
+        self.assertEqual(updated["italy_proposal"], preview["snapshot"])
+        self.assertEqual(updated["departure_date"], plan["departure_date"])
+        self.assertEqual(updated["italy_days"], plan["italy_days"])
+        self.assertEqual(italy_transfer_days(updated), italy_transfer_days(plan))
+        self.assertEqual(italy_financial_scope(updated), italy_financial_scope(plan))
+
+        visits = plan["flexible_visits"]
+        sample = ticket_sample(self.payload, "balanced", snapshot=plan["italy_proposal"], visits=visits)
+        allocations = {item["id"]: "italy" for item in sample["items"]
+                       if item["id"] in AIRPORT_TICKET_IDS}
+        inputs = dict(snapshot=plan["italy_proposal"], days=plan["italy_days"], visits=visits,
+                      variant="balanced", values={key: 100 for key in ITALY_COST_INPUTS},
+                      fx=6.3, remaining=100, allocations=allocations)
+        state = {}
+        adopt_italy(state, plan, inputs)
+        saved = decisions(state, plan)
+        before, before_status = resolve_adoptions(plan, saved, 0)
+        after, after_status = resolve_adoptions(updated, decisions(state, updated), 0)
+        self.assertEqual(before_status["italy"]["state"], "adopted")
+        self.assertEqual(after_status, before_status)
+        self.assertEqual(after, before)
+        self.assertEqual(after["italy"]["inputs"], before["italy"]["inputs"])
+
+        # Financial parity does not authorize use of an old confirmation.
+        with self.assertRaises(ValueError):
+            adopt_italy(state, updated, inputs)
+        after_sample = ticket_sample(self.payload, "balanced",
+                                     snapshot=updated["italy_proposal"], visits=visits)
+        self.assertEqual(after_sample, sample)
+        new_preview = italy_budget_preview(
+            self.payload, "balanced", inputs["values"], inputs["fx"], italy_days=inputs["days"],
+            remaining_allowance_eur=inputs["remaining"], airport_allocations=allocations,
+            snapshot=updated["italy_proposal"], visits=visits)
+        old_preview = before["italy"]["value"]
+        self.assertEqual(new_preview["components_eur"], old_preview["components_eur"])
+        self.assertEqual(new_preview["replacement_brl"], old_preview["replacement_brl"])
+        self.assertEqual(new_preview["airport_allocations"], old_preview["airport_allocations"])
+        scenario = next(s for s in self.payload["scenarios"] if s["id"] == "balanced")
+        def fingerprint(priced, tickets):
+            return italy_confirmation_fingerprint(italy_financial_scope(plan), scenario, 1000,
+                                                  inputs["values"], inputs["remaining"], priced, tickets)
+        self.assertNotEqual(fingerprint(old_preview, sample), fingerprint(new_preview, after_sample))
+        self.assertEqual(decisions(state, updated), saved)
+        validate_flow_backup(json.loads(json.dumps(updated)), catalog)
