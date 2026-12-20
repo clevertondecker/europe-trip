@@ -352,6 +352,16 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
                     for field,label in (("origin","Origem"),("destination","Destino")):
                         value=st.text_input(label,value=manual.get(field,""),max_chars=550,
                                             placeholder="Automático / texto personalizado",key=prefix+field).strip()
+                        # Catalog suggestions are optional; the persisted value remains
+                        # editorial text, never an official destination identifier.
+                        names=list(dict.fromkeys(get_choice(catalog,key)["name"]
+                                                for key in working["itinerary_place_ids"]))
+                        options=["",*names]
+                        selected_name=st.selectbox(label+" · sugestões do roteiro",options,
+                                                   format_func=lambda name:name or "Usar texto acima",
+                                                   key=prefix+field+"_catalog")
+                        if selected_name:
+                            value=selected_name
                         if value:
                             fields[field]=value
                     modes=["automatic",*MANUAL_MODES]
