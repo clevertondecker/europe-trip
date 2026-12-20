@@ -2740,6 +2740,114 @@
       "reservations": null,
       "conditions": "RVF anuncia dois adultos e até duas crianças de 4–11 anos. Compra nas máquinas DB (RVF/ofertas França) ou ponto de venda DB. Não assumir compra na França nem cobertura ICE/TGV; confirmar trajeto, condições e validade de 2027. Alternativa ao DuAL 1 e demais DuAL; não acumular.",
       "valid_for_2027": false
+    },
+    {
+      "id": "rvf_regio_elsass_single",
+      "name": "Regio-Elsass-Ticket — individual",
+      "operator": "RVF",
+      "source_url": "https://www.rvf.de/fahrkarten/einzel-und-tageskarten/regio-elsass-ticket",
+      "additional_source_urls": [
+        "https://www.rvf.de/fileadmin/user_upload/fahrtinfo/tarife/rvf_26_tarifbestimmungen_web.pdf#page=55"
+      ],
+      "checked_at": "2026-12-20",
+      "amount_minor": 1900,
+      "currency": "EUR",
+      "price_kind": "fixed",
+      "price_unit": "person_day",
+      "group_min": 1,
+      "group_max": 1,
+      "couple_use": "individual_ticket",
+      "fare_class": null,
+      "validity": "24 horas desde a validação.",
+      "geography": "Rede RVF, ônibus R26/R026 Breisach–Colmar em ambos os sentidos e ônibus regionais Fluo Haut-Rhin. Não inclui TER nem ônibus urbanos na França.",
+      "modes": [
+        "rail",
+        "bus",
+        "tram"
+      ],
+      "reservations": null,
+      "conditions": "Um adulto; compra nos canais RVF/DB indicados. Não pressupõe compra na França; não inclui ICE/TGV. Não acumular com o passe grupo.",
+      "valid_for_2027": false
+    },
+    {
+      "id": "rvf_regio_elsass_group",
+      "name": "Regio-Elsass-Ticket — até 5 pessoas",
+      "operator": "RVF",
+      "source_url": "https://www.rvf.de/fahrkarten/einzel-und-tageskarten/regio-elsass-ticket",
+      "additional_source_urls": [
+        "https://www.rvf.de/fileadmin/user_upload/fahrtinfo/tarife/rvf_26_tarifbestimmungen_web.pdf#page=55"
+      ],
+      "checked_at": "2026-12-20",
+      "amount_minor": 3700,
+      "currency": "EUR",
+      "price_kind": "fixed",
+      "price_unit": "group_day",
+      "group_min": 1,
+      "group_max": 5,
+      "couple_use": "group_allowed",
+      "fare_class": null,
+      "validity": "24 horas desde a validação.",
+      "geography": "Rede RVF, ônibus R26/R026 Breisach–Colmar em ambos os sentidos e ônibus regionais Fluo Haut-Rhin. Não inclui TER nem ônibus urbanos na França.",
+      "modes": [
+        "rail",
+        "bus",
+        "tram"
+      ],
+      "reservations": null,
+      "conditions": "Até cinco pessoas; dois adultos elegíveis segundo a tabela tarifária RVF 2026. Compra nos canais RVF/DB indicados; não pressupõe compra na França. Não inclui ICE/TGV.",
+      "valid_for_2027": false
+    },
+    {
+      "id": "tri_regio_mini_ter",
+      "name": "Tri-Régio mini — canal TER",
+      "operator": "TER Fluo",
+      "source_url": "https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-transfrontaliers/tickets-tri-regio",
+      "additional_source_urls": [],
+      "checked_at": "2026-12-20",
+      "amount_minor": 1070,
+      "currency": "EUR",
+      "price_kind": "fixed",
+      "price_unit": "person_day",
+      "group_min": 1,
+      "group_max": 1,
+      "couple_use": "individual_ticket",
+      "fare_class": null,
+      "validity": "24 horas desde a validação.",
+      "geography": "TER Basel–Sierentz, Saint-Louis Agglomération (Distribus e tram 3); zonas TNW e RVL especificadas pelo operador. Não cobre Mulhouse.",
+      "modes": [
+        "rail",
+        "bus",
+        "tram"
+      ],
+      "reservations": null,
+      "conditions": "Individual adulto; crianças acompanhantes não equivalem a segundo adulto. Venda em estações SNCF Mulhouse/Saint-Louis e máquinas TER; preço em EUR publicado no canal francês. Não TGV; não equiparar a preços em CHF.",
+      "valid_for_2027": false
+    },
+    {
+      "id": "tri_regio_full_ter",
+      "name": "Tri-Régio — canal TER",
+      "operator": "TER Fluo",
+      "source_url": "https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-transfrontaliers/tickets-tri-regio",
+      "additional_source_urls": [],
+      "checked_at": "2026-12-20",
+      "amount_minor": 2230,
+      "currency": "EUR",
+      "price_kind": "fixed",
+      "price_unit": "person_day",
+      "group_min": 1,
+      "group_max": 1,
+      "couple_use": "individual_ticket",
+      "fare_class": null,
+      "validity": "24 horas desde a validação.",
+      "geography": "Rede TNW e RVL, TER/RE Basel–Mulhouse e Saint-Louis Agglomération (Distribus e tram 3).",
+      "modes": [
+        "rail",
+        "bus",
+        "tram"
+      ],
+      "reservations": null,
+      "conditions": "Individual adulto; crianças acompanhantes não equivalem a segundo adulto. Venda em estações SNCF Mulhouse/Saint-Louis e máquinas TER; preço em EUR publicado no canal francês. Não TGV; não equiparar a preços em CHF.",
+      "valid_for_2027": false
     }
   ],
   "additional_directional_references": [
