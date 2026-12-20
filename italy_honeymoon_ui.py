@@ -366,7 +366,20 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
             if not controls.checkbox("Confirmo descartar apenas as personalizações e observações sem dia correspondente",
                                      key=key+"discard_overrides_"+loss_scope):
                 return
+        legacy_style_changed=False
         if source is None and editorial_source["variant"]!=chosen:
+            try:
+                previous_baseline=flexible_proposal_snapshot(d,editorial_source["variant"],
+                    rome_nights=editorial_source["rome_nights"],coast_nights=editorial_source["coast_nights"],
+                    naples_nights=editorial_source["naples_nights"],coast_base=editorial_source["coast_base_proposed"],
+                    itinerary_place_ids=editorial_source["itinerary_place_ids"])
+                legacy_style_changed=any(
+                    old[:2]!=new[:2] or old[2].split(NOTE_LABEL,1)[0]!=new[2].split(NOTE_LABEL,1)[0]
+                    for old,new in zip(editorial_source["days_detail"],previous_baseline["days_detail"])
+                ) or len(editorial_source["days_detail"])!=len(previous_baseline["days_detail"])
+            except ValueError:
+                legacy_style_changed=True
+        if legacy_style_changed:
             # Legacy rows have no reliable provenance. Review the entire
             # previous program before replacing it with another style.
             with controls.expander("Programa editorial do estilo anterior"):
