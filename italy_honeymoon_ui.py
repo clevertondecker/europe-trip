@@ -366,6 +366,17 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
             if not controls.checkbox("Confirmo descartar apenas as personalizações e observações sem dia correspondente",
                                      key=key+"discard_overrides_"+loss_scope):
                 return
+        if source is None and editorial_source["variant"]!=chosen:
+            # Legacy rows have no reliable provenance. Review the entire
+            # previous program before replacing it with another style.
+            with controls.expander("Programa editorial do estilo anterior"):
+                for row in editorial_source["days_detail"]:
+                    st.caption(row[0]+" · "+row[1]+" — "+row[2])
+            style_scope=sha256(json.dumps([editorial_source,config,chosen],sort_keys=True,
+                                          ensure_ascii=False).encode()).hexdigest()[:16]
+            if not controls.checkbox("Confirmo substituir o programa editorial ao mudar de estilo",
+                                     key=key+"replace_style_"+style_scope):
+                return
         if source is None or removed:
             editorial_config["day_overrides"]={k:v for k,v in previous_overrides.items() if k in compatible_keys}
     try:
@@ -538,7 +549,8 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     # Scope consent to the actual working copy, the current official
     # revision, the wishlist and generation preference. A genuine edit
     # still invalidates consent; a projection-only rerun does not.
-    needs_consent=bool(applied or adopted or st.session_state.get(dirty_key))
+    needs_consent=bool(applied or adopted or st.session_state.get(dirty_key) or
+                       (source and source["days_detail"]!=proposal_snapshot(d,chosen)["days_detail"]))
     if needs_consent:
         review_suggestion=sha256(json.dumps([source_scope,drafts[chosen],wishes,plan["revision"],use_wishes],
                                            sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
