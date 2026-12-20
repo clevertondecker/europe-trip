@@ -96,7 +96,12 @@ MODES = {"leonardo": "Trem aeroportuário (referência)", "walk": "A pé",
          "multimodal": "Multimodal", "other": "Outro"}
 MANUAL_MODES = ("air", "rail", "bus", "car", "ferry", "multimodal", "other", "a definir")
 MODE_ICONS = {"air": "✈", "rail": "🚆", "bus": "🚌", "car": "🚗", "ferry": "⛴",
-              "multimodal": "↔", "other": "↔", "a definir": "?"}
+              "multimodal": "🚆＋🚌", "other": "↔", "a definir": "?",
+              "rail_bus_or_ferry": "🚆＋🚌/⛴", "ferry_bus": "⛴＋🚌",
+              "ferry_or_bus": "⛴/🚌", "bus_or_ferry": "🚌/⛴",
+              "train_or_ferry": "🚆/⛴", "road_or_bus": "🚗/🚌",
+              "optional_ferry": "⛴?", "walk_or_optional_ferry": "🚶/⛴?",
+              "walk": "🚶", "metro_walk": "🚇＋🚶"}
 DAY_KINDS = {"arrival": "Chegada", "transfer": "Deslocamento", "visit": "Passeio",
              "free": "Dia livre", "rest": "Descanso", "departure": "Saída"}
 ATTENTION = {"flex": "Flexível", "reservation": "Verificar ingressos e horários",
@@ -372,12 +377,12 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
                         saved=manual.get(field,"")
                         options=["automatic",*names,"custom"]
                         initial=saved if saved in names else "custom" if saved else "automatic"
-                        reference=(row.get("from") if field=="origin" else row["overnight"]) if row["structural_kind"]=="transfer" else None
+                        reference=(row.get("from") if field=="origin" else row["overnight"]) if row["structural_kind"]=="transfer" else (row["overnight"] if field=="destination" and row["structural_kind"]=="arrival" else None)
                         selected=st.selectbox(label,options,index=options.index(initial),
                             format_func=lambda name: ("Automático"+(" · "+reference if reference else "")
                                 if name=="automatic" else "Outro" if name=="custom" else name),
                             key=prefix+field+"_catalog")
-                        value=st.text_input(label+" personalizado",value=saved if saved not in names else "",
+                        value=st.text_input(label+(" personalizada" if field=="origin" else " personalizado"),value=saved if saved not in names else "",
                             max_chars=550,key=prefix+field).strip() if selected=="custom" else selected
                         if selected!="automatic" and value:
                             fields[field]=value
