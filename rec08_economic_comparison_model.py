@@ -133,7 +133,7 @@ def _housing(base,city,basket,sources):
 def directional_reference_indexes(sources):
     """Same exact-pair index for REC08 and sparse itinerary lookups."""
     refs=defaultdict(list)
-    for row in sources["fares"].get("references",[])+sources["fares"].get("return_references",[])+sources["fares"].get("additional_directional_references",[]):
+    for row in sources["fares"].get("references",[])+sources["fares"].get("return_references",[])+sources["fares"].get("additional_directional_references",[])+sources["fares"].get("fin18_calendar_references",[]):
         # Do not double-count corroborated historical claims and calendar rows.
         if row["status"]!="observed_calendar":
             continue
