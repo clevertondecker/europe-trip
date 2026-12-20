@@ -116,8 +116,16 @@ jobs:
                       select=main.get_by_test_id("stSelectbox").filter(
                           has=page.get_by_text(label,exact=True)).filter(visible=True)
                       expect(select).to_have_count(1)
-                      select.get_by_role("combobox").click()
-                      page.get_by_role("option",name=value,exact=True).click()
+                      combo=select.get_by_role("combobox")
+                      expect(combo).to_be_enabled()
+                      combo.scroll_into_view_if_needed()
+                      combo.click()
+                      expect(combo).to_have_attribute("aria-expanded","true")
+                      option=page.get_by_role("option",name=value,exact=True)
+                      expect(option).to_be_visible()
+                      option.click()
+                      expect(select).to_contain_text(value)
+                      expect(combo).to_have_attribute("aria-expanded","false")
                       settled(page)
                   def fill_value(label,value):
                       field=main.get_by_test_id("stTextInput").filter(
@@ -127,6 +135,13 @@ jobs:
                       field.press("Enter")
                       settled(page)
                   select_value("Tipo de dia","Deslocamento")
+                  # Conditional fields prove the new editor delta has arrived.
+                  # notRunning alone can still describe the preceding rerun.
+                  expect(main.get_by_test_id("stTextInput").filter(
+                      has=page.get_by_text("Origem",exact=True))).to_be_visible()
+                  expect(main.get_by_test_id("stTextInput").filter(
+                      has=page.get_by_text("Destino",exact=True))).to_be_visible()
+                  settled(page)
                   select_value("Meio de transporte","Trem")
                   fill_value("Origem","Roma")
                   fill_value("Destino","Florença")
