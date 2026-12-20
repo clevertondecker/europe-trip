@@ -335,7 +335,7 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
                 # Only exact, unique catalog labels establish a known identity.
                 # Free text and aliases are not evidence of a logistical conflict.
                 destination=row["destination"]
-                known_names=[get_choice(catalog,key)["name"] for key in working["itinerary_place_ids"]]
+                known_names=[get_choice(catalog,key)["name"] for key in snapshot["itinerary_place_ids"]]
                 if (kind=="transfer" and row["overnight"] and destination
                         and known_names.count(destination)==1
                         and known_names.count(row["overnight"])==1
