@@ -44,6 +44,29 @@ class EditorialSnapshotTests(unittest.TestCase):
         self.assertEqual(self.build(self.snapshot), self.snapshot)
         validate_flow_backup(self.plan, load_attractions())
 
+    def test_legacy_manual_rows_survive_backup_and_compatible_extension(self):
+        catalog = load_attractions()
+        legacy = deepcopy(self.snapshot)
+        legacy["days_detail"][1][0] = "Aniversário em Roma"
+        legacy["days_detail"][2][2] = "Jantar reservado por conta própria"
+        legacy["days_detail"][3][2] = "Passeio particular sem programação fixa"
+        plan = deepcopy(self.plan)
+        plan["italy_proposal"] = legacy
+        attraction = get_choice(catalog, "italy_rome")["attractions"][0]["id"]
+        plan = upsert_choice(plan, catalog, "italy_rome", [attraction], "Durante Roma")
+        restored = json.loads(json.dumps(plan))
+        validate_plan(restored)
+        validate_flow_backup(restored, catalog)
+        self.assertEqual(restored, plan)
+        self.assertNotIn("day_overrides", restored["italy_proposal"])
+        # Shorten a different stay and extend Rome, retaining its legacy rows.
+        extended = self.build(legacy, rome_nights=6, coast_nights=7, days_detail=None)
+        self.assertEqual(extended["days_detail"][1:4], legacy["days_detail"][1:4])
+        self.assertEqual(restored["flexible_visits"], plan["flexible_visits"])
+        # Removing a non-generated row requires explicit editorial reset.
+        with self.assertRaises(ValueError):
+            self.build(legacy, rome_nights=3, coast_nights=10, days_detail=None)
+
     def test_snapshot_roundtrip_and_parity(self):
         original = deepcopy(self.plan)
         overrides = {"stay:rome:1": {"kind": "transfer", "mode": "rail",
