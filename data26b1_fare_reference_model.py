@@ -123,7 +123,18 @@ def _validate_return_references(rows, checked):
         seen[key] = r["amount_minor"]
 
 
-def _validate_additional_directions(rows, checked):
+def _fin18_calendar_pair(origin, dest):
+    # Initial SNCF calendar admission is restricted to French endpoints.
+    bases = {"colmar", "selestat", "strasbourg", "mulhouse", "metz", "saverne",
+             "saint_louis", "benfeld", "brumath", "rouffach", "barr", "chatenois",
+             "haguenau", "thionville", "belfort"}
+    destinations = {"belfort", "colmar", "haut_koenigsbourg", "obernai",
+                    "paris", "riquewihr", "strasbourg"}
+    return origin != dest and ((origin in bases and dest in destinations)
+                               or (dest in bases and origin in destinations))
+
+
+def _validate_additional_directions(rows, checked, *, fin18=False):
     """FIN06C2 bounded directions; preserve the original DATA26B1 denominator."""
     priority={"metz","mulhouse","strasbourg","colmar"}
     endpoints=priority|{"paris","basel","obernai","belfort","amsterdam"}
@@ -135,7 +146,7 @@ def _validate_additional_directions(rows, checked):
         slug=lambda ident: "bale" if ident=="basel" else ident
         parsed=urlsplit(r["source_url"])
         expected=f"/train/trajet/{slug(origin)}/{slug(dest)}"
-        if (origin==dest or not {origin,dest}<=endpoints or not {origin,dest}&priority
+        if (origin==dest or (not _fin18_calendar_pair(origin, dest) if fin18 else (not {origin,dest}<=endpoints or not {origin,dest}&priority))
                 or r["origin_country"]!=countries(origin) or r["destination_country"]!=countries(dest)
                 or not official_source(r["source_url"]) or parsed.hostname!="www.sncf-connect.com"
                 or parsed.path not in {expected,"/fr-ch"+expected} or parsed.query or parsed.fragment
@@ -344,6 +355,7 @@ def validate_fare_references(data):
             raise ValueError("Consulta alternativa inválida")
     _validate_return_references(data.get("return_references", []), checked)
     _validate_additional_directions(data.get("additional_directional_references", []), checked)
+    _validate_additional_directions(data.get("fin18_calendar_references", []), checked, fin18=True)
     validate_published_directional_tariffs(data.get("published_directional_tariffs", []), checked)
     validate_observed_regular_directions(data.get("observed_regular_directions", []), checked)
     _validate_regional_products(data.get("regional_products", []), checked)
