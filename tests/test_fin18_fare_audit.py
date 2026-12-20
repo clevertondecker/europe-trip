@@ -53,6 +53,13 @@ class Fin18FareAuditTest(unittest.TestCase):
                          2 * coverage["bilateral"] + coverage["unilateral"])
         self.assertEqual(len(result["rows"]), 192)
         print("FIN18 documentary baseline:", coverage)
+        # The dated Paris batch must reach the real audit in both directions.
+        paris = {r["base"]: r for r in result["rows"] if r["destination"] == "paris"}
+        for base in ("selestat", "saverne", "thionville", "saint_louis", "belfort"):
+            with self.subTest(base=base):
+                self.assertTrue(paris[base]["outbound"]["references"])
+                self.assertTrue(paris[base]["inbound"]["references"])
+
 
 
     def test_calendar_scope_and_directional_index(self):
