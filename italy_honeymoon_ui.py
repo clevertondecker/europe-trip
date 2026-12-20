@@ -15,7 +15,7 @@ from planning_session import active_plan,accept_italy_starter
 from attractions_model import load_attractions
 from italy_honeymoon_model import (
     load_honeymoon,manual_italy_cost,optional_comparison,preview_nights,
-    flexible_proposal_snapshot, proposal_snapshot,
+    flexible_proposal_snapshot,
     ticket_sample, load_italy_transfers, related_italy_experiences, capri_base_reference, ITALY_COST_INPUTS as INPUTS,
 )
 
@@ -549,8 +549,19 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     # Scope consent to the actual working copy, the current official
     # revision, the wishlist and generation preference. A genuine edit
     # still invalidates consent; a projection-only rerun does not.
-    needs_consent=bool(applied or adopted or st.session_state.get(dirty_key) or
-                       (source and source["days_detail"]!=proposal_snapshot(d,chosen)["days_detail"]))
+    # Compare against the canonical generated program for the source layout,
+    # not the default duration. Ordinary generated extensions need no consent.
+    legacy_changed=False
+    if source and not (applied or adopted or st.session_state.get(dirty_key)):
+        try:
+            baseline=flexible_proposal_snapshot(d,chosen,
+                rome_nights=source["rome_nights"],coast_nights=source["coast_nights"],
+                naples_nights=source["naples_nights"],coast_base=source["coast_base_proposed"],
+                itinerary_place_ids=source["itinerary_place_ids"])
+            legacy_changed=source["days_detail"]!=baseline["days_detail"]
+        except ValueError:
+            legacy_changed=True
+    needs_consent=bool(applied or adopted or st.session_state.get(dirty_key) or legacy_changed)
     if needs_consent:
         review_suggestion=sha256(json.dumps([source_scope,drafts[chosen],wishes,plan["revision"],use_wishes],
                                            sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
