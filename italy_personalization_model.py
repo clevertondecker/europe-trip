@@ -11,6 +11,72 @@ RANK={"must_visit":0,"interested":1,"maybe":2,"discarded":4}
 ITALY="Itália"
 
 
+
+# Editorial identities follow the existing stay layout, not calendar dates.
+def editorial_day_keys(snapshot):
+    """Return stable keys in timeline order, including structural transitions."""
+    stays = [("rome", snapshot["rome_nights"]),
+             (snapshot["coast_base_proposed"], snapshot["coast_nights"])]
+    if snapshot["naples_nights"]:
+        stays.append(("naples", snapshot["naples_nights"]))
+    keys = []
+    previous = None
+    for base, nights in stays:
+        for offset in range(nights):
+            if offset == 0:
+                keys.append("arrival:" + base if previous is None else
+                            "transfer:" + previous + ":" + base)
+            else:
+                keys.append("stay:" + base + ":" + str(offset))
+        previous = base
+    keys.append("departure:" + previous)
+    return keys
+
+
+def carry_day_overrides(previous, snapshot):
+    """Preserve compatible edits; reject ambiguous or removed identities."""
+    overrides = previous.get("day_overrides", {})
+    old_keys = set(editorial_day_keys(previous))
+    new_keys = set(editorial_day_keys(snapshot))
+    if not set(overrides) <= old_keys & new_keys:
+        raise ValueError("Revise as personalizações dos dias antes de alterar a distribuição")
+    return deepcopy(overrides)
+
+
+
+def validate_day_overrides(snapshot):
+    """Validate optional editorial metadata without interpreting it as visits."""
+    overrides = snapshot.get("day_overrides", {})
+    if not isinstance(overrides, dict) or not set(overrides) <= set(editorial_day_keys(snapshot)):
+        raise ValueError("Identidade de personalização italiana inválida")
+    kinds = {"arrival", "transfer", "visit", "free", "rest", "departure"}
+    modes = {"air", "rail", "bus", "car", "ferry", "multimodal", "other", "a definir"}
+    for fields in overrides.values():
+        if not isinstance(fields, dict) or not fields or not set(fields) <= {
+            "kind", "origin", "destination", "mode", "title"
+        }:
+            raise ValueError("Campos de personalização italiana inválidos")
+        if any(not isinstance(value, str) or not value.strip() or len(value) > 550
+               for value in fields.values()):
+            raise ValueError("Valor de personalização italiana inválido")
+        if ("kind" in fields and fields["kind"] not in kinds or
+                "mode" in fields and fields["mode"] not in modes):
+            raise ValueError("Tipo ou transporte editorial inválido")
+
+
+def resolve_day_overrides(previous, snapshot, requested=None):
+    """Inherit compatible edits or validate an explicit replacement.
+
+    None means inherit; an empty map means an intentional reset.
+    Consent for destructive changes belongs to the caller.
+    """
+    validate_day_overrides(previous)
+    overrides = (carry_day_overrides(previous, snapshot) if requested is None
+                 else deepcopy(requested))
+    validate_day_overrides({**snapshot, "day_overrides": overrides})
+    return overrides
+
+
 def suggestion_layout(snapshot):
     """Identity of the layout and composition, independent of editorial edits."""
     return [snapshot[k] for k in ("variant","rome_nights","coast_nights",
@@ -26,7 +92,8 @@ def _assignment_activities(item):
             for key in item["destination_ids"]}
 
 
-def matching_assignments(snapshot, suggestion, visits=(), departure_date=None, *, discarded_ids=()):
+def matching_assignments(snapshot, suggestion, visits=(), departure_date=None, *, discarded_ids=(),
+                         ignore_day_overrides=False):
     """Only an explicitly applied structured suggestion can establish a link."""
     if not suggestion or suggestion.get("layout")!=suggestion_layout(snapshot):
         return []
@@ -39,9 +106,17 @@ def matching_assignments(snapshot, suggestion, visits=(), departure_date=None, *
             occupied.setdefault(day,set()).add(key)
     selected=set(snapshot["itinerary_place_ids"])-set(discarded_ids)
     result=[]
+    day_keys=editorial_day_keys(snapshot)
+    overrides={} if ignore_day_overrides else snapshot.get("day_overrides", {})
     for item in suggestion["assignments"]:
         index=item["day"]-1
         if not 0<=index<len(snapshot["days_detail"]):
+            continue
+        manual=overrides.get(day_keys[index], {})
+        # A manually reclassified day or free-text route is not evidence of
+        # an allocated outing. Keep the underlying suggestion for reset.
+        if (manual.get("kind") not in (None, "visit") or
+                "origin" in manual or "destination" in manual):
             continue
         # Only a confirmed in-session suggestion can survive text edits.
         if not suggestion.get("applied") and snapshot["days_detail"][index]!=suggestion["days_detail"][index]:
@@ -63,6 +138,9 @@ def matching_assignments(snapshot, suggestion, visits=(), departure_date=None, *
             if ids!=item["destination_ids"]:
                 projected.update(title="",description="",legs=[],group_note=None,
                                  visit_minutes_range=None,mode="a definir",attention="logistics")
+            if "mode" in manual:
+                projected.update(legs=[], group_note=None, visit_minutes_range=None,
+                                 mode=manual["mode"], attention="logistics")
             result.append(projected)
     return result
 
@@ -104,7 +182,7 @@ def adoption_choices(snapshot, visits, wishes, suggestion=None, departure_date=N
             result["existing"].append(key)
         elif key in discarded:
             result["discarded"].append(key)
-        elif key in assigned or (not personalized and key not in prior):
+        elif key not in prior and (key in assigned or not personalized):
             result["allocated"].append(key)
         else:
             result["pending"].append(key)
@@ -373,6 +451,19 @@ def with_personal_note(program, note):
     return program+NOTE_LABEL+note
 
 
+def carry_personal_notes(previous, snapshot):
+    """Keep explicit notes on compatible identities, never reinterpret text as IDs."""
+    rows=deepcopy(snapshot["days_detail"])
+    if not previous:
+        return rows
+    old=dict(zip(editorial_day_keys(previous),previous["days_detail"]))
+    for index,key in enumerate(editorial_day_keys(snapshot)):
+        if key in old and NOTE_LABEL in old[key][2]:
+            note=old[key][2].split(NOTE_LABEL,1)[1]
+            rows[index][2]=with_personal_note(rows[index][2].split(NOTE_LABEL,1)[0],note)
+    return rows
+
+
 def project_structured_program(snapshot, suggestion, catalog, visits=(), departure_date=None, *, discarded_ids=()):
     """Derived rows and eligible IDs, without writing to the plan or adding a schema."""
     from itinerary_flow_model import get_choice
@@ -380,7 +471,8 @@ def project_structured_program(snapshot, suggestion, catalog, visits=(), departu
     if not suggestion:
         return rows,[]
     compatible=suggestion.get("layout")==suggestion_layout(snapshot)
-    valid=matching_assignments(snapshot,suggestion,visits,departure_date,discarded_ids=discarded_ids)
+    valid=matching_assignments(snapshot,suggestion,visits,departure_date,discarded_ids=discarded_ids,
+                               ignore_day_overrides=True)
     by_day={a["day"]:a for a in valid}
     transfers={1,snapshot["rome_nights"]+1,snapshot["days"]}
     if snapshot["naples_nights"]:
@@ -406,4 +498,5 @@ def project_structured_program(snapshot, suggestion, catalog, visits=(), departu
             title="Dia livre" if baseline[0]=="Dia livre" else "Dia flexível"
             row[:]=[title,row[1],with_personal_note("Programa: Descanso ou experiências a definir.",note),
                     "low","a definir","flex"]
-    return rows,valid
+    effective=matching_assignments(snapshot,suggestion,visits,departure_date,discarded_ids=discarded_ids)
+    return rows,effective

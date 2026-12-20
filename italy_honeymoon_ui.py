@@ -331,6 +331,67 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     if not 9<=rome+coast+naples<=14:
         st.warning("Ajuste a distribuição para totalizar 9 a 14 noites (10 a 15 dias).")
         return
+    from italy_personalization_model import editorial_day_keys, carry_personal_notes, NOTE_LABEL
+    # Each style retains its own draft. When opening a new style, inherit
+    # compatible manual decisions from the preceding draft (or adopted plan).
+    # Remember the source across reruns while a destructive loss is reviewed.
+    seed_source_key=key+"editorial_seed_variant"
+    if source is None and seed_source_key not in st.session_state:
+        preceding=labels[active_style]
+        st.session_state[seed_source_key]=preceding if preceding!=chosen and preceding in drafts else None
+    editorial_source=source or drafts.get(st.session_state.get(seed_source_key)) or adopted
+    if editorial_source:
+        target={**editorial_source,"rome_nights":rome,"coast_nights":coast,"naples_nights":naples,
+                "coast_base_proposed":base}
+        compatible_keys=set(editorial_day_keys(target))
+        old_keys=editorial_day_keys(editorial_source)
+        previous_overrides=editorial_source.get("day_overrides",{})
+        removed={k:v for k,v in previous_overrides.items() if k not in compatible_keys}
+        removed_notes={k:row[2].split(NOTE_LABEL,1)[1]
+                       for k,row in zip(old_keys,editorial_source["days_detail"])
+                       if k not in compatible_keys and NOTE_LABEL in row[2]}
+        if removed or removed_notes:
+            controls.warning("A nova distribuição não possui todos os dias personalizados. "
+                             "As personalizações e observações compatíveis serão mantidas.")
+            with controls.expander("Personalizações que perderão o dia"):
+                for day in old_keys:
+                    if day not in removed and day not in removed_notes:
+                        continue
+                    fields=removed.get(day,{})
+                    description=" · ".join(fields[k] for k in ("kind","mode","title","origin","destination") if k in fields)
+                    if day in removed_notes:
+                        description+=" · Observação: "+removed_notes[day]
+                    st.caption(f"Dia {old_keys.index(day)+1} · "+description)
+            loss_scope=sha256(json.dumps([editorial_source,config,chosen],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
+            if not controls.checkbox("Confirmo descartar apenas as personalizações e observações sem dia correspondente",
+                                     key=key+"discard_overrides_"+loss_scope):
+                return
+        legacy_style_changed=False
+        if source is None and editorial_source["variant"]!=chosen:
+            try:
+                previous_baseline=flexible_proposal_snapshot(d,editorial_source["variant"],
+                    rome_nights=editorial_source["rome_nights"],coast_nights=editorial_source["coast_nights"],
+                    naples_nights=editorial_source["naples_nights"],coast_base=editorial_source["coast_base_proposed"],
+                    itinerary_place_ids=editorial_source["itinerary_place_ids"])
+                legacy_style_changed=any(
+                    old[:2]!=new[:2] or old[2].split(NOTE_LABEL,1)[0]!=new[2].split(NOTE_LABEL,1)[0]
+                    for old,new in zip(editorial_source["days_detail"],previous_baseline["days_detail"])
+                ) or len(editorial_source["days_detail"])!=len(previous_baseline["days_detail"])
+            except ValueError:
+                legacy_style_changed=True
+        if legacy_style_changed:
+            # Legacy rows have no reliable provenance. Review the entire
+            # previous program before replacing it with another style.
+            with controls.expander("Programa editorial do estilo anterior"):
+                for row in editorial_source["days_detail"]:
+                    st.caption(row[0]+" · "+row[1]+" — "+row[2])
+            style_scope=sha256(json.dumps([editorial_source,config,chosen],sort_keys=True,
+                                          ensure_ascii=False).encode()).hexdigest()[:16]
+            if not controls.checkbox("Confirmo substituir o programa editorial ao mudar de estilo",
+                                     key=key+"replace_style_"+style_scope):
+                return
+        if source is None or removed:
+            editorial_config["day_overrides"]={k:v for k,v in previous_overrides.items() if k in compatible_keys}
     try:
         seed=flexible_proposal_snapshot(d,chosen,**editorial_config)
     except ValueError as exc:
@@ -390,6 +451,8 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
             return
         editorial_config["reset_editorial"]=True
         editorial=flexible_proposal_snapshot(d,chosen,**editorial_config)
+    if editorial_source and (source is None or editorial_config.get("reset_editorial")):
+        editorial["days_detail"]=carry_personal_notes(editorial_source,editorial)
     # Layout changes rehydrate from the working draft; typing does not change
     # widget identity. Scope includes identity, plan and adopted snapshot.
     editor_key=sha256(json.dumps([token,rome,coast,naples,base,ordered],
@@ -399,31 +462,14 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     applied_key="ita01_personalized_"+sha256(json.dumps(
         [identity,plan["plan_id"],chosen],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
     applied=st.session_state.get(applied_key)
+    if editorial_config.get("reset_editorial"):
+        applied=None
+        st.session_state.pop(applied_key,None)
     if applied and source and not editorial_config.get("reset_editorial"):
         applied=carry_suggestion(applied,source,editorial)
         st.session_state[applied_key]=applied
     dirty_key=key+"manual_edits"
     suggestion=suggest_program(d,load_italy_transfers(),editorial,wishes,plan)
-    # Widget values may be newer than the persisted in-session draft on
-    # this rerun. Review the exact editorial text that will be replaced.
-    editorial=deepcopy(editorial)
-    for number,row in enumerate(editorial["days_detail"],1):
-        if applied:
-            from italy_personalization_model import NOTE_LABEL,with_personal_note
-            note_widget=f"ita01_editor_{editor_key}_{number}_note"
-            if note_widget in st.session_state:
-                note=st.session_state[note_widget]
-                value=with_personal_note(row[2].split(NOTE_LABEL,1)[0],note)
-                if value!=row[2]:
-                    st.session_state[dirty_key]=True
-                    row[2]=value
-            continue
-        for index,suffix in ((0,"title"),(2,"activities")):
-            widget=f"ita01_editor_{editor_key}_{number}_{suffix}"
-            if widget in st.session_state:
-                if row[index]!=st.session_state[widget]:
-                    st.session_state[dirty_key]=True
-                row[index]=st.session_state[widget]
     missing=[places[w["destination_id"]] for w in wishes
              if w["priority"] in ("must_visit","interested") and w["destination_id"] not in selected_set]
     if missing:
@@ -444,11 +490,16 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         for widget in list(st.session_state):
             if isinstance(widget,str) and widget.startswith("ita01_editor_"+editor_key+"_"):
                 st.session_state.pop(widget,None)
+        before_generation=editorial
         editorial={**editorial,"days_detail":deepcopy(suggestion["days_detail"])}
+        editorial["days_detail"]=carry_personal_notes(before_generation,editorial)
         applied=deepcopy(suggestion)
         applied["applied"]=True
         st.session_state[applied_key]=applied
-        st.session_state[dirty_key]=False
+        # Regeneration replaces suggestions, not explicit editorial decisions.
+        # Keep the draft marked as manually edited while overrides or notes survive.
+        st.session_state[dirty_key]=bool(editorial.get("day_overrides") or
+                                          any(NOTE_LABEL in row[2] for row in editorial["days_detail"]))
         st.session_state.pop("italy_starter_pending",None)
         generation.caption("Sugestão pronta. Personalize os dias abaixo; seu roteiro salvo não mudou.")
     if applied and applied.get("layout")==suggestion_layout(editorial):
@@ -488,23 +539,42 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     catalog=load_attractions()
     from italy_timeline_ui import render_italy_timeline
     structured=applied
+    overrides=deepcopy(editorial.get("day_overrides",{}))
     edited=render_italy_timeline(editorial,plan,catalog,editor_key=editor_key,suggestion=structured,
                                 discarded_ids={w["destination_id"] for w in wishes if w["priority"]=="discarded"},
-                                show_distribution=False)
-    if edited!=editorial["days_detail"]:
+                                show_distribution=False,day_overrides=overrides)
+    if edited!=editorial["days_detail"] or overrides!=editorial.get("day_overrides",{}):
         st.session_state[dirty_key]=True
     if structured is not None:
         st.session_state[applied_key]=structured
         applied=structured
     config["days_detail"]=edited
+    # Explicit empty map is a reset; None would inherit the adopted override.
+    config["day_overrides"]=deepcopy(overrides)
     drafts[chosen]={**editorial,"days_detail":deepcopy(edited)}
+    drafts[chosen].pop("day_overrides",None)
+    if overrides:
+        drafts[chosen]["day_overrides"]=deepcopy(overrides)
     st.session_state["ita01_drafts"]=drafts
+    st.session_state.pop(seed_source_key,None)
     if st.session_state.pop("ita05c_day_structure_changed",False):
         st.rerun()
     # Scope consent to the actual working copy, the current official
     # revision, the wishlist and generation preference. A genuine edit
     # still invalidates consent; a projection-only rerun does not.
-    needs_consent=bool(applied or adopted or st.session_state.get(dirty_key))
+    # Compare against the canonical generated program for the source layout,
+    # not the default duration. Ordinary generated extensions need no consent.
+    legacy_changed=False
+    if source and not (applied or adopted or st.session_state.get(dirty_key)):
+        try:
+            baseline=flexible_proposal_snapshot(d,chosen,
+                rome_nights=source["rome_nights"],coast_nights=source["coast_nights"],
+                naples_nights=source["naples_nights"],coast_base=source["coast_base_proposed"],
+                itinerary_place_ids=source["itinerary_place_ids"])
+            legacy_changed=source["days_detail"]!=baseline["days_detail"]
+        except ValueError:
+            legacy_changed=True
+    needs_consent=bool(applied or adopted or st.session_state.get(dirty_key) or legacy_changed)
     if needs_consent:
         review_suggestion=sha256(json.dumps([source_scope,drafts[chosen],wishes,plan["revision"],use_wishes],
                                            sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]

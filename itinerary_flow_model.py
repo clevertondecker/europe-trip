@@ -372,7 +372,7 @@ def validate_flow_backup(plan:dict,catalog:dict)->None:
     if plan.get("italy_proposal") is not None:
         stored=plan["italy_proposal"]
         original=proposal_snapshot(load_honeymoon(),stored["variant"])
-        if set(stored)!=set(original):
+        if set(stored)-{"day_overrides"}!=set(original):
             raise ValueError("Formato da proposta italiana não reconhecido")
         if stored["status"]!="proposta exploratória" or stored["reserved"] or stored["hotel_confirmed"]:
             raise ValueError("Backup não pode afirmar reserva italiana")
@@ -380,7 +380,8 @@ def validate_flow_backup(plan:dict,catalog:dict)->None:
         flexible_proposal_snapshot(load_honeymoon(),stored["variant"],
             rome_nights=stored["rome_nights"],coast_nights=stored["coast_nights"],
             naples_nights=stored["naples_nights"],coast_base=stored["coast_base_proposed"],
-            itinerary_place_ids=stored["itinerary_place_ids"],days_detail=stored["days_detail"])
+            itinerary_place_ids=stored["itinerary_place_ids"],days_detail=stored["days_detail"],
+            day_overrides=stored.get("day_overrides"))
     for row in plan.get("flexible_visits",[]):
         clean=_validated_choice(catalog,row["destination_id"],
                                 row["attractions"],row["period"])

@@ -8,6 +8,9 @@ on:
       - 'ux501_destination_photo_service.py'
       - 'rec08_economic_comparison_ui.py'
       - 'italy_honeymoon_ui.py'
+      - 'italy_timeline_ui.py'
+      - 'italy_personalization_model.py'
+      - 'tools/visual_qa/global_qa/scenarios.py'
       - 'tools/audit_planning_photos.py'
       - 'data/destination_photo_assets.json'
       - 'assets/destinations/**'
@@ -94,14 +97,69 @@ jobs:
                        marker_css=".st-key-flow_add_destination"),
               replace(next(s for s in SCENARIOS if s.id=="comparison-costs"),base_count=3),
               next(s for s in SCENARIOS if s.id=="italy-review"),
+              Scenario("italy-day-editor","Planejar","Visão geral","Nossa lua de mel · roteiro diário",
+                       steps=(("button","ux121_italy_proposal",""),("button","ita05c_edit_day_2",""))),
           ]
+          if out.name=="head":
+              cases.append(replace(cases[-1],id="italy-day-rail"))
           # Require the actual local image to decode in the isolated browser.
           import tools.visual_qa.global_qa.capture as capture_module
           from playwright.sync_api import expect
+          from tools.visual_qa.global_qa.navigation import settled
           original_open=capture_module.open_scenario
           rome_proof={}
           def open_with_media_check(page,scenario,**kwargs):
               original_open(page,scenario,**kwargs)
+              if scenario.id in ("italy-day-editor","italy-day-rail") and out.name=="head":
+                  main=page.get_by_test_id("stMain")
+                  def select_value(label,value):
+                      select=main.get_by_test_id("stSelectbox").filter(
+                          has=page.get_by_text(label,exact=True)).filter(visible=True)
+                      expect(select).to_have_count(1)
+                      combo=select.get_by_role("combobox")
+                      expect(combo).to_be_enabled()
+                      combo.scroll_into_view_if_needed()
+                      combo.click()
+                      expect(combo).to_have_attribute("aria-expanded","true")
+                      option=page.get_by_role("option",name=value,exact=True)
+                      expect(option).to_be_visible()
+                      option.click()
+                      expect(combo).to_have_attribute("aria-expanded","false")
+                      settled(page)
+                      # The committed card below is the domain-level oracle;
+                      # BaseWeb may not expose the selected label as DOM text.
+                  def fill_value(label,value):
+                      field=main.get_by_test_id("stTextInput").filter(
+                          has=page.get_by_text(label,exact=True)).get_by_role("textbox")
+                      expect(field).to_have_count(1)
+                      field.fill(value)
+                      field.press("Enter")
+                      settled(page)
+                  select_value("Tipo de dia","Deslocamento")
+                  # Conditional fields prove the new editor delta has arrived.
+                  # notRunning alone can still describe the preceding rerun.
+                  expect(main.get_by_test_id("stSelectbox").filter(
+                      has=page.get_by_text("Origem",exact=True))).to_be_visible()
+                  expect(main.get_by_test_id("stSelectbox").filter(
+                      has=page.get_by_text("Destino",exact=True))).to_be_visible()
+                  settled(page)
+                  select_value("Meio de transporte","Trem")
+                  select_value("Origem","Roma")
+                  select_value("Destino","Outro")
+                  fill_value("Destino personalizado","Florença")
+                  if scenario.id in ("italy-day-editor","italy-day-rail"):
+                      main.get_by_role("button",name="Concluir edição",exact=True).click()
+                      card=main.locator(".st-key-ux137e_day_transfer_2")
+                      expect(card).to_be_visible(timeout=35_000)
+                      expect(card).to_contain_text("Roma → Florença")
+                      expect(card).to_contain_text("🚆")
+                      expect(card).to_contain_text("Pernoite previsto: Roma")
+                      settled(page)
+                      if scenario.id=="italy-day-editor":
+                          main.locator(".st-key-ita05c_edit_day_2").get_by_role("button").click()
+                          expect(main.get_by_role("button",name="Concluir edição",exact=True)).to_be_visible()
+                          settled(page)
+                  return
               if scenario.id!="planning-photo-rome" or out.name!="head":
                   return
               assert (repo/"assets/destinations/italy_rome.webp").is_file()

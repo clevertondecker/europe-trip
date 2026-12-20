@@ -283,8 +283,9 @@ render_italy_honeymoon()
         clean()
         app.button(key="ita05c_edit_day_5").click().run()
         custom=next(w for w in app.text_area if w.key and
-                    w.key.startswith("ita01_editor_") and w.key.endswith("_5_activities"))
+                    w.key.startswith("ita01_editor_") and w.key.endswith("_5_note"))
         custom.set_value("Dia livre para gastronomia").run()
+        next(w for w in app.button if w.key and w.key.endswith("_5_save")).click().run()
         app.button(key="italy_starter_open").click().run()
         app.button(key="italy_starter_cancel").click().run()
         clean()
@@ -294,7 +295,7 @@ render_italy_honeymoon()
         clean()
         adopted=app.session_state["advisor_plan"]
         self.assertEqual(adopted["italy_days"],15)
-        self.assertEqual(adopted["italy_proposal"]["days_detail"][4][2],"Dia livre para gastronomia")
+        self.assertIn("Dia livre para gastronomia",adopted["italy_proposal"]["days_detail"][4][2])
         self.assertEqual(adopted["revision"],original["revision"]+1)
         self.assertEqual(app.session_state["advisor_plan"]["italy_proposal"]["coast_nights"],9)
         app.run()
@@ -313,16 +314,17 @@ render_italy_honeymoon()
             return next(w for w in app.number_input if w.key and
                         w.key.startswith("ita01_") and w.key.endswith(suffix))
         def day(index):
-            if not any(w.key and w.key.endswith(f"_{index}_activities") for w in app.text_area):
+            if not any(w.key and w.key.endswith(f"_{index}_note") for w in app.text_area):
                 app.button(key=f"ita05c_edit_day_{index}").click().run()
             return next(w for w in app.text_area if w.key and
-                        w.key.startswith("ita01_editor_") and w.key.endswith(f"_{index}_activities"))
+                        w.key.startswith("ita01_editor_") and w.key.endswith(f"_{index}_note"))
         def price():
             return next(w for w in app.text_input if w.key and
                         w.key.startswith("italy_budget_") and w.key.endswith("_coast_hotel_night"))
         clean()
         original=deepcopy(app.session_state["advisor_plan"])
         day(7).set_value("Passeio personalizado na costa").run()
+        next(w for w in app.button if w.key and w.key.endswith("_7_save")).click().run()
         price().set_value("123").run()
         next(w for w in app.slider if w.key and w.key.startswith("ita01_") and w.key.endswith("_days")).set_value(11).run()
         field("_rome").set_value(5).run()

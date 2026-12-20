@@ -1374,7 +1374,7 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   border-radius:0 10px 10px 0;padding:.65rem .8rem;
 }
 [class*="st-key-ux137e_day_transfer_"]{border-left-color:#266f8b;background:#edf5f8;}
-[class*="st-key-ux137e_day_free_"]{border-left-color:#688765;background:#f0f5ee;}
+[class*="st-key-ux137e_day_free_"],[class*="st-key-ux137e_day_rest_"]{border-left-color:#688765;background:#f0f5ee;}
 [class*="st-key-ux137e_day_arrival_"],[class*="st-key-ux137e_day_departure_"]{border-left-color:#ae8259;background:#f8f3ec;}
 .ux137e-day-type{font-size:.73rem;font-weight:650;letter-spacing:.02em;color:#365565;}
 :is([class*="st-key-ux137e_day_"],.st-key-ux137e_trip_controls,.st-key-ux137e_generation) [data-testid="stCaptionContainer"],
