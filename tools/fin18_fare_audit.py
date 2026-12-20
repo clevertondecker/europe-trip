@@ -17,6 +17,17 @@ DESTINATIONS = ("amsterdam", "basel", "belfort", "colmar", "freiburg",
                 "paris", "riquewihr", "strasbourg", "vianden")
 
 
+def summarize(rows):
+    counts = {"bilateral": 0, "unilateral": 0, "missing": 0, "priced_slots": 0}
+    for row in rows:
+        n = sum(bool((row.get(k) or {}).get("references"))
+                for k in ("outbound", "inbound"))
+        counts[("missing", "unilateral", "bilateral")[n]] += 1
+        counts["priced_slots"] += n
+    counts["relationships"] = len(rows)
+    return counts
+
+
 def measure():
     bases = tuple(map(outing_destination_id, BASES))
     destinations = tuple(map(outing_destination_id, DESTINATIONS))
@@ -27,13 +38,18 @@ def measure():
     refs = directed_fare_references(directions)
     # Raw producer output is retained for inspection; do not infer a return,
     # service compatibility or commercial availability from its presence.
+    rows = [{"base": b, "destination": d,
+             "outbound": refs.get((b, d)),
+             "inbound": refs.get((d, b))} for b, d in pairs]
     return {
+        "coverage": summarize(rows),
+        "by_base": {b: summarize([r for r in rows if r["base"] == b]) for b in bases},
+        "by_destination": {d: summarize([r for r in rows if r["destination"] == d])
+                           for d in destinations},
         "nonlocal_relationships": len(pairs),
         "directional_slots": 2 * len(pairs),
         "unique_directional_pairs": len(directions),
-        "rows": [{"base": b, "destination": d,
-                  "outbound": refs.get((b, d)),
-                  "inbound": refs.get((d, b))} for b, d in pairs],
+        "rows": rows,
     }
 
 
