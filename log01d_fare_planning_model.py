@@ -308,6 +308,19 @@ def directed_fare_references(pairs, *, sources=None):
     if published:
         from datetime import date
         validate_published_directional_tariffs(published,date.fromisoformat(sources["fares"]["checked_at"]))
+    surface = sources["fares"].get("fin18_surface_fares", [])
+    surface_index = {}
+    if surface:
+        from datetime import date
+        from data26b1_fare_reference_model import validate_fin18_surface_fares
+        validate_fin18_surface_fares(surface, date.fromisoformat(sources["fares"]["checked_at"]))
+        for row in surface:
+            key = (outing_destination_id(row["origin_id"]),
+                   outing_destination_id(row["destination_id"]))
+            surface_index.setdefault(key, []).append({**row,
+                "couple_amount": _rounded(Decimal(row["amount_minor"])/50),
+                "basis": "published_surface_tariff", "included_in_budget": False,
+                "service_compatibility_verified": False})
     regular=regular_direction_references(keys,sources=sources)
     published_ranges=published_fin18_range_index(sources)
     result={}
@@ -339,4 +352,6 @@ def directed_fare_references(pairs, *, sources=None):
         result[key]={"references":combined+regular.get(key,[]),"rejected":direction["rejected"]+swiss["rejected"]}
         if key in published_ranges:
             result[key]["published_normal_ranges"] = published_ranges[key]
+        if key in surface_index:
+            result[key]["published_surface_fares"] = surface_index[key]
     return result
