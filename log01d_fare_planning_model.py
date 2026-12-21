@@ -93,10 +93,38 @@ def _direction(calendar, legacy, *, financial_metadata=False, currency="EUR"):
             "rejected":rejected,"eligible_legacy_references":legacy_refs}
 
 
+def published_fin18_range_index(sources):
+    """Exact-direction regular fare bounds; documentary alternatives only."""
+    from datetime import date
+    from data26b1_fare_reference_model import validate_fin18_published_ranges
+    fares = sources["fares"]
+    rows = fares.get("fin18_published_fare_ranges", [])
+    if not rows:
+        return {}
+    validate_fin18_published_ranges(rows, date.fromisoformat(fares["checked_at"]))
+    result = {}
+    for row in rows:
+        key = (outing_destination_id(row["origin_id"]), outing_destination_id(row["destination_id"]))
+        result.setdefault(key, []).append({
+            **row, "basis": "published_normal_range",
+            "couple_range_eur": [_rounded(Decimal(row[k]) / 50)
+                                 for k in ("amount_min_minor", "amount_max_minor")],
+            "requires_feeder_confirmation": "87300822" in (row["origin_uic"], row["destination_uic"]),
+            "service_compatibility_verified": False,
+            "eligibility_verified": False,
+            "availability_verified": False,
+            "included_in_budget": False,
+        })
+    return result
+
+
 def _visit(row, *, financial_metadata=False):
     result={"destination_id":row["destination_id"],"kind":row["visit"]["kind"],
             "outbound":None,"inbound":None,"observed_legs_eur":None,
             "two_direction_eur":None,"status":"pending"}
+    if row.get("published_normal_ranges") and not financial_metadata:
+        from copy import deepcopy
+        result["published_normal_ranges"] = deepcopy(row["published_normal_ranges"])
     if row["visit"]["kind"] not in ("dated_day","dated_span","hypothetical_one_visit"):
         return {**result,"status":"grouping_unresolved"}
     if row["local"]:
@@ -273,6 +301,7 @@ def directed_fare_references(pairs, *, sources=None):
         from datetime import date
         validate_published_directional_tariffs(published,date.fromisoformat(sources["fares"]["checked_at"]))
     regular=regular_direction_references(keys,sources=sources)
+    published_ranges=published_fin18_range_index(sources)
     result={}
     for key in keys:
         calendar=refs.get(key,[])
@@ -300,4 +329,6 @@ def directed_fare_references(pairs, *, sources=None):
                 "eligibility_verified":False,"original_amount_minor":row["amount_minor"],
                 "original_passengers":row["passengers"],"tax_included":row["tax_included"]})
         result[key]={"references":combined+regular.get(key,[]),"rejected":direction["rejected"]+swiss["rejected"]}
+        if key in published_ranges:
+            result[key]["published_normal_ranges"] = published_ranges[key]
     return result
