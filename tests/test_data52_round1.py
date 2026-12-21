@@ -13,7 +13,10 @@ from data26a_housing_evidence_model import load_housing_observations, project_ho
 class Data52RoundOneTest(TestCase):
     def test_belfort_new_fares_and_common_scope(self):
         research = load_research(include_candidates=True)
-        after = load_economic_sources(research)
+        after = deepcopy(load_economic_sources(research))
+        # Isolate the DATA52 incremental experiment from later FIN18 research.
+        # The live comparison intentionally consumes both evidence layers.
+        after["fares"].pop("fin18_calendar_references", None)
         before = deepcopy(after)
         rows = after["fares"]["additional_directional_references"]
         batch = [r for r in rows if r["evidence_note"].startswith("DATA52:")]
