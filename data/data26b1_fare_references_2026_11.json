@@ -9505,5 +9505,161 @@
       "license": "ODbL-1.0",
       "valid_for_2027": false
     }
+  ],
+  "fin18_regional_corridors": [
+    {
+      "base_id": "colmar",
+      "destination_id": "riquewihr",
+      "product_ids": [
+        "alsa_group_alsace",
+        "alsa_group_department"
+      ]
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "riquewihr",
+      "product_ids": [
+        "alsa_group_alsace",
+        "alsa_group_department"
+      ]
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "haut_koenigsbourg",
+      "product_ids": [
+        "alsa_group_alsace",
+        "alsa_group_department"
+      ]
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "freiburg",
+      "product_ids": [
+        "rvf_regio_elsass_single",
+        "rvf_regio_elsass_group"
+      ]
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "basel",
+      "product_ids": [
+        "fluo_group_weekend",
+        "alsa_group_alsace"
+      ]
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "basel",
+      "product_ids": [
+        "fluo_group_weekend",
+        "alsa_group_alsace"
+      ]
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "basel",
+      "product_ids": [
+        "fluo_group_weekend",
+        "alsa_group_alsace"
+      ]
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "basel",
+      "product_ids": [
+        "fluo_group_weekend",
+        "alsa_group_alsace",
+        "tri_regio_full_ter",
+        "tri_regio_full_tnw"
+      ]
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "basel",
+      "product_ids": [
+        "fluo_group_weekend",
+        "alsa_group_alsace"
+      ]
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "basel",
+      "product_ids": [
+        "fluo_group_weekend",
+        "alsa_group_alsace",
+        "tri_regio_full_ter",
+        "tri_regio_full_tnw",
+        "tri_regio_mini_ter",
+        "tri_regio_mini_tnw"
+      ]
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "basel",
+      "product_ids": [
+        "fluo_group_weekend",
+        "alsa_group_alsace"
+      ]
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "basel",
+      "product_ids": [
+        "fluo_group_weekend",
+        "alsa_group_alsace"
+      ]
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "basel",
+      "product_ids": [
+        "fluo_group_weekend",
+        "alsa_group_alsace"
+      ]
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "basel",
+      "product_ids": [
+        "fluo_group_weekend",
+        "alsa_group_alsace"
+      ]
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "basel",
+      "product_ids": [
+        "fluo_group_weekend",
+        "alsa_group_alsace"
+      ]
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "basel",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "basel",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "paris",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "paris",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    }
   ]
 }
