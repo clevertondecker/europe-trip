@@ -9660,6 +9660,23 @@
       "product_ids": [
         "fluo_group_weekend"
       ]
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "freiburg",
+      "product_ids": [
+        "rvf_regio_elsass_single",
+        "rvf_regio_elsass_group"
+      ]
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "freiburg",
+      "product_ids": [
+        "dual_1",
+        "dual_2_rvf",
+        "dual_2_combi_rvf"
+      ]
     }
   ],
   "fin18_surface_fares": [
@@ -10172,6 +10189,126 @@
       "checked_at": "2026-12-21",
       "valid_for_2027": false,
       "conditions": "Bilhete combinado unitário Fluo 67 + CTS para car 201 e tram B; transferência em até 1h30 após validação, validar a cada embarque; não é bilhete unicamente Fluo a EUR 3. Ficha CTBR até 31/08/2027 e rede CTS atual; verificar conexão, capacidade e alterações em 2027."
+    },
+    {
+      "origin_id": "chatenois",
+      "destination_id": "haut_koenigsbourg",
+      "segments": [
+        {
+          "line": "510",
+          "mode": "bus",
+          "origin_stop": "Châtenois Ancienne gare",
+          "destination_stop": "Sélestat Gare SNCF",
+          "source_url": "https://img-scoop-cms.airweb.fr/uploads/sites/49/Ligne-510-fluo-grand-est-1.pdf"
+        },
+        {
+          "line": "500",
+          "mode": "bus",
+          "origin_stop": "Sélestat Gare SNCF",
+          "destination_stop": "Haut-Koenigsbourg Château",
+          "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf"
+        }
+      ],
+      "amount_minor": 300,
+      "currency": "EUR",
+      "passengers": 1,
+      "direction": "oneway",
+      "fare_kind": "network_single",
+      "source_url": "https://storage.googleapis.com/is-wp-130-prod/uploads-prod/2026/03/guide-des-tarifs-fluo67-mars2026.pdf",
+      "free_domestic_source_url": null,
+      "checked_at": "2026-12-21",
+      "valid_for_2027": false,
+      "conditions": "Tarifa unitária Fluo 67 EUR 3, válida por 1h30 desde a primeira validação, com correspondência; linhas 510 e 500, ambas direções documentadas. Exemplo de sábado no calendário 2026: Châtenois 09:02–Sélestat 09:08, 09:25–castelo 09:55; volta castelo 12:35–Sélestat 13:05, 13:22–Châtenois 13:28. Verificar dias comuns de operação e janela tarifária; 510 não opera domingo, 500 sazonal até 03/01/2027, pagamento em dinheiro na 500. Não somar automaticamente dois bilhetes; se ultrapassar 1h30, esta opção não se aplica. Ingresso separado. Outono 2027 não confirmado."
+    },
+    {
+      "origin_id": "haut_koenigsbourg",
+      "destination_id": "chatenois",
+      "segments": [
+        {
+          "line": "500",
+          "mode": "bus",
+          "origin_stop": "Haut-Koenigsbourg Château",
+          "destination_stop": "Sélestat Gare SNCF",
+          "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf"
+        },
+        {
+          "line": "510",
+          "mode": "bus",
+          "origin_stop": "Sélestat Gare SNCF",
+          "destination_stop": "Châtenois Ancienne gare",
+          "source_url": "https://img-scoop-cms.airweb.fr/uploads/sites/49/Ligne-510-fluo-grand-est-1.pdf"
+        }
+      ],
+      "amount_minor": 300,
+      "currency": "EUR",
+      "passengers": 1,
+      "direction": "oneway",
+      "fare_kind": "network_single",
+      "source_url": "https://storage.googleapis.com/is-wp-130-prod/uploads-prod/2026/03/guide-des-tarifs-fluo67-mars2026.pdf",
+      "free_domestic_source_url": null,
+      "checked_at": "2026-12-21",
+      "valid_for_2027": false,
+      "conditions": "Tarifa unitária Fluo 67 EUR 3, válida por 1h30 desde a primeira validação, com correspondência; linhas 510 e 500, ambas direções documentadas. Exemplo de sábado no calendário 2026: Châtenois 09:02–Sélestat 09:08, 09:25–castelo 09:55; volta castelo 12:35–Sélestat 13:05, 13:22–Châtenois 13:28. Verificar dias comuns de operação e janela tarifária; 510 não opera domingo, 500 sazonal até 03/01/2027, pagamento em dinheiro na 500. Não somar automaticamente dois bilhetes; se ultrapassar 1h30, esta opção não se aplica. Ingresso separado. Outono 2027 não confirmado."
+    },
+    {
+      "origin_id": "rouffach",
+      "destination_id": "riquewihr",
+      "segments": [
+        {
+          "line": "830",
+          "mode": "bus",
+          "origin_stop": "Rouffach CHS",
+          "destination_stop": "Colmar Gare SNCF",
+          "source_url": "https://www.cc-paysderouffach-vignobles-chateaux.fr/wp-content/uploads/2026/09/830.pdf"
+        },
+        {
+          "line": "816",
+          "mode": "bus",
+          "origin_stop": "Colmar Gare SNCF",
+          "destination_stop": "Riquewihr Poste",
+          "source_url": "https://services.fluo.grandest.fr/en/schedules/line/30671?direction=RETURN"
+        }
+      ],
+      "amount_minor": 400,
+      "currency": "EUR",
+      "passengers": 1,
+      "direction": "oneway",
+      "fare_kind": "network_single",
+      "source_url": "https://www.fluo.grandest.fr/cars-fluo/",
+      "free_domestic_source_url": null,
+      "checked_at": "2026-12-21",
+      "valid_for_2027": false,
+      "conditions": "Tarifa unitária Car Fluo 68 EUR 4; CGV oficial https://storage.googleapis.com/is-wp-130-prod/uploads-prod/2026/01/27012026_CGV.pdf permite correspondências dentro de 4h e exige nova validação a cada embarque. Linhas 830 e 816, troca Colmar Gare SNCF; ficha 830 desde 01/09/2026 documenta ambas as direções, 816 horários por sentido consultados em 21/12/2026. Verificar dia comum de operação e janela de 4h; 830 sem domingo na ficha. Não pressupor que um único bilhete cobre ida/volta; se realmente ocorrer em menos de 4h a CGV admite um único título, não validado nesta pesquisa. Sem tarifa ou operação garantida no outono 2027."
+    },
+    {
+      "origin_id": "riquewihr",
+      "destination_id": "rouffach",
+      "segments": [
+        {
+          "line": "816",
+          "mode": "bus",
+          "origin_stop": "Riquewihr Poste",
+          "destination_stop": "Colmar Gare SNCF",
+          "source_url": "https://services.fluo.grandest.fr/fr/schedules/line/30671"
+        },
+        {
+          "line": "830",
+          "mode": "bus",
+          "origin_stop": "Colmar Gare SNCF",
+          "destination_stop": "Rouffach CHS",
+          "source_url": "https://www.cc-paysderouffach-vignobles-chateaux.fr/wp-content/uploads/2026/09/830.pdf"
+        }
+      ],
+      "amount_minor": 400,
+      "currency": "EUR",
+      "passengers": 1,
+      "direction": "oneway",
+      "fare_kind": "network_single",
+      "source_url": "https://www.fluo.grandest.fr/cars-fluo/",
+      "free_domestic_source_url": null,
+      "checked_at": "2026-12-21",
+      "valid_for_2027": false,
+      "conditions": "Tarifa unitária Car Fluo 68 EUR 4; CGV oficial https://storage.googleapis.com/is-wp-130-prod/uploads-prod/2026/01/27012026_CGV.pdf permite correspondências dentro de 4h e exige nova validação a cada embarque. Linhas 830 e 816, troca Colmar Gare SNCF; ficha 830 desde 01/09/2026 documenta ambas as direções, 816 horários por sentido consultados em 21/12/2026. Verificar dia comum de operação e janela de 4h; 830 sem domingo na ficha. Não pressupor que um único bilhete cobre ida/volta; se realmente ocorrer em menos de 4h a CGV admite um único título, não validado nesta pesquisa. Sem tarifa ou operação garantida no outono 2027."
     }
   ]
 }

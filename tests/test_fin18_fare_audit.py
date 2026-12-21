@@ -355,6 +355,7 @@ class Fin18FareAuditTest(unittest.TestCase):
             ("selestat", "riquewihr"): {"alsa_group_alsace", "alsa_group_department"},
             ("selestat", "haut_koenigsbourg"): {"alsa_group_alsace", "alsa_group_department"},
             ("colmar", "freiburg"): {"rvf_regio_elsass_single", "rvf_regio_elsass_group"},
+            ("rouffach", "freiburg"): {"rvf_regio_elsass_single", "rvf_regio_elsass_group"},
         }
         for (base, dest), ids in expected.items():
             with self.subTest(base=base, dest=dest):
@@ -427,7 +428,7 @@ class Fin18FareAuditTest(unittest.TestCase):
             load_fare_references, validate_fin18_regional_corridors)
         data = load_fare_references()
         rows, products = data["fin18_regional_corridors"], data["regional_products"]
-        self.assertEqual(len(rows), 19)
+        self.assertEqual(len(rows), 21)
         validate_fin18_regional_corridors(rows, products)
         validate_fin18_regional_corridors([], products)
         row = rows[0]
@@ -487,7 +488,7 @@ class Fin18FareAuditTest(unittest.TestCase):
         from log01d_fare_planning_model import directed_fare_references
         catalog = load_fare_references()
         rows = catalog["fin18_surface_connections"]
-        self.assertEqual(len(rows), 8)
+        self.assertEqual(len(rows), 12)
         checked = date.fromisoformat(catalog["checked_at"])
         validate_fin18_surface_connections(rows, checked)
         vianden = next(r for r in rows if r["origin_id"] == "thionville")
@@ -502,6 +503,19 @@ class Fin18FareAuditTest(unittest.TestCase):
                 validate_fin18_surface_connections([dict(vianden, **changes)], checked)
         with self.assertRaises(ValueError):
             validate_fin18_surface_connections([vianden, vianden], checked)
+        reverse = next(r for r in rows if r["origin_id"] == "riquewihr"
+                       and r["destination_id"] == "rouffach")
+        self.assertEqual(reverse["segments"][0]["source_url"],
+                         "https://services.fluo.grandest.fr/fr/schedules/line/30671")
+        wrong = dict(reverse, segments=[dict(reverse["segments"][0], source_url=
+                    "https://services.fluo.grandest.fr/en/schedules/line/30671?direction=RETURN"),
+                    reverse["segments"][1]])
+        with self.assertRaises(ValueError):
+            validate_fin18_surface_connections([wrong], checked)
+        castle = next(r for r in rows if r["origin_id"] == "chatenois")
+        self.assertEqual([s["line"] for s in castle["segments"]], ["510", "500"])
+        with self.assertRaises(ValueError):
+            validate_fin18_surface_connections([dict(castle, amount_minor=600)], checked)
         sources = {"fares": {"checked_at": catalog["checked_at"],
                             "fin18_surface_connections": rows}, "rail_quotes": {"records": []}}
         keys = [(r["origin_id"], r["destination_id"]) for r in rows]
@@ -509,13 +523,14 @@ class Fin18FareAuditTest(unittest.TestCase):
         result = directed_fare_references(keys, sources=sources)
         for key in keys[:-1]:
             ref = result[key]["published_surface_connections"][0]
-            self.assertEqual(ref["couple_amount"], 7.0 if "brumath" in key else 6.0)
+            self.assertEqual(ref["couple_amount"], 7.0 if "brumath" in key else
+                             8.0 if "rouffach" in key else 6.0)
             self.assertFalse(ref["included_in_budget"])
             self.assertFalse(ref["service_compatibility_verified"])
             self.assertEqual(result[key]["references"], [])
             self.assertNotIn("published_surface_fares", result[key])
         self.assertNotIn("published_surface_connections", result[keys[-1]])
         report = audit.measure()
-        self.assertEqual(report["published_connection_presence"]["bilateral"], 4)
+        self.assertEqual(report["published_connection_presence"]["bilateral"], 6)
         self.assertEqual(report["published_connection_presence"]["unilateral"], 0)
         self.assertEqual(report["published_surface_presence"]["bilateral"], 5)

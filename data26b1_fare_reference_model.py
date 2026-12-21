@@ -608,6 +608,57 @@ FIN18_SURFACE_CONNECTION_SCOPE = [
                 "https://carto.cts-strasbourg.eu/public-transport/lines/6612/backward/281617"
             ]
         ]
+    },
+    {
+        "origin": "chatenois",
+        "destination": "haut_koenigsbourg",
+        "kind": "network_single",
+        "fare": "https://storage.googleapis.com/is-wp-130-prod/uploads-prod/2026/03/guide-des-tarifs-fluo67-mars2026.pdf",
+        "free": None,
+        "amount": 300,
+        "legs": [
+            [
+                "510",
+                "bus",
+                "Châtenois Ancienne gare",
+                "Sélestat Gare SNCF",
+                "https://img-scoop-cms.airweb.fr/uploads/sites/49/Ligne-510-fluo-grand-est-1.pdf"
+            ],
+            [
+                "500",
+                "bus",
+                "Sélestat Gare SNCF",
+                "Haut-Koenigsbourg Château",
+                "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf"
+            ]
+        ]
+    },
+    {
+        "origin": "rouffach",
+        "destination": "riquewihr",
+        "kind": "network_single",
+        "fare": "https://www.fluo.grandest.fr/cars-fluo/",
+        "free": None,
+        "amount": 400,
+        "legs": [
+            [
+                "830",
+                "bus",
+                "Rouffach CHS",
+                "Colmar Gare SNCF",
+                "https://www.cc-paysderouffach-vignobles-chateaux.fr/wp-content/uploads/2026/09/830.pdf"
+            ],
+            [
+                "816",
+                "bus",
+                "Colmar Gare SNCF",
+                "Riquewihr Poste",
+                "https://services.fluo.grandest.fr/en/schedules/line/30671?direction=RETURN"
+            ]
+        ],
+        "reverse_sources": {
+            "816": "https://services.fluo.grandest.fr/fr/schedules/line/30671"
+        }
     }
 ]
 
@@ -623,7 +674,8 @@ def validate_fin18_surface_connections(rows, checked):
             legs = spec["legs"]
             if reverse:
                 a, b = b, a
-                legs = [[line, mode, dest, origin, url]
+                legs = [[line, mode, dest, origin,
+                         spec.get("reverse_sources", {}).get(line, url)]
                         for line, mode, origin, dest, url in reversed(legs)]
             index[(a, b)] = (spec, [dict(zip(
                 ("line", "mode", "origin_stop", "destination_stop", "source_url"), leg))
