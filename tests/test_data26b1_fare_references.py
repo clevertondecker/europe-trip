@@ -198,7 +198,7 @@ class FareReferencesTest(unittest.TestCase):
         returns = stripped.pop("return_references")
         products = stripped.pop("regional_products")
         self.assertEqual(len(returns), 5)
-        self.assertEqual(len(products), 19)
+        self.assertEqual(len(products), 21)
         card = next(p for p in products if p["id"] == "fluo_annual_adult")
         self.assertEqual(card["price_unit"], "person_year")
         self.assertEqual(card["amount_minor"], 3000)
@@ -219,11 +219,16 @@ class FareReferencesTest(unittest.TestCase):
         self.assertEqual(options["rvf_regio_elsass_group"]["couple_amount"], 37.0)
         self.assertEqual(options["tri_regio_mini_ter"]["couple_amount"], 21.4)
         self.assertEqual(options["tri_regio_full_ter"]["couple_amount"], 44.6)
+        self.assertEqual(indexed["tri_regio_mini_tnw"]["currency"], "CHF")
+        self.assertEqual(indexed["tri_regio_mini_tnw"]["amount_minor"], 1270)
+        self.assertEqual(indexed["tri_regio_full_tnw"]["currency"], "CHF")
+        self.assertEqual(indexed["tri_regio_full_tnw"]["amount_minor"], 2650)
         self.assertNotIn("tri_regio_mini_ter", corridor_candidates("mulhouse", "basel", products))
         self.assertNotIn("rvf_regio_elsass_group", corridor_candidates("colmar", "freiburg", products, itinerary=True))
         self.assertTrue(all(not indexed[k]["valid_for_2027"] for k in (
             "rvf_regio_elsass_single", "rvf_regio_elsass_group",
-            "tri_regio_mini_ter", "tri_regio_full_ter")))
+            "tri_regio_mini_ter", "tri_regio_full_ter",
+            "tri_regio_mini_tnw", "tri_regio_full_tnw")))
 
 
     def test_invalid_return_or_product_rejected(self):
@@ -260,7 +265,7 @@ class FareReferencesTest(unittest.TestCase):
         self.assertEqual(len(returns), 1)
         self.assertEqual(len(returns[0]), 5)
         self.assertEqual(len(products), 1)
-        self.assertEqual(len(products[0]), 19)
+        self.assertEqual(len(products[0]), 21)
         card = products[0].loc[products[0]["Produto"] == "Carte Fluo adulte"].iloc[0]
         self.assertEqual(card["Preço publicado"], "EUR 30,00 · titular/ano")
         self.assertEqual(card["Uso"], "Cartão individual de desconto")
