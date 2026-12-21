@@ -377,7 +377,9 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
                               round(bounds(a,k)[0]-bounds(b,k)[1],2),
                               round(bounds(a,k)[1]-bounds(b,k)[0],2)]
                               for k in shared},"overall_winner":None})
+    corridors = sources["fares"].get("fin18_regional_corridors", [])
     return {"basket":basket,"base_ids":list(base_ids),"cities":rows,"pairs":pairs,
+            **({"fin18_regional_corridors": deepcopy(corridors)} if corridors else {}),
             "fx":{"EUR_BRL":REFERENCE_EUR_BRL,"CHF_BRL":REFERENCE_CHF_BRL,"basis":"UX127 historical reference, not live FX"},
             "regional_products":relevant_products(sources["fares"].get("regional_products",[]),base_ids,basket["destination_ids"]),
             "official_plan_modified":False,"applied_to_official_budget":False,"global_ranking":False}
