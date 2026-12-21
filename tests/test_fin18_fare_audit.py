@@ -398,3 +398,44 @@ class Fin18FareAuditTest(unittest.TestCase):
                 validate_fin18_regional_corridors([dict(row, **changes)], products)
         with self.assertRaises(ValueError):
             validate_fin18_regional_corridors([row, row], products)
+
+    def test_surface_fares_are_mode_and_market_specific(self):
+        from datetime import date
+        from data26b1_fare_reference_model import (
+            load_fare_references, validate_fin18_surface_fares)
+        from log01d_fare_planning_model import directed_fare_references
+        catalog = load_fare_references()
+        fares = catalog["fin18_surface_fares"]
+        self.assertEqual(len(fares), 12)
+        checked = date.fromisoformat(catalog["checked_at"])
+        validate_fin18_surface_fares(fares, checked)
+        tram = next(r for r in fares if r["line"] == "3")
+        for changes in (
+            dict(mode="rail"), dict(origin_stop="Basel SBB"),
+            dict(currency="USD"), dict(purchase_market="DE"),
+            dict(valid_for_2027=True), dict(amount_minor=0),
+            dict(route_source_url="https://example.org/"),
+        ):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                validate_fin18_surface_fares([dict(tram, **changes)], checked)
+        with self.assertRaises(ValueError):
+            validate_fin18_surface_fares([tram, tram], checked)
+        sources = {"fares": {"checked_at": catalog["checked_at"],
+                            "fin18_surface_fares": fares}, "rail_quotes": {"records": []}}
+        keys = [("saint_louis", "basel"), ("basel", "saint_louis"),
+                ("colmar", "riquewihr"), ("riquewihr", "colmar"), ("metz", "basel")]
+        result = directed_fare_references(keys, sources=sources)
+        for key in keys[:2]:
+            refs = result[key]["published_surface_fares"]
+            self.assertEqual({(r["purchase_market"], r["currency"], r["couple_amount"])
+                              for r in refs}, {("FR", "EUR", 7.60), ("CH", "CHF", 7.20)})
+            self.assertTrue(all(r["mode"] == "tram" and not r["included_in_budget"]
+                                and not r["service_compatibility_verified"] for r in refs))
+            self.assertEqual(result[key]["references"], [])
+        for key in keys[2:4]:
+            self.assertEqual(result[key]["published_surface_fares"][0]["couple_amount"], 8.0)
+            self.assertEqual(result[key]["references"], [])
+        self.assertNotIn("published_surface_fares", result[keys[-1]])
+        report = audit.measure()
+        self.assertEqual(report["published_surface_presence"]["bilateral"], 5)
+        self.assertEqual(report["published_surface_presence"]["unilateral"], 0)
