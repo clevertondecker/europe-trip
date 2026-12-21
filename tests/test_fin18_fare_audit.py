@@ -277,7 +277,9 @@ class Fin18FareAuditTest(unittest.TestCase):
         from data26b1_fare_reference_model import load_fare_references
         from log01d_fare_planning_model import (
             corridor_candidates, project_fare_planning, regional_price_options)
-        products = load_fare_references()["regional_products"]
+        catalog = load_fare_references()
+        products = catalog["regional_products"]
+        corridors = catalog["fin18_regional_corridors"]
         options = regional_price_options(products)
         expected = {
             ("colmar", "riquewihr"): {"alsa_group_alsace", "alsa_group_department"},
@@ -288,28 +290,33 @@ class Fin18FareAuditTest(unittest.TestCase):
         for (base, dest), ids in expected.items():
             with self.subTest(base=base, dest=dest):
                 self.assertEqual(set(corridor_candidates(base, dest, options,
-                                                         fin18_research=True)), ids)
+                                                         fin18_corridors=corridors)), ids)
                 self.assertEqual(corridor_candidates(base, dest, options), [])
                 self.assertEqual(corridor_candidates(base, dest, options,
-                    fin18_research=True, itinerary=True), [])
+                    fin18_corridors=corridors, itinerary=True), [])
                 row = {"destination_id": dest, "local": False,
                        "visit": {"kind": "hypothetical_one_visit"},
                        "outbound_references": [], "inbound_references": [],
                        "legacy_outbound": [], "legacy_inbound": []}
                 projection = {"base_ids": [base], "regional_products": products,
                               "cities": {base: {"intercity": {"visits": [row]}}}}
+                historical = project_fare_planning(projection)["cities"][base]["visits"][dest]
+                self.assertEqual(historical["regional_candidates"], [])
+                projection["fin18_regional_corridors"] = corridors
                 research = project_fare_planning(projection)["cities"][base]["visits"][dest]
                 official = project_fare_planning(projection, financial_metadata=True)
                 self.assertEqual(set(research["regional_candidates"]), ids)
                 self.assertIsNone(research["two_direction_eur"])
                 self.assertEqual(official["cities"][base]["visits"][dest]["regional_candidates"], [])
         self.assertEqual(corridor_candidates("strasbourg", "riquewihr", options,
-                                             fin18_research=True), [])
+                                             fin18_corridors=corridors), [])
 
     def test_fin18_basel_pass_alternatives_preserve_currency_and_scope(self):
         from data26b1_fare_reference_model import load_fare_references
         from log01d_fare_planning_model import corridor_candidates, regional_price_options
-        options = regional_price_options(load_fare_references()["regional_products"])
+        catalog = load_fare_references()
+        corridors = catalog["fin18_regional_corridors"]
+        options = regional_price_options(catalog["regional_products"])
         by_id = {p["id"]: p for p in options}
         for ident, expected_currency, expected_amount in (
             ("tri_regio_mini_tnw", "CHF", 25.40),
@@ -325,22 +332,40 @@ class Fin18FareAuditTest(unittest.TestCase):
         group = {"fluo_group_weekend", "alsa_group_alsace"}
         full = {"tri_regio_full_tnw", "tri_regio_full_ter"}
         mini = {"tri_regio_mini_tnw", "tri_regio_mini_ter"}
-        self.assertEqual(candidates("saint_louis", "basel", fin18_research=True),
+        self.assertEqual(candidates("saint_louis", "basel", fin18_corridors=corridors),
                          group | full | mini)
-        self.assertEqual(candidates("mulhouse", "basel", fin18_research=True),
+        self.assertEqual(candidates("mulhouse", "basel", fin18_corridors=corridors),
                          group | full)
-        self.assertEqual(candidates("colmar", "basel", fin18_research=True), group)
-        self.assertEqual(candidates("metz", "basel", fin18_research=True),
+        self.assertEqual(candidates("colmar", "basel", fin18_corridors=corridors), group)
+        self.assertEqual(candidates("metz", "basel", fin18_corridors=corridors),
                          {"fluo_group_weekend"})
-        self.assertEqual(candidates("thionville", "basel", fin18_research=True),
+        self.assertEqual(candidates("thionville", "basel", fin18_corridors=corridors),
                          {"fluo_group_weekend"})
-        self.assertEqual(candidates("belfort", "basel", fin18_research=True), set())
-        self.assertEqual(candidates("chatenois", "basel", fin18_research=True), set())
-        self.assertEqual(candidates("strasbourg", "paris", fin18_research=True),
+        self.assertEqual(candidates("belfort", "basel", fin18_corridors=corridors), set())
+        self.assertEqual(candidates("chatenois", "basel", fin18_corridors=corridors), set())
+        self.assertEqual(candidates("strasbourg", "paris", fin18_corridors=corridors),
                          {"fluo_group_weekend"})
-        self.assertEqual(candidates("mulhouse", "paris", fin18_research=True),
+        self.assertEqual(candidates("mulhouse", "paris", fin18_corridors=corridors),
                          {"fluo_group_weekend"})
-        self.assertEqual(candidates("colmar", "paris", fin18_research=True), set())
+        self.assertEqual(candidates("colmar", "paris", fin18_corridors=corridors), set())
         self.assertEqual(candidates("saint_louis", "basel"), set())
         self.assertEqual(candidates("mulhouse", "basel", itinerary=True,
-                                    fin18_research=True), group)
+                                    fin18_corridors=corridors), group)
+
+
+    def test_fin18_regional_corridor_contract_rejects_unknown_and_duplicate(self):
+        from data26b1_fare_reference_model import (
+            load_fare_references, validate_fin18_regional_corridors)
+        data = load_fare_references()
+        rows, products = data["fin18_regional_corridors"], data["regional_products"]
+        self.assertEqual(len(rows), 19)
+        validate_fin18_regional_corridors(rows, products)
+        validate_fin18_regional_corridors([], products)
+        row = rows[0]
+        for changes in (dict(base_id="belfort"), dict(destination_id="london"),
+                        dict(product_ids=["unknown"]), dict(product_ids=[]),
+                        dict(product_ids=["alsa_group_alsace", "alsa_group_alsace"])):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                validate_fin18_regional_corridors([dict(row, **changes)], products)
+        with self.assertRaises(ValueError):
+            validate_fin18_regional_corridors([row, row], products)
