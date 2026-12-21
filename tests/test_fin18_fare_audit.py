@@ -42,6 +42,34 @@ class Fin18FareAuditTest(unittest.TestCase):
         self.assertEqual(rows[0]["fin18_regional_candidate_ids"], ["pass"])
         self.assertEqual(rows[-1]["fin18_regional_candidate_ids"], [])
 
+    def test_documentary_coverage_does_not_pair_unlike_categories(self):
+        def row(base, destination, outbound=None, inbound=None, candidates=()):
+            return {"base": base, "destination": destination, "outbound": outbound,
+                    "inbound": inbound, "fin18_regional_candidate_ids": list(candidates)}
+        scalar = {"references": [1]}
+        ranges = {"published_normal_ranges": [2]}
+        surface = {"published_surface_fares": [3]}
+        rows = [
+            row("a", "b", {**scalar, **ranges}, {**scalar, **ranges}),
+            row("a", "c", surface, surface),
+            row("a", "d", scalar, surface),
+            row("a", "e", candidates=["pass"]),
+            row("a", "paris"),
+        ]
+        audit.classify_documentary(rows)
+        self.assertEqual(audit.summarize_documentary(rows), {
+            "rail_bilateral": 1, "alternative_bilateral": 1,
+            "partial_documentary": 1, "pass_only": 1, "no_evidence": 1,
+            "relationships": 5, "any_bilateral_documentary": 2,
+        })
+        self.assertEqual(rows[0]["bilateral_evidence_types"], ["rail_scalar", "rail_range"])
+        self.assertEqual(rows[2]["bilateral_evidence_types"], [])
+        self.assertEqual(rows[2]["missing_rail_scalar_directions"], ["inbound"])
+        self.assertEqual(audit.summarize(rows)["bilateral"], 1)
+        queue = audit.rail_gap_queue(rows)
+        self.assertEqual([r["destination"] for r in queue], ["paris", "e", "d", "c"])
+        self.assertEqual(sum(len(r["missing_directions"]) for r in queue), 7)
+
     def test_fixed_scope_and_no_inferred_return(self):
         calls = []
         def fake(pairs):
@@ -80,7 +108,19 @@ class Fin18FareAuditTest(unittest.TestCase):
                              for r in result["rows"]), 19)
         self.assertLessEqual(candidates["without_scalar_or_published_range"],
                              candidates["without_scalar_prices"])
+        documentary = result["documentary_coverage"]
+        self.assertEqual(documentary["rail_bilateral"], coverage["bilateral"])
+        self.assertEqual(sum(documentary[k] for k in audit.DOCUMENTARY_STATUSES), 192)
+        gaps = result["rail_scalar_gap_queue"]
+        self.assertEqual(len(gaps), 192 - coverage["bilateral"])
+        self.assertEqual(sum(len(r["missing_directions"]) for r in gaps),
+                         384 - coverage["priced_slots"])
+        self.assertEqual(sum(v["relationships"] for v in result["documentary_by_base"].values()), 192)
+        self.assertEqual(sum(v["relationships"] for v in result["documentary_by_destination"].values()), 192)
         print("FIN18 documentary baseline:", coverage)
+        print("FIN18 disjoint documentary coverage:", documentary)
+        print("FIN18 coverage by base:", result["documentary_by_base"])
+        print("FIN18 coverage by destination:", result["documentary_by_destination"])
         print("FIN18 regional alternatives (non-price):", candidates)
         # The dated Paris batch must reach the real audit in both directions.
         paris = {r["base"]: r for r in result["rows"] if r["destination"] == "paris"}
@@ -447,7 +487,7 @@ class Fin18FareAuditTest(unittest.TestCase):
         from log01d_fare_planning_model import directed_fare_references
         catalog = load_fare_references()
         rows = catalog["fin18_surface_connections"]
-        self.assertEqual(len(rows), 6)
+        self.assertEqual(len(rows), 8)
         checked = date.fromisoformat(catalog["checked_at"])
         validate_fin18_surface_connections(rows, checked)
         vianden = next(r for r in rows if r["origin_id"] == "thionville")
@@ -469,13 +509,13 @@ class Fin18FareAuditTest(unittest.TestCase):
         result = directed_fare_references(keys, sources=sources)
         for key in keys[:-1]:
             ref = result[key]["published_surface_connections"][0]
-            self.assertEqual(ref["couple_amount"], 6.0)
+            self.assertEqual(ref["couple_amount"], 7.0 if "brumath" in key else 6.0)
             self.assertFalse(ref["included_in_budget"])
             self.assertFalse(ref["service_compatibility_verified"])
             self.assertEqual(result[key]["references"], [])
             self.assertNotIn("published_surface_fares", result[key])
         self.assertNotIn("published_surface_connections", result[keys[-1]])
         report = audit.measure()
-        self.assertEqual(report["published_connection_presence"]["bilateral"], 3)
+        self.assertEqual(report["published_connection_presence"]["bilateral"], 4)
         self.assertEqual(report["published_connection_presence"]["unilateral"], 0)
         self.assertEqual(report["published_surface_presence"]["bilateral"], 5)
