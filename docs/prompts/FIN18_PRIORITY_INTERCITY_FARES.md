@@ -238,3 +238,48 @@ Checkpoint `c49b626b`: CI Streamlit integral aprovada, quatro shards (3.143 test
 - Freiburg: RVF mantém na página atual Regio-Elsass EUR 19/adulto e EUR 37/grupo (já catalogados); [comunicado de 26/10/2026](https://www.rvf.de/fileadmin/user_upload/ueber-rvf/presse/2026/rvf_pm_tarifanpassung-2027_hr_final_2.pdf) informa alteração dos bilhetes físicos internos RVF a partir de 01/01/2027. A tarifa de ônibus Colmar–Breisach de EUR 4 aparece em fonte associativa, e o site RVF a descreve para portadores de abono; sem confirmação oficial de tarifa unitária avulsa transfronteiriça completa e zona RVF do trecho, não somar automaticamente preço de dois produtos nem alterar valores 2027.
 
 Relatório `tools/fin18_fare_audit.py`: classificação mutuamente exclusiva por relação: tarifa escalar ferroviária bilateral, alternativa documental bilateral (mesma categoria de evidência em ambos os sentidos), documental parcial, somente candidato de passe, nenhuma evidência. `any_bilateral_documentary` é uma união deduplicada, NÃO um indicador de cotação integral, compatibilidade ou cumprimento da meta ferroviária. Faixas e alternativas modais mantêm as métricas separadas. A fila `rail_scalar_gap_queue` lista precisamente cada sentido faltante, priorizando Paris e depois ausência de evidência, com recorte por base/destino e sem inventar causa de lacuna. Testes isolados de classificação aprovados (4); oito registros de conexão validados, cinco casos inválidos rejeitados. CI do novo HEAD pendente. A métrica escalar permanece 32/192 até nova evidência elegível.
+
+### FIN18 — Reconciliação da coleta externa (21/12/2026)
+
+Entrada recebida para o HEAD `840313e93bcb2ffa82aaa5176e98ed8d83dab780`: fila CSV de 315 sentidos únicos; JSONL de 349 observações e relatório de reconciliação. Validação independente: cada ID de tarefa corresponde exatamente à origem e ao destino da fila original, sem extras ou faltantes; 315 pares direcionais únicos, 30 IDs com múltiplos registros (34 observações adicionais). A classificação de 308 tarefas sem mínimo ferroviário anunciado mais sete com mínimo anunciado é exaustiva e disjunta. Os arquivos recebidos não incluem capturas dinâmicas; não foram incorporados ao catálogo produtivo como se fossem preços verificados.
+
+- SHA-256 da fila CSV: `35a3b04fcaf8553b7e6697657eeaf521dfb6c1b60f27df4df6a269f0e3f9dd27`.
+- SHA-256 do JSONL: `893fd24f98ca90841a30afba762bf61e26a11c1962b914518eed733143d28462`.
+- SHA-256 da reconciliação JSON: `326d998f1a1c147688146816850b017c4f496bd27540cc5983c4a6bb5becf23e`.
+
+| Lote | Sentidos | Pesquisa individual | Evidência compartilhada sem consulta individual | Não processados | Mínimos ferroviários anunciados (sentidos) |
+|---|---:|---:|---:|---:|---:|
+| Paris | 12 | 10 | 2 | 0 | 0 |
+| Grand Est | 73 | 16 | 41 | 16 | 0 |
+| Freiburg | 30 | 6 | 0 | 24 | 2 |
+| Basel | 23 | 2 | 17 | 4 | 1 |
+| Suíça | 58 | 1 | 30 | 27 | 0 |
+| Amsterdam | 29 | 6 | 0 | 23 | 4 |
+| Vianden | 30 | 0 | 30 | 0 | 0 |
+| Vilas e castelo | 60 | 4 | 56 | 0 | 0 |
+| **Total** | **315** | **45** | **176** | **94** | **7** |
+
+**Triagem para admissão.** 21 observações marcadas `found` correspondem a 13 IDs distintos (14 mínimos de calendário comercial secundário em sete sentidos; cinco registros de superfície, dois passes, um ID compartilhado pelas duas últimas categorias). Nenhuma nova observação de tarifa normal ferroviária para adulto sem desconto comprovada. Não converter mínimo anunciado em tarifa integral, nem duplicar para dois adultos ou usar no ranking/orçamento. Os links Omio abaixo foram consultados, mas seu conteúdo dinâmico/histórico não permite reproduzir com segurança todas as células recebidas. A fonte secundária não satisfaz o contrato oficial SNCF Connect de `fin18_calendar_references`; não flexibilizar o validador apenas para elevar cobertura. Datas de fim de ano tampouco representam outubro–dezembro de 2027.
+
+| ID | Sentido | Mínimos relatados, EUR/pessoa/ida (não admitidos) | Fonte secundária |
+|---|---|---|---|
+| 112 | Freiburg→Strasbourg | 26/12/2026: 31; 03/01/2027: 22 | [Omio](https://www.omio.fr/voyage/fribourg-en-brisgau/strasbourg-rmnyr) |
+| 113 | Strasbourg→Freiburg | 26/12/2026: 21; 03/01/2027: 20 | [Omio](https://www.omio.fr/voyage/strasbourg/fribourg-en-brisgau-tpbtm) |
+| 129 | Metz→Basel | 26/12/2026: 40; 27/12/2026: 49 | [Omio](https://www.omio.fr/voyage/metz/bale) |
+| 208 | Colmar→Amsterdam | 26/12/2026: 135; 03/01/2027: 282 | [Omio](https://www.omio.fr/voyage/colmar/amsterdam) |
+| 211 | Amsterdam→Metz | 27/12/2026: 258; 02/01/2027: 323 | [Omio](https://www.omio.fr/voyage/amsterdam/metz-digjf) |
+| 214 | Mulhouse→Amsterdam | 23/12/2026: 272; 26/12/2026: 306 | [Omio](https://www.omio.fr/voyage/mulhouse/amsterdam) |
+| 223 | Amsterdam→Strasbourg | 02/01/2027: 315; 09/01/2027: 108 | [Omio](https://www.omio.fr/voyage/amsterdam/strasbourg) |
+
+Reconsulta das páginas oficiais SNCF Connect para Colmar→Amsterdam, Mulhouse→Amsterdam, Amsterdam→Metz, Amsterdam→Strasbourg e Metz→Basel mostrou horários sem calendário tarifário datado recuperável. A [página DB](https://www.bahn.de/reisen/view/verbindung/freiburg/strassburg.shtml) corrobora a observação anterior do mínimo EUR 33,60 em 29/12/2026, não os valores/condições Omio nem o sentido inverso. Nenhum desses resultados cria novo escalar.
+
+**Alternativas e passes verificados por fonte primária:**
+- 278/279 Colmar↔Riquewihr: [tarifa Fluo](https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-lignes-routieres-Fluo68/billet-unitaire) EUR 4 e [linha 816](https://services.fluo.grandest.fr/fr/schedules/line/30671), já estruturados nos dois sentidos.
+- 294/295 Sélestat↔Haut-Koenigsbourg: [navette 500](https://www.haut-koenigsbourg.fr/infos-pratiques/la-navette-du-haut-koenigsbourg-l500/) EUR 3 por trecho, dinheiro e calendário publicado até 03/01/2027; ambos os sentidos já estruturados. Não estender a 2027 inteiro.
+- 132 Saint-Louis→Basel: o [guia geral Distribus](https://www.distribus.com/se-deplacer/se-rendre-en-suisse) ainda exibe EUR 3,30, desatualizado. O [comunicado oficial de 17/11/2026](https://www.distribus.com/actualites/evolution-des-tarifs-des-transports-suisses-compter-du-13-decembre-2026) confirma reajuste em 13/12/2026 a EUR 3,80 e a [ficha específica do título](https://www.distribus.com/titres-de-transport/ticket-inflex) mostra EUR 3,80. A [TNW](https://www.tnw.ch/tickets-preise/grenzueberschreitende-angebote/angebote-ch-f/tarif-inlfex-basel-saint-louis) confirma EUR 3,80 no mercado FR e CHF 3,60 no CH, válidos para ambos os sentidos na linha 3. Manter catálogo e rejeitar EUR 3,30 como preço atual; não criar alternativa duplicada.
+- 097 Freiburg→Colmar: [Regio-Elsass RVF](https://www.rvf.de/fahrkarten/einzel-und-tageskarten/regio-elsass-ticket) confirma EUR 37/grupo até cinco pessoas e EUR 19 individual, 24h; já catalogados e mapeados em Colmar–Freiburg. Não afirmar compra na França nem tarifa unitária por sentido.
+- 132 adicional: [Tri-Régio TER](https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-transfrontaliers/tickets-tri-regio) publica mini EUR 10,70 e integral EUR 22,30, já identificados como canal TER. O comunicado Distribus acima publica mini EUR 13,40 e integral EUR 27,90 naquele canal. Não confundir os canais, nem afirmar que os valores TER estão reserváveis ou confirmados no outono de 2027; requer nova verificação de venda/validade antes de uso financeiro.
+
+**Próxima pesquisa.** A reconciliação de IDs não é pesquisa tarifária. 270 sentidos não tiveram consulta individual, dos quais 94 nem evidência compartilhada; priorizar os 94 e os sete mínimos secundários para validação com operador, sem perder os demais. Os 116 trechos parciais permanecem apenas pistas de itinerário (não somar tarifas de rede/trecho para fabricar preço de ponta a ponta). A classificação da ausência dos 308 mínimos é: 63 condições insuficientes, sete sem preço, 94 não processados, cinco endpoints ambíguos, um passe sem escalar, 17 conflitos, cinco alternativas sem escalar e 116 trechos parciais. IDs prefixados FIN18- dos 94 não processados: 023–024, 027–028, 031–042, 086–095, 098–101, 104–111, 114–115, 118–119, 124–125, 139–140, 143–144, 147–148, 151–152, 155–156, 161–162, 165–177, 179–180, 197–206, 209–210, 213, 215–222, 224–225.
+
+**Resultado da importação:** zero novas tarifas escalares e zero novas alternativas/passes produtivos. Preservada a cobertura do HEAD anterior: 32/192 bilateral ferroviária (16,7%), 3 unilateral, 157 ausentes; 67/384 slots (17,4%), 315 sentidos únicos ainda faltantes. União documental bilateral 38/192 (19,8%), distinta da meta escalar. Nenhuma alteração no código, catálogo, ranking, plano oficial ou orçamento. CI integral, visual de comparação e benchmark UX135C do HEAD de entrada `840313e9` concluídos com sucesso; UX149 skipped. A nova revisão documental requer confirmação do CI correspondente.
