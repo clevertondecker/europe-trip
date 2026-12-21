@@ -185,3 +185,27 @@ Evidência complementar (sem inclusão indevida de referência de calendário):
 - [DB Freiburg–Strasbourg](https://www.bahn.de/reisen/view/verbindung/freiburg/strassburg.shtml), snapshot 15/12/2026 03:01: 29/12/2026 conexões RB/SWE 06:00–07:34 e 18:00–19:34 com preço anunciado desde EUR 33,60. O TGV direto 06:36 não tinha preço. Classe, perfil, taxas e disponibilidade de oferta não demonstrados na tabela. A consulta inversa não retornou página utilizável; não inferir preço de ida nem bilateralidade.
 - [SBB Point-to-Point Ticket](https://www.sbb.ch/en/offers/point-to-point-ticket) exige selecionar percurso e data no horário; preço adulto normal sem Half Fare está definido como categoria, mas a página não publica valor Basel–Interlaken. A tabela [Jungfraubahnen 2027](https://dam.media.jungfrau.ch/image/upload/v1796629497/Jungfraubahnen_Fahrpreise_Preisliste_2027.pdf#page=1) já é a fonte FIN10 catalogada: válida 13/12/2026–11/12/2027, distingue temporada de outubro e novembro; não duplicar esses valores nem estender a Basel ou à base francesa.
 - [DB ofertas Europa](https://www.bahn.de/angebot/international/sparpreis-europa/) fornece preços iniciais genéricos condicionados ao itinerário; não comprova tarifa França–Amsterdam. Nenhuma alteração no indicador escalar FIN18 neste lote.
+
+
+### FIN18 — Lote de tarifas publicadas de superfície (20/12/2026)
+
+O catálogo DATA26B1 recebe `fin18_surface_fares`: 12 referências direcionais de cinco relações, com paradas, linha, modo, preço unitário adulto, moeda, mercado de compra, fontes independentes de tarifa/itinerário e limitações. Cada sentido foi comprovado por tabela de ambos os sentidos ou declaração bilateral; não se presume simetria por proximidade.
+
+| Relação | Linha | Adulto/trecho | Casal/trecho | Casal ida e volta (4 bilhetes) |
+|---|---|---:|---:|---:|
+| Colmar–Riquewihr | Car Fluo 68 816 | EUR 4 | EUR 8 | EUR 16 |
+| Rouffach–Colmar | Car Fluo 68 830 | EUR 4 | EUR 8 | EUR 16 |
+| Strasbourg–Obernai | Car Fluo 67 257 | EUR 3 | EUR 6 | EUR 12 |
+| Sélestat–Haut-Koenigsbourg | Car Fluo 67 500 | EUR 3 | EUR 6 | EUR 12 |
+| Saint-Louis–Basel | Tram 3 Inflex (compra FR) | EUR 3,80 | EUR 7,60 | EUR 15,20 |
+| Saint-Louis–Basel | Tram 3 Inflex (compra CH) | CHF 3,60 | CHF 7,20 | CHF 14,40 |
+
+- [Tarifa unitária Fluo](https://www.fluo.grandest.fr/cars-fluo/): EUR 4 fora do Bas-Rhin, sem aplicação a car TER ou tarifa escolar. Linha 816: [Colmar→Riquewihr](https://services.fluo.grandest.fr/en/schedules/line/30671?direction=RETURN) e [volta](https://services.fluo.grandest.fr/fr/schedules/line/30671), horários de 20/12/2026. Linha 830: [ficha oficial da comunidade de Rouffach, duas direções](https://www.cc-paysderouffach-vignobles-chateaux.fr/wp-content/uploads/2026/09/830.pdf), desde 01/09/2026. Não presumir operação aos domingos.
+- [CTBR ficha 257](https://www.ctbr67.fr/wp-content/uploads/2026/08/67R257.pdf): EUR 3, duas direções, calendário de serviço até 31/08/2027. Não estender vigência para outono de 2027.
+- [Castelo, navette 500](https://www.haut-koenigsbourg.fr/les-actualites/la-navette-du-haut-koenigsbourg-infos-2026/): EUR 3/trecho, EUR 6 ida/volta, dinheiro; operação sazonal. Ingresso separado.
+- [TNW FAQ original alemão](https://www.tnw.ch/tickets-preise/grenzueberschreitende-angebote/angebote-ch-f/tarif-inlfex-basel-saint-louis) explicita preço idêntico nos dois sentidos, CHF 3,60 no mercado suíço e EUR 3,80 no francês; [tabela 651.0 p.51](https://www.tnw.ch/assets/images/content/T651.0_2026_Version_Final_DL.pdf#page=51), vigente desde 13/12/2026. **Complementa a nota anterior que só documentava CHF.** Alternativas por mercado de compra, não conversões nem determinação de mercado pelo sentido. Só tram 3 Gare de Saint-Louis–Barfüsserplatz foi estruturado; linhas 603/604 têm paradas diferentes. Sem continuidade/transferência ou TER. Valores condicionais à compra no respectivo mercado.
+- Sem atribuir preço a outras bases a partir de uma tarifa de rede; Châtenois–Sélestat (linha 510) documentada nesta triagem mas não pertence à cesta de destinos congelada. TER Fluo exige consulta de itinerário, sem tabela pública de normal por par localizada nesta rodada.
+
+LOG01D `directed_fare_references` entrega a nova coleção separada `published_surface_fares`, com preço para dois adultos e marcações de não inclusão no orçamento e não comprovação de compatibilidade. `fin18_fare_audit` mede `published_surface_presence` à parte; os 32/192 bilaterais ferroviários não são inflados nem se somam contagens sem deduplicação. Próxima integração precisa verificar modo/serviço em LOG04/FIN20 antes de qualquer uso financeiro. A mesma auditoria agora identifica os 19 candidatos regionais de passe sem reclassificá-los como tarifa.
+
+Validação local isolada: quatro módulos Python compilados, 12 registros aceitos e cinco casos inválidos rejeitados. Benchmark UX135C do checkpoint anterior `aa4ce230` aprovado; CI integral do novo lote pendente.
