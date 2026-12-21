@@ -584,6 +584,30 @@ FIN18_SURFACE_CONNECTION_SCOPE = [
                 "https://www.mobiliteit.lu/fr/lignes-et-plans/toutes-les-lignes/ligne/bus-180-rgtr/"
             ]
         ]
+    },
+    {
+        "origin": "brumath",
+        "destination": "strasbourg",
+        "kind": "network_combined_cts",
+        "fare": "https://www.ctbr67.fr/tarifs/voyageurs-occasionnels/billet-unitaire/",
+        "free": None,
+        "amount": 350,
+        "legs": [
+            [
+                "201",
+                "bus",
+                "Brumath Hôtel de ville",
+                "Hœnheim Gare",
+                "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R201.pdf"
+            ],
+            [
+                "B",
+                "tram",
+                "Hœnheim Gare",
+                "Strasbourg République",
+                "https://carto.cts-strasbourg.eu/public-transport/lines/6612/backward/281617"
+            ]
+        ]
     }
 ]
 
