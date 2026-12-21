@@ -158,7 +158,7 @@ def regional_price_options(products):
     return result
 
 
-def corridor_candidates(base,destination,products,*,itinerary=False,fin18_research=False):
+def corridor_candidates(base,destination,products,*,itinerary=False,fin18_corridors=()):
     base,destination=map(outing_destination_id,(base,destination))
     ids=set()
     # FIN09B extends the selected itinerary only, not the base comparison.
@@ -169,31 +169,12 @@ def corridor_candidates(base,destination,products,*,itinerary=False,fin18_resear
             ids.update(("fluo_group_weekend","alsa_group_alsace"))
         if base in {"selestat","colmar","mulhouse","strasbourg","metz"} and destination=="interlaken":
             ids.add("sbb_saver_day_no_card")  # Swiss portion only, never entire journey.
-    # FIN18: geographic candidates only, not proof that a selected service
-    # accepts the product. The departmental zone must match the actual line.
-    if fin18_research and not itinerary:
-        if (base,destination) in {("colmar","riquewihr"),
-                                 ("selestat","riquewihr"),
-                                 ("selestat","haut_koenigsbourg")}:
-            ids.update(("alsa_group_alsace","alsa_group_department"))
-        if (base,destination)==("colmar","freiburg"):
-            ids.update(("rvf_regio_elsass_single","rvf_regio_elsass_group"))
-        # Day passes for the French regional portion only, not a quote
-        # for the selected train. Belfort and Châtenois require separately
-        # verified feeder/service coverage and are intentionally omitted.
-        alsace_bases = {"colmar","selestat","strasbourg","mulhouse","saverne",
-                        "saint_louis","benfeld","brumath","rouffach","barr","haguenau"}
-        if destination=="basel" and base in alsace_bases | {"metz","thionville"}:
-            ids.add("fluo_group_weekend")
-            if base in alsace_bases:
-                ids.add("alsa_group_alsace")
-            if base in {"mulhouse","saint_louis"}:
-                ids.update(("tri_regio_full_ter","tri_regio_full_tnw"))
-            if base=="saint_louis":
-                ids.update(("tri_regio_mini_ter","tri_regio_mini_tnw"))
-        if destination=="paris" and base in {"strasbourg","mulhouse"}:
-            ids.add("fluo_group_weekend")  # eligible TER with reservation only
-
+    # Versioned research-only geography. Replaying an older catalog with
+    # no FIN18 corridor rows must preserve the original candidate output.
+    if not itinerary:
+        for record in fin18_corridors:
+            if (record["base_id"], record["destination_id"]) == (base, destination):
+                ids.update(record["product_ids"])
     if {base,destination}=={"mulhouse","freiburg"}:
         ids.update(("dual_1","dual_2_rvf","dual_2_combi_rvf"))
     if (base,destination)==("trier","luxembourg"):
@@ -209,7 +190,8 @@ def project_fare_planning(projection, *, financial_metadata=False):
         for row in projection["cities"][base]["intercity"]["visits"]:
             v=_visit(row, financial_metadata=financial_metadata)
             v["regional_candidates"]=(corridor_candidates(base,v["destination_id"],products,
-                                                          fin18_research=not financial_metadata)
+                                                          fin18_corridors=projection.get("fin18_regional_corridors", ())
+                                                          if not financial_metadata else ())
                                       if v["status"] not in ("local_intercity_only","grouping_unresolved")
                                       and v["kind"]!="dated_span" else [])
             visits[v["destination_id"]]=v
