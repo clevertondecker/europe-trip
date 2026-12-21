@@ -494,6 +494,139 @@ def validate_fin18_surface_fares(rows, checked):
         seen.add(key)
 
 
+
+# Explicit connection chains, separate from direct surface fare evidence.
+# Only the documented network ticket is charged; domestic free legs are
+# not standalone zero-price observations in the FIN18 fare matrix.
+FIN18_SURFACE_CONNECTION_SCOPE = [
+    {
+        "origin": "benfeld",
+        "destination": "obernai",
+        "kind": "network_single",
+        "fare": "https://www.fluo.grandest.fr/tarifs/?sf_paged=3",
+        "free": None,
+        "amount": 300,
+        "legs": [
+            [
+                "263",
+                "bus",
+                "Benfeld Gare",
+                "Erstein Gare",
+                "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R263.pdf"
+            ],
+            [
+                "262",
+                "bus",
+                "Erstein Gare",
+                "Obernai Freppel - Gare",
+                "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R262-1.pdf"
+            ]
+        ]
+    },
+    {
+        "origin": "saverne",
+        "destination": "strasbourg",
+        "kind": "network_single",
+        "fare": "https://www.fluo.grandest.fr/tarifs/?sf_paged=3",
+        "free": None,
+        "amount": 300,
+        "legs": [
+            [
+                "404",
+                "bus",
+                "Saverne Gare Routière",
+                "Truchtersheim Collège du Kochersberg",
+                "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R404.pdf"
+            ],
+            [
+                "220",
+                "bus",
+                "Truchtersheim Collège du Kochersberg",
+                "Strasbourg Les Halles Sébastopol",
+                "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R220.pdf"
+            ]
+        ]
+    },
+    {
+        "origin": "thionville",
+        "destination": "vianden",
+        "kind": "crossborder_2h_plus_free_domestic",
+        "fare": "https://www.mobiliteit.lu/fr/tarifs-et-infos-pratiques/frontaliers/",
+        "free": "https://www.mobiliteit.lu/en/fares-and-practical-information/free-public-transport-and-fares/",
+        "amount": 300,
+        "legs": [
+            [
+                "501",
+                "bus",
+                "Thionville Foch Kiosque",
+                "Kirchberg Luxexpo",
+                "https://www.mobiliteit.lu/fr/lignes-et-plans/toutes-les-lignes/ligne/501/"
+            ],
+            [
+                "T1",
+                "tram",
+                "Kirchberg Luxexpo",
+                "Luxembourg Gare Centrale",
+                "https://www.mobiliteit.lu/en/lines-and-maps/all-lines/line-details/tram-t1-luxtram/"
+            ],
+            [
+                "10",
+                "rail",
+                "Luxembourg Gare Centrale",
+                "Ettelbruck Gare",
+                "https://www.mobiliteit.lu/en/lines-and-maps/all-lines/line-details/train-10-cfl/"
+            ],
+            [
+                "180",
+                "bus",
+                "Ettelbruck Gare",
+                "Vianden Gare",
+                "https://www.mobiliteit.lu/fr/lignes-et-plans/toutes-les-lignes/ligne/bus-180-rgtr/"
+            ]
+        ]
+    }
+]
+
+
+def validate_fin18_surface_connections(rows, checked):
+    fields = {"origin_id", "destination_id", "segments", "amount_minor", "currency",
+              "passengers", "direction", "fare_kind", "source_url",
+              "free_domestic_source_url", "checked_at", "valid_for_2027", "conditions"}
+    index = {}
+    for spec in FIN18_SURFACE_CONNECTION_SCOPE:
+        for reverse in (False, True):
+            a, b = spec["origin"], spec["destination"]
+            legs = spec["legs"]
+            if reverse:
+                a, b = b, a
+                legs = [[line, mode, dest, origin, url]
+                        for line, mode, origin, dest, url in reversed(legs)]
+            index[(a, b)] = (spec, [dict(zip(
+                ("line", "mode", "origin_stop", "destination_stop", "source_url"), leg))
+                for leg in legs])
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != fields:
+            raise ValueError("Campos de conexão FIN18 inválidos")
+        if not all(isinstance(row[k], str) for k in ("origin_id", "destination_id")):
+            raise ValueError("Identidade de conexão FIN18 inválida")
+        pair = row["origin_id"], row["destination_id"]
+        if pair not in index or pair in seen:
+            raise ValueError("Escopo de conexão FIN18 inválido")
+        spec, legs = index[pair]
+        if (row["segments"] != legs or row["fare_kind"] != spec["kind"]
+                or row["source_url"] != spec["fare"]
+                or row["free_domestic_source_url"] != spec["free"]
+                or type(row["amount_minor"]) is not int
+                or row["amount_minor"] != spec["amount"] or row["currency"] != "EUR"
+                or type(row["passengers"]) is not int or row["passengers"] != 1
+                or row["direction"] != "oneway" or row["valid_for_2027"] is not False
+                or _day(row["checked_at"]) > checked
+                or not isinstance(row["conditions"], str) or not row["conditions"].strip()):
+            raise ValueError("Tarifa de conexão FIN18 incompatível")
+        seen.add(pair)
+
+
 def validate_fare_references(data):
     if type(data["schema_version"]) is not int or data["schema_version"] != 2:
         raise ValueError("Versão inválida")
@@ -578,6 +711,7 @@ def validate_fare_references(data):
     validate_fin18_regional_corridors(data.get("fin18_regional_corridors", []),
                                     data.get("regional_products", []))
     validate_fin18_surface_fares(data.get("fin18_surface_fares", []), checked)
+    validate_fin18_surface_connections(data.get("fin18_surface_connections", []), checked)
     return data
 
 def load_fare_references(path=PATH):
