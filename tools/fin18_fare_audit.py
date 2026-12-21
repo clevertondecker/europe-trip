@@ -48,6 +48,66 @@ def regional_candidate_presence(rows, corridors):
     return counts
 
 
+DOCUMENTARY_KEYS = {
+    "rail_scalar": "references",
+    "rail_range": "published_normal_ranges",
+    "direct_surface": "published_surface_fares",
+    "surface_connection": "published_surface_connections",
+}
+DOCUMENTARY_STATUSES = ("rail_bilateral", "alternative_bilateral",
+                        "partial_documentary", "pass_only", "no_evidence")
+
+
+def classify_documentary(rows):
+    """Disjoint relationship statuses; never combine unlike one-way products."""
+    for row in rows:
+        directions = {k: row.get(k) or {} for k in ("outbound", "inbound")}
+        present = {kind: [k for k, data in directions.items() if data.get(key)]
+                   for kind, key in DOCUMENTARY_KEYS.items()}
+        bilateral = [kind for kind, slots in present.items() if len(slots) == 2]
+        if "rail_scalar" in bilateral:
+            status = "rail_bilateral"
+        elif bilateral:
+            status = "alternative_bilateral"
+        elif any(present.values()):
+            status = "partial_documentary"
+        elif row.get("fin18_regional_candidate_ids"):
+            status = "pass_only"
+        else:
+            status = "no_evidence"
+        row["documentary_status"] = status
+        row["bilateral_evidence_types"] = bilateral
+        row["directional_evidence_types"] = {
+            k: [kind for kind, slots in present.items() if k in slots]
+            for k in directions}
+        row["missing_rail_scalar_directions"] = [
+            k for k in directions if k not in present["rail_scalar"]]
+
+
+def summarize_documentary(rows):
+    counts = {status: 0 for status in DOCUMENTARY_STATUSES}
+    for row in rows:
+        counts[row["documentary_status"]] += 1
+    counts["relationships"] = len(rows)
+    counts["any_bilateral_documentary"] = (counts["rail_bilateral"]
+                                          + counts["alternative_bilateral"])
+    return counts
+
+
+def rail_gap_queue(rows):
+    """Directional gaps, not a claim about why the source has no price."""
+    queue = [{"base": row["base"], "destination": row["destination"],
+              "missing_directions": row["missing_rail_scalar_directions"],
+              "documentary_status": row["documentary_status"],
+              "directional_evidence_types": row["directional_evidence_types"]}
+             for row in rows if row["missing_rail_scalar_directions"]]
+    return sorted(queue, key=lambda row: (
+        row["destination"] != "paris",
+        {"no_evidence": 0, "pass_only": 1, "partial_documentary": 2,
+         "alternative_bilateral": 3}[row["documentary_status"]],
+        row["base"], row["destination"]))
+
+
 def measure():
     bases = tuple(map(outing_destination_id, BASES))
     destinations = tuple(map(outing_destination_id, DESTINATIONS))
@@ -63,8 +123,15 @@ def measure():
              "inbound": refs.get((d, b))} for b, d in pairs]
     candidates = regional_candidate_presence(rows, load_fare_references().get(
         "fin18_regional_corridors", []))
+    classify_documentary(rows)
     return {
         "coverage": summarize(rows),
+        "documentary_coverage": summarize_documentary(rows),
+        "documentary_by_base": {b: summarize_documentary([r for r in rows if r["base"] == b])
+                                for b in bases},
+        "documentary_by_destination": {d: summarize_documentary([r for r in rows if r["destination"] == d])
+                                       for d in destinations},
+        "rail_scalar_gap_queue": rail_gap_queue(rows),
         "fin18_regional_candidate_presence": candidates,
         # Bus/tram alternatives remain independent of rail price coverage.
         "published_surface_presence": summarize(rows, evidence_key="published_surface_fares"),
