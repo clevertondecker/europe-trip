@@ -151,6 +151,8 @@ def directional_reference_indexes(sources, *, include_fin18=True):
 
 def _rail(base,basket,local_ids,sources, *, include_fin18=True):
     refs,legacy=directional_reference_indexes(sources, include_fin18=include_fin18)
+    from log01d_fare_planning_model import published_fin18_range_index
+    published = published_fin18_range_index(sources) if include_fin18 else {}
     quotes=defaultdict(list)
     for record in sources["rail_quotes"]["records"]:
         q=record["quote"]; out=record["outbound"]; back=record["inbound"]
@@ -202,6 +204,11 @@ def _rail(base,basket,local_ids,sources, *, include_fin18=True):
              "expense_range_brl":price,"status":status,
              "scenario_basis":"candidate_overnight_span" if visit["kind"]=="dated_span" else
                               "explicit_dated_day" if visit["kind"]=="dated_day" else "unresolved"})
+        if not local and (published.get((base,d)) or published.get((d,base))):
+            rows[-1]["published_normal_ranges"] = {
+                "outbound": deepcopy(published.get((base,d), [])),
+                "inbound": deepcopy(published.get((d,base), [])),
+            }
     totals=summarize_documented_ranges({x["destination_id"]:x["expense_range_brl"] for x in rows})
     return {"visits":rows,"missing_destination_ids":totals["missing"],
             "documented_expense_range_brl":totals["complete"],"documented_subtotal_range_brl":totals["subtotal"],
