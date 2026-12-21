@@ -38,7 +38,9 @@ class OutingCostResearchTests(unittest.TestCase):
         bases=("metz","mulhouse","strasbourg","colmar")
         ids=list(MUST+INTERESTED)
         basket=comparison_basket(ids)
-        sources=_itinerary_rail_sources()
+        sources=deepcopy(_itinerary_rail_sources())
+        # Replay the historical FIN06C2 delta independently of later research.
+        sources["fares"].pop("fin18_calendar_references", None)
         def run(src):
             return project_fare_planning({"base_ids":bases,"cities":{
                 b:{"intercity":_rail(b,basket,{b},src)} for b in bases}})
