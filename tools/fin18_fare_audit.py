@@ -66,6 +66,8 @@ def measure():
     return {
         "coverage": summarize(rows),
         "fin18_regional_candidate_presence": candidates,
+        # Bus/tram alternatives remain independent of rail price coverage.
+        "published_surface_presence": summarize(rows, evidence_key="published_surface_fares"),
         # Range-table presence is not a calendar price or service match.
         "published_range_presence": summarize(rows, evidence_key="published_normal_ranges"),
         "published_range_by_base": {b: summarize([r for r in rows if r["base"] == b],
