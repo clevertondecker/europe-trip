@@ -353,6 +353,147 @@ def validate_fin18_regional_corridors(rows, products):
         seen.add((base, dest))
 
 
+
+# Explicit official route/price provenance; do not reuse a network tariff for
+# a line that has not been independently mapped in the FIN18 research scope.
+FIN18_SURFACE_SCOPE = {
+    "3": {
+        "pair": [
+            "basel",
+            "saint_louis"
+        ],
+        "mode": "tram",
+        "operator": "TNW / BVB / Distribus",
+        "source": "https://www.tnw.ch/tickets-preise/grenzueberschreitende-angebote/angebote-ch-f/tarif-inlfex-basel-saint-louis",
+        "route": [
+            "https://www.tnw.ch/assets/images/content/T651.0_2026_Version_Final_DL.pdf#page=51"
+        ],
+        "markets": {
+            "FR": "EUR",
+            "CH": "CHF"
+        },
+        "stops": {
+            "saint_louis": "Gare de Saint-Louis",
+            "basel": "Basel Barfüsserplatz"
+        }
+    },
+    "257": {
+        "pair": [
+            "obernai",
+            "strasbourg"
+        ],
+        "mode": "bus",
+        "operator": "Car Fluo 67 / CTBR",
+        "source": "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R257.pdf",
+        "route": [
+            "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R257.pdf"
+        ],
+        "markets": {
+            "FR": "EUR"
+        },
+        "stops": {
+            "strasbourg": "Strasbourg Les Halles Square",
+            "obernai": "Obernai Freppel - Gare"
+        }
+    },
+    "500": {
+        "pair": [
+            "haut_koenigsbourg",
+            "selestat"
+        ],
+        "mode": "bus",
+        "operator": "Car Fluo 67",
+        "source": "https://www.haut-koenigsbourg.fr/les-actualites/la-navette-du-haut-koenigsbourg-infos-2026/",
+        "route": [
+            "https://www.haut-koenigsbourg.fr/infos-pratiques/la-navette-du-haut-koenigsbourg-l500/"
+        ],
+        "markets": {
+            "FR": "EUR"
+        },
+        "stops": {
+            "selestat": "Sélestat Gare",
+            "haut_koenigsbourg": "Château Haut-Koenigsbourg"
+        }
+    },
+    "816": {
+        "pair": [
+            "colmar",
+            "riquewihr"
+        ],
+        "mode": "bus",
+        "operator": "Car Fluo 68",
+        "source": "https://www.fluo.grandest.fr/cars-fluo/",
+        "route": [
+            "https://services.fluo.grandest.fr/en/schedules/line/30671?direction=RETURN",
+            "https://services.fluo.grandest.fr/fr/schedules/line/30671"
+        ],
+        "markets": {
+            "FR": "EUR"
+        },
+        "stops": {
+            "colmar": "Colmar Gare SNCF",
+            "riquewihr": "Riquewihr Poste"
+        }
+    },
+    "830": {
+        "pair": [
+            "colmar",
+            "rouffach"
+        ],
+        "mode": "bus",
+        "operator": "Car Fluo 68 / LK",
+        "source": "https://www.fluo.grandest.fr/cars-fluo/",
+        "route": [
+            "https://www.cc-paysderouffach-vignobles-chateaux.fr/wp-content/uploads/2026/09/830.pdf"
+        ],
+        "markets": {
+            "FR": "EUR"
+        },
+        "stops": {
+            "rouffach": "Rouffach CHS",
+            "colmar": "Colmar Gare SNCF"
+        }
+    }
+}
+
+
+def validate_fin18_surface_fares(rows, checked):
+    fields = {"origin_id", "destination_id", "origin_stop", "destination_stop",
+              "line", "mode", "operator", "amount_minor", "currency",
+              "purchase_market", "passengers", "direction", "source_url",
+              "route_source_url", "checked_at", "valid_from", "valid_for_2027",
+              "conditions"}
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != fields:
+            raise ValueError("Campos de tarifa de superfície FIN18 inválidos")
+        if any(not isinstance(row[k], str) for k in
+               ("line", "origin_id", "destination_id", "purchase_market", "currency")):
+            raise ValueError("Identidade de superfície FIN18 inválida")
+        spec = FIN18_SURFACE_SCOPE.get(row["line"])
+        origin, dest = row["origin_id"], row["destination_id"]
+        key = (origin, dest, row["line"], row["purchase_market"])
+        if (not spec or sorted((origin, dest)) != spec["pair"] or key in seen
+                or row["origin_stop"] != spec["stops"][origin]
+                or row["destination_stop"] != spec["stops"][dest]
+                or row["mode"] != spec["mode"] or row["operator"] != spec["operator"]
+                or row["source_url"] != spec["source"]
+                or row["route_source_url"] not in spec["route"]
+                or row["purchase_market"] not in spec["markets"]
+                or spec["markets"][row["purchase_market"]] != row["currency"]
+                or (row["line"] == "816" and row["route_source_url"] !=
+                    spec["route"][0 if origin == "colmar" else 1])
+                or type(row["amount_minor"]) is not int or row["amount_minor"] <= 0
+                or type(row["passengers"]) is not int or row["passengers"] != 1
+                or row["direction"] != "oneway" or row["valid_for_2027"] is not False
+                or _day(row["checked_at"]) > checked
+                or (row["valid_from"] is not None
+                    and _day(row["valid_from"]) > _day(row["checked_at"]))
+                or not isinstance(row["conditions"], str) or not row["conditions"].strip()):
+            raise ValueError("Tarifa de superfície FIN18 incompatível")
+        seen.add(key)
+
+
 def validate_fare_references(data):
     if type(data["schema_version"]) is not int or data["schema_version"] != 2:
         raise ValueError("Versão inválida")
@@ -436,6 +577,7 @@ def validate_fare_references(data):
     _validate_regional_products(data.get("regional_products", []), checked)
     validate_fin18_regional_corridors(data.get("fin18_regional_corridors", []),
                                     data.get("regional_products", []))
+    validate_fin18_surface_fares(data.get("fin18_surface_fares", []), checked)
     return data
 
 def load_fare_references(path=PATH):
