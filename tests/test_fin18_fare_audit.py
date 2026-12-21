@@ -542,19 +542,25 @@ class Fin18FareAuditTest(unittest.TestCase):
         from log01d_fare_planning_model import directed_fare_references
         catalog = load_fare_references()
         rows = catalog["fin18_ter_regular_directions"]
-        self.assertEqual(len(rows), 11)
+        self.assertEqual(len(rows), 19)
         checked = date.fromisoformat(catalog["checked_at"])
         validate_fin18_ter_regular_directions(rows, checked)
         source = {"fares": {"checked_at": catalog["checked_at"],
                             "fin18_ter_regular_directions": rows}, "rail_quotes": {"records": []}}
-        expected = {"barr": 20.80, "benfeld": 20.40, "brumath": 38.20,
-                    "haguenau": 44.00, "obernai": 23.20}
+        expected = {("barr", "colmar"): 20.80, ("benfeld", "colmar"): 20.40,
+                    ("brumath", "colmar"): 38.20, ("haguenau", "colmar"): 44.00,
+                    ("colmar", "obernai"): 23.20, ("barr", "obernai"): 6.40,
+                    ("selestat", "obernai"): 13.20, ("rouffach", "strasbourg"): 36.00,
+                    ("saverne", "colmar"): 49.40}
+        directional_expected = {key: amount for (a,b), amount in expected.items()
+                                for key in ((a,b),(b,a))}
         pairs = {(r["origin_id"], r["destination_id"]) for r in rows}
-        self.assertEqual(len(pairs), 10)
+        self.assertEqual(pairs, set(directional_expected))
+        self.assertEqual(len(pairs), 18)
         result = directed_fare_references(pairs, sources=source)
         for key in pairs:
             refs = result[key]["references"]
-            expected_amounts = {expected[next(k for k in key if k != "colmar")]}
+            expected_amounts = {directional_expected[key]}
             if key == ("colmar", "obernai"):
                 expected_amounts.add(41.80)
             self.assertEqual({ref["couple_amount"] for ref in refs}, expected_amounts)
@@ -577,8 +583,7 @@ class Fin18FareAuditTest(unittest.TestCase):
             validate_fin18_ter_regular_directions([rows[0], rows[0]], checked)
         report = audit.measure()
         scoped = {(r["base"], r["destination"]): r for r in report["rows"]}
-        for base in expected:
-            key = ("colmar", "obernai") if base == "obernai" else (base, "colmar")
+        for key in expected:
             row = scoped[key]
             self.assertEqual(row["documentary_status"], "rail_bilateral")
             for direction in ("outbound", "inbound"):

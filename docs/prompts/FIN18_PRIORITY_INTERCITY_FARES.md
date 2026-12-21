@@ -349,3 +349,23 @@ Cinco observações adicionais de tarifa normal, quatro sentidos distintos, para
 | 059 | Colmar → Obernai | 10:33–11:28 | 832304, 831751 | EUR 11,60 | EUR 23,20 |
 
 Onze observações efetivas / dez sentidos / cinco pares bilaterais no lote TER acumulado. O resultado anterior da correção do teste (commit `3af8ebaf`) passou validação integral, benchmark e QA visual de comparação; UX149 skipped. A auditoria daquele commit confirmou 32/192 escalar bilateral, 67/384 slots, 40/192 bilateral documental e 21 corredores candidatos. Com os dez novos sentidos, a projeção é 37/192 escalar bilateral (19,3%) e 77/384 slots (20,1%), 305 sentidos únicos ainda ausentes; união bilateral documental 45/192 (23,4%). Aguardando confirmação do CI no novo HEAD. Não elevar cobertura por repetições do mesmo sentido.
+
+
+### FIN18 — TER, lote regional adicional (21/12/2026)
+
+Oito novas consultas de tarifa normal (quatro pares), sábado 09/01/2027, grupo de dois adultos sem cartão, segunda classe, SNCF Voyageurs. Nos cartões com promoção, abriu-se o detalhe e considerou-se somente Tarif Normal.
+
+| IDs | Sentido | Horário local | Trens Fluo | Adulto | Casal |
+|---|---|---|---|---:|---:|
+| 017 | Barr → Obernai | 09:16–09:27 | 831749 | EUR 3,20 | EUR 6,40 |
+| 018 | Obernai → Barr | 09:01–09:11 | 831640 | EUR 3,20 | EUR 6,40 |
+| 080 | Obernai → Sélestat | 10:01–10:33 | 831746 | EUR 6,60 | EUR 13,20 |
+| 081 | Sélestat → Obernai | 10:52–11:28 | 831751 | EUR 6,60 | EUR 13,20 |
+| 084 | Rouffach → Strasbourg | 09:23–10:09 | 832314 | EUR 18,00 | EUR 36,00 |
+| 085 | Strasbourg → Rouffach | 09:21–10:05 | 832305 | EUR 18,00 | EUR 36,00 |
+| 065 | Saverne → Colmar | 09:15–10:21 | 835037, 96215 | EUR 24,70 | EUR 49,40 |
+| 064 | Colmar → Saverne | 09:06–10:14 | 96214, 830320 | EUR 24,70 | EUR 49,40 |
+
+As ofertas de ida e volta foram consultadas separadamente; horários não constituem roteiro de excursão validado. Acumulado TER: 19 observações, 18 sentidos únicos, nove pares bilaterais. Projeção da cobertura escalar bilateral: 41/192 (21,4%); 85/384 slots (22,1%), 297 sentidos únicos ainda sem escalar. União documental bilateral projetada 49/192 (25,5%). Próxima prioridade: conexões de Obernai e Belfort com outras bases; Paris com serviço apropriado não coberto pelo TER regional. Sem alteração de plano, ranking ou orçamento.
+
+CI do HEAD de entrada `a3b45bb9` aprovado para validação integral, benchmark e visual de comparação (UX149 skipped). Auditoria confirmada: 37/192 bilateral escalar, 77/384 slots, 45/192 bilateral documental. O novo lote foi compilado e verificado isoladamente: 19 observações, 18 sentidos, 12 mutações rejeitadas; validação integral pendente no novo commit.
