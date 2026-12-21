@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "checked_at": "2026-12-20",
+  "checked_at": "2026-12-21",
   "scope": {
     "bases": [
       "lille",
@@ -9931,9 +9931,9 @@
       "fare_kind": "network_single",
       "source_url": "https://www.fluo.grandest.fr/tarifs/?sf_paged=3",
       "free_domestic_source_url": null,
-      "checked_at": "2026-12-20",
+      "checked_at": "2026-12-21",
       "valid_for_2027": false,
-      "conditions": "Bilhete unitário Fluo 67 válido com correspondência; fichas 263/262 confirmam conexão Erstein Gare. Calendário 2026/27 até 31/08/2027; verificar horários de ambos os trechos e elegibilidade no dia."
+      "conditions": "Bilhete unitário Fluo 67 válido com correspondência; fichas 263/262 confirmam conexão Erstein Gare. Calendário 2026/27 até 31/08/2027; verificar horários de ambos os trechos e elegibilidade no dia. CTBR exige efetuar a correspondência em até 1h30 após validação e validar a cada embarque; consultar https://www.ctbr67.fr/tarifs/voyageurs-occasionnels/billet-unitaire/."
     },
     {
       "origin_id": "obernai",
@@ -9961,9 +9961,9 @@
       "fare_kind": "network_single",
       "source_url": "https://www.fluo.grandest.fr/tarifs/?sf_paged=3",
       "free_domestic_source_url": null,
-      "checked_at": "2026-12-20",
+      "checked_at": "2026-12-21",
       "valid_for_2027": false,
-      "conditions": "Bilhete unitário Fluo 67 válido com correspondência; fichas 263/262 confirmam conexão Erstein Gare. Calendário 2026/27 até 31/08/2027; verificar horários de ambos os trechos e elegibilidade no dia."
+      "conditions": "Bilhete unitário Fluo 67 válido com correspondência; fichas 263/262 confirmam conexão Erstein Gare. Calendário 2026/27 até 31/08/2027; verificar horários de ambos os trechos e elegibilidade no dia. CTBR exige efetuar a correspondência em até 1h30 após validação e validar a cada embarque; consultar https://www.ctbr67.fr/tarifs/voyageurs-occasionnels/billet-unitaire/."
     },
     {
       "origin_id": "saverne",
@@ -9991,9 +9991,9 @@
       "fare_kind": "network_single",
       "source_url": "https://www.fluo.grandest.fr/tarifs/?sf_paged=3",
       "free_domestic_source_url": null,
-      "checked_at": "2026-12-20",
+      "checked_at": "2026-12-21",
       "valid_for_2027": false,
-      "conditions": "Bilhete unitário Fluo 67 inclui correspondência; ficha 404 documenta horários de conexão de/para Strasbourg, linha 220 serve o collège. Calendário 2026/27 até 31/08/2027; verificar dia, parada e capacidade."
+      "conditions": "Bilhete unitário Fluo 67 inclui correspondência; ficha 404 documenta horários de conexão de/para Strasbourg, linha 220 serve o collège. Calendário 2026/27 até 31/08/2027; verificar dia, parada e capacidade. CTBR exige efetuar a correspondência em até 1h30 após validação e validar a cada embarque; consultar https://www.ctbr67.fr/tarifs/voyageurs-occasionnels/billet-unitaire/."
     },
     {
       "origin_id": "strasbourg",
@@ -10021,9 +10021,9 @@
       "fare_kind": "network_single",
       "source_url": "https://www.fluo.grandest.fr/tarifs/?sf_paged=3",
       "free_domestic_source_url": null,
-      "checked_at": "2026-12-20",
+      "checked_at": "2026-12-21",
       "valid_for_2027": false,
-      "conditions": "Bilhete unitário Fluo 67 inclui correspondência; ficha 404 documenta horários de conexão de/para Strasbourg, linha 220 serve o collège. Calendário 2026/27 até 31/08/2027; verificar dia, parada e capacidade."
+      "conditions": "Bilhete unitário Fluo 67 inclui correspondência; ficha 404 documenta horários de conexão de/para Strasbourg, linha 220 serve o collège. Calendário 2026/27 até 31/08/2027; verificar dia, parada e capacidade. CTBR exige efetuar a correspondência em até 1h30 após validação e validar a cada embarque; consultar https://www.ctbr67.fr/tarifs/voyageurs-occasionnels/billet-unitaire/."
     },
     {
       "origin_id": "thionville",
@@ -10112,6 +10112,66 @@
       "checked_at": "2026-12-20",
       "valid_for_2027": false,
       "conditions": "RegioZone 2h cobre somente trecho transfronteiriço 501; tram, trem 2ª classe e trecho doméstico 180 gratuitos para todos. A validade de 2h refere-se à parte paga; alternativa RegioZone dia EUR 5/adulto se ida/volta no mesmo dia. Não inclui ingresso, não comprova conexões/esperas e não é operação garantida em 2027."
+    },
+    {
+      "origin_id": "brumath",
+      "destination_id": "strasbourg",
+      "segments": [
+        {
+          "line": "201",
+          "mode": "bus",
+          "origin_stop": "Brumath Hôtel de ville",
+          "destination_stop": "Hœnheim Gare",
+          "source_url": "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R201.pdf"
+        },
+        {
+          "line": "B",
+          "mode": "tram",
+          "origin_stop": "Hœnheim Gare",
+          "destination_stop": "Strasbourg République",
+          "source_url": "https://carto.cts-strasbourg.eu/public-transport/lines/6612/backward/281617"
+        }
+      ],
+      "amount_minor": 350,
+      "currency": "EUR",
+      "passengers": 1,
+      "direction": "oneway",
+      "fare_kind": "network_combined_cts",
+      "source_url": "https://www.ctbr67.fr/tarifs/voyageurs-occasionnels/billet-unitaire/",
+      "free_domestic_source_url": null,
+      "checked_at": "2026-12-21",
+      "valid_for_2027": false,
+      "conditions": "Bilhete combinado unitário Fluo 67 + CTS para car 201 e tram B; transferência em até 1h30 após validação, validar a cada embarque; não é bilhete unicamente Fluo a EUR 3. Ficha CTBR até 31/08/2027 e rede CTS atual; verificar conexão, capacidade e alterações em 2027."
+    },
+    {
+      "origin_id": "strasbourg",
+      "destination_id": "brumath",
+      "segments": [
+        {
+          "line": "B",
+          "mode": "tram",
+          "origin_stop": "Strasbourg République",
+          "destination_stop": "Hœnheim Gare",
+          "source_url": "https://carto.cts-strasbourg.eu/public-transport/lines/6612/backward/281617"
+        },
+        {
+          "line": "201",
+          "mode": "bus",
+          "origin_stop": "Hœnheim Gare",
+          "destination_stop": "Brumath Hôtel de ville",
+          "source_url": "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R201.pdf"
+        }
+      ],
+      "amount_minor": 350,
+      "currency": "EUR",
+      "passengers": 1,
+      "direction": "oneway",
+      "fare_kind": "network_combined_cts",
+      "source_url": "https://www.ctbr67.fr/tarifs/voyageurs-occasionnels/billet-unitaire/",
+      "free_domestic_source_url": null,
+      "checked_at": "2026-12-21",
+      "valid_for_2027": false,
+      "conditions": "Bilhete combinado unitário Fluo 67 + CTS para car 201 e tram B; transferência em até 1h30 após validação, validar a cada embarque; não é bilhete unicamente Fluo a EUR 3. Ficha CTBR até 31/08/2027 e rede CTS atual; verificar conexão, capacidade e alterações em 2027."
     }
   ]
 }
