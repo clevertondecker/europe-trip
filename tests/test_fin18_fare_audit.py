@@ -197,3 +197,78 @@ class Fin18FareAuditTest(unittest.TestCase):
                     valid_for_2027=False)
         self.assertEqual(regional_price_options([card]), [])
 
+    def test_published_range_catalog_and_negative_cases(self):
+        from datetime import date
+        from data26b1_fare_reference_model import (
+            load_fare_references, validate_fin18_published_ranges)
+        data = load_fare_references()
+        rows = data["fin18_published_fare_ranges"]
+        self.assertEqual(len(rows), 40)
+        self.assertEqual(len({(r["origin_uic"], r["destination_uic"]) for r in rows}), 37)
+        self.assertEqual(sum(r["operator"] == "OUIGO" for r in rows), 6)
+        checked = date.fromisoformat(data["checked_at"])
+        row = rows[0]
+        for changes in (dict(origin_uic="87184002"), dict(amount_min_minor=99999),
+                        dict(amount_max_minor=0), dict(valid_for_2027=True),
+                        dict(passengers=True), dict(valid_until="2027-12-31"),
+                        dict(source_sha256="unverified"), dict(fare_profile="Promo")):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                validate_fin18_published_ranges([dict(row, **changes)], checked)
+        with self.assertRaises(ValueError):
+            validate_fin18_published_ranges([row, row], checked)
+
+    def test_published_ranges_stay_out_of_scalar_prices_and_official_projection(self):
+        from data26b1_fare_reference_model import load_fare_references
+        from log01d_fare_planning_model import (
+            directed_fare_references, project_fare_planning, published_fin18_range_index)
+        from rec08_economic_comparison_model import _rail
+        data = load_fare_references()
+        rows = data["fin18_published_fare_ranges"]
+        row = next(r for r in rows if r["origin_id"] == "colmar"
+                   and r["destination_uic"] == "87113001")
+        sources = {"fares": {"checked_at": data["checked_at"],
+                             "fin18_published_fare_ranges": [row]},
+                   "rail_quotes": {"records": []}}
+        index = published_fin18_range_index(sources)
+        ref = index[("colmar", "paris")][0]
+        self.assertEqual(ref["couple_range_eur"], [51.0, 258.0])
+        self.assertFalse(ref["service_compatibility_verified"])
+        self.assertFalse(ref["included_in_budget"])
+        self.assertNotIn(("paris", "colmar"), index)
+        result = directed_fare_references([("colmar", "paris"), ("paris", "colmar")],
+                                          sources=sources)
+        self.assertEqual(result[("colmar", "paris")]["references"], [])
+        self.assertEqual(result[("colmar", "paris")]["published_normal_ranges"], [ref])
+        self.assertNotIn("published_normal_ranges", result[("paris", "colmar")])
+        basket = {"visits": [{"destination_id": "paris", "kind": "hypothetical_one_visit"}]}
+        comparison = _rail("colmar", basket, set(), sources)
+        official = _rail("colmar", basket, set(), sources, include_fin18=False)
+        visit = comparison["visits"][0]
+        self.assertEqual(visit["published_normal_ranges"], {"outbound": [ref], "inbound": []})
+        self.assertNotIn("published_normal_ranges", official["visits"][0])
+        def project(rail):
+            return project_fare_planning({"base_ids": ["colmar"],
+                "cities": {"colmar": {"intercity": rail}}})["cities"]["colmar"]
+        comp = project(comparison)
+        baseline = project(official)
+        self.assertIsNone(comp["visits"]["paris"]["two_direction_eur"])
+        self.assertEqual(comp["visits"]["paris"].pop("published_normal_ranges"),
+                         {"outbound": [ref], "inbound": []})
+        self.assertEqual(comp, baseline)
+        self.assertEqual(comparison["documented_expense_range_brl"],
+                         official["documented_expense_range_brl"])
+
+    def test_published_range_station_and_operator_alternatives_not_collapsed(self):
+        from data26b1_fare_reference_model import load_fare_references
+        from log01d_fare_planning_model import published_fin18_range_index
+        index = published_fin18_range_index({"fares": load_fare_references()})
+        self.assertEqual({r["destination_uic"] for r in index[("colmar", "paris")]},
+                         {"87113001", "87686006"})
+        self.assertEqual({r["operator"] for r in index[("metz", "strasbourg")]},
+                         {"TGV INOUI", "OUIGO"})
+        self.assertTrue(all(r["requires_feeder_confirmation"]
+                            for r in index[("colmar", "belfort")]))
+        rows = [{"outbound": {"references": [], "published_normal_ranges": [1]},
+                 "inbound": {"references": [], "published_normal_ranges": [2]}}]
+        self.assertEqual(audit.summarize(rows)["bilateral"], 0)
+        self.assertEqual(audit.summarize(rows, evidence_key="published_normal_ranges")["bilateral"], 1)
