@@ -272,3 +272,36 @@ class Fin18FareAuditTest(unittest.TestCase):
                  "inbound": {"references": [], "published_normal_ranges": [2]}}]
         self.assertEqual(audit.summarize(rows)["bilateral"], 0)
         self.assertEqual(audit.summarize(rows, evidence_key="published_normal_ranges")["bilateral"], 1)
+
+    def test_fin18_regional_candidates_are_research_only_not_fares(self):
+        from data26b1_fare_reference_model import load_fare_references
+        from log01d_fare_planning_model import (
+            corridor_candidates, project_fare_planning, regional_price_options)
+        products = load_fare_references()["regional_products"]
+        options = regional_price_options(products)
+        expected = {
+            ("colmar", "riquewihr"): {"alsa_group_alsace", "alsa_group_department"},
+            ("selestat", "riquewihr"): {"alsa_group_alsace", "alsa_group_department"},
+            ("selestat", "haut_koenigsbourg"): {"alsa_group_alsace", "alsa_group_department"},
+            ("colmar", "freiburg"): {"rvf_regio_elsass_single", "rvf_regio_elsass_group"},
+        }
+        for (base, dest), ids in expected.items():
+            with self.subTest(base=base, dest=dest):
+                self.assertEqual(set(corridor_candidates(base, dest, options,
+                                                         fin18_research=True)), ids)
+                self.assertEqual(corridor_candidates(base, dest, options), [])
+                self.assertEqual(corridor_candidates(base, dest, options,
+                    fin18_research=True, itinerary=True), [])
+                row = {"destination_id": dest, "local": False,
+                       "visit": {"kind": "hypothetical_one_visit"},
+                       "outbound_references": [], "inbound_references": [],
+                       "legacy_outbound": [], "legacy_inbound": []}
+                projection = {"base_ids": [base], "regional_products": products,
+                              "cities": {base: {"intercity": {"visits": [row]}}}}
+                research = project_fare_planning(projection)["cities"][base]["visits"][dest]
+                official = project_fare_planning(projection, financial_metadata=True)
+                self.assertEqual(set(research["regional_candidates"]), ids)
+                self.assertIsNone(research["two_direction_eur"])
+                self.assertEqual(official["cities"][base]["visits"][dest]["regional_candidates"], [])
+        self.assertEqual(corridor_candidates("strasbourg", "riquewihr", options,
+                                             fin18_research=True), [])
