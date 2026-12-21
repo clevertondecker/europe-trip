@@ -103,9 +103,9 @@ class Fin18FareAuditTest(unittest.TestCase):
                          2 * coverage["bilateral"] + coverage["unilateral"])
         self.assertEqual(len(result["rows"]), 192)
         candidates = result["fin18_regional_candidate_presence"]
-        self.assertEqual(candidates["relationships_with_candidates"], 19)
+        self.assertEqual(candidates["relationships_with_candidates"], 21)
         self.assertEqual(sum(bool(r["fin18_regional_candidate_ids"])
-                             for r in result["rows"]), 19)
+                             for r in result["rows"]), 21)
         self.assertLessEqual(candidates["without_scalar_or_published_range"],
                              candidates["without_scalar_prices"])
         documentary = result["documentary_coverage"]
