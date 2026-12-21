@@ -387,3 +387,23 @@ Oito ofertas integrais verificadas em SNCF TER Grand Est, sábado 09/01/2027, ta
 | 036 | Saint-Louis → Belfort | 10:47–11:59 | 96112, 830440 | EUR 17,80 | EUR 35,60 |
 
 Acumulado: 27 observações, 26 sentidos únicos, 13 pares bilaterais. O CI anterior (HEAD b64fea6b) passou validação integral, benchmark e QA visual de comparação; UX149 skipped. Auditoria confirmou 41/192 relações escalares bilaterais, 85/384 slots e 49/192 relações documentais bilaterais. Novo lote acrescenta quatro pares geográficos (cinco relações de escopo, pois Colmar e Belfort são tanto base quanto destino); aferir contagem final no CI, sem duplicar registros. Horários observados independentemente; não equivalem a ida e volta compatível nem a oferta de outubro–dezembro de 2027. Sem mudança de plano, ranking ou orçamento.
+
+
+### FIN18 — TER, lote suplementar Obernai e Belfort (21/12/2026)
+
+Oito ofertas observadas separadamente para 09/01/2027, bilhete integral, segunda classe, dois adultos sem cartão, SNCF Voyageurs, estação Belfort-Ville.
+
+| Sentido | Horário local | Trens Fluo | Adulto | Casal |
+|---|---|---|---:|---:|
+| Obernai → Rouffach | 10:01–11:04 | 831746, 832343 | EUR 14,00 | EUR 28,00 |
+| Rouffach → Obernai | 10:24–11:28 | 832304, 831751 | EUR 14,00 | EUR 28,00 |
+| Belfort → Sélestat | 10:04–11:17 | 830449, 96220 | EUR 25,10 | EUR 50,20 |
+| Sélestat → Belfort | 10:11–11:59 | 96215, 830440 | EUR 25,10 | EUR 50,20 |
+| Obernai → Saverne | 09:30–10:44 | 831749, 835036 | EUR 17,20 | EUR 34,40 |
+| Saverne → Obernai | 09:19–10:59 | 832013, 831644 | EUR 17,20 | EUR 34,40 |
+| Belfort → Rouffach | 10:04–11:24 | 830449, 832342 | EUR 18,10 | EUR 36,20 |
+| Rouffach → Belfort | 10:44–11:59 | 831411, 830440 | EUR 18,10 | EUR 36,20 |
+
+Acumulado TER: 35 observações, 34 sentidos únicos, 17 pares geográficos bilaterais. Nenhum horário comprova por si só uma excursão de ida e volta; preços não confirmam outubro–dezembro de 2027. Nenhuma mudança de plano, ranking ou orçamento. A cobertura global será recalculada pelo CI; não somar ofertas repetidas como novos sentidos. 
+
+CI integral do HEAD de entrada `4d7444ab` aprovado, incluindo o teste TER, benchmark e visual de comparação. Auditoria confirmou 46/192 relações escalares bilaterais (24,0%), 95/384 slots e 54/192 documentais bilaterais (28,1%). Projeção pós-lote: 50/192 escalares bilaterais e 58/192 documentais bilaterais, sujeita à auditoria integral. Validação isolada do lote: 35 observações, 34 sentidos, 11 mutações rejeitadas.
