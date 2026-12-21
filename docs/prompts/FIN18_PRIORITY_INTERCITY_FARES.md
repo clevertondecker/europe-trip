@@ -84,3 +84,54 @@
 | metz – strasbourg | 16,90 | [TER](https://www.ter.sncf.com/grand-est/trajet-metz-strasbourg) | [TER](https://www.ter.sncf.com/grand-est/trajet-strasbourg-metz) |
 
 O valor de aquisição (EUR 30/titular/ano) continua separado; não multiplicar a tarifa condicional para o casal sem demonstrar elegibilidade de ambos no dia e serviço. Para tarifas normais, buscar tarifa publicada aplicável ou oferta regular observada, sem inferir por inversão do desconto. As amostras acima ficam exclusivamente documentais, sem efeito em plano, ranking ou orçamento. A meta de cobertura bilateral utilizável permanece pendente.
+
+### FIN18 — Faixas integrais publicadas TGV INOUI/OUIGO (20/12/2026)
+
+Fonte: [SNCF Voyageurs — Tarifs TGV INOUI et OUIGO](https://ressources.data.sncf.com/explore/dataset/tarifs-tgv-inoui-ouigo/), [espelho oficial data.gouv.fr](https://www.data.gouv.fr/datasets/tarifs-tgv-inoui-et-ouigo), [CSV original](https://www.data.gouv.fr/api/1/datasets/r/cffcec3b-1c13-4e92-b530-1db00bb3ac1b). Licença **ODbL 1.0** ([texto](https://opendatacommons.org/licenses/odbl/1-0/)); atribuição SNCF Voyageurs, recorte abaixo sob a mesma licença, sem modificar preços. Download consultado em 20/12/2026; atualização publicada em 17/03/2026; SHA-256 do CSV original: `bb64b9e744066b343fc15de2a2793ce1be0995e1ddc19b6fa649d457b2980bbe`.
+
+36.349 linhas no arquivo de origem. Filtro: classe 2, perfil Tarif Normal, uma estação de base e outra estação de destino da cesta (ou sentido oposto) por correspondência literal. Bases: COLMAR, SELESTAT, STRASBOURG, MULHOUSE VILLE, METZ VILLE, SAVERNE, THIONVILLE, BELFORT VILLE, BELFORT-MONTBELIARD TGV. Destinos: COLMAR, STRASBOURG, PARIS EST, PARIS GARE DE LYON, BELFORT VILLE, BELFORT-MONTBELIARD TGV. Obtidas 40 linhas, 37 pares direcionais de estações (34 TGV INOUI, 6 OUIGO). Data de entrada em vigor publicada: TGV INOUI 01/04/2026, OUIGO 02/01/2026. Valores mínimo/máximo por passageiro/trecho em EUR; não inferir simetria nem preço em 2027. Não confundir Belfort Ville e Belfort-Montbéliard TGV; acesso complementar não incluído. Não confundir estações parisienses. Não há prova de disponibilidade horária, duas vagas ou compatibilidade logística no recorte.
+
+| Transportador | Origem (UIC) | Destino (UIC) | Mín EUR | Máx EUR |
+|---|---|---|---:|---:|
+| OUIGO | METZ VILLE (87192039) | PARIS EST (87113001) | 16.0 | 79.0 |
+| OUIGO | METZ VILLE (87192039) | STRASBOURG (87212027) | 10.0 | 39.0 |
+| OUIGO | PARIS EST (87113001) | METZ VILLE (87192039) | 16.0 | 79.0 |
+| OUIGO | PARIS EST (87113001) | STRASBOURG (87212027) | 16.0 | 99.0 |
+| OUIGO | STRASBOURG (87212027) | METZ VILLE (87192039) | 10.0 | 39.0 |
+| OUIGO | STRASBOURG (87212027) | PARIS EST (87113001) | 16.0 | 99.0 |
+| TGV INOUI | BELFORT VILLE (87184002) | PARIS GARE DE LYON (87686006) | 20.5 | 115.0 |
+| TGV INOUI | BELFORT-MONTBELIARD TGV (87300822) | SELESTAT (87214056) | 15.0 | 43.0 |
+| TGV INOUI | BELFORT-MONTBELIARD TGV (87300822) | THIONVILLE (87191007) | 20.5 | 66.0 |
+| TGV INOUI | COLMAR (87182014) | BELFORT-MONTBELIARD TGV (87300822) | 13.3 | 31.0 |
+| TGV INOUI | COLMAR (87182014) | MULHOUSE VILLE (87182063) | 12.3 | 12.4 |
+| TGV INOUI | COLMAR (87182014) | PARIS EST (87113001) | 25.5 | 129.0 |
+| TGV INOUI | COLMAR (87182014) | PARIS GARE DE LYON (87686006) | 25.5 | 129.0 |
+| TGV INOUI | COLMAR (87182014) | SAVERNE (87212225) | 7.1 | 16.0 |
+| TGV INOUI | COLMAR (87182014) | SELESTAT (87214056) | 8.2 | 8.3 |
+| TGV INOUI | COLMAR (87182014) | THIONVILLE (87191007) | 20.5 | 54.0 |
+| TGV INOUI | METZ VILLE (87192039) | BELFORT-MONTBELIARD TGV (87300822) | 15.0 | 63.0 |
+| TGV INOUI | METZ VILLE (87192039) | COLMAR (87182014) | 15.0 | 51.0 |
+| TGV INOUI | METZ VILLE (87192039) | PARIS EST (87113001) | 20.5 | 89.0 |
+| TGV INOUI | METZ VILLE (87192039) | PARIS GARE DE LYON (87686006) | 20.5 | 89.0 |
+| TGV INOUI | METZ VILLE (87192039) | STRASBOURG (87212027) | 15.0 | 46.0 |
+| TGV INOUI | MULHOUSE VILLE (87182063) | BELFORT-MONTBELIARD TGV (87300822) | 13.3 | 17.5 |
+| TGV INOUI | MULHOUSE VILLE (87182063) | PARIS EST (87113001) | 20.5 | 137.0 |
+| TGV INOUI | MULHOUSE VILLE (87182063) | PARIS GARE DE LYON (87686006) | 20.5 | 137.0 |
+| TGV INOUI | PARIS EST (87113001) | BELFORT-MONTBELIARD TGV (87300822) | 20.5 | 115.0 |
+| TGV INOUI | PARIS EST (87113001) | SAVERNE (87212225) | 25.5 | 100.0 |
+| TGV INOUI | PARIS EST (87113001) | SELESTAT (87214056) | 25.5 | 129.0 |
+| TGV INOUI | PARIS EST (87113001) | THIONVILLE (87191007) | 20.5 | 95.0 |
+| TGV INOUI | PARIS GARE DE LYON (87686006) | BELFORT-MONTBELIARD TGV (87300822) | 20.5 | 115.0 |
+| TGV INOUI | PARIS GARE DE LYON (87686006) | SAVERNE (87212225) | 25.5 | 100.0 |
+| TGV INOUI | PARIS GARE DE LYON (87686006) | SELESTAT (87214056) | 25.5 | 129.0 |
+| TGV INOUI | PARIS GARE DE LYON (87686006) | THIONVILLE (87191007) | 20.5 | 95.0 |
+| TGV INOUI | STRASBOURG (87212027) | BELFORT-MONTBELIARD TGV (87300822) | 15.0 | 43.0 |
+| TGV INOUI | STRASBOURG (87212027) | COLMAR (87182014) | 8.2 | 16.5 |
+| TGV INOUI | STRASBOURG (87212027) | MULHOUSE VILLE (87182063) | 12.3 | 24.0 |
+| TGV INOUI | STRASBOURG (87212027) | PARIS EST (87113001) | 25.5 | 125.0 |
+| TGV INOUI | STRASBOURG (87212027) | PARIS GARE DE LYON (87686006) | 25.5 | 125.0 |
+| TGV INOUI | STRASBOURG (87212027) | SAVERNE (87212225) | 5.1 | 12.6 |
+| TGV INOUI | STRASBOURG (87212027) | SELESTAT (87214056) | 4.1 | 12.4 |
+| TGV INOUI | STRASBOURG (87212027) | THIONVILLE (87191007) | 15.0 | 47.0 |
+
+**Admissão pendente:** estas são faixas normais publicadas; o contrato DATA26B1 atual para tarifa publicada exige um valor único e escopo FIN10 Swiss, não aceita este tipo. Não publicar os extremos como duas observações de calendário e não usar diretamente no orçamento/indicador bilateral. Próximo passo: qualificar contrato de faixa regular por estação, serviço e vigência, teste de compatibilidade e consumo no modo de pesquisa sem adoção automática. A tabela regional TER usa distância tarifária do operador, não distância geográfica; não estimar com quilometragem não comprovada.
