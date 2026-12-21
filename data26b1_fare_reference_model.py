@@ -331,6 +331,28 @@ def validate_fin18_published_ranges(rows, checked):
         seen.add(key)
 
 
+def validate_fin18_regional_corridors(rows, products):
+    """Curated geographic pass candidates, never demonstrated service coverage."""
+    if not isinstance(rows, list):
+        raise ValueError("Coleção FIN18 de corredores inválida")
+    ids = {p["id"] for p in products}
+    bases = {"colmar", "selestat", "strasbourg", "mulhouse", "metz", "saverne",
+             "saint_louis", "benfeld", "brumath", "rouffach", "barr", "haguenau", "thionville"}
+    destinations = {"basel", "paris", "freiburg", "riquewihr", "haut_koenigsbourg"}
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {"base_id", "destination_id", "product_ids"}:
+            raise ValueError("Campos de corredor FIN18 inválidos")
+        base, dest, candidates = row["base_id"], row["destination_id"], row["product_ids"]
+        if (not isinstance(base, str) or not isinstance(dest, str)
+                or base not in bases or dest not in destinations or (base, dest) in seen
+                or not isinstance(candidates, list) or not candidates
+                or any(not isinstance(p, str) or p not in ids for p in candidates)
+                or len(set(candidates)) != len(candidates)):
+            raise ValueError("Escopo ou produtos de corredor FIN18 inválidos")
+        seen.add((base, dest))
+
+
 def validate_fare_references(data):
     if type(data["schema_version"]) is not int or data["schema_version"] != 2:
         raise ValueError("Versão inválida")
@@ -412,6 +434,8 @@ def validate_fare_references(data):
     validate_published_directional_tariffs(data.get("published_directional_tariffs", []), checked)
     validate_observed_regular_directions(data.get("observed_regular_directions", []), checked)
     _validate_regional_products(data.get("regional_products", []), checked)
+    validate_fin18_regional_corridors(data.get("fin18_regional_corridors", []),
+                                    data.get("regional_products", []))
     return data
 
 def load_fare_references(path=PATH):
