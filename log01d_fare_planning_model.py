@@ -264,7 +264,8 @@ def regular_direction_references(pairs, *, sources=None):
     """Same sparse directional contract, with a distinct dated-offer basis."""
     from datetime import date
     from rec08_economic_comparison_model import _itinerary_rail_sources
-    from data26b1_fare_reference_model import validate_observed_regular_directions
+    from data26b1_fare_reference_model import (validate_observed_regular_directions,
+        validate_fin18_ter_regular_directions)
     keys=set(pairs)
     if not keys:
         return {}
@@ -286,6 +287,30 @@ def regular_direction_references(pairs, *, sources=None):
             "conditions":row["evidence_note"],"eligibility_verified":True,
             "original_amount_minor":row["amount_minor"],"original_passengers":row["passengers"],
             "products":row["products"],"through_ticket":False})
+    ter_rows = sources["fares"].get("fin18_ter_regular_directions", [])
+    if ter_rows:
+        validate_fin18_ter_regular_directions(ter_rows, date.fromisoformat(sources["fares"]["checked_at"]))
+    for row in ter_rows:
+        key = (outing_destination_id(row["origin_id"]), outing_destination_id(row["destination_id"]))
+        if key not in keys:
+            continue
+        result.setdefault(key, []).append({
+            "origin_id": key[0], "destination_id": key[1], "currency": row["currency"],
+            # Already collected for two adults; do not double the total.
+            "couple_amount": _rounded(Decimal(row["amount_minor"]) / 100),
+            "source_url": row["source_url"], "observed_date": row["travel_date"],
+            "checked_at": row["researched_at"], "basis": "observed_regular",
+            "brand": row["commercial_brand"], "operator": row["operator"],
+            "fare_class": row["fare_class"], "origin_station": row["origin_station"],
+            "destination_station": row["destination_station"], "conditions": row["evidence_note"],
+            "eligibility_verified": True, "original_amount_minor": row["amount_minor"],
+            "original_passengers": row["passengers"], "through_ticket": True,
+            "products": [{"origin_id": key[0], "destination_id": key[1],
+                          "amount_minor": row["amount_minor"], "label": row["fare_profile"]}],
+            "service_ids": row["service_ids"], "departure_local": row["departure_local"],
+            "arrival_local": row["arrival_local"], "included_in_budget": False,
+            "service_compatibility_verified": False, "valid_for_2027": False,
+        })
     return result
 
 

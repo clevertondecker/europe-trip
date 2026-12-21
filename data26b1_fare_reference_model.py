@@ -282,6 +282,67 @@ def validate_observed_regular_directions(rows, checked):
         seen.add(key)
 
 
+# Dated official TER results for two adults, unlike one-adult calendar minima.
+FIN18_TER_STATIONS = {"barr": "Barr", "benfeld": "Benfeld", "brumath": "Brumath",
+                      "colmar": "Colmar"}
+
+
+def validate_fin18_ter_regular_directions(rows, checked):
+    from datetime import time
+    from urllib.parse import parse_qs
+    fields = {"origin_id", "destination_id", "origin_station", "destination_station",
+              "travel_date", "departure_local", "arrival_local", "service_ids",
+              "adult_amount_minor", "amount_minor", "currency", "passengers",
+              "direction", "fare_class", "fare_profile", "discount_eligibility",
+              "operator", "commercial_brand", "through_ticket", "researched_at",
+              "source_url", "valid_for_2027", "evidence_note"}
+    if not isinstance(rows, list):
+        raise ValueError("Coleção TER FIN18 inválida")
+    seen = set()
+    for r in rows:
+        if not isinstance(r, dict) or set(r) != fields:
+            raise ValueError("Campos TER FIN18 inválidos")
+        origin, dest = pair(r)
+        url = urlsplit(r["source_url"]) if official_source(r["source_url"]) else None
+        query = parse_qs(url.query) if url else {}
+        if (origin == dest or not _fin18_calendar_pair(origin, dest)
+                or origin not in FIN18_TER_STATIONS or dest not in FIN18_TER_STATIONS
+                or (r["origin_id"], r["destination_id"]) != (origin, dest)
+                or r["origin_station"] != FIN18_TER_STATIONS[origin]
+                or r["destination_station"] != FIN18_TER_STATIONS[dest]
+                or url is None or url.hostname != "www.ter.sncf.com"
+                or url.path != "/grand-est/offers" or url.fragment
+                or set(query) != {"search"} or len(query["search"]) != 1
+                or not query["search"][0]
+                or r["operator"] != "SNCF Voyageurs" or r["commercial_brand"] != "Fluo"
+                or r["fare_profile"] != "Tarif Normal" or r["fare_class"] != "second"
+                or r["discount_eligibility"] != "none" or r["direction"] != "oneway"
+                or r["currency"] != "EUR" or type(r["passengers"]) is not int
+                or r["passengers"] != 2 or r["through_ticket"] is not True
+                or r["valid_for_2027"] is not False
+                or any(type(r[k]) is not int or r[k] <= 0
+                       for k in ("amount_minor", "adult_amount_minor"))
+                or r["amount_minor"] != 2 * r["adult_amount_minor"]
+                or _day(r["researched_at"]) > min(checked, _day(r["travel_date"]))
+                or not isinstance(r["service_ids"], list) or not r["service_ids"]
+                or any(not isinstance(s, str) or not s.isascii() or not s.isdigit()
+                       for s in r["service_ids"])
+                or len(set(r["service_ids"])) != len(r["service_ids"])
+                or not isinstance(r["evidence_note"], str) or not r["evidence_note"].strip()):
+            raise ValueError("Observação TER FIN18 incompatível")
+        try:
+            start, end = (time.fromisoformat(r[k]) for k in ("departure_local", "arrival_local"))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Horário TER FIN18 inválido") from exc
+        if (start >= end or start.strftime("%H:%M") != r["departure_local"]
+                or end.strftime("%H:%M") != r["arrival_local"]):
+            raise ValueError("Horário TER FIN18 inválido")
+        key = (origin, dest, r["travel_date"], r["departure_local"], r["researched_at"])
+        if key in seen:
+            raise ValueError("Observação TER FIN18 duplicada")
+        seen.add(key)
+
+
 # Published French operator tariff intervals: exact station, not a dated offer.
 FIN18_RANGE_SOURCE = "https://www.data.gouv.fr/api/1/datasets/r/cffcec3b-1c13-4e92-b530-1db00bb3ac1b"
 FIN18_RANGE_SHA256 = "bb64b9e744066b343fc15de2a2793ce1be0995e1ddc19b6fa649d457b2980bbe"
@@ -783,6 +844,7 @@ def validate_fare_references(data):
     validate_fin18_published_ranges(data.get("fin18_published_fare_ranges", []), checked)
     validate_published_directional_tariffs(data.get("published_directional_tariffs", []), checked)
     validate_observed_regular_directions(data.get("observed_regular_directions", []), checked)
+    validate_fin18_ter_regular_directions(data.get("fin18_ter_regular_directions", []), checked)
     _validate_regional_products(data.get("regional_products", []), checked)
     validate_fin18_regional_corridors(data.get("fin18_regional_corridors", []),
                                     data.get("regional_products", []))

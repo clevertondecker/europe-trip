@@ -534,3 +534,46 @@ class Fin18FareAuditTest(unittest.TestCase):
         self.assertEqual(report["published_connection_presence"]["bilateral"], 6)
         self.assertEqual(report["published_connection_presence"]["unilateral"], 0)
         self.assertEqual(report["published_surface_presence"]["bilateral"], 5)
+
+    def test_ter_normal_two_adult_offers_keep_observed_units(self):
+        from datetime import date
+        from data26b1_fare_reference_model import (
+            load_fare_references, validate_fin18_ter_regular_directions)
+        from log01d_fare_planning_model import directed_fare_references
+        catalog = load_fare_references()
+        rows = catalog["fin18_ter_regular_directions"]
+        self.assertEqual(len(rows), 6)
+        checked = date.fromisoformat(catalog["checked_at"])
+        validate_fin18_ter_regular_directions(rows, checked)
+        source = {"fares": {"checked_at": catalog["checked_at"],
+                            "fin18_ter_regular_directions": rows}, "rail_quotes": {"records": []}}
+        expected = {"barr": 20.80, "benfeld": 20.40, "brumath": 38.20}
+        pairs = [(r["origin_id"], r["destination_id"]) for r in rows]
+        result = directed_fare_references(pairs, sources=source)
+        for key in pairs:
+            ref, = result[key]["references"]
+            self.assertEqual(ref["couple_amount"], expected[next(k for k in key if k != "colmar")])
+            self.assertEqual(ref["original_passengers"], 2)
+            self.assertEqual(ref["basis"], "observed_regular")
+            self.assertTrue(ref["through_ticket"])
+            self.assertFalse(ref["included_in_budget"])
+            self.assertFalse(ref["service_compatibility_verified"])
+            self.assertFalse(ref["valid_for_2027"])
+        for changes in (dict(passengers=1), dict(amount_minor=1040),
+                        dict(fare_profile="P'tits prix"), dict(currency="CHF"),
+                        dict(through_ticket=False), dict(valid_for_2027=True),
+                        dict(discount_eligibility="card"), dict(origin_station="Paris"),
+                        dict(source_url="https://www.ter.sncf.com/grand-est"),
+                        dict(service_ids=[]), dict(arrival_local="01:00")):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                validate_fin18_ter_regular_directions([dict(rows[0], **changes)], checked)
+        with self.assertRaises(ValueError):
+            validate_fin18_ter_regular_directions([rows[0], rows[0]], checked)
+        report = audit.measure()
+        scoped = {(r["base"], r["destination"]): r for r in report["rows"]}
+        for base in expected:
+            row = scoped[(base, "colmar")]
+            self.assertEqual(row["documentary_status"], "rail_bilateral")
+            for direction in ("outbound", "inbound"):
+                self.assertTrue(any(r["basis"] == "observed_regular"
+                                    for r in row[direction]["references"]))
