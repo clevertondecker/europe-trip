@@ -407,3 +407,23 @@ Oito ofertas observadas separadamente para 09/01/2027, bilhete integral, segunda
 Acumulado TER: 35 observações, 34 sentidos únicos, 17 pares geográficos bilaterais. Nenhum horário comprova por si só uma excursão de ida e volta; preços não confirmam outubro–dezembro de 2027. Nenhuma mudança de plano, ranking ou orçamento. A cobertura global será recalculada pelo CI; não somar ofertas repetidas como novos sentidos. 
 
 CI integral do HEAD de entrada `4d7444ab` aprovado, incluindo o teste TER, benchmark e visual de comparação. Auditoria confirmou 46/192 relações escalares bilaterais (24,0%), 95/384 slots e 54/192 documentais bilaterais (28,1%). Projeção pós-lote: 50/192 escalares bilaterais e 58/192 documentais bilaterais, sujeita à auditoria integral. Validação isolada do lote: 35 observações, 34 sentidos, 11 mutações rejeitadas.
+
+
+### FIN18 — TER, ligações adicionais das bases (21/12/2026)
+
+Oito ofertas integrais verificadas na SNCF TER Grand Est, 09/01/2027, tarifa normal, segunda classe, dois adultos sem desconto. Belfort-Ville; todos os segmentos Fluo. Em Obernai–Mulhouse e Obernai–Saint-Louis havia serviços mais caros no mesmo dia; os valores abaixo referem-se aos serviços identificados.
+
+| Sentido | Horário local | Trens Fluo | Adulto | Casal |
+|---|---|---|---:|---:|
+| Obernai → Mulhouse | 10:01–11:25 | 831746, 832343 | EUR 19,60 | EUR 39,20 |
+| Mulhouse → Obernai | 10:05–11:28 | 832304, 831751 | EUR 19,60 | EUR 39,20 |
+| Belfort → Benfeld | 10:04–12:18 | 830449, 832342, 832018 | EUR 27,90 | EUR 55,80 |
+| Benfeld → Belfort | 09:36–11:59 | 832045, 96215, 830440 | EUR 27,90 | EUR 55,80 |
+| Obernai → Saint-Louis | 10:01–12:00 | 831746, 96217 | EUR 25,20 | EUR 50,40 |
+| Saint-Louis → Obernai | 09:30–11:28 | 96218, 831751 | EUR 25,20 | EUR 50,40 |
+| Belfort → Saverne | 10:04–12:12 | 830449, 96220, 830322 | EUR 39,90 | EUR 79,80 |
+| Saverne → Belfort | 09:15–11:59 | 835037, 96215, 830440 | EUR 39,90 | EUR 79,80 |
+
+Belfort-Ville → Barr (FIN18-014) foi pesquisado para a mesma data e perfil; a página mostrou itinerários, todos marcados “Non vendu sur ce site” no conjunto apresentado. Não se admitiu preço, nem se concluiu inexistência de serviço. O sentido inverso permanece pendente. Acumulado TER: 43 observações, 42 sentidos únicos, 21 pares geográficos bilaterais. CI integral anterior `f4c833a` aprovado, com auditoria de 50/192 relações escalares bilaterais, 103/384 slots, 58/192 bilaterais documentais. Projeção após lote: 54/192 escalares bilaterais e 62/192 documentais bilaterais (a confirmar). Horários independentes não garantem excursão válida; não confirmar outubro–dezembro de 2027. Sem alterações ao plano, ranking ou orçamento.
+
+Validação isolada: 43 observações, 42 sentidos, 11 mutações inválidas rejeitadas. Fonte da consulta sem oferta Belfort–Barr: https://www.ter.sncf.com/grand-est/offers?search=N4Ig9gTglg5lB2BJAJiAXCAHAdgIyYBYAGIgJhABpxo550QAhAUwBsAzSAFwFoA1KFiyaVqsBIgDOAZU5gADgAUWAQwDGwtJwgBXJlWRMJnBMuNgkqDDlK4CpAthEGjJs3QwNlECE8PH4plDmkjLySmoaWrpUcsoSEkzwMEwQEugA2qBQliAAzKq5AJxEqgCsAGzcbNjlBNwEbOrcAEbYRGzcpG2YhaTI2KWYqs0iysno8NqCVKpeyFLazRKq0M0pE1MsM3MASkxw5gAqNBDKALYbggC%2BFFk5XQOFeMrcquXIlQRMRC%2BFs6TcIhffp4XBsIj5UbjNCTaYgWYQeaLZardYwzbbRF7A7wY6wU4XdHXAC6%2BiYsQgnG0ECYABFTBpcNhCoUCJhcOUSFyqFAJIgzmcmMgoAzaeSvFSaeg2MoWAkYjSAG5BbQSACqEBY9AA9DBTvBkNw-CArkA
