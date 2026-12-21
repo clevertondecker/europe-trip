@@ -9903,5 +9903,215 @@
       "valid_for_2027": false,
       "conditions": "Tarif Inflex explicitamente igual nos dois sentidos; preço depende do país de compra, não do sentido. Apenas trecho transfronteiriço da linha 3, sem transferência ou continuação, não TER; sem necessidade de cartão de desconto, sem redução adicional. Não confirmar compra no país oposto."
     }
+  ],
+  "fin18_surface_connections": [
+    {
+      "origin_id": "benfeld",
+      "destination_id": "obernai",
+      "segments": [
+        {
+          "line": "263",
+          "mode": "bus",
+          "origin_stop": "Benfeld Gare",
+          "destination_stop": "Erstein Gare",
+          "source_url": "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R263.pdf"
+        },
+        {
+          "line": "262",
+          "mode": "bus",
+          "origin_stop": "Erstein Gare",
+          "destination_stop": "Obernai Freppel - Gare",
+          "source_url": "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R262-1.pdf"
+        }
+      ],
+      "amount_minor": 300,
+      "currency": "EUR",
+      "passengers": 1,
+      "direction": "oneway",
+      "fare_kind": "network_single",
+      "source_url": "https://www.fluo.grandest.fr/tarifs/?sf_paged=3",
+      "free_domestic_source_url": null,
+      "checked_at": "2026-12-20",
+      "valid_for_2027": false,
+      "conditions": "Bilhete unitário Fluo 67 válido com correspondência; fichas 263/262 confirmam conexão Erstein Gare. Calendário 2026/27 até 31/08/2027; verificar horários de ambos os trechos e elegibilidade no dia."
+    },
+    {
+      "origin_id": "obernai",
+      "destination_id": "benfeld",
+      "segments": [
+        {
+          "line": "262",
+          "mode": "bus",
+          "origin_stop": "Obernai Freppel - Gare",
+          "destination_stop": "Erstein Gare",
+          "source_url": "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R262-1.pdf"
+        },
+        {
+          "line": "263",
+          "mode": "bus",
+          "origin_stop": "Erstein Gare",
+          "destination_stop": "Benfeld Gare",
+          "source_url": "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R263.pdf"
+        }
+      ],
+      "amount_minor": 300,
+      "currency": "EUR",
+      "passengers": 1,
+      "direction": "oneway",
+      "fare_kind": "network_single",
+      "source_url": "https://www.fluo.grandest.fr/tarifs/?sf_paged=3",
+      "free_domestic_source_url": null,
+      "checked_at": "2026-12-20",
+      "valid_for_2027": false,
+      "conditions": "Bilhete unitário Fluo 67 válido com correspondência; fichas 263/262 confirmam conexão Erstein Gare. Calendário 2026/27 até 31/08/2027; verificar horários de ambos os trechos e elegibilidade no dia."
+    },
+    {
+      "origin_id": "saverne",
+      "destination_id": "strasbourg",
+      "segments": [
+        {
+          "line": "404",
+          "mode": "bus",
+          "origin_stop": "Saverne Gare Routière",
+          "destination_stop": "Truchtersheim Collège du Kochersberg",
+          "source_url": "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R404.pdf"
+        },
+        {
+          "line": "220",
+          "mode": "bus",
+          "origin_stop": "Truchtersheim Collège du Kochersberg",
+          "destination_stop": "Strasbourg Les Halles Sébastopol",
+          "source_url": "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R220.pdf"
+        }
+      ],
+      "amount_minor": 300,
+      "currency": "EUR",
+      "passengers": 1,
+      "direction": "oneway",
+      "fare_kind": "network_single",
+      "source_url": "https://www.fluo.grandest.fr/tarifs/?sf_paged=3",
+      "free_domestic_source_url": null,
+      "checked_at": "2026-12-20",
+      "valid_for_2027": false,
+      "conditions": "Bilhete unitário Fluo 67 inclui correspondência; ficha 404 documenta horários de conexão de/para Strasbourg, linha 220 serve o collège. Calendário 2026/27 até 31/08/2027; verificar dia, parada e capacidade."
+    },
+    {
+      "origin_id": "strasbourg",
+      "destination_id": "saverne",
+      "segments": [
+        {
+          "line": "220",
+          "mode": "bus",
+          "origin_stop": "Strasbourg Les Halles Sébastopol",
+          "destination_stop": "Truchtersheim Collège du Kochersberg",
+          "source_url": "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R220.pdf"
+        },
+        {
+          "line": "404",
+          "mode": "bus",
+          "origin_stop": "Truchtersheim Collège du Kochersberg",
+          "destination_stop": "Saverne Gare Routière",
+          "source_url": "https://www.ctbr67.fr/wp-content/uploads/2026/08/67R404.pdf"
+        }
+      ],
+      "amount_minor": 300,
+      "currency": "EUR",
+      "passengers": 1,
+      "direction": "oneway",
+      "fare_kind": "network_single",
+      "source_url": "https://www.fluo.grandest.fr/tarifs/?sf_paged=3",
+      "free_domestic_source_url": null,
+      "checked_at": "2026-12-20",
+      "valid_for_2027": false,
+      "conditions": "Bilhete unitário Fluo 67 inclui correspondência; ficha 404 documenta horários de conexão de/para Strasbourg, linha 220 serve o collège. Calendário 2026/27 até 31/08/2027; verificar dia, parada e capacidade."
+    },
+    {
+      "origin_id": "thionville",
+      "destination_id": "vianden",
+      "segments": [
+        {
+          "line": "501",
+          "mode": "bus",
+          "origin_stop": "Thionville Foch Kiosque",
+          "destination_stop": "Kirchberg Luxexpo",
+          "source_url": "https://www.mobiliteit.lu/fr/lignes-et-plans/toutes-les-lignes/ligne/501/"
+        },
+        {
+          "line": "T1",
+          "mode": "tram",
+          "origin_stop": "Kirchberg Luxexpo",
+          "destination_stop": "Luxembourg Gare Centrale",
+          "source_url": "https://www.mobiliteit.lu/en/lines-and-maps/all-lines/line-details/tram-t1-luxtram/"
+        },
+        {
+          "line": "10",
+          "mode": "rail",
+          "origin_stop": "Luxembourg Gare Centrale",
+          "destination_stop": "Ettelbruck Gare",
+          "source_url": "https://www.mobiliteit.lu/en/lines-and-maps/all-lines/line-details/train-10-cfl/"
+        },
+        {
+          "line": "180",
+          "mode": "bus",
+          "origin_stop": "Ettelbruck Gare",
+          "destination_stop": "Vianden Gare",
+          "source_url": "https://www.mobiliteit.lu/fr/lignes-et-plans/toutes-les-lignes/ligne/bus-180-rgtr/"
+        }
+      ],
+      "amount_minor": 300,
+      "currency": "EUR",
+      "passengers": 1,
+      "direction": "oneway",
+      "fare_kind": "crossborder_2h_plus_free_domestic",
+      "source_url": "https://www.mobiliteit.lu/fr/tarifs-et-infos-pratiques/frontaliers/",
+      "free_domestic_source_url": "https://www.mobiliteit.lu/en/fares-and-practical-information/free-public-transport-and-fares/",
+      "checked_at": "2026-12-20",
+      "valid_for_2027": false,
+      "conditions": "RegioZone 2h cobre somente trecho transfronteiriço 501; tram, trem 2ª classe e trecho doméstico 180 gratuitos para todos. A validade de 2h refere-se à parte paga; alternativa RegioZone dia EUR 5/adulto se ida/volta no mesmo dia. Não inclui ingresso, não comprova conexões/esperas e não é operação garantida em 2027."
+    },
+    {
+      "origin_id": "vianden",
+      "destination_id": "thionville",
+      "segments": [
+        {
+          "line": "180",
+          "mode": "bus",
+          "origin_stop": "Vianden Gare",
+          "destination_stop": "Ettelbruck Gare",
+          "source_url": "https://www.mobiliteit.lu/fr/lignes-et-plans/toutes-les-lignes/ligne/bus-180-rgtr/"
+        },
+        {
+          "line": "10",
+          "mode": "rail",
+          "origin_stop": "Ettelbruck Gare",
+          "destination_stop": "Luxembourg Gare Centrale",
+          "source_url": "https://www.mobiliteit.lu/en/lines-and-maps/all-lines/line-details/train-10-cfl/"
+        },
+        {
+          "line": "T1",
+          "mode": "tram",
+          "origin_stop": "Luxembourg Gare Centrale",
+          "destination_stop": "Kirchberg Luxexpo",
+          "source_url": "https://www.mobiliteit.lu/en/lines-and-maps/all-lines/line-details/tram-t1-luxtram/"
+        },
+        {
+          "line": "501",
+          "mode": "bus",
+          "origin_stop": "Kirchberg Luxexpo",
+          "destination_stop": "Thionville Foch Kiosque",
+          "source_url": "https://www.mobiliteit.lu/fr/lignes-et-plans/toutes-les-lignes/ligne/501/"
+        }
+      ],
+      "amount_minor": 300,
+      "currency": "EUR",
+      "passengers": 1,
+      "direction": "oneway",
+      "fare_kind": "crossborder_2h_plus_free_domestic",
+      "source_url": "https://www.mobiliteit.lu/fr/tarifs-et-infos-pratiques/frontaliers/",
+      "free_domestic_source_url": "https://www.mobiliteit.lu/en/fares-and-practical-information/free-public-transport-and-fares/",
+      "checked_at": "2026-12-20",
+      "valid_for_2027": false,
+      "conditions": "RegioZone 2h cobre somente trecho transfronteiriço 501; tram, trem 2ª classe e trecho doméstico 180 gratuitos para todos. A validade de 2h refere-se à parte paga; alternativa RegioZone dia EUR 5/adulto se ida/volta no mesmo dia. Não inclui ingresso, não comprova conexões/esperas e não é operação garantida em 2027."
+    }
   ]
 }
