@@ -59,6 +59,19 @@ class Fin18FareAuditTest(unittest.TestCase):
             with self.subTest(base=base):
                 self.assertTrue(paris[base]["outbound"]["references"])
                 self.assertTrue(paris[base]["inbound"]["references"])
+        # The new regional batch must reach the same research-only consumer.
+        regional = {(r["base"], r["destination"]): r for r in result["rows"]}
+        for base, destination in (
+            ("selestat", "strasbourg"), ("selestat", "colmar"),
+            ("saverne", "strasbourg"), ("benfeld", "strasbourg"),
+            ("brumath", "strasbourg"), ("barr", "strasbourg"),
+            ("haguenau", "strasbourg"), ("thionville", "strasbourg"),
+            ("saint_louis", "strasbourg"), ("mulhouse", "basel"),
+        ):
+            with self.subTest(base=base, destination=destination):
+                for direction in ("outbound", "inbound"):
+                    self.assertTrue(regional[(base, destination)][direction]["references"])
+
 
 
 
