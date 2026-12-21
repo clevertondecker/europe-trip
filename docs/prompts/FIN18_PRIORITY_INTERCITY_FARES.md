@@ -369,3 +369,21 @@ Oito novas consultas de tarifa normal (quatro pares), sábado 09/01/2027, grupo 
 As ofertas de ida e volta foram consultadas separadamente; horários não constituem roteiro de excursão validado. Acumulado TER: 19 observações, 18 sentidos únicos, nove pares bilaterais. Projeção da cobertura escalar bilateral: 41/192 (21,4%); 85/384 slots (22,1%), 297 sentidos únicos ainda sem escalar. União documental bilateral projetada 49/192 (25,5%). Próxima prioridade: conexões de Obernai e Belfort com outras bases; Paris com serviço apropriado não coberto pelo TER regional. Sem alteração de plano, ranking ou orçamento.
 
 CI do HEAD de entrada `a3b45bb9` aprovado para validação integral, benchmark e visual de comparação (UX149 skipped). Auditoria confirmada: 37/192 bilateral escalar, 77/384 slots, 45/192 bilateral documental. O novo lote foi compilado e verificado isoladamente: 19 observações, 18 sentidos, 12 mutações rejeitadas; validação integral pendente no novo commit.
+
+
+### FIN18 — TER, Obernai e Belfort (21/12/2026)
+
+Oito ofertas integrais verificadas em SNCF TER Grand Est, sábado 09/01/2027, tarifa Normal de segunda classe para dois adultos sem desconto. Belfort-Ville (não a estação TGV). Cada conexão usa dois trens Fluo e o cartão indicou Billet direct (bilhete integral).
+
+| IDs | Sentido | Horário local | Trens Fluo | Adulto | Casal |
+|---|---|---|---|---:|---:|
+| 049 | Brumath → Obernai | 09:47–10:59 | 832013, 831644 | EUR 11,80 | EUR 23,60 |
+| 050 | Obernai → Brumath | 09:30–10:30 | 831749, 835036 | EUR 11,80 | EUR 23,60 |
+| 025 | Belfort → Colmar | 10:04–11:04 | 830449, 96220 | EUR 20,40 | EUR 40,80 |
+| 026 | Colmar → Belfort | 10:34–11:59 | 831411, 830440 | EUR 20,40 | EUR 40,80 |
+| 069 | Obernai → Haguenau | 09:30–10:50 | 831749, 832912 | EUR 15,00 | EUR 30,00 |
+| 068 | Haguenau → Obernai | 09:42–10:59 | 830519, 831644 | EUR 15,00 | EUR 30,00 |
+| 035 | Belfort → Saint-Louis | 10:04–11:00 | 830449, 96215 | EUR 17,80 | EUR 35,60 |
+| 036 | Saint-Louis → Belfort | 10:47–11:59 | 96112, 830440 | EUR 17,80 | EUR 35,60 |
+
+Acumulado: 27 observações, 26 sentidos únicos, 13 pares bilaterais. O CI anterior (HEAD b64fea6b) passou validação integral, benchmark e QA visual de comparação; UX149 skipped. Auditoria confirmou 41/192 relações escalares bilaterais, 85/384 slots e 49/192 relações documentais bilaterais. Novo lote acrescenta quatro pares geográficos (cinco relações de escopo, pois Colmar e Belfort são tanto base quanto destino); aferir contagem final no CI, sem duplicar registros. Horários observados independentemente; não equivalem a ida e volta compatível nem a oferta de outubro–dezembro de 2027. Sem mudança de plano, ranking ou orçamento.
