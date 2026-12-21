@@ -6,6 +6,7 @@ from pathlib import Path
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from data26b1_fare_reference_model import load_fare_references
 from destination_identity import outing_destination_id
 from log01d_fare_planning_model import directed_fare_references
 
@@ -28,6 +29,25 @@ def summarize(rows, *, evidence_key="references"):
     return counts
 
 
+def regional_candidate_presence(rows, corridors):
+    """Count only explicit FIN18 candidate mappings, not proven trip costs."""
+    index = {(r["base_id"], r["destination_id"]): r["product_ids"] for r in corridors}
+    counts = {"relationships_with_candidates": 0, "without_scalar_prices": 0,
+              "without_scalar_or_published_range": 0}
+    for row in rows:
+        products = index.get((row["base"], row["destination"]), [])
+        row["fin18_regional_candidate_ids"] = list(products)
+        if not products:
+            continue
+        counts["relationships_with_candidates"] += 1
+        directions = [row.get(k) or {} for k in ("outbound", "inbound")]
+        if not any(d.get("references") for d in directions):
+            counts["without_scalar_prices"] += 1
+            if not any(d.get("published_normal_ranges") for d in directions):
+                counts["without_scalar_or_published_range"] += 1
+    return counts
+
+
 def measure():
     bases = tuple(map(outing_destination_id, BASES))
     destinations = tuple(map(outing_destination_id, DESTINATIONS))
@@ -41,8 +61,11 @@ def measure():
     rows = [{"base": b, "destination": d,
              "outbound": refs.get((b, d)),
              "inbound": refs.get((d, b))} for b, d in pairs]
+    candidates = regional_candidate_presence(rows, load_fare_references().get(
+        "fin18_regional_corridors", []))
     return {
         "coverage": summarize(rows),
+        "fin18_regional_candidate_presence": candidates,
         # Range-table presence is not a calendar price or service match.
         "published_range_presence": summarize(rows, evidence_key="published_normal_ranges"),
         "published_range_by_base": {b: summarize([r for r in rows if r["base"] == b],
