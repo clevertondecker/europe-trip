@@ -2359,62 +2359,6 @@
   ],
   "regional_products": [
     {
-      "id": "tri_regio_mini_tnw",
-      "name": "Tri-Régio mini — canal TNW",
-      "operator": "TNW",
-      "source_url": "https://www.tnw.ch/en/tickets-preise/grenzueberschreitende-angebote/angebote-ch-d-f",
-      "additional_source_urls": [
-        "https://www.tnw.ch/assets/images/content/T651.0_2026_Version_Final_DL.pdf#page=48"
-      ],
-      "checked_at": "2026-12-20",
-      "amount_minor": 1270,
-      "currency": "CHF",
-      "price_kind": "fixed",
-      "price_unit": "person_day",
-      "group_min": 1,
-      "group_max": 1,
-      "couple_use": "individual_ticket",
-      "fare_class": null,
-      "validity": "24 horas; tarifa publicada em vigor desde 13/12/2026; fim de validade não publicado.",
-      "geography": "TER Basel SBB–Sierentz, Distribus; RVL zonas 1/2/3/8, TNW zonas 10/11/13/14/15/40. Não cobre Mulhouse.",
-      "modes": [
-        "rail",
-        "bus",
-        "tram"
-      ],
-      "reservations": null,
-      "conditions": "Preço normal sem U-Abo/GA, por adulto, IVA incluído; crianças acompanhantes não equivalem a segundo adulto. Venda no canal TNW/SBB indicado; verificar disponibilidade do canal na origem francesa. Não TGV, não acumular com canal TER nem converter em EUR sem FX explícito.",
-      "valid_for_2027": false
-    },
-    {
-      "id": "tri_regio_full_tnw",
-      "name": "Tri-Régio — canal TNW",
-      "operator": "TNW",
-      "source_url": "https://www.tnw.ch/en/tickets-preise/grenzueberschreitende-angebote/angebote-ch-d-f",
-      "additional_source_urls": [
-        "https://www.tnw.ch/assets/images/content/T651.0_2026_Version_Final_DL.pdf#page=48"
-      ],
-      "checked_at": "2026-12-20",
-      "amount_minor": 2650,
-      "currency": "CHF",
-      "price_kind": "fixed",
-      "price_unit": "person_day",
-      "group_min": 1,
-      "group_max": 1,
-      "couple_use": "individual_ticket",
-      "fare_class": null,
-      "validity": "24 horas; tarifa publicada em vigor desde 13/12/2026; fim de validade não publicado.",
-      "geography": "Rede TNW e RVL, TER/RE Basel–Mulhouse e Saint-Louis Agglomération (Distribus e tram 3).",
-      "modes": [
-        "rail",
-        "bus",
-        "tram"
-      ],
-      "reservations": null,
-      "conditions": "Preço normal sem U-Abo/GA, por adulto, IVA incluído; crianças acompanhantes não equivalem a segundo adulto. Venda no canal TNW/SBB indicado; verificar disponibilidade do canal na origem francesa. Não TGV, não acumular com canal TER nem converter em EUR sem FX explícito.",
-      "valid_for_2027": false
-    },
-    {
       "id": "fluo_annual_adult",
       "name": "Carte Fluo adulte",
       "operator": "TER Fluo",
@@ -2903,6 +2847,62 @@
       ],
       "reservations": null,
       "conditions": "Individual adulto; crianças acompanhantes não equivalem a segundo adulto. Venda em estações SNCF Mulhouse/Saint-Louis e máquinas TER; preço em EUR publicado no canal francês. Não TGV; não equiparar a preços em CHF.",
+      "valid_for_2027": false
+    },
+    {
+      "id": "tri_regio_mini_tnw",
+      "name": "Tri-Régio mini — canal TNW",
+      "operator": "TNW",
+      "source_url": "https://www.tnw.ch/en/tickets-preise/grenzueberschreitende-angebote/angebote-ch-d-f",
+      "additional_source_urls": [
+        "https://www.tnw.ch/assets/images/content/T651.0_2026_Version_Final_DL.pdf#page=48"
+      ],
+      "checked_at": "2026-12-20",
+      "amount_minor": 1270,
+      "currency": "CHF",
+      "price_kind": "fixed",
+      "price_unit": "person_day",
+      "group_min": 1,
+      "group_max": 1,
+      "couple_use": "individual_ticket",
+      "fare_class": null,
+      "validity": "24 horas; tarifa publicada em vigor desde 13/12/2026; fim de validade não publicado.",
+      "geography": "TER Basel SBB–Sierentz, Distribus; RVL zonas 1/2/3/8, TNW zonas 10/11/13/14/15/40. Não cobre Mulhouse.",
+      "modes": [
+        "rail",
+        "bus",
+        "tram"
+      ],
+      "reservations": null,
+      "conditions": "Preço normal sem U-Abo/GA, por adulto, IVA incluído; crianças acompanhantes não equivalem a segundo adulto. Venda no canal TNW/SBB indicado; verificar disponibilidade do canal na origem francesa. Não TGV, não acumular com canal TER nem converter em EUR sem FX explícito.",
+      "valid_for_2027": false
+    },
+    {
+      "id": "tri_regio_full_tnw",
+      "name": "Tri-Régio — canal TNW",
+      "operator": "TNW",
+      "source_url": "https://www.tnw.ch/en/tickets-preise/grenzueberschreitende-angebote/angebote-ch-d-f",
+      "additional_source_urls": [
+        "https://www.tnw.ch/assets/images/content/T651.0_2026_Version_Final_DL.pdf#page=48"
+      ],
+      "checked_at": "2026-12-20",
+      "amount_minor": 2650,
+      "currency": "CHF",
+      "price_kind": "fixed",
+      "price_unit": "person_day",
+      "group_min": 1,
+      "group_max": 1,
+      "couple_use": "individual_ticket",
+      "fare_class": null,
+      "validity": "24 horas; tarifa publicada em vigor desde 13/12/2026; fim de validade não publicado.",
+      "geography": "Rede TNW e RVL, TER/RE Basel–Mulhouse e Saint-Louis Agglomération (Distribus e tram 3).",
+      "modes": [
+        "rail",
+        "bus",
+        "tram"
+      ],
+      "reservations": null,
+      "conditions": "Preço normal sem U-Abo/GA, por adulto, IVA incluído; crianças acompanhantes não equivalem a segundo adulto. Venda no canal TNW/SBB indicado; verificar disponibilidade do canal na origem francesa. Não TGV, não acumular com canal TER nem converter em EUR sem FX explícito.",
       "valid_for_2027": false
     }
   ],
