@@ -21,13 +21,35 @@ class Fin18FareAuditTest(unittest.TestCase):
         }
 
 
+    def test_regional_candidate_coverage_never_counts_as_directional_price(self):
+        rows = [
+            {"base": "a", "destination": "b", "outbound": None, "inbound": None},
+            {"base": "a", "destination": "c",
+             "outbound": {"published_normal_ranges": [1]}, "inbound": None},
+            {"base": "a", "destination": "d",
+             "outbound": {"references": [1]}, "inbound": None},
+            {"base": "b", "destination": "a", "outbound": None, "inbound": None},
+        ]
+        corridors = [{"base_id": "a", "destination_id": dest,
+                      "product_ids": ["pass"]} for dest in ("b", "c", "d")]
+        before = audit.summarize(rows)
+        self.assertEqual(audit.regional_candidate_presence(rows, corridors), {
+            "relationships_with_candidates": 3,
+            "without_scalar_prices": 2,
+            "without_scalar_or_published_range": 1,
+        })
+        self.assertEqual(audit.summarize(rows), before)
+        self.assertEqual(rows[0]["fin18_regional_candidate_ids"], ["pass"])
+        self.assertEqual(rows[-1]["fin18_regional_candidate_ids"], [])
+
     def test_fixed_scope_and_no_inferred_return(self):
         calls = []
         def fake(pairs):
             calls.append(set(pairs))
             return {("colmar", "paris"): {"references": [{"couple_amount": 20}],
                                           "rejected": []}}
-        with patch.object(audit, "directed_fare_references", fake):
+        with patch.object(audit, "directed_fare_references", fake), \
+             patch.object(audit, "load_fare_references", return_value={}):
             result = audit.measure()
         assert result["nonlocal_relationships"] == 192
         assert result["directional_slots"] == 384
@@ -52,7 +74,14 @@ class Fin18FareAuditTest(unittest.TestCase):
         self.assertEqual(coverage["priced_slots"],
                          2 * coverage["bilateral"] + coverage["unilateral"])
         self.assertEqual(len(result["rows"]), 192)
+        candidates = result["fin18_regional_candidate_presence"]
+        self.assertEqual(candidates["relationships_with_candidates"], 19)
+        self.assertEqual(sum(bool(r["fin18_regional_candidate_ids"])
+                             for r in result["rows"]), 19)
+        self.assertLessEqual(candidates["without_scalar_or_published_range"],
+                             candidates["without_scalar_prices"])
         print("FIN18 documentary baseline:", coverage)
+        print("FIN18 regional alternatives (non-price):", candidates)
         # The dated Paris batch must reach the real audit in both directions.
         paris = {r["base"]: r for r in result["rows"] if r["destination"] == "paris"}
         for base in ("selestat", "saverne", "thionville", "saint_louis", "belfort"):
