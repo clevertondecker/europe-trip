@@ -542,23 +542,29 @@ class Fin18FareAuditTest(unittest.TestCase):
         from log01d_fare_planning_model import directed_fare_references
         catalog = load_fare_references()
         rows = catalog["fin18_ter_regular_directions"]
-        self.assertEqual(len(rows), 6)
+        self.assertEqual(len(rows), 11)
         checked = date.fromisoformat(catalog["checked_at"])
         validate_fin18_ter_regular_directions(rows, checked)
         source = {"fares": {"checked_at": catalog["checked_at"],
                             "fin18_ter_regular_directions": rows}, "rail_quotes": {"records": []}}
-        expected = {"barr": 20.80, "benfeld": 20.40, "brumath": 38.20}
-        pairs = [(r["origin_id"], r["destination_id"]) for r in rows]
+        expected = {"barr": 20.80, "benfeld": 20.40, "brumath": 38.20,
+                    "haguenau": 44.00, "obernai": 23.20}
+        pairs = {(r["origin_id"], r["destination_id"]) for r in rows}
+        self.assertEqual(len(pairs), 10)
         result = directed_fare_references(pairs, sources=source)
         for key in pairs:
-            ref, = result[key]["references"]
-            self.assertEqual(ref["couple_amount"], expected[next(k for k in key if k != "colmar")])
-            self.assertEqual(ref["original_passengers"], 2)
-            self.assertEqual(ref["basis"], "observed_regular")
-            self.assertTrue(ref["through_ticket"])
-            self.assertFalse(ref["included_in_budget"])
-            self.assertFalse(ref["service_compatibility_verified"])
-            self.assertFalse(ref["valid_for_2027"])
+            refs = result[key]["references"]
+            expected_amounts = {expected[next(k for k in key if k != "colmar")]}
+            if key == ("colmar", "obernai"):
+                expected_amounts.add(41.80)
+            self.assertEqual({ref["couple_amount"] for ref in refs}, expected_amounts)
+            for ref in refs:
+                self.assertEqual(ref["original_passengers"], 2)
+                self.assertEqual(ref["basis"], "observed_regular")
+                self.assertTrue(ref["through_ticket"])
+                self.assertFalse(ref["included_in_budget"])
+                self.assertFalse(ref["service_compatibility_verified"])
+                self.assertFalse(ref["valid_for_2027"])
         for changes in (dict(passengers=1), dict(amount_minor=1040),
                         dict(fare_profile="P'tits prix"), dict(currency="CHF"),
                         dict(through_ticket=False), dict(valid_for_2027=True),
@@ -572,7 +578,8 @@ class Fin18FareAuditTest(unittest.TestCase):
         report = audit.measure()
         scoped = {(r["base"], r["destination"]): r for r in report["rows"]}
         for base in expected:
-            row = scoped[(base, "colmar")]
+            key = ("colmar", "obernai") if base == "obernai" else (base, "colmar")
+            row = scoped[key]
             self.assertEqual(row["documentary_status"], "rail_bilateral")
             for direction in ("outbound", "inbound"):
                 self.assertTrue(any(r["basis"] == "observed_regular"

@@ -284,7 +284,7 @@ def validate_observed_regular_directions(rows, checked):
 
 # Dated official TER results for two adults, unlike one-adult calendar minima.
 FIN18_TER_STATIONS = {"barr": "Barr", "benfeld": "Benfeld", "brumath": "Brumath",
-                      "colmar": "Colmar"}
+                      "colmar": "Colmar", "haguenau": "Haguenau", "obernai": "Obernai"}
 
 
 def validate_fin18_ter_regular_directions(rows, checked):

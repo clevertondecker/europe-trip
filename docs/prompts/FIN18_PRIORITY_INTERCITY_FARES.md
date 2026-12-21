@@ -334,3 +334,18 @@ Os URLs exatos de consulta constam em `fin18_ter_regular_directions`. São parâ
 Consultas de páginas SNCF Connect para Barr/Obernai, Barr/Colmar, Benfeld/Colmar, Brumath/Colmar, Rouffach/Strasbourg não forneceram mínimo tarifário correspondente nas páginas amostradas. Os resultados indexados de buscas específicas para Paris retornaram outras relações, portanto não foram admitidos. Os [CGV TER Grand Est de outubro 2026](https://mmt.vsct.fr/sites/default/files/swt/CGRE/2026-10/V42_Template%20national%20-%2027102026_CGV%20et%20transport%20TER%20GE.pdf#page=23) publicam fórmula e coeficientes tarifários por distância ferroviária tarifária, mas não foi encontrada matriz de distâncias tarifárias origem-destino que permita derivar preço seguro em escala — não substituir por distâncias rodoviárias, em linha reta ou estimadas. A busca oficial TER é a via de maior retorno para próximas relações regionais, priorizando Obernai, Haguenau, Rouffach, Saverne e Belfort; Paris permanece prioritário porém pode exigir SNCF Connect/TGV em vez do buscador regional.
 
 A meta de 90% é indicativa, não critério para admitir preços sem evidência. Notas de método: as observações em 09/01/2027 são amostra de sábado, não comprovação de uma ida e volta compatível no mesmo dia (Benfeld/Colmar e Brumath/Colmar incluem horários que não correspondem necessariamente a uma excursão com retorno); Barr usa datas diferentes. Cobertura projetada após admissão: 35/192 bilateral escalar (18,2%), 73/384 slots (19,0%), 309 sentidos únicos sem escalar; união documental bilateral 43/192 (22,4%). Confirmar em CI/auditoria.
+
+
+### FIN18 — Ampliação do lote TER (21/12/2026)
+
+Cinco observações adicionais de tarifa normal, quatro sentidos distintos, para sábado 09/01/2027, dois adultos sem cartão, segunda classe e bilhete integral. A consulta mostrou uma diferença importante de preço conforme o caminho mesmo dentro de `Tarif Normal`; não inferir que todo serviço na mesma relação custa o mesmo.
+
+| IDs | Sentido | Horário local | Trens Fluo | Adulto | Casal |
+|---|---|---|---|---:|---:|
+| 058 | Haguenau → Colmar | 09:23–10:55 | 830635, 832343 | EUR 22,00 | EUR 44,00 |
+| 057 | Colmar → Haguenau | 09:31–10:50 | 832314, 832912 | EUR 22,00 | EUR 44,00 |
+| 059 | Colmar → Obernai | 09:31–10:59 | 832314, 831644 | EUR 20,90 | EUR 41,80 |
+| 060 | Obernai → Colmar | 10:01–10:55 | 831746, 832343 | EUR 11,60 | EUR 23,20 |
+| 059 | Colmar → Obernai | 10:33–11:28 | 832304, 831751 | EUR 11,60 | EUR 23,20 |
+
+Onze observações efetivas / dez sentidos / cinco pares bilaterais no lote TER acumulado. O resultado anterior da correção do teste (commit `3af8ebaf`) passou validação integral, benchmark e QA visual de comparação; UX149 skipped. A auditoria daquele commit confirmou 32/192 escalar bilateral, 67/384 slots, 40/192 bilateral documental e 21 corredores candidatos. Com os dez novos sentidos, a projeção é 37/192 escalar bilateral (19,3%) e 77/384 slots (20,1%), 305 sentidos únicos ainda ausentes; união bilateral documental 45/192 (23,4%). Aguardando confirmação do CI no novo HEAD. Não elevar cobertura por repetições do mesmo sentido.
