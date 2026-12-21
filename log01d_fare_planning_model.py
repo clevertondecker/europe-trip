@@ -321,6 +321,18 @@ def directed_fare_references(pairs, *, sources=None):
                 "couple_amount": _rounded(Decimal(row["amount_minor"])/50),
                 "basis": "published_surface_tariff", "included_in_budget": False,
                 "service_compatibility_verified": False})
+    connections = sources["fares"].get("fin18_surface_connections", [])
+    connection_index = {}
+    if connections:
+        from datetime import date
+        from data26b1_fare_reference_model import validate_fin18_surface_connections
+        validate_fin18_surface_connections(connections, date.fromisoformat(sources["fares"]["checked_at"]))
+        for row in connections:
+            key = (outing_destination_id(row["origin_id"]), outing_destination_id(row["destination_id"]))
+            connection_index.setdefault(key, []).append({**row,
+                "couple_amount": _rounded(Decimal(row["amount_minor"])/50),
+                "basis": "published_connection_tariff", "included_in_budget": False,
+                "service_compatibility_verified": False})
     regular=regular_direction_references(keys,sources=sources)
     published_ranges=published_fin18_range_index(sources)
     result={}
@@ -354,4 +366,6 @@ def directed_fare_references(pairs, *, sources=None):
             result[key]["published_normal_ranges"] = published_ranges[key]
         if key in surface_index:
             result[key]["published_surface_fares"] = surface_index[key]
+        if key in connection_index:
+            result[key]["published_surface_connections"] = connection_index[key]
     return result
