@@ -178,6 +178,22 @@ def corridor_candidates(base,destination,products,*,itinerary=False,fin18_resear
             ids.update(("alsa_group_alsace","alsa_group_department"))
         if (base,destination)==("colmar","freiburg"):
             ids.update(("rvf_regio_elsass_single","rvf_regio_elsass_group"))
+        # Day passes for the French regional portion only, not a quote
+        # for the selected train. Belfort and Châtenois require separately
+        # verified feeder/service coverage and are intentionally omitted.
+        alsace_bases = {"colmar","selestat","strasbourg","mulhouse","saverne",
+                        "saint_louis","benfeld","brumath","rouffach","barr","haguenau"}
+        if destination=="basel" and base in alsace_bases | {"metz","thionville"}:
+            ids.add("fluo_group_weekend")
+            if base in alsace_bases:
+                ids.add("alsa_group_alsace")
+            if base in {"mulhouse","saint_louis"}:
+                ids.update(("tri_regio_full_ter","tri_regio_full_tnw"))
+            if base=="saint_louis":
+                ids.update(("tri_regio_mini_ter","tri_regio_mini_tnw"))
+        if destination=="paris" and base in {"strasbourg","mulhouse"}:
+            ids.add("fluo_group_weekend")  # eligible TER with reservation only
+
     if {base,destination}=={"mulhouse","freiburg"}:
         ids.update(("dual_1","dual_2_rvf","dual_2_combi_rvf"))
     if (base,destination)==("trier","luxembourg"):
