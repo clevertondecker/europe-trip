@@ -17,10 +17,10 @@ DESTINATIONS = ("amsterdam", "basel", "belfort", "colmar", "freiburg",
                 "paris", "riquewihr", "strasbourg", "vianden")
 
 
-def summarize(rows):
+def summarize(rows, *, evidence_key="references"):
     counts = {"bilateral": 0, "unilateral": 0, "missing": 0, "priced_slots": 0}
     for row in rows:
-        n = sum(bool((row.get(k) or {}).get("references"))
+        n = sum(bool((row.get(k) or {}).get(evidence_key))
                 for k in ("outbound", "inbound"))
         counts[("missing", "unilateral", "bilateral")[n]] += 1
         counts["priced_slots"] += n
@@ -43,6 +43,12 @@ def measure():
              "inbound": refs.get((d, b))} for b, d in pairs]
     return {
         "coverage": summarize(rows),
+        # Range-table presence is not a calendar price or service match.
+        "published_range_presence": summarize(rows, evidence_key="published_normal_ranges"),
+        "published_range_by_base": {b: summarize([r for r in rows if r["base"] == b],
+            evidence_key="published_normal_ranges") for b in bases},
+        "published_range_by_destination": {d: summarize([r for r in rows if r["destination"] == d],
+            evidence_key="published_normal_ranges") for d in destinations},
         "by_base": {b: summarize([r for r in rows if r["base"] == b]) for b in bases},
         "by_destination": {d: summarize([r for r in rows if r["destination"] == d])
                            for d in destinations},
