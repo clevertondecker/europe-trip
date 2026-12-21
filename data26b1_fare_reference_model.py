@@ -282,6 +282,55 @@ def validate_observed_regular_directions(rows, checked):
         seen.add(key)
 
 
+# Published French operator tariff intervals: exact station, not a dated offer.
+FIN18_RANGE_SOURCE = "https://www.data.gouv.fr/api/1/datasets/r/cffcec3b-1c13-4e92-b530-1db00bb3ac1b"
+FIN18_RANGE_SHA256 = "bb64b9e744066b343fc15de2a2793ce1be0995e1ddc19b6fa649d457b2980bbe"
+FIN18_RANGE_STATIONS = {
+    "87113001": ("paris", "PARIS EST"),
+    "87182014": ("colmar", "COLMAR"),
+    "87182063": ("mulhouse", "MULHOUSE VILLE"),
+    "87184002": ("belfort", "BELFORT VILLE"),
+    "87191007": ("thionville", "THIONVILLE"),
+    "87192039": ("metz", "METZ VILLE"),
+    "87212027": ("strasbourg", "STRASBOURG"),
+    "87212225": ("saverne", "SAVERNE"),
+    "87214056": ("selestat", "SELESTAT"),
+    "87300822": ("belfort", "BELFORT-MONTBELIARD TGV"),
+    "87686006": ("paris", "PARIS GARE DE LYON"),
+}
+
+
+def validate_fin18_published_ranges(rows, checked):
+    """SNCF Voyageurs ODbL tariff extract, bounded to the documented snapshot."""
+    fields = {"origin_id", "destination_id", "origin_station", "destination_station", "origin_uic", "destination_uic", "operator", "fare_class", "fare_profile", "amount_min_minor", "amount_max_minor", "currency", "passengers", "direction", "valid_from", "valid_until", "researched_at", "source_url", "source_sha256", "license", "valid_for_2027"}
+    if not isinstance(rows, list):
+        raise ValueError("Coleção FIN18 de faixas inválida")
+    seen = set()
+    for r in rows:
+        if not isinstance(r, dict) or set(r) != fields:
+            raise ValueError("Campos de faixa FIN18 inválidos")
+        origin, dest = pair(r)
+        key = (r["origin_uic"], r["destination_uic"], r["operator"])
+        if (not _fin18_calendar_pair(origin, dest) or key in seen
+                or FIN18_RANGE_STATIONS.get(r["origin_uic"]) != (origin, r["origin_station"])
+                or FIN18_RANGE_STATIONS.get(r["destination_uic"]) != (dest, r["destination_station"])
+                or r["origin_id"] != origin or r["destination_id"] != dest
+                or r["operator"] not in ("TGV INOUI", "OUIGO")
+                or r["fare_class"] != "second" or r["fare_profile"] != "Tarif Normal"
+                or r["currency"] != "EUR" or type(r["passengers"]) is not int
+                or r["passengers"] != 1 or r["direction"] != "oneway"
+                or any(type(r[k]) is not int for k in ("amount_min_minor", "amount_max_minor"))
+                or not 0 < r["amount_min_minor"] <= r["amount_max_minor"]
+                or r["valid_from"] != {"TGV INOUI": "2026-04-01", "OUIGO": "2026-01-02"}[r["operator"]]
+                or r["valid_until"] is not None or r["valid_for_2027"] is not False
+                or not _day(r["valid_from"]) <= _day(r["researched_at"]) <= checked
+                or r["researched_at"] != "2026-12-20"
+                or r["source_url"] != FIN18_RANGE_SOURCE
+                or r["source_sha256"] != FIN18_RANGE_SHA256 or r["license"] != "ODbL-1.0"):
+            raise ValueError("Faixa regular FIN18 incompatível")
+        seen.add(key)
+
+
 def validate_fare_references(data):
     if type(data["schema_version"]) is not int or data["schema_version"] != 2:
         raise ValueError("Versão inválida")
@@ -359,6 +408,7 @@ def validate_fare_references(data):
     _validate_return_references(data.get("return_references", []), checked)
     _validate_additional_directions(data.get("additional_directional_references", []), checked)
     _validate_additional_directions(data.get("fin18_calendar_references", []), checked, fin18=True)
+    validate_fin18_published_ranges(data.get("fin18_published_fare_ranges", []), checked)
     validate_published_directional_tariffs(data.get("published_directional_tariffs", []), checked)
     validate_observed_regular_directions(data.get("observed_regular_directions", []), checked)
     _validate_regional_products(data.get("regional_products", []), checked)
