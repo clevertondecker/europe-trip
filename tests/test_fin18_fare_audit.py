@@ -305,3 +305,42 @@ class Fin18FareAuditTest(unittest.TestCase):
                 self.assertEqual(official["cities"][base]["visits"][dest]["regional_candidates"], [])
         self.assertEqual(corridor_candidates("strasbourg", "riquewihr", options,
                                              fin18_research=True), [])
+
+    def test_fin18_basel_pass_alternatives_preserve_currency_and_scope(self):
+        from data26b1_fare_reference_model import load_fare_references
+        from log01d_fare_planning_model import corridor_candidates, regional_price_options
+        options = regional_price_options(load_fare_references()["regional_products"])
+        by_id = {p["id"]: p for p in options}
+        for ident, expected_currency, expected_amount in (
+            ("tri_regio_mini_tnw", "CHF", 25.40),
+            ("tri_regio_full_tnw", "CHF", 53.00),
+            ("tri_regio_mini_ter", "EUR", 21.40),
+            ("tri_regio_full_ter", "EUR", 44.60),
+        ):
+            self.assertEqual(by_id[ident]["currency"], expected_currency)
+            self.assertEqual(by_id[ident]["couple_amount"], expected_amount)
+            self.assertFalse(by_id[ident]["valid_for_2027"])
+        def candidates(base, dest, **kwargs):
+            return set(corridor_candidates(base, dest, options, **kwargs))
+        group = {"fluo_group_weekend", "alsa_group_alsace"}
+        full = {"tri_regio_full_tnw", "tri_regio_full_ter"}
+        mini = {"tri_regio_mini_tnw", "tri_regio_mini_ter"}
+        self.assertEqual(candidates("saint_louis", "basel", fin18_research=True),
+                         group | full | mini)
+        self.assertEqual(candidates("mulhouse", "basel", fin18_research=True),
+                         group | full)
+        self.assertEqual(candidates("colmar", "basel", fin18_research=True), group)
+        self.assertEqual(candidates("metz", "basel", fin18_research=True),
+                         {"fluo_group_weekend"})
+        self.assertEqual(candidates("thionville", "basel", fin18_research=True),
+                         {"fluo_group_weekend"})
+        self.assertEqual(candidates("belfort", "basel", fin18_research=True), set())
+        self.assertEqual(candidates("chatenois", "basel", fin18_research=True), set())
+        self.assertEqual(candidates("strasbourg", "paris", fin18_research=True),
+                         {"fluo_group_weekend"})
+        self.assertEqual(candidates("mulhouse", "paris", fin18_research=True),
+                         {"fluo_group_weekend"})
+        self.assertEqual(candidates("colmar", "paris", fin18_research=True), set())
+        self.assertEqual(candidates("saint_louis", "basel"), set())
+        self.assertEqual(candidates("mulhouse", "basel", itinerary=True,
+                                    fin18_research=True), group)
