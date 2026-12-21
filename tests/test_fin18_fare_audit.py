@@ -439,3 +439,43 @@ class Fin18FareAuditTest(unittest.TestCase):
         report = audit.measure()
         self.assertEqual(report["published_surface_presence"]["bilateral"], 5)
         self.assertEqual(report["published_surface_presence"]["unilateral"], 0)
+
+    def test_composed_network_ticket_keeps_connections_and_free_legs_separate(self):
+        from datetime import date
+        from data26b1_fare_reference_model import (
+            load_fare_references, validate_fin18_surface_connections)
+        from log01d_fare_planning_model import directed_fare_references
+        catalog = load_fare_references()
+        rows = catalog["fin18_surface_connections"]
+        self.assertEqual(len(rows), 6)
+        checked = date.fromisoformat(catalog["checked_at"])
+        validate_fin18_surface_connections(rows, checked)
+        vianden = next(r for r in rows if r["origin_id"] == "thionville")
+        for changes in (
+            dict(segments=vianden["segments"][:-1]),
+            dict(segments=list(reversed(vianden["segments"]))),
+            dict(free_domestic_source_url=None), dict(amount_minor=0),
+            dict(valid_for_2027=True), dict(origin_id="metz"),
+            dict(fare_kind="calendar_from"),
+        ):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                validate_fin18_surface_connections([dict(vianden, **changes)], checked)
+        with self.assertRaises(ValueError):
+            validate_fin18_surface_connections([vianden, vianden], checked)
+        sources = {"fares": {"checked_at": catalog["checked_at"],
+                            "fin18_surface_connections": rows}, "rail_quotes": {"records": []}}
+        keys = [(r["origin_id"], r["destination_id"]) for r in rows]
+        keys.append(("metz", "vianden"))
+        result = directed_fare_references(keys, sources=sources)
+        for key in keys[:-1]:
+            ref = result[key]["published_surface_connections"][0]
+            self.assertEqual(ref["couple_amount"], 6.0)
+            self.assertFalse(ref["included_in_budget"])
+            self.assertFalse(ref["service_compatibility_verified"])
+            self.assertEqual(result[key]["references"], [])
+            self.assertNotIn("published_surface_fares", result[key])
+        self.assertNotIn("published_surface_connections", result[keys[-1]])
+        report = audit.measure()
+        self.assertEqual(report["published_connection_presence"]["bilateral"], 3)
+        self.assertEqual(report["published_connection_presence"]["unilateral"], 0)
+        self.assertEqual(report["published_surface_presence"]["bilateral"], 5)
