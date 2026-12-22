@@ -103,9 +103,9 @@ class Fin18FareAuditTest(unittest.TestCase):
                          2 * coverage["bilateral"] + coverage["unilateral"])
         self.assertEqual(len(result["rows"]), 192)
         candidates = result["fin18_regional_candidate_presence"]
-        self.assertEqual(candidates["relationships_with_candidates"], 67)
+        self.assertEqual(candidates["relationships_with_candidates"], 69)
         self.assertEqual(sum(bool(r["fin18_regional_candidate_ids"])
-                             for r in result["rows"]), 67)
+                             for r in result["rows"]), 69)
         self.assertLessEqual(candidates["without_scalar_or_published_range"],
                              candidates["without_scalar_prices"])
         documentary = result["documentary_coverage"]
@@ -351,7 +351,9 @@ class Fin18FareAuditTest(unittest.TestCase):
         corridors = catalog["fin18_regional_corridors"]
         options = regional_price_options(products)
         expected = {
-            ("colmar", "riquewihr"): {"alsa_group_alsace", "alsa_group_department"},
+            ("colmar", "riquewihr"): {"alsa_group_alsace", "alsa_group_department", "fluo_car_group_day_2027"},
+            ("rouffach", "colmar"): {"fluo_car_group_day_2027"},
+            ("rouffach", "riquewihr"): {"fluo_car_group_day_2027"},
             ("selestat", "riquewihr"): {"alsa_group_alsace", "alsa_group_department"},
             ("selestat", "haut_koenigsbourg"): {"alsa_group_alsace", "alsa_group_department"},
             ("colmar", "freiburg"): {"rvf_regio_elsass_single", "rvf_regio_elsass_group"},
@@ -380,6 +382,11 @@ class Fin18FareAuditTest(unittest.TestCase):
                 self.assertEqual(official["cities"][base]["visits"][dest]["regional_candidates"], [])
         self.assertEqual(corridor_candidates("strasbourg", "riquewihr", options,
                                              fin18_corridors=corridors), [])
+        car = next(p for p in options if p["id"] == "fluo_car_group_day_2027")
+        self.assertEqual(car["couple_amount"], 15.0)
+        self.assertEqual(car["modes"], ["bus"])
+        self.assertFalse(car["valid_for_2027"])
+
 
     def test_fin18_basel_pass_alternatives_preserve_currency_and_scope(self):
         from data26b1_fare_reference_model import load_fare_references
@@ -477,7 +484,7 @@ class Fin18FareAuditTest(unittest.TestCase):
             load_fare_references, validate_fin18_regional_corridors)
         data = load_fare_references()
         rows, products = data["fin18_regional_corridors"], data["regional_products"]
-        self.assertEqual(len(rows), 67)
+        self.assertEqual(len(rows), 69)
         validate_fin18_regional_corridors(rows, products)
         validate_fin18_regional_corridors([], products)
         row = rows[0]
