@@ -497,3 +497,31 @@ Doze sentidos pesquisados em seis pares para sábado 09/01/2027; dez ofertas adm
 Thionville ↔ Belfort-Ville: itinerários mistos exibidos, sem oferta comercializável na janela pesquisada (inclusive janela anterior no sentido Belfort → Thionville); não admitir preço nem concluir inexistência de serviço. Metz–Belfort também mostrou ofertas com MOBIGO mais baratas que as ofertas integralmente Fluo; não admitidas no contrato TER Fluo. Cinco bases menores (Benfeld, Brumath, Rouffach, Barr, Haguenau) foram verificadas no corredor Paris em buscas do índice oficial SNCF Connect: horários encontrados, preços datados não verificados; permanecem lacunas. Acumulado TER: 61 observações, 60 sentidos únicos, 30 pares geográficos bilaterais. Normal e promoções não misturadas. Horários independentes não comprovam excursão; não confirma outubro–dezembro de 2027; plano e orçamento inalterados. Nova auditoria e CI integral pendentes.
 
 Validação isolada do lote: 61 observações, 60 sentidos e sete mutações inválidas rejeitadas. CI integral do HEAD anterior 32e89e2 aprovado (validação Streamlit, benchmark e visual de comparação; UX149 skipped).
+
+
+### FIN18 — TER, lote de nove pares com Basel SBB (21/12/2026)
+
+18 sentidos pesquisados separadamente para sábado 09/01/2027. SNCF Voyageurs, Fluo, segunda classe, dois adultos sem cartão, tarifa normal reembolsável. Produto único com valor integral do itinerário; a página não exibe o rótulo Billet direct, portanto não se comprova proteção jurídica de conexão. Nenhuma compra realizada. Os horários independentes não comprovam excursão. Oferta Thionville → Basel encontrada por Horaires précédents na busca das 17:00; outras combinações podem ter valores diferentes (inclusive Barr).
+
+| Sentido | Horário local | Trens Fluo | Adulto EUR | Casal EUR |
+|---|---|---|---:|---:|
+| Belfort-Ville → Basel SBB | 17:06–18:08 | 830439, 96229 | 19,10 | 38,20 |
+| Thionville → Basel SBB | 12:05–16:08 | 88524, 830327, 96223 | 59,40 | 118,80 |
+| Sélestat → Basel SBB | 17:11–18:08 | 96229 | 21,70 | 43,40 |
+| Basel SBB → Belfort-Ville | 15:38–16:59 | 96122, 830422 | 19,10 | 38,20 |
+| Basel SBB → Thionville | 14:21–18:56 | 96226, 830326, 88579 | 59,40 | 118,80 |
+| Basel SBB → Sélestat | 14:21–15:17 | 96226 | 21,70 | 43,40 |
+| Basel SBB → Benfeld | 18:21–19:51 | 96238, 832324 | 25,20 | 50,40 |
+| Basel SBB → Brumath | 18:21–19:59 | 96238, 835046 | 33,60 | 67,20 |
+| Basel SBB → Rouffach | 18:21–19:22 | 96238, 832324 | 15,20 | 30,40 |
+| Benfeld → Basel SBB | 14:36–16:08 | 832051, 96223 | 25,20 | 50,40 |
+| Brumath → Basel SBB | 14:30–16:08 | 835041, 96223 | 33,60 | 67,20 |
+| Rouffach → Basel SBB | 13:14–14:08 | 831417, 96277 | 15,20 | 30,40 |
+| Saverne → Basel SBB | 18:14–20:08 | 835029, 96235 | 37,70 | 75,40 |
+| Barr → Basel SBB | 18:14–20:08 | 831756, 96235 | 25,40 | 50,80 |
+| Haguenau → Basel SBB | 18:02–20:08 | 832921, 96235 | 36,00 | 72,00 |
+| Basel SBB → Saverne | 14:21–16:38 | 96226, 832022 | 37,70 | 75,40 |
+| Basel SBB → Barr | 16:21–18:12 | 96262, 831759 | 25,40 | 50,80 |
+| Basel SBB → Haguenau | 14:21–16:47 | 96226, 830548 | 36,00 | 72,00 |
+
+Acumulado TER: 79 observações, 78 sentidos únicos, 39 pares geográficos bilaterais. A evidência não confirma outubro–dezembro de 2027, horários compatíveis com o roteiro ou inclusão no orçamento. Freiburg e lacunas de Paris continuam pendentes. Plano e orçamento inalterados; auditoria global e CI integral pendentes.
