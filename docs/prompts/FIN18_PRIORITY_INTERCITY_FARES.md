@@ -451,3 +451,15 @@ Duas ofertas comerciais de 09/01/2027, pesquisadas separadamente, SNCF Voyageurs
 | Belfort-Ville → Haguenau | 17:06–19:57 | 830439, 832344, 832940 | EUR 38,30 | EUR 76,60 |
 
 Acumulado TER: 47 observações, 46 sentidos únicos, 23 pares geográficos bilaterais. CI do HEAD anterior 747a89e aprovado (validação, benchmark e visual de comparação; UX149 skipped). Aguardar CI e nova auditoria integral. Não confirma compatibilidade de excursão ou outubro–dezembro de 2027; orçamento e plano inalterados.
+
+
+### FIN18 — TER, cobertura Brumath–Belfort (21/12/2026)
+
+Duas ofertas comerciais de 09/01/2027, pesquisadas separadamente, SNCF Voyageurs, bilhete integral, segunda classe, dois adultos sem cartão. Tarifa Normal reembolsável exibida separadamente por viajante; nenhuma compra realizada.
+
+| Sentido | Horário local | Trens Fluo | Adulto | Casal |
+|---|---|---|---:|---:|
+| Belfort-Ville → Brumath | 17:06–18:58 | 830439, 96234, 830328 | EUR 35,90 | EUR 71,80 |
+| Brumath → Belfort-Ville | 14:30–16:59 | 835041, 96223, 830422 | EUR 35,90 | EUR 71,80 |
+
+Acumulado TER: 49 observações, 48 sentidos únicos, 24 pares geográficos bilaterais. CI do HEAD anterior be90f68: benchmark aprovado, visual comparison e validação Streamlit em andamento; UX149 skipped. Aguardar nova auditoria integral. Não confirma compatibilidade de excursão ou outubro–dezembro de 2027; orçamento e plano inalterados.
