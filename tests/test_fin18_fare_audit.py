@@ -103,9 +103,9 @@ class Fin18FareAuditTest(unittest.TestCase):
                          2 * coverage["bilateral"] + coverage["unilateral"])
         self.assertEqual(len(result["rows"]), 192)
         candidates = result["fin18_regional_candidate_presence"]
-        self.assertEqual(candidates["relationships_with_candidates"], 21)
+        self.assertEqual(candidates["relationships_with_candidates"], 67)
         self.assertEqual(sum(bool(r["fin18_regional_candidate_ids"])
-                             for r in result["rows"]), 21)
+                             for r in result["rows"]), 67)
         self.assertLessEqual(candidates["without_scalar_or_published_range"],
                              candidates["without_scalar_prices"])
         documentary = result["documentary_coverage"]
@@ -417,22 +417,72 @@ class Fin18FareAuditTest(unittest.TestCase):
                          {"fluo_group_weekend"})
         self.assertEqual(candidates("mulhouse", "paris", fin18_corridors=corridors),
                          {"fluo_group_weekend"})
-        self.assertEqual(candidates("colmar", "paris", fin18_corridors=corridors), set())
+        self.assertEqual(candidates("colmar", "paris", fin18_corridors=corridors),
+                         {"fluo_group_weekend"})
+        self.assertEqual(candidates("chatenois", "paris", fin18_corridors=corridors), set())
+        self.assertEqual(candidates("belfort", "paris", fin18_corridors=corridors), set())
         self.assertEqual(candidates("saint_louis", "basel"), set())
         self.assertEqual(candidates("mulhouse", "basel", itinerary=True,
                                     fin18_corridors=corridors), group)
 
+
+    def test_fin18_weekend_batch_uses_existing_fluo_evidence_without_inventing_scalar(self):
+        from data26b1_fare_reference_model import load_fare_references
+        from log01d_fare_planning_model import corridor_candidates, regional_price_options
+        catalog = load_fare_references()
+        products = regional_price_options(catalog["regional_products"])
+        corridors = catalog["fin18_regional_corridors"]
+        rows = {(r["base_id"], r["destination_id"]): r["product_ids"] for r in corridors}
+        fluo = {(r["origin_id"], r["destination_id"])
+                for section in ("fin18_ter_regular_directions", "references",
+                                "additional_directional_references", "fin18_calendar_references")
+                for r in catalog[section]
+                if r.get("commercial_brand") == "Fluo" and (r.get("amount_minor") or 0) > 0}
+        domestic = [
+            ("colmar", "obernai"), ("colmar", "strasbourg"), ("selestat", "colmar"),
+            ("selestat", "obernai"), ("selestat", "strasbourg"), ("strasbourg", "colmar"),
+            ("strasbourg", "obernai"), ("mulhouse", "colmar"), ("mulhouse", "obernai"),
+            ("mulhouse", "strasbourg"), ("metz", "colmar"), ("metz", "obernai"),
+            ("metz", "strasbourg"), ("saverne", "colmar"), ("saverne", "obernai"),
+            ("saverne", "strasbourg"), ("saint_louis", "colmar"), ("saint_louis", "obernai"),
+            ("saint_louis", "strasbourg"), ("benfeld", "colmar"), ("benfeld", "strasbourg"),
+            ("brumath", "colmar"), ("brumath", "obernai"), ("brumath", "strasbourg"),
+            ("rouffach", "obernai"), ("rouffach", "strasbourg"), ("barr", "colmar"),
+            ("barr", "obernai"), ("barr", "strasbourg"), ("haguenau", "colmar"),
+            ("haguenau", "obernai"), ("haguenau", "strasbourg"), ("thionville", "colmar"),
+            ("thionville", "obernai"), ("thionville", "strasbourg"),
+        ]
+        paris_feeders = [
+            "colmar", "selestat", "metz", "saverne", "saint_louis",
+            "benfeld", "brumath", "rouffach", "barr", "haguenau", "thionville",
+        ]
+        self.assertEqual(len(domestic), 35)
+        self.assertEqual(len(paris_feeders), 11)
+        for base, dest in domestic + [(base, "paris") for base in paris_feeders]:
+            with self.subTest(base=base, destination=dest):
+                feeder = "strasbourg" if dest == "paris" else dest
+                self.assertIn((base, feeder), fluo)
+                self.assertIn((feeder, base), fluo)
+                self.assertEqual(rows[(base, dest)], ["fluo_group_weekend"])
+                self.assertEqual(corridor_candidates(base, dest, products,
+                                 fin18_corridors=corridors), ["fluo_group_weekend"])
+                # Existing selected-itinerary special rule for Sélestat–Obernai
+                # remains unchanged; all other new candidates are research-only.
+                if (base, dest) != ("selestat", "obernai"):
+                    self.assertEqual(corridor_candidates(base, dest, products,
+                                     fin18_corridors=corridors, itinerary=True), [])
 
     def test_fin18_regional_corridor_contract_rejects_unknown_and_duplicate(self):
         from data26b1_fare_reference_model import (
             load_fare_references, validate_fin18_regional_corridors)
         data = load_fare_references()
         rows, products = data["fin18_regional_corridors"], data["regional_products"]
-        self.assertEqual(len(rows), 21)
+        self.assertEqual(len(rows), 67)
         validate_fin18_regional_corridors(rows, products)
         validate_fin18_regional_corridors([], products)
         row = rows[0]
         for changes in (dict(base_id="belfort"), dict(destination_id="london"),
+                        dict(destination_id="colmar"),
                         dict(product_ids=["unknown"]), dict(product_ids=[]),
                         dict(product_ids=["alsa_group_alsace", "alsa_group_alsace"])):
             with self.subTest(changes=changes), self.assertRaises(ValueError):

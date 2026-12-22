@@ -525,3 +525,19 @@ Validação isolada do lote: 61 observações, 60 sentidos e sete mutações inv
 | Basel SBB → Haguenau | 14:21–16:47 | 96226, 830548 | 36,00 | 72,00 |
 
 Acumulado TER: 79 observações, 78 sentidos únicos, 39 pares geográficos bilaterais. A evidência não confirma outubro–dezembro de 2027, horários compatíveis com o roteiro ou inclusão no orçamento. Freiburg e lacunas de Paris continuam pendentes. Plano e orçamento inalterados; auditoria global e CI integral pendentes.
+
+
+### FIN18 — Lote ampliado de alternativas regionais (21/12/2026)
+
+Fonte oficial reconfirmada: https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-regionaux/pass-groupe-week-end e https://www.ter.sncf.com/grand-est/reseau-fluo . Pass Groupe Week-End: EUR 40 por grupo de 2–5 pessoas por um sábado, domingo ou feriado; viagens ilimitadas nos serviços Fluo elegíveis no Grand Est e de/para Paris Est fora do TGV, reserva gratuita obrigatória nos TER de Paris (sujeita a lotação). Um passe por dia, não por sentido. Compra online; sem garantia de vigência no outono de 2027. Não equivale a tarifa avulsa, cotação, horário, compatibilidade ou disponibilidade de viagem.
+
+Reutilização explícita de evidência do catálogo: 35 relações domésticas com referências Fluo em ambos os sentidos (19 com oferta normal datada em ambos; 16 com pelo menos uma referência indicativa de calendário/legada). Mais 11 bases geograficamente candidatas a Paris Est usando feeder Fluo com referências em ambos os sentidos para Strasbourg e o corredor TER Strasbourg–Paris publicado pelo operador. A marca em calendário não prova todos os segmentos; nenhuma combinação de horários ou reserva foi confirmada. Não ampliar para Châtenois (feeder rodoviário não qualificado) ou Belfort (perímetro regional incerto). Candidatos somente no consumidor de pesquisa existente, sem alteração dos valores escalares, ranking, orçamento, adoção ou itinerário.
+
+| Destino | Novos candidatos |
+|---|---|
+| colmar | selestat, strasbourg, mulhouse, metz, saverne, saint_louis, benfeld, brumath, barr, haguenau, thionville |
+| obernai | colmar, selestat, strasbourg, mulhouse, metz, saverne, saint_louis, brumath, rouffach, barr, haguenau, thionville |
+| strasbourg | colmar, selestat, mulhouse, metz, saverne, saint_louis, benfeld, brumath, rouffach, barr, haguenau, thionville |
+| paris | colmar, selestat, metz, saverne, saint_louis, benfeld, brumath, rouffach, barr, haguenau, thionville |
+
+21 → 67 relações com candidato regional (+46). CI integral de 26f32b8 aprovado (UX149 skipped); auditoria nesse HEAD: 72/192 ferroviárias bilaterais (37,5%), 2 unilaterais, 118 sem escalar; 80/192 bilaterais incluindo alternativas (41,7%); 5 pass-only e 105 sem evidência. Este lote não aumenta cobertura escalar ou bilateral documental; nova auditoria mostrará apenas a reclassificação de candidatos pass-only. Pesquisa paralela: SNCF Connect não apresentou preços nos calendários de Colmar, Metz, Mulhouse, Strasbourg e Belfort → Freiburg; DB pesquisa Colmar → Freiburg para dois adultos em 09/01/2027 às 09h retornou página access-error/404, sem preço; resultado estático Freiburg → Strasbourg desde EUR 33,60 (29/12/2026, RB/SWE, https://www.bahn.de/reisen/view/verbindung/freiburg/strassburg.shtml) não confirma classe/condições/passageiros, não admitido. Sem nova tarifa avulsa nesta rodada; os bloqueios não significam inexistência de serviço. Próxima rota de pesquisa: ofertas integrais de operadores para sentidos faltantes em Paris/Freiburg e destinos suíços.

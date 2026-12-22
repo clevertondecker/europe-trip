@@ -9677,6 +9677,328 @@
         "dual_2_rvf",
         "dual_2_combi_rvf"
       ]
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "obernai",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "strasbourg",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "colmar",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "obernai",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "strasbourg",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "colmar",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "obernai",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "colmar",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "obernai",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "strasbourg",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "colmar",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "obernai",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "strasbourg",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "colmar",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "obernai",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "strasbourg",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "colmar",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "obernai",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "strasbourg",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "colmar",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "strasbourg",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "colmar",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "obernai",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "strasbourg",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "obernai",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "strasbourg",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "colmar",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "obernai",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "strasbourg",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "colmar",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "obernai",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "strasbourg",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "colmar",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "obernai",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "strasbourg",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "paris",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "paris",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "paris",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "paris",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "paris",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "benfeld",
+      "destination_id": "paris",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "brumath",
+      "destination_id": "paris",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "rouffach",
+      "destination_id": "paris",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "barr",
+      "destination_id": "paris",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "paris",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "paris",
+      "product_ids": [
+        "fluo_group_weekend"
+      ]
     }
   ],
   "fin18_surface_fares": [

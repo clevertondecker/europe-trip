@@ -404,14 +404,16 @@ def validate_fin18_regional_corridors(rows, products):
     ids = {p["id"] for p in products}
     bases = {"colmar", "selestat", "strasbourg", "mulhouse", "metz", "saverne",
              "saint_louis", "benfeld", "brumath", "rouffach", "barr", "haguenau", "thionville"}
-    destinations = {"basel", "paris", "freiburg", "riquewihr", "haut_koenigsbourg"}
+    destinations = {"basel", "paris", "freiburg", "riquewihr", "haut_koenigsbourg",
+                    "colmar", "obernai", "strasbourg"}
     seen = set()
     for row in rows:
         if not isinstance(row, dict) or set(row) != {"base_id", "destination_id", "product_ids"}:
             raise ValueError("Campos de corredor FIN18 inválidos")
         base, dest, candidates = row["base_id"], row["destination_id"], row["product_ids"]
         if (not isinstance(base, str) or not isinstance(dest, str)
-                or base not in bases or dest not in destinations or (base, dest) in seen
+                or base not in bases or dest not in destinations or base == dest
+                or (base, dest) in seen
                 or not isinstance(candidates, list) or not candidates
                 or any(not isinstance(p, str) or p not in ids for p in candidates)
                 or len(set(candidates)) != len(candidates)):
