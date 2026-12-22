@@ -2694,7 +2694,9 @@
       "name": "DuAL 2 — RVF (canal alemão)",
       "operator": "RVF",
       "source_url": "https://www.rvf.de/fr/fahrkarten/einzel-und-tageskarten/dual-fahrkarte",
-      "additional_source_urls": [],
+      "additional_source_urls": [
+        "https://www.rvf.de/fileadmin/user_upload/fahrtinfo/tarife/rvf_27_tarifuebersicht_web_b.pdf"
+      ],
       "checked_at": "2026-12-08",
       "amount_minor": 2810,
       "currency": "EUR",
@@ -2720,7 +2722,9 @@
       "name": "DuAL 2 combi — RVF (canal alemão)",
       "operator": "RVF",
       "source_url": "https://www.rvf.de/fr/fahrkarten/einzel-und-tageskarten/dual-fahrkarte",
-      "additional_source_urls": [],
+      "additional_source_urls": [
+        "https://www.rvf.de/fileadmin/user_upload/fahrtinfo/tarife/rvf_27_tarifuebersicht_web_b.pdf"
+      ],
       "checked_at": "2026-12-08",
       "amount_minor": 3510,
       "currency": "EUR",
@@ -2747,7 +2751,8 @@
       "operator": "RVF",
       "source_url": "https://www.rvf.de/fahrkarten/einzel-und-tageskarten/regio-elsass-ticket",
       "additional_source_urls": [
-        "https://www.rvf.de/fileadmin/user_upload/fahrtinfo/tarife/rvf_26_tarifbestimmungen_web.pdf#page=55"
+        "https://www.rvf.de/fileadmin/user_upload/fahrtinfo/tarife/rvf_26_tarifbestimmungen_web.pdf#page=55",
+        "https://www.rvf.de/fileadmin/user_upload/fahrtinfo/tarife/rvf_27_tarifuebersicht_web_b.pdf"
       ],
       "checked_at": "2026-12-20",
       "amount_minor": 1900,
@@ -2775,7 +2780,8 @@
       "operator": "RVF",
       "source_url": "https://www.rvf.de/fahrkarten/einzel-und-tageskarten/regio-elsass-ticket",
       "additional_source_urls": [
-        "https://www.rvf.de/fileadmin/user_upload/fahrtinfo/tarife/rvf_26_tarifbestimmungen_web.pdf#page=55"
+        "https://www.rvf.de/fileadmin/user_upload/fahrtinfo/tarife/rvf_26_tarifbestimmungen_web.pdf#page=55",
+        "https://www.rvf.de/fileadmin/user_upload/fahrtinfo/tarife/rvf_27_tarifuebersicht_web_b.pdf"
       ],
       "checked_at": "2026-12-20",
       "amount_minor": 3700,
