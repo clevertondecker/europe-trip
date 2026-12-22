@@ -29,6 +29,11 @@ def official_source(value):
     except ValueError:
         return False
 
+def official_regional_product_source(value):
+    """Allow the exact Cars Fluo tariff publication only for regional products."""
+    return official_source(value) or value == "https://www.fluo.grandest.fr/cars-fluo/"
+
+
 def pair(row):
     return canonical_place(row["origin_id"]), canonical_place(row["destination_id"])
 
@@ -176,9 +181,9 @@ def _validate_regional_products(rows, checked):
     for r in rows:
         if not isinstance(r, dict) or set(r) != fields:
             raise ValueError("Produto regional inválido")
-        if (not r["id"] or r["id"] in seen or not official_source(r["source_url"])
+        if (not r["id"] or r["id"] in seen or not official_regional_product_source(r["source_url"])
                 or not isinstance(r["additional_source_urls"], list)
-                or any(not official_source(u) for u in r["additional_source_urls"])
+                or any(not official_regional_product_source(u) for u in r["additional_source_urls"])
                 or _day(r["checked_at"]) > checked or r["valid_for_2027"] is not False
                 or any(not isinstance(r[k], str) or not r[k].strip() for k in
                        ("name", "operator", "validity", "geography", "conditions"))

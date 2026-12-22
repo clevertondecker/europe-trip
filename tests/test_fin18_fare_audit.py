@@ -386,6 +386,12 @@ class Fin18FareAuditTest(unittest.TestCase):
         self.assertEqual(car["couple_amount"], 15.0)
         self.assertEqual(car["modes"], ["bus"])
         self.assertFalse(car["valid_for_2027"])
+        from data26b1_fare_reference_model import official_source, official_regional_product_source
+        self.assertFalse(official_source(car["source_url"]))
+        self.assertTrue(official_regional_product_source(car["source_url"]))
+        self.assertFalse(official_regional_product_source("https://www.fluo.grandest.fr/"))
+        self.assertFalse(official_regional_product_source("https://example.org/cars-fluo/"))
+        self.assertEqual(regional_price_options([dict(car, source_url="https://example.org/cars-fluo/")]), [])
 
 
     def test_fin18_basel_pass_alternatives_preserve_currency_and_scope(self):

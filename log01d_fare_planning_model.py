@@ -2,7 +2,7 @@
 from decimal import Decimal, ROUND_HALF_UP
 from itertools import combinations
 from destination_identity import outing_destination_id
-from data26b1_fare_reference_model import official_source
+from data26b1_fare_reference_model import official_source, official_regional_product_source
 from ux44_finance_comparison_model import _money
 
 LEGACY_KINDS = {"advertised_from_not_normal_verified", "advertised_from_conditional"}
@@ -145,7 +145,7 @@ def regional_price_options(products):
     for p in products:
         if (p.get("currency") not in ("EUR","CHF","GBP") or type(p.get("amount_minor")) is not int
                 or p["amount_minor"]<=0 or p.get("couple_use") not in ("group_allowed","individual_ticket")
-                or not official_source(p.get("source_url"))):
+                or not official_regional_product_source(p.get("source_url"))):
             continue
         unit=p["price_unit"]
         if unit=="group_day" and p["couple_use"]=="group_allowed" and p["group_min"]<=2<=p["group_max"]:
