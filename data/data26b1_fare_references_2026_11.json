@@ -11570,6 +11570,64 @@
       "source_url": "https://www.ter.sncf.com/grand-est/offers?search=N4Ig9gTglg5lB2BJAJiAXCAHAdgIyYBYAGIgJhABpxo550QAhAUwBsAzSAFwFoA1KFiyaVqsBIgDOAZU5gADgAUWAQwDGwtJwgBXJlWRMJnBMuNgkqDDlK4CpAthEGjJs3QwNlECE8PH4plDmkjLySmoaWrpUcsoSEkzwMEwQEugA2qBQliAAzEx4bABs2MrcbES5RdwEAJzIRNy1AKy5udzKzaqqbNhMuUS1BLkiysno8NqCVKpeyFLaAEYSqtCLKRNTLDNzAEpMcOYAKjQQygC2m4IAvhRZOcqLRciLQ40EyKSLNdgEbB1PAjcXDYWqPRZsCK5WqjcZoSbTECzCDzJYrNYbeFbHYo-aHeAnWBnS5Ym4AXX0TFiEE42ggTAAIqYNCDai1cERiCQSFQoBJEOdzkxkFBmQyqV5afT0JCWAkYvSAG5BbQSACqEBY9AA9DAzvBkNw-CBrkA",
       "valid_for_2027": false,
       "evidence_note": "2 adultos sem cartão, tarifa normal reembolsável separadamente exibida por viajante, segunda classe; total anunciado para ambos. Seleção de produto disponível na consulta, não houve compra. Apenas data e serviços observados; não confirma outubro–dezembro de 2027, nem horário compatível com o roteiro."
+    },
+    {
+      "origin_id": "haguenau",
+      "destination_id": "belfort",
+      "origin_station": "Haguenau",
+      "destination_station": "Belfort-Ville",
+      "travel_date": "2027-01-09",
+      "departure_local": "11:10",
+      "arrival_local": "13:52",
+      "service_ids": [
+        "830637",
+        "96219",
+        "830416"
+      ],
+      "adult_amount_minor": 3830,
+      "amount_minor": 7660,
+      "currency": "EUR",
+      "passengers": 2,
+      "direction": "oneway",
+      "fare_class": "second",
+      "fare_profile": "Tarif Normal",
+      "discount_eligibility": "none",
+      "operator": "SNCF Voyageurs",
+      "commercial_brand": "Fluo",
+      "through_ticket": true,
+      "researched_at": "2026-12-21",
+      "source_url": "https://www.ter.sncf.com/grand-est/offers?search=N4Ig9gTglg5lB2BJAJiAXCAHAdgEwEYBmABgFZMQAacaOedEACQEMYBXAU3mbaptgSIAzgGUALmAAOABQA2zAMYd0YiJ2rIOQsQmY6wSVBhz5MAFmLFcfTdt376GAEIdZAM0hiAtADUos2WUNLR1uB2FxKTlFZTRVdRBJZiEhLhgOCCF0AG1QKCMQQgVCAE5iBVIANi83bEqzLzM3JS8AI2xiNy9cDswS3GRscgVWvlZY%2BDYA6gVmCGQRNlahBWhWjPRJ6ZBZ%2BYAlDjgDABVaCGYAW02p2QBfSjyCnqGS7HxmLwVK5GqzDmIPiVZrgvMQ-oM3vg3MQimN0tdtrsFksVmsNmgtrIZnNkAcjvBTrBzlcMTdbgBdYJJCBiNgQDgAET0sXw2BKJTMmHwlUsvOoUCEiAuFw4yCgzIZHGptPp6DczFkqWoknpADcoGA2EIAKoQWQMAD0MHO8GQXhCIFuQA",
+      "valid_for_2027": false,
+      "evidence_note": "2 adultos sem cartão, tarifa normal reembolsável separadamente exibida por viajante, segunda classe; total anunciado para ambos. Seleção de produto disponível na consulta, não houve compra. Apenas data e serviços observados; não confirma outubro–dezembro de 2027, nem horário compatível com o roteiro."
+    },
+    {
+      "origin_id": "belfort",
+      "destination_id": "haguenau",
+      "origin_station": "Belfort-Ville",
+      "destination_station": "Haguenau",
+      "travel_date": "2027-01-09",
+      "departure_local": "17:06",
+      "arrival_local": "19:57",
+      "service_ids": [
+        "830439",
+        "832344",
+        "832940"
+      ],
+      "adult_amount_minor": 3830,
+      "amount_minor": 7660,
+      "currency": "EUR",
+      "passengers": 2,
+      "direction": "oneway",
+      "fare_class": "second",
+      "fare_profile": "Tarif Normal",
+      "discount_eligibility": "none",
+      "operator": "SNCF Voyageurs",
+      "commercial_brand": "Fluo",
+      "through_ticket": true,
+      "researched_at": "2026-12-21",
+      "source_url": "https://www.ter.sncf.com/grand-est/offers?search=N4Ig9gTglg5lB2BJAJiAXCAHAdgIyYBYAGIgJhABpxo550QAhAUwBsAzSAFwFoA1KFiyaVqsBIgDOAZU5gADgAUWAQwDGwtJwgBXJlWRMJnBMuNgkqDDlK4AzEQCsmEQaMmzdDAAllMXfGVtF0NjAI9JGXklNQ0tXSo5ZQkJJngYJggJdABtUChLEFtVWwBOIlUHADZuNmxKgm4CNnVuACNsIjZuUg7MEtJkbCdVVpFfDXhtQSpVZQhkKW1WiVVoVoz0SemQWfmAJSY4cwAVGghlAFtNqZYAXwo8gp6hkrxlblVK5GqCJiJ3kqzUjcIi-QZ4XBsIhFMbpa7bXYLJYrNYbNBbFgzObIA5HeCnWDnK7om63AC6%2BiYiQgnG0ECYABFTBpcNgSiUCCVKiQeUQqFAJIgLhcmMgoMyGVS5rT6eg2MoWCkEvSAG5QMDaCQAVQgLHoAHoYOd4MhuCEQLcgA",
+      "valid_for_2027": false,
+      "evidence_note": "2 adultos sem cartão, tarifa normal reembolsável separadamente exibida por viajante, segunda classe; total anunciado para ambos. Seleção de produto disponível na consulta, não houve compra. Apenas data e serviços observados; não confirma outubro–dezembro de 2027, nem horário compatível com o roteiro."
     }
   ]
 }

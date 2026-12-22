@@ -439,3 +439,15 @@ Duas ofertas observadas separadamente em 09/01/2027; bilhete integral, segunda c
 | Belfort-Ville → Barr | 17:06–19:10 | 830439, 832344, 831761 | EUR 28,10 | EUR 56,20 |
 
 Acumulado TER: 45 observações, 44 sentidos únicos, 22 pares geográficos bilaterais. Os horários independentes não caracterizam excursão de ida e volta viável nem confirmação para outubro–dezembro de 2027. Sem alterações de plano, ranking ou orçamento. CI do HEAD anterior 0a62e8c aprovado (validação Streamlit, benchmark e QA visual de comparação; UX149 skipped); nova auditoria integral pendente.
+
+
+### FIN18 — TER, cobertura Haguenau–Belfort (21/12/2026)
+
+Duas ofertas comerciais de 09/01/2027, pesquisadas separadamente, SNCF Voyageurs, bilhete integral, segunda classe, dois adultos sem cartão. Tarifa Normal reembolsável exibida separadamente por viajante; nenhuma compra realizada.
+
+| Sentido | Horário local | Trens Fluo | Adulto | Casal |
+|---|---|---|---:|---:|
+| Haguenau → Belfort-Ville | 11:10–13:52 | 830637, 96219, 830416 | EUR 38,30 | EUR 76,60 |
+| Belfort-Ville → Haguenau | 17:06–19:57 | 830439, 832344, 832940 | EUR 38,30 | EUR 76,60 |
+
+Acumulado TER: 47 observações, 46 sentidos únicos, 23 pares geográficos bilaterais. CI do HEAD anterior 747a89e aprovado (validação, benchmark e visual de comparação; UX149 skipped). Aguardar CI e nova auditoria integral. Não confirma compatibilidade de excursão ou outubro–dezembro de 2027; orçamento e plano inalterados.
