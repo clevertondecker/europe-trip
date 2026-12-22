@@ -11686,6 +11686,60 @@
       "source_url": "https://www.ter.sncf.com/grand-est/offers?search=N4Ig9gTglg5lB2BJAJiAXCAHAdgEwEYCBmAFhABpxo550QAhCAVwFsBDAFwAsKrYFEAZwDKHMAAcACgBs2AYwCm6DswWVkCwRwScoYJKgw58mEgAYzuXhq07t%2BuvQXSAZpA4BaAGpRp0peqa2vC6%2BkKiEjLySmgqTGog4myCggrwMAoQgugA2qBQhiBEckQAnGZyAKwAbB4u2NUkHiQuih4ARthmLh64XZiluMjYlZhy7bxsGejwTH6UcmwQyMJM7YJy0O2ZM3PSC0vIAEoKcPoAKtQQbCy7fgC%2B5PmFfSOl2PhsHnLVyLUkCjMX1Ki1wHjMAOGH3wLjMxUm0zQs3mIEWy1W602UG2EDu%2B1RhxOZ3gl1g11uSL29wAuoEkhAOEwIAoACKcGL4bClUokUrVCwCsyUKCCRAsFgKZBQdkshT0xnM9AuNjSVKUcTMgBueiYggAqhBpHQAPQwa7wZAeIIge5AA",
       "valid_for_2027": false,
       "evidence_note": "2 adultos sem cartão, tarifa normal reembolsável separadamente exibida por viajante, segunda classe; total anunciado para ambos. Seleção de produto disponível na consulta, não houve compra. Apenas data e serviços observados; não confirma outubro–dezembro de 2027, nem horário compatível com o roteiro."
+    },
+    {
+      "origin_id": "saint_louis",
+      "destination_id": "colmar",
+      "origin_station": "Saint-Louis",
+      "destination_station": "Colmar",
+      "travel_date": "2027-01-09",
+      "departure_local": "17:30",
+      "arrival_local": "18:04",
+      "service_ids": [
+        "96234"
+      ],
+      "adult_amount_minor": 1630,
+      "amount_minor": 3260,
+      "currency": "EUR",
+      "passengers": 2,
+      "direction": "oneway",
+      "fare_class": "second",
+      "fare_profile": "Tarif Normal",
+      "discount_eligibility": "none",
+      "operator": "SNCF Voyageurs",
+      "commercial_brand": "Fluo",
+      "through_ticket": true,
+      "researched_at": "2026-12-21",
+      "source_url": "https://www.ter.sncf.com/grand-est/offers?search=N4Ig9gTglg5lB2BJAJiAXCAHAdgIyYCZcBmAThABpxo550QBlAQwQBcBaAGTAFcoBnStVgJE-BqzAAHAAoAbJgGMApulYQeyqsmX9WCJvrBJUGHPgIAGXABYhOvQaN0MAYTByAtkwj3d%2B%2BEMoYzEJaXklVTR1TSopJn5%2BZXgYZQhBNABtUChTEGJFMktFAFYANnYAM2wym3YbSpV2ACNsS0r2AjbMUgJkbBLMRWahJlT0eB45OSpFH2QGHmb%2BRWhmtImpmZA5iGQAJWU4YwAVGggmT03pgF8KHLyugdI8JnZFMuQKm2VLN9I5gR2JYfv08LhKpYCqNxmhJtNZvNFstVlB1r44VtEXtDsd4GdYBcrpjbgBdbTKeIQVg8CDKAAihiiuGwpFIJVwIMs3O5VAEiE8nmUyCgTPplJ8NLp6EqTDkSTidIAbsEePwAKoQOT0AD0MAu8GQ7H8IBuQA",
+      "valid_for_2027": false,
+      "evidence_note": "2 adultos sem cartão, tarifa normal reembolsável separadamente exibida por viajante, segunda classe; total anunciado para ambos. Seleção de produto disponível na consulta, não houve compra. Apenas data e serviços observados; não confirma outubro–dezembro de 2027, nem horário compatível com o roteiro."
+    },
+    {
+      "origin_id": "colmar",
+      "destination_id": "saint_louis",
+      "origin_station": "Colmar",
+      "destination_station": "Saint-Louis",
+      "travel_date": "2027-01-09",
+      "departure_local": "13:23",
+      "arrival_local": "14:00",
+      "service_ids": [
+        "96277"
+      ],
+      "adult_amount_minor": 1630,
+      "amount_minor": 3260,
+      "currency": "EUR",
+      "passengers": 2,
+      "direction": "oneway",
+      "fare_class": "second",
+      "fare_profile": "Tarif Normal",
+      "discount_eligibility": "none",
+      "operator": "SNCF Voyageurs",
+      "commercial_brand": "Fluo",
+      "through_ticket": true,
+      "researched_at": "2026-12-21",
+      "source_url": "https://www.ter.sncf.com/grand-est/offers?search=N4Ig9gTglg5lB2BJAJiAXCAHAdgIyYCYAGXAFhABpxo550QBhMAGwFsBDCS62BRAZwDKAFzAAHAArN2AYwCm6YRACucqsjn9hCdtrBJUGHPgK4AzAE5uGrTr10Mg9gmEBaADJhlUftc3b4XSh9ARFxKVkFNCVVKjF2fn45eBg5CF80AG1QKEMQMxlLIhkAVgA2VwAzbDLSV1JK%2BVcAI2wiStcCNswLAmRsEswZZu52VPR4ZWZmKhlOZEFlZv4ZaGa0iamZkDmIZAAlOTh9ABUaCHZWTemAXwocvK6Bizx2Vxky5ArSOSI3izmBFcRB%2B-TwuEqRAKo3GaEm01m80Wy1WUHWXDhW0Re0Ox3gZ1gFyumNuAF11HJ4hBhMoIHIACK6KK4bAWCykCxlIjcnlUHyIVisOTIKBM%2BmUzg0unoSrsZhJOJ0gBuwWU-AAqhBmPQAPQwC7wZCufwgG5AA",
+      "valid_for_2027": false,
+      "evidence_note": "2 adultos sem cartão, tarifa normal reembolsável separadamente exibida por viajante, segunda classe; total anunciado para ambos. Seleção de produto disponível na consulta, não houve compra. Apenas data e serviços observados; não confirma outubro–dezembro de 2027, nem horário compatível com o roteiro."
     }
   ]
 }

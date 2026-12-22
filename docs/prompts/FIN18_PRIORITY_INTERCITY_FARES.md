@@ -463,3 +463,15 @@ Duas ofertas comerciais de 09/01/2027, pesquisadas separadamente, SNCF Voyageurs
 | Brumath → Belfort-Ville | 14:30–16:59 | 835041, 96223, 830422 | EUR 35,90 | EUR 71,80 |
 
 Acumulado TER: 49 observações, 48 sentidos únicos, 24 pares geográficos bilaterais. CI do HEAD anterior be90f68: benchmark aprovado, visual comparison e validação Streamlit em andamento; UX149 skipped. Aguardar nova auditoria integral. Não confirma compatibilidade de excursão ou outubro–dezembro de 2027; orçamento e plano inalterados.
+
+
+### FIN18 — TER, cobertura Saint-Louis–Colmar (21/12/2026)
+
+Duas ofertas comerciais de 09/01/2027, pesquisadas separadamente, SNCF Voyageurs, segunda classe, dois adultos sem cartão. Tarifa Normal reembolsável exibida por viajante e conferida no resumo; nenhuma compra realizada. Promoções P'tits prix de EUR 6 por adulto não foram admitidas como tarifa normal.
+
+| Sentido | Horário local | Trens Fluo | Adulto | Casal |
+|---|---|---|---:|---:|
+| Saint-Louis → Colmar | 17:30–18:04 | 96234 | EUR 16,30 | EUR 32,60 |
+| Colmar → Saint-Louis | 13:23–14:00 | 96277 | EUR 16,30 | EUR 32,60 |
+
+Acumulado TER: 51 observações, 50 sentidos únicos, 25 pares geográficos bilaterais. O catálogo anterior tinha mínimo anunciado apenas Colmar → Saint-Louis; a nova evidência reforça esse sentido e preenche o inverso. CI de entrada 7931a38 aprovado (validação Streamlit, benchmark e visual de comparação; UX149 skipped); nova auditoria integral pendente. Horários independentes não configuram excursão; não confirma outubro–dezembro de 2027. Plano e orçamento inalterados.
