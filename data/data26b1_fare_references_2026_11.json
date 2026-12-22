@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "checked_at": "2026-12-21",
+  "checked_at": "2026-12-22",
   "scope": {
     "bases": [
       "lille",
@@ -12861,6 +12861,60 @@
       "source_url": "https://www.ter.sncf.com/grand-est/offers?search=N4Ig9gTglg5lB2BJAJiAXCAHAVgAz4EZcBOEAGnGjnnRACEBDAZwFMAbAAgGU67zLYCREy4AXMAAcACmwYBjFulEQAriwrIWTUQgY6wSVBkwB2AEwEAzLmyZ%2Bm7bv00MACQYw18Bivtad3s7CYpIy8opoymoUEsys8DAsEEzoANqgUEYglnKWxLhy2ABsALQAZiZFACwlVWUKJQBGJrhlJWYtmMRmyCa2co38HhHwKmxsFHIMEMhcKo1MctCNSeij45PTyABKLHAGACpUEAwAtmtjbAC%2BZBlZHX3EJgQMJXJFyKVVLLivxFNmEq4b69Z4EMq4HJDRIXDYgKYzOYLJZQFYQWETeFbXb7eBHWAnc5odbXAC6GhYsQgohUEBYABE9BECCZiMQqsQivhubgKFAmIhTqcWMgoEz6ZTpjS6egygw2KwYnSAG5QMAqJgAVQgbFoAHoYCd4MgSv4QFcgA",
       "valid_for_2027": false,
       "evidence_note": "2 adultos sem cartão, tarifa normal reembolsável exibida por viajante, segunda classe; uma seleção de produto e valor integral para o itinerário Fluo. A página não exibe o rótulo Billet direct; bilhete integral refere-se à oferta comercial única, não comprova proteção jurídica de conexão. Nenhuma compra realizada. Não confirma outubro–dezembro de 2027 nem compatibilidade com roteiro."
+    },
+    {
+      "origin_id": "rouffach",
+      "destination_id": "colmar",
+      "origin_station": "Rouffach",
+      "destination_station": "Colmar",
+      "travel_date": "2027-01-09",
+      "departure_local": "21:22",
+      "arrival_local": "21:29",
+      "service_ids": [
+        "832348"
+      ],
+      "adult_amount_minor": 390,
+      "amount_minor": 780,
+      "currency": "EUR",
+      "passengers": 2,
+      "direction": "oneway",
+      "fare_class": "second",
+      "fare_profile": "Tarif Normal",
+      "discount_eligibility": "none",
+      "operator": "SNCF Voyageurs",
+      "commercial_brand": "Fluo",
+      "through_ticket": true,
+      "researched_at": "2026-12-22",
+      "valid_for_2027": false,
+      "source_url": "https://www.ter.sncf.com/grand-est/offers?search=N4Ig9gTglg5lB2BJAJiAXCAHAdgIyYCYBmI7EAGnGjnnRACUwBXAMxYEMBjACwqtgSIAzgGUALmAAOABQA2XAKboxEJgsrIFQsQnY6wSVBhz4CABlwAWPpu279tDAGEwsgLbsINrTvh6oBsLiUnKKyqrqIJLsQkIK8DAKEELoANqgUEYgRAp4LABs2OwAtCxmRPnFlgCcyGbF1QCsJMXsjZycLNgKRGbVlkR87Ino8EyyspScnsgiTABGQpzQ80mj45Mg0xDI9ApwBgAq1BDsbusTAL7kGVns8-nI8-31lsgE81XYliytD5bFXDYar3eYcTg9apDEZoMYTKYzOaLZZQVZeWEbBE7PYHeDHWCnc4Yq4AXQ0CmiEDETAgCgAInolGggdUmgRLJgzFyuZQoEJEG43ApkFBGXSKZ5qbT0BxZHFKJJaQA3AJMIQAVQgsjoAHoYKd4Mhij4QJcgA",
+      "evidence_note": "Dois adultos sem cartão, Tarif Normal reembolsável por viajante, segunda classe, oferta integral Fluo; não comprova disponibilidade no outono de 2027, proteção de conexão ou compatibilidade com roteiro. Nenhuma compra realizada. Total e condições confirmados no detalhe do carrinho, removido após a consulta."
+    },
+    {
+      "origin_id": "colmar",
+      "destination_id": "rouffach",
+      "origin_station": "Colmar",
+      "destination_station": "Rouffach",
+      "travel_date": "2027-01-10",
+      "departure_local": "07:58",
+      "arrival_local": "08:06",
+      "service_ids": [
+        "832303"
+      ],
+      "adult_amount_minor": 390,
+      "amount_minor": 780,
+      "currency": "EUR",
+      "passengers": 2,
+      "direction": "oneway",
+      "fare_class": "second",
+      "fare_profile": "Tarif Normal",
+      "discount_eligibility": "none",
+      "operator": "SNCF Voyageurs",
+      "commercial_brand": "Fluo",
+      "through_ticket": true,
+      "researched_at": "2026-12-22",
+      "valid_for_2027": false,
+      "source_url": "https://www.ter.sncf.com/grand-est/offers?search=N4Ig9gTglg5lB2BJAJiAXCAHAdgIyYCYAGXAFhABpxo550QBhMAGwFsBDCS62BRAZwDKAFzAAHAArN2AYwCm6YRACucqsjn9hCdtrBJUGHPgIBmU9m4atOvXQwAlMMoBmL2QAsrm7fF1R9ARFxKVkFNCVVKjF2fn45eBg5CH50AG1QKEMQUzk8FwA2bHYAWhciUwKS0gBOZCISmoBWcxL2JpkZF2w5UyIa0lNudiT0eGVmZioZTmRBZQAjfhloBeSxiamQGYhkBzk4fQAVGgh2Vg3JgF8KTOz2BYLkBYGG0mQCBersUhc2x9IJVw2BqDwW7nkphqw1GaHGk2ms3mSxWUDWXDhm0Ru32h3gJ1gZwumOuAF11HIYhBhMoIHIACK6cLAmrNKHEIicohUKD8RCsVhyZBQJn0ymcGl09DuZjxaJ0gBuAWU-AAqhBmPQAPQwM7wZAlHwgK5AA",
+      "evidence_note": "Dois adultos sem cartão, Tarif Normal reembolsável por viajante, segunda classe, oferta integral Fluo; não comprova disponibilidade no outono de 2027, proteção de conexão ou compatibilidade com roteiro. Nenhuma compra realizada. Dia 10/01 conforme cabeçalho e oferta visíveis; título da página ainda mencionava sábado 09/01. Não inferir retorno compatível."
     }
   ]
 }

@@ -568,3 +568,15 @@ Consulta em 22/12/2026 por índice público das fontes oficiais. Não houve chec
 - [Strasbourg→Freiburg](https://global.flixbus.com/bus-routes/bus-strasbourg-freiburg) e [Freiburg→Strasbourg](https://global.flixbus.com/bus-routes/bus-freiburg-strasbourg): desde EUR 11,38 por trecho anunciados em páginas separadas; [Mulhouse→Freiburg](https://global.flixbus.com/bus-routes/bus-mulhouse-freiburg) desde EUR 5,48 e [Freiburg→Mulhouse](https://global.flixbus.com/bus-routes/bus-freiburg-mulhouse) desde EUR 6,48 (recência do índice de meses para Mulhouse). Não confundir mínimo genérico com tarifa datada ou preço simultâneo do casal, não incrementar cobertura documental de tarifa utilizável.
 
 CI do HEAD de entrada 1f8d7d3: Streamlit, benchmark UX135C e QA visual comparison aprovados; UX149 skipped. A corroboração de quatro produtos não aumenta a contagem de relações (67 candidatos regionais), nem altera o último checkpoint de 72/192 escalares bilaterais e 80/192 documentais bilaterais. Nova CI pendente. Plano, ranking e orçamento inalterados.
+
+
+### FIN18 — Rouffach–Colmar: lacuna ferroviária fechada (22/12/2026)
+
+Duas consultas independentes ao canal TER Fluo, com dois adultos sem cartão, segunda classe, Tarif Normal reembolsável e operação indicada SNCF Voyageurs:
+
+| Sentido | Data | Horário | Trem | Adulto EUR | Casal EUR |
+|---|---|---|---|---:|---:|
+| Rouffach → Colmar | 09/01/2027 | 21:22–21:29 | 832348 | 3,90 | 7,80 |
+| Colmar → Rouffach | 10/01/2027 | 07:58–08:06 | 832303 | 3,90 | 7,80 |
+
+URLs exatas retidas no catálogo. O segundo resultado mostrava domingo 10/01 no cabeçalho e nas ofertas embora o título mencionasse 09/01; data retida é a do resultado visível. Horários e dias não comprovam excursão compatível. Nenhuma compra efetuada. 81 observações TER, 80 sentidos únicos, 40 pares geográficos bilaterais. Teste de regressão atualizado; auditoria integral e CI pendentes. Paris Est → Barr em 09/01/2027 consultado para dois viajantes: resultados DB SNCF, TGV/OUIGO + Fluo exibiam bilhete não comercializado no canal regional; nenhum preço admitido. Por decisão do mantenedor, novas coletas priorizam pesquisa web, dados abertos e scripts autorizados, sem navegador interativo. Plano e orçamento inalterados.
