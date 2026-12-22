@@ -475,3 +475,25 @@ Duas ofertas comerciais de 09/01/2027, pesquisadas separadamente, SNCF Voyageurs
 | Colmar → Saint-Louis | 13:23–14:00 | 96277 | EUR 16,30 | EUR 32,60 |
 
 Acumulado TER: 51 observações, 50 sentidos únicos, 25 pares geográficos bilaterais. O catálogo anterior tinha mínimo anunciado apenas Colmar → Saint-Louis; a nova evidência reforça esse sentido e preenche o inverso. CI de entrada 7931a38 aprovado (validação Streamlit, benchmark e visual de comparação; UX149 skipped); nova auditoria integral pendente. Horários independentes não configuram excursão; não confirma outubro–dezembro de 2027. Plano e orçamento inalterados.
+
+
+### FIN18 — TER, lote Lorraine e Belfort (21/12/2026)
+
+Doze sentidos pesquisados em seis pares para sábado 09/01/2027; dez ofertas admitidas. Segunda classe, dois adultos sem cartão, tarifa normal reembolsável, exibida individualmente nos detalhes da oferta SNCF Voyageurs; apenas itinerários Fluo e bilhete integral. A extensão de estações admite os rótulos observados Metz e Thionville, mantendo os demais critérios de validação.
+
+| Sentido | Horário local | Trens Fluo | Adulto EUR | Casal EUR |
+|---|---|---|---:|---:|
+| Metz → Obernai | 09:41–11:59 | 830321, 831748 | 38,00 | 76,00 |
+| Obernai → Metz | 13:31–16:11 | 831753, 835038, 834382 | 38,00 | 76,00 |
+| Belfort-Ville → Obernai | 17:06–19:26 | 830439, 832344, 831761 | 29,20 | 58,40 |
+| Obernai → Belfort-Ville | 16:00–18:31 | 831752, 832349, 830426 | 29,20 | 58,40 |
+| Colmar → Thionville | 18:06–20:56 | 96234, 830328, 88583 | 48,10 | 96,20 |
+| Thionville → Colmar | 15:04–17:56 | 88608, 830323, 832313 | 48,10 | 96,20 |
+| Metz → Belfort-Ville | 15:42–20:10 | 830323, 96233, 830432 | 57,40 | 114,80 |
+| Belfort-Ville → Metz | 17:06–20:17 | 830439, 96234, 830328 | 57,40 | 114,80 |
+| Obernai → Thionville | 17:31–20:56 | 831757, 830328, 88583 | 42,50 | 85,00 |
+| Thionville → Obernai | 15:04–17:59 | 88608, 830323, 831756 | 42,50 | 85,00 |
+
+Thionville ↔ Belfort-Ville: itinerários mistos exibidos, sem oferta comercializável na janela pesquisada (inclusive janela anterior no sentido Belfort → Thionville); não admitir preço nem concluir inexistência de serviço. Metz–Belfort também mostrou ofertas com MOBIGO mais baratas que as ofertas integralmente Fluo; não admitidas no contrato TER Fluo. Cinco bases menores (Benfeld, Brumath, Rouffach, Barr, Haguenau) foram verificadas no corredor Paris em buscas do índice oficial SNCF Connect: horários encontrados, preços datados não verificados; permanecem lacunas. Acumulado TER: 61 observações, 60 sentidos únicos, 30 pares geográficos bilaterais. Normal e promoções não misturadas. Horários independentes não comprovam excursão; não confirma outubro–dezembro de 2027; plano e orçamento inalterados. Nova auditoria e CI integral pendentes.
+
+Validação isolada do lote: 61 observações, 60 sentidos e sete mutações inválidas rejeitadas. CI integral do HEAD anterior 32e89e2 aprovado (validação Streamlit, benchmark e visual de comparação; UX149 skipped).

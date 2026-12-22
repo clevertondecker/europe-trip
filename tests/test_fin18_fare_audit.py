@@ -542,7 +542,7 @@ class Fin18FareAuditTest(unittest.TestCase):
         from log01d_fare_planning_model import directed_fare_references
         catalog = load_fare_references()
         rows = catalog["fin18_ter_regular_directions"]
-        self.assertEqual(len(rows), 51)
+        self.assertEqual(len(rows), 61)
         checked = date.fromisoformat(catalog["checked_at"])
         validate_fin18_ter_regular_directions(rows, checked)
         source = {"fares": {"checked_at": catalog["checked_at"],
@@ -561,12 +561,15 @@ class Fin18FareAuditTest(unittest.TestCase):
                     ("barr", "belfort"): 56.20,
                     ("haguenau", "belfort"): 76.60,
                     ("brumath", "belfort"): 71.80,
-                    ("saint_louis", "colmar"): 32.60}
+                    ("saint_louis", "colmar"): 32.60,
+                    ("metz", "obernai"): 76.00, ("belfort", "obernai"): 58.40,
+                    ("thionville", "colmar"): 96.20, ("metz", "belfort"): 114.80,
+                    ("thionville", "obernai"): 85.00}
         directional_expected = {key: amount for (a,b), amount in expected.items()
                                 for key in ((a,b),(b,a))}
         pairs = {(r["origin_id"], r["destination_id"]) for r in rows}
         self.assertEqual(pairs, set(directional_expected))
-        self.assertEqual(len(pairs), 50)
+        self.assertEqual(len(pairs), 60)
         result = directed_fare_references(pairs, sources=source)
         for key in pairs:
             refs = result[key]["references"]

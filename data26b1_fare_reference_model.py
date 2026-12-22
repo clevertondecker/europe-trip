@@ -288,7 +288,7 @@ FIN18_TER_STATIONS = {"barr": "Barr", "benfeld": "Benfeld", "brumath": "Brumath"
                       "selestat": "Sélestat", "rouffach": "Rouffach",
                       "strasbourg": "Strasbourg", "saverne": "Saverne",
                       "belfort": "Belfort-Ville", "saint_louis": "Saint-Louis",
-                      "mulhouse": "Mulhouse"}
+                      "mulhouse": "Mulhouse", "metz": "Metz", "thionville": "Thionville"}
 
 
 def validate_fin18_ter_regular_directions(rows, checked):
