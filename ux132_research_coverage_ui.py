@@ -304,9 +304,11 @@ def render_fare_evidence(view, fares=None, *, scoped=False):
             if products:
                 st.markdown("**Produtos regionais e transfronteiriços**")
                 st.caption("Condições publicadas, não ofertas de reserva. Não alteram o orçamento nem confirmam validade em 2027.")
-                units = {"person_day": "pessoa/dia", "group_day": "grupo/dia", "person_roundtrip": "pessoa/ida e volta"}
+                units = {"person_day": "pessoa/dia", "group_day": "grupo/dia", "person_roundtrip": "pessoa/ida e volta", "person_year": "titular/ano"}
                 eligibility = {"group_allowed": "Grupo inclui dois viajantes", "individual_ticket": "Bilhete individual",
                                "requires_children": "Fórmula familiar: exige crianças conforme fonte", "unknown": "Elegibilidade não documentada"}
+                def product_use(p):
+                    return "Cartão individual de desconto" if p["price_unit"] == "person_year" else eligibility[p["couple_use"]]
                 def product_price(p):
                     if p["amount_minor"] is None:
                         return "Preço não publicado"
@@ -315,7 +317,7 @@ def render_fare_evidence(view, fares=None, *, scoped=False):
                             f'{p["currency"]} {amount // 100},{amount % 100:02d} · {units[p["price_unit"]]}')
                 st.dataframe([{
                     "Produto": p["name"], "Preço publicado": product_price(p),
-                    "Uso": eligibility[p["couple_use"]], "Validade": p["validity"],
+                    "Uso": product_use(p), "Validade": p["validity"],
                     "Fonte": p["source_url"],
                 } for p in products], hide_index=True, width="stretch",
                     column_config={"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")},
@@ -325,7 +327,7 @@ def render_fare_evidence(view, fares=None, *, scoped=False):
                     format_func=lambda k: indexed[k]["name"],
                     **widget_state("ux132_regional_product", next(iter(indexed)), lambda v: v in indexed))
                 p = indexed[product_key]
-                st.write(product_price(p) + " · " + eligibility[p["couple_use"]])
+                st.write(product_price(p) + " · " + product_use(p))
                 st.caption("Abrangência: " + p["geography"])
                 st.caption("Classe: " + {None: "Não documentada", "second": "2ª", "first": "1ª", "both": "1ª e 2ª"}[p["fare_class"]])
                 st.caption("Modalidades: " + ", ".join({"rail": "trem", "bus": "ônibus", "tram": "tram", "boat": "barco"}[m] for m in p["modes"]))

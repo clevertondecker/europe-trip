@@ -2,7 +2,7 @@
 from decimal import Decimal, ROUND_HALF_UP
 from itertools import combinations
 from destination_identity import outing_destination_id
-from data26b1_fare_reference_model import official_source
+from data26b1_fare_reference_model import official_source, official_regional_product_source
 from ux44_finance_comparison_model import _money
 
 LEGACY_KINDS = {"advertised_from_not_normal_verified", "advertised_from_conditional"}
@@ -93,10 +93,38 @@ def _direction(calendar, legacy, *, financial_metadata=False, currency="EUR"):
             "rejected":rejected,"eligible_legacy_references":legacy_refs}
 
 
+def published_fin18_range_index(sources):
+    """Exact-direction regular fare bounds; documentary alternatives only."""
+    from datetime import date
+    from data26b1_fare_reference_model import validate_fin18_published_ranges
+    fares = sources["fares"]
+    rows = fares.get("fin18_published_fare_ranges", [])
+    if not rows:
+        return {}
+    validate_fin18_published_ranges(rows, date.fromisoformat(fares["checked_at"]))
+    result = {}
+    for row in rows:
+        key = (outing_destination_id(row["origin_id"]), outing_destination_id(row["destination_id"]))
+        result.setdefault(key, []).append({
+            **row, "basis": "published_normal_range",
+            "couple_range_eur": [_rounded(Decimal(row[k]) / 50)
+                                 for k in ("amount_min_minor", "amount_max_minor")],
+            "requires_feeder_confirmation": "87300822" in (row["origin_uic"], row["destination_uic"]),
+            "service_compatibility_verified": False,
+            "eligibility_verified": False,
+            "availability_verified": False,
+            "included_in_budget": False,
+        })
+    return result
+
+
 def _visit(row, *, financial_metadata=False):
     result={"destination_id":row["destination_id"],"kind":row["visit"]["kind"],
             "outbound":None,"inbound":None,"observed_legs_eur":None,
             "two_direction_eur":None,"status":"pending"}
+    if row.get("published_normal_ranges") and not financial_metadata:
+        from copy import deepcopy
+        result["published_normal_ranges"] = deepcopy(row["published_normal_ranges"])
     if row["visit"]["kind"] not in ("dated_day","dated_span","hypothetical_one_visit"):
         return {**result,"status":"grouping_unresolved"}
     if row["local"]:
@@ -117,7 +145,7 @@ def regional_price_options(products):
     for p in products:
         if (p.get("currency") not in ("EUR","CHF","GBP") or type(p.get("amount_minor")) is not int
                 or p["amount_minor"]<=0 or p.get("couple_use") not in ("group_allowed","individual_ticket")
-                or not official_source(p.get("source_url"))):
+                or not official_regional_product_source(p.get("source_url"))):
             continue
         unit=p["price_unit"]
         if unit=="group_day" and p["couple_use"]=="group_allowed" and p["group_min"]<=2<=p["group_max"]:
@@ -130,7 +158,7 @@ def regional_price_options(products):
     return result
 
 
-def corridor_candidates(base,destination,products,*,itinerary=False):
+def corridor_candidates(base,destination,products,*,itinerary=False,fin18_corridors=()):
     base,destination=map(outing_destination_id,(base,destination))
     ids=set()
     # FIN09B extends the selected itinerary only, not the base comparison.
@@ -141,6 +169,12 @@ def corridor_candidates(base,destination,products,*,itinerary=False):
             ids.update(("fluo_group_weekend","alsa_group_alsace"))
         if base in {"selestat","colmar","mulhouse","strasbourg","metz"} and destination=="interlaken":
             ids.add("sbb_saver_day_no_card")  # Swiss portion only, never entire journey.
+    # Versioned research-only geography. Replaying an older catalog with
+    # no FIN18 corridor rows must preserve the original candidate output.
+    if not itinerary:
+        for record in fin18_corridors:
+            if (record["base_id"], record["destination_id"]) == (base, destination):
+                ids.update(record["product_ids"])
     if {base,destination}=={"mulhouse","freiburg"}:
         ids.update(("dual_1","dual_2_rvf","dual_2_combi_rvf"))
     if (base,destination)==("trier","luxembourg"):
@@ -155,7 +189,9 @@ def project_fare_planning(projection, *, financial_metadata=False):
         visits={}
         for row in projection["cities"][base]["intercity"]["visits"]:
             v=_visit(row, financial_metadata=financial_metadata)
-            v["regional_candidates"]=(corridor_candidates(base,v["destination_id"],products)
+            v["regional_candidates"]=(corridor_candidates(base,v["destination_id"],products,
+                                                          fin18_corridors=projection.get("fin18_regional_corridors", ())
+                                                          if not financial_metadata else ())
                                       if v["status"] not in ("local_intercity_only","grouping_unresolved")
                                       and v["kind"]!="dated_span" else [])
             visits[v["destination_id"]]=v
@@ -228,7 +264,8 @@ def regular_direction_references(pairs, *, sources=None):
     """Same sparse directional contract, with a distinct dated-offer basis."""
     from datetime import date
     from rec08_economic_comparison_model import _itinerary_rail_sources
-    from data26b1_fare_reference_model import validate_observed_regular_directions
+    from data26b1_fare_reference_model import (validate_observed_regular_directions,
+        validate_fin18_ter_regular_directions)
     keys=set(pairs)
     if not keys:
         return {}
@@ -250,6 +287,30 @@ def regular_direction_references(pairs, *, sources=None):
             "conditions":row["evidence_note"],"eligibility_verified":True,
             "original_amount_minor":row["amount_minor"],"original_passengers":row["passengers"],
             "products":row["products"],"through_ticket":False})
+    ter_rows = sources["fares"].get("fin18_ter_regular_directions", [])
+    if ter_rows:
+        validate_fin18_ter_regular_directions(ter_rows, date.fromisoformat(sources["fares"]["checked_at"]))
+    for row in ter_rows:
+        key = (outing_destination_id(row["origin_id"]), outing_destination_id(row["destination_id"]))
+        if key not in keys:
+            continue
+        result.setdefault(key, []).append({
+            "origin_id": key[0], "destination_id": key[1], "currency": row["currency"],
+            # Already collected for two adults; do not double the total.
+            "couple_amount": _rounded(Decimal(row["amount_minor"]) / 100),
+            "source_url": row["source_url"], "observed_date": row["travel_date"],
+            "checked_at": row["researched_at"], "basis": "observed_regular",
+            "brand": row["commercial_brand"], "operator": row["operator"],
+            "fare_class": row["fare_class"], "origin_station": row["origin_station"],
+            "destination_station": row["destination_station"], "conditions": row["evidence_note"],
+            "eligibility_verified": True, "original_amount_minor": row["amount_minor"],
+            "original_passengers": row["passengers"], "through_ticket": True,
+            "products": [{"origin_id": key[0], "destination_id": key[1],
+                          "amount_minor": row["amount_minor"], "label": row["fare_profile"]}],
+            "service_ids": row["service_ids"], "departure_local": row["departure_local"],
+            "arrival_local": row["arrival_local"], "included_in_budget": False,
+            "service_compatibility_verified": False, "valid_for_2027": False,
+        })
     return result
 
 
@@ -272,7 +333,33 @@ def directed_fare_references(pairs, *, sources=None):
     if published:
         from datetime import date
         validate_published_directional_tariffs(published,date.fromisoformat(sources["fares"]["checked_at"]))
+    surface = sources["fares"].get("fin18_surface_fares", [])
+    surface_index = {}
+    if surface:
+        from datetime import date
+        from data26b1_fare_reference_model import validate_fin18_surface_fares
+        validate_fin18_surface_fares(surface, date.fromisoformat(sources["fares"]["checked_at"]))
+        for row in surface:
+            key = (outing_destination_id(row["origin_id"]),
+                   outing_destination_id(row["destination_id"]))
+            surface_index.setdefault(key, []).append({**row,
+                "couple_amount": _rounded(Decimal(row["amount_minor"])/50),
+                "basis": "published_surface_tariff", "included_in_budget": False,
+                "service_compatibility_verified": False})
+    connections = sources["fares"].get("fin18_surface_connections", [])
+    connection_index = {}
+    if connections:
+        from datetime import date
+        from data26b1_fare_reference_model import validate_fin18_surface_connections
+        validate_fin18_surface_connections(connections, date.fromisoformat(sources["fares"]["checked_at"]))
+        for row in connections:
+            key = (outing_destination_id(row["origin_id"]), outing_destination_id(row["destination_id"]))
+            connection_index.setdefault(key, []).append({**row,
+                "couple_amount": _rounded(Decimal(row["amount_minor"])/50),
+                "basis": "published_connection_tariff", "included_in_budget": False,
+                "service_compatibility_verified": False})
     regular=regular_direction_references(keys,sources=sources)
+    published_ranges=published_fin18_range_index(sources)
     result={}
     for key in keys:
         calendar=refs.get(key,[])
@@ -300,4 +387,10 @@ def directed_fare_references(pairs, *, sources=None):
                 "eligibility_verified":False,"original_amount_minor":row["amount_minor"],
                 "original_passengers":row["passengers"],"tax_included":row["tax_included"]})
         result[key]={"references":combined+regular.get(key,[]),"rejected":direction["rejected"]+swiss["rejected"]}
+        if key in published_ranges:
+            result[key]["published_normal_ranges"] = published_ranges[key]
+        if key in surface_index:
+            result[key]["published_surface_fares"] = surface_index[key]
+        if key in connection_index:
+            result[key]["published_surface_connections"] = connection_index[key]
     return result

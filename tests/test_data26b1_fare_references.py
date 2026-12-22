@@ -198,7 +198,10 @@ class FareReferencesTest(unittest.TestCase):
         returns = stripped.pop("return_references")
         products = stripped.pop("regional_products")
         self.assertEqual(len(returns), 5)
-        self.assertEqual(len(products), 14)
+        self.assertEqual(len(products), 22)
+        card = next(p for p in products if p["id"] == "fluo_annual_adult")
+        self.assertEqual(card["price_unit"], "person_year")
+        self.assertEqual(card["amount_minor"], 3000)
         self.assertEqual(result["scope"]["total"], 60)
         self.assertEqual(result, fare_reference_coverage(data=stripped))
         for r in returns:
@@ -209,7 +212,27 @@ class FareReferencesTest(unittest.TestCase):
         indexed = {p["id"]: p for p in products}
         self.assertEqual(indexed["dual_2_family"]["couple_use"], "requires_children")
         self.assertEqual(indexed["fluo_group_weekend"]["price_unit"], "group_day")
+        self.assertEqual(indexed["fluo_car_group_day_2027"]["amount_minor"], 1500)
+        self.assertEqual(indexed["fluo_car_group_day_2027"]["price_unit"], "group_day")
         self.assertIsNone(indexed["saar_lor_lux"]["amount_minor"])
+        from log01d_fare_planning_model import regional_price_options, corridor_candidates
+        options = {p["id"]: p for p in regional_price_options(products)}
+        self.assertEqual(options["fluo_car_group_day_2027"]["couple_amount"], 15.0)
+        self.assertEqual(options["rvf_regio_elsass_single"]["couple_amount"], 38.0)
+        self.assertEqual(options["rvf_regio_elsass_group"]["couple_amount"], 37.0)
+        self.assertEqual(options["tri_regio_mini_ter"]["couple_amount"], 21.4)
+        self.assertEqual(options["tri_regio_full_ter"]["couple_amount"], 44.6)
+        self.assertEqual(indexed["tri_regio_mini_tnw"]["currency"], "CHF")
+        self.assertEqual(indexed["tri_regio_mini_tnw"]["amount_minor"], 1270)
+        self.assertEqual(indexed["tri_regio_full_tnw"]["currency"], "CHF")
+        self.assertEqual(indexed["tri_regio_full_tnw"]["amount_minor"], 2650)
+        self.assertNotIn("tri_regio_mini_ter", corridor_candidates("mulhouse", "basel", products))
+        self.assertNotIn("rvf_regio_elsass_group", corridor_candidates("colmar", "freiburg", products, itinerary=True))
+        self.assertTrue(all(not indexed[k]["valid_for_2027"] for k in (
+            "rvf_regio_elsass_single", "rvf_regio_elsass_group",
+            "tri_regio_mini_ter", "tri_regio_full_ter",
+            "tri_regio_mini_tnw", "tri_regio_full_tnw")))
+
 
     def test_invalid_return_or_product_rejected(self):
         for kind, key, changes in (
@@ -245,7 +268,13 @@ class FareReferencesTest(unittest.TestCase):
         self.assertEqual(len(returns), 1)
         self.assertEqual(len(returns[0]), 5)
         self.assertEqual(len(products), 1)
-        self.assertEqual(len(products[0]), 14)
+        self.assertEqual(len(products[0]), 22)
+        card = products[0].loc[products[0]["Produto"] == "Carte Fluo adulte"].iloc[0]
+        self.assertEqual(card["Preço publicado"], "EUR 30,00 · titular/ano")
+        self.assertEqual(card["Uso"], "Cartão individual de desconto")
+        car = products[0].loc[products[0]["Produto"] == "Pass Groupe Car Fluo — 2027"].iloc[0]
+        self.assertEqual(car["Preço publicado"], "EUR 15,00 · grupo/dia")
+        self.assertEqual(car["Uso"], "Grupo inclui dois viajantes")
         app.selectbox(key="ux132_regional_product").select("dual_2_family").run()
         self.assertFalse(app.exception)
         self.assertTrue(any("exige crianças" in str(x.value) for x in app.markdown))

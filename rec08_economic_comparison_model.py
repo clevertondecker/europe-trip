@@ -139,10 +139,10 @@ def _housing(base,city,basket,sources):
                 if all(x["amenities"].get(k) is True for k in ("internet_verified","work_space_verified","kitchen_verified"))]),
             "status":"documented_observations" if matched else "unknown","booking_confirmed":False}
 
-def directional_reference_indexes(sources):
+def directional_reference_indexes(sources, *, include_fin18=True):
     """Same exact-pair index for REC08 and sparse itinerary lookups."""
     refs=defaultdict(list)
-    for row in sources["fares"].get("references",[])+sources["fares"].get("return_references",[])+sources["fares"].get("additional_directional_references",[]):
+    for row in sources["fares"].get("references",[])+sources["fares"].get("return_references",[])+sources["fares"].get("additional_directional_references",[])+(sources["fares"].get("fin18_calendar_references",[]) if include_fin18 else []):
         # Do not double-count corroborated historical claims and calendar rows.
         if row["status"]!="observed_calendar":
             continue
@@ -158,8 +158,10 @@ def directional_reference_indexes(sources):
     return refs,legacy
 
 
-def _rail(base,basket,local_ids,sources):
-    refs,legacy=directional_reference_indexes(sources)
+def _rail(base,basket,local_ids,sources, *, include_fin18=True):
+    refs,legacy=directional_reference_indexes(sources, include_fin18=include_fin18)
+    from log01d_fare_planning_model import published_fin18_range_index
+    published = published_fin18_range_index(sources) if include_fin18 else {}
     quotes=defaultdict(list)
     for record in sources["rail_quotes"]["records"]:
         q=record["quote"]; out=record["outbound"]; back=record["inbound"]
@@ -211,6 +213,11 @@ def _rail(base,basket,local_ids,sources):
              "expense_range_brl":price,"status":status,
              "scenario_basis":"candidate_overnight_span" if visit["kind"]=="dated_span" else
                               "explicit_dated_day" if visit["kind"]=="dated_day" else "unresolved"})
+        if not local and (published.get((base,d)) or published.get((d,base))):
+            rows[-1]["published_normal_ranges"] = {
+                "outbound": deepcopy(published.get((base,d), [])),
+                "inbound": deepcopy(published.get((d,base), [])),
+            }
     totals=summarize_documented_ranges({x["destination_id"]:x["expense_range_brl"] for x in rows})
     return {"visits":rows,"missing_destination_ids":totals["missing"],
             "documented_expense_range_brl":totals["complete"],"documented_subtotal_range_brl":totals["subtotal"],
@@ -257,7 +264,8 @@ def project_itinerary_intercity(plan, destination_ids):
     base = outing_destination_id(plan["base_city"])
     basket = comparison_basket(destination_ids, plan)
     sources = _itinerary_rail_sources()
-    rail = _rail(base, basket, {base}, sources)
+    # FIN18 is research evidence, not an adopted itinerary budget input.
+    rail = _rail(base, basket, {base}, sources, include_fin18=False)
     return {"base_ids": [base], "cities": {base: {"intercity": rail}},
             "regional_products": relevant_products(sources["fares"].get("regional_products", []),
                                                    [base], basket["destination_ids"])}
@@ -378,7 +386,9 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
                               round(bounds(a,k)[0]-bounds(b,k)[1],2),
                               round(bounds(a,k)[1]-bounds(b,k)[0],2)]
                               for k in shared},"overall_winner":None})
+    corridors = sources["fares"].get("fin18_regional_corridors", [])
     return {"basket":basket,"base_ids":list(base_ids),"cities":rows,"pairs":pairs,
+            **({"fin18_regional_corridors": deepcopy(corridors)} if corridors else {}),
             "fx":{"EUR_BRL":REFERENCE_EUR_BRL,"CHF_BRL":REFERENCE_CHF_BRL,"basis":"UX127 historical reference, not live FX"},
             "regional_products":relevant_products(sources["fares"].get("regional_products",[]),base_ids,basket["destination_ids"]),
             "official_plan_modified":False,"applied_to_official_budget":False,"global_ranking":False}
