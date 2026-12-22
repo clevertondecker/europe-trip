@@ -427,3 +427,15 @@ Oito ofertas integrais verificadas na SNCF TER Grand Est, 09/01/2027, tarifa nor
 Belfort-Ville → Barr (FIN18-014) foi pesquisado para a mesma data e perfil; a página mostrou itinerários, todos marcados “Non vendu sur ce site” no conjunto apresentado. Não se admitiu preço, nem se concluiu inexistência de serviço. O sentido inverso permanece pendente. Acumulado TER: 43 observações, 42 sentidos únicos, 21 pares geográficos bilaterais. CI integral anterior `f4c833a` aprovado, com auditoria de 50/192 relações escalares bilaterais, 103/384 slots, 58/192 bilaterais documentais. Projeção após lote: 54/192 escalares bilaterais e 62/192 documentais bilaterais (a confirmar). Horários independentes não garantem excursão válida; não confirmar outubro–dezembro de 2027. Sem alterações ao plano, ranking ou orçamento.
 
 Validação isolada: 43 observações, 42 sentidos, 11 mutações inválidas rejeitadas. Fonte da consulta sem oferta Belfort–Barr: https://www.ter.sncf.com/grand-est/offers?search=N4Ig9gTglg5lB2BJAJiAXCAHAdgIyYBYAGIgJhABpxo550QAhAUwBsAzSAFwFoA1KFiyaVqsBIgDOAZU5gADgAUWAQwDGwtJwgBXJlWRMJnBMuNgkqDDlK4CpAthEGjJs3QwNlECE8PH4plDmkjLySmoaWrpUcsoSEkzwMEwQEugA2qBQliAAzKq5AJxEqgCsAGzcbNjlBNwEbOrcAEbYRGzcpG2YhaTI2KWYqs0iysno8NqCVKpeyFLazRKq0M0pE1MsM3MASkxw5gAqNBDKALYbggC%2BFFk5XQOFeMrcquXIlQRMRC%2BFs6TcIhffp4XBsIj5UbjNCTaYgWYQeaLZardYwzbbRF7A7wY6wU4XdHXAC6%2BiYsQgnG0ECYABFTBpcNhCoUCJhcOUSFyqFAJIgzmcmMgoAzaeSvFSaeg2MoWAkYjSAG5BbQSACqEBY9AA9DBTvBkNw-CArkA
+
+
+### FIN18 — TER, recuperação da lacuna Barr–Belfort (21/12/2026)
+
+Duas ofertas observadas separadamente em 09/01/2027; bilhete integral, segunda classe, dois adultos sem cartão, tarifa normal reembolsável exibida individualmente. O sentido Belfort-Ville → Barr antes sem preço foi localizado em outra janela horária. Nenhuma compra realizada.
+
+| Sentido | Horário local | Trens Fluo | Adulto | Casal |
+|---|---|---|---:|---:|
+| Barr → Belfort-Ville | 14:14–16:59 | 831750, 96223, 830422 | EUR 28,10 | EUR 56,20 |
+| Belfort-Ville → Barr | 17:06–19:10 | 830439, 832344, 831761 | EUR 28,10 | EUR 56,20 |
+
+Acumulado TER: 45 observações, 44 sentidos únicos, 22 pares geográficos bilaterais. Os horários independentes não caracterizam excursão de ida e volta viável nem confirmação para outubro–dezembro de 2027. Sem alterações de plano, ranking ou orçamento. CI do HEAD anterior 0a62e8c aprovado (validação Streamlit, benchmark e QA visual de comparação; UX149 skipped); nova auditoria integral pendente.
